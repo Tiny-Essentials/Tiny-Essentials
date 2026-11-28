@@ -1,6 +1,50 @@
 import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 
 /**
+ * Options accepted by the TinySocketStreamClient constructor.
+ *
+ * @typedef {Object} TinySocketStreamClientOptions
+ * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
+ * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
+ * @property {number} [maxStreamBytes=Infinity] - Maximum amount of UTF-8 bytes a single reassembled payload may reach. Use `Infinity` to disable the limit.
+ */
+
+/**
+ * Immutable snapshot of a single transfer, safe to log or serialize.
+ *
+ * @typedef {Object} StreamSnapshot
+ * @property {string} id - Transfer id.
+ * @property {string} event - Event replayed once the payload is complete.
+ * @property {number} total - Amount of chunks announced by `stream-start`.
+ * @property {number} receivedChunks - Amount of distinct chunks stored so far.
+ * @property {number} receivedBytes - Sum of the UTF-8 bytes stored so far.
+ * @property {number} progress - Completion ratio, from `0` to `1`.
+ * @property {number} startedAt - Unix timestamp (ms) of the `stream-start` event.
+ * @property {number} updatedAt - Unix timestamp (ms) of the last accepted chunk.
+ * @property {number} elapsedMs - Milliseconds since `startedAt`.
+ * @property {number} idleMs - Milliseconds since `updatedAt`.
+ * @property {number[]} missingIndexes - Up to `MAX_REPORTED_GAPS` chunk positions still missing.
+ */
+
+/**
+ * Aggregated diagnostics of every transfer handled by this client.
+ *
+ * @typedef {Object} StreamReport
+ * @property {number} pending - Transfers that started but did not finish yet.
+ * @property {number} pendingBytes - Sum of the bytes held by the pending transfers.
+ * @property {number} peakStreamBytes - Highest single-transfer byte count observed.
+ * @property {number} maxStreamBytes - Configured limit, or `Infinity` when unlimited.
+ * @property {number} started - Amount of `stream-start` events accepted.
+ * @property {number} completed - Amount of transfers reassembled and dispatched.
+ * @property {number} failed - Amount of transfers discarded because of an error.
+ * @property {number} aborted - Amount of transfers dropped by `abortStream()`.
+ * @property {number} chunksReceived - Amount of chunks accepted since the instance was created.
+ * @property {number} bytesReceived - Amount of bytes accepted since the instance was created.
+ * @property {StreamSnapshot[]} streams - One snapshot per pending transfer.
+ */
+
+/**
  * Names of the socket events used by the chunked stream protocol.
  *
  * @typedef {Object} EventNames
@@ -42,6 +86,11 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * @property {string} event - Event replayed once the payload is complete.
  * @property {number} total - Amount of chunks announced by `stream-start`.
  * @property {string[]} parts - Received chunks, indexed by their original position.
+ * @property {number[]} sizes - Byte size of each received chunk, indexed by its original position.
+ * @property {number} receivedChunks - Amount of distinct chunks stored so far.
+ * @property {number} receivedBytes - Sum of the UTF-8 bytes stored so far.
+ * @property {number} startedAt - Unix timestamp (ms) of the `stream-start` event.
+ * @property {number} updatedAt - Unix timestamp (ms) of the last accepted chunk.
  */
 
 /**
@@ -64,6 +113,38 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * @property {(event: string, listener: (...args: any[]) => void) => unknown} off - Removes an event listener.
  * @property {(event: string) => ((...args: any[]) => void)[]} listeners - Lists the listeners of an event.
  */
+
+/** Maximum amount of gap positions reported by a single `StreamSnapshot`. */
+const MAX_REPORTED_GAPS = 100;
+
+/** @type {TextEncoder | null} */
+let sharedEncoder = null;
+
+/**
+ * Counts the UTF-8 bytes of a string.
+ *
+ * @param {string} value - Text under test.
+ * @returns {number} Amount of bytes needed to encode `value`.
+ */
+function byteLength(value) {
+  if (typeof TextEncoder === 'undefined') return value.length;
+  sharedEncoder ??= new TextEncoder();
+  return sharedEncoder.encode(value).length;
+}
+
+/**
+ * Asserts that a value is a valid `maxStreamBytes` limit.
+ *
+ * @param {unknown} value - Value under test.
+ * @returns {number} The same value, narrowed to `number`.
+ * @throws {RangeError} When `value` is not a number greater than or equal to zero.
+ */
+function assertMaxStreamBytes(value) {
+  if (typeof value !== 'number' || Number.isNaN(value) || value < 0) {
+    throw new RangeError('"maxStreamBytes" must be a number greater than or equal to zero.');
+  }
+  return value;
+}
 
 /**
  * Asserts that a value is a non-empty string.
@@ -236,15 +317,36 @@ class TinySocketStreamClient extends TinyDebugger {
   /**
    * Payloads that are still being received.
    *
-   * The server splits anything above `STREAM_THRESHOLD` into `stream-chunk`
-   * events so the browser never has to parse a multi-megabyte packet.
-   *
    * @type {Map<string, PendingStream>}
    */
   #streams = new Map();
 
   /** @type {boolean} */
   #destroyed = false;
+
+  /** @type {number} */
+  #maxStreamBytes;
+
+  /** @type {number} */
+  #peakStreamBytes = 0;
+
+  /** @type {number} */
+  #startedCount = 0;
+
+  /** @type {number} */
+  #completedCount = 0;
+
+  /** @type {number} */
+  #failedCount = 0;
+
+  /** @type {number} */
+  #abortedCount = 0;
+
+  /** @type {number} */
+  #chunksReceived = 0;
+
+  /** @type {number} */
+  #bytesReceived = 0;
 
   /**
    * Handles the `stream-start` event.
@@ -257,7 +359,24 @@ class TinySocketStreamClient extends TinyDebugger {
 
     try {
       const { id, event, total } = assertStreamStart(payload);
-      this.#streams.set(id, { event, total, parts: [] });
+      const now = Date.now();
+
+      if (this.#streams.has(id)) {
+        this.log('warn', `[stream] Transfer "${id}" restarted before finishing.`);
+        this.#failedCount += 1;
+      }
+
+      this.#streams.set(id, {
+        event,
+        total,
+        parts: [],
+        sizes: [],
+        receivedChunks: 0,
+        receivedBytes: 0,
+        startedAt: now,
+        updatedAt: now,
+      });
+      this.#startedCount += 1;
     } catch (error) {
       this.log('error', '[stream] Discarded an invalid "stream-start" event.', error);
     }
@@ -272,14 +391,43 @@ class TinySocketStreamClient extends TinyDebugger {
   #handleStreamChunk = (payload) => {
     if (this.#destroyed) return;
 
+    let parsed;
     try {
-      const { id, index, data } = assertStreamChunk(payload);
-      const stream = this.#streams.get(id);
-      if (!stream) return;
-      stream.parts[index] = data;
+      parsed = assertStreamChunk(payload);
     } catch (error) {
       this.log('error', '[stream] Discarded an invalid "stream-chunk" event.', error);
+      return;
     }
+
+    const { id, index, data } = parsed;
+    const stream = this.#streams.get(id);
+    if (!stream) return;
+
+    // A chunk outside the announced range would create a sparse array and let a
+    // single malformed packet allocate an unbounded amount of memory.
+    if (index >= stream.total) {
+      this.#failStream(id, `chunk index ${index} is out of range (total: ${stream.total}).`);
+      return;
+    }
+
+    const bytes = byteLength(data);
+    const isDuplicate = stream.sizes[index] !== undefined;
+    const nextBytes = stream.receivedBytes - (isDuplicate ? stream.sizes[index] : 0) + bytes;
+
+    if (nextBytes > this.#maxStreamBytes) {
+      this.#failStream(id, `payload exceeded the ${this.#maxStreamBytes} bytes limit.`);
+      return;
+    }
+
+    stream.parts[index] = data;
+    stream.sizes[index] = bytes;
+    stream.receivedBytes = nextBytes;
+    stream.updatedAt = Date.now();
+    if (!isDuplicate) stream.receivedChunks += 1;
+
+    this.#chunksReceived += 1;
+    this.#bytesReceived += bytes;
+    this.#peakStreamBytes = Math.max(this.#peakStreamBytes, nextBytes);
   };
 
   /**
@@ -302,13 +450,23 @@ class TinySocketStreamClient extends TinyDebugger {
       return;
     }
 
+    if (stream.receivedChunks < stream.total) {
+      this.log(
+        'warn',
+        `[stream] Transfer finished with ${stream.receivedChunks}/${stream.total} chunks.`,
+      );
+    }
+
     let data;
     try {
       data = JSON.parse(stream.parts.join(''));
     } catch (error) {
+      this.#failedCount += 1;
       this.log('error', '[stream] Failed to parse payload', error);
       return;
     }
+
+    this.#completedCount += 1;
 
     // Dispatch to the local listeners only. `socket.emit` would send the
     // payload back to the server instead of notifying this tab.
@@ -316,11 +474,56 @@ class TinySocketStreamClient extends TinyDebugger {
   };
 
   /**
+   * Drops a pending transfer and records the failure.
+   *
+   * @param {string} id - Transfer id.
+   * @param {string} reason - Human readable cause, used in the log entry.
+   * @returns {void}
+   */
+  #failStream(id, reason) {
+    this.#streams.delete(id);
+    this.#failedCount += 1;
+    this.log('error', `[stream] Transfer "${id}" was discarded: ${reason}`);
+  }
+
+  /**
+   * Builds an immutable snapshot of a pending transfer.
+   *
+   * @param {string} id - Transfer id.
+   * @param {PendingStream} stream - Transfer state.
+   * @returns {StreamSnapshot} A detached copy, safe to mutate.
+   */
+  #toSnapshot(id, stream) {
+    const now = Date.now();
+    /** @type {number[]} */
+    const missingIndexes = [];
+
+    for (let index = 0; index < stream.total; index += 1) {
+      if (missingIndexes.length >= MAX_REPORTED_GAPS) break;
+      if (stream.parts[index] === undefined) missingIndexes.push(index);
+    }
+
+    return {
+      id,
+      event: stream.event,
+      total: stream.total,
+      receivedChunks: stream.receivedChunks,
+      receivedBytes: stream.receivedBytes,
+      progress: stream.receivedChunks / stream.total,
+      startedAt: stream.startedAt,
+      updatedAt: stream.updatedAt,
+      elapsedMs: now - stream.startedAt,
+      idleMs: now - stream.updatedAt,
+      missingIndexes,
+    };
+  }
+
+  /**
    * Creates a client bound to a single Socket connection.
    *
    * @param {SocketBase} socket - Socket instance whose events will be observed.
    * @param {Partial<EventNames>} [socketNames] - Overrides for the default event names.
-   * @param {TinyDebuggerOptions} [options]
+   * @param {TinySocketStreamClientOptions} [options] - Debug and stream options.
    * @throws {TypeError} When `socket` does not implement `on`, `off` and `listeners`.
    * @throws {TypeError} When `socketNames` is not a plain object.
    * @throws {TypeError} When any `socketNames` entry is not a non-empty string.
@@ -333,12 +536,104 @@ class TinySocketStreamClient extends TinyDebugger {
       useLogColors: options.useLogColors ?? false,
     });
 
+    this.#maxStreamBytes = assertMaxStreamBytes(options.maxStreamBytes ?? Infinity);
+
     this.#socket = assertSocket(socket);
     this.#socketNames = resolveEventNames(socketNames);
 
     this.#socket.on(this.#socketNames.streamStart, this.#handleStreamStart);
     this.#socket.on(this.#socketNames.streamChunk, this.#handleStreamChunk);
     this.#socket.on(this.#socketNames.streamEnd, this.#handleStreamEnd);
+  }
+
+  /**
+   * Maximum amount of UTF-8 bytes a single reassembled payload may reach.
+   *
+   * @returns {number} The configured limit, or `Infinity` when unlimited.
+   */
+  get maxStreamBytes() {
+    return this.#maxStreamBytes;
+  }
+
+  /**
+   * Updates the byte limit. Transfers already in memory are not revalidated.
+   *
+   * @param {number} value - New limit in bytes. Use `Infinity` to disable it.
+   * @returns {void}
+   * @throws {RangeError} When `value` is not a number greater than or equal to zero.
+   */
+  set maxStreamBytes(value) {
+    this.#maxStreamBytes = assertMaxStreamBytes(value);
+  }
+
+  /**
+   * Lists every transfer that is still being received.
+   *
+   * @returns {StreamSnapshot[]} One snapshot per pending transfer.
+   */
+  getStreams() {
+    return [...this.#streams].map(([id, stream]) => this.#toSnapshot(id, stream));
+  }
+
+  /**
+   * Reads a single pending transfer.
+   *
+   * @param {string} id - Transfer id.
+   * @returns {StreamSnapshot | null} The snapshot, or `null` when the id is unknown.
+   * @throws {TypeError} When `id` is not a non-empty string.
+   */
+  getStream(id) {
+    assertNonEmptyString(id, 'id');
+    const stream = this.#streams.get(id);
+    return stream ? this.#toSnapshot(id, stream) : null;
+  }
+
+  /**
+   * Builds the full diagnostics report of this client.
+   *
+   * @returns {StreamReport} Aggregated counters plus one snapshot per pending transfer.
+   */
+  getReport() {
+    const streams = this.getStreams();
+
+    return {
+      pending: streams.length,
+      pendingBytes: streams.reduce((total, stream) => total + stream.receivedBytes, 0),
+      peakStreamBytes: this.#peakStreamBytes,
+      maxStreamBytes: this.#maxStreamBytes,
+      started: this.#startedCount,
+      completed: this.#completedCount,
+      failed: this.#failedCount,
+      aborted: this.#abortedCount,
+      chunksReceived: this.#chunksReceived,
+      bytesReceived: this.#bytesReceived,
+      streams,
+    };
+  }
+
+  /**
+   * Drops a single pending transfer.
+   *
+   * @param {string} id - Transfer id.
+   * @returns {boolean} `true` when a transfer was dropped.
+   * @throws {TypeError} When `id` is not a non-empty string.
+   */
+  abortStream(id) {
+    assertNonEmptyString(id, 'id');
+    if (!this.#streams.delete(id)) return false;
+    this.#abortedCount += 1;
+    return true;
+  }
+
+  /**
+   * Drops every pending transfer without touching the socket listeners.
+   *
+   * @returns {number} Amount of dropped transfers.
+   */
+  clearStreams() {
+    const amount = this.#streams.size;
+    this.#streams.clear();
+    return amount;
   }
 
   /**
