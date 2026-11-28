@@ -53,7 +53,7 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  */
 
 /**
- * Minimal structural type for the Socket.IO methods used by this class.
+ * Minimal structural type for the Socket methods used by this class.
  *
  * `socket.io` and `socket.io-client` expose incompatible overloads for `on`,
  * `off` and `listeners`, so a union of both cannot be called directly. This
@@ -96,7 +96,7 @@ function assertPlainObject(value, name) {
 }
 
 /**
- * Validates the Socket.IO instance received by the client.
+ * Validates the Socket instance received by the client.
  *
  * @template {SocketLike} SocketBase
  * @param {SocketBase} socket - Candidate instance.
@@ -210,7 +210,7 @@ function assertStreamEnd(payload) {
 }
 
 /**
- * Reassembles the chunked payloads sent by a Socket.IO server.
+ * Reassembles the chunked payloads sent by a Socket server.
  *
  * The server splits any payload above a size threshold into a
  * `stream-start` / `stream-chunk` / `stream-end` sequence. This class buffers
@@ -221,12 +221,12 @@ function assertStreamEnd(payload) {
  * @template {SocketLike} SocketBase
  *
  * @example
- * const client = new TinySocketIOStreamClient(socket);
+ * const client = new TinySocketStreamClient(socket);
  * socket.on('message', (payload) => console.log(payload));
  * // Later, when the component unmounts:
  * client.destroy();
  */
-class TinySocketIOStreamClient extends TinyDebugger {
+class TinySocketStreamClient extends TinyDebugger {
   /** @type {SocketLike} */
   #socket;
 
@@ -316,9 +316,9 @@ class TinySocketIOStreamClient extends TinyDebugger {
   };
 
   /**
-   * Creates a client bound to a single Socket.IO connection.
+   * Creates a client bound to a single Socket connection.
    *
-   * @param {SocketBase} socket - Socket.IO instance whose events will be observed.
+   * @param {SocketBase} socket - Socket instance whose events will be observed.
    * @param {Partial<EventNames>} [socketNames] - Overrides for the default event names.
    * @param {TinyDebuggerOptions} [options]
    * @throws {TypeError} When `socket` does not implement `on`, `off` and `listeners`.
@@ -388,4 +388,4 @@ class TinySocketIOStreamClient extends TinyDebugger {
   }
 }
 
-export default TinySocketIOStreamClient;
+export default TinySocketStreamClient;
