@@ -1,6 +1,26 @@
 import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 
 /**
+ * Metadata handed to a parser alongside the raw payload.
+ *
+ * @typedef {Object} StreamParserContext
+ * @property {string} id - Transfer id.
+ * @property {string} event - Event name that will be replayed to the local listeners.
+ * @property {number} total - Amount of chunks announced by `stream-start`.
+ * @property {number} receivedBytes - Sum of the UTF-8 bytes buffered.
+ * @property {number} durationMs - Milliseconds between `stream-start` and `stream-end`.
+ */
+
+/**
+ * Converts the reassembled payload into the value replayed to the listeners.
+ *
+ * May return a promise; when it does, the client awaits it before dispatching
+ * and preserves the completion order of the transfers.
+ *
+ * @typedef {(raw: string, context: StreamParserContext) => unknown | Promise<unknown>} StreamParser
+ */
+
+/**
  * Reason attached to every `stream:error` event.
  *
  * @typedef {'invalid-start' | 'invalid-chunk' | 'invalid-end' | 'out-of-range' | 'limit-exceeded' | 'parse-error' | 'restarted' | 'unknown-stream'} StreamErrorCode
@@ -42,6 +62,7 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * @property {number} receivedBytes - Sum of the UTF-8 bytes stored.
  * @property {number} durationMs - Milliseconds between `stream-start` and `stream-end`.
  * @property {unknown} data - Parsed payload that was replayed.
+ * @property {string} parser - Name of the parser that produced `data`.
  */
 
 /**
@@ -106,6 +127,7 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
  * @property {number} [maxStreamBytes=Infinity] - Maximum amount of UTF-8 bytes a single reassembled payload may reach. Use `Infinity` to disable the limit.
  * @property {number} [maxReportedGaps=Infinity] - Maximum amount of missing chunk positions listed by `StreamSnapshot.missingIndexes`. Use `Infinity` to list every gap.
+ * @property {Record<string, StreamParser>} [parsers={}] - Parser per event name. Use `'*'` to set the fallback. Defaults to `JSON.parse`.
  */
 
 /**
@@ -216,6 +238,19 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 /** @type {TextEncoder | null} */
 let sharedEncoder = null;
 
+/** Key used to register the fallback parser. */
+const STREAM_PARSER_WILDCARD = '*';
+
+/**
+ * Fallback parser, used when no parser is registered for an event.
+ *
+ * Wrapped in an arrow function on purpose: passing `JSON.parse` directly would
+ * forward the context object as the `reviver` argument.
+ *
+ * @type {StreamParser}
+ */
+const DEFAULT_STREAM_PARSER = (raw) => JSON.parse(raw);
+
 /**
  * Counts the UTF-8 bytes of a string.
  *
@@ -226,6 +261,31 @@ function byteLength(value) {
   if (typeof TextEncoder === 'undefined') return value.length;
   sharedEncoder ??= new TextEncoder();
   return sharedEncoder.encode(value).length;
+}
+
+/**
+ * Validates the `parsers` option and copies it into a `Map`.
+ *
+ * @param {unknown} parsers - Value received by the constructor.
+ * @returns {Map<string, StreamParser>} A detached copy, safe to mutate.
+ * @throws {TypeError} When `parsers` is not a plain object.
+ * @throws {TypeError} When any entry is not a function.
+ */
+function resolveParsers(parsers) {
+  const source = assertPlainObject(parsers, 'parsers');
+
+  /** @type {Map<string, StreamParser>} */
+  const resolved = new Map();
+
+  for (const [event, parser] of Object.entries(source)) {
+    if (typeof parser !== 'function') {
+      throw new TypeError(`"parsers.${event}" must be a function.`);
+    }
+
+    resolved.set(event, /** @type {StreamParser} */ (parser));
+  }
+
+  return resolved;
 }
 
 /**
@@ -439,6 +499,16 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    */
   #streams = new Map();
 
+  /**
+   * Parsers registered per event name. The `'*'` key is the fallback.
+   *
+   * @type {Map<string, StreamParser>}
+   */
+  #parsers = new Map();
+
+  /** @type {Promise<void>} */
+  #parseQueue = Promise.resolve();
+
   /** @type {boolean} */
   #destroyed = false;
 
@@ -631,31 +701,96 @@ class TinySocketStreamClient extends TypedTinyDebugger {
       );
     }
 
-    let data;
-    try {
-      data = JSON.parse(stream.parts.join(''));
-    } catch (error) {
-      this.#failedCount += 1;
-      this.#emitError(id, 'parse-error', 'payload is not valid JSON.', error);
-      return;
-    }
+    const parser = this.#resolveParser(stream.event);
 
-    this.#completedCount += 1;
-
-    this.#emit('stream:end', {
+    /** @type {StreamParserContext} */
+    const context = {
       id,
       event: stream.event,
       total: stream.total,
       receivedBytes: stream.receivedBytes,
       durationMs: Date.now() - stream.startedAt,
+    };
+
+    this.#enqueue(() => this.#finishStream(stream, stream.parts.join(''), parser, context));
+  };
+
+  /**
+   * Runs the parser and replays the result to the local listeners.
+   *
+   * Never throws: every failure becomes a `stream:error` event, so the parse
+   * queue is never left in a rejected state.
+   *
+   * @param {PendingStream} stream - Transfer that just finished.
+   * @param {string} raw - Reassembled payload.
+   * @param {StreamParser} parser - Parser resolved for this event name.
+   * @param {StreamParserContext} context - Metadata handed to the parser.
+   * @returns {Promise<void>} Resolves once the listeners were notified.
+   */
+  async #finishStream(stream, raw, parser, context) {
+    let data;
+    try {
+      data = await parser(raw, context);
+    } catch (error) {
+      this.#failedCount += 1;
+      this.#emitError(
+        context.id,
+        'parse-error',
+        `the "${context.event}" parser rejected the payload.`,
+        error,
+      );
+      return;
+    }
+
+    // `destroy()` may have run while an async parser was pending.
+    if (this.#destroyed) return;
+
+    this.#completedCount += 1;
+
+    this.#emit('stream:end', {
+      id: context.id,
+      event: stream.event,
+      total: stream.total,
+      receivedBytes: stream.receivedBytes,
+      durationMs: Date.now() - stream.startedAt,
+      parser: parser.name || 'anonymous',
       data,
     });
 
     // Dispatch to the local listeners only. `socket.emit` would send the
     // payload back to the server instead of notifying this tab.
-    for (const listener of this.#socket.listeners(stream.event)) listener(data);
-  };
+    for (const listener of this.#socket.listeners(stream.event)) {
+      try {
+        listener(data);
+      } catch (error) {
+        this.log('error', `[stream] A "${stream.event}" listener threw.`, error);
+      }
+    }
+  }
 
+  /**
+   * Picks the parser for an event name.
+   *
+   * Resolution order: exact match, then the `'*'` wildcard, then `JSON.parse`.
+   *
+   * @param {string} event - Event name that will be replayed.
+   * @returns {StreamParser} The parser to use.
+   */
+  #resolveParser(event) {
+    return (
+      this.#parsers.get(event) ?? this.#parsers.get(STREAM_PARSER_WILDCARD) ?? DEFAULT_STREAM_PARSER
+    );
+  }
+
+  /**
+   * Serializes the parsers so async ones cannot reorder the dispatches.
+   *
+   * @param {() => Promise<void>} task - Work to run after the previous parse.
+   * @returns {void}
+   */
+  #enqueue(task) {
+    this.#parseQueue = this.#parseQueue.then(task, task);
+  }
   /**
    * Emits an event without letting a broken plugin break the socket handler.
    *
@@ -766,6 +901,10 @@ class TinySocketStreamClient extends TypedTinyDebugger {
     this.#maxStreamBytes = assertMaxStreamBytes(options.maxStreamBytes ?? Infinity);
     this.#maxReportedGaps = assertMaxReportedGaps(options.maxReportedGaps ?? Infinity);
 
+    this.#maxStreamBytes = assertMaxStreamBytes(options.maxStreamBytes ?? Infinity);
+    this.#maxReportedGaps = assertMaxReportedGaps(options.maxReportedGaps ?? Infinity);
+    this.#parsers = resolveParsers(options.parsers ?? {});
+
     this.#socket.on(this.#socketNames.streamStart, this.#handleStreamStart);
     this.#socket.on(this.#socketNames.streamChunk, this.#handleStreamChunk);
     this.#socket.on(this.#socketNames.streamEnd, this.#handleStreamEnd);
@@ -875,6 +1014,59 @@ class TinySocketStreamClient extends TypedTinyDebugger {
     this.#emit('stream:clear', { amount: ids.length, ids });
 
     return ids.length;
+  }
+
+  /**
+   * Registers (or replaces) the parser of an event name.
+   *
+   * @param {string} event - Event name, or `'*'` to set the fallback parser.
+   * @param {StreamParser} parser - Function that converts the raw payload.
+   * @returns {this} The same instance, to allow chaining.
+   * @throws {TypeError} When `event` is not a non-empty string.
+   * @throws {TypeError} When `parser` is not a function.
+   */
+  registerParser(event, parser) {
+    assertNonEmptyString(event, 'event');
+
+    if (typeof parser !== 'function') {
+      throw new TypeError('"parser" must be a function.');
+    }
+
+    this.#parsers.set(event, parser);
+    return this;
+  }
+
+  /**
+   * Removes the parser of an event name.
+   *
+   * @param {string} event - Event name, or `'*'` to remove the fallback parser.
+   * @returns {boolean} `true` when a parser was removed.
+   * @throws {TypeError} When `event` is not a non-empty string.
+   */
+  unregisterParser(event) {
+    assertNonEmptyString(event, 'event');
+    return this.#parsers.delete(event);
+  }
+
+  /**
+   * Registered parsers, keyed by event name.
+   *
+   * @returns {Map<string, StreamParser>} A defensive copy, safe to mutate.
+   */
+  get parsers() {
+    return new Map(this.#parsers);
+  }
+
+  /**
+   * Resolves once every queued parser has settled.
+   *
+   * Useful for tests and for `beforeunload` handlers that need to know whether
+   * a payload is still being decoded.
+   *
+   * @returns {Promise<void>} Resolves when the queue is empty.
+   */
+  async flush() {
+    await this.#parseQueue;
   }
 
   /**
