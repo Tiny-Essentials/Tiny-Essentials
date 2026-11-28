@@ -221,12 +221,12 @@ function assertStreamEnd(payload) {
  * @template {SocketLike} SocketBase
  *
  * @example
- * const client = new TinySocketIOStream(socket);
+ * const client = new TinySocketIOStreamClient(socket);
  * socket.on('message', (payload) => console.log(payload));
  * // Later, when the component unmounts:
  * client.destroy();
  */
-class TinySocketIOStream extends TinyDebugger {
+class TinySocketIOStreamClient extends TinyDebugger {
   /** @type {SocketLike} */
   #socket;
 
@@ -388,4 +388,4 @@ class TinySocketIOStream extends TinyDebugger {
   }
 }
 
-export default TinySocketIOStream;
+export default TinySocketIOStreamClient;
