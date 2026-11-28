@@ -1,4 +1,3 @@
-import { Socket } from 'socket.io-client';
 import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 
 /**
@@ -54,6 +53,19 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  */
 
 /**
+ * Minimal structural type for the Socket.IO methods used by this class.
+ *
+ * `socket.io` and `socket.io-client` expose incompatible overloads for `on`,
+ * `off` and `listeners`, so a union of both cannot be called directly. This
+ * interface keeps the class usable with either one.
+ *
+ * @typedef {Object} SocketLike
+ * @property {(event: string, listener: (...args: any[]) => void) => unknown} on - Registers an event listener.
+ * @property {(event: string, listener: (...args: any[]) => void) => unknown} off - Removes an event listener.
+ * @property {(event: string) => ((...args: any[]) => void)[]} listeners - Lists the listeners of an event.
+ */
+
+/**
  * Asserts that a value is a non-empty string.
  *
  * @param {unknown} value - Value under test.
@@ -81,6 +93,26 @@ function assertPlainObject(value, name) {
     throw new TypeError(`"${name}" must be a plain object.`);
   }
   return /** @type {Record<string, unknown>} */ (value);
+}
+
+/**
+ * Validates the Socket.IO instance received by the client.
+ *
+ * @template {SocketLike} SocketBase
+ * @param {SocketBase} socket - Candidate instance.
+ * @returns {SocketBase} The same instance, narrowed to `Socket`.
+ * @throws {TypeError} When `socket` does not implement `on`, `off` and `listeners`.
+ */
+function assertSocket(socket) {
+  const candidate = assertPlainObject(socket, 'socket');
+
+  for (const method of ['on', 'off', 'listeners']) {
+    if (typeof candidate[method] !== 'function') {
+      throw new TypeError(`"socket.${method}" must be a function.`);
+    }
+  }
+
+  return socket;
 }
 
 /**
@@ -186,14 +218,16 @@ function assertStreamEnd(payload) {
  * listeners registered on the same socket, so the rest of the application keeps
  * using plain `socket.on('some-event', handler)`.
  *
+ * @template {SocketLike} SocketBase
+ *
  * @example
- * const client = new TinySocketIOStreamClient(socket);
+ * const client = new TinySocketIOStream(socket);
  * socket.on('message', (payload) => console.log(payload));
  * // Later, when the component unmounts:
  * client.destroy();
  */
-class TinySocketIOStreamClient extends TinyDebugger {
-  /** @type {Socket} */
+class TinySocketIOStream extends TinyDebugger {
+  /** @type {SocketLike} */
   #socket;
 
   /** @type {EventNames} */
@@ -284,7 +318,7 @@ class TinySocketIOStreamClient extends TinyDebugger {
   /**
    * Creates a client bound to a single Socket.IO connection.
    *
-   * @param {Socket} socket - Socket.IO instance whose events will be observed.
+   * @param {SocketBase} socket - Socket.IO instance whose events will be observed.
    * @param {Partial<EventNames>} [socketNames] - Overrides for the default event names.
    * @param {TinyDebuggerOptions} [options]
    * @throws {TypeError} When `socket` does not implement `on`, `off` and `listeners`.
@@ -299,9 +333,7 @@ class TinySocketIOStreamClient extends TinyDebugger {
       useLogColors: options.useLogColors ?? false,
     });
 
-    if (!(socket instanceof Socket))
-      throw new TypeError("The 'socket' argument must be an instance of Socket.IO.");
-    this.#socket = socket;
+    this.#socket = assertSocket(socket);
     this.#socketNames = resolveEventNames(socketNames);
 
     this.#socket.on(this.#socketNames.streamStart, this.#handleStreamStart);
@@ -356,4 +388,4 @@ class TinySocketIOStreamClient extends TinyDebugger {
   }
 }
 
-export default TinySocketIOStreamClient;
+export default TinySocketIOStream;
