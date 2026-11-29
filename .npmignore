@@ -6,6 +6,7 @@ build.mjs
 dist/v1/libs/utils/examples
 dist-sw
 dist-worker
+changelog
 src
 test
 temp
