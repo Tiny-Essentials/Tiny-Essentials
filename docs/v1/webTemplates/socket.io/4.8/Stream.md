@@ -10,7 +10,7 @@
 - [Why Would I Use This?](#-why-would-i-use-this)
 - [How It Works](#-how-it-works)
 - [Quick Start](#-quick-start)
-- [Server API](#-server-api)
+- [Server API](#️-server-api)
   - [`new TinySocketStreamServer(options)`](#new-tinysocketstreamserveroptions)
   - [`server.emitStreamed(emit, eventName, data, options?)`](#serveremitstreamedemit-eventname-data-options)
   - [`server.createStreamEmit(emit, options?)`](#servercreatestreamemitemit-options)
