@@ -95,6 +95,19 @@ const SERIALIZER_WILDCARD = '*';
 const DEFAULT_SERIALIZER = (data) => JSON.stringify(data);
 
 /**
+ * Builds the error thrown when a transfer is aborted.
+ *
+ * @param {string} id - Transfer id.
+ * @param {string} reason - Why the transfer was aborted.
+ * @returns {Error} An error whose `name` is `AbortError`.
+ */
+function createAbortError(id, reason) {
+  const error = new Error(`Transfer "${id}" was aborted: ${reason}`);
+  error.name = 'AbortError';
+  return error;
+}
+
+/**
  * Validates the `serializers` option and copies it into a `Map`.
  *
  * @param {unknown} serializers - Value received by the constructor.
@@ -209,6 +222,19 @@ class TinySocketStreamServer {
   /** @type {EventNames} */
   #eventNames;
 
+  /** @type {boolean} */
+  #destroyed = false;
+
+  /** @type {AbortController} */
+  #controller = new AbortController();
+
+  /**
+   * Ids of the transfers that are currently being emitted.
+   *
+   * @type {Set<string>}
+   */
+  #active = new Set();
+
   /**
    * Serializers registered per event name. The `'*'` key is the fallback.
    *
@@ -261,6 +287,10 @@ class TinySocketStreamServer {
    * @throws {Error} When `signal` is aborted.
    */
   async emitStreamed(emit, eventName, data, options = {}) {
+    if (this.#destroyed) {
+      throw new Error('Cannot emit a stream after "destroy()" was called.');
+    }
+
     if (typeof emit !== 'function') {
       throw new TypeError('"emit" must be a function.');
     }
@@ -269,8 +299,13 @@ class TinySocketStreamServer {
 
     const threshold = assertNonNegativeNumber(options.threshold ?? this.#threshold, 'threshold');
     const chunkSize = assertPositiveInteger(options.chunkSize ?? this.#chunkSize, 'chunkSize');
-    const signal = options.signal;
     const id = options.streamId ?? randomUUID();
+
+    // `AbortSignal.any` keeps the caller signal and the instance signal in a
+    // single object, so the loop below only has to check one of them.
+    const signal = options.signal
+      ? AbortSignal.any([this.#controller.signal, options.signal])
+      : this.#controller.signal;
 
     const serializer = options.serializer ?? this.#resolveSerializer(eventName);
     const json = serializer(data, { event: eventName, id, threshold });
@@ -291,32 +326,35 @@ class TinySocketStreamServer {
 
     const total = Math.max(1, Math.ceil(json.length / chunkSize));
 
-    emit(this.#eventNames.streamStart, { id, event: eventName, total, size });
+    this.#active.add(id);
 
-    for (let index = 0; index < total; index += 1) {
-      if (signal?.aborted) {
-        const error = new Error(`Transfer "${id}" was aborted.`);
-        error.name = 'AbortError';
-        throw error;
+    try {
+      emit(this.#eventNames.streamStart, { id, event: eventName, total, size });
+
+      for (let index = 0; index < total; index += 1) {
+        if (signal.aborted) {
+          throw createAbortError(id, 'the signal was aborted.');
+        }
+
+        emit(this.#eventNames.streamChunk, {
+          id,
+          index,
+          data: json.slice(index * chunkSize, (index + 1) * chunkSize),
+        });
+
+        options.onProgress?.(index + 1, total);
+
+        if ((index + 1) % YIELD_EVERY_CHUNKS === 0) {
+          await yieldToEventLoop();
+        }
       }
 
-      emit(this.#eventNames.streamChunk, {
-        id,
-        index,
-        data: json.slice(index * chunkSize, (index + 1) * chunkSize),
-      });
-
-      options.onProgress?.(index + 1, total);
-
-      // A 200 MB payload is 3.200 chunks. Without yielding, the socket buffer
-      // grows faster than the OS can drain it and the process runs out of
-      // memory before the first byte leaves the machine.
-      if ((index + 1) % YIELD_EVERY_CHUNKS === 0) {
-        await yieldToEventLoop();
-      }
+      emit(this.#eventNames.streamEnd, { id });
+    } finally {
+      // Runs on success, on abort and on a throwing `emit`, so `#active` never
+      // leaks an id and `destroy()` never reports a transfer that already ended.
+      this.#active.delete(id);
     }
-
-    emit(this.#eventNames.streamEnd, { id });
 
     return { streamed: true, id, size, chunks: total };
   }
@@ -374,6 +412,29 @@ class TinySocketStreamServer {
   }
 
   /**
+   * Aborts every in-flight transfer and drops the registered serializers.
+   *
+   * The method is idempotent: calling it more than once is safe and returns an
+   * empty report after the first call.
+   *
+   * @returns {{ aborted: number, ids: string[] }} Ids of the aborted transfers.
+   */
+  destroy() {
+    if (this.#destroyed) {
+      return { aborted: 0, ids: [] };
+    }
+
+    this.#destroyed = true;
+    this.#controller.abort();
+
+    const ids = [...this.#active];
+    this.#active.clear();
+    this.#serializers.clear();
+
+    return { aborted: ids.length, ids };
+  }
+
+  /**
    * Registered serializers, keyed by event name.
    *
    * @returns {Map<string, StreamSerializer>} A defensive copy, safe to mutate.
@@ -389,6 +450,24 @@ class TinySocketStreamServer {
    */
   get eventNames() {
     return { ...this.#eventNames };
+  }
+
+  /**
+   * Whether `destroy()` has already run.
+   *
+   * @returns {boolean} `true` after `destroy()` has been called.
+   */
+  get destroyed() {
+    return this.#destroyed;
+  }
+
+  /**
+   * Amount of transfers that are currently being emitted.
+   *
+   * @returns {number} Number of in-flight transfers.
+   */
+  get activeCount() {
+    return this.#active.size;
   }
 
   /**
