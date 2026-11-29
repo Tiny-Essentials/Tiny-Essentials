@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Socket.io Stream — Test Console</title>
     <link rel="stylesheet" href="style.css" />
+    <script>
+      // Node.js globals used by the source modules, polyfilled for the browser.
+      if (typeof globalThis.setImmediate !== 'function') {
+        globalThis.setImmediate = (callback, ...args) => setTimeout(callback, 0, ...args);
+      }
+
+      if (typeof globalThis.Buffer === 'undefined') {
+        const encoder = new TextEncoder();
+        globalThis.Buffer = {
+          byteLength(value) {
+            return encoder.encode(String(value)).length;
+          },
+        };
+      }
+    </script>
     <script type="importmap">
       {
         "imports": {
