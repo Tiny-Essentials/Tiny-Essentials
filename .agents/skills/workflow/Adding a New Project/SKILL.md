@@ -348,7 +348,20 @@ Create `docs/v1/<same/path/as/src>/<Name>.md` with the same shape as the neighbo
     * `libs/<category>/<Name>`
 ```
 
-### 4.13. Changelog
+### 4.13. LLM documentation
+
+Nothing to do. `npm run build` runs `node build/llms.mjs`, which regenerates
+`dist/llms.txt`, `dist/llms-full.txt`, `dist/AGENTS.md` and `dist/api.json` from
+`package.json#exports` and the `docs/` folder. A module is documented as soon as it is
+exported **and** has a `docs/v1/...` page.
+
+To refresh the artifacts without a full build:
+
+```bash
+npm run docs:llm
+```
+
+### 4.14. Changelog
 
 Create the next `changelog/1/<minor>/<patch>.md` (the highest number + 1) describing the new module, with a usage snippet. Follow the tone of the existing files.
 

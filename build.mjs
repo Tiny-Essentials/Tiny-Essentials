@@ -2,6 +2,7 @@ import { execSync } from 'child_process';
 import { mkdirSync, cpSync, rmSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import { removeNodeModules } from './build/cleanNodeModules.mjs';
+import { buildLlmDocs } from './build/llms.mjs';
 
 /**
  * @typedef {Object} BuildConfiguration
@@ -173,6 +174,18 @@ class BuildManager {
   }
 
   /**
+   * Generates the LLM/agent documentation layer (`llms.txt`, `api.json`, ...).
+   */
+  #buildLlmDocs() {
+    this.#log('Generating the LLM documentation layer...', 'info');
+    const result = buildLlmDocs({ root: process.cwd(), out: this.#config.distDir });
+    this.#log(
+      `${result.entrypoints} entrypoints and ${result.docs} docs indexed (${result.files.join(', ')}).`,
+      'success',
+    );
+  }
+
+  /**
    * Removes every `node_modules` folder that ended up inside the build output.
    * They are copied from the web templates and must never be published.
    */
@@ -215,6 +228,9 @@ class BuildManager {
 
       // 6. Remove the node_modules folders copied from the web templates
       this.#cleanNodeModules();
+
+      // 7. LLM/agent documentation (llms.txt, api.json, AGENTS.md, ...)
+      this.#buildLlmDocs();
 
       this.#log('Build process completed successfully!', 'success');
     } catch (error) {

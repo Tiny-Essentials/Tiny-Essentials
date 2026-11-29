@@ -55,6 +55,7 @@ import testBasicsPromise from './libs/TinyBasicsPromise.mjs';
 import testBasicsText from './libs/TinyBasicsText.mjs';
 import testUserActivation from './libs/TinyUserActivationDetector.mjs';
 import testTinySocketStream from './libs/TinySocketStream.mjs';
+import testLlmDocs from './libs/LlmDocs.mjs';
 
 new TinyPkgExportValidator('../package.json', '../')
   .execCommandTester(
@@ -114,6 +115,7 @@ new TinyPkgExportValidator('../package.json', '../')
       basicsText: testBasicsText,
       userActivation: testUserActivation,
       socketStream: testTinySocketStream,
+      llmDocs: testLlmDocs,
     },
     process.argv,
   )

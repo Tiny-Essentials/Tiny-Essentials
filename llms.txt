@@ -1,0 +1,46 @@
+# tiny-essentials
+
+> Zero-dependency collection of small, focused JavaScript utilities (200+ entrypoints):
+> arrays, colors, clocks, storage, HTML/DOM helpers, file system, service workers, web
+> workers, games, media, routers, plugins and more. Ships ESM, CommonJS and TypeScript
+> declarations.
+
+## Start here
+
+- [AGENTS.md](./AGENTS.md): how the repository is organized and how to change it
+- [docs/v1/README.md](./docs/v1/README.md): full documentation index
+- [docs/v1/Exports.md](./docs/v1/Exports.md): every public subpath, grouped by category
+
+## Generated for consumers
+
+Running `npm run docs:llm` (or `npm run build`) writes the same information inside
+`dist/`, which is what gets published to npm:
+
+- `dist/llms.txt` — index of every entrypoint with a one line summary
+- `dist/llms-full.txt` — every documentation file concatenated
+- `dist/AGENTS.md` — usage guide for coding agents
+- `dist/api.json` — machine readable index (entrypoints, symbols, types, docs)
+
+## Install
+
+```bash
+npm install tiny-essentials
+```
+
+## Import rules
+
+Import the deepest subpath that solves the problem — the root entrypoint re-exports
+everything and defeats tree-shaking.
+
+```js
+// ❌ pulls the whole library
+import { TinyCloner } from 'tiny-essentials';
+
+// ✅ only the module you need
+import TinyCloner from 'tiny-essentials/libs/utils/TinyCloner';
+```
+
+## Optional
+
+- [Changelog](./changelog): one file per release
+- [License](./LICENSE): LGPL-3.0

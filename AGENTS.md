@@ -1,0 +1,149 @@
+# AGENTS.md — Working on Tiny Essentials
+
+This file tells AI coding agents (Roo Code, Cline, Copilot, Cursor, Codex, …) how this
+repository is organized and what has to be touched when something changes.
+
+> **Consuming the package?** You are in the wrong file. Read
+> [`dist/AGENTS.md`](./dist/AGENTS.md) (generated) or [`llms.txt`](./llms.txt) instead.
+> This file is about **maintaining** the repository.
+
+---
+
+## 1. What this project is
+
+`tiny-essentials` is a zero-dependency JavaScript utility library published to npm as a
+**multi-entrypoint package**: 200+ subpaths, each one a small module you can import on its
+own. There is no runtime dependency — everything is plain ESM with JSDoc types, compiled to
+ESM + CJS + `.d.mts` by `tsc` and bundled by Rollup/Webpack.
+
+|                 |                                                              |
+| :-------------- | :----------------------------------------------------------- |
+| Language        | JavaScript (ESM) + JSDoc, checked by `tsc` (`checkJs: true`) |
+| Node            | >= 20 (CI runs 20, 22 and 24)                                |
+| Package manager | npm                                                          |
+| Output          | `dist/` (never committed)                                    |
+| License         | LGPL-3.0                                                     |
+
+---
+
+## 2. Repository map
+
+```
+.
+├── src/                        # everything that is published (compiled into dist/)
+│   ├── global.d.ts             # ambient types shared by the whole project
+│   ├── _/                      # tiny internal helpers (numbers.mjs, ...)
+│   └── v1/
+│       ├── index.mjs           # root barrel — re-exports the whole public API
+│       ├── basics/             # pure helpers, no DOM, no Node APIs
+│       ├── regexp/             # regex builders and validators
+│       ├── fileManager/        # fs wrappers (normalFuncs / asyncFuncs)
+│       ├── jsdoc/              # types only (EventEmitter)
+│       ├── scss/               # stylesheets shipped as css/*.css
+│       ├── webTemplates/       # optional integrations (bootstrap, vite, ag-psd, ...)
+│       └── libs/               # everything else, grouped by category
+│           ├── array/  color/  fs/  game/  html/  math/  media/
+│           └── plugin/ router/ storage/ sw/ text/ tools/ utils/ worker/
+├── build/                      # build helpers (sass, scss, hash verify, llms, ...)
+├── build.mjs                   # build orchestrator (npm run build)
+├── docs/                       # hand-written Markdown documentation (published)
+├── test/                       # Node test-suite + browser playground
+├── types/                      # extra ambient declarations
+├── changelog/                  # one file per release: changelog/<major>/<minor>/<patch>.md
+└── .agents/skills/             # repo skills (see section 7)
+```
+
+---
+
+## 3. The build pipeline
+
+`npm run build` runs [`build.mjs`](./build.mjs), which executes, in order:
+
+| #   | Step                 | Command                                                      |
+| :-- | :------------------- | :----------------------------------------------------------- |
+| 1   | Service worker types | `tsc -p src/v1/libs/sw/service/tsconfig.json`                |
+| 2   | Web worker types     | `tsc -p src/v1/libs/worker/engine/tsconfig.json`             |
+| 3   | Main types + emit    | `tsc -p tsconfig.json`                                       |
+| 4   | Styles               | `node build/sass.mjs && node build/scss.mjs`                 |
+| 5   | Bundles              | `rollup -c` then `webpack --mode production`                 |
+| 6   | PWA assets           | copies the service worker / worker output into `dist/`       |
+| 7   | Cleanup              | removes every `node_modules` copied from `webTemplates`      |
+| 8   | **LLM docs**         | `node build/llms.mjs` → `dist/llms.txt`, `dist/AGENTS.md`, … |
+
+`dist/` is generated. Never edit it by hand and never commit it.
+
+---
+
+## 4. Adding or changing a module
+
+The full checklist lives in
+[`.agents/skills/workflow/Adding a New Project/SKILL.md`](./.agents/skills/workflow/Adding%20a%20New%20Project/SKILL.md).
+Short version:
+
+1. Create the source under `src/v1/...` with full JSDoc (`@typedef` for every option bag).
+2. Export it from `src/v1/index.mjs` (skip when the module is subpath-only).
+3. Add the subpath to `package.json#exports` — `types`, `require` and `import`.
+4. Add a browser global to `webpack.config.mjs` **only** if the module must be reachable
+   from a `<script>` tag.
+5. Write `test/libs/<Name>.mjs`, register it in `test/index.mjs` and add a
+   `test:mjs:<name>` script to `package.json`.
+6. Write `docs/v1/<same/path/as/src>/<Name>.md` and link it from `docs/v1/README.md`
+   and `docs/v1/Exports.md`.
+7. Add `changelog/1/<minor>/<patch>.md`.
+8. Run `npm run build && npm test`.
+
+`npm run check-exports` (part of `npm test`) validates that every path in
+`package.json#exports` exists on disk — a green build with a red `check-exports` means a
+file was not emitted.
+
+---
+
+## 5. Conventions that break the build
+
+| Rule                                             | Why                                                      |
+| :----------------------------------------------- | :------------------------------------------------------- |
+| Never use `@readonly` on a getter                | `tsc` fails with `TS1024`. Use `@returns {T}`.           |
+| Every public symbol needs JSDoc                  | `checkJs` is on and declarations are emitted from JSDoc. |
+| Prettier: `printWidth: 100`, `singleQuote: true` | `npm run prettier`                                       |
+| No new runtime dependency                        | The package ships with zero dependencies.                |
+| `src/v1/basics/` must stay DOM/Node free         | It is imported by browser and Node entrypoints alike.    |
+| Use `src/v1/basics/objChecker.mjs`               | Do not hand-roll `typeof`/`instanceof` checks.           |
+
+---
+
+## 6. Tests
+
+```bash
+npm run build          # required first: the suite imports from dist/
+npm test               # mjs + cjs + js + check-exports
+npm run test:mjs       # Node ESM suite only
+npm run test:mjs:color # a single module
+npm run dev            # browser playground on test/html
+```
+
+---
+
+## 7. Agent skills in this repository
+
+Reusable procedures live in [`.agents/skills`](./.agents/skills):
+
+| Skill                                                                                                                              | Use it when                                                       |
+| :--------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+| [`workflow/Adding a New Project`](./.agents/skills/workflow/Adding%20a%20New%20Project/SKILL.md)                                   | Adding any new public module end to end.                          |
+| [`basics/Object & Type Checking (objChecker)`](<./.agents/skills/basics/Object%20%26%20Type%20Checking%20(objChecker)/SKILL.md>)   | You are about to write `typeof` / `instanceof` / `Array.isArray`. |
+| [`jsdoc/Typed EventEmitter (ICustomEventEmitter)`](<./.agents/skills/jsdoc/Typed%20EventEmitter%20(ICustomEventEmitter)/SKILL.md>) | A class extends `TinyDebugger` / `EventEmitter`.                  |
+
+---
+
+## 8. Documentation for LLMs
+
+Two different audiences, two different files:
+
+| File                                                                     | Audience                          | Generated by       |
+| :----------------------------------------------------------------------- | :-------------------------------- | :----------------- |
+| `AGENTS.md` (this file)                                                  | Someone **changing** the repo     | Hand written       |
+| `dist/AGENTS.md`, `dist/llms.txt`, `dist/llms-full.txt`, `dist/api.json` | Someone **consuming** the package | `npm run docs:llm` |
+
+`npm run docs:llm` regenerates the consumer-facing files without running the whole build.
+It reads `package.json#exports` and `docs/`, so a new module is documented as soon as it is
+exported and documented.
