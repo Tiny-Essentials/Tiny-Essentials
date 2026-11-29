@@ -243,7 +243,7 @@ function yieldToEventLoop() {
  * `stream-end`. The client rebuilds the string and only then parses it, so the
  * browser never blocks for long and every packet stays well under the transport
  * limit.
- * 
+ *
  * @template {EmitTarget|null} IO
  */
 class TinySocketStreamServer {
@@ -294,8 +294,8 @@ class TinySocketStreamServer {
     this.#chunkSize = assertPositiveInteger(options.chunkSize ?? DEFAULT_CHUNK_SIZE, 'chunkSize');
     this.#eventNames = resolveEventNames(options.eventNames);
     this.#serializers = resolveSerializers(options.serializers ?? {});
-    options.io === null ? null : assertEmitTarget(options.io, 'io');
-    this.#io = options.io;
+    if (options.io !== null && options.io !== undefined) assertEmitTarget(options.io, 'io');
+    this.#io = /** @type {IO} */ (options.io ?? null);
   }
 
   /**
