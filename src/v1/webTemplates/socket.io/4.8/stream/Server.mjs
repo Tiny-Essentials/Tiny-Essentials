@@ -1,6 +1,24 @@
 import { randomUUID } from 'crypto';
 
 /**
+ * Metadata handed to a serializer.
+ *
+ * @typedef {Object} StreamSerializerContext
+ * @property {string} event - Event name the client will receive.
+ * @property {string} id - Transfer id.
+ * @property {number} threshold - Threshold in bytes, after the overrides were applied.
+ */
+
+/**
+ * Converts the payload into the string that will be sliced into chunks.
+ *
+ * Must be synchronous: the protocol announces the total size in `stream-start`,
+ * so the whole payload has to exist in memory before the first chunk is sent.
+ *
+ * @typedef {(data: unknown, context: StreamSerializerContext) => string} StreamSerializer
+ */
+
+/**
  * Names of the socket events used by the chunked stream protocol.
  *
  * @typedef {Object} EventNames
@@ -29,6 +47,7 @@ import { randomUUID } from 'crypto';
  * @property {AbortSignal} [signal] - Cancels the transfer between chunks.
  * @property {(data: unknown) => string} [serializer] - Converts the payload to a string. Defaults to `JSON.stringify`.
  * @property {(sent: number, total: number) => void} [onProgress] - Called after each chunk.
+ * @property {StreamSerializer} [serializer] - Overrides the registered serializer for this call only.
  */
 
 /**
@@ -38,6 +57,7 @@ import { randomUUID } from 'crypto';
  * @property {number} [threshold] - Default threshold, in bytes.
  * @property {number} [chunkSize] - Default chunk size, in characters.
  * @property {Partial<EventNames>} [eventNames] - Overrides for the default event names.
+ * @property {Record<string, StreamSerializer>} [serializers] - Serializer per event name. Use `'*'` to set the fallback. Defaults to `JSON.stringify`.
  */
 
 /** Payloads above this size, in bytes, are split into chunks. */
@@ -60,6 +80,46 @@ const DEFAULT_EVENT_NAMES = Object.freeze({
   streamChunk: 'stream-chunk',
   streamEnd: 'stream-end',
 });
+
+/** Key used to register the fallback serializer. */
+const SERIALIZER_WILDCARD = '*';
+
+/**
+ * Fallback serializer, used when no serializer is registered for an event.
+ *
+ * Wrapped in an arrow function on purpose: passing `JSON.stringify` directly
+ * would forward the context object as the `replacer` argument.
+ *
+ * @type {StreamSerializer}
+ */
+const DEFAULT_SERIALIZER = (data) => JSON.stringify(data);
+
+/**
+ * Validates the `serializers` option and copies it into a `Map`.
+ *
+ * @param {unknown} serializers - Value received by the constructor.
+ * @returns {Map<string, StreamSerializer>} A detached copy, safe to mutate.
+ * @throws {TypeError} When `serializers` is not a plain object.
+ * @throws {TypeError} When any entry is not a function.
+ */
+function resolveSerializers(serializers) {
+  if (serializers === null || typeof serializers !== 'object' || Array.isArray(serializers)) {
+    throw new TypeError('"serializers" must be a plain object.');
+  }
+
+  /** @type {Map<string, StreamSerializer>} */
+  const resolved = new Map();
+
+  for (const [event, serializer] of Object.entries(serializers)) {
+    if (typeof serializer !== 'function') {
+      throw new TypeError(`"serializers.${event}" must be a function.`);
+    }
+
+    resolved.set(event, /** @type {StreamSerializer} */ (serializer));
+  }
+
+  return resolved;
+}
 
 /**
  * Asserts that a value is a positive integer.
@@ -150,6 +210,13 @@ class TinySocketStreamServer {
   #eventNames;
 
   /**
+   * Serializers registered per event name. The `'*'` key is the fallback.
+   *
+   * @type {Map<string, StreamSerializer>}
+   */
+  #serializers = new Map();
+
+  /**
    * @param {TinySocketStreamServerOptions} [options] - Defaults for every transfer.
    * @throws {RangeError} When `threshold` or `chunkSize` is invalid.
    * @throws {TypeError} When `eventNames` contains an invalid entry.
@@ -158,18 +225,19 @@ class TinySocketStreamServer {
     this.#threshold = assertNonNegativeNumber(options.threshold ?? DEFAULT_THRESHOLD, 'threshold');
     this.#chunkSize = assertPositiveInteger(options.chunkSize ?? DEFAULT_CHUNK_SIZE, 'chunkSize');
     this.#eventNames = resolveEventNames(options.eventNames);
+    this.#serializers = resolveSerializers(options.serializers ?? {});
   }
 
   /**
    * Measures the serialized size of a payload.
    *
    * @param {unknown} data - Payload to measure.
-   * @param {(data: unknown) => string} [serializer] - Serializer used to measure. Defaults to `JSON.stringify`.
+   * @param {StreamSerializer} [serializer] - Serializer used to measure. Defaults to `JSON.stringify`.
    * @returns {number} Size in bytes, or `0` when it cannot be serialized.
    */
-  static getPayloadSize(data, serializer = JSON.stringify) {
+  static getPayloadSize(data, serializer = DEFAULT_SERIALIZER) {
     try {
-      const json = serializer(data);
+      const json = serializer(data, { event: '', id: '', threshold: 0 });
       return typeof json === 'string' ? Buffer.byteLength(json, 'utf8') : 0;
     } catch {
       return 0;
@@ -201,10 +269,11 @@ class TinySocketStreamServer {
 
     const threshold = assertNonNegativeNumber(options.threshold ?? this.#threshold, 'threshold');
     const chunkSize = assertPositiveInteger(options.chunkSize ?? this.#chunkSize, 'chunkSize');
-    const serializer = options.serializer ?? JSON.stringify;
     const signal = options.signal;
+    const id = options.streamId ?? randomUUID();
 
-    const json = serializer(data);
+    const serializer = options.serializer ?? this.#resolveSerializer(eventName);
+    const json = serializer(data, { event: eventName, id, threshold });
 
     // `JSON.stringify` returns `undefined` for `undefined`, functions and
     // symbols. There is nothing to slice, so the payload goes out untouched.
@@ -221,7 +290,6 @@ class TinySocketStreamServer {
     }
 
     const total = Math.max(1, Math.ceil(json.length / chunkSize));
-    const id = options.streamId ?? randomUUID();
 
     emit(this.#eventNames.streamStart, { id, event: eventName, total, size });
 
@@ -262,12 +330,56 @@ class TinySocketStreamServer {
    */
   createStreamBroadcast(broadcast, options = {}) {
     return (roomId, eventName, data, overrides = {}) =>
-      this.emitStreamed(
-        (event, payload) => broadcast(roomId, event, payload),
-        eventName,
-        data,
-        { ...options, ...overrides },
-      );
+      this.emitStreamed((event, payload) => broadcast(roomId, event, payload), eventName, data, {
+        ...options,
+        ...overrides,
+      });
+  }
+
+  /**
+   * Registers (or replaces) the serializer of an event name.
+   *
+   * @param {string} event - Event name, or `'*'` to set the fallback serializer.
+   * @param {StreamSerializer serializer - Function that converts the payload into a string.
+   * @returns {this} The same instance, to allow chaining.
+   * @throws {TypeError} When `event` is not a non-empty string.
+   * @throws {TypeError} When `serializer` is not a function.
+   */
+  registerSerializer(event, serializer) {
+    if (typeof event !== 'string' || event.length === 0) {
+      throw new TypeError('"event" must be a non-empty string.');
+    }
+
+    if (typeof serializer !== 'function') {
+      throw new TypeError('"serializer" must be a function.');
+    }
+
+    this.#serializers.set(event, serializer);
+    return this;
+  }
+
+  /**
+   * Removes the serializer of an event name.
+   *
+   * @param {string} event - Event name, or `'*'` to remove the fallback serializer.
+   * @returns {boolean} `true` when a serializer was removed.
+   * @throws {TypeError} When `event` is not a non-empty string.
+   */
+  unregisterSerializer(event) {
+    if (typeof event !== 'string' || event.length === 0) {
+      throw new TypeError('"event" must be a non-empty string.');
+    }
+
+    return this.#serializers.delete(event);
+  }
+
+  /**
+   * Registered serializers, keyed by event name.
+   *
+   * @returns {Map<string, StreamSerializer>} A defensive copy, safe to mutate.
+   */
+  get serializers() {
+    return new Map(this.#serializers);
   }
 
   /**
@@ -277,6 +389,22 @@ class TinySocketStreamServer {
    */
   get eventNames() {
     return { ...this.#eventNames };
+  }
+
+  /**
+   * Picks the serializer for an event name.
+   *
+   * Resolution order: exact match, then the `'*'` wildcard, then `JSON.stringify`.
+   *
+   * @param {string} event - Event name that will be sent.
+   * @returns {StreamSerializer} The serializer to use.
+   */
+  #resolveSerializer(event) {
+    return (
+      this.#serializers.get(event) ??
+      this.#serializers.get(SERIALIZER_WILDCARD) ??
+      DEFAULT_SERIALIZER
+    );
   }
 
   /**
