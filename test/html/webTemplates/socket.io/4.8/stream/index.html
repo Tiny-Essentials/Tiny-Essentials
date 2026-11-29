@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Socket.io Stream — Test Console</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "events": "https://esm.sh/events@3.3.0"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Socket.io Stream <span class="tag">Test Console</span></h1>
+      <p class="subtitle">
+        Chunked payload transfer between <code>TinySocketStreamServer</code> and
+        <code>TinySocketStreamClient</code>, wired through an in-memory socket.
+      </p>
+    </header>
+
+    <main class="grid">
+      <section class="panel">
+        <h2>1. Configuration</h2>
+        <div class="field">
+          <label for="chunk-size">Chunk size (chars)</label>
+          <input id="chunk-size" type="number" min="1" value="16" />
+        </div>
+        <div class="field">
+          <label for="threshold">Threshold (bytes)</label>
+          <input id="threshold" type="number" min="0" value="0" />
+        </div>
+        <button id="btn-construct" class="btn primary">Instantiate client + server</button>
+        <p id="instance-status" class="status">Status: not instantiated</p>
+      </section>
+
+      <section class="panel">
+        <h2>2. Payload</h2>
+        <div class="field">
+          <label for="input-data">Message</label>
+          <textarea id="input-data" rows="5">Hello from the chunked stream protocol!</textarea>
+        </div>
+        <button id="btn-send" class="btn primary">Send through the stream</button>
+      </section>
+
+      <section class="panel full">
+        <h2>3. Output</h2>
+        <div class="output-actions">
+          <button id="btn-clear" class="btn ghost">Clear</button>
+        </div>
+        <pre id="output" class="console"></pre>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

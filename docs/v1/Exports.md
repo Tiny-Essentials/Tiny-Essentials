@@ -385,6 +385,11 @@ Each library can be imported separately:
 - `webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser`
 - `webTemplates/ag-psd/31.0/ProcessSolidFilters/FileInput`
 
+### 🔌 Socket.IO 4.8
+
+- `webTemplates/socket.io/4.8/stream/Client`
+- `webTemplates/socket.io/4.8/stream/Server`
+
 ---
 
 ## ✅ Import Examples

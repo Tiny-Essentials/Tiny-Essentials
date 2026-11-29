@@ -272,6 +272,10 @@ Here, you can navigate through different sections of the project. Below are the 
 
 - 🎨 **[ProcessSolidFilters](./webTemplates/ag-psd/31.0/ProcessSolidFilters.md)** — Extract solid colors from PSD layers, generate separated images per filter, and get pixel statistics in Node.js and the browser.
 
+#### 4.6. **`webTemplates/socket.io/`**
+
+- 🔌 **[Stream](./webTemplates/socket.io/4.8/Stream.md)** — Split large Socket.io payloads into small chunks on the server and reassemble them on the client, keeping every packet under the transport limit.
+
 ### 5. **`fileManager/`**
 
 - 📁 **[Main](./fileManager/main.md)** — A Node.js file/directory utility module with support for JSON, backups, renaming, size analysis, and more.

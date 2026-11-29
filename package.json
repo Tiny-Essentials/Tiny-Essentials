@@ -66,6 +66,7 @@
     "test:mjs:mediabinary": "node test/index.mjs mediaBinary",
     "test:mjs:mediacache": "node test/index.mjs mediaCache",
     "test:mjs:useractivation": "node test/index.mjs userActivation",
+    "test:mjs:socketstream": "node test/index.mjs socketStream",
     "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:tiny_fork && npm run prettier:check_exports",
     "prettier:src": "prettier --write ./src/*",
     "prettier:build": "prettier --write ./build/*",
@@ -165,6 +166,16 @@
       "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/FileInput.d.mts",
       "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/FileInput.cjs",
       "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/FileInput.mjs"
+    },
+    "./webTemplates/socket.io/4.8/stream/Client": {
+      "types": "./dist/v1/webTemplates/socket.io/4.8/stream/Client.d.mts",
+      "require": "./dist/v1/webTemplates/socket.io/4.8/stream/Client.cjs",
+      "import": "./dist/v1/webTemplates/socket.io/4.8/stream/Client.mjs"
+    },
+    "./webTemplates/socket.io/4.8/stream/Server": {
+      "types": "./dist/v1/webTemplates/socket.io/4.8/stream/Server.d.mts",
+      "require": "./dist/v1/webTemplates/socket.io/4.8/stream/Server.cjs",
+      "import": "./dist/v1/webTemplates/socket.io/4.8/stream/Server.mjs"
     },
     "./jsdoc/EventEmitter": {
       "types": "./dist/v1/jsdoc/EventEmitter.d.mts",
