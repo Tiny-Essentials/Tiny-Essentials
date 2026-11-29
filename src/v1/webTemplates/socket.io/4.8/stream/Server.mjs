@@ -1,6 +1,16 @@
 import { randomUUID } from 'crypto';
 
 /**
+ * Minimal structural type for a Socket.io emit target.
+ *
+ * `io`, `namespace` and `socket` all satisfy it, so the same option accepts
+ * any of them.
+ *
+ * @typedef {Object} EmitTarget
+ * @property {(eventName: string, payload: unknown) => unknown} emit - Sends one event to the target.
+ */
+
+/**
  * Metadata handed to a serializer.
  *
  * @typedef {Object} StreamSerializerContext
@@ -53,11 +63,13 @@ import { randomUUID } from 'crypto';
 /**
  * Options accepted by the constructor.
  *
+ * @template {EmitTarget|null} OI
  * @typedef {Object} TinySocketStreamServerOptions
  * @property {number} [threshold] - Default threshold, in bytes.
  * @property {number} [chunkSize] - Default chunk size, in characters.
  * @property {Partial<EventNames>} [eventNames] - Overrides for the default event names.
  * @property {Record<string, StreamSerializer>} [serializers] - Serializer per event name. Use `'*'` to set the fallback. Defaults to `JSON.stringify`.
+ * @property {OI} io - Default target for `createStreamBroadcastAll`. When omitted, the target must be passed on every call.
  */
 
 /** Payloads above this size, in bytes, are split into chunks. */
@@ -105,6 +117,27 @@ function createAbortError(id, reason) {
   const error = new Error(`Transfer "${id}" was aborted: ${reason}`);
   error.name = 'AbortError';
   return error;
+}
+
+/**
+ * Asserts that a value can be used as a Socket.io emit target.
+ *
+ * Accepts functions as well as objects because some wrappers expose `emit` on
+ * a callable, and both shapes work with `createStreamBroadcastAll`.
+ *
+ * @param {EmitTarget} value - Value under test.
+ * @param {string} name - Dotted name used in the error message.
+ * @returns {EmitTarget} The same value, narrowed.
+ * @throws {TypeError} When `value` does not implement `emit`.
+ */
+function assertEmitTarget(value, name) {
+  const isObject = typeof value === 'object' || typeof value === 'function';
+
+  if (value === null || !isObject || typeof value.emit !== 'function') {
+    throw new TypeError(`"${name}" must implement "emit".`);
+  }
+
+  return value;
 }
 
 /**
@@ -211,6 +244,8 @@ function yieldToEventLoop() {
  * `stream-end`. The client rebuilds the string and only then parses it, so the
  * browser never blocks for long and every packet stays well under the transport
  * limit.
+ * 
+ * @template {EmitTarget|null} IO
  */
 class TinySocketStreamServer {
   /** @type {number} */
@@ -243,15 +278,25 @@ class TinySocketStreamServer {
   #serializers = new Map();
 
   /**
-   * @param {TinySocketStreamServerOptions} [options] - Defaults for every transfer.
+   * Default target used by `createStreamBroadcastAll` when no explicit one is
+   * given. `null` means "the caller must pass one on every call".
+   *
+   * @type {IO}
+   */
+  #io;
+
+  /**
+   * @param {TinySocketStreamServerOptions<IO>} options - Defaults for every transfer.
    * @throws {RangeError} When `threshold` or `chunkSize` is invalid.
    * @throws {TypeError} When `eventNames` contains an invalid entry.
    */
-  constructor(options = {}) {
+  constructor(options) {
     this.#threshold = assertNonNegativeNumber(options.threshold ?? DEFAULT_THRESHOLD, 'threshold');
     this.#chunkSize = assertPositiveInteger(options.chunkSize ?? DEFAULT_CHUNK_SIZE, 'chunkSize');
     this.#eventNames = resolveEventNames(options.eventNames);
     this.#serializers = resolveSerializers(options.serializers ?? {});
+    options.io === null ? null : assertEmitTarget(options.io, 'io');
+    this.#io = options.io;
   }
 
   /**
@@ -415,18 +460,24 @@ class TinySocketStreamServer {
    *
    * Shorthand for `createStreamEmit((event, payload) => io.emit(event, payload))`.
    *
-   * @template {{ emit: (eventName: string, payload: unknown) => unknown }} IO
-   * @param {IO} io - Socket.io server or namespace.
+   * @param {EmitTarget} [io] - Socket.io server or namespace. Defaults to the one given to the constructor.
    * @param {StreamOptions} [options] - Defaults for every transfer.
    * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
-   * @throws {TypeError} When `io` does not implement `emit`.
+   * @throws {TypeError} When neither `io` nor the constructor option is set.
+   * @throws {TypeError} When the resolved target does not implement `emit`.
    */
   createStreamBroadcastAll(io, options = {}) {
-    if (io === null || typeof io !== 'object' || typeof io.emit !== 'function') {
-      throw new TypeError('"io" must implement "emit".');
+    const target = io ?? this.#io;
+
+    if (target === null) {
+      throw new TypeError(
+        '"io" must be provided either in the constructor or as the first argument.',
+      );
     }
 
-    return this.createStreamEmit((event, payload) => io.emit(event, payload), options);
+    const resolved = assertEmitTarget(target, 'io');
+
+    return this.createStreamEmit((event, payload) => resolved.emit(event, payload), options);
   }
 
   /**
@@ -487,6 +538,15 @@ class TinySocketStreamServer {
     this.#serializers.clear();
 
     return { aborted: ids.length, ids };
+  }
+
+  /**
+   * Default Socket.io target used by `createStreamBroadcastAll`.
+   *
+   * @returns {IO} The stored target, or `null` when there is none.
+   */
+  get io() {
+    return this.#io;
   }
 
   /**
