@@ -55,7 +55,6 @@ import { randomUUID } from 'crypto';
  * @property {number} [chunkSize] - Size of each chunk, in characters.
  * @property {string} [streamId] - Explicit transfer id. Defaults to a random UUID.
  * @property {AbortSignal} [signal] - Cancels the transfer between chunks.
- * @property {(data: unknown) => string} [serializer] - Converts the payload to a string. Defaults to `JSON.stringify`.
  * @property {(sent: number, total: number) => void} [onProgress] - Called after each chunk.
  * @property {StreamSerializer} [serializer] - Overrides the registered serializer for this call only.
  */

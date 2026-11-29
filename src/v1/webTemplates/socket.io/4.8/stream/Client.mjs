@@ -893,13 +893,8 @@ class TinySocketStreamClient extends TypedTinyDebugger {
       useLogColors: options.useLogColors ?? false,
     });
 
-    this.#maxStreamBytes = assertMaxStreamBytes(options.maxStreamBytes ?? Infinity);
-
     this.#socket = assertSocket(socket);
     this.#socketNames = resolveEventNames(socketNames);
-
-    this.#maxStreamBytes = assertMaxStreamBytes(options.maxStreamBytes ?? Infinity);
-    this.#maxReportedGaps = assertMaxReportedGaps(options.maxReportedGaps ?? Infinity);
 
     this.#maxStreamBytes = assertMaxStreamBytes(options.maxStreamBytes ?? Infinity);
     this.#maxReportedGaps = assertMaxReportedGaps(options.maxReportedGaps ?? Infinity);
@@ -923,7 +918,6 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Updates the byte limit. Transfers already in memory are not revalidated.
    *
    * @param {number} value - New limit in bytes. Use `Infinity` to disable it.
-   * @returns {void}
    * @throws {RangeError} When `value` is not a number greater than or equal to zero.
    */
   set maxStreamBytes(value) {
@@ -1082,7 +1076,6 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Updates the gap limit. Already built snapshots are not affected.
    *
    * @param {number} value - New limit. Use `Infinity` to list every gap.
-   * @returns {void}
    * @throws {RangeError} When `value` is not a non-negative integer or `Infinity`.
    */
   set maxReportedGaps(value) {
