@@ -34,6 +34,8 @@ You can install Tiny Essentials via npm:
 npm install tiny-essentials
 ```
 
+> 🛠️ **Cloning this repository?** After `npm install`, also run `npm run install:webTemplates` so the `webTemplates` projects install their own dependencies. See the **Development** section below.
+
 ### 💡 Best Practices
 
 * **For Package Developers:** If you are using `tiny-essentials` as a dependency to build another package, we recommend installing it as a development dependency:
@@ -105,6 +107,32 @@ This includes modules such as:
 These modules are preserved for backwards compatibility and may not receive further active development.
 
 ---
+
+## 🛠️ Development
+
+Clone the repository and install the root dependencies:
+
+```bash
+npm install
+```
+
+> ⚠️ **Important:** the folders inside [`src/v1/webTemplates`](./src/v1/webTemplates) are self-contained projects, each one with its own `package.json` and `node_modules`. The root `npm install` does **not** install their dependencies.
+
+So, right after `npm install`, also run:
+
+```bash
+npm run install:webTemplates
+```
+
+This script walks `src/v1/webTemplates`, finds every folder with a `package.json` and runs `npm install` inside it. Without this step the build and the tests that depend on those templates will fail.
+
+Useful options:
+
+```bash
+npm run install:webTemplates -- --dry-run      # only list the projects
+npm run install:webTemplates -- --production   # skip devDependencies
+npm run install:webTemplates -- --strict       # fail on the first error
+```
 
 ## 🤝 Contributions
 

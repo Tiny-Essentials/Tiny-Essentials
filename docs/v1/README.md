@@ -326,6 +326,8 @@ Looking for practical regex examples and migration helpers?
 
 Feel free to suggest changes, improvements, or additional features. You can fork the repository and submit a pull request!
 
+> 🛠️ **Before you start:** after `npm install`, run `npm run install:webTemplates` as well. The projects inside `src/v1/webTemplates` are self-contained and own their `package.json`, so the root install does not fetch their dependencies.
+
 ---
 
 ## 📘 Want to Know How I Use AI in My Projects?
