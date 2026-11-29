@@ -362,23 +362,78 @@ class TinySocketStreamServer {
   /**
    * Wraps a room broadcaster so it streams large payloads.
    *
-   * @param {(roomId: string, eventName: string, payload: unknown) => void} broadcast - Room broadcaster.
+   * @template {(roomId: string, eventName: string, payload: unknown) => void} Broadcast
+   * @param {Broadcast} broadcast - Room broadcaster.
    * @param {StreamOptions} [options] - Defaults for every transfer.
    * @returns {(roomId: string, eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
+   * @throws {TypeError} When `broadcast` is not a function.
    */
   createStreamBroadcast(broadcast, options = {}) {
-    return (roomId, eventName, data, overrides = {}) =>
-      this.emitStreamed((event, payload) => broadcast(roomId, event, payload), eventName, data, {
-        ...options,
-        ...overrides,
-      });
+    if (typeof broadcast !== 'function') {
+      throw new TypeError('"broadcast" must be a function.');
+    }
+
+    return (roomId, eventName, data, overrides = {}) => {
+      if (typeof roomId !== 'string' || roomId.length === 0) {
+        return Promise.reject(new TypeError('"roomId" must be a non-empty string.'));
+      }
+
+      return this.emitStreamed(
+        (event, payload) => broadcast(roomId, event, payload),
+        eventName,
+        data,
+        { ...options, ...overrides },
+      );
+    };
+  }
+
+  /**
+   * Wraps a plain emit function so it streams large payloads.
+   *
+   * This is the universal form: it accepts any `(eventName, payload) => void`
+   * sink, such as `io.emit.bind(io)`, `socket.emit.bind(socket)` or
+   * `namespace.emit.bind(namespace)`. Every other factory in this class is a
+   * specialization of this one.
+   *
+   * @template {(eventName: string, payload: unknown) => void} Emit
+   * @param {Emit} emit - Sink for the events.
+   * @param {StreamOptions} [options] - Defaults for every transfer.
+   * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
+   * @throws {TypeError} When `emit` is not a function.
+   */
+  createStreamEmit(emit, options = {}) {
+    if (typeof emit !== 'function') {
+      throw new TypeError('"emit" must be a function.');
+    }
+
+    return (eventName, data, overrides = {}) =>
+      this.emitStreamed(emit, eventName, data, { ...options, ...overrides });
+  }
+
+  /**
+   * Wraps an `io` server so it streams large payloads to every connected client.
+   *
+   * Shorthand for `createStreamEmit((event, payload) => io.emit(event, payload))`.
+   *
+   * @template {{ emit: (eventName: string, payload: unknown) => unknown }} IO
+   * @param {IO} io - Socket.io server or namespace.
+   * @param {StreamOptions} [options] - Defaults for every transfer.
+   * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
+   * @throws {TypeError} When `io` does not implement `emit`.
+   */
+  createStreamBroadcastAll(io, options = {}) {
+    if (io === null || typeof io !== 'object' || typeof io.emit !== 'function') {
+      throw new TypeError('"io" must implement "emit".');
+    }
+
+    return this.createStreamEmit((event, payload) => io.emit(event, payload), options);
   }
 
   /**
    * Registers (or replaces) the serializer of an event name.
    *
    * @param {string} event - Event name, or `'*'` to set the fallback serializer.
-   * @param {StreamSerializer serializer - Function that converts the payload into a string.
+   * @param {StreamSerializer} serializer - Function that converts the payload into a string.
    * @returns {this} The same instance, to allow chaining.
    * @throws {TypeError} When `event` is not a non-empty string.
    * @throws {TypeError} When `serializer` is not a function.
