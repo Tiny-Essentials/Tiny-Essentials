@@ -129,6 +129,8 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * @param {Object} [lgConfig] - Configuration options for the instance.
    * @param {boolean} [lgConfig.debugMode=false] - Whether to enable internal debug logging.
    * @param {boolean} [lgConfig.useLogColors=false] - Whether to enable log color support.
+   * @param {boolean} [lgConfig.useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
+   * @param {import('../../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [lgConfig.formatLogTimestamp=null] - Custom timestamp formatter.
    * @param {Partial<Console>} [lgConfig.logger=console] - A custom logger object.
    */
   constructor(lgConfig = {}) {
@@ -138,6 +140,8 @@ class TinyWebWorkerEngine extends TypedPluginCore {
         logger: lgConfig.logger ?? console,
         debugMode: lgConfig.debugMode ?? false,
         useLogColors: lgConfig.useLogColors ?? false,
+        useLogTimestamp: lgConfig.useLogTimestamp ?? false,
+        formatLogTimestamp: lgConfig.formatLogTimestamp ?? null,
       },
     });
   }

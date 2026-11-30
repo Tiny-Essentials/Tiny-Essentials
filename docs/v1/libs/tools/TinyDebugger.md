@@ -9,6 +9,7 @@
 - [✨ Key Features](#-key-features)
   - [🎨 Custom Colors](#-custom-colors)
   - [🏷️ Custom Prefixes](#️-custom-prefixes)
+  - [🕒 Timestamps](#-timestamps)
   - [📡 Event Emission](#-event-emission)
 - [🧩 Instance Properties](#-instance-properties)
 - [📖 API Reference](#-api-reference)
@@ -47,7 +48,7 @@ const debuggerInstance = new TinyDebugger({
   debugMode: true,
   autoHideId: false,
   canEmitLogs: true,
-  useLogColors: true
+  useLogColors: true,
 });
 
 debuggerInstance.log('info', 'Hello, Yasmin! The debugger is ready. 🌟');
@@ -59,30 +60,72 @@ debuggerInstance.log('info', 'Hello, Yasmin! The debugger is ready. 🌟');
 
 When creating a new instance via the `constructor`, you can pass a configuration object with the following properties:
 
-| Property | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `logger` | `Partial<Console>` | **Yes** | N/A | An object implementing the `Console` interface. |
-| `autoHideId` | `boolean` | No | `false` | Whether to hide the instance id whenever a sub id is set. |
-| `id` | `string` | **Yes** | N/A | A unique identifier for this debugger instance. |
-| `debugMode` | `boolean` | **Yes** | N/A | If `false`, all logging methods will return immediately. |
-| `canEmitLogs` | `boolean` | No | `false` | If `true`, the instance will emit events for every log action. |
-| `useLogColors` | `boolean` | No | `false` | Enables ANSI color codes. *Note: Automatically disabled in Firefox.* |
+| Property             | Type                                               | Required | Default | Description                                                                       |
+| :------------------- | :------------------------------------------------- | :------- | :------ | :-------------------------------------------------------------------------------- |
+| `logger`             | `Partial<Console>`                                 | **Yes**  | N/A     | An object implementing the `Console` interface.                                   |
+| `autoHideId`         | `boolean`                                          | No       | `false` | Whether to hide the instance id whenever a sub id is set.                         |
+| `id`                 | `string`                                           | **Yes**  | N/A     | A unique identifier for this debugger instance.                                   |
+| `debugMode`          | `boolean`                                          | **Yes**  | N/A     | If `false`, all logging methods will return immediately.                          |
+| `canEmitLogs`        | `boolean`                                          | No       | `false` | If `true`, the instance will emit events for every log action.                    |
+| `useLogColors`       | `boolean`                                          | No       | `false` | Enables ANSI color codes. _Note: Automatically disabled in Firefox._              |
+| `useLogTimestamp`    | `boolean`                                          | No       | `false` | Prepends a timestamp (formatted in the user's local timezone) to every log entry. |
+| `formatLogTimestamp` | `(date: Date, defaultFormatted: string) => string` | No       | `null`  | Custom renderer for the timestamp. Only used when `useLogTimestamp` is `true`.    |
 
 ---
 
 ## ✨ Key Features
 
 ### 🎨 Custom Colors
+
 You can inject colors into your log messages using the `_colorName_` syntax.
-*   **Syntax:** `_color_`
-*   **Example:** `debugger.log('info', 'This is _red_ critical error!');`
+
+- **Syntax:** `_color_`
+- **Example:** `debugger.log('info', 'This is _red_ critical error!');`
 
 ### 🏷️ Custom Prefixes
+
 You can use placeholders to insert specific prefix text into your logs.
-*   **Syntax:** `:id:`
-*   **Example:** `debugger.log('info', ':info: System initialized.');`
+
+- **Syntax:** `:id:`
+- **Example:** `debugger.log('info', ':info: System initialized.');`
+
+### 🕒 Timestamps
+
+Set `useLogTimestamp: true` to prepend a timestamp to every log entry. The value is
+always rendered in the timezone of the machine running the code (never UTC), using the
+`YYYY-MM-DD HH:mm:ss.SSS` format by default.
+
+```javascript
+const debug = new TinyDebugger({
+  logger: console,
+  id: 'APP_CORE',
+  debugMode: true,
+  useLogTimestamp: true,
+});
+
+debug.log('info', 'Server started.');
+// 2026-11-30 09:47:57.795 APP_CORE Server started.
+```
+
+Need a different format? Pass `formatLogTimestamp`. It receives the `Date` of the log
+call plus the default formatted value, and must return the string that will be used as the
+prefix — so you are free to add colors, brackets, or any other decoration:
+
+```javascript
+const debug = new TinyDebugger({
+  logger: console,
+  id: 'APP_CORE',
+  debugMode: true,
+  useLogTimestamp: true,
+  formatLogTimestamp: (date, defaultFormatted) => `\x1b[90m[${defaultFormatted}]\x1b[0m`,
+});
+```
+
+Both options can be changed at runtime through the `useLogTimestamp` and
+`formatLogTimestamp` accessors.
 
 ### 📡 Event Emission
+
 If `canEmitLogs` is set to `true`, `TinyDebugger` acts as an `EventEmitter`, allowing you to listen to specific debugging events. This is incredibly useful for building custom developer consoles in web applications.
 
 ---
@@ -91,13 +134,15 @@ If `canEmitLogs` is set to `true`, `TinyDebugger` acts as an `EventEmitter`, all
 
 These properties are accessed directly on the instance (not as methods).
 
-| Property | Type | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `logId` | `string` | read-only | The instance debug id. |
-| `logSubId` | `string` | read / write | A sub-identifier. **Can only be assigned once.** Reading it before assignment throws an `Error`. |
-| `debugMode` | `boolean` | read / write | Enables or disables all logging. |
-| `canEmitLogs` | `boolean` | read-only | Whether event emission is enabled. |
-| `useLogColors` | `boolean` | read / write | Enables or disables ANSI colors. |
+| Property             | Type                                                | Access       | Description                                                                                      |
+| :------------------- | :-------------------------------------------------- | :----------- | :----------------------------------------------------------------------------------------------- |
+| `logId`              | `string`                                            | read-only    | The instance debug id.                                                                           |
+| `logSubId`           | `string`                                            | read / write | A sub-identifier. **Can only be assigned once.** Reading it before assignment throws an `Error`. |
+| `debugMode`          | `boolean`                                           | read / write | Enables or disables all logging.                                                                 |
+| `canEmitLogs`        | `boolean`                                           | read-only    | Whether event emission is enabled.                                                               |
+| `useLogColors`       | `boolean`                                           | read / write | Enables or disables ANSI colors.                                                                 |
+| `useLogTimestamp`    | `boolean`                                           | read / write | Enables or disables the timestamp prefix.                                                        |
+| `formatLogTimestamp` | `((date: Date, defaultFormatted: string) => string) | null`        | read / write                                                                                     | Custom timestamp renderer. |
 
 > ⚠️ **Note:** Setting `debugMode` or `useLogColors` emits the `setDebugMode` event.
 
@@ -106,37 +151,52 @@ These properties are accessed directly on the instance (not as methods).
 ## 📖 API Reference
 
 ### `log(logType, message, ...args)`
+
 The primary method for logging.
-*   **logType:** `'log' | 'info' | 'warn' | 'error' | 'debug' | 'dirxml' | 'group' | 'groupCollapsed' | 'trace'`
-*   **message:** `string` (The text to display)
-*   **args:** `...any` (Additional data to inspect)
+
+- **logType:** `'log' | 'info' | 'warn' | 'error' | 'debug' | 'dirxml' | 'group' | 'groupCollapsed' | 'trace'`
+- **message:** `string` (The text to display)
+- **args:** `...any` (Additional data to inspect)
 
 ### `logLabel(logType, label)`
+
 Logs a specific console type associated with a label.
-*   **logType:** `'count' | 'countReset' | 'time' | 'timeEnd' | 'profile' | 'profileEnd' | 'timeStamp'`
-*   **label:** `string`
+
+- **logType:** `'count' | 'countReset' | 'time' | 'timeEnd' | 'profile' | 'profileEnd' | 'timeStamp'`
+- **label:** `string`
 
 ### `logTimeLabel(label, ...args)`
+
 Starts a timer with a specific label.
-*   **label:** `string`
+
+- **label:** `string`
 
 ### `logAssert(condition, ...args)`
+
 Logs a message only if the provided condition evaluates to `false`.
-*   **condition:** `boolean`
+
+- **condition:** `boolean`
 
 ### `logDir(item, options)`
+
 Displays an element as a JavaScript object (similar to `console.dir`).
-*   **item:** `any`
-*   **options:** `InspectOptions`
+
+- **item:** `any`
+- **options:** `InspectOptions`
 
 ### `logTable(tabularData, properties)`
+
 Displays data in a clean, readable table.
-*   **tabularData:** `any`
-*   **properties:** `string[]` (Optional array of column properties)
+
+- **tabularData:** `any`
+- **properties:** `string[]` (Optional array of column properties)
 
 ### `logClear()`
+
 Clears the console.
+
 ### `logGroupEnd()`
+
 Ends the current console group.
 
 ---
@@ -145,12 +205,12 @@ Ends the current console group.
 
 You can dynamically modify the behavior of your debugger instance using these internal methods:
 
-| Method | Description |
-| :--- | :--- |
-| `_addLogColor(id, code)` | Adds a new color shortcut (e.g., `_mycolor_`). |
-| `_removeLogColor(id)` | Removes a color shortcut. |
-| `_addLogPrefix(id, text)` | Adds a new prefix shortcut (e.g., `:status:`). |
-| `_removeLogPrefix(id)` | Removes a prefix shortcut. |
+| Method                      | Description                                                                   |
+| :-------------------------- | :---------------------------------------------------------------------------- |
+| `_addLogColor(id, code)`    | Adds a new color shortcut (e.g., `_mycolor_`).                                |
+| `_removeLogColor(id)`       | Removes a color shortcut.                                                     |
+| `_addLogPrefix(id, text)`   | Adds a new prefix shortcut (e.g., `:status:`).                                |
+| `_removeLogPrefix(id)`      | Removes a prefix shortcut.                                                    |
 | `_applyLogFormatting(text)` | Applies all prefix and color replacements to a string and returns the result. |
 
 ### Default Colors
@@ -159,15 +219,16 @@ You can dynamically modify the behavior of your debugger instance using these in
 
 ### Default Prefixes
 
-| Shortcut | Output |
-| :--- | :--- |
-| `:log:` | `[_log_LOG_reset_]` |
-| `:info:` | `[_info_INFO_reset_]` |
-| `:warn:` | `[_warn_WARN_reset_]` |
+| Shortcut  | Output                  |
+| :-------- | :---------------------- |
+| `:log:`   | `[_log_LOG_reset_]`     |
+| `:info:`  | `[_info_INFO_reset_]`   |
+| `:warn:`  | `[_warn_WARN_reset_]`   |
 | `:error:` | `[_error_ERROR_reset_]` |
 | `:debug:` | `[_debug_DEBUG_reset_]` |
 
 ### Example: Adding a Custom Color
+
 ```javascript
 debuggerInstance._addLogColor('gold', '\x1b[33m');
 debuggerInstance.log('info', 'This message is _gold_!');
@@ -179,15 +240,15 @@ debuggerInstance.log('info', 'This message is _gold_!');
 
 `TinyDebugger` follows a visual convention for color usage. Following it keeps logs predictable: a reader can identify the role of each element by its color alone, without reading the full message.
 
-| Color | Applies to | Meaning |
-| :--- | :--- | :--- |
-| 🔵 Blue | Main class | The **primary class** of the current context. |
-| 🟢 Green | Sub-class | A **sub-class** that belongs to something connected to the main class. |
+| Color    | Applies to | Meaning                                                                |
+| :------- | :--------- | :--------------------------------------------------------------------- |
+| 🔵 Blue  | Main class | The **primary class** of the current context.                          |
+| 🟢 Green | Sub-class  | A **sub-class** that belongs to something connected to the main class. |
 
 ### How to read it
 
-*   **Blue = the main class.** This is the entry point of the context you are looking at.
-*   **Green = the sub-class.** This is a class that is connected to (owned by, instantiated by, or dependent on) the main class. It is not the entry point itself.
+- **Blue = the main class.** This is the entry point of the context you are looking at.
+- **Green = the sub-class.** This is a class that is connected to (owned by, instantiated by, or dependent on) the main class. It is not the entry point itself.
 
 ### Example
 
@@ -198,8 +259,8 @@ debugger.log('info', '[_main_class_Server_reset_] started [_sub_class_Router_res
 
 In the example above:
 
-*   `[Server]` is the **main class** (blue).
-*   `[Router]` is a **sub-class** connected to `Server` (green).
+- `[Server]` is the **main class** (blue).
+- `[Router]` is a **sub-class** connected to `Server` (green).
 
 > 💡 **Tip:** Use `_addLogColor(id, code)` to register these shortcuts once and reuse them across your project instead of repeating raw ANSI codes.
 
@@ -209,17 +270,17 @@ In the example above:
 
 When `canEmitLogs` is `true`, the instance emits the following events:
 
-| Event | Payload | Emitted when |
-| :--- | :--- | :--- |
-| `setDebugMode` | `boolean` | `debugMode` or `useLogColors` is changed. |
-| `debug:log` | `(prefix, message, ...args)` | `log()` is called. |
-| `debug:clear` | — | `logClear()` is called. |
-| `debug:groupEnd` | — | `logGroupEnd()` is called. |
-| `debug:logLabel` | `(logType, label)` | `logLabel()` is called. |
-| `debug:timeLog` | `(label, ...args)` | `logTimeLabel()` is called. |
-| `debug:assert` | `(condition, ...args)` | `logAssert()` is called. |
-| `debug:dir` | `(item, options)` | `logDir()` is called. |
-| `debug:table` | `(tabularData, properties)` | `logTable()` is called. |
+| Event            | Payload                      | Emitted when                              |
+| :--------------- | :--------------------------- | :---------------------------------------- |
+| `setDebugMode`   | `boolean`                    | `debugMode` or `useLogColors` is changed. |
+| `debug:log`      | `(prefix, message, ...args)` | `log()` is called.                        |
+| `debug:clear`    | —                            | `logClear()` is called.                   |
+| `debug:groupEnd` | —                            | `logGroupEnd()` is called.                |
+| `debug:logLabel` | `(logType, label)`           | `logLabel()` is called.                   |
+| `debug:timeLog`  | `(label, ...args)`           | `logTimeLabel()` is called.               |
+| `debug:assert`   | `(condition, ...args)`       | `logAssert()` is called.                  |
+| `debug:dir`      | `(item, options)`            | `logDir()` is called.                     |
+| `debug:table`    | `(tabularData, properties)`  | `logTable()` is called.                   |
 
 ---
 
@@ -245,22 +306,23 @@ log.table([{ a: 1 }, { a: 2 }]);
 
 ### Supported methods
 
-| Group | Methods |
-| :--- | :--- |
-| Standard | `log`, `info`, `warn`, `error`, `debug` |
-| Grouping | `group`, `groupCollapsed`, `groupEnd` |
-| Inspection | `dir`, `dirxml`, `table`, `trace` |
-| Assertion | `assert` |
-| Timers | `time`, `timeEnd`, `timeLog`, `timeStamp` |
-| Counters | `count`, `countReset` |
-| Profiler | `profile`, `profileEnd` |
-| Utility | `clear` |
+| Group      | Methods                                   |
+| :--------- | :---------------------------------------- |
+| Standard   | `log`, `info`, `warn`, `error`, `debug`   |
+| Grouping   | `group`, `groupCollapsed`, `groupEnd`     |
+| Inspection | `dir`, `dirxml`, `table`, `trace`         |
+| Assertion  | `assert`                                  |
+| Timers     | `time`, `timeEnd`, `timeLog`, `timeStamp` |
+| Counters   | `count`, `countReset`                     |
+| Profiler   | `profile`, `profileEnd`                   |
+| Utility    | `clear`                                   |
 
 ---
 
 ## ⚠️ Error Handling
 
 It will throw `TypeError` if:
+
 1.  The `logger` provided is not a valid object.
 2.  The `id` is not a string.
 3.  Configuration booleans are provided as other types.

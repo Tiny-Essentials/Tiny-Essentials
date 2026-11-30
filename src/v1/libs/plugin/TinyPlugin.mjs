@@ -553,6 +553,8 @@ class TinyPluginLayer extends TinyDebugger {
         autoHideId: true,
         debugMode: false,
         useLogColors: false,
+        useLogTimestamp: false,
+        formatLogTimestamp: null,
       },
     );
     pluginConstrctor(ops ?? {}, this.#accessControl);
@@ -1014,6 +1016,8 @@ class TinyPlugin extends TinyDebugger {
     debugMode: false,
     canEmitLogs: false,
     useLogColors: true,
+    useLogTimestamp: false,
+    formatLogTimestamp: null,
   };
 
   /**
@@ -1053,7 +1057,12 @@ class TinyPlugin extends TinyDebugger {
       {
         engine: engine,
         installer: plugin,
-        logCfg: { ...TinyPlugin.#logCfg, debugMode: engine.debugMode },
+        logCfg: {
+          ...TinyPlugin.#logCfg,
+          debugMode: engine.debugMode,
+          useLogTimestamp: engine.useLogTimestamp,
+          formatLogTimestamp: engine.formatLogTimestamp,
+        },
       },
       ...options,
     );

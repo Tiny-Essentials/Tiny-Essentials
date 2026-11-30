@@ -369,6 +369,8 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {string} options.version - The current application version.
    * @param {boolean} [options.debugMode=false] - Whether to enable internal debug logging.
    * @param {boolean} [options.useLogColors=false] - Whether to enable log color support.
+   * @param {boolean} [options.useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
+   * @param {import('../../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [options.formatLogTimestamp=null] - Custom timestamp formatter.
    * @param {Partial<Console>} [options.logger=console] - A custom logger object (must implement console methods).
    * @throws {TypeError} If parameters are not the correct types or if id is empty.
    */
@@ -377,7 +379,16 @@ class TinyServiceWorker extends TypedPluginCore {
       throw new TypeError('The "options" argument must be a non-null object.');
     }
 
-    const { id, swUrl, version, logger, debugMode, useLogColors } = options;
+    const {
+      id,
+      swUrl,
+      version,
+      logger,
+      debugMode,
+      useLogColors,
+      useLogTimestamp,
+      formatLogTimestamp,
+    } = options;
     if (typeof id !== 'string' || id.trim() === '') {
       throw new TypeError('The "id" parameter must be a non-empty string.');
     }
@@ -394,6 +405,8 @@ class TinyServiceWorker extends TypedPluginCore {
         logger: logger ?? console,
         debugMode: debugMode ?? false,
         useLogColors: useLogColors ?? false,
+        useLogTimestamp: useLogTimestamp ?? false,
+        formatLogTimestamp: formatLogTimestamp ?? null,
       },
     });
 

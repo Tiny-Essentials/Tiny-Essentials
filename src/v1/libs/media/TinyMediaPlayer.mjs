@@ -39,6 +39,8 @@ const checkDestroy = createCheckDestroyed('TinyMediaPlayer');
  * @property {boolean} [smoothStopVolume=false] - If true, volume fades smoothly to zero when stopping.
  * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
+ * @property {import('../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
  * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
  */
 
@@ -327,6 +329,8 @@ class TinyMediaPlayer extends TypedTinyDebugger {
       logger: options.logger ?? console,
       debugMode: options.debugMode ?? false,
       useLogColors: options.useLogColors ?? false,
+      useLogTimestamp: options.useLogTimestamp ?? false,
+      formatLogTimestamp: options.formatLogTimestamp ?? null,
     });
 
     // Volume configuration

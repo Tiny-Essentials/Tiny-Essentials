@@ -70,6 +70,7 @@
     "test:mjs:useractivation": "node test/index.mjs userActivation",
     "test:mjs:socketstream": "node test/index.mjs socketStream",
     "test:mjs:llmdocs": "node test/index.mjs llmDocs",
+    "test:mjs:debugger": "node test/index.mjs tinyDebugger",
     "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:tiny_fork && npm run prettier:check_exports",
     "prettier:src": "prettier --write ./src/*",
     "prettier:build": "prettier --write ./build/*",

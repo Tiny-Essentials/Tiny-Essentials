@@ -3,6 +3,16 @@ import { isValidObj } from '../../basics/objChecker.mjs';
 import { browserIs } from '../../basics/browserDetector.mjs';
 
 /**
+ * A function that renders the timestamp that is prepended to every log entry.
+ *
+ * It receives the `Date` of the log call and the default formatted value, so a custom
+ * formatter can either build the whole string from scratch or just wrap the default
+ * output (for example, to paint it with ANSI colors).
+ *
+ * @typedef {(date: Date, defaultFormatted: string) => string} LogTimestampFormatter
+ */
+
+/**
  * @typedef {Object} DebuggerConstructor
  * @property {Partial<Console>} logger - A custom logger (must implement Console methods).
  * @property {string} id - The unique identifier for this debugger instance.
@@ -10,6 +20,8 @@ import { browserIs } from '../../basics/browserDetector.mjs';
  * @property {boolean} debugMode - Whether to enable internal debug logging.
  * @property {boolean} [canEmitLogs=false] - Whether to emit debug events to listeners.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp (local timezone) to every log entry.
+ * @property {LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter used when `useLogTimestamp` is enabled.
  */
 
 /**
@@ -90,6 +102,12 @@ class TinyDebugger extends TypedEventEmitter {
   /** @type {boolean} */
   #autoHideId;
 
+  /** @type {boolean} */
+  #useLogTimestamp;
+
+  /** @type {LogTimestampFormatter|null} */
+  #formatLogTimestamp;
+
   /**
    * Colors (ANSI Escape Codes)
    * @type {Map<string, string>}
@@ -141,6 +159,8 @@ class TinyDebugger extends TypedEventEmitter {
     canEmitLogs = false,
     useLogColors = false,
     autoHideId = false,
+    useLogTimestamp = false,
+    formatLogTimestamp = null,
   }) {
     super();
     if (!isValidObj(logger)) {
@@ -161,6 +181,12 @@ class TinyDebugger extends TypedEventEmitter {
     if (typeof autoHideId !== 'boolean') {
       throw new TypeError('autoHideId must be a boolean.');
     }
+    if (typeof useLogTimestamp !== 'boolean') {
+      throw new TypeError('useLogTimestamp must be a boolean.');
+    }
+    if (formatLogTimestamp !== null && typeof formatLogTimestamp !== 'function') {
+      throw new TypeError('formatLogTimestamp must be a function or null.');
+    }
 
     this.#logId = id;
     this.#logger = logger;
@@ -168,6 +194,8 @@ class TinyDebugger extends TypedEventEmitter {
     this.#canEmitLogs = canEmitLogs;
     this.#autoHideId = autoHideId;
     this.#useLogColors = browserIs() !== 'firefox' ? useLogColors : false;
+    this.#useLogTimestamp = useLogTimestamp;
+    this.#formatLogTimestamp = formatLogTimestamp;
 
     this.log('info', `Emit logs of debug mode set to: ${this.#debugMode ? 'ON' : 'OFF'}`);
     this.log('info', 'Custom logger assigned.');
@@ -252,6 +280,79 @@ class TinyDebugger extends TypedEventEmitter {
     this.#debugMode = value;
     this.log('info', `Debug mode set to: ${this.#debugMode ? 'ON' : 'OFF'}`);
     this.emit('setDebugMode', value);
+  }
+
+  /**
+   * @returns {boolean} True if the timestamp prefix is enabled.
+   */
+  get useLogTimestamp() {
+    return this.#useLogTimestamp;
+  }
+
+  /**
+   * @param {boolean} value - Enables or disables the timestamp prefix.
+   * @throws {TypeError} If the value is not a boolean.
+   */
+  set useLogTimestamp(value) {
+    if (typeof value !== 'boolean') {
+      throw new TypeError('useLogTimestamp must be a boolean.');
+    }
+    this.#useLogTimestamp = value;
+    this.log('info', `Log timestamp usage mode set to: ${this.#useLogTimestamp ? 'ON' : 'OFF'}`);
+  }
+
+  /**
+   * @returns {LogTimestampFormatter|null} The custom timestamp formatter, if any.
+   */
+  get formatLogTimestamp() {
+    return this.#formatLogTimestamp;
+  }
+
+  /**
+   * @param {LogTimestampFormatter|null} value - The custom timestamp formatter.
+   * @throws {TypeError} If the value is neither a function nor null.
+   */
+  set formatLogTimestamp(value) {
+    if (value !== null && typeof value !== 'function') {
+      throw new TypeError('formatLogTimestamp must be a function or null.');
+    }
+    this.#formatLogTimestamp = value;
+  }
+
+  /**
+   * Formats a `Date` using the local timezone of the runtime.
+   * @param {Date} date - The date to format.
+   * @returns {string} The `YYYY-MM-DD HH:mm:ss.SSS` representation in local time.
+   */
+  #formatLocalTimestamp(date) {
+    /**
+     * @param {number} value - The number to pad.
+     * @param {number} [size=2] - The target length.
+     * @returns {string} The padded value.
+     */
+    const pad = (value, size = 2) => String(value).padStart(size, '0');
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1);
+    const day = pad(date.getDate());
+    const hours = pad(date.getHours());
+    const minutes = pad(date.getMinutes());
+    const seconds = pad(date.getSeconds());
+    const millis = pad(date.getMilliseconds(), 3);
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${millis}`;
+  }
+
+  /**
+   * Builds the timestamp prefix that is prepended to every log entry.
+   * @returns {string} The formatted timestamp, or an empty string when disabled.
+   */
+  #buildTimestampPrefix() {
+    if (!this.#useLogTimestamp) return '';
+
+    const now = new Date();
+    const formatted = this.#formatLocalTimestamp(now);
+    const value = this.#formatLogTimestamp ? this.#formatLogTimestamp(now, formatted) : formatted;
+
+    return typeof value === 'string' ? value : String(value);
   }
 
   /**
@@ -477,7 +578,10 @@ class TinyDebugger extends TypedEventEmitter {
     prefix = showId ? this.#applyFormatting(prefix) : '';
     if (subPrefix) subPrefix = this.#applyFormatting(subPrefix);
     formattedMessage = this.#applyFormatting(formattedMessage);
-    const fullPrefix = `${prefix}${subPrefix ? (showId ? ` ${subPrefix}` : subPrefix) : ''}`;
+    const idPrefix = `${prefix}${subPrefix ? (showId ? ` ${subPrefix}` : subPrefix) : ''}`;
+
+    const timestamp = this.#applyFormatting(this.#buildTimestampPrefix());
+    const fullPrefix = timestamp ? (idPrefix ? `${timestamp} ${idPrefix}` : timestamp) : idPrefix;
 
     const logFunc = this.#logger[logType] ? this.#logger[logType] : console[logType];
 

@@ -200,6 +200,8 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
         logger: lgConfig.logger ?? console,
         debugMode: lgConfig.debugMode ?? false,
         useLogColors: lgConfig.useLogColors ?? false,
+        useLogTimestamp: lgConfig.useLogTimestamp ?? false,
+        formatLogTimestamp: lgConfig.formatLogTimestamp ?? null,
       },
     });
 

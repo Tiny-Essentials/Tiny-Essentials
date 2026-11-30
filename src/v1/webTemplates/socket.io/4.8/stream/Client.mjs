@@ -124,6 +124,8 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * @typedef {Object} TinySocketStreamClientOptions
  * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
+ * @property {import('../../../../libs/tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
  * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
  * @property {number} [maxStreamBytes=Infinity] - Maximum amount of UTF-8 bytes a single reassembled payload may reach. Use `Infinity` to disable the limit.
  * @property {number} [maxReportedGaps=Infinity] - Maximum amount of missing chunk positions listed by `StreamSnapshot.missingIndexes`. Use `Infinity` to list every gap.
@@ -892,6 +894,8 @@ class TinySocketStreamClient extends TypedTinyDebugger {
       logger: options.logger ?? console,
       debugMode: options.debugMode ?? false,
       useLogColors: options.useLogColors ?? false,
+      useLogTimestamp: options.useLogTimestamp ?? false,
+      formatLogTimestamp: options.formatLogTimestamp ?? null,
     });
 
     this.#socket = assertSocket(socket);

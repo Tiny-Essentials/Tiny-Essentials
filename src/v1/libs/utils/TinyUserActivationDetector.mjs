@@ -19,6 +19,8 @@ import TinyDebugger from '../tools/TinyDebugger.mjs';
  * @typedef {Object} ActivationOptions
  * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
+ * @property {import('../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
  * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
  */
 
@@ -125,13 +127,25 @@ class TinyUserActivationDetector extends TinyDebugger {
       throw new TypeError('options must be a plain object.');
     }
 
-    const { debugMode = false, useLogColors = false, logger = console } = options;
+    const {
+      debugMode = false,
+      useLogColors = false,
+      useLogTimestamp = false,
+      formatLogTimestamp = null,
+      logger = console,
+    } = options;
 
     if (typeof debugMode !== 'boolean') {
       throw new TypeError('options.debugMode must be a boolean.');
     }
     if (typeof useLogColors !== 'boolean') {
       throw new TypeError('options.useLogColors must be a boolean.');
+    }
+    if (typeof useLogTimestamp !== 'boolean') {
+      throw new TypeError('options.useLogTimestamp must be a boolean.');
+    }
+    if (formatLogTimestamp !== null && typeof formatLogTimestamp !== 'function') {
+      throw new TypeError('options.formatLogTimestamp must be a function or null.');
     }
     if (logger === null || typeof logger !== 'object') {
       throw new TypeError('options.logger must be a Console-compatible object.');
@@ -142,6 +156,8 @@ class TinyUserActivationDetector extends TinyDebugger {
       logger,
       debugMode,
       useLogColors,
+      useLogTimestamp,
+      formatLogTimestamp,
     });
   }
 

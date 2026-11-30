@@ -104,16 +104,29 @@ class TinyWebWorker extends TypedPluginCore {
    * @param {WorkerOptions} [options.workerOptions={}] - Native worker options.
    * @param {boolean} [options.debugMode=false] - Whether to enable internal debug logging.
    * @param {boolean} [options.useLogColors=false] - Whether to enable log color support.
+   * @param {boolean} [options.useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
+   * @param {import('../../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [options.formatLogTimestamp=null] - Custom timestamp formatter.
    * @param {Partial<Console>} [options.logger=console] - A custom logger object.
    * @throws {TypeError} If parameters are not the correct types.
    */
-  constructor({ id, workerUrl, workerOptions = {}, logger, debugMode, useLogColors }) {
+  constructor({
+    id,
+    workerUrl,
+    workerOptions = {},
+    logger,
+    debugMode,
+    useLogColors,
+    useLogTimestamp,
+    formatLogTimestamp,
+  }) {
     super({
       logCfg: {
         id: '[_sub_class_TinyWebWorker_reset_]',
         logger: logger ?? console,
         debugMode: debugMode ?? false,
         useLogColors: useLogColors ?? false,
+        useLogTimestamp: useLogTimestamp ?? false,
+        formatLogTimestamp: formatLogTimestamp ?? null,
       },
     });
 
