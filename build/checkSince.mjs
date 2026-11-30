@@ -227,16 +227,16 @@ function resolveVersion(file, kind, name) {
 /**
  * Inserts `@since — vX.Y.Z` in the JSDoc block right above `lineNumber` (1-based).
  *
- * @param {string} file
+ * The `lines` array is mutated in place. Callers must apply the insertions of a
+ * file from the bottom up, otherwise the line numbers of the remaining symbols
+ * become stale after the first splice.
+ *
+ * @param {string[]} lines
  * @param {number} lineNumber
  * @param {string} version
- * @returns {boolean} `true` when the file was written.
+ * @returns {boolean} `true` when the tag was inserted.
  */
-function insertSince(file, lineNumber, version) {
-  const source = readFileSync(file, 'utf8');
-  const eol = source.includes('\r\n') ? '\r\n' : EOL;
-  const lines = source.split(eol);
-
+function insertSince(lines, lineNumber, version) {
   let cursor = lineNumber - 2;
   while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
   if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) return false;
@@ -266,7 +266,6 @@ function insertSince(file, lineNumber, version) {
     lines.splice(cursor, 0, `${indent} * ${SINCE} \u2014 v${version}`);
   }
 
-  writeFileSync(file, lines.join(eol));
   return true;
 }
 
@@ -318,18 +317,41 @@ function main() {
     return 1;
   }
 
+  // Group by file: the line numbers of a file are only valid until the first
+  // insertion, so every file is edited once, from the bottom up.
+  /** @type {Map<string, typeof missing>} */
+  const byFile = new Map();
+  for (const entry of missing) {
+    if (!byFile.has(entry.file)) byFile.set(entry.file, []);
+    byFile.get(entry.file).push(entry);
+  }
+
   let written = 0;
   const unresolved = [];
-  for (const entry of missing) {
-    const version = resolveVersion(entry.file, entry.kind, entry.name);
-    if (!version) {
-      unresolved.push(entry);
-      continue;
+
+  for (const [file, entries] of byFile) {
+    const source = readFileSync(file, 'utf8');
+    const eol = source.includes('\r\n') ? '\r\n' : EOL;
+    const lines = source.split(eol);
+    let changed = false;
+
+    const ordered = [...entries].sort((a, b) => b.line - a.line);
+    for (const entry of ordered) {
+      const version = resolveVersion(entry.file, entry.kind, entry.name);
+      if (!version) {
+        unresolved.push(entry);
+        continue;
+      }
+      if (insertSince(lines, entry.line, version)) changed = true;
+      console.log(
+        `${dryRun ? 'would add' : 'added'} @since \u2014 v${version}  ${relative(ROOT, entry.file)}:${entry.line} (${entry.name})`,
+      );
     }
-    if (!dryRun && insertSince(entry.file, entry.line, version)) written += 1;
-    console.log(
-      `${dryRun ? 'would add' : 'added'} @since \u2014 v${version}  ${relative(ROOT, entry.file)}:${entry.line} (${entry.name})`,
-    );
+
+    if (changed && !dryRun) {
+      writeFileSync(file, lines.join(eol));
+      written += 1;
+    }
   }
 
   if (unresolved.length > 0) {
