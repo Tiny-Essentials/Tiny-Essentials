@@ -100,14 +100,49 @@ file was not emitted.
 
 ## 5. Conventions that break the build
 
-| Rule                                             | Why                                                      |
-| :----------------------------------------------- | :------------------------------------------------------- |
-| Never use `@readonly` on a getter                | `tsc` fails with `TS1024`. Use `@returns {T}`.           |
-| Every public symbol needs JSDoc                  | `checkJs` is on and declarations are emitted from JSDoc. |
-| Prettier: `printWidth: 100`, `singleQuote: true` | `npm run prettier`                                       |
-| No new runtime dependency                        | The package ships with zero dependencies.                |
-| `src/v1/basics/` must stay DOM/Node free         | It is imported by browser and Node entrypoints alike.    |
-| Use `src/v1/basics/objChecker.mjs`               | Do not hand-roll `typeof`/`instanceof` checks.           |
+| Rule                                             | Why                                                       |
+| :----------------------------------------------- | :-------------------------------------------------------- |
+| Never use `@readonly` on a getter                | `tsc` fails with `TS1024`. Use `@returns {T}`.            |
+| Every public symbol needs JSDoc                  | `checkJs` is on and declarations are emitted from JSDoc.  |
+| **Every public symbol needs `@since`**           | See [section 5.1](#51-every-public-symbol-carries-since). |
+| Prettier: `printWidth: 100`, `singleQuote: true` | `npm run prettier`                                        |
+| No new runtime dependency                        | The package ships with zero dependencies.                 |
+| `src/v1/basics/` must stay DOM/Node free         | It is imported by browser and Node entrypoints alike.     |
+| Use `src/v1/basics/objChecker.mjs`               | Do not hand-roll `typeof`/`instanceof` checks.            |
+
+### 5.1. Every public symbol carries `@since`
+
+> **Mandatory.** Every exported `class`, `function` and `const` under `src/` documents the
+> release that introduced it, with `@since — vX.Y.Z` as the last tag of **its own** JSDoc
+> block. This is per symbol, never a file header.
+
+```javascript
+/**
+ * A class that performs deep cloning using a plugin-based architecture.
+ *
+ * @since — v1.29.0
+ */
+class TinyCloner {}
+```
+
+- **New file / new symbol** → use the version currently in `package.json`.
+- **Symbol that already exists without the tag** → recover the real origin, never the current
+  version:
+
+  ```bash
+  # 1. commit that introduced the declaration
+  git log --follow --reverse --format=%H -S'class TinyRateLimiter' \
+    -- src/v1/libs/math/TinyRateLimiter.mjs | head -1
+  # 2. first release tag that contains it (`-V`, not the default sort)
+  git tag --contains <commit> | sort -V | head -1
+  ```
+
+- Cross-check the tag against `changelog/<major>/<minor>/<patch>.md`; add the symbol to the
+  changelog when it is missing there too.
+- Do **not** add the tag to barrels (`index.mjs`), `build/` shims, `@typedef`-only blocks or
+  `libs/tools/examples/**`.
+
+Full procedure: [`.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`](<./.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
 
 ---
 
@@ -119,6 +154,8 @@ npm test               # mjs + cjs + js + check-exports
 npm run test:mjs       # Node ESM suite only
 npm run test:mjs:color # a single module
 npm run dev            # browser playground on test/html
+npm run check-since    # every public symbol has @since
+npm run check-since:fix # backfill @since from git history
 ```
 
 ---
@@ -132,6 +169,7 @@ Reusable procedures live in [`.agents/skills`](./.agents/skills):
 | [`workflow/Adding a New Project`](./.agents/skills/workflow/Adding%20a%20New%20Project/SKILL.md)                                   | Adding any new public module end to end.                          |
 | [`basics/Object & Type Checking (objChecker)`](<./.agents/skills/basics/Object%20%26%20Type%20Checking%20(objChecker)/SKILL.md>)   | You are about to write `typeof` / `instanceof` / `Array.isArray`. |
 | [`jsdoc/Typed EventEmitter (ICustomEventEmitter)`](<./.agents/skills/jsdoc/Typed%20EventEmitter%20(ICustomEventEmitter)/SKILL.md>) | A class extends `TinyDebugger` / `EventEmitter`.                  |
+| [`jsdoc/@since (Release Provenance)`](<./.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md>)                           | You add a symbol or find one without `@since`.                    |
 
 ---
 

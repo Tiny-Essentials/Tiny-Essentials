@@ -1,0 +1,160 @@
+---
+name: '@since (Release Provenance)'
+description: Mandatory rule for the `@since` JSDoc tag. Use it whenever you create a new file, class, function or exported constant under src/, and whenever you notice a symbol that is still missing the tag. Explains how to find the release that introduced a symbol from git history and the changelog.
+---
+
+# Skill: `@since` — Release Provenance
+
+## 1. The rule
+
+> **Every public symbol in `src/` must declare the release that introduced it, using
+> `@since — vX.Y.Z` inside its own JSDoc block.**
+
+This is not optional and it is not a file header. It is a per-symbol contract:
+
+- One `@since` per `class`, `function`, `const`, `let` or `var` that is exported (directly or
+  through a barrel).
+- It goes **inside** the JSDoc block that documents the symbol, as the last tag.
+- It is **never** added to a file-level `@fileoverview` / `@module` block, and never to a
+  `@typedef`-only block.
+
+```javascript
+/**
+ * A class that performs deep cloning using a plugin-based architecture.
+ *
+ * @since — v1.29.0
+ */
+class TinyCloner {}
+```
+
+```javascript
+/**
+ * Counts the number of elements in an array or the number of properties in an object.
+ *
+ * @param {Array<*>|Record<string | number | symbol, any>} obj - The array or object to count.
+ * @returns {number} The count of items.
+ * @since — v1.18.1
+ */
+export function countObj(obj) {}
+```
+
+### Format
+
+| Part    | Value                                                       |
+| :------ | :---------------------------------------------------------- |
+| Tag     | `@since`                                                    |
+| Spacing | exactly one space, an em dash, one space: `@since — v1.2.3` |
+| Prefix  | `v` before the semver, no `^`/`~`                           |
+| Version | the **first released version** that contained the symbol    |
+
+If the JSDoc block is a single line, expand it so the tag is a real tag:
+
+```javascript
+// before
+/** @type {number} */
+export const DEFAULT_FILE_MODE = 0o666;
+
+// after
+/**
+ * @type {number}
+ * @since — v1.29.0
+ */
+export const DEFAULT_FILE_MODE = 0o666;
+```
+
+---
+
+## 2. New file? The version is the current `package.json` version
+
+When you create a file that has never been released, the answer is always the version in
+`package.json` at the moment of the change (the next release). Do **not** invent a version and
+**do not** copy the version from a neighbouring file.
+
+```bash
+node -p "require('./package.json').version"   # -> 1.30.0
+```
+
+```javascript
+/**
+ * @since — v1.30.0
+ */
+```
+
+---
+
+## 3. Existing symbol without `@since`? Find the release that introduced it
+
+Never guess and never use the current version for old code. Recover the real origin from git:
+
+### 3.1. Find the commit that introduced the declaration
+
+```bash
+# `-S` looks for the string that declares the symbol, `--reverse` puts the
+# oldest commit first, so the first line is the one that created it.
+git log --follow --reverse --format='%H %ad %s' --date=short \
+  -S'class TinyRateLimiter' -- src/v1/libs/math/TinyRateLimiter.mjs | head -1
+```
+
+Use the exact declaration text (`class X`, `function x`, `const x`). If the symbol was renamed,
+add `--follow` and search for the old name too.
+
+### 3.2. Map that commit to the first release tag that contains it
+
+```bash
+git tag --contains <commit> | sort -V | head -1
+```
+
+`sort -V` is required: plain `sort` puts `1.29.10` before `1.29.2`.
+
+### 3.3. Cross-check with the changelog
+
+The tag must have a matching `changelog/<major>/<minor>/<patch>.md`, and that file should
+mention the symbol. If it does not, the changelog is incomplete — mention the symbol there as
+part of the same change.
+
+### 3.4. One-shot helper
+
+```bash
+# usage: node -e "..." <file> <declaration>
+node --input-type=module -e "
+import { execSync as sh } from 'node:child_process';
+const [file, decl] = process.argv.slice(1);
+const commit = sh(\`git log --follow --reverse --format=%H -S'\${decl}' -- '\${file}'\`)
+  .toString().trim().split('\n')[0];
+const tag = sh(\`git tag --contains \${commit} | sort -V | head -1\`).toString().trim();
+console.log(\`\${file}: \${decl} -> v\${tag}\`);
+" src/v1/libs/math/TinyRateLimiter.mjs 'class TinyRateLimiter'
+# src/v1/libs/math/TinyRateLimiter.mjs: class TinyRateLimiter -> v1.9.0
+```
+
+### 3.5. Known origins (sanity check)
+
+| Symbol            | File                                   | `@since`  |
+| :---------------- | :------------------------------------- | :-------- |
+| `shuffleArray`    | `src/v1/basics/array.mjs`              | `v1.1.0`  |
+| `TinyRateLimiter` | `src/v1/libs/math/TinyRateLimiter.mjs` | `v1.9.0`  |
+| `countObj`        | `src/v1/basics/objChecker.mjs`         | `v1.18.1` |
+| `TinyCloner`      | `src/v1/libs/utils/TinyCloner.mjs`     | `v1.29.0` |
+| `TinyMapCache`    | `src/v1/libs/storage/TinyMapCache.mjs` | `v1.29.0` |
+
+---
+
+## 4. Where the tag does **not** belong
+
+| Situation                                          | Why                                                            |
+| :------------------------------------------------- | :------------------------------------------------------------- |
+| `src/v1/build/*.mjs` re-export shims               | No declaration of their own.                                   |
+| `src/v1/index.mjs` and other barrels (`index.mjs`) | Only `export { ... }`, the symbol is documented at the source. |
+| `@typedef` / `@callback` blocks                    | Not runtime symbols.                                           |
+| `export const sw = self;` style aliases            | Not part of the API surface.                                   |
+| Documentation examples (`libs/tools/examples/**`)  | Not published.                                                 |
+
+---
+
+## 5. Checklist
+
+- [ ] Every new exported `class` / `function` / `const` has `@since — v<package.json version>`.
+- [ ] The tag is the **last** line of the symbol's JSDoc block, before `*/`.
+- [ ] Single-line JSDoc blocks were expanded.
+- [ ] Symbols without `@since` were traced with `git log -S` and got their real origin version.
+- [ ] `npx prettier --check 'src/**/*.mjs'` and `npx tsc -p tsconfig.json --noEmit` are clean.

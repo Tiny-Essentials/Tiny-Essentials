@@ -122,7 +122,8 @@ Not everything lives in `libs/`. Check the folder before assuming:
 [ ] 11. docs/v1/README.md (documentation index)
 [ ] 12. docs/v1/Exports.md (exports list)
 [ ] 13. changelog/1/<minor>/<patch>.md (release note)
-[ ] 14. npm run build && npm test (must be green)
+[ ] 14. @since — vX.Y.Z in the JSDoc of every new public symbol
+[ ] 15. npm run build && npm test (must be green)
 ```
 
 ---
@@ -150,6 +151,36 @@ Not everything lives in `libs/`. Check the folder before assuming:
     return !!this.#timer;
   }
 ```
+
+#### 4.1.1. `@since` on every public symbol
+
+Every exported `class`, `function` and `const` documents the release that introduced it, as the
+**last tag of its own JSDoc block**:
+
+```javascript
+/**
+ * A class that performs deep cloning using a plugin-based architecture.
+ *
+ * @since — v1.30.0
+ */
+class TinyCloner {}
+```
+
+- **New file** → the version currently in `package.json`.
+- **Existing symbol without the tag** → recover the real origin, never the current version:
+
+  ```bash
+  git log --follow --reverse --format=%H -S'class TinyRateLimiter' \
+    -- src/v1/libs/math/TinyRateLimiter.mjs | head -1
+  git tag --contains <commit> | sort -V | head -1
+  ```
+
+- Do **not** add it to barrels (`index.mjs`), `build/` shims, `@typedef` blocks or
+  `libs/tools/examples/**`.
+- `npm run check-since` fails the build when a public symbol is missing the tag, and
+  `npm run check-since:fix` backfills it from git history.
+
+Full procedure: [`jsdoc/@since (Release Provenance)`](<../../jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
 
 ### 4.2. The build shim (optional)
 
@@ -405,6 +436,7 @@ SUCCESS: All exports are correctly mapped.
 
 - [ ] Source file(s) created in the right folder (section 2).
 - [ ] Class file with full JSDoc (no `@readonly` on getters).
+- [ ] `@since — vX.Y.Z` on every new public symbol (`npm run check-since`).
 - [ ] Build shim created — **only if** the module needs a browser global.
 - [ ] `src/v1/index.mjs` imports and exports the class (unless sub-path only).
 - [ ] `package.json` has the `exports` subpath (pointing at the platform file when it has variants).

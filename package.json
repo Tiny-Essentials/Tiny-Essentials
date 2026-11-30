@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node test/dev-server.mjs",
-    "test": "npm run test:mjs && npm run test:cjs && npm run test:js && npm run check-exports",
+    "test": "npm run test:mjs && npm run test:cjs && npm run test:js && npm run check-exports && npm run check-since",
     "test:js": "node -r @babel/register test/index.js",
     "test:cjs": "node test/index.cjs",
     "test:mjs": "node --import ./test/registerWebTemplatesResolver.mjs test/index.mjs",
@@ -80,6 +80,8 @@
     "prettier:check_exports": "prettier --write ./CheckExports.mjs",
     "auto-build": "npm run build",
     "check-exports": "node CheckExports.mjs",
+    "check-since": "node build/checkSince.mjs",
+    "check-since:fix": "node build/checkSince.mjs --fix",
     "build": "node build.mjs",
     "build:sw": "tsc -p src/v1/libs/sw/service/tsconfig.json",
     "build:ts": "tsc -p tsconfig.json",
