@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 
 /**
  * Minimal structural type for a Socket.io emit target.
@@ -68,7 +69,12 @@ import { randomUUID } from 'crypto';
  * @property {number} [chunkSize] - Default chunk size, in characters.
  * @property {Partial<EventNames>} [eventNames] - Overrides for the default event names.
  * @property {Record<string, StreamSerializer>} [serializers] - Serializer per event name. Use `'*'` to set the fallback. Defaults to `JSON.stringify`.
- * @property {OI} io - Default target for `createStreamBroadcastAll`. When omitted, the target must be passed on every call.
+ * @property {OI} [io] - Default target for `createStreamBroadcastAll`. When omitted, the target must be passed on every call.
+ * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
+ * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
+ * @property {import('../../../../libs/tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
+ * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
  */
 
 /** Payloads above this size, in bytes, are split into chunks. */
@@ -247,7 +253,7 @@ function yieldToEventLoop() {
  * @template {EmitTarget|null} IO
  * @since — v1.29.14
  */
-class TinySocketStreamServer {
+class TinySocketStreamServer extends TinyDebugger {
   /** @type {number} */
   #threshold;
 
@@ -286,17 +292,31 @@ class TinySocketStreamServer {
   #io;
 
   /**
-   * @param {TinySocketStreamServerOptions<IO>} options - Defaults for every transfer.
+   * @param {TinySocketStreamServerOptions<IO>} [options] - Defaults for every transfer.
    * @throws {RangeError} When `threshold` or `chunkSize` is invalid.
    * @throws {TypeError} When `eventNames` contains an invalid entry.
    */
-  constructor(options) {
+  constructor(options = {}) {
+    super({
+      id: '[_main_class_TinySocketStreamServer_reset_]',
+      logger: options.logger ?? console,
+      debugMode: options.debugMode ?? false,
+      useLogColors: options.useLogColors ?? false,
+      useLogTimestamp: options.useLogTimestamp ?? false,
+      formatLogTimestamp: options.formatLogTimestamp ?? null,
+    });
+
     this.#threshold = assertNonNegativeNumber(options.threshold ?? DEFAULT_THRESHOLD, 'threshold');
     this.#chunkSize = assertPositiveInteger(options.chunkSize ?? DEFAULT_CHUNK_SIZE, 'chunkSize');
     this.#eventNames = resolveEventNames(options.eventNames);
     this.#serializers = resolveSerializers(options.serializers ?? {});
     if (options.io !== null && options.io !== undefined) assertEmitTarget(options.io, 'io');
     this.#io = /** @type {IO} */ (options.io ?? null);
+
+    this.log(
+      'info',
+      `[stream] Server ready (threshold: ${this.#threshold} bytes, chunkSize: ${this.#chunkSize}).`,
+    );
   }
 
   /**
@@ -358,6 +378,7 @@ class TinySocketStreamServer {
     // `JSON.stringify` returns `undefined` for `undefined`, functions and
     // symbols. There is nothing to slice, so the payload goes out untouched.
     if (typeof json !== 'string') {
+      this.log('debug', `[stream] "${eventName}" is not serializable, sending it untouched.`);
       emit(eventName, data);
       return { streamed: false, id: '', size: 0, chunks: 1 };
     }
@@ -365,11 +386,20 @@ class TinySocketStreamServer {
     const size = Buffer.byteLength(json, 'utf8');
 
     if (size <= threshold) {
+      this.log(
+        'debug',
+        `[stream] "${eventName}" has ${size} bytes, below the ${threshold} bytes threshold.`,
+      );
       emit(eventName, data);
       return { streamed: false, id: '', size, chunks: 1 };
     }
 
     const total = Math.max(1, Math.ceil(json.length / chunkSize));
+
+    this.log(
+      'info',
+      `[stream] Streaming "${eventName}" (${size} bytes) as ${total} chunks [${id}].`,
+    );
 
     this.#active.add(id);
 
@@ -537,6 +567,8 @@ class TinySocketStreamServer {
     this.#active.clear();
     this.#serializers.clear();
 
+    this.log('info', `[stream] Server destroyed, ${ids.length} transfer(s) aborted.`);
+
     return { aborted: ids.length, ids };
   }
 
@@ -561,9 +593,12 @@ class TinySocketStreamServer {
   /**
    * Resolved event names, as used by the socket listeners.
    *
+   * Named `streamEventNames` (and not `eventNames`) because `EventEmitter`
+   * already declares an `eventNames()` method.
+   *
    * @returns {EventNames} A defensive copy, safe to mutate.
    */
-  get eventNames() {
+  get streamEventNames() {
     return { ...this.#eventNames };
   }
 

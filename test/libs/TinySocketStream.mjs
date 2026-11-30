@@ -15,6 +15,7 @@ const { default: TinySocketStreamServer } =
   await import('../../dist/v1/webTemplates/socket.io/4.8/stream/Server.mjs');
 const { default: TinySocketStreamClient } =
   await import('../../dist/v1/webTemplates/socket.io/4.8/stream/Client.mjs');
+const { default: TinyDebugger } = await import('../../dist/v1/libs/tools/TinyDebugger.mjs');
 
 /**
  * Minimal in-memory socket that satisfies the `SocketLike` contract used by the
@@ -140,6 +141,59 @@ const testTinySocketStream = async () => {
   await limitClient.flush();
   t.ok(limitCodes.length > 0, 'A payload over the byte limit raises stream:error');
   t.ok(limitCodes.includes('limit-exceeded'), 'The error code is limit-exceeded');
+
+  // -------------------------------------------------------------------
+  // TinyDebugger integration
+  // -------------------------------------------------------------------
+  section('TinySocketStream - debugger integration', '🐞');
+  /** @type {string[]} */
+  const debugLines = [];
+  const debugLogger = {
+    log: (...args) => debugLines.push(args.join(' ')),
+    info: (...args) => debugLines.push(args.join(' ')),
+    warn: (...args) => debugLines.push(args.join(' ')),
+    error: (...args) => debugLines.push(args.join(' ')),
+    debug: (...args) => debugLines.push(args.join(' ')),
+  };
+
+  const debugSocket = new FakeSocket();
+  const debugServer = new TinySocketStreamServer({
+    threshold: 0,
+    chunkSize: 8,
+    debugMode: true,
+    logger: debugLogger,
+  });
+  const debugClient = new TinySocketStreamClient(debugSocket, {}, { debugMode: false });
+
+  t.ok(debugServer instanceof TinyDebugger, 'Server extends TinyDebugger');
+  t.equal(debugServer.debugMode, true, 'Server forwards debugMode to TinyDebugger');
+  t.equal(typeof debugServer.log, 'function', 'Server exposes log()');
+  t.equal(typeof debugServer.toConsole, 'function', 'Server exposes toConsole()');
+
+  let debugReceived = null;
+  debugSocket.on('debugged', (data) => {
+    debugReceived = data;
+  });
+
+  await debugServer.emitStreamed(debugSocket.emit.bind(debugSocket), 'debugged', 'y'.repeat(64));
+  await debugClient.flush();
+
+  t.equal(debugReceived, 'y'.repeat(64), 'Streaming still works with the debugger enabled');
+  t.ok(
+    debugLines.some((line) => line.includes('Streaming "debugged"')),
+    'Server logs the chunked transfer',
+  );
+
+  debugServer.destroy();
+  t.ok(
+    debugLines.some((line) => line.includes('Server destroyed')),
+    'Server logs the teardown',
+  );
+  t.deepEqual(
+    debugServer.streamEventNames,
+    { streamStart: 'stream-start', streamChunk: 'stream-chunk', streamEnd: 'stream-end' },
+    'Server exposes the resolved event names',
+  );
 
   // -------------------------------------------------------------------
   // Teardown

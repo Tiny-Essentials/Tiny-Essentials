@@ -106,13 +106,20 @@ socket.on('history', (history) => render(history));
 
 ### `new TinySocketStreamServer(options)`
 
-| Option        | Type                               | Default                                   | Description                                         |
-| ------------- | ---------------------------------- | ----------------------------------------- | --------------------------------------------------- |
-| `threshold`   | `number`                           | `256 * 1024`                              | Payloads above this size (bytes) are chunked.       |
-| `chunkSize`   | `number`                           | `64 * 1024`                               | Size of each chunk, in characters.                  |
-| `eventNames`  | `Partial<EventNames>`              | `{ streamStart, streamChunk, streamEnd }` | Overrides for the protocol event names.             |
-| `serializers` | `Record<string, StreamSerializer>` | `{}`                                      | Serializer per event name. `'*'` sets the fallback. |
-| `io`          | `EmitTarget`                       | —                                         | Default target for `createStreamBroadcastAll`.      |
+| Option               | Type                               | Default                                   | Description                                         |
+| -------------------- | ---------------------------------- | ----------------------------------------- | --------------------------------------------------- |
+| `threshold`          | `number`                           | `256 * 1024`                              | Payloads above this size (bytes) are chunked.       |
+| `chunkSize`          | `number`                           | `64 * 1024`                               | Size of each chunk, in characters.                  |
+| `eventNames`         | `Partial<EventNames>`              | `{ streamStart, streamChunk, streamEnd }` | Overrides for the protocol event names.             |
+| `serializers`        | `Record<string, StreamSerializer>` | `{}`                                      | Serializer per event name. `'*'` sets the fallback. |
+| `io`                 | `EmitTarget`                       | —                                         | Default target for `createStreamBroadcastAll`.      |
+| `debugMode`          | `boolean`                          | `false`                                   | Enables internal debug logging.                     |
+| `useLogColors`       | `boolean`                          | `false`                                   | Enables log color support.                          |
+| `useLogTimestamp`    | `boolean`                          | `false`                                   | Prepends a timestamp to every log entry.            |
+| `formatLogTimestamp` | `LogTimestampFormatter`            | `null`                                    | Custom timestamp formatter.                         |
+| `logger`             | `Partial<Console>`                 | `console`                                 | Custom logger.                                      |
+
+> `TinySocketStreamServer` extends `TinyDebugger`, so it is an `EventEmitter` and exposes `log()`, `debugMode`, `useLogColors`, `useLogTimestamp` and `formatLogTimestamp` exactly like the client.
 
 ### `server.emitStreamed(emit, eventName, data, options?)`
 
