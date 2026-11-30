@@ -1,37 +1,72 @@
 #!/usr/bin/env node
 /**
- * @fileoverview Verifies that every public symbol under `src/` carries a `@since` tag.
+ * @fileoverview Verifies that every public symbol carries a `@since` tag.
  *
  * The `@since` tag records the first release that shipped a symbol. It is the only
- * way a consumer can tell whether a helper exists in the version they have installed,
- * so it is mandatory for every exported class, function and constant.
+ * way a consumer can tell whether a helper exists in the version they have
+ * installed, so it is mandatory for every exported class, function and constant.
+ *
+ * The command runs against the current working directory, so it can be used in any
+ * project, not only inside this repository.
  *
  * Usage:
- *   node build/checkSince.mjs            # report the symbols that are missing @since
- *   node build/checkSince.mjs --json     # machine readable report
- *   node build/checkSince.mjs --fix      # backfill the missing tags from git history
- *   node build/checkSince.mjs --fix --dry-run
+ *   tiny-check-since                     # report the symbols that are missing @since
+ *   tiny-check-since --json              # machine readable report
+ *   tiny-check-since --fix               # backfill the missing tags from git history
+ *   tiny-check-since --fix --dry-run     # show what --fix would change
+ *   tiny-check-since ./packages/api      # scan another folder
+ *
+ * Options:
+ *   --cwd <dir>       Folder to scan. Default: the current working directory.
+ *   --src <dir>       Source folder, relative to --cwd. Default: `src`, or `.`.
+ *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
+ *   --fix             Insert the missing tags using the git history.
+ *   --dry-run         With --fix, report without writing anything.
+ *   --json            Print the report as JSON.
+ *   --quiet           Only print errors.
+ *   --no-color        Disable ANSI colors.
+ *   --help, -h        Show this message.
+ *   --version, -v     Show the version of this command.
  *
  * Exit codes:
  *   0 - every public symbol has a @since tag (or --fix wrote the missing ones)
  *   1 - at least one symbol is missing @since (report mode only)
- *   2 - the script could not run (not a git checkout, unreadable file, ...)
+ *   2 - the command could not run (not a git checkout, unreadable file, ...)
  *
  * The version of a symbol is resolved from the commit that introduced it, mapped to
  * the first release tag that contains that commit. This is the same rule described in
  * `.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`.
  *
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 
-const ROOT = process.cwd();
-const SRC = join(ROOT, 'src');
+/** Version of this command, printed by `--version`. */
+const VERSION = '1.1.0';
+
 const SINCE = '@since';
 const EOL = '\n';
+const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts'];
+
+/** Folders that are never scanned, even when they are not ignored by git. */
+const SKIP_DIRECTORIES = new Set([
+  '.git',
+  '.hg',
+  '.svn',
+  'node_modules',
+  'bower_components',
+  'jspm_packages',
+  'coverage',
+  'dist',
+  'build',
+  'out',
+  'tmp',
+  'temp',
+  'vendor',
+]);
 
 /** Matches a top-level declaration we care about. */
 const DECL =
@@ -61,13 +96,59 @@ const cmpVersion = (a, b) => {
   return 0;
 };
 
-/** @param {string} dir @param {string[]} out */
-function walk(dir, out = []) {
+/** @param {string} message */
+function fail(message) {
+  const error = new Error(message);
+  error.code = 'ESINCECHECK';
+  throw error;
+}
+
+/**
+ * Parses `--flag value` and `--flag=value` into a plain object.
+ *
+ * @param {string[]} argv
+ * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }}
+ */
+function parseArgs(argv) {
+  const flags = new Set();
+  const values = new Map();
+  const positional = [];
+  const withValue = new Set(['--cwd', '--src', '--ext']);
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith('-')) {
+      positional.push(arg);
+      continue;
+    }
+    const [name, inline] = arg.includes('=') ? arg.split(/=(.*)/s, 2) : [arg, undefined];
+    if (withValue.has(name)) {
+      const value = inline ?? argv[++i];
+      if (value === undefined) fail(`Missing value for ${name}.`);
+      values.set(name, value);
+      continue;
+    }
+    flags.add(name);
+  }
+
+  return { flags, values, positional };
+}
+
+/**
+ * Walks `dir` and returns every file with one of the given extensions.
+ *
+ * @param {string} dir
+ * @param {Set<string>} extensions
+ * @param {string[]} [out]
+ * @returns {string[]}
+ */
+function walk(dir, extensions, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    if (SKIP_DIRECTORIES.has(entry.name)) continue;
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
-    else if (entry.name.endsWith('.mjs')) {
+    if (entry.isDirectory()) {
+      walk(full, extensions, out);
+    } else if (entry.isFile() && extensions.has(extname(entry.name))) {
       if (IGNORED_PATHS.some((pattern) => pattern.test(full))) continue;
       out.push(full);
     }
@@ -143,65 +224,58 @@ function inspectFile(file) {
   return found;
 }
 
-/** @param {string} command @param {string[]} args */
-function git(command, args) {
-  return execFileSync(command, args, {
-    cwd: ROOT,
-    encoding: 'utf8',
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
-}
-
-/** @type {Map<string, string>} */
-const tagCache = new Map();
-
 /**
- * First release tag that contains the given commit.
+ * Creates a `git` runner bound to a directory.
  *
- * @param {string} commit
- * @returns {string|null}
+ * @param {string} cwd
  */
-function firstTagFor(commit) {
-  if (tagCache.has(commit)) return tagCache.get(commit);
-  let tags = [];
-  try {
-    tags = git('git', ['tag', '--contains', commit])
-      .trim()
-      .split('\n')
-      .filter((tag) => /^\d+\.\d+\.\d+$/.test(tag))
-      .sort(cmpVersion);
-  } catch {
-    tags = [];
-  }
-  const result = tags[0] || null;
-  tagCache.set(commit, result);
-  return result;
+function createGit(cwd) {
+  return (args) =>
+    execFileSync('git', args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
 }
-
-/** Version currently declared in package.json, used for brand new files. */
-const CURRENT_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
 /**
  * Resolves the release that introduced a declaration.
  *
+ * @param {object} context
+ * @param {(args: string[]) => string} context.git
+ * @param {string} context.root
+ * @param {string} context.fallbackVersion
+ * @param {Map<string, string|null>} context.tagCache
  * @param {string} file Absolute path.
  * @param {string} kind
  * @param {string} name
  * @returns {string|null}
  */
-function resolveVersion(file, kind, name) {
-  const rel = relative(ROOT, file);
+function resolveVersion(context, file, kind, name) {
+  const { git, root, fallbackVersion, tagCache } = context;
+  const rel = relative(root, file);
+
+  const firstTagFor = (commit) => {
+    if (tagCache.has(commit)) return tagCache.get(commit);
+    let tags = [];
+    try {
+      tags = git(['tag', '--contains', commit])
+        .trim()
+        .split('\n')
+        .filter((tag) => /^v?\d+\.\d+\.\d+$/.test(tag))
+        .map((tag) => tag.replace(/^v/, ''))
+        .sort(cmpVersion);
+    } catch {
+      tags = [];
+    }
+    const result = tags[0] || null;
+    tagCache.set(commit, result);
+    return result;
+  };
+
   let commits = [];
   try {
-    commits = git('git', [
-      'log',
-      '--follow',
-      '--reverse',
-      '--format=%H',
-      `-S${kind} ${name}`,
-      '--',
-      rel,
-    ])
+    commits = git(['log', '--follow', '--reverse', '--format=%H', `-S${kind} ${name}`, '--', rel])
       .trim()
       .split('\n')
       .filter(Boolean);
@@ -211,7 +285,7 @@ function resolveVersion(file, kind, name) {
 
   if (commits.length === 0) {
     try {
-      commits = git('git', ['log', '--follow', '--diff-filter=A', '--format=%H', '--', rel])
+      commits = git(['log', '--follow', '--diff-filter=A', '--format=%H', '--', rel])
         .trim()
         .split('\n')
         .filter(Boolean);
@@ -221,7 +295,7 @@ function resolveVersion(file, kind, name) {
   }
 
   // A file that was never committed is brand new: it ships in the next release.
-  return (commits.length > 0 ? firstTagFor(commits[0]) : null) || CURRENT_VERSION;
+  return (commits.length > 0 ? firstTagFor(commits[0]) : null) || fallbackVersion;
 }
 
 /**
@@ -269,13 +343,120 @@ function insertSince(lines, lineNumber, version) {
   return true;
 }
 
-function main() {
-  const args = new Set(process.argv.slice(2));
-  const asJson = args.has('--json');
-  const fix = args.has('--fix');
-  const dryRun = args.has('--dry-run');
+/**
+ * Reads the version used for symbols that are not committed yet.
+ *
+ * @param {string} root
+ * @param {(args: string[]) => string} git
+ * @returns {string}
+ */
+function readFallbackVersion(root, git) {
+  const pkgPath = join(root, 'package.json');
+  if (existsSync(pkgPath)) {
+    try {
+      const { version } = JSON.parse(readFileSync(pkgPath, 'utf8'));
+      if (typeof version === 'string' && version) return version;
+    } catch {
+      // Fall through to the git tag below.
+    }
+  }
 
-  const files = walk(SRC);
+  try {
+    const tag = git(['describe', '--tags', '--abbrev=0']).trim();
+    if (tag) return tag.replace(/^v/, '');
+  } catch {
+    // No tag yet, fall back to 0.0.0.
+  }
+
+  return '0.0.0';
+}
+
+/**
+ * Resolves the folder that will be scanned.
+ *
+ * @param {{ flags: Set<string>, values: Map<string, string>, positional: string[] }} args
+ * @returns {string}
+ */
+function resolveRoot(args) {
+  const target = args.values.get('--cwd') || args.positional[0] || '.';
+  const root = resolve(process.cwd(), target);
+
+  if (!existsSync(root)) fail(`Directory not found: ${root}`);
+  if (!statSync(root).isDirectory()) fail(`Not a directory: ${root}`);
+
+  return root;
+}
+
+/**
+ * Resolves the folder that contains the sources.
+ *
+ * @param {string} root
+ * @param {Map<string, string>} values
+ * @returns {string}
+ */
+function resolveSourceDir(root, values) {
+  const explicit = values.get('--src');
+  if (explicit) {
+    const dir = isAbsolute(explicit) ? explicit : join(root, explicit);
+    if (!existsSync(dir)) fail(`Source folder not found: ${dir}`);
+    return dir;
+  }
+
+  const src = join(root, 'src');
+  return existsSync(src) && statSync(src).isDirectory() ? src : root;
+}
+
+function printHelp() {
+  const file = new URL(import.meta.url);
+  const source = readFileSync(file, 'utf8');
+  const match = source.match(/\/\*\*([\s\S]*?)\*\//);
+  const body = (match ? match[1] : '')
+    .split('\n')
+    .map((line) => line.replace(/^ \* ?/, ''))
+    .join('\n')
+    .trim();
+  console.log(body);
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+
+  if (args.flags.has('--help') || args.flags.has('-h')) {
+    printHelp();
+    return 0;
+  }
+  if (args.flags.has('--version') || args.flags.has('-v')) {
+    console.log(VERSION);
+    return 0;
+  }
+
+  const asJson = args.flags.has('--json');
+  const fix = args.flags.has('--fix');
+  const dryRun = args.flags.has('--dry-run');
+  const quiet = args.flags.has('--quiet');
+  const log = (...values) => {
+    if (!quiet) console.log(...values);
+  };
+
+  const root = resolveRoot(args);
+  const sourceDir = resolveSourceDir(root, args.values);
+
+  const git = createGit(root);
+  try {
+    git(['rev-parse', '--is-inside-work-tree']);
+  } catch {
+    fail(`${root} is not inside a git repository.`);
+  }
+
+  const extensions = new Set(
+    (args.values.get('--ext') || DEFAULT_EXTENSIONS.join(','))
+      .split(',')
+      .map((ext) => ext.trim())
+      .filter(Boolean)
+      .map((ext) => (ext.startsWith('.') ? ext : `.${ext}`)),
+  );
+
+  const files = walk(sourceDir, extensions);
   const missing = [];
 
   for (const file of files) {
@@ -286,7 +467,10 @@ function main() {
 
   if (missing.length === 0) {
     if (asJson) console.log(JSON.stringify({ ok: true, missing: [] }, null, 2));
-    else console.log(`OK: every public symbol in src/ has a @since tag (${files.length} files).`);
+    else
+      log(
+        `OK: every public symbol in ${relative(process.cwd(), sourceDir) || '.'} has a @since tag (${files.length} files).`,
+      );
     return 0;
   }
 
@@ -297,7 +481,7 @@ function main() {
           {
             ok: false,
             missing: missing.map((entry) => ({
-              file: relative(ROOT, entry.file),
+              file: relative(root, entry.file),
               line: entry.line,
               symbol: entry.name,
               kind: entry.kind,
@@ -309,13 +493,20 @@ function main() {
       );
     } else {
       for (const entry of missing) {
-        console.error(`${relative(ROOT, entry.file)}:${entry.line}  ${entry.kind} ${entry.name}`);
+        console.error(`${relative(root, entry.file)}:${entry.line}  ${entry.kind} ${entry.name}`);
       }
       console.error(`\n${missing.length} public symbol(s) without @since.`);
-      console.error('Run `node build/checkSince.mjs --fix` to backfill them from git history.');
+      console.error('Run with --fix to backfill them from git history.');
     }
     return 1;
   }
+
+  const context = {
+    git,
+    root,
+    fallbackVersion: readFallbackVersion(root, git),
+    tagCache: new Map(),
+  };
 
   // Group by file: the line numbers of a file are only valid until the first
   // insertion, so every file is edited once, from the bottom up.
@@ -327,6 +518,7 @@ function main() {
   }
 
   let written = 0;
+  let skipped = 0;
   const unresolved = [];
 
   for (const [file, entries] of byFile) {
@@ -337,14 +529,18 @@ function main() {
 
     const ordered = [...entries].sort((a, b) => b.line - a.line);
     for (const entry of ordered) {
-      const version = resolveVersion(entry.file, entry.kind, entry.name);
+      const version = resolveVersion(context, entry.file, entry.kind, entry.name);
       if (!version) {
         unresolved.push(entry);
         continue;
       }
-      if (insertSince(lines, entry.line, version)) changed = true;
-      console.log(
-        `${dryRun ? 'would add' : 'added'} @since \u2014 v${version}  ${relative(ROOT, entry.file)}:${entry.line} (${entry.name})`,
+      if (!insertSince(lines, entry.line, version)) {
+        skipped += 1;
+        continue;
+      }
+      changed = true;
+      log(
+        `${dryRun ? 'would add' : 'added'} @since \u2014 v${version}  ${relative(root, entry.file)}:${entry.line} (${entry.name})`,
       );
     }
 
@@ -357,12 +553,18 @@ function main() {
   if (unresolved.length > 0) {
     console.error('\nCould not resolve a version for:');
     for (const entry of unresolved) {
-      console.error(`  ${relative(ROOT, entry.file)}:${entry.line}  ${entry.name}`);
+      console.error(`  ${relative(root, entry.file)}:${entry.line}  ${entry.name}`);
     }
     return 1;
   }
 
-  if (!dryRun) console.log(`\n${written} file(s) updated.`);
+  if (skipped > 0) {
+    console.error(
+      `\n${skipped} symbol(s) were skipped because they have no JSDoc block to extend.`,
+    );
+  }
+
+  if (!dryRun) log(`\n${written} file(s) updated.`);
   return 0;
 }
 

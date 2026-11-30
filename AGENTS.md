@@ -137,6 +137,8 @@ class TinyCloner {}
   git tag --contains <commit> | sort -V | head -1
   ```
 
+  Or let the tool do it: `npm run check-since:fix` (see below).
+
 - Cross-check the tag against `changelog/<major>/<minor>/<patch>.md`; add the symbol to the
   changelog when it is missing there too.
 - Do **not** add the tag to barrels (`index.mjs`), `build/` shims, `@typedef`-only blocks or

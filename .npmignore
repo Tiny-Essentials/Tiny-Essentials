@@ -1,7 +1,9 @@
 # Remove original repository data
 build/*
-# The hash verifier is published as a `bin` entry, so it must be shipped.
+# The hash verifier and the @since checker are published as `bin` entries, so
+# they must be shipped.
 !build/verifyHash.mjs
+!build/checkSince.mjs
 build.mjs
 dist/v1/libs/utils/examples
 dist-sw

@@ -112,7 +112,38 @@ The tag must have a matching `changelog/<major>/<minor>/<patch>.md`, and that fi
 mention the symbol. If it does not, the changelog is incomplete — mention the symbol there as
 part of the same change.
 
-### 3.4. One-shot helper
+### 3.4. The `tiny-check-since` command
+
+This repository ships the whole procedure as a `bin`, so you never have to run the
+commands by hand. It works in **any** git repository, not only here:
+
+```bash
+npx tiny-check-since                     # report the symbols missing @since
+npx tiny-check-since --fix               # backfill from git history
+npx tiny-check-since --fix --dry-run     # show what --fix would change
+npx tiny-check-since --json              # machine readable report
+npx tiny-check-since ./packages/api      # scan another folder
+npx tiny-check-since --cwd ../other-repo # same thing, explicit
+```
+
+It always runs against the **current working directory**, so `cd` into the project
+first (or pass `--cwd`). The exit code is `0` when everything is tagged, `1` when
+something is missing and `2` when the command could not run.
+
+| Option         | Meaning                                                     |
+| :------------- | :---------------------------------------------------------- |
+| `--cwd <dir>`  | Folder to scan. Default: `process.cwd()`.                   |
+| `--src <dir>`  | Source folder inside `--cwd`. Default: `src`, or the root.  |
+| `--ext <list>` | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`. |
+| `--fix`        | Insert the missing tags using the git history.              |
+| `--dry-run`    | With `--fix`, report without writing.                       |
+| `--json`       | Print the report as JSON.                                   |
+| `--quiet`      | Only print errors.                                          |
+
+Inside this repository the same command is available as `npm run check-since` and
+`npm run check-since:fix`, and it runs as part of `npm test`.
+
+### 3.5. One-shot helper
 
 ```bash
 # usage: node -e "..." <file> <declaration>
@@ -127,7 +158,7 @@ console.log(\`\${file}: \${decl} -> v\${tag}\`);
 # src/v1/libs/math/TinyRateLimiter.mjs: class TinyRateLimiter -> v1.9.0
 ```
 
-### 3.5. Known origins (sanity check)
+### 3.6. Known origins (sanity check)
 
 | Symbol            | File                                   | `@since`  |
 | :---------------- | :------------------------------------- | :-------- |
