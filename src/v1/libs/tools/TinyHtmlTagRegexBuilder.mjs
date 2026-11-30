@@ -29,6 +29,7 @@
  * @template {string} TagName
  * @template {boolean} CaptureAllAttributes
  * @template {Attribute} Attributes
+ * @since — v1.29.0
  */
 class TinyHtmlTagRegexBuilder {
   /**

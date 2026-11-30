@@ -13,6 +13,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   pattern: '[A-Za-z0-9]+',
  *   placeholder: 'Enter your password...'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlPasswordInput extends TinyHtmlInput {
   /**

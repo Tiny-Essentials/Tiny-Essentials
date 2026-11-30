@@ -68,6 +68,7 @@
  * @param {ObjRect} rect1 - The bounding rectangle of the first element.
  * @param {ObjRect} rect2 - The bounding rectangle of the second element.
  * @returns {boolean} True if rect1 is entirely above rect2.
+ * @since — v1.15.0
  */
 export const areElsCollTop = (rect1, rect2) => rect1.bottom < rect2.top;
 
@@ -77,6 +78,7 @@ export const areElsCollTop = (rect1, rect2) => rect1.bottom < rect2.top;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if rect1 is entirely below rect2.
+ * @since — v1.15.0
  */
 export const areElsCollBottom = (rect1, rect2) => rect1.top > rect2.bottom;
 
@@ -86,6 +88,7 @@ export const areElsCollBottom = (rect1, rect2) => rect1.top > rect2.bottom;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if rect1 is entirely to the left of rect2.
+ * @since — v1.15.0
  */
 export const areElsCollLeft = (rect1, rect2) => rect1.right < rect2.left;
 
@@ -95,6 +98,7 @@ export const areElsCollLeft = (rect1, rect2) => rect1.right < rect2.left;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if rect1 is entirely to the right of rect2.
+ * @since — v1.15.0
  */
 export const areElsCollRight = (rect1, rect2) => rect1.left > rect2.right;
 
@@ -106,6 +110,7 @@ export const areElsCollRight = (rect1, rect2) => rect1.left > rect2.right;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if rect1 is fully above or touching rect2's top.
+ * @since — v1.15.0
  */
 export const areElsCollPerfTop = (rect1, rect2) => rect1.bottom <= rect2.top;
 
@@ -115,6 +120,7 @@ export const areElsCollPerfTop = (rect1, rect2) => rect1.bottom <= rect2.top;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if rect1 is fully below or touching rect2's bottom.
+ * @since — v1.15.0
  */
 export const areElsCollPerfBottom = (rect1, rect2) => rect1.top >= rect2.bottom;
 
@@ -124,6 +130,7 @@ export const areElsCollPerfBottom = (rect1, rect2) => rect1.top >= rect2.bottom;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if rect1 is fully left or touching rect2's left.
+ * @since — v1.15.0
  */
 export const areElsCollPerfLeft = (rect1, rect2) => rect1.right <= rect2.left;
 
@@ -133,6 +140,7 @@ export const areElsCollPerfLeft = (rect1, rect2) => rect1.right <= rect2.left;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if rect1 is fully right or touching rect2's right.
+ * @since — v1.15.0
  */
 export const areElsCollPerfRight = (rect1, rect2) => rect1.left >= rect2.right;
 
@@ -144,6 +152,7 @@ export const areElsCollPerfRight = (rect1, rect2) => rect1.left >= rect2.right;
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if there's any collision between rect1 and rect2.
+ * @since — v1.15.0
  */
 export const areElsColliding = (rect1, rect2) =>
   !(
@@ -159,6 +168,7 @@ export const areElsColliding = (rect1, rect2) =>
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {boolean} True if there's any contact or overlap.
+ * @since — v1.15.0
  */
 export const areElsPerfColliding = (rect1, rect2) =>
   !(
@@ -176,6 +186,7 @@ export const areElsPerfColliding = (rect1, rect2) =>
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {string|null} 'top' | 'bottom' | 'left' | 'right' | null
+ * @since — v1.15.0
  */
 export const getElsColliding = (rect1, rect2) => {
   if (areElsCollLeft(rect1, rect2)) return 'left';
@@ -191,6 +202,7 @@ export const getElsColliding = (rect1, rect2) => {
  * @param {ObjRect} rect1
  * @param {ObjRect} rect2
  * @returns {'top' | 'bottom' | 'left' | 'right' | null}
+ * @since — v1.15.0
  */
 export const getElsPerfColliding = (rect1, rect2) => {
   if (areElsCollPerfLeft(rect1, rect2)) return 'left';
@@ -213,6 +225,7 @@ export const getElsPerfColliding = (rect1, rect2) => {
  *   overlapTop: number,
  *   overlapBottom: number
  * }} Distance of overlap from each direction (can be negative).
+ * @since — v1.15.0
  */
 export const getElsCollOverlap = (rect1, rect2) => ({
   overlapLeft: rect2.right - rect1.left,
@@ -230,6 +243,7 @@ export const getElsCollOverlap = (rect1, rect2) => ({
  * @param {number} [settings.overlapTop]
  * @param {number} [settings.overlapBottom]
  * @returns {{ dirX: Dirs, dirY: Dirs }} Direction of strongest X/Y overlap.
+ * @since — v1.15.0
  */
 export const getElsCollOverlapPos = ({
   overlapLeft = -1,
@@ -248,6 +262,7 @@ export const getElsCollOverlapPos = ({
  *
  * @param {ObjRect} rect - The bounding rectangle of the element.
  * @returns {{ x: number, y: number }} An object with the `x` and `y` coordinates of the center.
+ * @since — v1.15.0
  */
 export const getRectCenter = (rect) => ({
   x: rect.left + rect.width / 2,
@@ -265,6 +280,7 @@ export const getRectCenter = (rect) => ({
  *   x: number,
  *   y: number
  * }} An object with the X and Y offset in pixels from rect1's center to rect2's center.
+ * @since — v1.15.0
  */
 export function getElsRelativeCenterOffset(rect1, rect2) {
   const center1X = rect1.left + rect1.width / 2;
@@ -294,6 +310,7 @@ export function getElsRelativeCenterOffset(rect1, rect2) {
  *   depthX: number;
  *   depthY: number;
  * }} An object containing the collision direction and how deep the overlap is.
+ * @since — v1.15.0
  */
 export function getElsCollDirDepth(rect1, rect2) {
   if (!areElsPerfColliding(rect1, rect2))
@@ -331,6 +348,7 @@ export function getElsCollDirDepth(rect1, rect2) {
  * @param {ObjRect} rect1 - The bounding rectangle of the first element.
  * @param {ObjRect} rect2 - The bounding rectangle of the second element.
  * @returns {{ depth: CollData; dirs: CollDirs; isNeg: NegCollDirs; }} Collision info or null if no collision is detected.
+ * @since — v1.15.0
  */
 export function getElsCollDetails(rect1, rect2) {
   const isColliding = areElsPerfColliding(rect1, rect2);

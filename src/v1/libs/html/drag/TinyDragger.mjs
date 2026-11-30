@@ -18,6 +18,7 @@ const checkDestroy = createCheckDestroyed('TinyDragger');
  * It supports jail boundaries, optional collision detection, vibration feedback,
  * automatic reverting, proxy dragging, and event dispatching.
  * @template {HTMLElement} HTMLTarget
+ * @since — v1.12.0
  */
 class TinyDragger {
   static Utils = { ...TinyCollision, TinyHtml };

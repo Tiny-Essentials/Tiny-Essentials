@@ -16,6 +16,7 @@ import TinySiteMap from './TinySiteMap.mjs';
 /**
  * A Transform stream for generating XML sitemaps incrementally.
  * @extends Transform
+ * @since — v1.29.0
  */
 class TinySiteMapStream extends Transform {
   /** Indicates whether the XML declaration and header have already been pushed to the stream. @type {boolean} */

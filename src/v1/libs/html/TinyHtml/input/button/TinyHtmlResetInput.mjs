@@ -12,6 +12,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   required: false,
  *   tags: ['btn', 'btn-reset'],
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlResetInput extends TinyHtmlInput {
   /**

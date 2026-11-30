@@ -126,6 +126,7 @@ async function fetchTemplate(url, options = {}) {
  * @returns {Promise<any[] | Record<string | number | symbol, unknown>>} Parsed JSON object.
  * @throws {Error} Throws if fetch fails, times out, or returns invalid JSON.
  * @deprecated
+ * @since — v1.28.1
  */
 export async function fetchJson(url, options) {
   if (typeof url !== 'string') {
@@ -162,6 +163,7 @@ export async function fetchJson(url, options) {
  * @returns {Promise<Blob>} - The fetched file as a Blob.
  * @throws {Error} Throws if fetch fails, response is not ok, or MIME type is not allowed.
  * @deprecated
+ * @since — v1.28.1
  */
 export async function fetchBlob(url, allowedMimeTypes, options) {
   if (typeof url !== 'string') {
@@ -205,6 +207,7 @@ export async function fetchBlob(url, allowedMimeTypes, options) {
  * @returns {Promise<string>} - The fetched file as a text.
  * @throws {Error} Throws if fetch fails, response is not ok, or MIME type is not allowed.
  * @deprecated
+ * @since — v1.28.1
  */
 export async function fetchText(url, allowedMimeTypes, options) {
   if (typeof url !== 'string') {

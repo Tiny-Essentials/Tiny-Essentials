@@ -112,6 +112,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
  * - `deleteJsonType(...)`
  *
  * This class is suitable for applications that require structured persistence in the browser.
+ * @since — v1.19.0
  */
 class TinyLocalStorage extends TypedEventEmitter {
   /**

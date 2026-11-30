@@ -20,6 +20,7 @@ const order = getObjTypeOrder();
 
 /**
  * A class that performs deep cloning using a plugin-based architecture with advanced management capabilities.
+ * @since — v1.29.0
  */
 class TinyCloner {
   /** @type {boolean} */

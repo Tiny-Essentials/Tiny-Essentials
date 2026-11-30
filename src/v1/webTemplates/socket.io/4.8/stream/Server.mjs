@@ -245,6 +245,7 @@ function yieldToEventLoop() {
  * limit.
  *
  * @template {EmitTarget|null} IO
+ * @since — v1.29.14
  */
 class TinySocketStreamServer {
   /** @type {number} */

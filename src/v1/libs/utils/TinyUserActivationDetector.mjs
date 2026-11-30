@@ -47,6 +47,7 @@ import TinyDebugger from '../tools/TinyDebugger.mjs';
  * const detector = new TinyUserActivationDetector({ debugMode: false });
  *
  * detector.whenReady(() => player.start(), 'main-action');
+ * @since — v1.29.11
  */
 class TinyUserActivationDetector extends TinyDebugger {
   /**

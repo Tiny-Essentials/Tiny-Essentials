@@ -98,6 +98,7 @@ const assertBucketDescriptor = (value) => {
  * Origin Private File System backend scoped to a single storage bucket.
  *
  * @beta
+ * @since — v1.29.0
  */
 class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
   /** @type {string} */

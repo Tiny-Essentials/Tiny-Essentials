@@ -15,6 +15,7 @@ import TinyInventory from './TinyInventory.mjs';
 
 /**
  * Class responsible for managing item transfers between two TinyInventory instances.
+ * @since — v1.21.0
  */
 class TinyInventoryTrader {
   /** @type {TinyInventory|null} */

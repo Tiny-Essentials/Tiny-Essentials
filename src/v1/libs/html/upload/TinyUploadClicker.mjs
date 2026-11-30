@@ -51,6 +51,7 @@ import { isJsonObject } from '../../../basics/objChecker.mjs';
  *
  * // Later, if needed:
  * uploader.destroy();
+ * @since — v1.12.0
  */
 class TinyUploadClicker {
   /**

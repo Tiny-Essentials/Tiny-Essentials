@@ -13,6 +13,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   value: 10,
  *   required: true
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlNumberInput extends TinyHtmlInput {
   /**

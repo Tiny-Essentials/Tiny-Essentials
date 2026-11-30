@@ -50,6 +50,7 @@ const FULL_BOX_CONTAINERS = new Set(['meta']);
  * @param {number} end - The absolute offset marking the end of the readable buffer.
  * @returns {IsoBox} The parsed box header containing metadata about the box.
  * @throws {TinyNeedMoreData} If the buffer is truncated and cannot provide the full header or payload size.
+ * @since — v1.29.1
  */
 export function readBox(reader, end) {
   const start = reader.offset;
@@ -100,6 +101,7 @@ export function* boxes(reader, start, end) {
  * @param {ReadonlySet<string>} types - A set of 4-character box types to match against.
  * @param {number} [depth] - The current recursion depth, used to prevent infinite loops or stack overflows.
  * @returns {IsoBox|null} The first matching box header found, or null if no match exists within the range.
+ * @since — v1.29.1
  */
 export function findBox(reader, start, end, types, depth = 0) {
   if (depth > 8) {

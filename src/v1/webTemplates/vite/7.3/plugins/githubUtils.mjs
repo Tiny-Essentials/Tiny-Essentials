@@ -4,6 +4,7 @@ import { existsSync, copyFileSync } from 'fs';
 /**
  * Plugin to copy index.html to 404.html for GitHub Pages compatibility.
  * @returns {import('vite').Plugin}
+ * @since — v1.29.0
  */
 export const CopyIndexToGithub404 = () => {
   /**

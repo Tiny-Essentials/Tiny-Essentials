@@ -9,6 +9,7 @@
  * countObj([1, 2, 3]); // 3
  * countObj({ a: 1, b: 2 }); // 2
  * countObj('not an object'); // Throws TypeError
+ * @since — v1.18.1
  */
 export function countObj(obj) {
   if (!Array.isArray(obj) && !isJsonObject(obj))
@@ -34,6 +35,7 @@ export function countObj(obj) {
  *
  * @param {unknown} value - The value to test.
  * @returns {value is Record<string | number | symbol, unknown>} Returns true if the value is a pure object.
+ * @since — v1.18.1
  */
 export function isJsonObject(value) {
   if (value === null || typeof value !== 'object') return false;
@@ -52,6 +54,7 @@ export function isJsonObject(value) {
  *
  * @param {unknown} value - The value to test.
  * @returns {value is Object<string | number | symbol, unknown>} Returns true if the value is a object.
+ * @since — v1.18.1
  */
 export function isValidObj(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -65,6 +68,7 @@ export function isValidObj(value) {
  * @param {unknown} target - The value to be inspected.
  * @returns {boolean} True if the value is a class constructor, false otherwise.
  * @throws {TypeError} If the provided target is not a function.
+ * @since — v1.18.1
  */
 export const isClass = (target) => {
   // 1. Strict runtime validation to prevent silent failures
@@ -88,6 +92,7 @@ export const isClass = (target) => {
  *
  * @param {unknown} value - The value to inspect.
  * @returns {boolean} True if the value is an instance of an ES6 class, false otherwise.
+ * @since — v1.18.1
  */
 export function isClassInstance(value) {
   // 1. Primitives and null are never class instances.
@@ -123,6 +128,7 @@ export function isClassInstance(value) {
  *
  * @param {unknown} value - The value to inspect.
  * @returns {boolean} True if the value is a class instance, false otherwise.
+ * @since — v1.18.1
  */
 export function isAnyClassInstance(value) {
   // 1. Primitives and null are never class instances.

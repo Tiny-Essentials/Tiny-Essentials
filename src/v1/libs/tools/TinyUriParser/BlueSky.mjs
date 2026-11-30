@@ -544,6 +544,7 @@ const stringifyHashtag = (data) => {
 
 /**
  * A parser pair for BlueSky handles (`@alice.bsky.social`).
+ * @since — v1.29.0
  */
 export const BlueSkyHandleParser = TinyUriParser.buildParserPair(
   'handle',
@@ -554,6 +555,7 @@ export const BlueSkyHandleParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for BlueSky DIDs (`did:plc:...`, `did:web:...`).
+ * @since — v1.29.0
  */
 export const BlueSkyDidParser = TinyUriParser.buildParserPair(
   'did',
@@ -564,6 +566,7 @@ export const BlueSkyDidParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for BlueSky AT URIs (`at://...`).
+ * @since — v1.29.0
  */
 export const BlueSkyAtUriParser = TinyUriParser.buildParserPair(
   'at_uri',
@@ -574,6 +577,7 @@ export const BlueSkyAtUriParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for BlueSky web URLs (`https://bsky.app/...`).
+ * @since — v1.29.0
  */
 export const BlueSkyWebUrlParser = TinyUriParser.buildParserPair(
   'web_url',
@@ -584,6 +588,7 @@ export const BlueSkyWebUrlParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for BlueSky hashtags (`#javascript`).
+ * @since — v1.29.0
  */
 export const BlueSkyHashtagParser = TinyUriParser.buildParserPair(
   'hashtag',
@@ -594,6 +599,7 @@ export const BlueSkyHashtagParser = TinyUriParser.buildParserPair(
 
 /**
  * An array of BlueSky parser pairs, ordered from the most specific to the most permissive.
+ * @since — v1.29.0
  */
 export const BlueSkyProtocolParsers = Object.freeze([
   BlueSkyWebUrlParser,

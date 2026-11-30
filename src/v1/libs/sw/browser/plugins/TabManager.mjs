@@ -37,6 +37,7 @@ import TinyServiceWorker from '../TinyServiceWorker.mjs';
 
 /**
  * Controller to be used in the main thread to communicate with the TabManagerPlugin.
+ * @since — v1.29.0
  */
 class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /** @type {TinyServiceWorker<any, any>} - The TinyServiceWorker instance used for communication. */
@@ -283,6 +284,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
 /**
  * A plugin for TinyServiceWorker that manages a centralized registry of all open website tabs.
  * @type {import('../TinyServiceWorker.mjs').SwPluginInstaller<TinySwTabsLayer, 'TabManager', '1.0.0', [ConstructorOptions]|[]>}
+ * @since — v1.29.0
  */
 const TinyTabManagerPlugin = (instance, lgConfig = {}) => {
   const engine = instance.engine;

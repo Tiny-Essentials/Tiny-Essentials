@@ -13,6 +13,7 @@ import TinyHtmlInput from '../TinyHtmlInput.mjs';
  * });
  *
  * @extends TinyHtmlInput
+ * @since — v1.24.1
  */
 class TinyHtmlHiddenInput extends TinyHtmlInput {
   /**

@@ -110,6 +110,7 @@ const makeLoadYoutubeApi = () => {
 
 /**
  * Method to ensure the YouTube IFrame API script is loaded.
+ * @since — v1.28.5
  */
 const loadYoutubeApi = makeLoadYoutubeApi();
 
@@ -117,6 +118,7 @@ const loadYoutubeApi = makeLoadYoutubeApi();
  * Returns a deep clone of the current YouTube player state values.
  * This ensures the returned object is a copy and does not maintain a reference to the original state.
  * @returns {Record<string, number>} A copy of the PlayerState object.
+ * @since — v1.28.5
  */
 const getPlayerStateValues = () => {
   return structuredClone(YoutubeMediaAdapter.PlayerState);
@@ -126,6 +128,7 @@ const getPlayerStateValues = () => {
  * Retrieves the YouTube Player constructor from the global window object.
  * @returns {typeof YouTubePlayer} The YouTube Player constructor.
  * @throws {Error} If the YouTube API is not detected in the global scope.
+ * @since — v1.28.5
  */
 const getYtPlayer = () => {
   // @ts-ignore
@@ -143,6 +146,7 @@ const checkDestroy = createCheckDestroyed('YoutubeMediaAdapter');
  * Implementation of BaseMediaAdapter for the YouTube IFrame Player API.
  * This adapter manages the lifecycle of a YouTube player embedded in a container.
  * @extends BaseMediaAdapter
+ * @since — v1.28.5
  */
 class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
@@ -982,6 +986,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
  *
  * @returns {Promise<{ Player: typeof YouTubePlayer, PlayerState: Record<string, number> }>}
  * An object containing the Player constructor and the current player state mapping.
+ * @since — v1.28.5
  */
 const getYT = async () => {
   await loadYoutubeApi();

@@ -12,6 +12,7 @@ const checkDestroy = createCheckDestroyed('TinyTextDiffer');
 /**
  * A utility class to store a history of text strings and compute the differences
  * between any two versions, generating a detailed diff output.
+ * @since — v1.25.1
  */
 class TinyTextDiffer {
   /** @type {string[]} */

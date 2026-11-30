@@ -32,6 +32,7 @@
  * @example
  * // Inverse proportion:
  * ruleOfThree.execute(2, 6, 3, true); // → 4
+ * @since — v1.1.0
  */
 export function ruleOfThree(val1, val2, val3, inverse = false) {
   if (typeof val1 !== 'number' || !Number.isFinite(val1))
@@ -56,6 +57,7 @@ export function ruleOfThree(val1, val2, val3, inverse = false) {
  *
  * @example
  * getSimplePerc(200, 15); // 30
+ * @since — v1.1.0
  */
 export function getSimplePerc(price, percentage) {
   if (typeof price !== 'number' || !Number.isFinite(price))
@@ -75,6 +77,7 @@ export function getSimplePerc(price, percentage) {
  *
  * @example
  * getPercentage(5, 100); // 5
+ * @since — v1.20.2
  */
 export function getPercentage(part, total) {
   if (typeof part !== 'number' || !Number.isFinite(part))
@@ -92,6 +95,7 @@ export function getPercentage(part, total) {
  * @param {number|string|Date} timeData - The birth date (can be a timestamp, ISO string, or Date object).
  * @param {Date|null} [now=null] - The Date object representing the current date. Defaults to the current date and time if not provided.
  * @returns {number|null} The age in years, or null if `timeData` is not provided or invalid.
+ * @since — v1.1.0
  */
 export function getAge(timeData = 0, now = null) {
   if (typeof timeData !== 'number' && typeof timeData !== 'string' && !(timeData instanceof Date)) {
@@ -142,6 +146,7 @@ export function getAge(timeData = 0, now = null) {
  * @example
  * formatBytes(1073741824, 2, 'MB');
  * // → { unit: 'MB', value: 1024 }
+ * @since — v1.8.2
  */
 export function formatBytes(bytes, decimals = null, maxUnit = null) {
   if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0)
@@ -193,6 +198,7 @@ export function formatBytes(bytes, decimals = null, maxUnit = null) {
  * });
  *
  * @beta
+ * @since — v1.13.1
  */
 export function genFibonacciSeq({
   baseValues = [0, 1],
@@ -232,6 +238,7 @@ export function genFibonacciSeq({
  * @param {number} originalMarketCap - The total market capitalization (e.g., in USD).
  * @param {number} circulatingSupply - The number of coins/tokens currently in circulation.
  * @returns {number} The calculated price per unit of the asset.
+ * @since — v1.21.0
  */
 export function calculateMarketcap(originalMarketCap, circulatingSupply) {
   if (
@@ -260,6 +267,7 @@ export function calculateMarketcap(originalMarketCap, circulatingSupply) {
  *   newPrice: number,
  *   priceChangePercent: number
  * }}
+ * @since — v1.21.0
  */
 export function compareMarketcap(originalMarketCap, circulatingSupply, newMarketCap) {
   if (

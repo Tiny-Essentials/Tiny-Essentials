@@ -16,6 +16,7 @@ const createdAt = new Date().toISOString();
  * MOCK VERSION of BaseMediaAdapter
  *
  * This file simulates the behavior of the Media Adapter for testing purposes.
+ * @since — v1.28.8
  */
 class MockMediaAdapter extends BaseMediaAdapter {
   get id() {

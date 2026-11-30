@@ -6,6 +6,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * It extends TinyHtml to provide direct DOM element manipulation.
  *
  * @extends TinyHtmlTemplate<HTMLElement>
+ * @since — v1.24.1
  */
 class TinyHtmlIcon extends TinyHtmlTemplate {
   /** @type {string} */

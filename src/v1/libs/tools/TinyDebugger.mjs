@@ -66,6 +66,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
 
 /**
  * A lightweight debugging utility that wraps console methods and provides event emission.
+ * @since — v1.28.8
  */
 class TinyDebugger extends TypedEventEmitter {
   /** @type {Partial<Console>} */

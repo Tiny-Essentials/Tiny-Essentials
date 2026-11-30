@@ -18,6 +18,7 @@ const checkDestroy = createCheckDestroyed('TinyDragDropDetector');
  *
  * @class
  * @template {HTMLElement} HTMLTarget
+ * @since — v1.12.0
  */
 class TinyDragDropDetector {
   /** @type {HTMLTarget} */

@@ -198,6 +198,7 @@ const TypedEmitter = /** @type {any} */ (EventEmitter);
  * @abstract
  * @template {HTMLImageElement|HTMLVideoElement|HTMLAudioElement} HTMLMainElement
  * @augments TypedEmitter
+ * @since — v1.29.1
  */
 class TinyMediaLoader extends TypedEmitter {
   /**

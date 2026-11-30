@@ -15,6 +15,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLAnchorElement>
+ * @since — v1.24.1
  */
 class TinyHtmlAnchor extends TinyHtmlTemplate {
   /**

@@ -6,6 +6,7 @@ import TinyHttpResponseRegistry from './index.mjs';
  * It provides strict data validation and integrated internationalization (i18n) support,
  * enabling the retrieval of localized response names, summaries, and descriptions
  * while preventing accidental state mutation.
+ * @since — v1.29.0
  */
 class TinyHttpResponseRegistryBrowser extends TinyHttpResponseRegistry {
   /**

@@ -13,6 +13,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   step: 1,
  *   required: true
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlWeekInput extends TinyHtmlInput {
   /**

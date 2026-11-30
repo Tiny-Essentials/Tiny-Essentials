@@ -26,6 +26,7 @@
  * @param {(buffer: Uint8Array | ArrayBuffer) => Promise<FileTypeResult | undefined>} options.fileTypeFromBuffer
  * @returns {Promise<string>} Resolves with the confirmed MIME type if valid.
  * @throws {Error} If the file signature does not match the expected type.
+ * @since — v1.29.0
  */
 export async function validateMagicNumbers({ buffer, expectedType, fileTypeFromBuffer }) {
   const detected = await fileTypeFromBuffer(buffer);
@@ -64,6 +65,7 @@ export async function validateMagicNumbers({ buffer, expectedType, fileTypeFromB
  * @param {Buffer} options.buffer - The raw image buffer.
  * @param {SharpConstructor} options.Sharp
  * @returns {Promise<ValidationResult<{ data: Sharp; metadata: SharpMetadata }>>} The validation outcome.
+ * @since — v1.29.0
  */
 export async function validateImage({ buffer, Sharp }) {
   try {
@@ -99,6 +101,7 @@ export async function validateImage({ buffer, Sharp }) {
  * @param {(uint8Array: Uint8Array<ArrayBufferLike>, fileInfo?: IFileInfo | string, options?: IOptions) => Promise<IAudioMetadata>} [options.parseBuffer]
  * @param {ConstructorReadable} [options.Readable]
  * @returns {Promise<ValidationResult<IAudioMetadata>>} The validation outcome.
+ * @since — v1.29.0
  */
 export async function validateAudioVideo({ buffer, parseBuffer }) {
   try {

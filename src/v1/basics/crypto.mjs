@@ -5,6 +5,7 @@
  * @param {string} text - The input string to be hashed.
  * @param {AlgorithmIdentifier} algorithm - The cryptographic algorithm to be used for hashing.
  * @returns {Promise<string>} A promise that resolves to the hexadecimal hash string.
+ * @since — v1.29.0
  */
 export async function hashText(text, algorithm) {
   if (typeof text !== 'string') {

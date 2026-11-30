@@ -38,6 +38,7 @@ import TinyMediaLoader from '../TinyMediaLoader.mjs';
  * and exposes the downloaded payload through {@link TinyFetchLoader#blob}
  * and {@link TinyFetchLoader#data}.
  * @extends {TinyMediaLoader<any>}
+ * @since — v1.29.2
  */
 class TinyFetchLoader extends TinyMediaLoader {
   /** @type {RequestInit} */

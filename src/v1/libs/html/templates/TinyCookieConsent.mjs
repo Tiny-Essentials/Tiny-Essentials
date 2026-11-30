@@ -29,6 +29,7 @@
  * - Stores user preferences in localStorage.
  * - Provides callbacks for when user accepts or denies categories.
  * - Fully customizable via configuration.
+ * @since — v1.21.0
  */
 class TinyCookieConsent {
   /** @type {Record<string, boolean>} */

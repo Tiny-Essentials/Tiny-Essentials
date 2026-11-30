@@ -19,6 +19,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLEmbedElement>
+ * @since — v1.24.1
  */
 class TinyHtmlEmbed extends TinyHtmlTemplate {
   /**

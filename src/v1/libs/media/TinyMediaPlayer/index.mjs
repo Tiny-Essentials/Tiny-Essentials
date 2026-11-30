@@ -63,6 +63,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
  * Interface definition for a Media Provider Adapter.
  * All specific API wrappers must extend and implement this class.
  * @abstract
+ * @since — v1.28.5
  */
 class BaseMediaAdapter extends TypedEventEmitter {
   constructor() {

@@ -71,6 +71,7 @@ const logger = {
  *
  * @param {TinyVitePwaOptions} options - The configuration options for the plugin.
  * @returns {import('vite').Plugin} The Vite plugin object.
+ * @since — v1.29.0
  */
 const TinyVitePwaPlugin = (options) => {
   // --- Strict Runtime Validation ---

@@ -9,6 +9,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * const ctx = canvas.getContext('2d');
  *
  * @extends TinyHtmlTemplate<HTMLCanvasElement>
+ * @since — v1.24.1
  */
 class TinyHtmlCanvas extends TinyHtmlTemplate {
   /**

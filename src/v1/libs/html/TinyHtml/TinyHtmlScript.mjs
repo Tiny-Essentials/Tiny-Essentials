@@ -5,6 +5,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * Supports both inline and external scripts, with attributes for async, defer, modules, etc.
  *
  * @extends TinyHtmlTemplate<HTMLScriptElement>
+ * @since — v1.24.1
  */
 class TinyHtmlScript extends TinyHtmlTemplate {
   /**

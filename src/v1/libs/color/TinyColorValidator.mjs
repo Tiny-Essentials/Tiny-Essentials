@@ -54,6 +54,7 @@
  *
  * @class
  * @template {string} TinyColorValidatorT
+ * @since — v1.24.0
  */
 class TinyColorValidator {
   // Utility regex patterns

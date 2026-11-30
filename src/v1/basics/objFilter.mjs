@@ -102,6 +102,7 @@ const typeValidator = {
  *
  * @example
  * extendObjType(['gamma', val => typeof val === 'number']);
+ * @since — v1.1.0
  */
 export function extendObjType(ni, index) {
   if (typeof ni !== 'object' || ni === null) {
@@ -197,6 +198,7 @@ export function extendObjType(ni, index) {
  * reorderObjTypeOrder([
  * 'string', 'number', 'array', 'object'
  * ]);
+ * @since — v1.1.0
  */
 export function reorderObjTypeOrder(newOrder) {
   if (!Array.isArray(newOrder)) {
@@ -223,6 +225,7 @@ export function reorderObjTypeOrder(newOrder) {
  * The cloned array will not be affected by future changes to the original `order`.
  *
  * @returns {string[]} - A new array with the same values as `typeValidator.order`.
+ * @since — v1.1.0
  */
 export function cloneObjTypeOrder() {
   return [...typeValidator.order]; // Creates a shallow copy of the array
@@ -241,6 +244,7 @@ export function cloneObjTypeOrder() {
  * objTypeName([]); // "array"
  * objTypeName(null); // "null"
  * objTypeName(new Set()); // "set"
+ * @since — v1.1.0
  */
 export const objTypeName = (val) => {
   if (val === null) return 'null';
@@ -261,6 +265,7 @@ export const objTypeName = (val) => {
  * @param {string} [type] - Checks whether the object matches this type (e.g., "object", "array", "string").
  * @returns {boolean} - Returns `true` if the type matches.
  * @throws {TypeError} If `type` is not a string.
+ * @since — v1.1.0
  */
 export function isObjType(obj, type) {
   if (typeof type !== 'string') throw new TypeError("Argument 'type' must be a string.");
@@ -282,6 +287,7 @@ export function isObjType(obj, type) {
  * objType({}, 'object'); // true
  * objType('hello'); // "string"
  * objType(undefined); // null
+ * @since — v1.1.0
  */
 export function objType(obj, type) {
   if (typeof obj === 'undefined') return null;
@@ -305,6 +311,7 @@ export function objType(obj, type) {
  *
  * @param {unknown} obj - The object to check.
  * @returns {CheckResult} An object containing the validation result and the type name.
+ * @since — v1.1.0
  */
 export function checkObj(obj) {
   /** @type {CheckResult} */
@@ -326,6 +333,7 @@ export function checkObj(obj) {
  * Returns a shallow clone of the `typeValidator.items` registry.
  *
  * @returns {Record<string, ObjTypeRegistry<any, any>>} A new object containing the registry data.
+ * @since — v1.1.0
  */
 export function getObjTypeRegistry() {
   return Object.fromEntries(
@@ -336,6 +344,7 @@ export function getObjTypeRegistry() {
 /**
  * Returns a copy of the current order of type validators.
  * @returns {string[]} A new array containing the type order.
+ * @since — v1.1.0
  */
 export const getObjTypeOrder = () => [...typeValidator.order];
 

@@ -19,6 +19,7 @@ import { ROOT_PATH } from '../../constants.mjs';
  * timestamps. Those operations are emulated by the base class and stored in
  * memory, so they are lost when the tab is closed.
  * @beta
+ * @since — v1.29.0
  */
 class TinyOPFSFileSystem extends TinyFSCore {
   /** @type {FileSystemDirectoryHandle | null} */

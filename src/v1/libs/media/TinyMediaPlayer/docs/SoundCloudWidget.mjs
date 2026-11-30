@@ -152,6 +152,7 @@
 
 /**
  * Class representing a SoundCloud Widget instance.
+ * @since — v1.28.6
  */
 class SoundCloudWidget {
   // Private fields for encapsulation

@@ -55,6 +55,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
  * - Symmetrical usage for both parent and iframe.
  * - Queue management for messages sent before the connection is established.
  * - Auto-reconnects and resets ports if the target iframe is reloaded.
+ * @since — v1.20.0
  */
 class TinyIframeEvents extends TypedEventEmitter {
   /** @type {Window} */

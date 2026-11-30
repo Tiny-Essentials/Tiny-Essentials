@@ -22,6 +22,7 @@ const createBrowserCanvas = (width, height) => {
  * @returns {Promise<import('./Template.mjs').ProcessedPsdResult<Blob>>} Results of the separated and reconstructed images, and pixel statistics.
  * @throws {Error|TypeError} If the parameters or the file are invalid.
  * @beta
+ * @since — v1.29.0
  */
 export const processPsdSolidFilters = createProcessPsdSolidFilters(
   async (psdInput) => {

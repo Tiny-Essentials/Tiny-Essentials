@@ -34,6 +34,7 @@ function assertNonEmptyString(value, name = 'value') {
  * This class owns the connection, the write queue, the action queue and the
  * hydration lifecycle. Subclasses only implement the in-memory cache and the
  * public API, which keeps both collections perfectly consistent.
+ * @since — v1.29.0
  */
 class TinyTableDb {
   /** @type {string} */
@@ -245,6 +246,7 @@ class TinyTableDb {
  * @template {TableValue} Value
  * @extends {TinyTableDb}
  * Persistent set of values backed by a single IndexedDB object store.
+ * @since — v1.29.0
  */
 class TinySetDb extends TinyTableDb {
   /** @type {TinySetDbValidator<Value>|null} */
@@ -615,6 +617,7 @@ class TinySetDb extends TinyTableDb {
  * The class keeps a synchronous in-memory cache so it can be queried from
  * synchronous code while every write is mirrored to IndexedDB, so the data
  * survives a service worker restart.
+ * @since — v1.29.0
  */
 class TinyMapDb extends TinyTableDb {
   /** @type {TinyMapDbValidator<Key, Value>|null} */
@@ -872,6 +875,7 @@ class TinyMapDb extends TinyTableDb {
  * of replaying every entry, and the database version is the array length. Every
  * table is an object store inside the same database, so a service worker only
  * ever opens one connection.
+ * @since — v1.29.0
  */
 class TinySetMapDatabase {
   /** @type {string} */

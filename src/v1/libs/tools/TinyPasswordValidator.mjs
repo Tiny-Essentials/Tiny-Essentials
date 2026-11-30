@@ -49,6 +49,7 @@
 
 /**
  * A utility class for validating passwords against customizable security rules.
+ * @since — v1.29.0
  */
 class TinyPasswordValidator {
   /**

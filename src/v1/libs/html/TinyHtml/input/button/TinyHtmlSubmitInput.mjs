@@ -13,6 +13,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   formnovalidate: true,
  *   formtarget: '_blank'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlSubmitInput extends TinyHtmlInput {
   /**

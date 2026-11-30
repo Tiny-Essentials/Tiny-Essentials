@@ -7,6 +7,7 @@
  *
  * @param {Uint8Array} bytes Source bytes.
  * @returns {string} The base64 representation.
+ * @since — v1.29.0
  */
 export const bytesToBase64 = (bytes) => {
   let binary = '';
@@ -21,6 +22,7 @@ export const bytesToBase64 = (bytes) => {
  *
  * @param {string} value Source string.
  * @returns {Uint8Array} The decoded bytes.
+ * @since — v1.29.0
  */
 export const base64ToBytes = (value) => {
   const binary = atob(value);
@@ -36,6 +38,7 @@ export const base64ToBytes = (value) => {
  *
  * @param {Uint8Array} bytes Source bytes.
  * @returns {string} The hexadecimal representation.
+ * @since — v1.29.0
  */
 export const bytesToHex = (bytes) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -46,6 +49,7 @@ export const bytesToHex = (bytes) =>
  * @param {string} value Source string.
  * @returns {Uint8Array} The decoded bytes.
  * @throws {TypeError} When the string length is odd.
+ * @since — v1.29.0
  */
 export const hexToBytes = (value) => {
   if (value.length % 2 !== 0) {
@@ -64,6 +68,7 @@ export const hexToBytes = (value) => {
  * @param {Uint8Array} bytes Source bytes.
  * @param {string | null} encoding Target encoding, or `null` for binary.
  * @returns {string | Uint8Array} The decoded payload.
+ * @since — v1.29.0
  */
 export const decodeBytes = (bytes, encoding) => {
   if (encoding === null) {
@@ -85,6 +90,7 @@ export const decodeBytes = (bytes, encoding) => {
  * @param {string | null} encoding Encoding used when `data` is a string.
  * @returns {Uint8Array} The encoded bytes.
  * @throws {TypeError} When the payload type is not supported.
+ * @since — v1.29.0
  */
 export const toUint8Array = (data, encoding) => {
   if (typeof data === 'string') {

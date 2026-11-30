@@ -192,6 +192,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
 /**
  * An advanced monitor that tracks connectivity, connection quality, battery,
  * device constraints, and comprehensive performance metrics.
+ * @since — v1.29.0
  */
 class TinyBrowserMonitor extends TypedEventEmitter {
   /**

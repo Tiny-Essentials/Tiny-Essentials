@@ -12,6 +12,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   maxlength: 100,
  *   autocomplete: 'email'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlEmailInput extends TinyHtmlInput {
   /**

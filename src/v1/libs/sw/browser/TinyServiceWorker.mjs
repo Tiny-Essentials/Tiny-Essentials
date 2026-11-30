@@ -122,6 +122,7 @@ const TypedPluginCore = TinyPluginCore;
  * @template {string} IdWorker
  * @template {string | URL} SwUrl
  * Manages Service Worker registration, versioning, and messaging.
+ * @since — v1.29.0
  */
 class TinyServiceWorker extends TypedPluginCore {
   static postMessage = postMessage;

@@ -14,6 +14,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   required: true,
  *   autocomplete: 'username'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlTextInput extends TinyHtmlInput {
   /**

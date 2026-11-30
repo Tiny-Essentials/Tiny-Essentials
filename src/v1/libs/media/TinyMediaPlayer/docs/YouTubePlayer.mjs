@@ -162,6 +162,7 @@
 
 /**
  * The main YouTube Player class instance. Manages all player interactions and state.
+ * @since — v1.28.5
  */
 class YouTubePlayer {
   /**

@@ -20,6 +20,7 @@ const matrixIdPrefixPattern = '(?:@|%40|#|%23|!|%21|\\$|%24|\\+|%2B)?';
 /**
  * Matrix Protocol (matrix.org)
  * Official Documentation: https://spec.matrix.org/latest/appendices/#identifier-grammar
+ * @since — v1.29.0
  */
 const MatrixProtocolRegex = Object.freeze({
   /**

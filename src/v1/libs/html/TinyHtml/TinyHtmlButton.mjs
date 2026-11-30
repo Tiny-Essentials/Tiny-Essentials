@@ -16,6 +16,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * - value
  *
  * @extends TinyHtmlTemplate<HTMLButtonElement>
+ * @since — v1.24.1
  */
 class TinyHtmlButton extends TinyHtmlTemplate {
   /**

@@ -17,6 +17,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLFormElement>
+ * @since — v1.24.1
  */
 class TinyHtmlForm extends TinyHtmlTemplate {
   /**

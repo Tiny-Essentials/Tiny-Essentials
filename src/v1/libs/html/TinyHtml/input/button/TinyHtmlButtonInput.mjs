@@ -11,6 +11,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   popovertarget: 'popoverId',
  *   popovertargetaction: 'toggle'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlButtonInput extends TinyHtmlInput {
   /**

@@ -29,6 +29,7 @@ const isValidDateString = (str) => {
  *   step: 1,
  *   required: true
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlDateInput extends TinyHtmlInput {
   /**

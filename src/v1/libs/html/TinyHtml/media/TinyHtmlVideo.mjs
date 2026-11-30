@@ -17,6 +17,7 @@ import TinyHtmlMedia from '../TinyHtmlMedia.mjs';
  * });
  *
  * @extends TinyHtmlMedia<HTMLVideoElement>
+ * @since — v1.24.1
  */
 class TinyHtmlVideo extends TinyHtmlMedia {
   /**

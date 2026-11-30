@@ -2,6 +2,7 @@
  * Parses semantic versioning strings.
  * Expected format: "major.minor.patch" or "major.minor.patch-tag" (e.g., "1.25.0" or "2.0.1-beta").
  * @template {string} VersionString
+ * @since — v1.29.0
  */
 class TinyVersion {
   /**

@@ -16,6 +16,7 @@ import TinyHtmlMedia from '../TinyHtmlMedia.mjs';
  * });
  *
  * @extends TinyHtmlMedia<HTMLAudioElement>
+ * @since — v1.24.1
  */
 class TinyHtmlAudio extends TinyHtmlMedia {
   /**

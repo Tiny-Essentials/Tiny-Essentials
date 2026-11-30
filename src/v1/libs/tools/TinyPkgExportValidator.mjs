@@ -96,6 +96,7 @@ const MESSAGE_KEYS = Object.keys(DEFAULT_MESSAGES);
 /**
  * Class responsible for validating package exports.
  * Implements state encapsulation, custom logging, and recursive search logic.
+ * @since — v1.28.16
  */
 class TinyPkgExportValidator {
   /**

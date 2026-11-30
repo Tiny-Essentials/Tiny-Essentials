@@ -1,6 +1,7 @@
 /**
  * @typedef {Record<string, string>} ColorsList
  * Represents a mapping of color keys to ANSI escape codes.
+ * @since — v1.8.0
  */
 
 class ColorSafeStringify {

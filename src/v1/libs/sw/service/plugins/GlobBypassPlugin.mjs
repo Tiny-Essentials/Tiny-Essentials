@@ -18,6 +18,7 @@ const { TinyPluginLayer } = TinyServiceWorkerEngine;
  *
  * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'GlobBypass', '1.0.0', [GlobBypassOptions]>}
  * @throws {TypeError} If the engine is invalid or if the provided options do not match the required schema.
+ * @since — v1.29.0
  */
 const GlobBypassPlugin = (instance, options) => {
   const engine = instance.engine;

@@ -19,6 +19,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * <input list="browsers">
  *
  * @extends TinyHtmlTemplate<HTMLDataListElement>
+ * @since — v1.24.1
  */
 class TinyHtmlDatalist extends TinyHtmlTemplate {
   /**

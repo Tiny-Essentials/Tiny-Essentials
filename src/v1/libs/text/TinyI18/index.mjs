@@ -128,6 +128,7 @@ const checkDestroy = createCheckDestroyed('TinyI18');
  * - Selected locale overrides default; fallback resolves to default.
  * - Supports string entries, regex pattern entries, and function-backed entries.
  * - Safe: no dynamic code eval from files; functions in file mode are referenced by name ("$fn").
+ * @since — v1.21.0
  */
 class TinyI18 {
   /**

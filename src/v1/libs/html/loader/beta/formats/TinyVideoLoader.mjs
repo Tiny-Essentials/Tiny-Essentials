@@ -24,6 +24,7 @@ import TinyContentLoader from './TinyContentLoader.mjs';
  * Loads a single video with full lifecycle control.
  * @extends {TinyContentLoader<HTMLVideoElement, 'video'>}
  * @beta
+ * @since — v1.29.1
  */
 class TinyVideoLoader extends TinyContentLoader {
   /**

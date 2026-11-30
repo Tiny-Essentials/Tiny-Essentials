@@ -20,6 +20,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLImageElement>
+ * @since — v1.24.1
  */
 class TinyHtmlImage extends TinyHtmlTemplate {
   /** @type {boolean} */

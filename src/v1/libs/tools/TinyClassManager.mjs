@@ -14,6 +14,7 @@
  * Manages the composition of a base class with multiple optional plugins (Mixins).
  * @template {NewTinyClass} T
  * @template {T|NewTinyClass} oldT
+ * @since — v1.26.2
  */
 class TinyClassManager {
   /**

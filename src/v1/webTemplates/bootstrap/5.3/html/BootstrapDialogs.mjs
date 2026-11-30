@@ -35,6 +35,7 @@
 /**
  * Utility to replace native alert/confirm/prompt with Bootstrap 5 modals.
  * Built with strict DOM manipulation to prevent XSS.
+ * @since — v1.28.19
  */
 class BootstrapDialogs {
   /** @type {Modal|null} */
@@ -746,6 +747,7 @@ export { BootstrapDialogs };
  * @param {string} msg - The message to display.
  * @param {ModalOptions} [options] - Configuration options for the alert.
  * @returns {Promise<void>}
+ * @since — v1.28.19
  */
 export const alert = (msg, options) => BootstrapDialogs.alert(msg, options);
 
@@ -754,6 +756,7 @@ export const alert = (msg, options) => BootstrapDialogs.alert(msg, options);
  * @param {string} [def] - The default value for the input field.
  * @param {ModalOptions} [options] - Configuration options for the prompt.
  * @returns {Promise<string|null>}
+ * @since — v1.28.19
  */
 export const prompt = (msg, def, options) => BootstrapDialogs.prompt(msg, def, options);
 
@@ -761,6 +764,7 @@ export const prompt = (msg, def, options) => BootstrapDialogs.prompt(msg, def, o
  * @param {string} msg - The message to display.
  * @param {ModalOptions} [options] - Configuration options for the confirmation.
  * @returns {Promise<boolean>}
+ * @since — v1.28.19
  */
 export const confirm = (msg, options) => BootstrapDialogs.confirm(msg, options);
 
@@ -768,11 +772,13 @@ export const confirm = (msg, options) => BootstrapDialogs.confirm(msg, options);
  * @param {string} msg - The message to display.
  * @param {CustomElementConfig} [config] - Customization for the loading message.
  * @returns {void}
+ * @since — v1.28.19
  */
 export const showLoading = (msg, config) => BootstrapDialogs.showLoading(msg, config);
 
 /**
  * Hides and destroys the active loading overlay.
  * @returns {void}
+ * @since — v1.28.19
  */
 export const hideLoading = () => BootstrapDialogs.hideLoading();

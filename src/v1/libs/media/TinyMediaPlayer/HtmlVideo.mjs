@@ -14,6 +14,7 @@ const checkDestroy = createCheckDestroyed('HtmlVideoAdapter');
 /**
  * Concrete implementation of the BaseMediaAdapter using HTML5 Video.
  * This class wraps the HTMLVideoElement and provides an adapter interface.
+ * @since — v1.28.5
  */
 class HtmlVideoAdapter extends BaseMediaAdapter {
   /** @type {boolean} */

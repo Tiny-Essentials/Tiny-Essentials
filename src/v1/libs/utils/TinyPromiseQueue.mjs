@@ -15,6 +15,7 @@
  * is executed after the previous one finishes, and any task can be skipped or canceled if needed.
  *
  * @class
+ * @since — v1.5.0
  */
 class TinyPromiseQueue {
   /** @type {QueuedTask[]} */

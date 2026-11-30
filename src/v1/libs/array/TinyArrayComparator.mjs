@@ -67,6 +67,7 @@
 /**
  * Compares two arrays efficiently by hashing their items to detect additions, deletions, and edits.
  * @template {any} ArrayItem
+ * @since — v1.25.4
  */
 class TinyArrayComparator {
   /**

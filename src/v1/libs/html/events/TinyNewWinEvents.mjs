@@ -37,6 +37,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
  * connection status checks, and close detection.
  *
  * @class
+ * @since — v1.20.0
  */
 class TinyNewWinEvents extends TypedEventEmitter {
   /** @type {Window|null} Reference to the opened or parent window */

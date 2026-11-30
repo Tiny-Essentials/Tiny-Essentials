@@ -5,6 +5,7 @@
  * Credits: https://www.reddit.com/r/webdev/comments/1azu87y/comment/ks3mtci/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button
  *
  * @returns {12|24} Returns 12 if the user's locale uses a 12-hour cycle, otherwise returns 24.
+ * @since — v1.1.0
  */
 export function getUserTimeFormat() {
   const format = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions()
@@ -19,6 +20,7 @@ export function getUserTimeFormat() {
  * @param {'asMilliseconds'|'asSeconds'|'asMinutes'|'asHours'|'asDays'} [durationType='asSeconds'] - The type of duration to return.
  * @param {Date|null} [now=null] - The current time as a Date object. Defaults to the current date and time if not provided.
  * @returns {number} The calculated duration in the specified unit, or `null` if `timeData` is not provided.
+ * @since — v1.1.0
  */
 export function getTimeDuration(timeData = new Date(), durationType = 'asSeconds', now = null) {
   if (!(timeData instanceof Date)) {
@@ -63,6 +65,7 @@ export function getTimeDuration(timeData = new Date(), durationType = 'asSeconds
  * @param {'seconds'|'minutes'|'hours'|'days'|'months'|'years'} [level] - The highest level to calculate and display.
  * @param {string} [format='{time}'] - Output template with placeholders like {years}, {months}, {days}, {hours}, {minutes}, {seconds}, {time}, {total}.
  * @returns {string} The formatted timer string.
+ * @since — v1.1.0
  */
 export function formatCustomTimer(totalSeconds, level = 'seconds', format = '{time}') {
   if (typeof totalSeconds !== 'number' || Number.isNaN(totalSeconds)) {
@@ -228,6 +231,7 @@ export function formatCustomTimer(totalSeconds, level = 'seconds', format = '{ti
  *
  * @param {number} seconds - The total number of seconds to format.
  * @returns {string} The formatted timer string in "HH:MM:SS" format.
+ * @since — v1.1.0
  */
 export function formatTimer(seconds) {
   if (typeof seconds !== 'number' || Number.isNaN(seconds)) {
@@ -243,6 +247,7 @@ export function formatTimer(seconds) {
  *
  * @param {number} seconds - The total number of seconds to format.
  * @returns {string} The formatted timer string in "Xd HH:MM:SS" format.
+ * @since — v1.1.0
  */
 export function formatDayTimer(seconds) {
   if (typeof seconds !== 'number' || Number.isNaN(seconds)) {
@@ -266,6 +271,7 @@ export function formatDayTimer(seconds) {
  * milliseconds: number,
  * total: number
  * }}
+ * @since — v1.1.0
  */
 export function breakdownDuration(totalMs, level = 'milliseconds') {
   if (typeof totalMs !== 'number' || Number.isNaN(totalMs)) {

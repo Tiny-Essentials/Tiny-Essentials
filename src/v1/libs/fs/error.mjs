@@ -31,6 +31,7 @@ const NULL_BYTE = '\u0000';
  * @param {string} targetPath Path the operation was applied to.
  * @param {string} [detail] Extra human readable context.
  * @returns {FileSystemError} The formatted error.
+ * @since — v1.29.0
  */
 export const createFileSystemError = (code, syscall, targetPath, detail = '') => {
   const suffix = detail.length > 0 ? `, ${detail}` : '';
@@ -53,6 +54,7 @@ export const createFileSystemError = (code, syscall, targetPath, detail = '') =>
  * @param {string} targetPath Path the operation was applied to.
  * @param {string} [mismatchCode] Error code used when the entry exists with the wrong type.
  * @returns {FileSystemError | Error} An errno-style error.
+ * @since — v1.29.0
  */
 export const toFileSystemError = (error, syscall, targetPath, mismatchCode = 'ENOTDIR') => {
   if (typeof DOMException !== 'undefined' && error instanceof DOMException) {
@@ -82,6 +84,7 @@ export const toFileSystemError = (error, syscall, targetPath, mismatchCode = 'EN
  * @returns {string} The validated path.
  * @throws {TypeError} When the value is not a string or contains a null byte.
  * @throws {Error} When the value is empty.
+ * @since — v1.29.0
  */
 export const assertPath = (value, argumentName) => {
   if (typeof value !== 'string') {
@@ -106,6 +109,7 @@ export const assertPath = (value, argumentName) => {
  * @param {string} functionName Name used in the thrown message.
  * @returns {Record<string, unknown>} The validated options object.
  * @throws {TypeError} When the value is not a plain object.
+ * @since — v1.29.0
  */
 export const assertOptionsObject = (value, functionName) => {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
@@ -124,6 +128,7 @@ export const assertOptionsObject = (value, functionName) => {
  * @param {string} functionName Name used in the thrown message.
  * @returns {string | null} The validated encoding, or `null` for binary mode.
  * @throws {TypeError} When the encoding is not supported.
+ * @since — v1.29.0
  */
 export const assertEncoding = (value, functionName) => {
   if (value === null || value === undefined) {
@@ -146,6 +151,7 @@ export const assertEncoding = (value, functionName) => {
  * @returns {number} The validated mode.
  * @throws {TypeError} When the value is not an integer.
  * @throws {RangeError} When the value is outside the 12-bit range.
+ * @since — v1.29.0
  */
 export const assertMode = (value, argumentName) => {
   if (typeof value !== 'number' || !Number.isInteger(value)) {
@@ -165,6 +171,7 @@ export const assertMode = (value, argumentName) => {
  * @returns {number} The validated integer.
  * @throws {TypeError} When the value is not an integer.
  * @throws {RangeError} When the value is negative.
+ * @since — v1.29.0
  */
 export const assertInteger = (value, argumentName) => {
   if (typeof value !== 'number' || !Number.isInteger(value)) {

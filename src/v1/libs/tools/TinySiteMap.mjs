@@ -51,6 +51,7 @@ import TinyURLSecurityVerifier from './TinyURLSecurityVerifier.mjs';
 /**
  * A service to manage and generate secure XML sitemaps or sitemap indexes.
  * This class handles URL resolution, root attributes management, and XML escaping to prevent injection.
+ * @since — v1.29.0
  */
 class TinySiteMap {
   /** The security verifier used to validate URLs. @type {TinyURLSecurityVerifier} */

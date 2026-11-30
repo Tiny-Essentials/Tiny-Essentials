@@ -9,6 +9,7 @@
  * Credits: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
  * @license CC-BY-SA-2.5 - https://creativecommons.org/licenses/by-sa/2.5/deed.en
  * @type {import('../JsDoc.mjs').HttpResponses}
+ * @since — v1.29.0
  */
 const RequestCodes = Object.freeze({
   100: Object.freeze({
@@ -392,6 +393,7 @@ const RequestCodes = Object.freeze({
 /**
  * Information displayed on the about page, including title and licensing description.
  * @type {AboutPageInfo}
+ * @since — v1.29.0
  */
 const AboutPageInfo = Object.freeze({
   title: 'HTTP Reference Content',

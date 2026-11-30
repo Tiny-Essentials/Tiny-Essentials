@@ -6,6 +6,7 @@
  * @param {number} [checkInterval=100] - How often (in ms) to check the condition.
  * @returns {Promise<void>} Resolves when the condition is met.
  * @throws {TypeError} If arguments are invalid.
+ * @since — v1.28.5
  */
 export const waitForTrue = (getValue, checkInterval = 100) => {
   if (typeof getValue !== 'function') throw new TypeError(`Expected 'getValue' to be a function.`);
@@ -48,6 +49,7 @@ export const waitForTrue = (getValue, checkInterval = 100) => {
  * once the base function resolves or rejects. If false, the lock remains until `resetActivePromise` is called.
  * @returns {SingletonTaskResult<T, A>} An object containing the execution controller and state monitors.
  * @throws {TypeError} If the provided baseFunction is not a function.
+ * @since — v1.28.5
  */
 export const createSingletonTask = (baseFunction, autoReset = true) => {
   // Validation: Ensure the input is a function before proceeding.

@@ -130,6 +130,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
  * - Event-based architecture for monitoring and extending behaviors.
  *
  * @class
+ * @since — v1.21.0
  */
 class TinyAdvancedRaffle extends TypedEventEmitter {
   /**

@@ -15,6 +15,7 @@ import TinyHtmlInput from '../TinyHtmlInput.mjs';
  * document.body.appendChild(fileInput.el);
  *
  * @extends TinyHtmlInput
+ * @since — v1.24.1
  */
 class TinyHtmlFileInput extends TinyHtmlInput {
   /**

@@ -15,6 +15,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLIFrameElement>
+ * @since — v1.24.1
  */
 class TinyHtmlIframe extends TinyHtmlTemplate {
   /**

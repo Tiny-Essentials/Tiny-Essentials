@@ -61,6 +61,7 @@ const validateEmailRegexOptions = (options) => {
  * Constructs a email regular expression pattern string based on the provided configuration options.
  * @param {EmailRegexOptions} [options] - The configuration options.
  * @returns {string} The generated regex pattern string.
+ * @since — v1.29.0
  */
 export const emailStringRegexBuilder = (options = {}) => {
   validateEmailRegexOptions(options);
@@ -73,6 +74,7 @@ export const emailStringRegexBuilder = (options = {}) => {
  * Creates a RegExp object anchored to the start and end of the string using the provided configuration.
  * @param {EmailRegexOptions} [options] - The configuration options.
  * @returns {RegExp} The resulting RegExp object.
+ * @since — v1.29.0
  */
 export function emailRegex(options) {
   return new RegExp(`^${emailStringRegexBuilder(options)}$`);
@@ -138,6 +140,7 @@ function verifyEmail(s, options = {}) {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {boolean} True if the string is a valid email, false otherwise.
  * @throws {TypeError} If the input string is not a string.
+ * @since — v1.29.0
  */
 export function isValidEmail(s, options = {}, regex) {
   if (typeof s !== 'string') {
@@ -156,6 +159,7 @@ export function isValidEmail(s, options = {}, regex) {
  * Generates a global RegExp object used to find all occurrences of URLs within a text.
  * @param {EmailRegexOptions} [options] - The configuration options.
  * @returns {RegExp} The resulting global RegExp object.
+ * @since — v1.29.0
  */
 export function findEmailRegex(options) {
   return new RegExp(`\\b${emailStringRegexBuilder(options)}\\b`, 'g');
@@ -168,6 +172,7 @@ export function findEmailRegex(options) {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {string[]} An array of matches or null if no matches are found.
  * @throws {TypeError} If the input text is not a string.
+ * @since — v1.29.0
  */
 export function extractEmails(text, options, regex) {
   if (typeof text !== 'string') {

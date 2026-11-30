@@ -42,6 +42,7 @@
  * The system tracks two values:
  * - `currentValue` → cannot go below zero.
  * - `infiniteValue` → can decrease infinitely into negative numbers.
+ * @since — v1.21.1
  */
 class TinyNeedBar {
   /**

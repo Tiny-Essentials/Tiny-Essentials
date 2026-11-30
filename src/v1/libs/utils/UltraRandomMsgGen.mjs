@@ -413,6 +413,7 @@ const defaultTemplates = [
  * random messages focused on a pudding-themed, whimsical style.
  *
  * @class
+ * @since — v1.17.0
  */
 class UltraRandomMsgGen {
   /** @type {string[]} */

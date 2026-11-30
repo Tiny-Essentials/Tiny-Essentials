@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
  * @property {string} outDir - The absolute or relative path to the output directory.
  * @property {string} outFileName - The name of the generated bundle file.
  * @property {RootReplacement} [rootReplacement] - Optional customization to remap project import roots.
+ * @since — v1.27.0
  */
 
 class TinyPluginInliner {

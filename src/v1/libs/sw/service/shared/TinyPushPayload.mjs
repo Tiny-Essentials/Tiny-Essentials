@@ -29,6 +29,7 @@ const MAX_TTL_SECONDS = 2419200;
  * Every method is static and side effect free, so the class is safe to import
  * from both the page and the Service Worker.
  * @beta
+ * @since — v1.29.0
  */
 class TinyPushPayload {
   static #PUSH_TYPE = PUSH_TYPE;

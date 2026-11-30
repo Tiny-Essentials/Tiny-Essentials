@@ -12,6 +12,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   required: true,
  *   maxLength: 200,
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlUrlInput extends TinyHtmlInput {
   /**

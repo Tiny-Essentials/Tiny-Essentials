@@ -7,6 +7,7 @@
 /**
  * This is determined by checking if the `window` and `document` objects are defined.
  * @returns {boolean} Indicates if the current execution environment is a web browser.
+ * @since — v1.29.0
  */
 export const isBrowser = () =>
   // @ts-ignore
@@ -53,6 +54,7 @@ const BROWSER_KEYS = Object.freeze([
  * Detects the browser name by parsing the `navigator.userAgent` string.
  *
  * @returns {BrowserDetected} The detected browser name.
+ * @since — v1.28.8
  */
 export function isBrowserAgent() {
   if (typeof navigator === 'undefined') {
@@ -97,6 +99,7 @@ export function isBrowserAgent() {
  * Determines the browser's CSS rendering engine prefix by inspecting computed styles.
  *
  * @returns {'gecko'|'webkit'|'trident'|'other'} The detected CSS engine prefix.
+ * @since — v1.28.8
  */
 export function getBrowserCssPrefix() {
   const prefix = !!win?.getComputedStyle
@@ -131,6 +134,7 @@ export function getBrowserCssPrefix() {
  * Performs feature detection (duck typing) to identify the browser based on specific API availability.
  *
  * @returns {DuckTypingResult} An object containing boolean flags for various browser features.
+ * @since — v1.28.8
  */
 export function getDuckTyping() {
   // OPERA 8.0+
@@ -176,6 +180,7 @@ export function getDuckTyping() {
  * @param {BrowserDetected[]} [disable=[]] An array of browser names to exclude from the count.
  * @returns {BrowserPingMap} An object where keys are browser names and values are their detection counts.
  * @throws {TypeError} If the `disable` argument is not an array or contains invalid browser names.
+ * @since — v1.28.8
  */
 export function getBrowserPings(disable = []) {
   // Argument Validation
@@ -250,6 +255,7 @@ export function getBrowserPings(disable = []) {
  * @param {BrowserDetected[]} [disable=[]] An array of browser names to exclude from the count.
  * @returns {BrowserDetected} The name of the browser with the maximum count.
  * @throws {TypeError} If the `disable` argument is not an array or contains invalid browser names.
+ * @since — v1.28.8
  */
 export function browserIs(disable = []) {
   const pings = getBrowserPings(disable);

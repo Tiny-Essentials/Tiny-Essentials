@@ -13,6 +13,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * style.content = 'body { background: pink; }';
  *
  * @extends TinyHtmlTemplate<HTMLStyleElement>
+ * @since — v1.24.1
  */
 class TinyHtmlStyle extends TinyHtmlTemplate {
   /**

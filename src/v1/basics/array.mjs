@@ -9,6 +9,7 @@
  * @template {any[]} T
  * @param {T} items - The array to shuffle.
  * @returns {T} The same array instance, now shuffled in place.
+ * @since — v1.1.0
  */
 export function shuffleArray(items) {
   if (!Array.isArray(items)) {
@@ -38,6 +39,7 @@ export function shuffleArray(items) {
  * @param {BlockValue[]} phases - Array of phase names, e.g., ['Full', 'Half1', 'Half2', 'New'].
  * @param {number[]} counts - Array of integers specifying how many times to repeat each phase, e.g., [4,5,5,4].
  * @returns {BlockValue[]} - Flattened array containing phases repeated according to counts, concatenated in order.
+ * @since — v1.1.0
  */
 export function multiplyArrayBlocks(phases, counts) {
   if (!Array.isArray(phases)) {
@@ -77,6 +79,7 @@ export function multiplyArrayBlocks(phases, counts) {
  * @param {T[]} oldItems - The original/old array for comparison.
  * @param {T[]} newItems - The new array for comparison.
  * @returns {DiffArrayListData<T>} An object containing arrays of added and removed items.
+ * @since — v1.1.0
  */
 export function diffArrayList(oldItems, newItems) {
   if (!Array.isArray(oldItems)) {
@@ -105,6 +108,7 @@ export function diffArrayList(oldItems, newItems) {
  * @example
  * const arr = [{ pos: 2 }, { pos: 1 }, { pos: 3 }];
  * arr.sort(arraySortPositions('pos', true)); // Descending: [{pos: 3}, {pos: 2}, {pos: 1}]
+ * @since — v1.1.0
  */
 export function arraySortPositions(item, isReverse = false) {
   if (item !== undefined && item !== null && typeof item !== 'string') {

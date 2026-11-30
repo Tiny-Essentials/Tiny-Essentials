@@ -24,6 +24,7 @@ const checkDestroy = createCheckDestroyed('TinyAnalogClock');
  * @property {number} phH - Hour tick height as a percentage of clock size (0.0 to 1.0).
  * @property {number} pwM - Minute tick width as a percentage of clock size (0.0 to 1.0).
  * @property {number} phM - Minute tick height as a percentage of clock size (0.0 to 1.0).
+ * @since — v1.25.1
  */
 
 class TinyAnalogClock {

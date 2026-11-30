@@ -32,6 +32,7 @@ const checkDestroy = createCheckDestroyed('TinyNotifyCenter');
  * - Notification count badge
  *
  * @class
+ * @since — v1.11.0
  */
 class TinyNotifyCenter {
   /**

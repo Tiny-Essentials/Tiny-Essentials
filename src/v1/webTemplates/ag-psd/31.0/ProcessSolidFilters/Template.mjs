@@ -338,6 +338,7 @@ function collectClaimedLayers(folder, matcher, matchers, result) {
  * @param {(width: number, height: number) => UniversalCanvas} createCanvas - Factory that allocates a canvas compatible with the current environment.
  * @param {typeof import('ag-psd').readPsd} readPsd - The ag-psd parser used to decode the raw bytes into a PSD tree.
  * @param {(canvas: UniversalCanvas) => Promise<Data>} exportCanvas - Injected function to handle environment-specific export.
+ * @since — v1.29.0
  */
 export function createProcessPsdSolidFilters(validator, createCanvas, readPsd, exportCanvas) {
   /**

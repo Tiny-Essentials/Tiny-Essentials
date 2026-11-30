@@ -49,6 +49,7 @@ import { FILE_TYPE } from './constants.mjs';
 
 /**
  * Immutable snapshot of a file system entry, shaped like `node:fs.Stats`.
+ * @since — v1.29.0
  */
 export class Stats {
   /** @type {StatsOptions} */
@@ -180,6 +181,7 @@ export class Stats {
 
 /**
  * Directory entry returned by `readdir` when `withFileTypes` is `true`.
+ * @since — v1.29.0
  */
 export class Dirent {
   /** @type {string} */

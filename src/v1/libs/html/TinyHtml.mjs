@@ -366,6 +366,7 @@ const __elemCollision = {
  *
  * @template {TinyHtmlConstructor} TinyHtmlT
  * @class
+ * @since — v1.16.0
  */
 class TinyHtml {
   /** @typedef {import('../../basics/collision.mjs').ObjRect} ObjRect */

@@ -509,6 +509,7 @@ const FORMATS = Object.freeze([
 
 /**
  * Reads the intrinsic dimensions and animation frames of a web image from its container header.
+ * @since — v1.29.1
  */
 class TinyImageProbe {
   /** @type {Uint8Array} */

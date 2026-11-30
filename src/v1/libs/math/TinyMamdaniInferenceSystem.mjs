@@ -17,6 +17,7 @@ const validateFuzzySets = (sets) => {
  * @param {FuzzySet[]} outputSets - The sets defining the output range.
  * @param {number} [step=0.5] - Resolution of the integral approximation.
  * @returns {number} The crisp output value.
+ * @since — v1.25.5
  */
 export const defuzzifyCentroid = (fuzzyOutput, outputSets, step = 0.5) => {
   validateType(fuzzyOutput, 'object', 'defuzzifyCentroid.fuzzyOutput');
@@ -63,6 +64,7 @@ export const defuzzifyCentroid = (fuzzyOutput, outputSets, step = 0.5) => {
  * @param {number} d - End of the fall.
  * @param {boolean} [optimize=false] - Optimizes performance by skipping math for absolute bounds.
  * @returns {number} Degree of membership [0, 1].
+ * @since — v1.25.5
  */
 export const trapezoid = (value, a, b, c, d, optimize = false) => {
   if (optimize) {
@@ -98,6 +100,7 @@ const validateType = (value, expectedType, paramName) => {
 
 /**
  * Represents a single Membership Function (Trapezoidal).
+ * @since — v1.25.5
  */
 class FuzzySet {
   /**
@@ -205,6 +208,7 @@ class FuzzySet {
 
 /**
  * The Inference Engine handles linguistic variables and defuzzification.
+ * @since — v1.25.5
  */
 class MamdaniInferenceSystem {
   /** @type {Map<string, FuzzySet[]>} - Storage for linguistic variables */

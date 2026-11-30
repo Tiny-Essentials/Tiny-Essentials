@@ -13,6 +13,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   required: true,
  *   name: 'billingMonth'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlMonthInput extends TinyHtmlInput {
   /**

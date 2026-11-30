@@ -27,6 +27,7 @@ import TinyContentLoader from './TinyContentLoader.mjs';
  * Loads a single audio track with full lifecycle control.
  * @extends {TinyContentLoader<HTMLAudioElement, 'audio'>}
  * @beta
+ * @since — v1.29.1
  */
 class TinyAudioLoader extends TinyContentLoader {
   /**

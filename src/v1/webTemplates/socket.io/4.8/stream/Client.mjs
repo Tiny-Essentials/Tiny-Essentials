@@ -484,6 +484,7 @@ const TypedTinyDebugger = TinyDebugger;
  * socket.on('message', (payload) => console.log(payload));
  * // Later, when the component unmounts:
  * client.destroy();
+ * @since — v1.29.14
  */
 class TinySocketStreamClient extends TypedTinyDebugger {
   /** @type {SocketLike} */

@@ -150,6 +150,7 @@
  * - Event triggers for 'add', 'remove', 'use', and 'set' actions.
  *
  * @beta
+ * @since — v1.21.0
  */
 class TinyInventory {
   /**

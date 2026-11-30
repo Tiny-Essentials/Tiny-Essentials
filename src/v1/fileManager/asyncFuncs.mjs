@@ -12,6 +12,7 @@ import { dirExists, ensureDirectory, fileExists, getLatestBackupPath } from './n
  * Throws an error if the file content is not valid JSON.
  * @param {string} filePath
  * @returns {Promise<any>}
+ * @since — v1.12.2
  */
 export async function readJsonFileAsync(filePath) {
   if (!existsSync(filePath)) throw new Error(`File not found: ${filePath}`);
@@ -26,6 +27,7 @@ export async function readJsonFileAsync(filePath) {
  * @param {any} data
  * @param {number} [spaces=2]
  * @returns {Promise<void>}
+ * @since — v1.12.2
  */
 export function writeJsonFileAsync(filePath, data, spaces = 2) {
   const json = JSON.stringify(data, null, spaces);
@@ -39,6 +41,7 @@ export function writeJsonFileAsync(filePath, data, spaces = 2) {
 /**
  * Clears all contents inside a directory but keeps the directory.
  * @param {string} dirPath
+ * @since — v1.12.2
  */
 export async function clearDirectoryAsync(dirPath) {
   if (!existsSync(dirPath)) return;
@@ -81,6 +84,7 @@ export async function clearDirectoryAsync(dirPath) {
  * Checks whether a directory is empty.
  * @param {string} dirPath
  * @returns {Promise<boolean>}
+ * @since — v1.12.2
  */
 export async function isDirEmptyAsync(dirPath) {
   const data = await readdir(dirPath);
@@ -97,6 +101,7 @@ export async function isDirEmptyAsync(dirPath) {
  * @param {string} dest
  * @param {number} [mode]
  * @returns {Promise<void>}
+ * @since — v1.12.2
  */
 export function ensureCopyFileAsync(src, dest, mode) {
   ensureDirectory(dirname(dest));
@@ -107,6 +112,7 @@ export function ensureCopyFileAsync(src, dest, mode) {
  * Deletes a file (If the file exists).
  * @param {string} filePath
  * @returns {Promise<boolean>}
+ * @since — v1.12.2
  */
 export async function tryDeleteFileAsync(filePath) {
   if (fileExists(filePath)) {
@@ -126,6 +132,7 @@ export async function tryDeleteFileAsync(filePath) {
  * @param {string} content
  * @param {import('fs').WriteFileOptions} [ops='utf-8']
  * @returns {Promise<void>}
+ * @since — v1.12.2
  */
 export function writeTextFileAsync(filePath, content, ops = 'utf-8') {
   const dir = dirname(filePath);
@@ -142,6 +149,7 @@ export function writeTextFileAsync(filePath, content, ops = 'utf-8') {
  * @param {string} dirPath
  * @param {boolean} [recursive=false]
  * @returns {Promise<{ files: string[]; dirs: string[] }>}
+ * @since — v1.12.2
  */
 export async function listFilesAsync(dirPath, recursive = false) {
   /** @type {{ files: string[]; dirs: string[] }} */
@@ -171,6 +179,7 @@ export async function listFilesAsync(dirPath, recursive = false) {
  * @param {string} dirPath
  * @param {boolean} [recursive=false]
  * @returns {Promise<string[]>}
+ * @since — v1.12.2
  */
 export async function listDirsAsync(dirPath, recursive = false) {
   /** @type {string[]} */
@@ -199,6 +208,7 @@ export async function listDirsAsync(dirPath, recursive = false) {
  * Returns the size of a file in bytes.
  * @param {string} filePath
  * @returns {Promise<number>}
+ * @since — v1.12.2
  */
 export async function fileSizeAsync(filePath) {
   if (!fileExists(filePath)) return 0;
@@ -210,6 +220,7 @@ export async function fileSizeAsync(filePath) {
  * Returns the total size of a directory in bytes.
  * @param {string} dirPath
  * @returns {Promise<number>}
+ * @since — v1.12.2
  */
 export async function dirSizeAsync(dirPath) {
   let total = 0;
@@ -236,6 +247,7 @@ export async function dirSizeAsync(dirPath) {
  * @param {string} filePath
  * @param {string} [ext='bak']
  * @returns {Promise<void>}
+ * @since — v1.12.2
  */
 export function restoreLatestBackupAsync(filePath, ext = 'bak') {
   const latestBackup = getLatestBackupPath(filePath, ext);
@@ -247,6 +259,7 @@ export function restoreLatestBackupAsync(filePath, ext = 'bak') {
  * @param {string} filePath
  * @param {string} [ext='bak']
  * @returns {Promise<void>}
+ * @since — v1.12.2
  */
 export async function backupFileAsync(filePath, ext = 'bak') {
   if (!fileExists(filePath)) return;

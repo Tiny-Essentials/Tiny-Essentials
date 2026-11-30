@@ -15,6 +15,7 @@
  * @param {(buffer: Uint8Array | ArrayBuffer) => Promise<{ mime: string; } | undefined>} options.fileTypeFromBuffer
  * @returns {Promise<string>} Resolves with the confirmed MIME type if valid.
  * @throws {Error} If the file signature does not match the expected type.
+ * @since — v1.29.0
  */
 export async function validateMagicNumbers({ inputData, expectedType, fileTypeFromBuffer }) {
   const arrayBuffer = inputData instanceof Blob ? await inputData.arrayBuffer() : inputData;
@@ -52,6 +53,7 @@ export async function validateMagicNumbers({ inputData, expectedType, fileTypeFr
  * @param {Object} options
  * @param {Buffer|Blob} options.inputData - The raw image data.
  * @returns {Promise<ValidationResult<{ width: number; height: number }>>} The validation outcome.
+ * @since — v1.29.0
  */
 export async function validateImage({ inputData }) {
   try {
@@ -86,6 +88,7 @@ export async function validateImage({ inputData }) {
  * @param {Buffer|Blob} options.inputData - The raw media data.
  * @param {string} options.mimeType - Result from {@link validateMagicNumbers}
  * @returns {Promise<ValidationResult<{ duration: number }> & ValidationResultExtra>} The validation outcome.
+ * @since — v1.29.0
  */
 export async function validateAudioVideo({ inputData, mimeType }) {
   try {

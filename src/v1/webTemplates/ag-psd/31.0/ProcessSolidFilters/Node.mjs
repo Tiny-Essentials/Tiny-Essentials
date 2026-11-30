@@ -13,6 +13,7 @@ import { createProcessPsdSolidFilters } from './Template.mjs';
  * @returns {Promise<import('./Template.mjs').ProcessedPsdResult<Buffer>>} Results of the separated and reconstructed images, and pixel statistics.
  * @throws {Error|TypeError} If the parameters or the file are invalid.
  * @beta
+ * @since — v1.29.0
  */
 export const processPsdSolidFilters = createProcessPsdSolidFilters(
   async (psdPath) => {

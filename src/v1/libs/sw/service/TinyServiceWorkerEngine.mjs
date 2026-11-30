@@ -553,6 +553,7 @@ const getResType = (code) => {
 /**
  * A mock class to simulate NotificationEvent for messaging purposes.
  * @extends Event
+ * @since — v1.29.0
  */
 class MockNotificationEvent extends Event {
   /** @type {ExtendableMessageEvent} The wrapped message event. */
@@ -609,6 +610,7 @@ const TypedPluginCore = TinyPluginCore;
 
 /**
  * Manages the lifecycle and execution of modules based on the provided configuration.
+ * @since — v1.29.0
  */
 class TinyServiceWorkerEngine extends TypedPluginCore {
   static #PUSH_TYPE = PUSH_TYPE;

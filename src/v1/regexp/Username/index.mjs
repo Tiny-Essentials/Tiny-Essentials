@@ -93,6 +93,7 @@ function getPrefix({ prefix, start } = {}) {
  * Builds the core part of a username regular expression based on character rules and length.
  * @param {UsernameRegexOptions} [options] The options for the core pattern.
  * @returns {string} The regex string for the core username part.
+ * @since — v1.29.0
  */
 export const usernameStringRegexBuilder = ({
   validValues = '[a-zA-Z0-9_]',
@@ -152,6 +153,7 @@ const validateUsernameOptions = (options) => {
  * Constructs a complete regular expression for matching a username.
  * @param {UsernameOptionsInput} [options] The options for constructing the regex.
  * @returns {RegExp} The constructed regular expression object.
+ * @since — v1.29.0
  */
 export function usernameRegex(options) {
   validateUsernameOptions(options);
@@ -171,6 +173,7 @@ export function usernameRegex(options) {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {boolean} True if the string is a valid username, false otherwise.
  * @throws {TypeError} If the input is not a string.
+ * @since — v1.29.0
  */
 export function isValidUsername(s, options, regex) {
   if (typeof s !== 'string') {
@@ -183,6 +186,7 @@ export function isValidUsername(s, options, regex) {
  * Generates a global regular expression to find usernames within a text.
  * @param {UsernameOptionsInput} [options] The options for the regex.
  * @returns {RegExp} The global regular expression for finding usernames.
+ * @since — v1.29.0
  */
 export function findUsernameRegex(options) {
   validateUsernameOptions(options);
@@ -206,6 +210,7 @@ export function findUsernameRegex(options) {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {string[]} An array of extracted and transformed usernames.
  * @throws {TypeError} If the input text is not a string.
+ * @since — v1.29.0
  */
 export function extractUsernames(text, options, regex) {
   if (typeof text !== 'string') {

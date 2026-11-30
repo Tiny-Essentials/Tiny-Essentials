@@ -2,6 +2,7 @@
  * Checks if the document is currently in fullscreen mode.
  *
  * @returns {boolean}
+ * @since — v1.12.0
  */
 export const documentIsFullScreen = () =>
   !!(
@@ -22,6 +23,7 @@ export const documentIsFullScreen = () =>
  * Checks if the window occupies the entire screen dimensions.
  *
  * @returns {boolean}
+ * @since — v1.12.0
  */
 export const isScreenFilled = () =>
   window.innerHeight === screen.height && window.innerWidth === screen.width;
@@ -30,6 +32,7 @@ export const isScreenFilled = () =>
  * Checks if fullscreen mode is active either via document API or by matching screen dimensions.
  *
  * @returns {boolean}
+ * @since — v1.12.0
  */
 export const isFullScreenMode = () => documentIsFullScreen() || isScreenFilled();
 
@@ -38,6 +41,7 @@ export const isFullScreenMode = () => documentIsFullScreen() || isScreenFilled()
  *
  * @param {FullscreenOptions} [ops]
  * @returns {Promise<void>}
+ * @since — v1.12.0
  */
 export const requestFullScreen = (ops) =>
   new Promise(async (resolve, reject) => {
@@ -68,6 +72,7 @@ export const requestFullScreen = (ops) =>
  * Exits fullscreen mode.
  *
  * @returns {Promise<void>}
+ * @since — v1.12.0
  */
 export const exitFullScreen = () =>
   new Promise((resolve, reject) => {
@@ -103,6 +108,7 @@ const fullScreenEvents = [
  * @param {EventListenerOrEventListenerObject} listener
  * @param {boolean|AddEventListenerOptions} [ops]
  * @returns {void}
+ * @since — v1.12.0
  */
 export const onFullScreenChange = (listener, ops) => {
   fullScreenEvents.forEach((event) => {
@@ -116,6 +122,7 @@ export const onFullScreenChange = (listener, ops) => {
  * @param {EventListenerOrEventListenerObject} listener
  * @param {boolean|AddEventListenerOptions} [ops]
  * @returns {void}
+ * @since — v1.12.0
  */
 export const offFullScreenChange = (listener, ops) => {
   fullScreenEvents.forEach((event) => {

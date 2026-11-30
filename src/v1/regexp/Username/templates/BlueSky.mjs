@@ -4,6 +4,7 @@
 
 /**
  * Bluesky / AT Protocol
+ * @since — v1.29.0
  */
 const BlueSkyRegex = Object.freeze({
   /**

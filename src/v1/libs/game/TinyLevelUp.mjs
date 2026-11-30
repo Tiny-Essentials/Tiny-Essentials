@@ -9,6 +9,7 @@
 
 /**
  * Class to manage user level-up logic based on experience points.
+ * @since — v1.1.0
  */
 class TinyLevelUp {
   /**

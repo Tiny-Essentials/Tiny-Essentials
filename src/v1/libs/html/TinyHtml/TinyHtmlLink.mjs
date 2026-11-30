@@ -16,6 +16,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * document.head.appendChild(link.el);
  *
  * @extends TinyHtmlTemplate<HTMLLinkElement>
+ * @since — v1.24.1
  */
 class TinyHtmlLink extends TinyHtmlTemplate {
   /**

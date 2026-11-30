@@ -91,6 +91,7 @@ const { makeSegmentExtractor, segmentExtractorV1 } = SegmentExtractor;
 
 /**
  * A lightweight, framework-agnostic router for managing client-side navigation.
+ * @since — v1.29.0
  */
 class TinyRouter extends TinyDebugger {
   /** The SegmentExtractor module. */

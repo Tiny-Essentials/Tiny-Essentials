@@ -3,6 +3,7 @@
  *
  * @param {string} path - The URL of the file to read.
  * @returns {Promise<string>} A promise that resolves with the file contents as text.
+ * @since — v1.29.0
  */
 export const readFile = async (path) => {
   const response = await fetch(path);

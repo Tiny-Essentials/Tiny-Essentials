@@ -24,6 +24,7 @@ export const sw = self;
 
 /**
  * A layer within the TinyPlugin system specifically designed to manage and track tab instances.
+ * @since — v1.29.0
  */
 class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
   /**
@@ -211,6 +212,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
 /**
  * A plugin for TinyServiceWorkerEngine that manages a centralized registry of all open website tabs.
  * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<TinySwTabsLayer, 'TabManager', '1.0.0', [Partial<DebuggerConstructor>]|[]>} - The plugin installer for the Tab Manager.
+ * @since — v1.29.0
  */
 const TinyTabManagerPlugin = (instance, lgConfig = {}) => {
   const engine = instance.engine;

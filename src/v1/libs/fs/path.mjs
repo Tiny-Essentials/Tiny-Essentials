@@ -36,6 +36,7 @@ import { PATH_SEPARATOR, ROOT_PATH } from './constants.mjs';
  * Platform-specific path segment separator. Always `/` in the browser.
  *
  * @type {string}
+ * @since — v1.29.0
  */
 export const sep = PATH_SEPARATOR;
 
@@ -43,6 +44,7 @@ export const sep = PATH_SEPARATOR;
  * Platform-specific list separator, as used by `PATH`-like variables.
  *
  * @type {string}
+ * @since — v1.29.0
  */
 export const delimiter = ':';
 
@@ -51,6 +53,7 @@ export const delimiter = ':';
  *
  * @param {string} targetPath Path to normalise.
  * @returns {string[]} The normalised segments, without empty entries.
+ * @since — v1.29.0
  */
 export const toSegments = (targetPath) => {
   /** @type {string[]} */
@@ -73,6 +76,7 @@ export const toSegments = (targetPath) => {
  *
  * @param {string[]} segments Normalised segments.
  * @returns {string} An absolute path starting with `/`.
+ * @since — v1.29.0
  */
 export const toAbsolutePath = (segments) => PATH_SEPARATOR + segments.join(PATH_SEPARATOR);
 
@@ -81,6 +85,7 @@ export const toAbsolutePath = (segments) => PATH_SEPARATOR + segments.join(PATH_
  *
  * @param {string} targetPath Path to normalise.
  * @returns {string} The normalised absolute path.
+ * @since — v1.29.0
  */
 export const normalize = (targetPath) => toAbsolutePath(toSegments(targetPath));
 
@@ -89,6 +94,7 @@ export const normalize = (targetPath) => toAbsolutePath(toSegments(targetPath));
  *
  * @param {string[]} parts Path fragments.
  * @returns {string} The joined absolute path.
+ * @since — v1.29.0
  */
 export const join = (...parts) => normalize(parts.join(PATH_SEPARATOR));
 
@@ -97,6 +103,7 @@ export const join = (...parts) => normalize(parts.join(PATH_SEPARATOR));
  *
  * @param {string} targetPath Source path.
  * @returns {string} The parent directory.
+ * @since — v1.29.0
  */
 export const dirname = (targetPath) => {
   const segments = toSegments(targetPath);
@@ -110,6 +117,7 @@ export const dirname = (targetPath) => {
  * @param {string} targetPath Source path.
  * @param {string} [extension] Extension removed from the result.
  * @returns {string} The base name.
+ * @since — v1.29.0
  */
 export const basename = (targetPath, extension) => {
   const segments = toSegments(targetPath);
@@ -125,6 +133,7 @@ export const basename = (targetPath, extension) => {
  *
  * @param {string} targetPath Source path.
  * @returns {string} The extension, or an empty string.
+ * @since — v1.29.0
  */
 export const extname = (targetPath) => {
   const name = basename(targetPath);
@@ -137,6 +146,7 @@ export const extname = (targetPath) => {
  *
  * @param {string} targetPath Source path.
  * @returns {boolean} `true` when the path starts with a slash.
+ * @since — v1.29.0
  */
 export const isAbsolute = (targetPath) => targetPath.startsWith(PATH_SEPARATOR);
 
@@ -146,6 +156,7 @@ export const isAbsolute = (targetPath) => targetPath.startsWith(PATH_SEPARATOR);
  * @param {string} cwd Working directory used for relative fragments.
  * @param {string[]} parts Path fragments.
  * @returns {string} The resolved absolute path.
+ * @since — v1.29.0
  */
 export const resolve = (cwd, ...parts) => {
   const [first, ...rest] = parts;
@@ -161,6 +172,7 @@ export const resolve = (cwd, ...parts) => {
  *
  * @param {string} targetPath Source path.
  * @returns {ParsedPath} The parsed components.
+ * @since — v1.29.0
  */
 export const parse = (targetPath) => {
   const segments = toSegments(targetPath);
@@ -181,6 +193,7 @@ export const parse = (targetPath) => {
  * @param {PathObject} pathObject Components to serialise.
  * @returns {string} The normalised absolute path.
  * @throws {TypeError} When `pathObject` is not a plain object.
+ * @since — v1.29.0
  */
 export const format = (pathObject) => {
   if (pathObject === null || typeof pathObject !== 'object' || Array.isArray(pathObject)) {
@@ -198,6 +211,7 @@ export const format = (pathObject) => {
  * @param {string} from Source path.
  * @param {string} to Destination path.
  * @returns {string} The relative path, or an empty string when both are equal.
+ * @since — v1.29.0
  */
 export const relative = (from, to) => {
   const fromSegments = toSegments(from);

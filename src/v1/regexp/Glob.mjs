@@ -13,6 +13,7 @@
  * @returns {string[]} The resulting regular expression parsed into string array.
  * @throws {TypeError} If globPattern or flags are not strings.
  * @throws {SyntaxError} If the pattern has unmatched groups and strict mode is enabled.
+ * @since — v1.29.0
  */
 export const compileGlob = (globData, strict = true) => {
   if (typeof globData !== 'string' && !Array.isArray(globData)) {
@@ -157,6 +158,7 @@ export const compileGlob = (globData, strict = true) => {
  * @returns {RegExp} The resulting regular expression.
  * @throws {TypeError} If globPattern or flags are not strings.
  * @throws {SyntaxError} If the pattern has unmatched groups and strict mode is enabled.
+ * @since — v1.29.0
  */
 export const compileGlobRegExp = (globPattern, flags = '', strict = true) => {
   if (typeof flags !== 'string') {
@@ -172,6 +174,7 @@ export const compileGlobRegExp = (globPattern, flags = '', strict = true) => {
  * @param {RegExp|string|string[]} regexp - The regular expression to decompile.
  * @returns {string[]} The reconstructed GLOB pattern.
  * @throws {TypeError} If the argument is not a valid RegExp instance or string.
+ * @since — v1.29.0
  */
 export const decompileGlob = (regexp) => {
   if (
@@ -267,6 +270,7 @@ export const decompileGlob = (regexp) => {
  * @param {string|string[]} globPattern - The pattern to validate.
  * @returns {boolean} True if the pattern is syntactically valid, false otherwise.
  * @throws {TypeError} If the input is not a string or an array of strings.
+ * @since — v1.29.0
  */
 export const isValidGlob = (globPattern) => {
   try {

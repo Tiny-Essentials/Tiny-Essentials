@@ -60,6 +60,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
  *
  * This class is **not framework-dependent** and works with vanilla DOM elements and the window object.
  * @template {Element|Window} HTMLTarget
+ * @since — v1.17.0
  */
 class TinySmartScroller extends TypedEventEmitter {
   static Utils = { ...TinyCollision, TinyHtml };

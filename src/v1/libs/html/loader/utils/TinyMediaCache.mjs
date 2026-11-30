@@ -70,6 +70,7 @@ function isPlainObject(value) {
 
 /**
  * Memory cache shared by every media loader.
+ * @since — v1.29.1
  */
 class TinyMediaCache {
   /**

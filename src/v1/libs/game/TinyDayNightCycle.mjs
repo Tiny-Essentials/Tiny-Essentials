@@ -89,6 +89,7 @@ const checkDestroy = createCheckDestroyed('TinyDayNightCycle');
  * - Multi-moon phase tracking.
  *
  * Time and date calculations are independent from the real world and can run at any speed.
+ * @since — v1.21.0
  */
 class TinyDayNightCycle {
   /**

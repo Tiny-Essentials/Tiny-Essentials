@@ -83,6 +83,7 @@ const makeLoadSoundCloudApi = () => {
 
 /**
  * Method to ensure the SoundCloud Widget API script is loaded.
+ * @since — v1.28.5
  */
 const loadSoundCloudApi = makeLoadSoundCloudApi();
 
@@ -90,6 +91,7 @@ const loadSoundCloudApi = makeLoadSoundCloudApi();
  * Returns a deep clone of the current YouTube player state values.
  * This ensures the returned object is a copy and does not maintain a reference to the original state.
  * @returns {Record<string, string>} A copy of the Events object.
+ * @since — v1.28.5
  */
 const getEventValues = () => {
   return structuredClone(SoundCloudMediaAdapter.Events);
@@ -99,6 +101,7 @@ const getEventValues = () => {
  * Returns the SoundCloud Widget constructor from the global window object.
  * @returns {typeof SoundCloudWidget} The SoundCloud Widget constructor.
  * @throws {Error} If the SoundCloud API is not detected in the global scope.
+ * @since — v1.28.5
  */
 const getSCWidget = () => {
   // @ts-ignore
@@ -116,6 +119,7 @@ const checkDestroy = createCheckDestroyed('SoundCloudMediaAdapter');
  * Implementation of BaseMediaAdapter for the SoundCloud Widget API.
  * This adapter manages the lifecycle of a SoundCloud widget embedded in a container.
  * @extends BaseMediaAdapter
+ * @since — v1.28.5
  */
 class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
@@ -882,6 +886,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
  *
  * @returns {Promise<{ Widget: typeof SoundCloudWidget }>}
  * An object containing the Player constructor and the current player state mapping.
+ * @since — v1.28.5
  */
 const getSC = async () => {
   await loadSoundCloudApi();

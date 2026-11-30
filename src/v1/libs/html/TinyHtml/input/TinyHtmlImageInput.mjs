@@ -14,6 +14,7 @@ import TinyHtmlInput from '../TinyHtmlInput.mjs';
  *   width: 100,
  *   required: true
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlImageInput extends TinyHtmlInput {
   /**

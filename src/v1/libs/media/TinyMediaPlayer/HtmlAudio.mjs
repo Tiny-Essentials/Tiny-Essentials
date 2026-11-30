@@ -14,6 +14,7 @@ const checkDestroy = createCheckDestroyed('HtmlAudioAdapter');
 /**
  * Concrete implementation of the BaseMediaAdapter using HTML5 Audio.
  * This class wraps the HTMLAudioElement and provides an adapter interface.
+ * @since — v1.28.5
  */
 class HtmlAudioAdapter extends BaseMediaAdapter {
   /** @type {boolean} */

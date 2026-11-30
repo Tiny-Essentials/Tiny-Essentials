@@ -82,6 +82,7 @@
 
 /**
  * A class that allows converting colors between all common formats.
+ * @since — v1.19.0
  */
 class TinyColorConverter {
   /**

@@ -23,6 +23,7 @@
 
 /**
  * Accumulates download chunks and derives rate, ETA and percentage.
+ * @since — v1.29.1
  */
 class TinyMediaProgress {
   /** @type {number} */

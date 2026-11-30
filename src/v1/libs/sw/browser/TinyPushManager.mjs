@@ -57,6 +57,7 @@ import { requestNotificationPermission } from './utils.mjs';
  * await manager.subscribe();
  *
  * @beta
+ * @since — v1.29.0
  */
 class TinyPushManager {
   static #PUSH_TYPE = PUSH_TYPE;

@@ -46,6 +46,7 @@ const checkDestroy = createCheckDestroyed('TinyUriParser');
 /**
  * A utility class designed to parse various Matrix-related URI formats into structured objects.
  * @template {ParserPair<any, any>} Parser
+ * @since — v1.29.0
  */
 class TinyUriParser {
   /**

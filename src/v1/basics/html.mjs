@@ -12,6 +12,7 @@ import { isJsonObject } from './objChecker.mjs';
  * @throws {TypeError} - If arguments don't match expected types.
  * @throws {Error} - If an unexpected error occurs while handling the result.
  * @throws {DOMException} - If the FileReader encounters an error while reading the file.
+ * @since — v1.14.0
  */
 export function readFileBlob(file, method) {
   if (!(file instanceof Blob)) {
@@ -56,6 +57,7 @@ export function readFileBlob(file, method) {
  * @throws {TypeError} - If the result is not a string or if `isDataUrl` is not a valid type.
  * @throws {Error} - If the result does not match the expected data URL format or Base64 structure.
  * @throws {DOMException} - If the FileReader fails to read the file.
+ * @since — v1.14.0
  */
 export function readBase64Blob(file, isDataUrl = false) {
   // Validação do argumento 'file'
@@ -108,6 +110,7 @@ export function readBase64Blob(file, isDataUrl = false) {
  * @throws {TypeError} - If the result is not a string or does not represent a JSON value.
  * @throws {Error} - If the result is empty or structurally invalid as JSON.
  * @throws {DOMException} - If the FileReader fails to read the file.
+ * @since — v1.12.0
  */
 export function readJsonBlob(file) {
   if (!(file instanceof Blob)) {
@@ -137,6 +140,7 @@ export function readJsonBlob(file) {
  * @param {any} data
  * @param {number} [spaces=2]
  * @throws {TypeError} - If arguments do not match expected types.
+ * @since — v1.12.0
  */
 export function saveJsonFile(filename, data, spaces = 2) {
   if (typeof filename !== 'string') {
@@ -178,6 +182,7 @@ export function saveJsonFile(filename, data, spaces = 2) {
  * @param {FetchOnProgressResult} onProgress - The callback function to handle progress events.
  * @param {(res: Response) => ResponseInit} [returnResponse] - The callback function to return the ResponseInit to ReadableStream.
  * @returns {Response} A new Response object with the tracked stream.
+ * @since — v1.25.0
  */
 export function trackFetchProgress(
   response,
@@ -225,6 +230,7 @@ export function trackFetchProgress(
  * @param {FetchOnProgressResult} [onProgress] - Track the load progress.
  * @returns {Promise<any[] | Record<string | number | symbol, unknown>>} Parsed JSON object.
  * @throws {Error} Throws if fetch fails, times out, or returns invalid JSON.
+ * @since — v1.12.0
  */
 export async function fetchJson(url, options, onProgress) {
   if (typeof url !== 'string') {
@@ -265,6 +271,7 @@ export async function fetchJson(url, options, onProgress) {
  * @param {FetchOnProgressResult} [onProgress] - Track the load progress.
  * @returns {Promise<Blob>} - The fetched file as a Blob.
  * @throws {Error} Throws if fetch fails, response is not ok, or MIME type is not allowed.
+ * @since — v1.17.0
  */
 export async function fetchBlob(url, allowedMimeTypes, options, onProgress) {
   if (typeof url !== 'string') {
@@ -311,6 +318,7 @@ export async function fetchBlob(url, allowedMimeTypes, options, onProgress) {
  * @param {FetchOnProgressResult} [onProgress] - Track the load progress.
  * @returns {Promise<string>} - The fetched file as a text.
  * @throws {Error} Throws if fetch fails, response is not ok, or MIME type is not allowed.
+ * @since — v1.20.2
  */
 export async function fetchText(url, allowedMimeTypes, options, onProgress) {
   if (typeof url !== 'string') {
@@ -380,6 +388,7 @@ export async function fetchText(url, allowedMimeTypes, options, onProgress) {
  * @param {string} [options.crossOrigin="anonymous"]
  * @param {(event: Event, startTime: number) => void} [options.onLoading]
  * @returns {Promise<ImageLoadResult>}
+ * @since — v1.25.0
  */
 export async function loadImage(options) {
   if (options === null || typeof options !== 'object') {
@@ -472,6 +481,7 @@ export async function loadImage(options) {
  * @param {(data: { type: string; oldType: string; oldClass: string; }) => void} [settings.onHidden] - Callback called when page becomes hidden.
  * @returns {() => void} Function that removes all installed event listeners.
  * @throws {TypeError} If any provided setting is invalid.
+ * @since — v1.13.2
  */
 export function installWindowHiddenScript(settings = {}) {
   if (settings === null || typeof settings !== 'object') {

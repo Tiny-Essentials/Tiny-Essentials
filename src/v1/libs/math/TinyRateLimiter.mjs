@@ -70,6 +70,7 @@ const checkDestroy = createCheckDestroyed('TinyRateLimiter');
  *
  * This class is designed to be deterministic, predictable,
  * and safe to use in long-running Node.js processes.
+ * @since — v1.9.0
  */
 class TinyRateLimiter {
   /**

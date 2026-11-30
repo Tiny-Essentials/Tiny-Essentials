@@ -86,6 +86,7 @@ const TypedTinyDebugger = TinyDebugger;
 
 /**
  * A universal media player manager capable of orchestrating multiple API adapters.
+ * @since — v1.27.0
  */
 class TinyMediaPlayer extends TypedTinyDebugger {
   static BaseMediaAdapter = BaseMediaAdapter;

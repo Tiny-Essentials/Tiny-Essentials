@@ -24,6 +24,7 @@ const isValidTimeString = (str) => {
  *   required: true,
  *   name: "appointmentTime"
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlTimeInput extends TinyHtmlInput {
   /**

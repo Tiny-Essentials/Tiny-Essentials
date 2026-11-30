@@ -27,6 +27,7 @@
  * Provides methods to retrieve paginated results with metadata,
  * while keeping the source array safe from direct modifications.
  * @template {any} ArrayItem
+ * @since — v1.21.0
  */
 class TinyArrayPaginator {
   /**

@@ -16,6 +16,7 @@ const ipv6Pattern = `((${hexGroup}:){7}${hexGroup}|(${hexGroup}:){1,7}:|(${hexGr
 /**
  * Generates a regular expression that matches a standard IPv6 address.
  * @returns {RegExp}
+ * @since — v1.29.0
  */
 export function ipv6Regex() {
   return new RegExp(`^${ipv6Pattern}$`);
@@ -27,6 +28,7 @@ export function ipv6Regex() {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @throws {TypeError} If the input is not a string.
  * @returns {boolean} - True if the string is a valid IPv6 address, false otherwise.
+ * @since — v1.29.0
  */
 export function isValidIPv6(s, regex) {
   if (typeof s !== 'string') {
@@ -39,6 +41,7 @@ export function isValidIPv6(s, regex) {
  * Creates a global regular expression used to locate IPv6 addresses within a larger block of text.
  * It utilizes word boundaries to ensure that only complete IP addresses are matched.
  * @returns {RegExp}
+ * @since — v1.29.0
  */
 export function findIPv6Regex() {
   return new RegExp(`\\b${ipv6Pattern}\\b`, 'g');
@@ -51,6 +54,7 @@ export function findIPv6Regex() {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @throws {TypeError} If the input is not a string.
  * @returns {string[]} - An array of all matched IP addresses, or null if no matches are found.
+ * @since — v1.29.0
  */
 export function extractIPsV6(text, regex) {
   if (typeof text !== 'string') {

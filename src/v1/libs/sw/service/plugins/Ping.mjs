@@ -6,6 +6,7 @@ const { TinyPluginLayer } = TinyServiceWorkerEngine;
  * Ping/Pong Logic to plugin test.
  *
  * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'SimplePing', '1.0.0', []>}
+ * @since — v1.29.0
  */
 const TinyPingPwa = (instance) => {
   const engine = instance.engine;

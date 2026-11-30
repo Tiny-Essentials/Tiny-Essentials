@@ -11,6 +11,7 @@ import { isValidIPv6 } from '../../regexp/Ipv6.mjs';
  * Class representing an advanced security verifier for URLs.
  * Provides multi-layered protection including protocol, parameters,
  * credentials, IP addresses, and domain reputation (blacklist/whitelist).
+ * @since — v1.29.0
  */
 class TinyURLSecurityVerifier {
   /**

@@ -1001,6 +1001,7 @@ const stringifyMessageLink = (data) => {
 
 /**
  * A parser pair for Discord mentions (`<@id>`, `<@!id>`, `<@&id>`, `<#id>`).
+ * @since — v1.29.0
  */
 export const DiscordMentionParser = TinyUriParser.buildParserPair(
   'mention',
@@ -1011,6 +1012,7 @@ export const DiscordMentionParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Discord game profiles (`<@$id>`).
+ * @since — v1.29.0
  */
 export const DiscordGameProfileParser = TinyUriParser.buildParserPair(
   'game_profile',
@@ -1021,6 +1023,7 @@ export const DiscordGameProfileParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Discord guild navigation (`<id:type>`, `<id:linked-roles:id>`).
+ * @since — v1.29.0
  */
 export const DiscordGuildNavigationParser = TinyUriParser.buildParserPair(
   'guild_navigation',
@@ -1031,6 +1034,7 @@ export const DiscordGuildNavigationParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Discord custom emojis (`<:name:id>`, `<a:name:id>`).
+ * @since — v1.29.0
  */
 export const DiscordEmojiParser = TinyUriParser.buildParserPair(
   'emoji',
@@ -1041,6 +1045,7 @@ export const DiscordEmojiParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Discord timestamps (`<t:unix>`, `<t:unix:style>`).
+ * @since — v1.29.0
  */
 export const DiscordTimestampParser = TinyUriParser.buildParserPair(
   'timestamp',
@@ -1051,6 +1056,7 @@ export const DiscordTimestampParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Discord slash commands (`</name:id>`).
+ * @since — v1.29.0
  */
 export const DiscordCommandParser = TinyUriParser.buildParserPair(
   'command',
@@ -1062,6 +1068,7 @@ export const DiscordCommandParser = TinyUriParser.buildParserPair(
 /**
  * A parser pair for Discord invite links (`discord.gg/...`, `discord.com/invite/...`,
  * `discord.com/servers/...`), including whitespace-obfuscated variants.
+ * @since — v1.29.0
  */
 export const DiscordInviteParser = TinyUriParser.buildParserPair(
   'invite',
@@ -1072,6 +1079,7 @@ export const DiscordInviteParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Discord message links (`https://discord.com/channels/...`).
+ * @since — v1.29.0
  */
 export const DiscordMessageLinkParser = TinyUriParser.buildParserPair(
   'message_link',
@@ -1082,6 +1090,7 @@ export const DiscordMessageLinkParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Discord CDN assets (`https://cdn.discordapp.com/...`).
+ * @since — v1.29.0
  */
 export const DiscordCdnParser = TinyUriParser.buildParserPair(
   'cdn_asset',
@@ -1092,6 +1101,7 @@ export const DiscordCdnParser = TinyUriParser.buildParserPair(
 
 /**
  * An array of Discord parser pairs, ordered from the most specific to the most permissive.
+ * @since — v1.29.0
  */
 export const DiscordProtocolParsers = Object.freeze([
   DiscordMessageLinkParser,

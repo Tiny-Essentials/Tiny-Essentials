@@ -41,6 +41,7 @@ const TypedPluginCore = TinyPluginCore;
 
 /**
  * Manages Web Worker initialization, lifecycle, and strictly typed messaging.
+ * @since — v1.29.0
  */
 class TinyWebWorker extends TypedPluginCore {
   /**

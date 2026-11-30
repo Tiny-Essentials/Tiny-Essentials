@@ -17,6 +17,7 @@ const checkDestroy = createCheckDestroyed('TinyAfterScrollWatcher');
  * A scroll tracker that queues functions to be executed
  * after the user stops scrolling a specific element or the window.
  * @template {Element|Window} ScrollElement
+ * @since — v1.16.1
  */
 class TinyAfterScrollWatcher {
   /** @type {ScrollElement} */

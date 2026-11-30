@@ -43,6 +43,7 @@
  * Discriminator used by the router to pick a handler.
  * @readonly
  * @enum {string}
+ * @since — v1.29.0
  */
 export const PUSH_TYPE = Object.freeze({
   NOTIFICATION: 'notification',

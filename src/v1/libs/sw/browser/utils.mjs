@@ -3,6 +3,7 @@
  *
  * @returns {Promise<'granted' | 'denied' | 'default'>} The resulting permission status.
  * @throws {Error} If the Notification API is not supported by the browser.
+ * @since — v1.29.0
  */
 export const requestNotificationPermission = async () => {
   if (!('Notification' in window)) {

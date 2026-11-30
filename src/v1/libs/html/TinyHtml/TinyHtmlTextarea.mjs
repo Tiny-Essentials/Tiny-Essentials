@@ -14,6 +14,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLTextAreaElement>
+ * @since — v1.24.1
  */
 class TinyHtmlTextarea extends TinyHtmlTemplate {
   /**

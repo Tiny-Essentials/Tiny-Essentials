@@ -2,7 +2,10 @@
  * @file Numeric constants shared by every {@link TinyFSCore} backend.
  */
 
-/** @type {Readonly<Record<string, number>>} */
+/**
+ * @type {Readonly<Record<string, number>>}
+ * @since — v1.29.0
+ */
 export const constants = Object.freeze({
   F_OK: 0,
   R_OK: 4,
@@ -20,7 +23,10 @@ export const constants = Object.freeze({
   O_APPEND: 1024,
 });
 
-/** @type {Readonly<Record<string, number>>} */
+/**
+ * @type {Readonly<Record<string, number>>}
+ * @since — v1.29.0
+ */
 export const PERMISSION = Object.freeze({
   OWNER_READ: 0o400,
   OWNER_WRITE: 0o200,
@@ -36,27 +42,48 @@ export const PERMISSION = Object.freeze({
   STICKY: 0o1000,
 });
 
-/** @type {Readonly<Record<string, number>>} */
+/**
+ * @type {Readonly<Record<string, number>>}
+ * @since — v1.29.0
+ */
 export const FILE_TYPE = Object.freeze({
   FILE: 0o100000,
   DIRECTORY: 0o040000,
   SYMBOLIC_LINK: 0o120000,
 });
 
-/** @type {number} */
+/**
+ * @type {number}
+ * @since — v1.29.0
+ */
 export const DEFAULT_FILE_MODE = 0o666;
 
-/** @type {number} */
+/**
+ * @type {number}
+ * @since — v1.29.0
+ */
 export const DEFAULT_DIRECTORY_MODE = 0o777;
 
-/** @type {number} */
+/**
+ * @type {number}
+ * @since — v1.29.0
+ */
 export const DEFAULT_UMASK = 0o022;
 
-/** @type {string} */
+/**
+ * @type {string}
+ * @since — v1.29.0
+ */
 export const ROOT_PATH = '/';
 
-/** @type {string} */
+/**
+ * @type {string}
+ * @since — v1.29.0
+ */
 export const PATH_SEPARATOR = '/';
 
-/** @type {readonly string[]} */
+/**
+ * @type {readonly string[]}
+ * @since — v1.29.0
+ */
 export const SUPPORTED_ENCODINGS = Object.freeze(['utf8', 'utf-8', 'base64', 'hex']);

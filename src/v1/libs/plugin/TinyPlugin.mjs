@@ -42,6 +42,7 @@ const isMatch = (val, set) =>
  * @param {CryptoAlgorithm} [algorithm] - The cryptographic algorithm to use for signing.
  * @returns {Promise<ArrayBuffer>} A promise that resolves to the digital signature.
  * @throws {TypeError} If the inputs are invalid or the signing process fails.
+ * @since — v1.29.0
  */
 export async function signPluginIdentity(
   pluginId,
@@ -101,6 +102,7 @@ export async function signPluginIdentity(
  * @param {string[]} categories - The list of categories of the plugin.
  * @param {string[]} tags - The list of tags of the plugin.
  * @returns {string} The deterministic identity string used for verification.
+ * @since — v1.29.0
  */
 export const createPluginIdChecker = (pluginId, authors, categories, tags) => {
   if (typeof pluginId !== 'string') {
@@ -276,6 +278,7 @@ const pemToArrayBuffer = (pem) => {
  * @param {string[]} tags - The list of tags of the plugin.
  * @param {string|BufferSource} signature - The cryptographic signature provided by the plugin.
  * @returns {Promise<boolean>} A promise that resolves to true if the signature is valid, false otherwise.
+ * @since — v1.29.0
  */
 export const verifyPluginSignature = async (
   accessControl,
@@ -486,6 +489,7 @@ const createSandbox = (
  * Represents the isolated runtime environment or state container for a plugin.
  * It manages the 'ready' state and provides a secondary security layer
  * mirroring the TinyPluginCore security ecosystem.
+ * @since — v1.29.0
  */
 class TinyPluginLayer extends TinyDebugger {
   #isReady = false;
@@ -720,6 +724,7 @@ class TinyPluginLayer extends TinyDebugger {
 /**
  * The core engine class responsible for managing the plugin lifecycle and registry.
  * It extends TinyDebugger to provide debugging capabilities alongside plugin management.
+ * @since — v1.29.0
  */
 class TinyPluginCore extends TinyDebugger {
   /** @type {typeof TinyPluginLayer} */
@@ -998,6 +1003,7 @@ class TinyPluginCore extends TinyDebugger {
  * @template {string} IdString - The type of the plugin's unique identifier.
  * @template {string} VersionString - The type of the plugin's version.
  * @template {any[]} Options - The type of the plugin's configuration options.
+ * @since — v1.29.0
  */
 class TinyPlugin extends TinyDebugger {
   /** @type {DebuggerConstructor} */

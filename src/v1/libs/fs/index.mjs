@@ -114,6 +114,7 @@ const createDefaultMetadata = () => ({
 /**
  * Abstract, `node:fs/promises`-compatible file system.
  * @beta
+ * @since — v1.29.0
  */
 class TinyFSCore {
   /** @type {Map<string, FSMetadata>} */

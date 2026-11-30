@@ -47,6 +47,7 @@ const DEFAULT_OPTIONS = {
  *
  * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'ViteFileDetector', '1.0.0', [Partial<ViteFileDetectorOptions>]|[]>}
  * @throws {TypeError} If the engine is invalid or if the provided options do not match the required schema.
+ * @since — v1.29.0
  */
 const ViteFileDetectorPlugin = (instance, options = {}) => {
   const engine = instance.engine;

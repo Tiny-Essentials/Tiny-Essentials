@@ -9,6 +9,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  *
  * @template {HTMLMediaElement} TinyHtmlT
  * @extends TinyHtmlTemplate<TinyHtmlT>
+ * @since — v1.24.1
  */
 class TinyHtmlMedia extends TinyHtmlTemplate {
   /**

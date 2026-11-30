@@ -57,6 +57,7 @@ const getMetadata = (media) => {
  * @template {HTMLVideoElement|HTMLAudioElement} HTMLContentElement
  * @template {'video'|'audio'} Tag
  * @beta
+ * @since — v1.29.2
  */
 class TinyContentLoader extends TinyMediaLoader {
   /** @type {HTMLContentElement|null} The underlying media element, or `null` before creation. */

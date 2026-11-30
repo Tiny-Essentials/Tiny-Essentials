@@ -162,6 +162,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
 /**
  * A deterministic, seed-based radio management system with scheduled adaptations and weighted random generation.
  * @beta
+ * @since — v1.27.0
  */
 class TinyRadioFm extends TypedEventEmitter {
   /**

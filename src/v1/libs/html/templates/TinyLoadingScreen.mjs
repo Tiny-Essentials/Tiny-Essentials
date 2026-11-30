@@ -27,6 +27,7 @@
  * - Exposes `overlay`, `messageElement`, `status`, `options` and helpers for testing and integration.
  *
  * @class
+ * @since — v1.23.0
  */
 class TinyLoadingScreen {
   /** @type {HTMLDivElement|null} Overlay container element */

@@ -10,6 +10,7 @@ import { createFileSystemError } from './error.mjs';
  * The handle is a facade over the originating {@link TinyFSCore} instance.
  * Every method delegates back to the file system, so no file descriptor is
  * actually held open.
+ * @since — v1.29.0
  */
 export class FileHandle {
   /** @type {import('./index.mjs').default} */

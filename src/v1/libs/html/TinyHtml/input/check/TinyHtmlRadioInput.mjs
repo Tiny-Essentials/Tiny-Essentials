@@ -16,6 +16,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  * // Check state
  * radio.checked = false;
  * console.log(radio.checked); // false
+ * @since — v1.24.1
  */
 class TinyHtmlRadioInput extends TinyHtmlInput {
   /**

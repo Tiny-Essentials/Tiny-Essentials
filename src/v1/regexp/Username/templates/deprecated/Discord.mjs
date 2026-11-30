@@ -4,6 +4,7 @@
 
 /**
  * Discord Protocol
+ * @since — v1.29.0
  */
 const DiscordRegex = Object.freeze({
   /**

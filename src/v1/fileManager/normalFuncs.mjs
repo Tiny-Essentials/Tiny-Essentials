@@ -23,6 +23,7 @@ import { toTitleCase } from '../basics/text.mjs';
  * Throws an error if the file content is not valid JSON.
  * @param {string} filePath
  * @returns {any}
+ * @since — v1.12.2
  */
 export function readJsonFile(filePath) {
   if (!existsSync(filePath)) throw new Error(`File not found: ${filePath}`);
@@ -36,6 +37,7 @@ export function readJsonFile(filePath) {
  * @param {string} filePath
  * @param {any} data
  * @param {number} [spaces=2]
+ * @since — v1.12.2
  */
 export function writeJsonFile(filePath, data, spaces = 2) {
   const json = JSON.stringify(data, null, spaces);
@@ -49,6 +51,7 @@ export function writeJsonFile(filePath, data, spaces = 2) {
 /**
  * Ensures that the directory exists, creating it recursively if needed.
  * @param {string} dirPath
+ * @since — v1.12.0
  */
 export function ensureDirectory(dirPath) {
   if (!existsSync(dirPath)) {
@@ -59,6 +62,7 @@ export function ensureDirectory(dirPath) {
 /**
  * Clears all contents inside a directory but keeps the directory.
  * @param {string} dirPath
+ * @since — v1.12.2
  */
 export function clearDirectory(dirPath) {
   if (!existsSync(dirPath)) return;
@@ -82,6 +86,7 @@ export function clearDirectory(dirPath) {
  * Checks whether a file exists.
  * @param {string} filePath
  * @returns {boolean}
+ * @since — v1.12.0
  */
 export function fileExists(filePath) {
   return existsSync(filePath) && lstatSync(filePath).isFile();
@@ -91,6 +96,7 @@ export function fileExists(filePath) {
  * Checks whether a directory exists.
  * @param {string} dirPath
  * @returns {boolean}
+ * @since — v1.12.0
  */
 export function dirExists(dirPath) {
   return existsSync(dirPath) && lstatSync(dirPath).isDirectory();
@@ -100,6 +106,7 @@ export function dirExists(dirPath) {
  * Checks whether a directory is empty.
  * @param {string} dirPath
  * @returns {boolean}
+ * @since — v1.12.2
  */
 export function isDirEmpty(dirPath) {
   return readdirSync(dirPath).length === 0;
@@ -114,6 +121,7 @@ export function isDirEmpty(dirPath) {
  * @param {string} src
  * @param {string} dest
  * @param {number} [mode]
+ * @since — v1.12.2
  */
 export function ensureCopyFile(src, dest, mode) {
   ensureDirectory(dirname(dest));
@@ -124,6 +132,7 @@ export function ensureCopyFile(src, dest, mode) {
  * Deletes a file (If the file exists).
  * @param {string} filePath
  * @returns {boolean}
+ * @since — v1.12.2
  */
 export function tryDeleteFile(filePath) {
   if (fileExists(filePath)) {
@@ -142,6 +151,7 @@ export function tryDeleteFile(filePath) {
  * @param {string} filePath
  * @param {string} content
  * @param {import('fs').WriteFileOptions} [ops='utf-8']
+ * @since — v1.12.2
  */
 export function writeTextFile(filePath, content, ops = 'utf-8') {
   const dir = dirname(filePath);
@@ -158,6 +168,7 @@ export function writeTextFile(filePath, content, ops = 'utf-8') {
  * @param {string} dirPath
  * @param {boolean} [recursive=false]
  * @returns {{ files: string[]; dirs: string[] }}
+ * @since — v1.12.2
  */
 export function listFiles(dirPath, recursive = false) {
   /** @type {{ files: string[]; dirs: string[] }} */
@@ -187,6 +198,7 @@ export function listFiles(dirPath, recursive = false) {
  * @param {string} dirPath
  * @param {boolean} [recursive=false]
  * @returns {string[]}
+ * @since — v1.12.2
  */
 export function listDirs(dirPath, recursive = false) {
   /** @type {string[]} */
@@ -215,6 +227,7 @@ export function listDirs(dirPath, recursive = false) {
  * Returns the size of a file in bytes.
  * @param {string} filePath
  * @returns {number}
+ * @since — v1.12.2
  */
 export function fileSize(filePath) {
   if (!fileExists(filePath)) return 0;
@@ -226,6 +239,7 @@ export function fileSize(filePath) {
  * Returns the total size of a directory in bytes.
  * @param {string} dirPath
  * @returns {number}
+ * @since — v1.12.2
  */
 export function dirSize(dirPath) {
   let total = 0;
@@ -244,6 +258,7 @@ export function dirSize(dirPath) {
  * Creates a backup copy of a file with .bak timestamp suffix.
  * @param {string} filePath
  * @param {string} [ext='bak']
+ * @since — v1.12.2
  */
 export function backupFile(filePath, ext = 'bak') {
   if (!fileExists(filePath)) return;
@@ -257,6 +272,7 @@ export function backupFile(filePath, ext = 'bak') {
  * @param {string} filePath
  * @param {string} [ext='bak']
  * @returns {string} Full path to the most recent backup
+ * @since — v1.12.0
  */
 export function getLatestBackupPath(filePath, ext = 'bak') {
   const dir = dirname(filePath);
@@ -275,6 +291,7 @@ export function getLatestBackupPath(filePath, ext = 'bak') {
  * Restores the most recent backup of a file.
  * @param {string} filePath
  * @param {string} [ext='bak']
+ * @since — v1.12.2
  */
 export function restoreLatestBackup(filePath, ext = 'bak') {
   const latestBackup = getLatestBackupPath(filePath, ext);
@@ -293,6 +310,7 @@ export function restoreLatestBackup(filePath, ext = 'bak') {
  *
  * @throws {TypeError} If any argument has an invalid type.
  * @throws {Error} If the directory does not exist or contains invalid files.
+ * @since — v1.12.0
  */
 export function renameFileBatch(dirPath, renameFn, extensions = []) {
   // Validate types
@@ -329,6 +347,7 @@ export function renameFileBatch(dirPath, renameFn, extensions = []) {
  * @param {RegExp} pattern - Regex to match in the filename.
  * @param {string} replacement - Replacement string.
  * @param {string[]} [extensions]
+ * @since — v1.12.0
  */
 export function renameFileRegex(dirPath, pattern, replacement, extensions = []) {
   renameFileBatch(
@@ -347,6 +366,7 @@ export function renameFileRegex(dirPath, pattern, replacement, extensions = []) 
  * @param {string} dirPath
  * @param {{ prefix?: string, suffix?: string }} options
  * @param {string[]} [extensions]
+ * @since — v1.12.0
  */
 export function renameFileAddPrefixSuffix(dirPath, { prefix = '', suffix = '' }, extensions = []) {
   renameFileBatch(
@@ -367,6 +387,7 @@ export function renameFileAddPrefixSuffix(dirPath, { prefix = '', suffix = '' },
  * @param {string[]} [extensions]
  * @param {boolean} [normalizeExt=false] - Whether to apply case change to file extensions too.
  * @throws {Error} If mode is invalid.
+ * @since — v1.12.0
  */
 export function renameFileNormalizeCase(
   dirPath,
@@ -404,6 +425,7 @@ export function renameFileNormalizeCase(
  * @param {string} dirPath
  * @param {number} totalDigits
  * @param {string[]} [extensions]
+ * @since — v1.12.0
  */
 export function renameFilePadNumbers(dirPath, totalDigits = 3, extensions = []) {
   renameFileBatch(

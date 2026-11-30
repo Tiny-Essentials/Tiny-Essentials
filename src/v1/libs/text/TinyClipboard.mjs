@@ -1,6 +1,7 @@
 /**
  * Utility class to handle clipboard operations for text and blob data.
  * Supports modern Clipboard API, custom platform, and legacy execCommand fallback.
+ * @since — v1.18.0
  */
 class TinyClipboard {
   /**

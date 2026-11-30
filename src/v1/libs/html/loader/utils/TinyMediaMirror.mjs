@@ -65,6 +65,7 @@
 
 /**
  * Deduplicates concurrent downloads that target the same URL.
+ * @since — v1.29.2
  */
 class TinyMediaMirror {
   /** @type {Map<string, MediaMirrorEntry<string, unknown[]>>} */

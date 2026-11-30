@@ -6,6 +6,7 @@ const checkDestroy = createCheckDestroyed('TinyTimeout');
 /**
  * A utility class to manage dynamically adjusted timeouts based on how often
  * each unique ID is triggered. Also provides polling support for asynchronous conditions.
+ * @since — v1.19.0
  */
 class TinyTimeout {
   /** @type {boolean} Whether this instance has been destroyed. */

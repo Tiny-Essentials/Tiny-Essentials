@@ -186,6 +186,7 @@ const checkDestroy = createCheckDestroyed('TinyGamepad');
  *
  * TinyGamepad allows seamless integration of fallback control types,
  * detailed input feedback, and JSON-based profile serialization for saving and restoring mappings.
+ * @since — v1.21.0
  */
 class TinyGamepad {
   /** @type {boolean} Indicates whether this instance has been destroyed and is no longer usable. */

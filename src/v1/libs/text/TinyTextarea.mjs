@@ -26,6 +26,7 @@
  *
  * @class
  * @beta
+ * @since — v1.20.3
  */
 class TinyTextarea {
   /**

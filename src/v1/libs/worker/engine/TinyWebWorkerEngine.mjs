@@ -88,6 +88,7 @@ const TypedPluginCore = TinyPluginCore;
 
 /**
  * Manages the lifecycle and execution of modules inside a Dedicated Web Worker.
+ * @since — v1.29.0
  */
 class TinyWebWorkerEngine extends TypedPluginCore {
   /**

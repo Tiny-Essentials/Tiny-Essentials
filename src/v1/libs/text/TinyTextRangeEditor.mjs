@@ -1,6 +1,7 @@
 /**
  * A full-featured text range editor for `<input>` and `<textarea>` elements,
  * including advanced utilities for BBCode or similar tag-based markup editing.
+ * @since — v1.18.0
  */
 class TinyTextRangeEditor {
   /** @type {HTMLInputElement | HTMLTextAreaElement} */

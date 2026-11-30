@@ -13,6 +13,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLInputElement>
+ * @since — v1.24.1
  */
 class TinyHtmlInput extends TinyHtmlTemplate {
   /**

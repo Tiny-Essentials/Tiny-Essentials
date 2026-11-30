@@ -54,6 +54,7 @@
  * @param {SegExErrorConfig} errorConfig - Optional configuration to customize error messages.
  * @returns {SegExFunction} A function that accepts a path pattern string and returns a SegExResult.
  * @throws {TypeError} If `searchValue` is not a string or RegExp, or if `replaceValue` is not a function.
+ * @since — v1.29.0
  */
 export const makeSegmentExtractor = (searchValue, replaceValue, errorConfig) => {
   // Validate searchValue
@@ -127,6 +128,7 @@ export const makeSegmentExtractor = (searchValue, replaceValue, errorConfig) => 
 /**
  * Standard implementation for extracting parameters in the `:paramName` format (e.g., "/user/:id").
  * @type {SegExFunction}
+ * @since — v1.29.0
  */
 export const segmentExtractorV1 = makeSegmentExtractor(
   /:([^/]+)/g,

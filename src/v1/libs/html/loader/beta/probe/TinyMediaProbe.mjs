@@ -848,6 +848,7 @@ const FORMATS = Object.freeze([
 /**
  * Reads the intrinsic dimensions of a video stream from its container header.
  * @beta
+ * @since — v1.29.1
  */
 class TinyMediaProbe {
   /** @type {Uint8Array} */

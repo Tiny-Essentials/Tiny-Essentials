@@ -19,6 +19,7 @@ const checkDestroy = createCheckDestroyed('TinyElementObserver');
  * It leverages the native MutationObserver API, providing a higher-level abstraction
  * with a system of configurable detectors that can dispatch custom events or run custom logic.
  * @template {Element} HTMLElement
+ * @since — v1.22.1
  */
 class TinyElementObserver {
   /**

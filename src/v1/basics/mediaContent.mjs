@@ -316,12 +316,16 @@ const isArray = (v, valueValidator) => {
   return Array.isArray(v) && v.every(valueValidator);
 };
 
-/** @type {Map<string, number>} */
+/**
+ * @type {Map<string, number>}
+ * @since — v1.27.0
+ */
 export const _blobCounter = new Map();
 
 /**
  * Returns a new object initialized with the default values for the core media content properties.
  * @returns {MediaContentBase}
+ * @since — v1.27.0
  */
 export const getMediaContentBase = () => ({
   id: '',
@@ -335,6 +339,7 @@ export const getMediaContentBase = () => ({
 /**
  * Custom error class to provide detailed context during the content preparation process.
  * @extends Error
+ * @since — v1.27.0
  */
 export class MediaLoadingError extends Error {
   /**
@@ -360,6 +365,7 @@ export class MediaLoadingError extends Error {
  * @param {string} str
  * @returns {Promise<string>}
  * @private
+ * @since — v1.27.0
  */
 export const generateSimpleHash = async (str) => {
   checkString(str, 'str');
@@ -379,6 +385,7 @@ export const generateSimpleHash = async (str) => {
  * @param {PictureDataType} data
  * @param {string} format
  * @returns {string} The generated Blob URL or original string if already valid.
+ * @since — v1.27.0
  */
 export const convertToBlobUrl = (data, format = 'image/jpeg') => {
   if (!(data instanceof Uint8Array) && typeof data !== 'string') {
@@ -416,6 +423,7 @@ export const convertToBlobUrl = (data, format = 'image/jpeg') => {
  * Asynchronous helper to convert a Blob URL back to Base64 (Date URL) at export time.
  * @param {string} url
  * @returns {Promise<string>}
+ * @since — v1.27.0
  */
 export const blobUrlToBase64 = async (url) => {
   checkString(url, 'url');
@@ -440,6 +448,7 @@ export const blobUrlToBase64 = async (url) => {
  * Safely revokes Blob URLs to prevent memory leaks from createObjectURL.
  * @template {PictureDataType} PictureData
  * @param {MediaContent<PictureData>} content
+ * @since — v1.27.0
  */
 export const revokeContentUrls = (content) => {
   checkObject(content, 'content');
@@ -460,6 +469,7 @@ export const revokeContentUrls = (content) => {
  * @param {MediaContentFetchData<PictureDataType>|null} [fetchData] - The fetch object to be validated.
  * @param {boolean} [returnsBoolean=false] - Ignores the throw error to return a boolean.
  * @returns {boolean}
+ * @since — v1.27.0
  */
 export const valFetchMediaContent = (fetchData, returnsBoolean = false) => {
   if (isJsonObject(fetchData)) {
@@ -490,6 +500,7 @@ export const valFetchMediaContent = (fetchData, returnsBoolean = false) => {
 /**
  * Central logic of metadata validation.
  * @param {ContentMetadataTemplate<IPictureTemplate<string | Uint8Array>>} common - The object to be validated.
+ * @since — v1.27.0
  */
 export const valMediaContentMetadata = (common) => {
   checkObject(common, 'common');
@@ -772,6 +783,7 @@ export const valMediaContentMetadata = (common) => {
  * @returns {Promise<MediaContentMetadata<PictureDataType>>} A promise that resolves to an object containing the extracted metadata.
  * @throws {TypeError} If the provided `url` is not a string or `parseFile` is not a function.
  * @throws {Error} If the network request fails or the parsing process encounters an error.
+ * @since — v1.27.0
  */
 export const extractMediaId3Tags = async (url, parseFile, convertBase64toBlob = true) => {
   // Argument Validation
@@ -990,6 +1002,7 @@ export const extractMediaId3Tags = async (url, parseFile, convertBase64toBlob = 
  *     onError: (e) => console.error(`Failed at ${e.stage} for ${e.url}: ${e.error.message}`)
  *   }
  * );
+ * @since — v1.27.0
  */
 export const parseMediaMetadata = async (
   source,

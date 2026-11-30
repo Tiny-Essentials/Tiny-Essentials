@@ -9,6 +9,7 @@
  * Signals that the buffer does not hold enough bytes to satisfy a read.
  * It is a control-flow signal, not a failure.
  * @augments Error
+ * @since — v1.29.1
  */
 export class TinyNeedMoreData extends Error {
   /**
@@ -23,6 +24,7 @@ export class TinyNeedMoreData extends Error {
 
 /**
  * A forward-only, bounds-checked cursor over a {@link Uint8Array}.
+ * @since — v1.29.1
  */
 export default class TinyBufferReader {
   /** @type {Uint8Array} */

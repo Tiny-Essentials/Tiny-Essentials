@@ -24,6 +24,7 @@ import { isValidObj } from './objChecker.mjs';
  * @param {JsonFilterCallback<T>} filterContent - Predicate function used to filter the object's entries.
  * @returns {Partial<T>} - A new object containing a subset of the original object's keys.
  * @throws {TypeError} If the value is not a non-null object or filterContent is not a function.
+ * @since — v1.28.17
  */
 export function jsonFilter(value, filterContent) {
   // Argument validation
@@ -77,6 +78,7 @@ export function jsonFilter(value, filterContent) {
  * @param {FilterOptions} filter - An object containing optional predicate functions for different data types.
  * @returns {Partial<T>} A new, deeply filtered version of the original object.
  * @throws {TypeError} If `filter.obj`, `filter.value`, or `filter.array` are provided but are not functions.
+ * @since — v1.28.17
  */
 export function jsonFilterRecursive(value, filter) {
   // Validation for optional functional arguments
@@ -217,6 +219,7 @@ export function jsonFilterRecursive(value, filter) {
  * @param {(any|ValueTypeValidator)[]} [values] - An array of values or validators to validate against when using simple keys.
  * @returns {Partial<T>} - A new object containing only the specified keys.
  * @throws {TypeError} If the item is not a non-null object, keys is not an array, or values is not an array.
+ * @since — v1.28.17
  */
 export function jsonFilterByKeys(item, keys, values) {
   if (!Array.isArray(keys)) {

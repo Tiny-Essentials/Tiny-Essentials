@@ -22,6 +22,7 @@ import TinyHtml from '../TinyHtml.mjs';
  *
  * @template {Element} TinyHtmlT
  * @extends TinyHtml<TinyHtmlT>
+ * @since — v1.24.1
  */
 class TinyHtmlTemplate extends TinyHtml {
   /** @type {Set<string>} */

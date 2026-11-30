@@ -39,6 +39,7 @@ import { PUSH_TYPE } from '../utils.mjs';
  * {@link TinyNotificationAdapter.toServiceWorker}.
  *
  * @beta
+ * @since — v1.29.0
  */
 class TinyNotificationAdapter {
   static PUSH_TYPE = PUSH_TYPE;

@@ -14,6 +14,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   name: 'volume',
  *   required: true
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlRangeInput extends TinyHtmlInput {
   /**

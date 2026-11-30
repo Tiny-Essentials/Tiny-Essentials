@@ -12,6 +12,7 @@ import TinyHtmlInput from '../TinyHtmlInput.mjs';
  *   autocomplete: 'on',
  *   required: true
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlColorInput extends TinyHtmlInput {
   /**

@@ -23,6 +23,7 @@ const CODEC_RAW = 0x55;
 
 /**
  * A utility class to generate IPFS Content Identifiers (CIDs) locally.
+ * @since — v1.29.0
  */
 class IPFSHasher {
   /** @type {'v0' | 'v1'} */

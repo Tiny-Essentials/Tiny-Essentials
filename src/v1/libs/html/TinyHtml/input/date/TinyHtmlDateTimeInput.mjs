@@ -16,6 +16,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   required: true,
  *   name: 'meetingTime'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlDateTimeInput extends TinyHtmlInput {
   /**

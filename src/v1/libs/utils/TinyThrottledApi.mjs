@@ -31,6 +31,7 @@ const TypedEventEmitter = /** @type {any} */ (EventEmitter);
  * A client that manages asynchronous requests with a concurrency limit.
  * It uses TinyPromiseQueue to manage waiting tasks and waitForTrue to poll for availability.
  * @template {(...args: any) => Promise<any>} API
+ * @since — v1.29.0
  */
 class TinyThrottledApi extends TypedEventEmitter {
   static TinyTimeout = TinyTimeout;

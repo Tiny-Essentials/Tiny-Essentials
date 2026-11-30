@@ -5,6 +5,7 @@ import { safeTextTrim } from '../../../basics/text.mjs';
  * Useful for triggering system notifications with optional sound, avatar icon, body truncation, and click actions.
  *
  * @class
+ * @since — v1.14.0
  */
 class TinyNotifications {
   /** @type {boolean} Whether notifications are currently allowed by the user. */

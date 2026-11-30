@@ -55,6 +55,7 @@ const validateUrlRegexOptions = (options) => {
  * Constructs a URL regular expression pattern string based on the provided configuration options.
  * @param {UrlRegexOptions} [options] - The configuration options.
  * @returns {string} The generated regex pattern string.
+ * @since — v1.29.0
  */
 export const urlStringRegexBuilder = (options = {}) => {
   validateUrlRegexOptions(options);
@@ -72,6 +73,7 @@ export const urlStringRegexBuilder = (options = {}) => {
  * Creates a RegExp object anchored to the start and end of the string using the provided configuration.
  * @param {UrlRegexOptions} [options] - The configuration options.
  * @returns {RegExp} The resulting RegExp object.
+ * @since — v1.29.0
  */
 export function urlRegex(options) {
   return new RegExp(`^${urlStringRegexBuilder(options)}$`);
@@ -84,6 +86,7 @@ export function urlRegex(options) {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {boolean} True if the string is a valid URL according to the pattern, false otherwise.
  * @throws {TypeError} If the input string is not a string.
+ * @since — v1.29.0
  */
 export function isValidUrl(s, options, regex) {
   if (typeof s !== 'string') {
@@ -96,6 +99,7 @@ export function isValidUrl(s, options, regex) {
  * Generates a global RegExp object used to find all occurrences of URLs within a text.
  * @param {UrlRegexOptions} [options] - The configuration options.
  * @returns {RegExp} The resulting global RegExp object.
+ * @since — v1.29.0
  */
 export function findUrlRegex(options) {
   return new RegExp(`\\b${urlStringRegexBuilder(options)}\\b`, 'g');
@@ -108,6 +112,7 @@ export function findUrlRegex(options) {
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {string[]} An array of matches or null if no matches are found.
  * @throws {TypeError} If the input text is not a string.
+ * @since — v1.29.0
  */
 export function extractUrls(text, options, regex) {
   if (typeof text !== 'string') {

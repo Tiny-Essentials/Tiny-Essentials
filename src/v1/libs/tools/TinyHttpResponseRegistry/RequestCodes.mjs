@@ -3,6 +3,7 @@
  * Each code maps to an object containing its name, summary, and description.
  *
  * @type {import('./JsDoc.mjs').HttpResponses}
+ * @since — v1.29.0
  */
 const RequestCodes = {
   100: {

@@ -41,6 +41,7 @@ const checkDestroy = createCheckDestroyed('TinyToastNotify');
  * - `setFadeOutDuration(ms)` — fade-out animation duration in milliseconds.
  *
  * @class
+ * @since — v1.11.0
  */
 class TinyToastNotify {
   #y;

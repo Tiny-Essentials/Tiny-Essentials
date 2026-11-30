@@ -7,6 +7,7 @@ const octet = '(?:25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]\\d|\\d)';
  * Generates a regular expression that matches a standard IPv4 address.
  * The pattern ensures the string contains exactly four octets ranging from 0 to 255, separated by periods.
  * @returns {RegExp}
+ * @since — v1.29.0
  */
 export function ipv4Regex() {
   return new RegExp(`^${octet}\\.${octet}\\.${octet}\\.${octet}$`);
@@ -18,6 +19,7 @@ export function ipv4Regex() {
  * @param {string} s - The input string to be validated.
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {boolean} - True if the string is a valid IPv4 address, false otherwise.
+ * @since — v1.29.0
  */
 export function isValidIPv4(s, regex) {
   if (typeof s !== 'string') {
@@ -30,6 +32,7 @@ export function isValidIPv4(s, regex) {
  * Creates a global regular expression used to locate IPv4 addresses within a larger block of text.
  * It utilizes word boundaries to ensure that only complete IP addresses are matched.
  * @returns {RegExp}
+ * @since — v1.29.0
  */
 export function findIPv4Regex() {
   return new RegExp(`\\b${octet}(?:\\.${octet}){3}\\b`, 'g');
@@ -41,6 +44,7 @@ export function findIPv4Regex() {
  * @param {string} text - The input text content to be searched.
  * @param {RegExp} [regex] - The regex used to execute the function.
  * @returns {string[]} - An array of all matched IP addresses, or null if no matches are found.
+ * @since — v1.29.0
  */
 export function extractIPsV4(text, regex) {
   if (typeof text !== 'string') {

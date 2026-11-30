@@ -115,6 +115,7 @@ function readRequiredPositiveInteger(payload, key, context) {
  * @returns {YouTubeOEmbedResponse} A brand new, fully validated object.
  * @throws {TypeError} If the payload or any of its properties has the wrong type.
  * @throws {RangeError} If a numeric property is not a positive integer.
+ * @since — v1.29.2
  */
 export function assertYouTubeOEmbedResponse(payload, context = 'assertYouTubeOEmbedResponse') {
   const source = assertPlainObject(payload, `${context}: payload`);
@@ -150,6 +151,7 @@ export function assertYouTubeOEmbedResponse(payload, context = 'assertYouTubeOEm
  * @throws {TypeError} If `input` is not a string.
  * @throws {RangeError} If `input` is empty or the host is not a YouTube host.
  * @throws {SyntaxError} If `input` is not a valid id nor a parseable URL containing an id.
+ * @since — v1.29.2
  */
 export function extractYouTubeVideoId(input) {
   if (typeof input !== 'string') {
@@ -208,6 +210,7 @@ export function extractYouTubeVideoId(input) {
  * if `options.fetchImpl` is not a function, or if the payload has a wrong type.
  * @throws {RangeError} If the payload contains an out of range numeric value.
  * @throws {Error} If the HTTP request fails or returns a non 2xx status.
+ * @since — v1.29.2
  */
 export async function fetchYouTubeOEmbed(videoIdOrUrl, options = {}) {
   const context = 'fetchYouTubeOEmbed';
@@ -250,6 +253,7 @@ export async function fetchYouTubeOEmbed(videoIdOrUrl, options = {}) {
  * @returns {string} The thumbnail URL.
  * @throws {TypeError} If `quality` is not a string.
  * @throws {RangeError} If `quality` is not a supported thumbnail quality.
+ * @since — v1.29.2
  */
 export function getYouTubeThumbnailUrl(videoIdOrUrl, quality = 'hqdefault') {
   if (typeof quality !== 'string') {

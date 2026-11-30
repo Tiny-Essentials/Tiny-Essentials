@@ -19,6 +19,7 @@
  * @property {number} priority - Execution order (higher priority runs first).
  * @property {FnFilter|null} filter - Optional filter function to determine execution.
  * @property {boolean} domOnly - Whether to run as soon as DOM is ready (before full readiness).
+ * @since — v1.13.0
  */
 
 class TinyDomReadyManager {

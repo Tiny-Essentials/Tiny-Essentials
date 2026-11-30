@@ -24,6 +24,7 @@ import TinyHtmlTemplate from '../TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLSourceElement>
+ * @since — v1.24.1
  */
 class TinyHtmlSource extends TinyHtmlTemplate {
   /**

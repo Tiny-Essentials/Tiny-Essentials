@@ -11,6 +11,7 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
  *   checked: true,
  *   value: 'yes'
  * });
+ * @since — v1.24.1
  */
 class TinyHtmlCheckboxInput extends TinyHtmlInput {
   /**

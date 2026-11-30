@@ -19,6 +19,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
  * });
  *
  * @extends TinyHtmlTemplate<HTMLSelectElement>
+ * @since — v1.24.1
  */
 class TinyHtmlSelect extends TinyHtmlTemplate {
   /**

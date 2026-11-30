@@ -41,6 +41,7 @@ import { PUSH_TYPE } from '../utils.mjs';
  * Routes normalized push messages to registered handlers based on `message.type`.
  *
  * @beta
+ * @since — v1.29.0
  */
 class TinyPushRouter {
   static #PUSH_TYPE = PUSH_TYPE;

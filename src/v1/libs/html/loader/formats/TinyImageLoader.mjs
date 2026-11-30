@@ -214,6 +214,7 @@ function buildAvifFrame(av1c, width, height, frame) {
 /**
  * Loads a single image with full lifecycle and animation control.
  * @extends {TinyMediaLoader<HTMLImageElement>}
+ * @since — v1.29.1
  */
 class TinyImageLoader extends TinyMediaLoader {
   /**

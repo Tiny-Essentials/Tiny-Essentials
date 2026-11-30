@@ -401,6 +401,7 @@ const validateMatrixSchemeData = (data) => {
 
 /**
  * A parser pair for MXC (Matrix Content) URIs, consisting of a predicate to check for the 'mxc://' prefix and a callback to parse the URI.
+ * @since — v1.29.0
  */
 export const MatrixMcxParser = TinyUriParser.buildParserPair(
   'mxc',
@@ -411,6 +412,7 @@ export const MatrixMcxParser = TinyUriParser.buildParserPair(
 
 /**
  * A parser pair for Matrix scheme URIs, consisting of a predicate to check for the 'matrix:' prefix and a callback to parse the URI.
+ * @since — v1.29.0
  */
 export const MatrixSchemeParser = TinyUriParser.buildParserPair(
   'matrix_scheme',
@@ -421,6 +423,7 @@ export const MatrixSchemeParser = TinyUriParser.buildParserPair(
 
 /**
  * Handle Matrix ID shorthands (#room, !event, $event, @user)
+ * @since — v1.29.0
  */
 export const MatrixShortHandParser = TinyUriParser.buildParserPair(
   'matrix_shorthand',
@@ -442,6 +445,7 @@ export const MatrixShortHandParser = TinyUriParser.buildParserPair(
 
 /**
  * Check for Web URLs (e.g., https://matrix.to/#/...)
+ * @since — v1.29.0
  */
 export const MatrixWebUrlParser = TinyUriParser.buildParserPair(
   'matrix_web_url',
@@ -452,6 +456,7 @@ export const MatrixWebUrlParser = TinyUriParser.buildParserPair(
 
 /**
  * An array of Matrix Protocol parser pairs, where each pair contains a matching predicate and a parsing callback.
+ * @since — v1.29.0
  */
 export const MatrixProtocolParsers = Object.freeze([
   MatrixMcxParser,

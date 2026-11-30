@@ -71,6 +71,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
 /**
  * @class
  * @beta
+ * @since — v1.24.1
  */
 class TinyHtmlElems {
   static #list = [
