@@ -893,25 +893,13 @@ class TinySiteMap {
     }
 
     let xml = `  <url>\n    <loc>${TinySiteMap.#escapeXml(entry.loc, false)}</loc>\n`;
-    /**
-     * @since — v1.30.1
-     */
     if (lastmodStr) xml += `    <lastmod>${lastmodStr}</lastmod>\n`;
-    /**
-     * @since — v1.30.1
-     */
     if (entry.changefreq)
       xml += `    <changefreq>${TinySiteMap.#escapeXml(entry.changefreq, false)}</changefreq>\n`;
-    /**
-     * @since — v1.30.1
-     */
     if (entry.priority !== undefined)
       xml += `    <priority>${entry.priority.toFixed(1)}</priority>\n`;
 
     // Render custom tags
-    /**
-     * @since — v1.30.1
-     */
     if (entry.customTags) {
       for (const [tag, value] of Object.entries(entry.customTags)) {
         xml += `    <${TinySiteMap.#escapeXml(tag, true)}>${TinySiteMap.#escapeXml(value, false)}</${tag}>\n`;
@@ -925,6 +913,7 @@ class TinySiteMap {
    * Generates the XML footer.
    * @param {'normal'|'index'} type
    * @returns {string}
+   * @since — v1.29.0
    */
   static #generateFooter(type) {
     return type === 'index' ? '</sitemapindex>' : '</urlset>';
@@ -936,6 +925,7 @@ class TinySiteMap {
    * @param {string} [xslUrl]
    * @param {'normal'|'index'} [type]
    * @returns {string}
+   * @since — v1.29.0
    */
   static _generateHeader(namespaces, xslUrl, type) {
     return TinySiteMap.#generateHeader(namespaces, xslUrl, type);
@@ -947,6 +937,7 @@ class TinySiteMap {
    * @param {'normal'|'index'} type
    * @param {boolean} [lastmodDateOnly=false]
    * @returns {string}
+   * @since — v1.29.0
    */
   static _generateEntry(entry, type, lastmodDateOnly = false) {
     return TinySiteMap.#generateEntry(entry, type, lastmodDateOnly);
@@ -956,6 +947,7 @@ class TinySiteMap {
    * Generates the XML footer.
    * @param {'normal'|'index'} type
    * @returns {string}
+   * @since — v1.29.0
    */
   static _generateFooter(type) {
     return TinySiteMap.#generateFooter(type);
@@ -964,6 +956,7 @@ class TinySiteMap {
   /**
    * Generates the sitemap or sitemap index as a valid XML string.
    * @returns {string} The generated XML content.
+   * @since — v1.29.0
    */
   generateXml() {
     // 1. Collect all namespaces (Manual + Dynamic Strategy)
@@ -1001,6 +994,7 @@ class TinySiteMap {
    * The function name is a fun reference to name of Eugene Kalinin. This strategy is inspired in the original "sitemap.js" package.
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-stream.ts
    * @type {NamespaceStrategy}
+   * @since — v1.29.0
    */
   static kaliStrategy() {
     /** @type {SitemapNamespace[]} */
@@ -1032,6 +1026,7 @@ class TinySiteMap {
   /**
    * Returns a basic namespace strategy that only includes the default XML sitemap ROOT namespace.
    * @type {NamespaceStrategy}
+   * @since — v1.29.0
    */
   static simpleStrategy() {
     return [{ type: 'xmlns', uri: TinySiteMap.#attrValues.get('ROOT') ?? '' }];
@@ -1042,6 +1037,7 @@ class TinySiteMap {
    * and conditionally includes custom namespaces based on the sitemap instance state.
    * @reference https://www.sitemaps.org/protocol.html
    * @type {NamespaceStrategy}
+   * @since — v1.29.0
    */
   static protocolStrategy(instance) {
     /** @type {SitemapNamespace[]} */

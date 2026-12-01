@@ -261,6 +261,79 @@ function stripNonCode(source) {
     );
   };
 
+  /**
+   * Skips a template literal starting at `start` (the opening backtick) and
+   * returns the index just past the closing one.
+   *
+   * `${ ... }` is scanned recursively so a template nested in a substitution
+   * (`` `a${b ? `c` : ''}d` ``) does not close the outer literal, which would
+   * leak the rest of the file into the code stream and desynchronise the brace
+   * counter.
+   *
+   * @param {number} start
+   * @returns {number}
+   */
+  const skipTemplate = (start) => {
+    let cursor = start + 1;
+
+    while (cursor < length) {
+      const current = source[cursor];
+
+      if (current === '\\') {
+        cursor += 2;
+        continue;
+      }
+
+      if (current === '`') return cursor + 1;
+
+      if (current === '$' && source[cursor + 1] === '{') {
+        cursor = skipExpression(cursor + 2);
+        continue;
+      }
+
+      cursor += 1;
+    }
+
+    return cursor;
+  };
+
+  /**
+   * Skips the inside of a `${ ... }` substitution, returning the index just past
+   * the closing brace.
+   *
+   * @param {number} start
+   * @returns {number}
+   */
+  function skipExpression(start) {
+    let cursor = start;
+    let depth = 0;
+
+    while (cursor < length) {
+      const current = source[cursor];
+
+      if (current === '\\') {
+        cursor += 2;
+        continue;
+      }
+
+      if (current === '`') {
+        cursor = skipTemplate(cursor);
+        continue;
+      }
+
+      if (current === '{') {
+        depth += 1;
+      } else if (current === '}') {
+        if (depth === 0) return cursor + 1;
+        depth -= 1;
+      }
+
+      cursor += 1;
+    }
+
+    return cursor;
+  }
+
   let i = 0;
   while (i < length) {
     const char = source[i];
@@ -282,7 +355,16 @@ function stripNonCode(source) {
       continue;
     }
 
-    if (char === '"' || char === "'" || char === '`') {
+    // A template literal is scanned by `skipTemplate`, which understands the
+    // nested `${ ... }` substitutions and the templates inside them.
+    if (char === '`') {
+      const end = skipTemplate(i);
+      blank(i + 1, Math.max(i + 1, end - 1));
+      i = end;
+      continue;
+    }
+
+    if (char === '"' || char === "'") {
       let end = i + 1;
       while (end < length) {
         if (source[end] === '\\') {
@@ -293,7 +375,7 @@ function stripNonCode(source) {
           end += 1;
           break;
         }
-        if (char !== '`' && source[end] === '\n') break;
+        if (source[end] === '\n') break;
         end += 1;
       }
       blank(i + 1, Math.max(i + 1, end - 1));
