@@ -130,15 +130,57 @@ It always runs against the **current working directory**, so `cd` into the proje
 first (or pass `--cwd`). The exit code is `0` when everything is tagged, `1` when
 something is missing and `2` when the command could not run.
 
-| Option         | Meaning                                                     |
-| :------------- | :---------------------------------------------------------- |
-| `--cwd <dir>`  | Folder to scan. Default: `process.cwd()`.                   |
-| `--src <dir>`  | Source folder inside `--cwd`. Default: `src`, or the root.  |
-| `--ext <list>` | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`. |
-| `--fix`        | Insert the missing tags using the git history.              |
-| `--dry-run`    | With `--fix`, report without writing.                       |
-| `--json`       | Print the report as JSON.                                   |
-| `--quiet`      | Only print errors.                                          |
+| Option         | Meaning                                                              |
+| :------------- | :------------------------------------------------------------------- |
+| `--cwd <dir>`  | Folder to scan. Default: `process.cwd()`.                            |
+| `--src <dir>`  | Source folder inside `--cwd`. Default: `src`, or the root.           |
+| `--ext <list>` | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.          |
+| `--members`    | Also check class members (methods, getters, setters and fields).     |
+| `--fix`        | Insert the missing tags using the git history.                       |
+| `--dry-run`    | With `--fix`, report without writing.                                |
+| `--json`       | Print the report as JSON.                                            |
+| `--quiet`      | Only print errors.                                                   |
+
+### 3.4.1. Class members
+
+`--members` extends the check to everything declared inside a `class` body: methods,
+`static` methods, `get`/`set` accessors and public fields. The `constructor` and
+`#private` members are skipped, because they are not part of the public API.
+
+The version of a member follows two rules, in this order:
+
+1. **The member is newer than the class** → the release that introduced the member is
+   used, found with the same `git log -S` + `git tag --contains` dance.
+2. **The member was born with the class** (same commit, or the history is not
+   conclusive) → the class version is copied. A member can never be older than the
+   class that owns it, so a member that resolves to an earlier tag also inherits the
+   class version.
+
+```bash
+npx tiny-check-since --members            # report
+npx tiny-check-since --members --fix      # backfill
+```
+
+```javascript
+/**
+ * @since — v1.0.0
+ */
+class Thing {
+  /**
+   * Born with the class.
+   *
+   * @since — v1.0.0
+   */
+  bornWithClass() {}
+
+  /**
+   * Added in a later release.
+   *
+   * @since — v1.4.0
+   */
+  addedLater() {}
+}
+```
 
 Inside this repository the same command is available as `npm run check-since` and
 `npm run check-since:fix`, and it runs as part of `npm test`.

@@ -14,12 +14,16 @@
  *   tiny-check-since --json              # machine readable report
  *   tiny-check-since --fix               # backfill the missing tags from git history
  *   tiny-check-since --fix --dry-run     # show what --fix would change
+ *   tiny-check-since --members           # also check class members (methods, getters, fields)
  *   tiny-check-since ./packages/api      # scan another folder
  *
  * Options:
  *   --cwd <dir>       Folder to scan. Default: the current working directory.
  *   --src <dir>       Source folder, relative to --cwd. Default: `src`, or `.`.
  *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
+ *   --members         Also check the members of every class (methods, getters, setters
+ *                     and public fields). Off by default so existing projects keep
+ *                     passing while they are migrated.
  *   --fix             Insert the missing tags using the git history.
  *   --dry-run         With --fix, report without writing anything.
  *   --json            Print the report as JSON.
@@ -37,15 +41,20 @@
  * the first release tag that contains that commit. This is the same rule described in
  * `.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`.
  *
- * @version 1.1.0
+ * Class members follow one extra rule: a member can never be older than the class
+ * that owns it. When the member and the class were introduced by the same commit
+ * (or when the member is older than the class, which happens after a rename) the
+ * class version wins.
+ *
+ * @version 1.2.0
  */
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 
 /** Version of this command, printed by `--version`. */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 const SINCE = '@since';
 const EOL = '\n';
@@ -71,6 +80,20 @@ const SKIP_DIRECTORIES = new Set([
 /** Matches a top-level declaration we care about. */
 const DECL =
   /^(export\s+)?(default\s+)?(async\s+)?(class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/;
+
+/**
+ * Matches a class member declaration.
+ *
+ * 1. indentation
+ * 2. `static`
+ * 3. `async`
+ * 4. `get` / `set`
+ * 5. `*` (generator)
+ * 6. member name
+ * 7. terminator: `(`, `=` or `;`
+ */
+const MEMBER =
+  /^([ \t]+)(?:(static)\s+)?(?:(async)\s+)?(?:(get|set)\s+)?(\*)?\s*(#?[A-Za-z_$][\w$]*)\s*(\(|=|;)/;
 
 /**
  * Paths that never need `@since`: documentation examples are not published and
@@ -181,16 +204,267 @@ function reexportedNames(source) {
 }
 
 /**
+ * Replaces the contents of comments, strings, template literals and regular
+ * expressions with spaces, keeping every offset and every newline in place.
+ *
+ * Brace counting and member detection then become a matter of walking the result.
+ *
+ * @param {string} source
+ * @returns {string}
+ */
+function stripNonCode(source) {
+  const out = source.split('');
+  const length = source.length;
+
+  const blank = (from, to) => {
+    for (let i = from; i < to && i < length; i += 1) {
+      if (out[i] !== '\n') out[i] = ' ';
+    }
+  };
+
+  const isRegexStart = (index) => {
+    let cursor = index - 1;
+    while (cursor >= 0 && /\s/.test(source[cursor])) cursor -= 1;
+    if (cursor < 0) return true;
+    if ('(,=:[!&|?{};+-*%~^<>'.includes(source[cursor])) return true;
+    const before = source.slice(Math.max(0, cursor - 10), cursor + 1);
+    return /(?:^|[^\w$])(?:return|typeof|instanceof|in|of|new|delete|void|case|do|else|yield|await)$/.test(
+      before,
+    );
+  };
+
+  let i = 0;
+  while (i < length) {
+    const char = source[i];
+    const next = source[i + 1];
+
+    if (char === '/' && next === '/') {
+      let end = i;
+      while (end < length && source[end] !== '\n') end += 1;
+      blank(i, end);
+      i = end;
+      continue;
+    }
+
+    if (char === '/' && next === '*') {
+      let end = i + 2;
+      while (end < length && !(source[end] === '*' && source[end + 1] === '/')) end += 1;
+      blank(i, Math.min(end + 2, length));
+      i = end + 2;
+      continue;
+    }
+
+    if (char === '"' || char === "'" || char === '`') {
+      let end = i + 1;
+      while (end < length) {
+        if (source[end] === '\\') {
+          end += 2;
+          continue;
+        }
+        if (source[end] === char) {
+          end += 1;
+          break;
+        }
+        if (char !== '`' && source[end] === '\n') break;
+        end += 1;
+      }
+      blank(i + 1, Math.max(i + 1, end - 1));
+      i = end;
+      continue;
+    }
+
+    if (char === '/' && isRegexStart(i)) {
+      let end = i + 1;
+      let inClass = false;
+      while (end < length) {
+        const current = source[end];
+        if (current === '\\') {
+          end += 2;
+          continue;
+        }
+        if (current === '\n') break;
+        if (current === '[') inClass = true;
+        else if (current === ']') inClass = false;
+        else if (current === '/' && !inClass) {
+          end += 1;
+          break;
+        }
+        end += 1;
+      }
+      blank(i + 1, Math.max(i + 1, end - 1));
+      i = end;
+      continue;
+    }
+
+    i += 1;
+  }
+
+  return out.join('');
+}
+
+/**
+ * Offsets where every line of `source` starts.
+ *
+ * @param {string} source
+ * @returns {number[]}
+ */
+function computeLineStarts(source) {
+  const starts = [0];
+  for (let i = 0; i < source.length; i += 1) {
+    if (source[i] === '\n') starts.push(i + 1);
+  }
+  return starts;
+}
+
+/**
+ * 0-based line index of an absolute offset.
+ *
+ * @param {number[]} starts
+ * @param {number} offset
+ * @returns {number}
+ */
+function lineOfOffset(starts, offset) {
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (starts[middle] <= offset) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
+/**
+ * Finds the `{ ... }` that makes up a class body, starting at `from`.
+ *
+ * @param {string} stripped
+ * @param {number} from
+ * @returns {{ open: number, close: number } | null}
+ */
+function findClassBody(stripped, from) {
+  let index = from;
+  while (index < stripped.length && stripped[index] !== '{') {
+    if (stripped[index] === ';') return null;
+    index += 1;
+  }
+  if (index >= stripped.length) return null;
+
+  const open = index;
+  let depth = 0;
+  for (let cursor = open; cursor < stripped.length; cursor += 1) {
+    if (stripped[cursor] === '{') depth += 1;
+    else if (stripped[cursor] === '}') {
+      depth -= 1;
+      if (depth === 0) return { open, close: cursor };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * `true` when the JSDoc block right above `index` already has a `@since` tag.
+ *
+ * @param {string[]} lines
+ * @param {number} index
+ * @returns {boolean}
+ */
+function hasSinceAbove(lines, index) {
+  let cursor = index - 1;
+  while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
+  if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) return false;
+
+  let start = cursor;
+  while (start >= 0 && !lines[start].includes('/*')) start -= 1;
+  if (start < 0) return false;
+
+  return lines
+    .slice(start, cursor + 1)
+    .join('\n')
+    .includes(SINCE);
+}
+
+/**
+ * The string used to find the commit that introduced a member.
+ *
+ * @param {string} kind
+ * @param {string} name
+ * @returns {string}
+ */
+function memberNeedle(kind, name) {
+  if (kind === 'getter') return `get ${name}`;
+  if (kind === 'setter') return `set ${name}`;
+  if (kind === 'field') return `${name} =`;
+  return `${name}(`;
+}
+
+/**
+ * Collects the members declared directly inside a class body.
+ *
+ * @param {object} options
+ * @param {string[]} options.lines
+ * @param {string[]} options.strippedLines
+ * @param {{ open: number, close: number }} options.body
+ * @param {string} options.className
+ * @param {(offset: number) => number} options.lineOf
+ * @returns {Array<object>}
+ */
+function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
+  const members = [];
+  const first = lineOf(body.open) + 1;
+  const last = lineOf(body.close);
+  let depth = 0;
+
+  for (let index = first; index < last; index += 1) {
+    const stripped = strippedLines[index] ?? '';
+
+    if (depth === 0) {
+      const match = stripped.match(MEMBER);
+      if (match) {
+        const name = match[6];
+        const accessor = match[4];
+        const terminator = match[7];
+        const isPrivate = name.startsWith('#');
+
+        if (!isPrivate && name !== 'constructor') {
+          const kind = accessor || (terminator === '(' ? 'method' : 'field');
+          members.push({
+            name,
+            kind,
+            line: index + 1,
+            hasSince: hasSinceAbove(lines, index),
+            parent: className,
+            needle: memberNeedle(kind, name),
+          });
+        }
+      }
+    }
+
+    for (const char of stripped) {
+      if (char === '{') depth += 1;
+      else if (char === '}') depth -= 1;
+    }
+  }
+
+  return members;
+}
+
+/**
  * Collects the public declarations of a file and whether they already have `@since`.
  *
  * @param {string} file Absolute path.
- * @returns {Array<{ name: string, kind: string, line: number, hasSince: boolean }>}
+ * @param {{ members?: boolean }} [options]
+ * @returns {Array<{ name: string, kind: string, line: number, hasSince: boolean, parent: string|null, needle: string }>}
  */
-function inspectFile(file) {
+function inspectFile(file, options = {}) {
   const source = readFileSync(file, 'utf8');
   const lines = source.split(EOL);
   const reexported = reexportedNames(source);
   const found = [];
+
+  const stripped = options.members ? stripNonCode(source) : null;
+  const strippedLines = stripped === null ? null : stripped.split(EOL);
+  const starts = stripped === null ? null : computeLineStarts(source);
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
@@ -204,21 +478,29 @@ function inspectFile(file) {
     if (!isExport && kind !== 'class' && !reexported.has(name)) continue;
     if (IGNORED_DECLARATIONS.some((pattern) => pattern.test(line))) continue;
 
-    // Walk up over blank lines to the JSDoc block, if any.
-    let cursor = i - 1;
-    while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
+    found.push({
+      name,
+      kind,
+      line: i + 1,
+      hasSince: hasSinceAbove(lines, i),
+      parent: null,
+      needle: `${kind} ${name}`,
+    });
 
-    let hasSince = false;
-    if (cursor >= 0 && lines[cursor].trim().endsWith('*/')) {
-      let start = cursor;
-      while (start >= 0 && !lines[start].includes('/*')) start -= 1;
-      hasSince = lines
-        .slice(start, cursor + 1)
-        .join('\n')
-        .includes(SINCE);
-    }
+    if (kind !== 'class' || !stripped || !strippedLines || !starts) continue;
 
-    found.push({ name, kind, line: i + 1, hasSince });
+    const body = findClassBody(stripped, starts[i]);
+    if (!body) continue;
+
+    found.push(
+      ...inspectMembers({
+        lines,
+        strippedLines,
+        body,
+        className: name,
+        lineOf: (offset) => lineOfOffset(starts, offset),
+      }),
+    );
   }
 
   return found;
@@ -239,6 +521,34 @@ function createGit(cwd) {
 }
 
 /**
+ * First release tag that contains `commit`, cached per commit.
+ *
+ * @param {object} context
+ * @param {string} commit
+ * @returns {string|null}
+ */
+function firstTagFor(context, commit) {
+  const { git, tagCache } = context;
+  if (tagCache.has(commit)) return tagCache.get(commit);
+
+  let tags = [];
+  try {
+    tags = git(['tag', '--contains', commit])
+      .trim()
+      .split('\n')
+      .filter((tag) => /^v?\d+\.\d+\.\d+$/.test(tag))
+      .map((tag) => tag.replace(/^v/, ''))
+      .sort(cmpVersion);
+  } catch {
+    tags = [];
+  }
+
+  const result = tags[0] || null;
+  tagCache.set(commit, result);
+  return result;
+}
+
+/**
  * Resolves the release that introduced a declaration.
  *
  * @param {object} context
@@ -246,32 +556,15 @@ function createGit(cwd) {
  * @param {string} context.root
  * @param {string} context.fallbackVersion
  * @param {Map<string, string|null>} context.tagCache
+ * @param {Map<string, string|null>} context.commitCache
  * @param {string} file Absolute path.
  * @param {string} kind
  * @param {string} name
  * @returns {string|null}
  */
 function resolveVersion(context, file, kind, name) {
-  const { git, root, fallbackVersion, tagCache } = context;
+  const { git, root, fallbackVersion } = context;
   const rel = relative(root, file);
-
-  const firstTagFor = (commit) => {
-    if (tagCache.has(commit)) return tagCache.get(commit);
-    let tags = [];
-    try {
-      tags = git(['tag', '--contains', commit])
-        .trim()
-        .split('\n')
-        .filter((tag) => /^v?\d+\.\d+\.\d+$/.test(tag))
-        .map((tag) => tag.replace(/^v/, ''))
-        .sort(cmpVersion);
-    } catch {
-      tags = [];
-    }
-    const result = tags[0] || null;
-    tagCache.set(commit, result);
-    return result;
-  };
 
   let commits = [];
   try {
@@ -295,7 +588,60 @@ function resolveVersion(context, file, kind, name) {
   }
 
   // A file that was never committed is brand new: it ships in the next release.
-  return (commits.length > 0 ? firstTagFor(commits[0]) : null) || fallbackVersion;
+  return (commits.length > 0 ? firstTagFor(context, commits[0]) : null) || fallbackVersion;
+}
+
+/**
+ * Resolves the release that introduced a class member.
+ *
+ * A member can never be older than the class that owns it, so the class version is
+ * used as a floor. When the member and the class were introduced by the same commit
+ * the class version is returned unchanged.
+ *
+ * @param {object} context
+ * @param {string} file Absolute path.
+ * @param {{ name: string, parent: string, needle: string }} entry
+ * @param {string|null} classVersion
+ * @returns {string|null}
+ */
+function resolveMemberVersion(context, file, entry, classVersion) {
+  const { git, root, fallbackVersion, commitCache } = context;
+  const rel = relative(root, file);
+  const fallback = classVersion || fallbackVersion;
+
+  const firstCommitFor = (needle) => {
+    const key = `${rel}::${needle}`;
+    if (commitCache.has(key)) return commitCache.get(key);
+
+    let commit = null;
+    try {
+      const output = git(['log', '--follow', '--reverse', '--format=%H', `-S${needle}`, '--', rel])
+        .trim()
+        .split('\n')
+        .filter(Boolean);
+      commit = output[0] || null;
+    } catch {
+      commit = null;
+    }
+
+    commitCache.set(key, commit);
+    return commit;
+  };
+
+  const memberCommit = firstCommitFor(entry.needle);
+  const classCommit = entry.parent ? firstCommitFor(`class ${entry.parent}`) : null;
+
+  // The member was born with the class (or the history is not conclusive):
+  // it inherits the class version.
+  if (!memberCommit || !classCommit || memberCommit === classCommit) return fallback;
+
+  const memberVersion = firstTagFor(context, memberCommit);
+  if (!memberVersion) return fallback;
+
+  // A member can never predate its class.
+  if (classVersion && cmpVersion(memberVersion, classVersion) <= 0) return classVersion;
+
+  return memberVersion;
 }
 
 /**
@@ -308,12 +654,30 @@ function resolveVersion(context, file, kind, name) {
  * @param {string[]} lines
  * @param {number} lineNumber
  * @param {string} version
+ * @param {{ create?: boolean }} [options] When `create` is `true` a new JSDoc block is
+ *   written for declarations that do not have one yet.
  * @returns {boolean} `true` when the tag was inserted.
  */
-function insertSince(lines, lineNumber, version) {
+function insertSince(lines, lineNumber, version, options = {}) {
+  const { create = false } = options;
+
   let cursor = lineNumber - 2;
   while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
-  if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) return false;
+
+  if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) {
+    if (!create) return false;
+
+    const target = lines[lineNumber - 1] ?? '';
+    const indent = target.match(/^[ \t]*/)[0];
+    lines.splice(
+      lineNumber - 1,
+      0,
+      `${indent}/**`,
+      `${indent} * ${SINCE} \u2014 v${version}`,
+      `${indent} */`,
+    );
+    return true;
+  }
 
   let start = cursor;
   while (start >= 0 && !lines[start].includes('/*')) start -= 1;
@@ -406,6 +770,13 @@ function resolveSourceDir(root, values) {
   return existsSync(src) && statSync(src).isDirectory() ? src : root;
 }
 
+/** @param {{ parent: string|null, kind: string, name: string }} entry */
+function describe(entry) {
+  return entry.parent
+    ? `${entry.parent}.${entry.name} (${entry.kind})`
+    : `${entry.kind} ${entry.name}`;
+}
+
 function printHelp() {
   const file = new URL(import.meta.url);
   const source = readFileSync(file, 'utf8');
@@ -434,6 +805,7 @@ function main() {
   const fix = args.flags.has('--fix');
   const dryRun = args.flags.has('--dry-run');
   const quiet = args.flags.has('--quiet');
+  const members = args.flags.has('--members') || args.flags.has('--class-members');
   const log = (...values) => {
     if (!quiet) console.log(...values);
   };
@@ -460,7 +832,7 @@ function main() {
   const missing = [];
 
   for (const file of files) {
-    for (const symbol of inspectFile(file)) {
+    for (const symbol of inspectFile(file, { members })) {
       if (!symbol.hasSince) missing.push({ file, ...symbol });
     }
   }
@@ -485,6 +857,7 @@ function main() {
               line: entry.line,
               symbol: entry.name,
               kind: entry.kind,
+              parent: entry.parent,
             })),
           },
           null,
@@ -493,7 +866,7 @@ function main() {
       );
     } else {
       for (const entry of missing) {
-        console.error(`${relative(root, entry.file)}:${entry.line}  ${entry.kind} ${entry.name}`);
+        console.error(`${relative(root, entry.file)}:${entry.line}  ${describe(entry)}`);
       }
       console.error(`\n${missing.length} public symbol(s) without @since.`);
       console.error('Run with --fix to backfill them from git history.');
@@ -506,6 +879,7 @@ function main() {
     root,
     fallbackVersion: readFallbackVersion(root, git),
     tagCache: new Map(),
+    commitCache: new Map(),
   };
 
   // Group by file: the line numbers of a file are only valid until the first
@@ -529,18 +903,26 @@ function main() {
 
     const ordered = [...entries].sort((a, b) => b.line - a.line);
     for (const entry of ordered) {
-      const version = resolveVersion(context, entry.file, entry.kind, entry.name);
+      const version = entry.parent
+        ? resolveMemberVersion(
+            context,
+            entry.file,
+            entry,
+            resolveVersion(context, entry.file, 'class', entry.parent),
+          )
+        : resolveVersion(context, entry.file, entry.kind, entry.name);
+
       if (!version) {
         unresolved.push(entry);
         continue;
       }
-      if (!insertSince(lines, entry.line, version)) {
+      if (!insertSince(lines, entry.line, version, { create: Boolean(entry.parent) })) {
         skipped += 1;
         continue;
       }
       changed = true;
       log(
-        `${dryRun ? 'would add' : 'added'} @since \u2014 v${version}  ${relative(root, entry.file)}:${entry.line} (${entry.name})`,
+        `${dryRun ? 'would add' : 'added'} @since \u2014 v${version}  ${relative(root, entry.file)}:${entry.line} (${describe(entry)})`,
       );
     }
 
@@ -553,7 +935,7 @@ function main() {
   if (unresolved.length > 0) {
     console.error('\nCould not resolve a version for:');
     for (const entry of unresolved) {
-      console.error(`  ${relative(root, entry.file)}:${entry.line}  ${entry.name}`);
+      console.error(`  ${relative(root, entry.file)}:${entry.line}  ${describe(entry)}`);
     }
     return 1;
   }
