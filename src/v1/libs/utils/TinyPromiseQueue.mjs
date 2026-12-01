@@ -42,7 +42,7 @@ class TinyPromiseQueue {
    * @param {QueuedTask} data
    *
    * @returns {Promise<void>}
-   * @since — v1.5.0
+   * @since — v1.6.0
    */
   async #normalProcessQueue(data) {
     if (
@@ -86,7 +86,7 @@ class TinyPromiseQueue {
    * Processes a group task.
    *
    * @returns {Promise<void>}
-   * @since — v1.5.0
+   * @since — v1.6.0
    */
   async #groupProcessQueue() {
     /** @type {Array<QueuedTask>} */
@@ -193,7 +193,7 @@ class TinyPromiseQueue {
    * @param {string} [id] Optional ID to identify the task in the queue.
    * @returns {Promise<PromiseResult>} A Promise that resolves or rejects with the result of the task once it's processed.
    * @throws {Error} Throws if param is invalid.
-   * @since — v1.5.0
+   * @since — v1.6.0
    */
   async enqueuePoint(task, id) {
     if (typeof task !== 'function')

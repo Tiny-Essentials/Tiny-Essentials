@@ -377,7 +377,7 @@ class TinyDragger {
    * The element is stored in an internal list for easy removal later.
    *
    * @param {HTMLElement|null} el - The element to mark as collided.
-   * @since — v1.12.0
+   * @since — v1.12.1
    */
   #addCollision(el) {
     if (!el) return;
@@ -388,7 +388,7 @@ class TinyDragger {
   /**
    * Removes the collision CSS class from all previously marked elements.
    * Also clears the last single collision element, if set.
-   * @since — v1.12.0
+   * @since — v1.12.1
    */
   #removeCollision() {
     while (this.#collisionsMarked.length > 0) {
@@ -595,7 +595,7 @@ class TinyDragger {
    * @param {HTMLElement} el - The element to test for collision.
    * @param {DOMRect} rect - The bounding rectangle to check against.
    * @returns {boolean} True if the element intersects with the rectangle.
-   * @since — v1.12.0
+   * @since — v1.12.1
    */
   #getCollidedElementByRect(el, rect) {
     const elRect = el.getBoundingClientRect();
@@ -613,7 +613,7 @@ class TinyDragger {
    * @param {DOMRect} rect - Bounding rectangle of the dragged proxy.
    * @returns {HTMLElement[]} A list of all collided elements.
    * @throws {Error} If the input is not a valid DOMRect with numeric bounds.
-   * @since — v1.12.0
+   * @since — v1.12.1
    */
   getAllCollidedElementsByRect(rect) {
     checkDestroy(this.#destroyed);
@@ -655,7 +655,7 @@ class TinyDragger {
    * @param {number} x - Horizontal screen coordinate.
    * @param {number} y - Vertical screen coordinate.
    * @returns {boolean} True if the point is within the element's bounds.
-   * @since — v1.12.0
+   * @since — v1.12.1
    */
   #getCollidedElement(el, x, y) {
     const rect = el.getBoundingClientRect();
@@ -666,7 +666,7 @@ class TinyDragger {
    * @param {number} x - Horizontal screen coordinate.
    * @param {number} y - Vertical screen coordinate.
    * @returns {HTMLElement[]} The collided element or null.
-   * @since — v1.12.0
+   * @since — v1.12.1
    */
   getAllCollidedElements(x, y) {
     checkDestroy(this.#destroyed);
@@ -796,7 +796,7 @@ class TinyDragger {
   /**
    * Returns the current default z-index used for draggable items.
    * @returns {number}
-   * @since — v1.12.0
+   * @since — v1.16.0
    */
   getDefaultZIndex() {
     checkDestroy(this.#destroyed);
@@ -806,7 +806,7 @@ class TinyDragger {
   /**
    * Sets a new default z-index for draggable items.
    * @param {number} newZIndex
-   * @since — v1.12.0
+   * @since — v1.16.0
    */
   setDefaultZIndex(newZIndex) {
     checkDestroy(this.#destroyed);
@@ -818,7 +818,7 @@ class TinyDragger {
   /**
    * Returns whether the draggable element is mirrored or the original.
    * @returns {boolean}
-   * @since — v1.12.0
+   * @since — v1.16.0
    */
   isMirrorEnabled() {
     checkDestroy(this.#destroyed);
@@ -828,7 +828,7 @@ class TinyDragger {
   /**
    * Sets whether the draggable element should be a mirror or the original.
    * @param {boolean} useMirror
-   * @since — v1.12.0
+   * @since — v1.16.0
    */
   setMirrorEnabled(useMirror) {
     checkDestroy(this.#destroyed);

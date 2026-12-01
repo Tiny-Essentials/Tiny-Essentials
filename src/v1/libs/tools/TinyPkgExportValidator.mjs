@@ -389,7 +389,7 @@ class TinyPkgExportValidator {
    * @param {string[]} args - The array of command-line arguments.
    * Defaults to `process.argv` if not provided.
    * @throws {TypeError} If the `actions` argument is not a non-null object.
-   * @since — v1.28.16
+   * @since — v1.29.0
    */
   async execCommandTester(actions, args) {
     if (typeof actions !== 'object' || actions === null || Array.isArray(actions)) {
@@ -501,7 +501,7 @@ class TinyPkgExportValidator {
    * @param {Record<string, unknown>} exportsObject - The root "exports" object.
    * @returns {void}
    * @throws {TypeError} If subpath keys and condition keys are mixed.
-   * @since — v1.28.16
+   * @since — v1.29.2
    */
   #assertRootKeys(exportsObject) {
     const keys = Object.keys(exportsObject);
@@ -520,7 +520,7 @@ class TinyPkgExportValidator {
    * @param {string} key - The object key to validate.
    * @param {boolean} isRoot - Whether the key belongs to the root "exports" object.
    * @returns {string|null} A reason code when invalid, or null when the key is valid.
-   * @since — v1.28.16
+   * @since — v1.29.2
    */
   #getKeyError(key, isRoot) {
     if (key.length === 0) return 'EMPTY_KEY';
@@ -626,7 +626,7 @@ class TinyPkgExportValidator {
    * @param {string} target - The raw target string from package.json.
    * @param {string} context - The dotted context path used for reporting.
    * @returns {Promise<void>}
-   * @since — v1.28.16
+   * @since — v1.29.2
    */
   async #checkTarget(target, context) {
     const targetError = this.#getTargetError(target);
@@ -655,7 +655,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} target - The raw target string from package.json.
    * @returns {string|null} A reason code when invalid, or null when the target is valid.
-   * @since — v1.28.16
+   * @since — v1.29.2
    */
   #getTargetError(target) {
     if (target.length === 0) return 'EMPTY_TARGET';
@@ -684,7 +684,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} value - The value to decode.
    * @returns {string} The decoded value, or the original value when decoding fails.
-   * @since — v1.28.16
+   * @since — v1.29.2
    */
   #safeDecode(value) {
     try {
@@ -699,7 +699,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} pattern - The file name pattern (e.g. "*.js").
    * @returns {RegExp} The anchored regular expression.
-   * @since — v1.28.16
+   * @since — v1.29.2
    */
   #patternToRegExp(pattern) {
     const source = pattern
@@ -716,7 +716,7 @@ class TinyPkgExportValidator {
    * @param {string} target - The raw target containing at least one "*".
    * @param {string} context - The dotted context path used for reporting.
    * @returns {Promise<void>}
-   * @since — v1.28.16
+   * @since — v1.29.2
    */
   async #checkPatternTarget(target, context) {
     const lastSlash = target.lastIndexOf('/');

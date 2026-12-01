@@ -121,7 +121,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @param {any} type - The type identifier, which can be a string (e.g., `"bigint"`, `"symbol"`)
    *                     or a reference to a class/constructor function.
    * @returns {boolean} True if the type has both an encoder and decoder registered.
-   * @since — v1.19.0
+   * @since — v1.19.2
    */
   static hasJsonType(type) {
     return (customEncoders.has(type) && customDecoders.has(type)) || customTypesFreezed.has(type);
@@ -252,7 +252,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
-   * @since — v1.19.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -293,7 +293,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to validate before writing to localStorage.
    * @throws {Error} If the key starts with `LSDB::`.
-   * @since — v1.19.0
+   * @since — v1.19.3
    */
   #isProtectedDbKey(name) {
     if (typeof name === 'string' && name.startsWith('LSDB::'))
@@ -308,7 +308,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @throws {Error} If the database key has not been initialized.
    * @throws {TypeError} If `version` is not a valid positive number.
    * @throws {TypeError} If `onUpgrade` is not a function.
-   * @since — v1.19.0
+   * @since — v1.19.3
    */
   updateStorageVersion(version, onUpgrade) {
     checkDestroy(this.#destroyed);
@@ -342,7 +342,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Gets the current database key used in localStorage.
    *
    * @returns {string|null} The database key, or null if not set.
-   * @since — v1.19.0
+   * @since — v1.19.3
    */
   getDbKey() {
     checkDestroy(this.#destroyed);
@@ -353,7 +353,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Gets the current version of the database.
    *
    * @returns {number} The current version number.
-   * @since — v1.19.0
+   * @since — v1.19.3
    */
   getVersion() {
     checkDestroy(this.#destroyed);

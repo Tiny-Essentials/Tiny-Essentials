@@ -83,7 +83,7 @@ const makeLoadSoundCloudApi = () => {
 
 /**
  * Method to ensure the SoundCloud Widget API script is loaded.
- * @since — v1.28.5
+ * @since — v1.28.6
  */
 const loadSoundCloudApi = makeLoadSoundCloudApi();
 
@@ -91,7 +91,7 @@ const loadSoundCloudApi = makeLoadSoundCloudApi();
  * Returns a deep clone of the current YouTube player state values.
  * This ensures the returned object is a copy and does not maintain a reference to the original state.
  * @returns {Record<string, string>} A copy of the Events object.
- * @since — v1.28.5
+ * @since — v1.28.6
  */
 const getEventValues = () => {
   return structuredClone(SoundCloudMediaAdapter.Events);
@@ -101,7 +101,7 @@ const getEventValues = () => {
  * Returns the SoundCloud Widget constructor from the global window object.
  * @returns {typeof SoundCloudWidget} The SoundCloud Widget constructor.
  * @throws {Error} If the SoundCloud API is not detected in the global scope.
- * @since — v1.28.5
+ * @since — v1.28.6
  */
 const getSCWidget = () => {
   // @ts-ignore
@@ -119,7 +119,7 @@ const checkDestroy = createCheckDestroyed('SoundCloudMediaAdapter');
  * Implementation of BaseMediaAdapter for the SoundCloud Widget API.
  * This adapter manages the lifecycle of a SoundCloud widget embedded in a container.
  * @extends BaseMediaAdapter
- * @since — v1.28.5
+ * @since — v1.28.6
  */
 class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
@@ -175,7 +175,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the globally configured default container for SoundCloud players.
    * @returns {HTMLIFrameElement|null}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   static get defaultContainer() {
     return this.#defaultContainer;
@@ -185,7 +185,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * Sets the globally configured default container for SoundCloud players.
    * @param {HTMLIFrameElement|null} element - The element to be used as the default container.
    * @throws {TypeError} If the provided element is not an instance of HTMLIFrameElement.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   static set defaultContainer(element) {
     if (element !== null && !(element instanceof HTMLIFrameElement)) {
@@ -201,7 +201,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * @param {IframeContainerOptions} options - Configuration for the iframe creation.
    * @returns {HTMLIFrameElement} The created iframe element.
    * @throws {TypeError} If the `videoId` is not a valid string.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   static createIframeContainer(options) {
     const {
@@ -255,7 +255,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * @param {string} trackId - The SoundCloud track ID.
    * @returns {string} The thumbnail URL.
    * @throws {TypeError} If the trackId is not a valid string.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   static getThumbnailUrl(trackId) {
     if (typeof trackId !== 'string' || trackId.trim() === '') {
@@ -265,7 +265,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   get id() {
     return 'soundcloudEmbedApi';
@@ -282,7 +282,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   #loadedProgress = 0;
 
   /**
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   get loadedProgress() {
     return this.#loadedProgress;
@@ -307,7 +307,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   #currentContentId = null;
 
   /**
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   get currentContentId() {
     return this.#currentContentId;
@@ -337,7 +337,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets whether the adapter has been destroyed.
    * @returns {boolean}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   get destroyed() {
     return this.#destroyed;
@@ -372,7 +372,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * @returns {SoundCloudWidget} The current SoundCloud widget instance.
    * @throws {Error} If the widget has not been initialized.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   get widget() {
     checkDestroy(this.#destroyed);
@@ -385,7 +385,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * @param {number} value - The volume level from 0.0 to 1.0.
    * @throws {RangeError} If the volume is not between 0.0 and 1.0.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   set volume(value) {
     checkDestroy(this.#destroyed);
@@ -401,7 +401,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * @returns {number} The current volume level from 0.0 to 1.0.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   get volume() {
     checkDestroy(this.#destroyed);
@@ -411,7 +411,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Synchronously checks whether the SoundCloud media adapter is fully initialized and ready.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   isReady() {
     checkDestroy(this.#destroyed);
@@ -421,7 +421,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.8
    */
   isPaused() {
     checkDestroy(this.#destroyed);
@@ -431,7 +431,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.8
    */
   isEnded() {
     checkDestroy(this.#destroyed);
@@ -441,7 +441,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Asynchronously waits until the SoundCloud media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -451,7 +451,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves a consolidated object containing all time-related metrics for the current media content.
    * @returns {ContentTimeData} An object containing total, current, remaining time, and playback percentage.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   getTimeData() {
     const total = this.getTotalDuration();
@@ -465,7 +465,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * Determines if the content is a valid SoundCloud URL or ID.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the content is a SoundCloud link/ID, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   static canHandle(content) {
     if (!isValidObj(content)) {
@@ -482,7 +482,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * Determines if the content is a valid SoundCloud URL or ID.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the content is a SoundCloud link/ID, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   canHandle(content) {
     checkDestroy(this.#destroyed);
@@ -498,7 +498,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * @returns {Promise<void>}
    * @throws {TypeError} If the content data is invalid.
    * @throws {Error} If the track fails to load within the timeout period.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async play(content) {
     checkDestroy(this.#destroyed);
@@ -563,7 +563,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * Initializes the SoundCloud Widget.
    * @param {string} trackId - The track ID.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async #initializeWidget(trackId) {
     checkDestroy(this.#destroyed);
@@ -674,7 +674,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Connects this instance to the master emitter of the shared player.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   #attachToMaster() {
     checkDestroy(this.#destroyed);
@@ -695,7 +695,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * Extracts the 11-character video ID from a URL or returns the string if it is already an ID.
    * @param {string} url - The URL or ID.
    * @returns {string} The extracted video ID.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   #extractId(url) {
     checkDestroy(this.#destroyed);
@@ -708,7 +708,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Pauses the current playback.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async pause() {
     checkDestroy(this.#destroyed);
@@ -718,7 +718,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Stops the playback completely.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async stop() {
     checkDestroy(this.#destroyed);
@@ -731,7 +731,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * @param {number} timeMs - The target time in milliseconds.
    * @returns {Promise<void>}
    * @throws {TypeError} If timeMs is not a number.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async seek(timeMs) {
     checkDestroy(this.#destroyed);
@@ -742,7 +742,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the player is currently muted.
    * @returns {boolean} True if muted, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   isMuted() {
     checkDestroy(this.#destroyed);
@@ -752,7 +752,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -772,7 +772,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -786,7 +786,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the current playback time.
    * @returns {number} The current time in milliseconds.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   getCurrentTime() {
     checkDestroy(this.#destroyed);
@@ -796,7 +796,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the total duration of the YouTube video.
    * @returns {number} The total duration in milliseconds.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   getTotalDuration() {
     checkDestroy(this.#destroyed);
@@ -806,7 +806,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the remaining time until the YouTube video ends.
    * @returns {number} The remaining time in milliseconds.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   getRemainingTime() {
     checkDestroy(this.#destroyed);
@@ -818,7 +818,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the percentage of the YouTube video that has been played.
    * @returns {number} The percentage from 0 to 100.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   getPlaybackPercentage() {
     checkDestroy(this.#destroyed);
@@ -832,7 +832,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * @param {number} volume - The volume level from 0.0 to 1.0.
    * @returns {void}
    * @throws {RangeError} If volume is outside [0.0, 1.0].
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   setVolume(volume) {
     this.volume = volume;
@@ -842,7 +842,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * Gets the playback volume.
    * @returns {number}
    * @throws {RangeError} If volume is outside [0.0, 1.0].
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   getVolume() {
     return this.#currentVolume;
@@ -851,7 +851,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the thumbnail URL for the currently loaded video with a specified quality.
    * @returns {string|null} The thumbnail URL or null if no video is loaded.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   getThumbnailUrl() {
     checkDestroy(this.#destroyed);
@@ -864,7 +864,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    * Retrieves the metadata of the currently loaded SoundCloud music, returning a structured
    * object containing details such as the audio ID, title, author, and duration.
    * @returns {Promise<ContentData>}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async getContentData() {
     return new Promise((resolve, reject) => {
@@ -888,7 +888,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Cleans up the instance and disconnects from the shared player.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   destroy() {
     if (this.#destroyed) return;
@@ -929,7 +929,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
  *
  * @returns {Promise<{ Widget: typeof SoundCloudWidget }>}
  * An object containing the Player constructor and the current player state mapping.
- * @since — v1.28.5
+ * @since — v1.28.6
  */
 const getSC = async () => {
   await loadSoundCloudApi();

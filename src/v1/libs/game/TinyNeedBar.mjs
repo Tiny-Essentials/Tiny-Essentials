@@ -229,7 +229,7 @@ class TinyNeedBar {
    *
    * @param {number} removedTotal - The total amount to remove from the bar during this tick.
    * @returns {TickResult} An object containing detailed information about the tick.
-   * @since — v1.21.1
+   * @since — v1.21.2
    */
   #tick(removedTotal) {
     const prevValue = this.#infiniteValue;
@@ -267,7 +267,7 @@ class TinyNeedBar {
    *
    * @param {BarFactor} tempFactor - Temporary factor to apply only in this tick.
    * @returns {TickResult}
-   * @since — v1.21.1
+   * @since — v1.21.2
    */
   tickWithTempFactor(tempFactor) {
     if (typeof tempFactor !== 'object' || tempFactor === null)
@@ -293,7 +293,7 @@ class TinyNeedBar {
    *
    * @param {BarFactor} factor - The single factor to apply.
    * @returns {TickResult}
-   * @since — v1.21.1
+   * @since — v1.21.2
    */
   tickSingleFactor(factor) {
     if (typeof factor !== 'object' || factor === null)

@@ -378,7 +378,7 @@ class TinyHtml {
 
   /**
    * @returns {number}
-   * @since — v1.16.0
+   * @since — v1.24.3
    */
   static get version() {
     return this.#version;
@@ -394,7 +394,7 @@ class TinyHtml {
   /**
    * Gets whether debug output is enabled.
    * @returns {boolean} True if debug output is enabled; otherwise, false.
-   * @since — v1.16.0
+   * @since — v1.22.6
    */
   static get elemDebug() {
     return TinyHtml.#elemDebug;
@@ -404,7 +404,7 @@ class TinyHtml {
    * Enables or disables debug output.
    * @param {boolean} value True to enable debug output; false to disable.
    * @throws {TypeError} Thrown if the provided value is not a boolean.
-   * @since — v1.16.0
+   * @since — v1.22.6
    */
   static set elemDebug(value) {
     if (typeof value !== 'boolean') throw new TypeError('Expected a boolean value for elemDebug');
@@ -427,7 +427,7 @@ class TinyHtml {
    * @param {ConstructorElValues | EventTarget | TinyElement | null} [elem]
    *        The specific element that triggered the error, if available.
    * @returns {void}
-   * @since — v1.16.0
+   * @since — v1.22.6
    */
   static _debugElemError(elems, elem) {
     if (!TinyHtml.#elemDebug) return;
@@ -478,7 +478,7 @@ class TinyHtml {
    * Parse inline styles into an object.
    * @param {string} styleText
    * @returns {Record<string,string>}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static parseStyle(styleText) {
     /** @type {Record<string,string>} */
@@ -573,7 +573,7 @@ class TinyHtml {
    * `tinyhtml.stylechanged` and `tinyhtml.classchanged` events.
    *
    * @returns {TinyElementObserver<HTMLElement>|undefined} The shared observer, or `undefined` when no DOM is available.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static get tinyObserver() {
     return TinyHtml.#tinyObserver;
@@ -589,7 +589,7 @@ class TinyHtml {
    * @param {string | URL | globalThis.Request} url - The URL of the HTML file.
    * @param {RequestInit} [ops] - Optional fetch configuration (e.g., method, headers, cache, etc).
    * @returns {Promise<HtmlParsed[]>} A promise that resolves with the parsed JSON representation of the HTML structure.
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static async fetchHtmlFile(url, ops = { method: 'GET' }) {
     const res = await fetch(url, ops);
@@ -612,7 +612,7 @@ class TinyHtml {
    * @param {string} url - The URL of the HTML file.
    * @param {RequestInit} [ops] - Optional fetch configuration (e.g., method, headers, cache, etc).
    * @returns {Promise<(HTMLElement|Text)[]>} A promise that resolves with the DOM nodes.
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static async fetchHtmlNodes(url, ops) {
     const json = await TinyHtml.fetchHtmlFile(url, ops);
@@ -625,7 +625,7 @@ class TinyHtml {
    * @param {string} url - The URL of the HTML file.
    * @param {RequestInit} [ops] - Optional fetch configuration (e.g., method, headers, cache, etc).
    * Returns the promise that resolves with the TinyHtml instances.
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static async fetchHtmlTinyElems(url, ops) {
     const nodes = await TinyHtml.fetchHtmlNodes(url, ops);
@@ -639,7 +639,7 @@ class TinyHtml {
    *
    * @param {HTMLTemplateElement} nodes
    * @returns {HtmlParsed[]}
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static templateToJson(nodes) {
     return TinyHtml.htmlToJson(
@@ -656,7 +656,7 @@ class TinyHtml {
    *
    * @param {HTMLTemplateElement} nodes
    * @returns {(Element|Text)[]}
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static templateToNodes(nodes) {
     /** @type {(Element|Text)[]} */
@@ -676,7 +676,7 @@ class TinyHtml {
    *
    * @param {HTMLTemplateElement} nodes
    * @returns {TinyHtml<Element|Text>[]}
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static templateToTinyElems(nodes) {
     return TinyHtml.toTinyElm(TinyHtml.templateToNodes(nodes));
@@ -689,7 +689,7 @@ class TinyHtml {
    *
    * @param {string} htmlString - Full HTML markup as a string.
    * @returns {HtmlParsed[]} An array of parsed HTML elements in structured format.
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static htmlToJson(htmlString) {
     const container = document.createElement('div');
@@ -737,7 +737,7 @@ class TinyHtml {
    *
    * @param {HtmlParsed[]} jsonArray - Parsed JSON format of HTML.
    * @returns {(HTMLElement|Text)[]} List of DOM nodes.
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static jsonToNodes(jsonArray) {
     /**
@@ -776,7 +776,7 @@ class TinyHtml {
    *
    * @param {HtmlParsed[]} jsonArray - Parsed JSON format of HTML.
    * @returns {TinyHtml<HTMLElement | Text>[]} List of TinyHtml instances.
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   static jsonToTinyElems(jsonArray) {
     return TinyHtml.toTinyElm(TinyHtml.jsonToNodes(jsonArray));
@@ -798,7 +798,7 @@ class TinyHtml {
    *                                                If the value is `null`, the attribute will still be set with an empty value.
    * @returns {TinyHtml<HTMLElement>} - A new instance of TinyHtml representing the created element.
    * @throws {TypeError} - If `tagName` is not a string, or `attrs` is not a plain object when defined.
-   * @since — v1.16.0
+   * @since — v1.20.1
    */
   static createFrom(tagName, attrs) {
     if (typeof tagName !== 'string') throw new TypeError('The "tagName" must be a string.');
@@ -820,7 +820,7 @@ class TinyHtml {
    * @param {ElementCreationOptions} [ops] - Optional settings for creating the element.
    * @returns {TinyHtml<HTMLElement>} A TinyHtml instance wrapping the newly created DOM element.
    * @throws {TypeError} If tagName is not a string or ops is not an object.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static createElement(tagName, ops) {
     if (typeof tagName !== 'string')
@@ -840,7 +840,7 @@ class TinyHtml {
    * @param {string} value - The plain text content to be wrapped in a TextNode.
    * @returns {TinyHtml<Text>} A TinyHtml instance wrapping the newly created DOM TextNode.
    * @throws {TypeError} If the provided value is not a string.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static createTextNode(value) {
     if (typeof value !== 'string')
@@ -856,7 +856,7 @@ class TinyHtml {
    *
    * @param {string} htmlString - The HTML string to convert.
    * @returns {TinyHtml<Element>} - A single HTMLElement or TextNode.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static createElementFromHTML(htmlString) {
     const template = document.createElement('template');
@@ -879,7 +879,7 @@ class TinyHtml {
    *
    * @param {string} htmlString - The HTML string to convert.
    * @returns {TinyHtml<Element[]>} A TinyHtml instance wrapping the parsed nodes.
-   * @since — v1.16.0
+   * @since — v1.22.11
    */
   static createFromHTML(htmlString) {
     const template = document.createElement('template');
@@ -898,7 +898,7 @@ class TinyHtml {
    *
    * @param {string} htmlString - The HTML string to convert.
    * @returns {TinyHtml<Element>} - A single HTMLElement or TextNode.
-   * @since — v1.16.0
+   * @since — v1.22.14
    */
   static createFromHtml(htmlString) {
     return TinyHtml.createFromHTML(htmlString);
@@ -1041,7 +1041,7 @@ class TinyHtml {
    * Returns the current targets held by this instance.
    *
    * @returns {ConstructorElValues[]} - The instance's targets element.
-   * @since — v1.16.0
+   * @since — v1.22.4
    */
   get elements() {
     return [...this.#el];
@@ -1077,7 +1077,7 @@ class TinyHtml {
    *
    * @param {number} index - The index of the element to extract.
    * @returns {TinyHtmlAny} A new TinyHtml instance wrapping the extracted element.
-   * @since — v1.16.0
+   * @since — v1.20.1
    */
   extract(index) {
     if (typeof index !== 'number') throw new TypeError('The index must be a number.');
@@ -1090,7 +1090,7 @@ class TinyHtml {
    *
    * @param {number} index - The index to check.
    * @returns {boolean} - True if the element exists; otherwise, false.
-   * @since — v1.16.0
+   * @since — v1.20.1
    */
   exists(index) {
     if (typeof index !== 'number') throw new TypeError('The index must be a number.');
@@ -1128,7 +1128,7 @@ class TinyHtml {
    *
    * @param {string} where - The method name or context calling this.
    * @returns {ConstructorElValues[]} - The instance's elements.
-   * @since — v1.16.0
+   * @since — v1.20.1
    */
   _getElements(where) {
     if (
@@ -1617,7 +1617,7 @@ class TinyHtml {
    * @param {TinyElementAndWinAndDoc|TinyElementAndWinAndDoc[]} elems - A single element/document/window element or array of html elements.
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementAndWindow[]} - Always returns an array of element/document/window elements.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static _preElemsAndWinAndDoc(elems, where) {
     const result = TinyHtml._preElemsTemplate(
@@ -1635,7 +1635,7 @@ class TinyHtml {
    *
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementAndWindow[]} - Always returns an array of element/document/window elements.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   _preElemsAndWinAndDoc(where) {
     return TinyHtml._preElemsAndWinAndDoc(this, where);
@@ -1648,7 +1648,7 @@ class TinyHtml {
    * @param {TinyElementAndWinAndDoc|TinyElementAndWinAndDoc[]} elems - A single element/document/window element or array of html elements.
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementAndWindow} - Always returns an single element/document/window element.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static _preElemAndWinAndDoc(elems, where) {
     const result = TinyHtml._preElemTemplate(
@@ -1667,7 +1667,7 @@ class TinyHtml {
    *
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementAndWindow} - Always returns an single element/document/window element.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   _preElemAndWinAndDoc(where) {
     return TinyHtml._preElemAndWinAndDoc(this, where);
@@ -1680,7 +1680,7 @@ class TinyHtml {
    * @param {TinyElementWithDoc|TinyElementWithDoc[]} elems - A single element with document element or array of html elements.
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementWithDoc[]} - Always returns an array of element with document elements.
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   static _preElemsWithDoc(elems, where) {
     return TinyHtml._preElemsTemplate(elems, where, [Element, Document], ['Element', 'Document']);
@@ -1692,7 +1692,7 @@ class TinyHtml {
    *
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementWithDoc[]} - Always returns an array of element with document elements.
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   _preElemsWithDoc(where) {
     return TinyHtml._preElemsWithDoc(this, where);
@@ -1705,7 +1705,7 @@ class TinyHtml {
    * @param {TinyElementWithDoc|TinyElementWithDoc[]} elems - A single element/window element or array of html elements.
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementWithDoc} - Always returns an single element/window element.
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   static _preElemWithDoc(elems, where) {
     return TinyHtml._preElemTemplate(elems, where, [Element, Document], ['Element', 'Document']);
@@ -1717,7 +1717,7 @@ class TinyHtml {
    *
    * @param {string} where - The method or context name where validation is being called.
    * @returns {ElementWithDoc} - Always returns an single element/window element.
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   _preElemWithDoc(where) {
     return TinyHtml._preElemWithDoc(this, where);
@@ -2061,7 +2061,7 @@ class TinyHtml {
   /**
    * Returns a shallow copy of the internal data.
    * @returns {ElementDataStore} A shallow copy of the internal data store.
-   * @since — v1.16.0
+   * @since — v1.21.3
    */
   get _data() {
     return { ...this.#data };
@@ -2071,7 +2071,7 @@ class TinyHtml {
    * Replaces the internal data with a new object.
    * @param {ElementDataStore} value - Must be a non-null object.
    * @throws {Error} If the value is not a valid object.
-   * @since — v1.16.0
+   * @since — v1.21.3
    */
   set _data(value) {
     if (typeof value !== 'object' || value === null || Array.isArray(value))
@@ -2180,7 +2180,7 @@ class TinyHtml {
    * @param {string} key - The key to check.
    * @param {boolean} [isPrivate=false] - Whether to check the private store.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.22.12
    */
   static hasData(el, key, isPrivate = false) {
     if (typeof key !== 'string') throw new TypeError('The key must be a string.');
@@ -2194,7 +2194,7 @@ class TinyHtml {
    * @param {string} key - The key to check.
    * @param {boolean} [isPrivate=false] - Whether to check the private store.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.22.12
    */
   hasData(key, isPrivate = false) {
     return TinyHtml.hasData(this, key, isPrivate);
@@ -2207,7 +2207,7 @@ class TinyHtml {
    * @param {string} key - The key to remove.
    * @param {boolean} [isPrivate=false] - Whether to remove from the private store.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.22.12
    */
   static removeData(el, key, isPrivate = false) {
     if (typeof key !== 'string') throw new TypeError('The key must be a string.');
@@ -2221,7 +2221,7 @@ class TinyHtml {
    * @param {string} key - The key to remove.
    * @param {boolean} [isPrivate=false] - Whether to remove from the private store.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.22.12
    */
   removeData(key, isPrivate = false) {
     return TinyHtml.removeData(this, key, isPrivate);
@@ -2917,7 +2917,7 @@ class TinyHtml {
    * Returns the number of elements currently stored in the internal element list.
    *
    * @returns {number} The total count of elements.
-   * @since — v1.16.0
+   * @since — v1.20.2
    */
   get size() {
     return this.#el.length;
@@ -2928,7 +2928,7 @@ class TinyHtml {
    *
    * @param {any[]|NodeListOf<Element>|HTMLCollectionOf<Element>|NodeListOf<HTMLElement>} els - The elements to validate.
    * @throws {Error} If any element is not a valid target.
-   * @since — v1.16.0
+   * @since — v1.22.12
    */
   static _elCheck(els) {
     for (const item of els) {
@@ -2961,7 +2961,7 @@ class TinyHtml {
    * @returns {ConstructorElValues[]} A normalized array of DOM elements/values.
    * @throws {Error} If a TinyHtml instance is passed (nesting TinyHtml inside TinyHtml is not allowed).
    * @throws {Error} If the resolved elements are not valid constructor values.
-   * @since — v1.16.0
+   * @since — v1.22.12
    */
   static _selector(el) {
     if (el instanceof TinyHtml)
@@ -3444,7 +3444,7 @@ class TinyHtml {
    * Converts a camelCase string to kebab-case
    * @param {string} str
    * @returns {string}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static toStyleKc(str) {
     if (typeof TinyHtml.cssPropAliases[str] === 'string') return TinyHtml.cssPropAliases[str];
@@ -3455,7 +3455,7 @@ class TinyHtml {
    * Converts a kebab-case string to camelCase
    * @param {string} str
    * @returns {string}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static toStyleCc(str) {
     if (typeof TinyHtml.cssPropRevAliases[str] === 'string') return TinyHtml.cssPropRevAliases[str];
@@ -3473,7 +3473,7 @@ class TinyHtml {
    * @param {string|Object} prop - The property name or an object with key-value pairs
    * @param {string|null} [value=null] - The value to set (if `prop` is a string)
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static setStyle(el, prop, value = null) {
     TinyHtml._preHtmlElems(el, 'setStyle').forEach((elem) => {
@@ -3498,7 +3498,7 @@ class TinyHtml {
    * @param {string|Object} prop - The property name or an object with key-value pairs
    * @param {string|null} [value=null] - The value to set (if `prop` is a string)
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   setStyle(prop, value) {
     return TinyHtml.setStyle(this, prop, value);
@@ -3512,7 +3512,7 @@ class TinyHtml {
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - A single element to inspect.
    * @param {string} prop - The style property name to retrieve.
    * @returns {string} The style value of the specified property.
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static getStyle(el, prop) {
     return TinyHtml._preHtmlElem(el, 'getStyle').style.getPropertyValue(TinyHtml.toStyleKc(prop));
@@ -3525,7 +3525,7 @@ class TinyHtml {
    *
    * @param {string} prop - The style property name to retrieve.
    * @returns {string} The style value of the specified property.
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   getStyle(prop) {
     return TinyHtml.getStyle(this, prop);
@@ -3543,7 +3543,7 @@ class TinyHtml {
    * @returns {Record<string, string>} All inline styles as an object.
    *
    * @throws {TypeError} If `camelCase` or `rawAttr` is not a boolean.
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static style(el, { camelCase = false, rawAttr = false } = {}) {
     if (typeof camelCase !== 'boolean')
@@ -3587,7 +3587,7 @@ class TinyHtml {
    * @param {boolean} [settings.camelCase=false] - If `true`, the property names will be converted to camelCase.
    * @param {boolean} [settings.rawAttr=false] - If `true`, reads the style string from the `style` attribute instead of using the style object.
    * @returns {Record<string, string>} All inline styles as an object.
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   style(settings) {
     return TinyHtml.style(this, settings);
@@ -3600,7 +3600,7 @@ class TinyHtml {
    * @param {T} el - A single element or an array of elements.
    * @param {string|string[]} prop - A property name or an array of property names to remove.
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static removeStyle(el, prop) {
     TinyHtml._preHtmlElems(el, 'removeStyle').forEach((elem) => {
@@ -3618,7 +3618,7 @@ class TinyHtml {
    *
    * @param {string|string[]} prop - A property name or an array of property names to remove.
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   removeStyle(prop) {
     return TinyHtml.removeStyle(this, prop);
@@ -3635,7 +3635,7 @@ class TinyHtml {
    * @param {string} val1 - The first value (used as "current" check).
    * @param {string} val2 - The second value (used as the "alternative").
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static toggleStyle(el, prop, val1, val2) {
     TinyHtml._preHtmlElems(el, 'toggleStyle').forEach((elem) => {
@@ -3655,7 +3655,7 @@ class TinyHtml {
    * @param {string} val1 - The first value (used as "current" check).
    * @param {string} val2 - The second value (used as the "alternative").
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   toggleStyle(prop, val1, val2) {
     return TinyHtml.toggleStyle(this, prop, val1, val2);
@@ -3667,7 +3667,7 @@ class TinyHtml {
    * @template {TinyElement|TinyElement[]} T
    * @param {T} el - A single element or an array of elements.
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   static clearStyle(el) {
     TinyHtml._preElems(el, 'clearStyle').forEach((elem) => elem.removeAttribute('style'));
@@ -3677,7 +3677,7 @@ class TinyHtml {
   /**
    * Removes all inline styles (`style` attribute) from the given element(s).
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.16.1
    */
   clearStyle() {
     return TinyHtml.clearStyle(this);
@@ -3743,7 +3743,7 @@ class TinyHtml {
    * @template {TinyHtmlAny|HTMLInputElement|HTMLTextAreaElement} T
    * @param {T} el - The element or a selector string.
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.21.4
    */
   static select(el) {
     const elem = TinyHtml._preHtmlElem(el, 'select');
@@ -3755,7 +3755,7 @@ class TinyHtml {
   /**
    * Select the text content of an input or textarea element.
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.21.4
    */
   select() {
     return TinyHtml.select(this);
@@ -3771,7 +3771,7 @@ class TinyHtml {
    *
    * @param {string|boolean|number} [value] - The value to interpret as boolean.
    * @returns {boolean} `true` if the value represents a truthy state, otherwise `false`.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static boolCheck(value) {
     if (
@@ -3855,7 +3855,7 @@ class TinyHtml {
    * It's useful for detecting if the user has reached the top of the page.
    *
    * @returns {boolean} `true` if the page is scrolled to the top, otherwise `false`.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static isPageTop() {
     return window.scrollY === 0;
@@ -3868,7 +3868,7 @@ class TinyHtml {
    * user has reached the end of the document.
    *
    * @returns {boolean} `true` if the page is scrolled to the bottom, otherwise `false`.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static isPageBottom() {
     return window.innerHeight + window.scrollY >= document.body.offsetHeight;
@@ -4178,7 +4178,7 @@ class TinyHtml {
   /**
    * Gets the current display value.
    * @returns {string}
-   * @since — v1.16.0
+   * @since — v1.22.14
    */
   get mainDisplay() {
     return this.#mainDisplay;
@@ -4188,7 +4188,7 @@ class TinyHtml {
    * Sets the display value.
    * @param {string} value
    * @throws {TypeError} If the value is not a string.
-   * @since — v1.16.0
+   * @since — v1.22.14
    */
   set mainDisplay(value) {
     if (typeof value !== 'string') throw new TypeError('mainDisplay must be a string.');
@@ -4201,7 +4201,7 @@ class TinyHtml {
   /**
    * Gets the default display value.
    * @returns {string}
-   * @since — v1.16.0
+   * @since — v1.22.14
    */
   static get defaultDisplay() {
     return TinyHtml.#defaultDisplay;
@@ -4211,7 +4211,7 @@ class TinyHtml {
    * Sets the default display value.
    * @param {string} value
    * @throws {TypeError} If the value is not a string.
-   * @since — v1.16.0
+   * @since — v1.22.14
    */
   static set defaultDisplay(value) {
     if (typeof value !== 'string') throw new TypeError('defaultDisplay must be a string.');
@@ -4225,7 +4225,7 @@ class TinyHtml {
    * @param {HTMLElement} el - The element whose data should be retrieved.
    * @param {string} where - The key to read (e.g., "origHeight").
    * @returns {string|number|undefined} - The stored value, or undefined.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static getAnimateData(el, where) {
     let dataset = __elementAnimateData.get(el);
@@ -4243,7 +4243,7 @@ class TinyHtml {
    * @param {HTMLElement} el - The element whose data should be set.
    * @param {string} where - The key to store under (e.g., "origHeight").
    * @param {string|number} value - The value to store.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static setAnimateData(el, where, value) {
     if (!(el instanceof HTMLElement))
@@ -4274,7 +4274,7 @@ class TinyHtml {
    * Returns the current global setting for cancelling old style-based animations.
    *
    * @returns {boolean} True if old animations are cancelled by default, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static get cancelOldStyleFx() {
     return TinyHtml.#cancelOldStyleFx;
@@ -4286,7 +4286,7 @@ class TinyHtml {
    *
    * @param {boolean} value - True to cancel old animations by default, false to keep them running.
    * @throws {TypeError} If the value is not a boolean.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static set cancelOldStyleFx(value) {
     if (typeof value !== 'boolean') throw new TypeError('Expected a boolean value.');
@@ -4314,7 +4314,7 @@ class TinyHtml {
   /**
    * Get a cloned copy of predefined animation speeds.
    * @returns {Record<string, number | KeyframeAnimationOptions>}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static get styleFxSpeeds() {
     /** @type {Record<string, number | KeyframeAnimationOptions>} */
@@ -4330,7 +4330,7 @@ class TinyHtml {
    * Replace the predefined animation speeds.
    * @param {Record<string, number | KeyframeAnimationOptions>} speeds
    * @throws {TypeError} If input is not a valid object of speed definitions.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static set styleFxSpeeds(speeds) {
     if (typeof speeds !== 'object' || speeds === null || Array.isArray(speeds))
@@ -4350,7 +4350,7 @@ class TinyHtml {
    *
    * @param {string} name - The name of the speed entry.
    * @returns {number | KeyframeAnimationOptions | undefined} A cloned value of the speed entry, or undefined if not found.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static getStyleFxSpeed(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4364,7 +4364,7 @@ class TinyHtml {
    * @param {string} name - The name of the speed entry.
    * @param {number | KeyframeAnimationOptions} value - The value to store.
    * @throws {TypeError} If value is not a number or KeyframeAnimationOptions object.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static setStyleFxSpeed(name, value) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4378,7 +4378,7 @@ class TinyHtml {
    *
    * @param {string} name - The name of the speed entry to delete.
    * @returns {boolean} True if the property was deleted, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static deleteStyleFxSpeed(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4390,7 +4390,7 @@ class TinyHtml {
    *
    * @param {string} name - The name of the speed entry to check.
    * @returns {boolean} True if the speed entry exists, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static hasStyleFxSpeed(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4422,7 +4422,7 @@ class TinyHtml {
    * Returns a deep-cloned copy of the registered style effects.
    *
    * @returns {Record<string, StyleEffects>}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static get styleEffects() {
     return JSON.parse(JSON.stringify(TinyHtml.#styleEffects));
@@ -4432,7 +4432,7 @@ class TinyHtml {
    * Replace the entire styleEffects map with a new one.
    *
    * @param {Record<string, StyleEffects>} value
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static set styleEffects(value) {
     if (typeof value !== 'object' || value === null || Array.isArray(value))
@@ -4456,7 +4456,7 @@ class TinyHtml {
    * Get a deep-cloned style effect by name.
    * @param {string} name
    * @returns {StyleEffects|undefined}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static getStyleEffect(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4468,7 +4468,7 @@ class TinyHtml {
    * Set or replace a style effect.
    * @param {string} name
    * @param {StyleEffects} value
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static setStyleEffect(name, value) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4496,7 +4496,7 @@ class TinyHtml {
    * Delete a style effect.
    * @param {string} name
    * @returns {boolean} True if deleted.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static deleteStyleEffect(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4507,7 +4507,7 @@ class TinyHtml {
    * Check if a style effect exists.
    * @param {string} name
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static hasStyleEffect(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4531,7 +4531,7 @@ class TinyHtml {
   /**
    * Get a cloned copy of style inverse values.
    * @returns {Record<string, string>}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static get styleEffectInverse() {
     return { ...TinyHtml.#styleEffectInverse };
@@ -4541,7 +4541,7 @@ class TinyHtml {
    * Replace the style inverse values.
    * @param {Record<string, string>} values
    * @throws {TypeError} If not a valid object with functions as values.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static set styleEffectInverse(values) {
     if (typeof values !== 'object' || values === null)
@@ -4561,7 +4561,7 @@ class TinyHtml {
    *
    * @param {string} name - The detector name.
    * @returns {string | null} The value if found, otherwise `null`.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static getStyleEffectInverse(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4574,7 +4574,7 @@ class TinyHtml {
    * @param {string} name - The detector name.
    * @param {string} value - The inverse value.
    * @throws {TypeError} If `value` is not a string.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static setStyleEffectInverse(name, value) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4588,7 +4588,7 @@ class TinyHtml {
    *
    * @param {string} name - The inverse value name to delete.
    * @returns {boolean} True if deleted, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static deleteStyleEffectInverse(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4600,7 +4600,7 @@ class TinyHtml {
    *
    * @param {string} name - The inverse value name to check.
    * @returns {boolean} True if registered, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static hasStyleEffectInverse(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4627,7 +4627,7 @@ class TinyHtml {
   /**
    * Get a cloned copy of style effects repeat detectors.
    * @returns {Record<string, StyleEffectsRdFn>}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static get styleEffectsRd() {
     return { ...TinyHtml.#styleEffectsRd };
@@ -4637,7 +4637,7 @@ class TinyHtml {
    * Replace the style effects repeat detectors.
    * @param {Record<string, StyleEffectsRdFn>} detectors
    * @throws {TypeError} If not a valid object with functions as values.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static set styleEffectsRd(detectors) {
     if (typeof detectors !== 'object' || detectors === null)
@@ -4657,7 +4657,7 @@ class TinyHtml {
    *
    * @param {string} name - The detector name.
    * @returns {StyleEffectsRdFn | null} The function if found, otherwise undefined.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static getStyleEffectRd(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4670,7 +4670,7 @@ class TinyHtml {
    * @param {string} name - The detector name.
    * @param {StyleEffectsRdFn} fn - The detector function.
    * @throws {TypeError} If fn is not a function.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static setStyleEffectRd(name, fn) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4684,7 +4684,7 @@ class TinyHtml {
    *
    * @param {string} name - The detector name to delete.
    * @returns {boolean} True if deleted, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static deleteStyleEffectRd(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4696,7 +4696,7 @@ class TinyHtml {
    *
    * @param {string} name - The detector name to check.
    * @returns {boolean} True if registered, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static hasStyleEffectRd(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4765,7 +4765,7 @@ class TinyHtml {
    * Returns a shallow-cloned copy of the property effect handlers.
    *
    * @returns {StyleEffectsProps}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static get styleEffectsProps() {
     return { ...TinyHtml.#styleEffectsProps };
@@ -4775,7 +4775,7 @@ class TinyHtml {
    * Replace the entire styleEffectsProps map with a new one.
    *
    * @param {StyleEffectsProps} value
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static set styleEffectsProps(value) {
     if (typeof value !== 'object' || value === null || Array.isArray(value))
@@ -4795,7 +4795,7 @@ class TinyHtml {
    *
    * @param {string} name - The property handler name.
    * @returns {StyleEffectsFn | null} The handler function, or undefined if not found.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static getStyleEffectProp(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4808,7 +4808,7 @@ class TinyHtml {
    * @param {string} name - The property handler name.
    * @param {StyleEffectsFn} fn - The handler function.
    * @throws {TypeError} If fn is not a function.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static setStyleEffectProp(name, fn) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4822,7 +4822,7 @@ class TinyHtml {
    *
    * @param {string} name - The property handler name to delete.
    * @returns {boolean} True if deleted, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static deleteStyleEffectProp(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4834,7 +4834,7 @@ class TinyHtml {
    *
    * @param {string} name - The property handler name to check.
    * @returns {boolean} True if the handler exists, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static hasStyleEffectProp(name) {
     if (typeof name !== 'string') throw new TypeError('The "name" parameter must be a string.');
@@ -4849,7 +4849,7 @@ class TinyHtml {
    * @param {string} type - The effect type.
    * @param {boolean} [includeWidth=false] - Whether width (and opacity) should be included.
    * @returns {Record<string, string>} - A mapping of CSS properties to effect type.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static genStyleFx(type, includeWidth = false) {
     if (typeof type !== 'string') throw new TypeError('genStyleFx: type must be a string.');
@@ -4888,7 +4888,7 @@ class TinyHtml {
    * @param {StyleEffects} props - The style effect definition.
    * @param {number | KeyframeAnimationOptions | string} [ops] - Timing options.
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static applyStyleFx(el, id, props, ops) {
     if (typeof id !== 'string') throw new TypeError('applyStyleFx: id must be a string.');
@@ -4965,7 +4965,7 @@ class TinyHtml {
    * @param {StyleEffects} props - The style effect definition.
    * @param {number | KeyframeAnimationOptions} [ops] - Timing options.
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   applyStyleFx(id, props, ops) {
     return TinyHtml.applyStyleFx(this, id, props, ops);
@@ -4977,7 +4977,7 @@ class TinyHtml {
    * Get the current animation entry for a given element.
    * @param {HTMLElement} el - The target element.
    * @returns {string|null|undefined} Returns string or null to animation.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static getCurrentAnimationId(el) {
     if (!(el instanceof HTMLElement)) throw new TypeError('Expected an HTMLElement.');
@@ -4996,7 +4996,7 @@ class TinyHtml {
    * @param {string|null} [id] - The style effect id.
    * @param {boolean} [cancelOldAnim=TinyHtml.cancelOldStyleFx] - Whether to cancel previous animations on the same element.
    * @returns {Animation[]}
-   * @since — v1.16.0
+   * @since — v1.17.1
    */
   static animate(
     el,
@@ -5048,7 +5048,7 @@ class TinyHtml {
    * @param {string|null} [id] - The style effect id.
    * @param {boolean} [cancelOldAnim=TinyHtml.cancelOldStyleFx] - Whether to cancel previous animations on the same element.
    * @returns {Animation[]}
-   * @since — v1.16.0
+   * @since — v1.17.1
    */
   animate(keyframes, ops, id, cancelOldAnim) {
     return TinyHtml.animate(this, keyframes, ops, id, cancelOldAnim);
@@ -5061,7 +5061,7 @@ class TinyHtml {
    *
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - A single TinyElement or an array of TinyElements.
    * @returns {boolean[]} The same element(s) provided as input, for chaining.
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static stop(el) {
     /** @type {boolean[]} */
@@ -5081,7 +5081,7 @@ class TinyHtml {
    * Stops the current animation(s) on this TinyElement instance.
    *
    * @returns {boolean[]}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   stop() {
     return TinyHtml.stop(this);
@@ -5094,7 +5094,7 @@ class TinyHtml {
    * @param {TinyHtmlElement|TinyHtmlElement[]} el
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static slideDown(el, ops) {
     return TinyHtml.applyStyleFx(
@@ -5109,7 +5109,7 @@ class TinyHtml {
    * Show animation (slideDown).
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   slideDown(ops) {
     return TinyHtml.slideDown(this, ops);
@@ -5120,7 +5120,7 @@ class TinyHtml {
    * @param {TinyHtmlElement|TinyHtmlElement[]} el
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static slideUp(el, ops) {
     return TinyHtml.applyStyleFx(
@@ -5135,7 +5135,7 @@ class TinyHtml {
    * Hide animation (slideUp).
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   slideUp(ops) {
     return TinyHtml.slideUp(this, ops);
@@ -5146,7 +5146,7 @@ class TinyHtml {
    * @param {TinyHtmlElement|TinyHtmlElement[]} el
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static slideToggle(el, ops) {
     const first = TinyHtml._preHtmlElem(el, 'slideToggle');
@@ -5162,7 +5162,7 @@ class TinyHtml {
    * Toggle slide animation.
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   slideToggle(ops) {
     return TinyHtml.slideToggle(this, ops);
@@ -5173,7 +5173,7 @@ class TinyHtml {
    * @param {TinyHtmlElement|TinyHtmlElement[]} el
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static fadeIn(el, ops) {
     return TinyHtml.applyStyleFx(el, 'fadeIn', this.#styleEffects['fadeIn'], ops);
@@ -5183,7 +5183,7 @@ class TinyHtml {
    * Fade in animation.
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   fadeIn(ops) {
     return TinyHtml.fadeIn(this, ops);
@@ -5194,7 +5194,7 @@ class TinyHtml {
    * @param {TinyHtmlElement|TinyHtmlElement[]} el
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static fadeOut(el, ops) {
     return TinyHtml.applyStyleFx(el, 'fadeOut', this.#styleEffects['fadeOut'], ops);
@@ -5204,7 +5204,7 @@ class TinyHtml {
    * Fade out animation.
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   fadeOut(ops) {
     return TinyHtml.fadeOut(this, ops);
@@ -5215,7 +5215,7 @@ class TinyHtml {
    * @param {TinyHtmlElement|TinyHtmlElement[]} el
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static fadeToggle(el, ops) {
     const first = TinyHtml._preHtmlElem(el, 'fadeToggle');
@@ -5231,7 +5231,7 @@ class TinyHtml {
    * Fade toggle animation.
    * @param {number | KeyframeAnimationOptions | string} [ops]
    * @returns {StyleFxResult}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   fadeToggle(ops) {
     return TinyHtml.fadeToggle(this, ops);
@@ -5249,7 +5249,7 @@ class TinyHtml {
    * @returns {StyleFxResult}
    * @throws {TypeError} If opacity is not a number between 0 and 1.
    * @throws {TypeError} If ops is not number|string|object when provided.
-   * @since — v1.16.0
+   * @since — v1.22.2
    */
   static fadeTo(el, opacity, ops, mainDisplay = TinyHtml.#defaultDisplay) {
     if (typeof opacity !== 'number' || isNaN(opacity) || opacity < 0 || opacity > 1)
@@ -5307,7 +5307,7 @@ class TinyHtml {
    * @returns {StyleFxResult}
    * @throws {TypeError} If opacity is not a number between 0 and 1.
    * @throws {TypeError} If ops is not number|string|object when provided.
-   * @since — v1.16.0
+   * @since — v1.22.2
    */
   fadeTo(opacity, ops, mainDisplay = this.#mainDisplay) {
     return TinyHtml.fadeTo(this, opacity, ops, mainDisplay);
@@ -5522,7 +5522,7 @@ class TinyHtml {
    * @throws {TypeError} If `duration` is defined but not a number.
    * @throws {TypeError} If `easing` is defined but not a valid easing function name.
    * @throws {TypeError} If `onAnimation` is defined but not a function.
-   * @since — v1.16.0
+   * @since — v1.17.1
    */
   static scrollToXY(el, { targetX, targetY, duration, easing, onAnimation } = {}) {
     if (targetX !== undefined && typeof targetX !== 'number')
@@ -5613,7 +5613,7 @@ class TinyHtml {
    * @param {OnScrollAnimation} [settings.onAnimation] - Optional callback invoked on each animation
    *   frame with the current scroll position, normalized animation time (`0` to `1`), and a completion flag.
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.17.1
    */
   scrollToXY({ targetX, targetY, duration, easing, onAnimation } = {}) {
     return TinyHtml.scrollToXY(this, { targetX, targetY, duration, easing, onAnimation });
@@ -5808,7 +5808,7 @@ class TinyHtml {
   /**
    * Gets the value of classCanWhitespace.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.23.2
    */
   static get classCanWhitespace() {
     return this.#classCanWhitespace;
@@ -5817,7 +5817,7 @@ class TinyHtml {
   /**
    * Sets the value of classCanWhitespace.
    * @param {boolean} value
-   * @since — v1.16.0
+   * @since — v1.23.2
    */
   static set classCanWhitespace(value) {
     if (typeof value !== 'boolean') throw new TypeError('classCanWhitespace must be a boolean');
@@ -6107,7 +6107,7 @@ class TinyHtml {
    * Returns the BigInt content of the element.
    * @param {TinyElement} el - Target element.
    * @returns {bigint|null} The BigInt content or null if none.
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static toBigInt(el) {
     const elem = TinyHtml._preElem(el, 'toBigInt');
@@ -6124,7 +6124,7 @@ class TinyHtml {
   /**
    * Returns the BigInt content of the element.
    * @returns {bigint|null}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   toBigInt() {
     return TinyHtml.toBigInt(this);
@@ -6136,7 +6136,7 @@ class TinyHtml {
    * @param {T} el
    * @param {bigint} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static setBigInt(el, value) {
     if (typeof value !== 'bigint') throw new Error('Value is not a valid BigInt.');
@@ -6149,7 +6149,7 @@ class TinyHtml {
    * Set BigInt content of the element.
    * @param {bigint} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   setBigInt(value) {
     return TinyHtml.setBigInt(this, value);
@@ -6159,7 +6159,7 @@ class TinyHtml {
    * Returns the Date content of the element.
    * @param {TinyElement} el - Target element.
    * @returns {Date|null} The Date content or null if invalid.
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static toDate(el) {
     const elem = TinyHtml._preElem(el, 'toDate');
@@ -6172,7 +6172,7 @@ class TinyHtml {
   /**
    * Returns the Date content of the element.
    * @returns {Date|null}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   toDate() {
     return TinyHtml.toDate(this);
@@ -6184,7 +6184,7 @@ class TinyHtml {
    * @param {T} el
    * @param {Date} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static setDate(el, value) {
     if (!(value instanceof Date) || Number.isNaN(value.getTime()))
@@ -6198,7 +6198,7 @@ class TinyHtml {
    * Set Date content of the element.
    * @param {Date} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   setDate(value) {
     return TinyHtml.setDate(this, value);
@@ -6208,7 +6208,7 @@ class TinyHtml {
    * Returns the JSON content of the element.
    * @param {TinyElement} el - Target element.
    * @returns {any|null} The parsed JSON content or null if invalid.
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static toJson(el) {
     const elem = TinyHtml._preElem(el, 'toJson');
@@ -6224,7 +6224,7 @@ class TinyHtml {
   /**
    * Returns the JSON content of the element.
    * @returns {any|null}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   toJson() {
     return TinyHtml.toJson(this);
@@ -6238,7 +6238,7 @@ class TinyHtml {
    * @param {(this: any, key: string, value: any) => any} [replacer] - A function that transforms the results.
    * @param {number|string} [space] - Indentation level or string for formatting.
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static setJson(el, value, replacer, space) {
     const data = JSON.stringify(value, replacer, space);
@@ -6252,7 +6252,7 @@ class TinyHtml {
    * @param {(this: any, key: string, value: any) => any} [replacer] - A function that transforms the results.
    * @param {number|string} [space] - Indentation level or string for formatting.
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   setJson(value, replacer, space) {
     return TinyHtml.setJson(this, value, replacer, space);
@@ -6262,7 +6262,7 @@ class TinyHtml {
    * Returns the number content of the element.
    * @param {TinyElement} el - Target element.
    * @returns {number|null} The text content or null if none.
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static toNumber(el) {
     const elem = TinyHtml._preElem(el, 'toNumber');
@@ -6272,7 +6272,7 @@ class TinyHtml {
   /**
    * Returns the number content of the element.
    * @returns {number|null} The text content or null if none.
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   toNumber() {
     return TinyHtml.toNumber(this);
@@ -6284,7 +6284,7 @@ class TinyHtml {
    * @param {T} el
    * @param {number} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   static setNumber(el, value) {
     if (typeof value !== 'number') throw new Error('Value is not a valid number.');
@@ -6297,7 +6297,7 @@ class TinyHtml {
    * Set number content of the element.
    * @param {number} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.21.5
    */
   setNumber(value) {
     return TinyHtml.setNumber(this, value);
@@ -6307,7 +6307,7 @@ class TinyHtml {
    * Returns the boolean content of the element.
    * @param {TinyElement} el - Target element.
    * @returns {boolean|null} The boolean value or null if empty.
-   * @since — v1.16.0
+   * @since — v1.21.7
    */
   static toBoolean(el) {
     const elem = TinyHtml._preElem(el, 'toBoolean');
@@ -6319,7 +6319,7 @@ class TinyHtml {
   /**
    * Returns the boolean content of the element.
    * @returns {boolean|null}
-   * @since — v1.16.0
+   * @since — v1.21.7
    */
   toBoolean() {
     return TinyHtml.toBoolean(this);
@@ -6331,7 +6331,7 @@ class TinyHtml {
    * @param {T} el
    * @param {boolean} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.21.7
    */
   static setBoolean(el, value) {
     if (typeof value !== 'boolean') throw new Error('Value is not a valid boolean.');
@@ -6344,7 +6344,7 @@ class TinyHtml {
    * Set boolean content of the element.
    * @param {boolean} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.21.7
    */
   setBoolean(value) {
     return TinyHtml.setBoolean(this, value);
@@ -6376,7 +6376,7 @@ class TinyHtml {
    * @param {T} el
    * @param {string} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.21.7
    */
   static setString(el, value) {
     if (typeof value !== 'string') throw new Error('Value is not a valid string.');
@@ -6388,7 +6388,7 @@ class TinyHtml {
    * Set string content of the element.
    * @param {string} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.21.7
    */
   setString(value) {
     return TinyHtml.setString(this, value);
@@ -6993,7 +6993,7 @@ class TinyHtml {
    * @param {(data: DataTransferItem, file: File) => void} [settings.onFilePaste] - Called for each file pasted from the clipboard (e.g., images).
    * @param {(data: DataTransferItem, text: string) => void} [settings.onTextPaste] - Called when plain text is pasted from the clipboard.
    * @returns {EventListenerOrEventListenerObject} The internal "paste" event handler used.
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   static listenForPaste(el, { onFilePaste, onTextPaste } = {}) {
     if (typeof onFilePaste !== 'undefined' && typeof onFilePaste !== 'function')
@@ -7034,7 +7034,7 @@ class TinyHtml {
    * @param {(data: DataTransferItem, file: File) => void} [settings.onFilePaste] - Called for each file pasted from the clipboard (e.g., images).
    * @param {(data: DataTransferItem, text: string) => void} [settings.onTextPaste] - Called when plain text is pasted from the clipboard.
    * @returns {EventListenerOrEventListenerObject} The internal "paste" event handler used.
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   listenForPaste({ onFilePaste, onTextPaste } = {}) {
     return TinyHtml.listenForPaste(this, { onFilePaste, onTextPaste });
@@ -7050,7 +7050,7 @@ class TinyHtml {
    * @param {TinyEventTarget} el - The element to check.
    * @param {string} event - The event name to check.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   static hasEventListener(el, event) {
     const elem = TinyHtml._preEventTargetElem(el, 'hasEventListener');
@@ -7064,7 +7064,7 @@ class TinyHtml {
    *
    * @param {string} event - The event name to check.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   hasEventListener(event) {
     return TinyHtml.hasEventListener(this, event);
@@ -7077,7 +7077,7 @@ class TinyHtml {
    * @param {string} event - The event name to check.
    * @param {EventListenerOrEventListenerObject} handler - The handler function to check.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   static hasExactEventListener(el, event, handler) {
     const elem = TinyHtml._preEventTargetElem(el, 'hasExactEventListener');
@@ -7094,7 +7094,7 @@ class TinyHtml {
    * @param {string} event - The event name to check.
    * @param {EventListenerOrEventListenerObject} handler - The handler function to check.
    * @returns {boolean}
-   * @since — v1.16.0
+   * @since — v1.18.0
    */
   hasExactEventListener(event, handler) {
     return TinyHtml.hasExactEventListener(this, event, handler);
@@ -7112,7 +7112,7 @@ class TinyHtml {
    * the target. If not provided, `fnOver` will be used for both events.
    * @param {EventRegistryOptions} [options] - Optional event listener options.
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   static hover(el, fnOver, fnOut, options) {
     // @ts-ignore
@@ -7132,7 +7132,7 @@ class TinyHtml {
    * the target. If not provided, `fnOver` will be used for both events.
    * @param {EventRegistryOptions} [options] - Optional event listener options.
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.22.1
    */
   hover(fnOver, fnOut, options) {
     return TinyHtml.hover(this, fnOver, fnOut, options);
@@ -7461,7 +7461,7 @@ class TinyHtml {
    *
    * @param {string} name - The attribute name to normalize.
    * @returns {string} - The corresponding property name.
-   * @since — v1.16.0
+   * @since — v1.20.1
    */
   static getPropName(name) {
     // @ts-ignore
@@ -7477,7 +7477,7 @@ class TinyHtml {
    *
    * @param {string} name - The property name to convert.
    * @returns {string} - The corresponding attribute name.
-   * @since — v1.16.0
+   * @since — v1.20.1
    */
   static getAttrName(name) {
     // @ts-ignore
@@ -7492,7 +7492,7 @@ class TinyHtml {
    * @param {TinyElement} el
    * @param {string} name
    * @returns {bigint|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static attrBigInt(el, name) {
     const elem = TinyHtml._preElem(el, 'attrBigInt');
@@ -7509,7 +7509,7 @@ class TinyHtml {
    * Returns the BigInt value of an attribute.
    * @param {string} name
    * @returns {bigint|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   attrBigInt(name) {
     return TinyHtml.attrBigInt(this, name);
@@ -7522,7 +7522,7 @@ class TinyHtml {
    * @param {string} name
    * @param {bigint} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static setAttrBigInt(el, name, value) {
     if (typeof value !== 'bigint') throw new Error('Value is not a valid BigInt.');
@@ -7534,7 +7534,7 @@ class TinyHtml {
    * @param {string} name
    * @param {bigint} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   setAttrBigInt(name, value) {
     return TinyHtml.setAttrBigInt(this, name, value);
@@ -7545,7 +7545,7 @@ class TinyHtml {
    * @param {TinyElement} el
    * @param {string} name
    * @returns {Date|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static attrDate(el, name) {
     const elem = TinyHtml._preElem(el, 'attrDate');
@@ -7559,7 +7559,7 @@ class TinyHtml {
    * Returns the Date value of an attribute.
    * @param {string} name
    * @returns {Date|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   attrDate(name) {
     return TinyHtml.attrDate(this, name);
@@ -7572,7 +7572,7 @@ class TinyHtml {
    * @param {string} name
    * @param {Date} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static setAttrDate(el, name, value) {
     if (!(value instanceof Date) || Number.isNaN(value.getTime()))
@@ -7585,7 +7585,7 @@ class TinyHtml {
    * @param {string} name
    * @param {Date} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   setAttrDate(name, value) {
     return TinyHtml.setAttrDate(this, name, value);
@@ -7596,7 +7596,7 @@ class TinyHtml {
    * @param {TinyElement} el
    * @param {string} name
    * @returns {any|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static attrJson(el, name) {
     const elem = TinyHtml._preElem(el, 'attrJson');
@@ -7613,7 +7613,7 @@ class TinyHtml {
    * Returns the JSON value of an attribute.
    * @param {string} name
    * @returns {any|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   attrJson(name) {
     return TinyHtml.attrJson(this, name);
@@ -7628,7 +7628,7 @@ class TinyHtml {
    * @param {(this: any, key: string, value: any) => any} [replacer]
    * @param {number|string} [space]
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static setAttrJson(el, name, value, replacer, space) {
     const data = JSON.stringify(value, replacer, space);
@@ -7642,7 +7642,7 @@ class TinyHtml {
    * @param {(this: any, key: string, value: any) => any} [replacer]
    * @param {number|string} [space]
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   setAttrJson(name, value, replacer, space) {
     return TinyHtml.setAttrJson(this, name, value, replacer, space);
@@ -7653,7 +7653,7 @@ class TinyHtml {
    * @param {TinyElement} el
    * @param {string} name
    * @returns {number|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static attrNumber(el, name) {
     const elem = TinyHtml._preElem(el, 'attrNumber');
@@ -7665,7 +7665,7 @@ class TinyHtml {
    * Returns the number value of an attribute.
    * @param {string} name
    * @returns {number|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   attrNumber(name) {
     return TinyHtml.attrNumber(this, name);
@@ -7678,7 +7678,7 @@ class TinyHtml {
    * @param {string} name
    * @param {number} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static setAttrNumber(el, name, value) {
     if (typeof value !== 'number') throw new Error('Value is not a valid number.');
@@ -7690,7 +7690,7 @@ class TinyHtml {
    * @param {string} name
    * @param {number} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   setAttrNumber(name, value) {
     return TinyHtml.setAttrNumber(this, name, value);
@@ -7701,7 +7701,7 @@ class TinyHtml {
    * @param {TinyElement} el
    * @param {string} name
    * @returns {boolean|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static attrBoolean(el, name) {
     const elem = TinyHtml._preElem(el, 'attrBoolean');
@@ -7715,7 +7715,7 @@ class TinyHtml {
    * Returns the boolean value of an attribute.
    * @param {string} name
    * @returns {boolean|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   attrBoolean(name) {
     return TinyHtml.attrBoolean(this, name);
@@ -7728,7 +7728,7 @@ class TinyHtml {
    * @param {string} name
    * @param {boolean} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static setAttrBoolean(el, name, value) {
     if (typeof value !== 'boolean') throw new Error('Value is not a valid boolean.');
@@ -7740,7 +7740,7 @@ class TinyHtml {
    * @param {string} name
    * @param {boolean} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   setAttrBoolean(name, value) {
     return TinyHtml.setAttrBoolean(this, name, value);
@@ -7751,7 +7751,7 @@ class TinyHtml {
    * @param {TinyElement} el
    * @param {string} name
    * @returns {string|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static attrString(el, name) {
     const elem = TinyHtml._preElem(el, 'attrString');
@@ -7763,7 +7763,7 @@ class TinyHtml {
    * Returns the string value of an attribute.
    * @param {string} name
    * @returns {string|null}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   attrString(name) {
     return TinyHtml.attrString(this, name);
@@ -7776,7 +7776,7 @@ class TinyHtml {
    * @param {string} name
    * @param {string} value
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   static setAttrString(el, name, value) {
     if (typeof value !== 'string') throw new Error('Value is not a valid string.');
@@ -7788,7 +7788,7 @@ class TinyHtml {
    * @param {string} name
    * @param {string} value
    * @returns {this}
-   * @since — v1.16.0
+   * @since — v1.22.5
    */
   setAttrString(name, value) {
     return TinyHtml.setAttrString(this, name, value);
@@ -8039,7 +8039,7 @@ class TinyHtml {
    * @param {TinyHtmlElement} el - Target element.
    * @param {string} name - Property name.
    * @returns {any} - Property value if getting, otherwise `undefined`.
-   * @since — v1.16.0
+   * @since — v1.22.3
    */
   static prop(el, name) {
     if (typeof name !== 'string')
@@ -8054,7 +8054,7 @@ class TinyHtml {
    *
    * @param {string} name - Property name.
    * @returns {any} - Property value if getting, otherwise `undefined`.
-   * @since — v1.16.0
+   * @since — v1.22.3
    */
   prop(name) {
     return TinyHtml.prop(this, name);
@@ -8067,7 +8067,7 @@ class TinyHtml {
    * @param {string} name - Property name.
    * @param {any} value - Value to set.
    * @returns {T}
-   * @since — v1.16.0
+   * @since — v1.22.4
    */
   static setProp(el, name, value) {
     if (typeof name !== 'string' || name.trim() === '')
@@ -8084,7 +8084,7 @@ class TinyHtml {
    * @param {string} name - Property name.
    * @param {any} value - Value to set.
    * @returns {this} The same element.
-   * @since — v1.16.0
+   * @since — v1.22.4
    */
   setProp(name, value) {
     return TinyHtml.setProp(this, name, value);
@@ -8545,7 +8545,7 @@ class TinyHtml {
    * @param {TinyElement} el - The DOM element to check.
    * @param {TinyElement} cont - The container element acting as the viewport.
    * @returns {boolean} True if the element is partially visible within the container, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static isInContainer(el, cont) {
     const elem = TinyHtml._preElem(el, 'isInContainer');
@@ -8576,7 +8576,7 @@ class TinyHtml {
    *
    * @param {TinyElement} cont - The container element acting as the viewport.
    * @returns {boolean} True if the element is partially visible within the container, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   isInContainer(cont) {
     return TinyHtml.isInContainer(this, cont);
@@ -8588,7 +8588,7 @@ class TinyHtml {
    * @param {TinyElement} el - The DOM element to check.
    * @param {TinyElement} cont - The container element acting as the viewport.
    * @returns {boolean} True if the element is fully visible within the container, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static isFullyInContainer(el, cont) {
     const elem = TinyHtml._preElem(el, 'isScrolledIntoView');
@@ -8619,7 +8619,7 @@ class TinyHtml {
    *
    * @param {TinyElement} cont - The container element acting as the viewport.
    * @returns {boolean} True if the element is fully visible within the container, false otherwise.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   isFullyInContainer(cont) {
     return TinyHtml.isFullyInContainer(this, cont);
@@ -8632,7 +8632,7 @@ class TinyHtml {
    *
    * @param {TinyElement} el - The DOM element to check.
    * @returns {{ v: boolean, h: boolean }} - True if scroll is needed in that direction.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   static hasScroll(el) {
     const elem = TinyHtml._preElem(el, 'hasScroll');
@@ -8646,7 +8646,7 @@ class TinyHtml {
    * Checks if an element has scrollable content.
    *
    * @returns {{ v: boolean, h: boolean }} - True if scroll is needed in that direction.
-   * @since — v1.16.0
+   * @since — v1.17.0
    */
   hasScroll() {
     return TinyHtml.hasScroll(this);

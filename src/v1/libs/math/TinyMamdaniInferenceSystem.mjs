@@ -202,13 +202,13 @@ class FuzzySet {
   }
 
   /**
-   * @since — v1.25.5
+   * @since — v1.25.6
    */
   get optimize() {
     return this.#optimize;
   }
   /**
-   * @since — v1.25.5
+   * @since — v1.25.6
    */
   set optimize(value) {
     validateType(value, 'boolean', 'FuzzySet.optimize');

@@ -211,7 +211,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {string} The instance debug sub id.
-   * @since — v1.28.8
+   * @since — v1.29.0
    */
   get logSubId() {
     if (typeof this.#logSubId !== 'string') {
@@ -225,7 +225,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {string} value - The new instance debug sub id.
    * @throws {Error} If the sub id has not been set yet.
-   * @since — v1.28.8
+   * @since — v1.29.0
    */
   set logSubId(value) {
     if (typeof value !== 'string') {
@@ -292,7 +292,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {boolean} True if the timestamp prefix is enabled.
-   * @since — v1.28.8
+   * @since — v1.30.0
    */
   get useLogTimestamp() {
     return this.#useLogTimestamp;
@@ -301,7 +301,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {boolean} value - Enables or disables the timestamp prefix.
    * @throws {TypeError} If the value is not a boolean.
-   * @since — v1.28.8
+   * @since — v1.30.0
    */
   set useLogTimestamp(value) {
     if (typeof value !== 'boolean') {
@@ -313,7 +313,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {LogTimestampFormatter|null} The custom timestamp formatter, if any.
-   * @since — v1.28.8
+   * @since — v1.30.0
    */
   get formatLogTimestamp() {
     return this.#formatLogTimestamp;
@@ -322,7 +322,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {LogTimestampFormatter|null} value - The custom timestamp formatter.
    * @throws {TypeError} If the value is neither a function nor null.
-   * @since — v1.28.8
+   * @since — v1.30.0
    */
   set formatLogTimestamp(value) {
     if (value !== null && typeof value !== 'function') {
@@ -335,7 +335,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Formats a `Date` using the local timezone of the runtime.
    * @param {Date} date - The date to format.
    * @returns {string} The `YYYY-MM-DD HH:mm:ss.SSS` representation in local time.
-   * @since — v1.28.8
+   * @since — v1.30.0
    */
   #formatLocalTimestamp(date) {
     /**
@@ -357,7 +357,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * Builds the timestamp prefix that is prepended to every log entry.
    * @returns {string} The formatted timestamp, or an empty string when disabled.
-   * @since — v1.28.8
+   * @since — v1.30.0
    */
   #buildTimestampPrefix() {
     if (!this.#useLogTimestamp) return '';
@@ -436,7 +436,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Internal method to apply prefix and color replacements.
    * @param {string} text - The text to format.
    * @returns {string} The formatted text.
-   * @since — v1.28.8
+   * @since — v1.29.0
    */
   _applyLogFormatting(text) {
     return this.#applyFormatting(text);
@@ -627,7 +627,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {'log' | 'info' | 'warn' | 'error' | 'debug' | 'dirxml' | 'group' | 'groupCollapsed' | 'trace'} logType - The console method to use.
    * @param {any[]} data - The arguments forwarded to the logger.
    * @returns {void}
-   * @since — v1.28.8
+   * @since — v1.29.0
    */
   #forwardLog(logType, data) {
     const [message = '', ...rest] = data;
@@ -641,7 +641,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Every call is routed through the existing logging methods, so formatting,
    * debug mode and event emission keep working without extra code.
    * @returns {ConsoleFacade} A `console`-compatible object bound to this instance.
-   * @since — v1.28.8
+   * @since — v1.29.0
    */
   toConsole() {
     return {

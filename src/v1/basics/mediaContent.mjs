@@ -469,7 +469,7 @@ export const revokeContentUrls = (content) => {
  * @param {MediaContentFetchData<PictureDataType>|null} [fetchData] - The fetch object to be validated.
  * @param {boolean} [returnsBoolean=false] - Ignores the throw error to return a boolean.
  * @returns {boolean}
- * @since — v1.27.0
+ * @since — v1.28.14
  */
 export const valFetchMediaContent = (fetchData, returnsBoolean = false) => {
   if (isJsonObject(fetchData)) {

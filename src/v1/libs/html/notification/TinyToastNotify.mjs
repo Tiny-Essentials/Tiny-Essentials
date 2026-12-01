@@ -63,7 +63,7 @@ class TinyToastNotify {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
-   * @since — v1.11.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -428,7 +428,7 @@ class TinyToastNotify {
    * such as when unloading a page or switching views in a single-page app.
    *
    * @returns {void}
-   * @since — v1.11.0
+   * @since — v1.12.0
    */
   destroy() {
     if (this.#destroyed) return;

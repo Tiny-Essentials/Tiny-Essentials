@@ -725,7 +725,7 @@ class TinySmartScroller extends TypedEventEmitter {
 
   /**
    * Returns the internal scroll container element being monitored.
-   * @since — v1.17.0
+   * @since — v1.27.0
    */
   get targetElement() {
     return this.#targetElement;
@@ -860,7 +860,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Checks if the user is within the defined extra scroll boundary from the bottom.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isAtCustomBottom() {
     checkDestroy(this.#destroyed);
@@ -871,7 +871,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Checks if the user is within the defined extra scroll boundary from the top.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isAtCustomTop() {
     checkDestroy(this.#destroyed);
@@ -882,7 +882,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user is currently scrolled to the bottom of the element.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isAtBottom() {
     checkDestroy(this.#destroyed);
@@ -893,7 +893,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user is currently scrolled to the top of the element.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isAtTop() {
     checkDestroy(this.#destroyed);
@@ -904,7 +904,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has already passed beyond the bottom boundary at some point.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isPastAtBottom() {
     checkDestroy(this.#destroyed);
@@ -915,7 +915,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has already passed beyond the top boundary at some point.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isPastAtTop() {
     checkDestroy(this.#destroyed);
@@ -926,7 +926,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has passed beyond the defined extra scroll boundary from the top at some point.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isPastAtCustomTop() {
     checkDestroy(this.#destroyed);
@@ -937,7 +937,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has passed beyond the defined extra scroll boundary from the bottom at some point.
    *
    * @returns {boolean}
-   * @since — v1.17.0
+   * @since — v1.20.3
    */
   isPastAtCustomBottom() {
     checkDestroy(this.#destroyed);

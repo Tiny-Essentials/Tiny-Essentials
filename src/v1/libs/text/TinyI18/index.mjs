@@ -156,7 +156,7 @@ class TinyI18 {
    * Sets the path join function used to resolve locale file paths.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {(...paths: string[]) => string} value - The path join function to cache.
-   * @since — v1.21.0
+   * @since — v1.29.0
    */
   static set _join(value) {
     if (typeof value !== 'function') throw new TypeError('TinyI18: "_join" must be a function');
@@ -168,7 +168,7 @@ class TinyI18 {
    * Sets the file existence check function.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {((path: string) => boolean)|false} value - The existence check function, or false to disable.
-   * @since — v1.21.0
+   * @since — v1.29.0
    */
   static set _existsSync(value) {
     if (typeof value !== 'function' && value !== false)
@@ -182,7 +182,7 @@ class TinyI18 {
    * Sets the asynchronous file read function.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {(path: string, options: BufferEncoding) => Promise<string>} value - The file read function to cache.
-   * @since — v1.21.0
+   * @since — v1.29.0
    */
   static set _readFile(value) {
     if (typeof value !== 'function') throw new TypeError('TinyI18: "_readFile" must be a function');
@@ -194,7 +194,7 @@ class TinyI18 {
    * Sets the asynchronous file write function.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {(path: string, data: string, options: BufferEncoding) => Promise<void>} value - The file write function to cache.
-   * @since — v1.21.0
+   * @since — v1.29.0
    */
   static set _writeFile(value) {
     if (typeof value !== 'function')
@@ -260,7 +260,7 @@ class TinyI18 {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
-   * @since — v1.21.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -336,7 +336,7 @@ class TinyI18 {
   /**
    * Whether null results are accepted when a translation is missing.
    * @type {boolean}
-   * @since — v1.21.0
+   * @since — v1.29.0
    */
   get acceptNullResults() {
     checkDestroy(this.#destroyed);
@@ -1126,7 +1126,7 @@ class TinyI18 {
    *
    * @throws {Error} If the instance has already been destroyed.
    * @returns {void} This method does not return a value.
-   * @since — v1.21.0
+   * @since — v1.28.1
    */
   destroy() {
     if (this.#destroyed) return;

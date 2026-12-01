@@ -104,7 +104,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Synchronously checks whether the media adapter is fully initialized and ready.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   isReady() {
     checkDestroy(this.#destroyed);
@@ -114,7 +114,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.8
    */
   isPaused() {
     checkDestroy(this.#destroyed);
@@ -124,7 +124,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.8
    */
   isEnded() {
     checkDestroy(this.#destroyed);
@@ -134,7 +134,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Asynchronously waits until the content media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -248,7 +248,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the player is currently muted.
    * @returns {boolean} True if muted, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   isMuted() {
     checkDestroy(this.#destroyed);
@@ -258,7 +258,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -268,7 +268,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -368,7 +368,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
    * @returns {Promise<ContentData>}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async getContentData() {
     return {

@@ -74,7 +74,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
-   * @since — v1.20.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -257,7 +257,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * @param {any} payload - Data to send along with the message.
    * @throws {Error} If the instance is already destroyed.
    * @returns {void}
-   * @since — v1.20.0
+   * @since — v1.28.0
    */
   winEmit(route, payload) {
     checkDestroy(this.#destroyed);

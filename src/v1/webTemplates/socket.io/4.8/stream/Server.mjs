@@ -607,7 +607,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * already declares an `eventNames()` method.
    *
    * @returns {EventNames} A defensive copy, safe to mutate.
-   * @since — v1.29.14
+   * @since — v1.30.0
    */
   get streamEventNames() {
     return { ...this.#eventNames };

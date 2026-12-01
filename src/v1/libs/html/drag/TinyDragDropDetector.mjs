@@ -52,7 +52,7 @@ class TinyDragDropDetector {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
-   * @since — v1.12.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;

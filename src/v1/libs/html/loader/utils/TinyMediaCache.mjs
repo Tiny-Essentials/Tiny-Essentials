@@ -160,7 +160,7 @@ class TinyMediaCache {
   /**
    * The maximum size in bytes allowed in this cache.
    * @returns {number} The maximum size in bytes.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   get maxBytes() {
     return this.#maxBytes;
@@ -318,7 +318,7 @@ class TinyMediaCache {
   /**
    * The number of children's currently stored in this cache instance.
    * @returns {number} The number of children's in this cache.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   get links() {
     return this.#children.size;
@@ -524,7 +524,7 @@ class TinyMediaCache {
    * The keys of the entries owned by the given key.
    * @param {string} url - The media URL of the owner.
    * @returns {string[]} The normalized keys of the children, in insertion order.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   children(url) {
     return Array.from(this.#children.get(this.#key(url)) ?? []);
@@ -537,7 +537,7 @@ class TinyMediaCache {
    * @param {boolean} cascade - Whether removing the last child also removes the parent.
    * @returns {boolean} True when an entry was removed.
    * @throws {TypeError} If `key` is not a string or `cascade` is not a boolean.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #discard(key, cascade) {
     if (typeof key !== 'string') {
@@ -578,7 +578,7 @@ class TinyMediaCache {
    * @param {string} child - The normalized key of the child.
    * @returns {void}
    * @throws {TypeError} If `parent` or `child` is not a string.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #link(parent, child) {
     if (typeof parent !== 'string') {
@@ -603,7 +603,7 @@ class TinyMediaCache {
    * @returns {MediaCacheEntry|null} The live entry, or null when absent or expired.
    * @throws {TypeError} If `url` is not a string.
    * @throws {Error} If the cache was destroyed.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   peek(url) {
     this.#assertAlive();

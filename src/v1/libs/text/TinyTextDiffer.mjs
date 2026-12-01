@@ -22,7 +22,7 @@ class TinyTextDiffer {
   #destroyed = false;
 
   /**
-   * @since — v1.25.1
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;

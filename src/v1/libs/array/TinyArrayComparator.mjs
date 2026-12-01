@@ -118,7 +118,7 @@ class TinyArrayComparator {
   /**
    * Gets the current identity key.
    * @returns {string|null}
-   * @since — v1.25.4
+   * @since — v1.29.0
    */
   get idKey() {
     return this.#idKey;
@@ -128,7 +128,7 @@ class TinyArrayComparator {
    * Sets the identity key used for object comparison.
    * @param {string|null} value - The property name to use as an identifier.
    * @throws {TypeError} Throws a TypeError if the value is not a string.
-   * @since — v1.25.4
+   * @since — v1.29.0
    */
   set idKey(value) {
     if (value !== null && typeof value !== 'string')
@@ -139,7 +139,7 @@ class TinyArrayComparator {
   /**
    * Gets whether deep comparison is enabled.
    * @returns {boolean}
-   * @since — v1.25.4
+   * @since — v1.29.0
    */
   get deepComparison() {
     return this.#deepComparison;
@@ -148,7 +148,7 @@ class TinyArrayComparator {
   /**
    * Sets whether deep comparison is enabled.
    * @param {boolean} value - The configuration value.
-   * @since — v1.25.4
+   * @since — v1.29.0
    */
   set deepComparison(value) {
     if (typeof value !== 'boolean')
@@ -210,7 +210,7 @@ class TinyArrayComparator {
    * @param {Object} oldObj - The original object.
    * @param {Object} newObj - The modified object.
    * @returns {ObjectDiff<ArrayItem>} A structured object containing the differences.
-   * @since — v1.25.4
+   * @since — v1.29.0
    */
   #getDeepDiff(oldObj, newObj) {
     /** @type {ObjectDiff<ArrayItem>} */

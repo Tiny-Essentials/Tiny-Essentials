@@ -235,7 +235,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Gets the default options used to initialize every `YT.Player` instance.
    * The returned object is a shallow copy, so mutating it will not affect the adapter.
    * @returns {YTPlayerOptions}
-   * @since — v1.28.5
+   * @since — v1.29.8
    */
   static get playerOptions() {
     return { ...this.#playerOptions };
@@ -247,7 +247,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * internally by the adapter, such as `videoId`, `playerVars` and `events`.
    * @param {YTPlayerOptions} options - The options to be used as defaults.
    * @throws {TypeError} If the provided options are not a plain object.
-   * @since — v1.28.5
+   * @since — v1.29.8
    */
   static set playerOptions(options) {
     if (options === null || typeof options !== 'object' || Array.isArray(options)) {
@@ -364,7 +364,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    *
    * @param {ContainerOptions} [options] - Configuration for the container creation.
    * @returns {HTMLDivElement} The created container element.
-   * @since — v1.28.5
+   * @since — v1.29.8
    */
   static createContainer(options = {}) {
     const { hidden = true, id = null, className = null } = options;
@@ -461,7 +461,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   #isEnded = false;
 
   /**
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   get pollingTimeUpdateValue() {
     checkDestroy(this.#destroyed);
@@ -469,7 +469,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   set pollingTimeUpdateValue(timeMs) {
     checkDestroy(this.#destroyed);
@@ -552,7 +552,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Synchronously checks whether the YouTube media adapter is fully initialized and ready.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   isReady() {
     checkDestroy(this.#destroyed);
@@ -562,7 +562,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.8
    */
   isPaused() {
     checkDestroy(this.#destroyed);
@@ -572,7 +572,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.8
    */
   isEnded() {
     checkDestroy(this.#destroyed);
@@ -582,7 +582,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Asynchronously waits until the YouTube media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -866,7 +866,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the player is currently muted.
    * @returns {boolean|null} True if muted, false otherwise.
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   isMuted() {
     checkDestroy(this.#destroyed);
@@ -876,7 +876,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -886,7 +886,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.28.5
+   * @since — v1.28.7
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -975,7 +975,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Retrieves the metadata of the currently loaded YouTube video, returning a structured
    * object containing details such as the video ID, title, author, and duration.
    * @returns {Promise<ContentData>}
-   * @since — v1.28.5
+   * @since — v1.28.6
    */
   async getContentData() {
     const video = this.#player?.getVideoData();

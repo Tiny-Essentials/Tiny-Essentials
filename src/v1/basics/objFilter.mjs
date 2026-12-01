@@ -244,7 +244,7 @@ export function cloneObjTypeOrder() {
  * objTypeName([]); // "array"
  * objTypeName(null); // "null"
  * objTypeName(new Set()); // "set"
- * @since — v1.1.0
+ * @since — v1.28.3
  */
 export const objTypeName = (val) => {
   if (val === null) return 'null';
@@ -265,7 +265,7 @@ export const objTypeName = (val) => {
  * @param {string} [type] - Checks whether the object matches this type (e.g., "object", "array", "string").
  * @returns {boolean} - Returns `true` if the type matches.
  * @throws {TypeError} If `type` is not a string.
- * @since — v1.1.0
+ * @since — v1.28.3
  */
 export function isObjType(obj, type) {
   if (typeof type !== 'string') throw new TypeError("Argument 'type' must be a string.");
@@ -311,7 +311,7 @@ export function objType(obj, type) {
  *
  * @param {unknown} obj - The object to check.
  * @returns {CheckResult} An object containing the validation result and the type name.
- * @since — v1.1.0
+ * @since — v1.4.0
  */
 export function checkObj(obj) {
   /** @type {CheckResult} */
@@ -333,7 +333,7 @@ export function checkObj(obj) {
  * Returns a shallow clone of the `typeValidator.items` registry.
  *
  * @returns {Record<string, ObjTypeRegistry<any, any>>} A new object containing the registry data.
- * @since — v1.1.0
+ * @since — v1.29.0
  */
 export function getObjTypeRegistry() {
   return Object.fromEntries(
@@ -344,7 +344,7 @@ export function getObjTypeRegistry() {
 /**
  * Returns a copy of the current order of type validators.
  * @returns {string[]} A new array containing the type order.
- * @since — v1.1.0
+ * @since — v1.29.0
  */
 export const getObjTypeOrder = () => [...typeValidator.order];
 

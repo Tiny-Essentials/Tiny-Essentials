@@ -231,7 +231,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #destroyed = false;
 
   /**
-   * @since — v1.27.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -517,7 +517,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Gets whether Blob URLs for media content
    * should be converted to Base64 during export and restored during import.
    * @returns {boolean}
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   get optimizeMediaMemory() {
     checkDestroy(this.#destroyed);
@@ -528,7 +528,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Sets whether Blob URLs should be converted to Base64 during export and restored during import.
    * @param {boolean} value
    * @throws {TypeError} If value is not a boolean.
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   set optimizeMediaMemory(value) {
     checkDestroy(this.#destroyed);
@@ -543,7 +543,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Gets whether Blob URLs for pictures
    * should be converted to Base64 during export and restored during import.
    * @returns {boolean}
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   get optimizePictureMemory() {
     checkDestroy(this.#destroyed);
@@ -554,7 +554,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Sets whether Blob URLs should be converted to Base64 during export and restored during import.
    * @param {boolean} value
    * @throws {TypeError} If value is not a boolean.
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   set optimizePictureMemory(value) {
     checkDestroy(this.#destroyed);
@@ -589,7 +589,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Converts new content base64 instantly to the blob url.
    * @param {MediaContent} data
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   _ccBase64ToBlobUrl(data) {
     if (this.#optimizeMediaMemory) {
@@ -623,7 +623,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Restores the content blob instantly to the base64 url.
    * @param {MediaContent} data
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   async _rcblobUrlToBase64(data) {
     // Optimizes the content url (audio/music) if it is a Blob URL

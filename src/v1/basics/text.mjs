@@ -11,7 +11,7 @@
  * await asyncReplace("Hello @user1 and @user2!", /@\w+/g, async (mention) => {
  * return await getUserNameFromMention(mention);
  * });
- * @since — v1.1.0
+ * @since — v1.24.1
  */
 export async function asyncReplace(str, regex, asyncFn) {
   if (typeof str !== 'string') {
@@ -113,7 +113,7 @@ export function toTitleCaseLowerFirst(str) {
  * @param {string} [config.key='a'] - The lowercase character key to be used in combination with `Ctrl` and `Alt`.
  * @param {string} [config.className='detect-made-by-ai'] - The CSS class to toggle on the `<body>` element.
  * @returns {(this: Document, ev: KeyboardEvent) => any} The event handler attached to `document`.
- * @since — v1.1.0
+ * @since — v1.7.0
  */
 export function addAiMarkerShortcut({ key = 'a', className = 'detect-made-by-ai' } = {}) {
   if (typeof HTMLElement === 'undefined')
@@ -162,7 +162,7 @@ export function addAiMarkerShortcut({ key = 'a', className = 'detect-made-by-ai'
  * @throws {TypeError} - Throws if `text` is not a string.
  * @throws {TypeError} - Throws if `limit` is not a positive integer.
  * @throws {TypeError} - Throws if `safeCutZone` is not a number between 0 and 1 (inclusive).
- * @since — v1.1.0
+ * @since — v1.14.0
  */
 export function safeTextTrim(text, limit, safeCutZone = 0.6) {
   if (typeof text !== 'string')
@@ -213,7 +213,7 @@ export function safeTextTrim(text, limit, safeCutZone = 0.6) {
  * @param {CompareValue1} oldStrings - The original/old object for comparison.
  * @param {CompareValue2} newStrings - The new object for comparison.
  * @returns {DiffStringsData<CompareValue1 & CompareValue2>} An object containing what was added, removed, and modified.
- * @since — v1.1.0
+ * @since — v1.28.1
  */
 export function diffObjList(oldStrings, newStrings) {
   if (typeof oldStrings !== 'object' || oldStrings === null || Array.isArray(oldStrings)) {

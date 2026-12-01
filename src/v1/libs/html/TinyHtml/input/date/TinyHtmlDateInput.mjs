@@ -36,7 +36,7 @@ class TinyHtmlDateInput extends TinyHtmlInput {
    * Convert a Date to Date String.
    * @param {Date} value
    * @returns {string}
-   * @since — v1.24.1
+   * @since — v1.28.2
    */
   static dateToString(value) {
     if (!(value instanceof Date)) throw new TypeError('TinyHtmlDateInput: "value" must be a date.');

@@ -159,7 +159,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   #destroyed = false;
 
   /**
-   * @since — v1.27.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -221,7 +221,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * @returns {number} The duration (ms) of the volume fade speed.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   get fadeVolumeSpeed() {
     checkDestroy(this.#destroyed);
@@ -232,7 +232,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * @param {number} value - The new duration in milliseconds.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is negative.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   set fadeVolumeSpeed(value) {
     checkDestroy(this.#destroyed);
@@ -247,7 +247,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * @returns {number} The duration (ms) before the prev click state resets.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   get prevClickTimeoutDuration() {
     checkDestroy(this.#destroyed);
@@ -258,7 +258,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * @param {number} value - The new duration in milliseconds.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is negative.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   set prevClickTimeoutDuration(value) {
     checkDestroy(this.#destroyed);
@@ -271,7 +271,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * @returns {boolean} True if clicking 'previous' repeats the current track on the first click.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   get repeatCurrentOnPrev() {
     checkDestroy(this.#destroyed);
@@ -281,7 +281,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * @param {boolean} value - The repeat mode state.
    * @throws {TypeError} If the value is not a boolean.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   set repeatCurrentOnPrev(value) {
     checkDestroy(this.#destroyed);
@@ -294,7 +294,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * @returns {boolean} True if volume fades smoothly during play/pause transitions.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   get smoothPlayPauseVolume() {
     checkDestroy(this.#destroyed);
@@ -304,7 +304,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * @param {boolean} value - The smooth play/pause volume mode.
    * @throws {TypeError} If the value is not a boolean.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   set smoothPlayPauseVolume(value) {
     checkDestroy(this.#destroyed);
@@ -317,7 +317,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * @returns {boolean} True if volume fades smoothly to zero when stopping.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   get smoothStopVolume() {
     checkDestroy(this.#destroyed);
@@ -327,7 +327,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * @param {boolean} value - The smooth stop volume mode.
    * @throws {TypeError} If the value is not a boolean.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   set smoothStopVolume(value) {
     checkDestroy(this.#destroyed);
@@ -500,7 +500,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Handles smooth volume transitions for the active adapter.
    * @param {number} targetVolume - The volume to transition to.
    * @returns {Promise<void>}
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   async #fadeAdapterVolume(targetVolume) {
     if (this.#fadeController) {
@@ -830,7 +830,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * @returns {boolean} True if the player is currently muted.
-   * @since — v1.27.0
+   * @since — v1.28.7
    */
   get isMuted() {
     checkDestroy(this.#destroyed);
@@ -840,7 +840,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.27.0
+   * @since — v1.28.7
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -855,7 +855,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
-   * @since — v1.27.0
+   * @since — v1.28.7
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -872,14 +872,14 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   // ==========================================
 
   /**
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   get adapters() {
     return Array.from(this.#adapters);
   }
 
   /**
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   get adaptersSize() {
     return this.#adapters.size;
@@ -889,7 +889,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   static #defaultAdapterEventNames = ['timeupdate', 'ended'];
 
   /**
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   static get defaultAdapterEventNames() {
     return structuredClone(TinyMediaPlayer.#defaultAdapterEventNames);
@@ -897,7 +897,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * @param {string[]} value
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   static set defaultAdapterEventNames(value) {
     if (!Array.isArray(value) || !value.every((v) => typeof v === 'string'))
@@ -910,7 +910,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Removes the timeupdate on adapter emitter.
    * @param {BaseMediaAdapter} adapter
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   #removeHandler(adapter) {
     const data = this.#adapterHandlers.get(adapter);
@@ -953,7 +953,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Removes a media API adapter.
    * @param {BaseMediaAdapter} adapter - An instance extending BaseMediaAdapter.
    * @throws {TypeError} If adapter is invalid.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   removeAdapter(adapter) {
     checkDestroy(this.#destroyed);
@@ -969,7 +969,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Destroys and removes a media API adapter.
    * @param {BaseMediaAdapter} adapter - An instance extending BaseMediaAdapter.
    * @throws {TypeError} If adapter is invalid.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   destroyAdapter(adapter) {
     checkDestroy(this.#destroyed);
@@ -987,7 +987,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * If exists a media API adapter.
    * @param {BaseMediaAdapter} adapter - An instance extending BaseMediaAdapter.
    * @throws {TypeError} If adapter is invalid.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   hasAdapter(adapter) {
     checkDestroy(this.#destroyed);
@@ -999,7 +999,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Destroys and removes all registered media adapters.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   destroyAllAdapters() {
     checkDestroy(this.#destroyed);
@@ -1013,7 +1013,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Clears all registered media adapters.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   clearAdapters() {
     checkDestroy(this.#destroyed);
@@ -1027,7 +1027,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * @param {MediaContent} content - The content to check.
    * @returns {BaseMediaAdapter | null} The compatible adapter, or null if empty.
    * @throws {TypeError} If the content is invalid.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   getMediaAdapter(content) {
     if (!isValidObj(content)) {
@@ -1065,7 +1065,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Adds a new event to be listened to on the adapters.
    * @param {string} eventName - The name of the event to add.
    * @throws {TypeError} If the event name is not a string.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   addAdapterEvent(eventName) {
     checkDestroy(this.#destroyed);
@@ -1089,7 +1089,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Removes an event from the list of listened events.
    * @param {string} eventName - The name of the event to remove.
    * @throws {TypeError} If the event name is not a string.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   removeAdapterEvent(eventName) {
     checkDestroy(this.#destroyed);
@@ -1111,7 +1111,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Resets the event list to the factory default state: ['timeupdate', 'ended'].
    * @throws {TypeError} If the event name is not a string.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   resetAdapterEvents() {
     checkDestroy(this.#destroyed);
@@ -1139,7 +1139,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Private helper to attach an event to a specific adapter and save the handler.
    * @param {BaseMediaAdapter} adapter - The destination adapter.
    * @param {string} eventName - The event name.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   #attachEventToAdapter(adapter, eventName) {
     const handlersMap = this.#adapterHandlers.get(adapter);
@@ -1163,7 +1163,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Private helper to remove an event from a specific adapter using the saved handler.
    * @param {BaseMediaAdapter} adapter - The destination adapter.
    * @param {string} eventName - The event name.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   #detachEventFromAdapter(adapter, eventName) {
     const handlersMap = this.#adapterHandlers.get(adapter);
@@ -1526,7 +1526,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * @returns {Promise<void>}
    * @throws {TypeError} If the index is not a number.
    * @throws {RangeError} If the index is out of the playlist bounds.
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   async skipTo(index) {
     checkDestroy(this.#destroyed);
@@ -1617,7 +1617,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Gets the total duration of the current track.
    * @returns {number} The total duration in milliseconds.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   getTotalDuration() {
     checkDestroy(this.#destroyed);
@@ -1632,7 +1632,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Gets the remaining time until the current track ends.
    * @returns {number} The remaining time in milliseconds.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   getRemainingTime() {
     checkDestroy(this.#destroyed);
@@ -1647,7 +1647,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Gets the percentage of the current track that has been played.
    * @returns {number} A value between 0 and 100.
-   * @since — v1.27.0
+   * @since — v1.28.5
    */
   getPlaybackPercentage() {
     checkDestroy(this.#destroyed);
@@ -1662,7 +1662,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   get isPaused() {
     checkDestroy(this.#destroyed);
@@ -1677,7 +1677,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
-   * @since — v1.27.0
+   * @since — v1.28.8
    */
   get isEnded() {
     checkDestroy(this.#destroyed);
@@ -1693,7 +1693,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
    * @returns {Promise<ContentData>}
-   * @since — v1.27.0
+   * @since — v1.28.6
    */
   async getContentData() {
     checkDestroy(this.#destroyed);
@@ -1719,7 +1719,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Asynchronously waits until the content media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
-   * @since — v1.27.0
+   * @since — v1.28.6
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -1739,7 +1739,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * to ensure proper garbage collection and prevent memory leaks.
    *
    * @returns {Promise<void>} A promise that resolves when the destruction sequence is complete.
-   * @since — v1.27.0
+   * @since — v1.28.1
    */
   async destroy() {
     if (this.#destroyed) return;

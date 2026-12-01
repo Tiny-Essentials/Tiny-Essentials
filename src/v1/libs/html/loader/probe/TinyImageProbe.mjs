@@ -557,7 +557,7 @@ class TinyImageProbe {
 
   /**
    * Internal helper to invoke the correct extractor based on the format.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #extractAnimation() {
     const name = this.#format?.name;

@@ -54,7 +54,7 @@ class TinySimpleDice {
    * @param {string} expression - Mathematical expression to evaluate.
    * @returns {number} The calculated numeric result.
    * @private
-   * @since — v1.21.2
+   * @since — v1.24.4
    */
   static _safeEvaluate(expression) {
     // Sanitize and validate only allowed math-safe characters
@@ -98,7 +98,7 @@ class TinySimpleDice {
    * @example
    * replaceValues("Attack: 2d4 + d8", [1, 3, 7]);
    * // → "Attack: 4 + 7"
-   * @since — v1.21.2
+   * @since — v1.24.4
    */
   static replaceValues(input, values) {
     let index = 0;
@@ -150,7 +150,7 @@ class TinySimpleDice {
    * @example
    * tokenizeValues("2d4 - 1d8 + 7", [1, 3, 7]);
    * // → [4, "-", 7, "+", 7]
-   * @since — v1.21.2
+   * @since — v1.24.4
    */
   static tokenizeValues(input, values) {
     // Tokenizer: numbers become numbers, operators become strings.
@@ -179,7 +179,7 @@ class TinySimpleDice {
    *   sides: { count: number, sides: number }[],
    *   modifiers: { index: number, original: string, expression: string }[]
    * }}
-   * @since — v1.21.2
+   * @since — v1.24.4
    */
   static parseString(input) {
     if (typeof input !== 'string') {
@@ -261,7 +261,7 @@ class TinySimpleDice {
    * @param {DiceModifiersValues} values - Starting number (e.g., dice base value).
    * @param {{ expression: string, original: string }[]} modifiers - Parsed modifiers from TinySimpleDice.parseString.
    * @returns {ApplyDiceModifiersResult}
-   * @since — v1.21.2
+   * @since — v1.24.4
    */
   static applyModifiers(values, modifiers) {
     if (

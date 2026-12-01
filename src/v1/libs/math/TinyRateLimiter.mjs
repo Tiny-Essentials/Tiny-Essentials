@@ -83,7 +83,7 @@ class TinyRateLimiter {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
-   * @since — v1.9.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -203,7 +203,7 @@ class TinyRateLimiter {
    * hit history exceeds the configured memory limit.
    *
    * @param {OnMemoryExceeded} callback
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   setOnMemoryExceeded(callback) {
     checkDestroy(this.#destroyed);
@@ -213,7 +213,7 @@ class TinyRateLimiter {
 
   /**
    * Removes the memory-exceeded callback.
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   clearOnMemoryExceeded() {
     checkDestroy(this.#destroyed);
@@ -234,7 +234,7 @@ class TinyRateLimiter {
    * becomes inactive for longer than its TTL.
    *
    * @param {OnGroupExpired} callback - A function that receives the expired groupId.
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   setOnGroupExpired(callback) {
     checkDestroy(this.#destroyed);
@@ -244,7 +244,7 @@ class TinyRateLimiter {
 
   /**
    * Removes the group-expiration callback.
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   clearOnGroupExpired() {
     checkDestroy(this.#destroyed);
@@ -310,7 +310,7 @@ class TinyRateLimiter {
    * Check if a given ID is a groupId (not a userId)
    * @param {string} id
    * @returns {boolean}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   isGroupId(id) {
     checkDestroy(this.#destroyed);
@@ -322,7 +322,7 @@ class TinyRateLimiter {
    * Get all user IDs that belong to a given group.
    * @param {string} groupId
    * @returns {string[]}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getUsersInGroup(groupId) {
     checkDestroy(this.#destroyed);
@@ -340,7 +340,7 @@ class TinyRateLimiter {
    * Set TTL (in milliseconds) for a specific group
    * @param {string} groupId
    * @param {number} ttl
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   setGroupTTL(groupId, ttl) {
     checkDestroy(this.#destroyed);
@@ -353,7 +353,7 @@ class TinyRateLimiter {
    * Get TTL (in ms) for a specific group.
    * @param {string} groupId
    * @returns {number|null}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getGroupTTL(groupId) {
     checkDestroy(this.#destroyed);
@@ -363,7 +363,7 @@ class TinyRateLimiter {
   /**
    * Delete the TTL setting for a specific group
    * @param {string} groupId
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   deleteGroupTTL(groupId) {
     checkDestroy(this.#destroyed);
@@ -379,7 +379,7 @@ class TinyRateLimiter {
    * @param {string} userId
    * @param {string} groupId
    * @throws {Error} If the user belongs to another group
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   assignToGroup(userId, groupId) {
     checkDestroy(this.#destroyed);
@@ -428,7 +428,7 @@ class TinyRateLimiter {
    *
    * @param {string} userId
    * @returns {string}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getGroupId(userId) {
     checkDestroy(this.#destroyed);
@@ -544,7 +544,7 @@ class TinyRateLimiter {
   /**
    * Manually reset group data
    * @param {string} groupId
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   resetGroup(groupId) {
     checkDestroy(this.#destroyed);
@@ -557,7 +557,7 @@ class TinyRateLimiter {
   /**
    * Manually reset a user mapping
    * @param {string} userId
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   resetUserGroup(userId) {
     checkDestroy(this.#destroyed);
@@ -587,7 +587,7 @@ class TinyRateLimiter {
    * Check if a group has data
    * @param {string} groupId
    * @returns {boolean}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   hasData(groupId) {
     checkDestroy(this.#destroyed);
@@ -608,7 +608,7 @@ class TinyRateLimiter {
   /**
    * Get the maximum idle time (in milliseconds) before a group is considered expired.
    * @returns {number}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getMaxIdle() {
     checkDestroy(this.#destroyed);
@@ -621,7 +621,7 @@ class TinyRateLimiter {
   /**
    * Set the maximum idle time (in milliseconds) before a group is considered expired.
    * @param {number} ms
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   setMaxIdle(ms) {
     checkDestroy(this.#destroyed);
@@ -657,7 +657,7 @@ class TinyRateLimiter {
   /**
    * Get list of active group IDs
    * @returns {string[]}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getActiveGroups() {
     checkDestroy(this.#destroyed);
@@ -667,7 +667,7 @@ class TinyRateLimiter {
   /**
    * Get a shallow copy of all user-to-group mappings as a plain object
    * @returns {Record<string, string>}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getAllUserMappings() {
     checkDestroy(this.#destroyed);
@@ -708,7 +708,7 @@ class TinyRateLimiter {
    * Get the total number of hits recorded for a group.
    * @param {string} groupId
    * @returns {number}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getTotalHits(groupId) {
     checkDestroy(this.#destroyed);
@@ -720,7 +720,7 @@ class TinyRateLimiter {
    * Get the timestamp of the last hit for a group.
    * @param {string} groupId
    * @returns {number|null}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getLastHit(groupId) {
     checkDestroy(this.#destroyed);
@@ -732,7 +732,7 @@ class TinyRateLimiter {
    * Get milliseconds since the last hit for a group.
    * @param {string} groupId
    * @returns {number|null}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getTimeSinceLastHit(groupId) {
     checkDestroy(this.#destroyed);
@@ -745,7 +745,7 @@ class TinyRateLimiter {
    * @private
    * @param {number[]|undefined} history
    * @returns {number|null}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   _calculateAverageSpacing(history) {
     if (!Array.isArray(history) || history.length < 2) return null;
@@ -760,7 +760,7 @@ class TinyRateLimiter {
    * Get average time between hits for a group (ms).
    * @param {string} groupId
    * @returns {number|null}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getAverageHitSpacing(groupId) {
     checkDestroy(this.#destroyed);
@@ -776,7 +776,7 @@ class TinyRateLimiter {
    *   timeSinceLastHit: number|null,
    *   averageHitSpacing: number|null
    * }}
-   * @since — v1.9.0
+   * @since — v1.10.0
    */
   getMetrics(groupId) {
     checkDestroy(this.#destroyed);

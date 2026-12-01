@@ -5,7 +5,7 @@
  * Credits: https://www.reddit.com/r/webdev/comments/1azu87y/comment/ks3mtci/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button
  *
  * @returns {12|24} Returns 12 if the user's locale uses a 12-hour cycle, otherwise returns 24.
- * @since — v1.1.0
+ * @since — v1.28.12
  */
 export function getUserTimeFormat() {
   const format = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions()
@@ -271,7 +271,7 @@ export function formatDayTimer(seconds) {
  * milliseconds: number,
  * total: number
  * }}
- * @since — v1.1.0
+ * @since — v1.21.1
  */
 export function breakdownDuration(totalMs, level = 'milliseconds') {
   if (typeof totalMs !== 'number' || Number.isNaN(totalMs)) {

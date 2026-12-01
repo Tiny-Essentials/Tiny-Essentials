@@ -381,7 +381,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Freezes the animation. In native mode, falls back to the static 1st frame blob.
    * @param {number|null} [frameIndex] - Frame index to freeze on (controlled mode only).
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   freeze(frameIndex = null) {
     if (frameIndex !== null && (!Number.isInteger(frameIndex) || frameIndex < 0)) {
@@ -410,7 +410,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Unfreezes and resumes the animation.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   unfreeze() {
     if (this.#animationControl === 'none' || this.#animationControl === 'script-only') return;
@@ -427,7 +427,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Plays the animation (controlled mode only).
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   play() {
     if (this.#animationControl !== 'controlled') return;
@@ -439,7 +439,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Pauses the animation (controlled mode only).
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   pause() {
     if (this.#animationControl !== 'controlled') return;
@@ -453,13 +453,13 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Gets or sets the playback speed modifier.
    * @type {number}
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   get playbackRate() {
     return this.#playbackRate;
   }
   /**
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   set playbackRate(value) {
     if (this.#animationControl !== 'controlled') return;
@@ -469,7 +469,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Gets a deep copy of the current animation script or replaces it to modify behavior.
    * @type {AnimationScriptStep[]}
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   get animationScript() {
     return JSON.parse(JSON.stringify(this.#animationScript));
@@ -479,7 +479,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {AnimationScriptStep[]} script - The new script.
    * @throws {TypeError} If `script` is not an array of `{ delay: number }`.
    * @throws {Error} If the loader is not in controlled mode.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   set animationScript(script) {
     if (this.#animationControl !== 'controlled') {
@@ -541,7 +541,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {number} index - The zero-based frame index.
    * @returns {string} The cache key of the frame.
    * @throws {RangeError} If `index` is not a non-negative integer.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #frameKey(index) {
     if (!Number.isInteger(index) || index < 0) {
@@ -556,7 +556,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @returns {string|null} The cached object URL.
    * @throws {RangeError} If `index` is not a non-negative integer.
    * @throws {Error} If no cache is available.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #getFrame(index) {
     if (!Number.isInteger(index) || index < 0) {
@@ -579,7 +579,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @returns {string} The object URL of the stored frame.
    * @throws {RangeError} If `index` is not a non-negative integer.
    * @throws {TypeError} If `blob` is not a Blob.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #setFrame(index, blob) {
     if (!Number.isInteger(index) || index < 0) {
@@ -695,7 +695,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {ArrayBuffer} arrayBuffer - The full file bytes.
    * @returns {Promise<void>} Resolves once the frames are sliced.
    * @throws {TypeError} If `arrayBuffer` is not an ArrayBuffer.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   async #parseAnimationFromBuffer(arrayBuffer) {
     if (!(arrayBuffer instanceof ArrayBuffer)) {
@@ -729,7 +729,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array} bytes - The bytes to checksum.
    * @returns {number} The unsigned 32-bit checksum.
    * @throws {TypeError} If `bytes` is not a Uint8Array.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #crc32(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -750,7 +750,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full AVIF file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #extractAvifFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -901,7 +901,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full WebP file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #extractWebpFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -996,7 +996,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full APNG file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #extractApngFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -1244,7 +1244,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full GIF file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #extractGifFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -1337,7 +1337,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Executes the manual animation loop.
    * @returns {void}
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #playLoop() {
     if (!this.#isPlaying || this.#isFrozen || !this.#image || this.#frames.length === 0) {
@@ -1401,7 +1401,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * timer pointing at a frame that no longer exists.
    * @protected
    * @returns {void}
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   _releaseAnimationFrames() {
     if (this.#playbackTimer !== null) {
@@ -1464,7 +1464,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Blob} blob - The blob produced by the shared download.
    * @returns {string} The URL the element must render.
    * @throws {TypeError} If `blob` is not a Blob.
-   * @since — v1.29.1
+   * @since — v1.29.2
    */
   #adoptSharedBlob(blob) {
     if (!(blob instanceof Blob)) {

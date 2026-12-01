@@ -24,7 +24,7 @@ class TinyAfterScrollWatcher {
   #scrollTarget;
 
   /**
-   * @since — v1.16.1
+   * @since — v1.27.0
    */
   get scrollTarget() {
     checkDestroy(this.#destroyed);
@@ -38,7 +38,7 @@ class TinyAfterScrollWatcher {
   #afterScrollQueue = [];
 
   /**
-   * @since — v1.16.1
+   * @since — v1.27.0
    */
   get afterScrollQueueSize() {
     checkDestroy(this.#destroyed);
@@ -58,7 +58,7 @@ class TinyAfterScrollWatcher {
   #destroyed = false;
 
   /**
-   * @since — v1.16.1
+   * @since — v1.27.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -118,7 +118,7 @@ class TinyAfterScrollWatcher {
   /**
    * Continuously checks whether the user has stopped scrolling,
    * and if so, runs all queued functions.
-   * @since — v1.16.1
+   * @since — v1.16.2
    */
   #checkQueue() {
     if (this.#destroyed) return;
@@ -155,7 +155,7 @@ class TinyAfterScrollWatcher {
    *
    * @param {FnData} fn - A function to execute after scroll stop.
    * @throws {TypeError} If the argument is not a function.
-   * @since — v1.16.1
+   * @since — v1.16.2
    */
   onStop(fn) {
     checkDestroy(this.#destroyed);
@@ -168,7 +168,7 @@ class TinyAfterScrollWatcher {
    *
    * @param {FnData} fn - The function to remove.
    * @throws {TypeError} If the argument is not a function.
-   * @since — v1.16.1
+   * @since — v1.16.2
    */
   offStop(fn) {
     checkDestroy(this.#destroyed);

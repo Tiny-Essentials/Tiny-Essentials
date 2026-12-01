@@ -894,23 +894,23 @@ class TinySiteMap {
 
     let xml = `  <url>\n    <loc>${TinySiteMap.#escapeXml(entry.loc, false)}</loc>\n`;
     /**
-     * @since — v1.29.0
+     * @since — v1.30.1
      */
     if (lastmodStr) xml += `    <lastmod>${lastmodStr}</lastmod>\n`;
     /**
-     * @since — v1.29.0
+     * @since — v1.30.1
      */
     if (entry.changefreq)
       xml += `    <changefreq>${TinySiteMap.#escapeXml(entry.changefreq, false)}</changefreq>\n`;
     /**
-     * @since — v1.29.0
+     * @since — v1.30.1
      */
     if (entry.priority !== undefined)
       xml += `    <priority>${entry.priority.toFixed(1)}</priority>\n`;
 
     // Render custom tags
     /**
-     * @since — v1.29.0
+     * @since — v1.30.1
      */
     if (entry.customTags) {
       for (const [tag, value] of Object.entries(entry.customTags)) {

@@ -62,7 +62,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #targetWindow;
 
   /**
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   get targetWindow() {
     checkDestroy(this.#isDestroyed);
@@ -73,7 +73,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #targetIframeElement;
 
   /**
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   get targetIframeElement() {
     checkDestroy(this.#isDestroyed);
@@ -84,7 +84,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #targetOrigin;
 
   /**
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   get targetOrigin() {
     checkDestroy(this.#isDestroyed);
@@ -95,7 +95,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #selfType;
 
   /**
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   get selfType() {
     checkDestroy(this.#isDestroyed);
@@ -109,7 +109,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #ready = false;
 
   /**
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   get ready() {
     checkDestroy(this.#isDestroyed);
@@ -121,7 +121,7 @@ class TinyIframeEvents extends TypedEventEmitter {
    * If the connection is already ready, the callback is executed immediately.
    *
    * @param {() => void} handler - The callback function to execute.
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   onReady(handler) {
     checkDestroy(this.#isDestroyed);
@@ -222,7 +222,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   /**
    * Gets the internal handshake event name used for establishing the MessageChannel.
    * @returns {string}
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   get handshakeEventName() {
     checkDestroy(this.#isDestroyed);
@@ -233,7 +233,7 @@ class TinyIframeEvents extends TypedEventEmitter {
    * Sets the internal handshake event name.
    * @param {string} name
    * @throws {TypeError} If the value is not a string.
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   set handshakeEventName(name) {
     checkDestroy(this.#isDestroyed);
@@ -245,7 +245,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   /**
    * Gets the internal ready event name used when the connection is fully established.
    * @returns {string}
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   get readyEventName() {
     checkDestroy(this.#isDestroyed);
@@ -256,7 +256,7 @@ class TinyIframeEvents extends TypedEventEmitter {
    * Sets the internal ready event name.
    * @param {string} name
    * @throws {TypeError} If the value is not a string.
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   set readyEventName(name) {
     checkDestroy(this.#isDestroyed);
@@ -267,7 +267,7 @@ class TinyIframeEvents extends TypedEventEmitter {
 
   /**
    * Initializes the correct connection strategy based on the current context (parent or iframe).
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   #initializeConnection() {
     if (this.#selfType === 'parent') {
@@ -305,7 +305,7 @@ class TinyIframeEvents extends TypedEventEmitter {
    * Internal handler for the initial window message event (used by iframe to receive the port).
    *
    * @param {MessageEvent<any>} event - The message event received via `postMessage`.
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   #onWindowMessage(event) {
     const data = event.data;
@@ -325,7 +325,7 @@ class TinyIframeEvents extends TypedEventEmitter {
    * Internal handler for messages received through the secure MessageChannel port.
    *
    * @param {MessageEvent<any>} event - The message event received via `MessagePort`.
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   #onPortMessage(event) {
     /** @type {any} */
@@ -356,7 +356,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   /**
    * Marks the communication as ready, flushes any queued messages,
    * and triggers the internal ready event for any waiting listeners.
-   * @since — v1.20.0
+   * @since — v1.25.3
    */
   #markReady() {
     if (this.#ready) return;
@@ -387,7 +387,7 @@ class TinyIframeEvents extends TypedEventEmitter {
    * @param {*} payload - The data to send with the event. Can be any serializable value.
    * @throws {TypeError} If `eventName` is not a string.
    * @throws {Error} If instance has been destroyed.
-   * @since — v1.20.0
+   * @since — v1.28.0
    */
   winEmit(eventName, payload) {
     checkDestroy(this.#isDestroyed);

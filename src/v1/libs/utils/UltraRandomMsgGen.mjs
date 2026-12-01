@@ -433,7 +433,7 @@ class UltraRandomMsgGen {
    * Utility to validate arrays before setting.
    * @param {any} value
    * @param {string} field
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static #validateArray(value, field) {
     if (!Array.isArray(value)) throw new TypeError(`${field} must be an array of strings`);
@@ -444,14 +444,14 @@ class UltraRandomMsgGen {
 
   /**
    * @returns {string[]}
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static get defaultWords() {
     return [...this.#defaultWords];
   }
   /**
    * @param {string[]} value
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static set defaultWords(value) {
     this.#validateArray(value, 'defaultWords');
@@ -460,14 +460,14 @@ class UltraRandomMsgGen {
 
   /**
    * @returns {string[]}
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static get defaultEmojis() {
     return [...this.#defaultEmojis];
   }
   /**
    * @param {string[]} value
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static set defaultEmojis(value) {
     this.#validateArray(value, 'defaultEmojis');
@@ -476,14 +476,14 @@ class UltraRandomMsgGen {
 
   /**
    * @returns {string[]}
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static get defaultNouns() {
     return [...this.#defaultNouns];
   }
   /**
    * @param {string[]} value
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static set defaultNouns(value) {
     this.#validateArray(value, 'defaultNouns');
@@ -492,14 +492,14 @@ class UltraRandomMsgGen {
 
   /**
    * @returns {string[]}
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static get defaultVerbs() {
     return [...this.#defaultVerbs];
   }
   /**
    * @param {string[]} value
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static set defaultVerbs(value) {
     this.#validateArray(value, 'defaultVerbs');
@@ -508,14 +508,14 @@ class UltraRandomMsgGen {
 
   /**
    * @returns {string[]}
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static get defaultAdjectives() {
     return [...this.#defaultAdjectives];
   }
   /**
    * @param {string[]} value
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static set defaultAdjectives(value) {
     this.#validateArray(value, 'defaultAdjectives');
@@ -524,14 +524,14 @@ class UltraRandomMsgGen {
 
   /**
    * @returns {string[]}
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static get defaultTemplates() {
     return [...this.#defaultTemplates];
   }
   /**
    * @param {string[]} value
-   * @since — v1.17.0
+   * @since — v1.21.9
    */
   static set defaultTemplates(value) {
     this.#validateArray(value, 'defaultTemplates');
@@ -548,7 +548,7 @@ class UltraRandomMsgGen {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
-   * @since — v1.17.0
+   * @since — v1.28.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -582,7 +582,7 @@ class UltraRandomMsgGen {
   };
 
   /**
-   * @since — v1.17.0
+   * @since — v1.28.1
    */
   get config() {
     checkDestroy(this.#destroyed);
@@ -592,7 +592,7 @@ class UltraRandomMsgGen {
   #symbols = '!@#$%^&*()-_=+[]{}|;:,.<>?/\\~'.split('');
 
   /**
-   * @since — v1.17.0
+   * @since — v1.28.1
    */
   get symbols() {
     checkDestroy(this.#destroyed);
@@ -1186,7 +1186,7 @@ class UltraRandomMsgGen {
    *
    * @throws {Error} If the instance has already been destroyed.
    * @returns {void}
-   * @since — v1.17.0
+   * @since — v1.28.1
    */
   destroy() {
     if (this.destroyed) return;
