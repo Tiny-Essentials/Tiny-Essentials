@@ -22,6 +22,7 @@ export const sw = self;
  * @typedef {Map<string, TabInfo>} TabInstance
  */
 
+// @force-tiny-check-since
 /**
  * A layer within the TinyPlugin system specifically designed to manage and track tab instances.
  * @since — v1.29.0

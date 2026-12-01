@@ -35,6 +35,7 @@ import TinyServiceWorker from '../TinyServiceWorker.mjs';
  * @property {TabInfo[]} tabs - Array of tab information.
  */
 
+// @force-tiny-check-since
 /**
  * Controller to be used in the main thread to communicate with the TabManagerPlugin.
  * @since — v1.29.0

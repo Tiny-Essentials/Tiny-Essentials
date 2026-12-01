@@ -204,6 +204,20 @@ The marker works in a `//` comment, in a `/* */` block and inside the JSDoc of t
 declaration. It also promotes a class field (which is normally ignored) to a
 documented member.
 
+The marker may sit **above or below** the JSDoc block. Both of these document the
+same declaration, and `--fix` always extends the existing block instead of creating a
+second one:
+
+```js
+// @force-tiny-check-since
+/** Documentation. */
+const A = 1;
+
+/** Documentation. */
+// @force-tiny-check-since
+const B = 2;
+```
+
 The version of a member follows two rules, in this order:
 
 1. **The member is newer than the class** → the release that introduced the member is

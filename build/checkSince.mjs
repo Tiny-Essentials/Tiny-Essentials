@@ -392,29 +392,86 @@ function findClassBody(stripped, from) {
 /**
  * `true` when the declaration at `index` is preceded by a `@force-tiny-check-since`
  * marker.
+ *
+ * The whole comment region above the declaration is inspected, so the marker can
+ * live in a `//` line, in a block comment, inside the JSDoc of the declaration or
+ * in a comment placed between the JSDoc and the declaration.
+ *
  * @param {string[]} lines
  * @param {number} index
  * @returns {boolean}
  */
 function isForced(lines, index) {
   let cursor = index - 1;
-  while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
-  if (cursor < 0) return false;
 
-  const line = lines[cursor];
+  while (cursor >= 0) {
+    const trimmed = lines[cursor].trim();
 
-  // `// @force-tiny-check-since` or a one line `/* @force-tiny-check-since *&#47;`.
-  if (!line.trim().endsWith('*/')) return line.includes(FORCE);
+    if (trimmed === '') {
+      cursor -= 1;
+      continue;
+    }
 
-  // Walk the whole comment block and look for the marker inside it.
+    // `// @force-tiny-check-since`, possibly above the JSDoc block.
+    if (trimmed.startsWith('//')) {
+      if (trimmed.includes(FORCE)) return true;
+      cursor -= 1;
+      continue;
+    }
+
+    // A block comment: check it and keep walking up, the marker may be in a
+    // comment that sits above the JSDoc of the declaration.
+    if (trimmed.endsWith('*/')) {
+      let start = cursor;
+      while (start >= 0 && !lines[start].includes('/*')) start -= 1;
+      if (start < 0) return false;
+      if (
+        lines
+          .slice(start, cursor + 1)
+          .join('\n')
+          .includes(FORCE)
+      )
+        return true;
+      cursor = start - 1;
+      continue;
+    }
+
+    return false;
+  }
+
+  return false;
+}
+
+/**
+ * Finds the JSDoc block that documents the declaration at `index`.
+ *
+ * Blank lines and `//` comments between the block and the declaration are
+ * skipped, so a `// @force-tiny-check-since` placed below the JSDoc does not
+ * hide it (and does not make `--fix` create a second block either).
+ *
+ * @param {string[]} lines
+ * @param {number} index
+ * @returns {{ start: number, end: number } | null}
+ */
+function findJsdocAbove(lines, index) {
+  let cursor = index - 1;
+
+  while (cursor >= 0) {
+    const trimmed = lines[cursor].trim();
+    if (trimmed === '' || trimmed.startsWith('//')) {
+      cursor -= 1;
+      continue;
+    }
+    break;
+  }
+
+  if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) return null;
+
   let start = cursor;
   while (start >= 0 && !lines[start].includes('/*')) start -= 1;
-  if (start < 0) return false;
+  if (start < 0) return null;
 
-  return lines
-    .slice(start, cursor + 1)
-    .join('\n')
-    .includes(FORCE);
+  return { start, end: cursor };
 }
 
 /**
@@ -425,16 +482,11 @@ function isForced(lines, index) {
  * @returns {boolean}
  */
 function hasSinceAbove(lines, index) {
-  let cursor = index - 1;
-  while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
-  if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) return false;
-
-  let start = cursor;
-  while (start >= 0 && !lines[start].includes('/*')) start -= 1;
-  if (start < 0) return false;
+  const block = findJsdocAbove(lines, index);
+  if (!block) return false;
 
   return lines
-    .slice(start, cursor + 1)
+    .slice(block.start, block.end + 1)
     .join('\n')
     .includes(SINCE);
 }
@@ -783,10 +835,9 @@ function resolveMemberVersion(context, file, entry, classVersion) {
 function insertSince(lines, lineNumber, version, options = {}) {
   const { create = false } = options;
 
-  let cursor = lineNumber - 2;
-  while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
+  const block = findJsdocAbove(lines, lineNumber - 1);
 
-  if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) {
+  if (!block) {
     if (!create) return false;
 
     const target = lines[lineNumber - 1] ?? '';
@@ -795,16 +846,14 @@ function insertSince(lines, lineNumber, version, options = {}) {
       lineNumber - 1,
       0,
       `${indent}/**`,
-      `${indent} * ${SINCE} \u2014 v${version}`,
+      `${indent} * ${SINCE} — v${version}`,
       `${indent} */`,
     );
     return true;
   }
 
-  let start = cursor;
-  while (start >= 0 && !lines[start].includes('/*')) start -= 1;
-  if (start < 0) return false;
-
+  const start = block.start;
+  const cursor = block.end;
   const indent = lines[start].match(/^[ \t]*/)[0];
   const singleLine = start === cursor;
 
