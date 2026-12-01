@@ -49,48 +49,72 @@ class TinyHtmlObject extends TinyHtmlTemplate {
     if (name !== undefined) this.name = name;
   }
 
-  /** @param {string} data */
+  /**
+   * @param {string} data
+   * @since — v1.24.1
+   */
   set elData(data) {
     if (typeof data !== 'string') throw new TypeError('TinyHtmlObject: "data" must be a string.');
     this.setAttr('data', data);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get elData() {
     return this.attrString('data');
   }
 
-  /** @param {string} type */
+  /**
+   * @param {string} type
+   * @since — v1.24.1
+   */
   set type(type) {
     if (typeof type !== 'string') throw new TypeError('TinyHtmlObject: "type" must be a string.');
     this.setAttr('type', type);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get type() {
     return this.attrString('type');
   }
 
-  /** @param {string} form */
+  /**
+   * @param {string} form
+   * @since — v1.24.1
+   */
   set form(form) {
     if (typeof form !== 'string' || !form.trim())
       throw new TypeError('TinyHtmlObject: "form" must be a non-empty string.');
     this.setAttr('form', form);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get form() {
     return this.attrString('form');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string' || !name.trim())
       throw new TypeError('TinyHtmlObject: "name" must be a non-empty string.');
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }

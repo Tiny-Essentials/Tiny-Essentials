@@ -239,6 +239,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {string[]} filter - List of tag names to allow. If empty, all tags are accepted.
    * @returns {NodeSizesEvent} A function that compares previous and current height, returning height delta.
+   * @since — v1.17.0
    */
   getSimpleOnHeight(filter = []) {
     checkDestroy(this.#destroyed);
@@ -259,6 +260,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {string[]} filter - List of tag names to allow.
    * @returns {NodeSizesEvent} The added size difference callback.
+   * @since — v1.17.0
    */
   addSimpleOnHeight(filter) {
     checkDestroy(this.#destroyed);
@@ -273,6 +275,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns a list of all currently tracked load tags.
    *
    * @returns {string[]} Array of tag names.
+   * @since — v1.17.0
    */
   getLoadTags() {
     checkDestroy(this.#destroyed);
@@ -283,6 +286,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Adds a new tag to the set of load tags.
    *
    * @param {string} tag - The tag name to add (e.g., 'IMG').
+   * @since — v1.17.0
    */
   addLoadTag(tag) {
     checkDestroy(this.#destroyed);
@@ -294,6 +298,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Removes a tag from the set of load tags.
    *
    * @param {string} tag - The tag name to remove.
+   * @since — v1.17.0
    */
   removeLoadTag(tag) {
     checkDestroy(this.#destroyed);
@@ -306,6 +311,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {string} tag - The tag name to check.
    * @returns {boolean} True if the tag is being tracked.
+   * @since — v1.17.0
    */
   hasLoadTag(tag) {
     checkDestroy(this.#destroyed);
@@ -318,6 +324,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {boolean} [addDefault=false] - Whether to restore the default tags after clearing.
    * @throws {TypeError} If `addDefault` is not a boolean.
+   * @since — v1.17.0
    */
   resetLoadTags(addDefault = false) {
     checkDestroy(this.#destroyed);
@@ -334,6 +341,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns a list of all currently tracked attribute filters.
    *
    * @returns {string[]} Array of attribute names.
+   * @since — v1.17.0
    */
   getAttributeFilters() {
     checkDestroy(this.#destroyed);
@@ -344,6 +352,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Adds an attribute to the filter list.
    *
    * @param {string} attr - The attribute name to add.
+   * @since — v1.17.0
    */
   addAttributeFilter(attr) {
     checkDestroy(this.#destroyed);
@@ -356,6 +365,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Removes an attribute from the filter list.
    *
    * @param {string} attr - The attribute name to remove.
+   * @since — v1.17.0
    */
   removeAttributeFilter(attr) {
     checkDestroy(this.#destroyed);
@@ -369,6 +379,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {string} attr - The attribute name to check.
    * @returns {boolean} True if the attribute is being filtered.
+   * @since — v1.17.0
    */
   hasAttributeFilter(attr) {
     checkDestroy(this.#destroyed);
@@ -383,6 +394,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {boolean} [addDefault=false] - Whether to restore the default attribute filters after clearing.
    * @throws {TypeError} If `addDefault` is not a boolean.
+   * @since — v1.17.0
    */
   resetAttributeFilters(addDefault = false) {
     checkDestroy(this.#destroyed);
@@ -399,6 +411,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Registers a custom node size change handler to the internal size filter set.
    *
    * @param {NodeSizesEvent} handler - Function that compares old and new sizes.
+   * @since — v1.17.0
    */
   onSize(handler) {
     checkDestroy(this.#destroyed);
@@ -411,6 +424,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Unregisters a previously registered size handler from the internal filter set.
    *
    * @param {NodeSizesEvent} handler - The handler function to remove.
+   * @since — v1.17.0
    */
   offSize(handler) {
     checkDestroy(this.#destroyed);
@@ -424,6 +438,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @returns {Map<Element, { oldIsVisible: boolean; isVisible: boolean }>} Visibility comparison results.
    * @private
+   * @since — v1.17.0
    */
   _scrollDataUpdater() {
     const results = new Map();
@@ -442,6 +457,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Handles scroll events, calculates position-related statuses, and emits appropriate events.
    * @private
+   * @since — v1.17.0
    */
   _onScroll() {
     if (this.#destroyed) return;
@@ -504,6 +520,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {Element[]} [targets=[]] - List of elements involved in the size change.
    * @private
+   * @since — v1.17.0
    */
   _fixScroll(targets = []) {
     if (this.#destroyed) return;
@@ -594,6 +611,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Sets up a MutationObserver to watch for DOM changes and react accordingly to maintain scroll consistency.
    * @private
+   * @since — v1.17.0
    */
   _observeMutations() {
     this.#mutationObserver = new MutationObserver((mutations) => {
@@ -635,6 +653,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {NodeListOf<Element>|Element[]|HTMLCollection} elements - Elements to observe.
    * @private
+   * @since — v1.17.0
    */
   _observeResizes(elements) {
     // Add resize observer
@@ -676,6 +695,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {NodeListOf<Element>|Element} elements - Target element(s) to listen on.
    * @private
+   * @since — v1.17.0
    */
   _listenLoadEvents(elements) {
     if (this.#destroyed) return;
@@ -696,12 +716,16 @@ class TinySmartScroller extends TypedEventEmitter {
     });
   }
 
+  /**
+   * @since — v1.17.0
+   */
   get target() {
     return this.#target;
   }
 
   /**
    * Returns the internal scroll container element being monitored.
+   * @since — v1.17.0
    */
   get targetElement() {
     return this.#targetElement;
@@ -712,6 +736,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {Element} el - The DOM element to query.
    * @returns {NodeSizes|null} The old size, or undefined.
+   * @since — v1.17.0
    */
   getOldSize(el) {
     checkDestroy(this.#destroyed);
@@ -723,6 +748,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {Element} el - The DOM element to query.
    * @returns {NodeSizes|null} The new size, or undefined.
+   * @since — v1.17.0
    */
   getNewSize(el) {
     checkDestroy(this.#destroyed);
@@ -734,6 +760,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {Element} el - The DOM element to check.
    * @returns {boolean} True if visible, false if not, or undefined if not tracked.
+   * @since — v1.17.0
    */
   wasVisible(el) {
     checkDestroy(this.#destroyed);
@@ -745,6 +772,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {Element} el - The DOM element to check.
    * @returns {boolean} True if visible, false if not, or undefined if not tracked.
+   * @since — v1.17.0
    */
   isVisible(el) {
     checkDestroy(this.#destroyed);
@@ -756,6 +784,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {Element} el - The DOM element to check.
    * @returns {boolean} Visibility state from the previous timed check.
+   * @since — v1.17.0
    */
   wasTimedVisible(el) {
     checkDestroy(this.#destroyed);
@@ -767,6 +796,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {Element} el - The DOM element to check.
    * @returns {boolean} Visibility state from the current timed check.
+   * @since — v1.17.0
    */
   isTimedVisible(el) {
     checkDestroy(this.#destroyed);
@@ -777,6 +807,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Sets the extra scroll boundary margin used when determining if the user is at a "custom" bottom or top.
    *
    * @param {number} value - Pixels of additional margin to use.
+   * @since — v1.17.0
    */
   setExtraScrollBoundary(value) {
     checkDestroy(this.#destroyed);
@@ -789,6 +820,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns the current extra scroll boundary setting.
    *
    * @returns {number}
+   * @since — v1.17.0
    */
   getExtraScrollBoundary() {
     checkDestroy(this.#destroyed);
@@ -799,6 +831,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns the last known distance (in pixels) from the bottom of the scroll container.
    *
    * @returns {number}
+   * @since — v1.17.0
    */
   getLastKnownScrollBottomOffset() {
     checkDestroy(this.#destroyed);
@@ -807,6 +840,7 @@ class TinySmartScroller extends TypedEventEmitter {
 
   /**
    * Forces the scroll position to move to the very bottom of the target.
+   * @since — v1.17.0
    */
   scrollToBottom() {
     checkDestroy(this.#destroyed);
@@ -815,6 +849,7 @@ class TinySmartScroller extends TypedEventEmitter {
 
   /**
    * Forces the scroll position to move to the very top of the target.
+   * @since — v1.17.0
    */
   scrollToTop() {
     checkDestroy(this.#destroyed);
@@ -825,6 +860,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Checks if the user is within the defined extra scroll boundary from the bottom.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isAtCustomBottom() {
     checkDestroy(this.#destroyed);
@@ -835,6 +871,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Checks if the user is within the defined extra scroll boundary from the top.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isAtCustomTop() {
     checkDestroy(this.#destroyed);
@@ -845,6 +882,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user is currently scrolled to the bottom of the element.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isAtBottom() {
     checkDestroy(this.#destroyed);
@@ -855,6 +893,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user is currently scrolled to the top of the element.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isAtTop() {
     checkDestroy(this.#destroyed);
@@ -865,6 +904,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has already passed beyond the bottom boundary at some point.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isPastAtBottom() {
     checkDestroy(this.#destroyed);
@@ -875,6 +915,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has already passed beyond the top boundary at some point.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isPastAtTop() {
     checkDestroy(this.#destroyed);
@@ -885,6 +926,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has passed beyond the defined extra scroll boundary from the top at some point.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isPastAtCustomTop() {
     checkDestroy(this.#destroyed);
@@ -895,6 +937,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if the user has passed beyond the defined extra scroll boundary from the bottom at some point.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isPastAtCustomBottom() {
     checkDestroy(this.#destroyed);
@@ -905,6 +948,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns true if automatic scrolling is currently paused.
    *
    * @returns {boolean}
+   * @since — v1.17.0
    */
   isScrollPaused() {
     checkDestroy(this.#destroyed);
@@ -915,6 +959,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns whether the target is the window object.
    *
    * @returns {boolean} True if the scroll target is window, false otherwise.
+   * @since — v1.17.0
    */
   isWindow() {
     checkDestroy(this.#destroyed);
@@ -925,6 +970,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns whether the instance has been destroyed.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.17.0
    */
   isDestroyed() {
     return this.#destroyed;
@@ -934,6 +980,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns whether auto-scroll-to-bottom is enabled.
    *
    * @returns {boolean} True if auto-scroll is active, false otherwise.
+   * @since — v1.17.0
    */
   getAutoScrollBottom() {
     checkDestroy(this.#destroyed);
@@ -944,6 +991,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns whether MutationObserver is enabled.
    *
    * @returns {boolean} True if mutation observation is active, false otherwise.
+   * @since — v1.17.0
    */
   getObserveMutations() {
     checkDestroy(this.#destroyed);
@@ -954,6 +1002,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns whether layout shift protection is enabled.
    *
    * @returns {boolean} True if scroll preservation is active, false otherwise.
+   * @since — v1.17.0
    */
   getPreserveScrollOnLayoutShift() {
     checkDestroy(this.#destroyed);
@@ -964,6 +1013,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns the debounce delay in milliseconds used for scroll events.
    *
    * @returns {number} Debounce delay time.
+   * @since — v1.17.0
    */
   getDebounceTime() {
     checkDestroy(this.#destroyed);
@@ -974,6 +1024,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns the current number of matching elements observed inside the scroll target.
    *
    * @returns {number} Current count of matching elements.
+   * @since — v1.17.0
    */
   getElemAmount() {
     checkDestroy(this.#destroyed);
@@ -984,6 +1035,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns the previous known count of matching elements from the last update.
    *
    * @returns {number} Previous count of matching elements.
+   * @since — v1.17.0
    */
   getPrevElemAmount() {
     checkDestroy(this.#destroyed);
@@ -994,6 +1046,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * Returns the query selector string used to filter observed elements.
    *
    * @returns {string} The CSS selector string, or an empty string if none was provided.
+   * @since — v1.17.0
    */
   getQuerySelector() {
     checkDestroy(this.#destroyed);
@@ -1003,6 +1056,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Disconnects all listeners, observers, and clears memory structures.
    * Once destroyed, this instance should no longer be used.
+   * @since — v1.17.0
    */
   destroy() {
     if (this.#destroyed) return;

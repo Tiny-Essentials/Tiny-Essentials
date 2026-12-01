@@ -62,117 +62,186 @@ export class Stats {
     this.#options = Object.freeze({ ...options });
   }
 
-  /** @returns {string} Absolute path of the entry. */
+  /**
+   * @returns {string} Absolute path of the entry.
+   * @since — v1.29.0
+   */
   get path() {
     return this.#options.path;
   }
 
-  /** @returns {string} Base name of the entry. */
+  /**
+   * @returns {string} Base name of the entry.
+   * @since — v1.29.0
+   */
   get name() {
     return this.#options.name;
   }
 
-  /** @returns {number} Size in bytes, or `0` for directories. */
+  /**
+   * @returns {number} Size in bytes, or `0` for directories.
+   * @since — v1.29.0
+   */
   get size() {
     return this.#options.kind === 'directory' ? 0 : this.#options.size;
   }
 
-  /** @returns {number} POSIX permission bits. */
+  /**
+   * @returns {number} POSIX permission bits.
+   * @since — v1.29.0
+   */
   get mode() {
     return this.#options.mode;
   }
 
-  /** @returns {number} Owner user id. */
+  /**
+   * @returns {number} Owner user id.
+   * @since — v1.29.0
+   */
   get uid() {
     return this.#options.uid;
   }
 
-  /** @returns {number} Owner group id. */
+  /**
+   * @returns {number} Owner group id.
+   * @since — v1.29.0
+   */
   get gid() {
     return this.#options.gid;
   }
 
-  /** @returns {number} Inode number, or `0` when unsupported. */
+  /**
+   * @returns {number} Inode number, or `0` when unsupported.
+   * @since — v1.29.0
+   */
   get ino() {
     return this.#options.ino;
   }
 
-  /** @returns {number} Number of hard links. Always `1`. */
+  /**
+   * @returns {number} Number of hard links. Always `1`.
+   * @since — v1.29.0
+   */
   get nlink() {
     return 1;
   }
 
-  /** @returns {number} Last access time in milliseconds since the epoch. */
+  /**
+   * @returns {number} Last access time in milliseconds since the epoch.
+   * @since — v1.29.0
+   */
   get atimeMs() {
     return this.#options.atimeMs;
   }
 
-  /** @returns {number} Last modification time in milliseconds since the epoch. */
+  /**
+   * @returns {number} Last modification time in milliseconds since the epoch.
+   * @since — v1.29.0
+   */
   get mtimeMs() {
     return this.#options.mtimeMs;
   }
 
-  /** @returns {number} Creation time in milliseconds since the epoch. */
+  /**
+   * @returns {number} Creation time in milliseconds since the epoch.
+   * @since — v1.29.0
+   */
   get birthtimeMs() {
     return this.#options.birthtimeMs;
   }
 
-  /** @returns {Date} Last access time. */
+  /**
+   * @returns {Date} Last access time.
+   * @since — v1.29.0
+   */
   get atime() {
     return new Date(this.#options.atimeMs);
   }
 
-  /** @returns {Date} Last modification time. */
+  /**
+   * @returns {Date} Last modification time.
+   * @since — v1.29.0
+   */
   get mtime() {
     return new Date(this.#options.mtimeMs);
   }
 
-  /** @returns {Date} Change time. Alias of `mtime`. */
+  /**
+   * @returns {Date} Change time. Alias of `mtime`.
+   * @since — v1.29.0
+   */
   get ctime() {
     return new Date(this.#options.mtimeMs);
   }
 
-  /** @returns {Date} Creation time. */
+  /**
+   * @returns {Date} Creation time.
+   * @since — v1.29.0
+   */
   get birthtime() {
     return new Date(this.#options.birthtimeMs);
   }
 
-  /** @returns {boolean} `true` when the entry is a regular file. */
+  /**
+   * @returns {boolean} `true` when the entry is a regular file.
+   * @since — v1.29.0
+   */
   isFile() {
     return this.#options.kind === 'file';
   }
 
-  /** @returns {boolean} `true` when the entry is a directory. */
+  /**
+   * @returns {boolean} `true` when the entry is a directory.
+   * @since — v1.29.0
+   */
   isDirectory() {
     return this.#options.kind === 'directory';
   }
 
-  /** @returns {boolean} `true` when the entry is a symbolic link. */
+  /**
+   * @returns {boolean} `true` when the entry is a symbolic link.
+   * @since — v1.29.0
+   */
   isSymbolicLink() {
     return this.#options.kind === 'symbolic-link';
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isBlockDevice() {
     return false;
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isCharacterDevice() {
     return false;
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isFIFO() {
     return false;
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isSocket() {
     return false;
   }
 
-  /** @returns {number} The `st_mode` field, including the file type bits. */
+  /**
+   * @returns {number} The `st_mode` field, including the file type bits.
+   * @since — v1.29.0
+   */
   get modeWithType() {
     const type = this.isDirectory() ? FILE_TYPE.DIRECTORY : FILE_TYPE.FILE;
     return type | this.#options.mode;
@@ -199,42 +268,66 @@ export class Dirent {
     this.#kind = kind;
   }
 
-  /** @returns {string} Base name of the entry. */
+  /**
+   * @returns {string} Base name of the entry.
+   * @since — v1.29.0
+   */
   get name() {
     return this.#name;
   }
 
-  /** @returns {boolean} `true` when the entry is a regular file. */
+  /**
+   * @returns {boolean} `true` when the entry is a regular file.
+   * @since — v1.29.0
+   */
   isFile() {
     return this.#kind === 'file';
   }
 
-  /** @returns {boolean} `true` when the entry is a directory. */
+  /**
+   * @returns {boolean} `true` when the entry is a directory.
+   * @since — v1.29.0
+   */
   isDirectory() {
     return this.#kind === 'directory';
   }
 
-  /** @returns {boolean} `true` when the entry is a symbolic link. */
+  /**
+   * @returns {boolean} `true` when the entry is a symbolic link.
+   * @since — v1.29.0
+   */
   isSymbolicLink() {
     return this.#kind === 'symbolic-link';
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isBlockDevice() {
     return false;
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isCharacterDevice() {
     return false;
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isFIFO() {
     return false;
   }
 
-  /** @returns {boolean} Always `false`. */
+  /**
+   * @returns {boolean} Always `false`.
+   * @since — v1.29.0
+   */
   isSocket() {
     return false;
   }

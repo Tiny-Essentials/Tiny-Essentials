@@ -76,6 +76,9 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /** @type {boolean} */
   #destroyed = false;
 
+  /**
+   * @since — v1.28.5
+   */
   get destroyed() {
     return this.#destroyed;
   }
@@ -85,6 +88,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
    * @param {string} trackId - The SoundCloud track ID.
    * @returns {string} The thumbnail URL.
    * @throws {TypeError} If the trackId is not a valid string.
+   * @since — v1.28.5
    */
   static getThumbnailUrl(trackId) {
     if (typeof trackId !== 'string' || trackId.trim() === '') {
@@ -97,6 +101,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
    * Determines if this adapter can play the provided content.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the adapter can handle the content, false otherwise.
+   * @since — v1.28.5
    */
   static canHandle(content) {
     throw new Error('Method "canHandle" must be implemented by the subclass.');
@@ -105,6 +110,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Synchronously checks whether the media adapter is fully initialized and ready.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isReady() {
     checkDestroy(this.#destroyed);
@@ -114,6 +120,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isPaused() {
     checkDestroy(this.#destroyed);
@@ -123,6 +130,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isEnded() {
     checkDestroy(this.#destroyed);
@@ -132,6 +140,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Asynchronously waits until the content media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
+   * @since — v1.28.5
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -142,6 +151,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
    * Determines if this adapter can play the provided content.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the adapter can handle the content, false otherwise.
+   * @since — v1.28.5
    */
   canHandle(content) {
     checkDestroy(this.#destroyed);
@@ -152,6 +162,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
    * Starts or resumes playback of the provided content.
    * @param {MediaContent} content - The media content to play.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async play(content) {
     checkDestroy(this.#destroyed);
@@ -161,6 +172,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Pauses the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async pause() {
     checkDestroy(this.#destroyed);
@@ -170,6 +182,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Stops the playback completely and resets the internal platform state.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async stop() {
     checkDestroy(this.#destroyed);
@@ -180,6 +193,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
    * Seeks to a specific time in the media timeline.
    * @param {number} timeMs - The target time in milliseconds.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async seek(timeMs) {
     checkDestroy(this.#destroyed);
@@ -189,6 +203,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Checks whether the player is currently muted.
    * @returns {boolean|null} True if muted, false otherwise.
+   * @since — v1.28.5
    */
   isMuted() {
     checkDestroy(this.#destroyed);
@@ -198,6 +213,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -207,6 +223,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -216,6 +233,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Retrieves the current playback time from the underlying API.
    * @returns {number} The current time in milliseconds.
+   * @since — v1.28.5
    */
   getCurrentTime() {
     checkDestroy(this.#destroyed);
@@ -225,6 +243,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Gets the total duration of the content.
    * @returns {number} The total duration in milliseconds.
+   * @since — v1.28.5
    */
   getTotalDuration() {
     checkDestroy(this.#destroyed);
@@ -234,6 +253,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Gets the remaining time until the content ends.
    * @returns {number} The remaining time in milliseconds.
+   * @since — v1.28.5
    */
   getRemainingTime() {
     checkDestroy(this.#destroyed);
@@ -243,6 +263,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Gets the percentage of the content that has been played.
    * @returns {number} The percentage from 0 to 100.
+   * @since — v1.28.5
    */
   getPlaybackPercentage() {
     checkDestroy(this.#destroyed);
@@ -252,6 +273,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Retrieves a consolidated object containing all time-related metrics for the current media content.
    * @returns {ContentTimeData} An object containing total, current, remaining time, and playback percentage.
+   * @since — v1.28.5
    */
   getTimeData() {
     checkDestroy(this.#destroyed);
@@ -262,6 +284,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
    * Sets the playback volume for the underlying API.
    * @param {number} volume - The volume level from 0.0 to 1.0.
    * @returns {void}
+   * @since — v1.28.5
    */
   setVolume(volume) {
     checkDestroy(this.#destroyed);
@@ -271,6 +294,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Gets the playback volume for the underlying API.
    * @returns {number} - The volume level from 0.0 to 1.0.
+   * @since — v1.28.5
    */
   getVolume() {
     checkDestroy(this.#destroyed);
@@ -281,6 +305,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
    * @returns {Promise<ContentData>}
+   * @since — v1.28.5
    */
   async getContentData() {
     checkDestroy(this.#destroyed);
@@ -290,6 +315,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Cleans up the instance.
    * @returns {void}
+   * @since — v1.28.5
    */
   destroy() {
     if (this.#destroyed) return;

@@ -222,6 +222,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Retrieves a read-only copy of the valid system identifiers.
    * @returns {Readonly<SystemValue[]>} A read-only array of valid system values.
+   * @since — v1.29.0
    */
   static get VALID_SYSTEMS() {
     return Object.freeze([...TinyBrowserMonitor.#VALID_SYSTEMS]);
@@ -391,6 +392,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Initializes only the systems selected in the options.
+   * @since — v1.29.0
    */
   #initializeSelectedSystems() {
     if (this.#enabledSystems.has('connectivity')) {
@@ -447,6 +449,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Indicates whether the monitor has been destroyed.
    * @returns {boolean} True if the monitor has been destroyed, false otherwise.
+   * @since — v1.29.0
    */
   get isDestroyed() {
     return this.#isDestroyed;
@@ -455,6 +458,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current connectivity status.
    * @returns {Readonly<ConnectivityStatus>} A deep clone of the connectivity status.
+   * @since — v1.29.0
    */
   get connectivity() {
     checkDestroy(this.#isDestroyed);
@@ -464,6 +468,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current connection quality metrics.
    * @returns {Readonly<ConnectionQuality>} A deep clone of the quality metrics.
+   * @since — v1.29.0
    */
   get quality() {
     checkDestroy(this.#isDestroyed);
@@ -473,6 +478,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the collection of recent resource loading metrics.
    * @returns {Readonly<ResourceMetric[]>} A deep freeze of the resources array.
+   * @since — v1.29.0
    */
   get resources() {
     checkDestroy(this.#isDestroyed);
@@ -482,6 +488,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current battery status.
    * @returns {Readonly<BatteryStatus>} A deep clone of the battery status.
+   * @since — v1.29.0
    */
   get battery() {
     checkDestroy(this.#isDestroyed);
@@ -491,6 +498,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current viewport dimensions.
    * @returns {Readonly<WindowMetrics>} A deep clone of the window metrics.
+   * @since — v1.29.0
    */
   get windowMetrics() {
     checkDestroy(this.#isDestroyed);
@@ -500,6 +508,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current screen/monitor properties.
    * @returns {Readonly<ScreenMetrics>} A deep clone of the screen metrics.
+   * @since — v1.29.0
    */
   get screenMetrics() {
     checkDestroy(this.#isDestroyed);
@@ -509,6 +518,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current device hardware metrics.
    * @returns {Readonly<DeviceMetrics>} A deep clone of the device metrics.
+   * @since — v1.29.0
    */
   get device() {
     checkDestroy(this.#isDestroyed);
@@ -518,6 +528,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current frame rate metrics.
    * @type {FrameRateMetrics}
+   * @since — v1.29.0
    */
   get fps() {
     checkDestroy(this.#isDestroyed);
@@ -527,6 +538,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current performance metrics.
    * @returns {Readonly<PerformanceMetrics>} A deep clone of the performance metrics.
+   * @since — v1.29.0
    */
   get performance() {
     checkDestroy(this.#isDestroyed);
@@ -543,6 +555,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the current JavaScript heap memory usage.
    * @type {MemoryUsage}
+   * @since — v1.29.0
    */
   get memoryUsage() {
     checkDestroy(this.#isDestroyed);
@@ -552,6 +565,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns an array of all currently enabled systems.
    * @returns {Readonly<SystemValue[]>} A read-only array of enabled system identifiers.
+   * @since — v1.29.0
    */
   get enabledSystems() {
     checkDestroy(this.#isDestroyed);
@@ -563,6 +577,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
    * @param {SystemValue} system - The identifier of the system to check.
    * @returns {boolean} True if the system is enabled, false otherwise.
    * @throws {TypeError} If the provided system is not a string.
+   * @since — v1.29.0
    */
   has(system) {
     checkDestroy(this.#isDestroyed);
@@ -575,6 +590,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Returns the number of currently enabled systems.
    * @returns {number} The count of enabled systems.
+   * @since — v1.29.0
    */
   get size() {
     checkDestroy(this.#isDestroyed);
@@ -587,6 +603,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
    * @param {MemoryUsage} [memoryUsage=this.#memoryUsage] - The memory usage object.
    * @returns {MemoryHumanData} A formatted string containing used, total, and limit memory.
    * @throws {TypeError} If the provided format is invalid or if memoryUsage is malformed.
+   * @since — v1.29.0
    */
   getFormattedMemoryUsage(format, memoryUsage = this.#memoryUsage) {
     checkDestroy(this.#isDestroyed);
@@ -632,6 +649,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Initializes window size monitoring by listening to resize events.
+   * @since — v1.29.0
    */
   #setupWindowMonitoring() {
     window.addEventListener('resize', this.#handleWindowResize);
@@ -640,6 +658,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Updates the window metrics based on the current viewport state.
+   * @since — v1.29.0
    */
   #updateWindowMetrics() {
     this.#windowMetrics = {
@@ -651,6 +670,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Updates the screen metrics.
+   * @since — v1.29.0
    */
   #updateScreenMetrics() {
     this.#screenMetrics = {
@@ -675,6 +695,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Attaches event listeners to the window and connection APIs.
+   * @since — v1.29.0
    */
   #setupListeners() {
     window.addEventListener('online', this.#handleUpdate);
@@ -687,6 +708,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Initializes FPS monitoring to track rendering performance (GPU/CPU proxy).
+   * @since — v1.29.0
    */
   #setupFPSMonitoring() {
     let frameCount = 0;
@@ -715,6 +737,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Initializes hardware-specific metrics based on enabled systems.
+   * @since — v1.29.0
    */
   #setupDeviceMetrics() {
     // Initialize with default/empty values to maintain structure
@@ -769,6 +792,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Asynchronously initializes battery monitoring using the Battery Status API.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async #setupBatteryMonitoring() {
     if (navigator.getBattery) {
@@ -802,6 +826,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Initializes memory monitoring using the Performance Memory API.
+   * @since — v1.29.0
    */
   #setupMemoryUsage() {
     const memory = performance.memory;
@@ -828,6 +853,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Initializes and starts PerformanceObservers based on enabled systems.
    * @param {boolean} [enableAll=false] - If true, enables all performance observers.
+   * @since — v1.29.0
    */
   #setupPerformanceObservers(enableAll = false) {
     /** @type {({ key: SystemValue; type: string; callback: (list: PerformanceObserverEntryList) => void; })[]} */
@@ -861,6 +887,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Processes new resource performance entries and maintains the resource history.
    * @param {PerformanceObserverEntryList} list - The list of performance entries.
+   * @since — v1.29.0
    */
   #handleResourceEntry(list) {
     const entries = list.getEntries();
@@ -897,6 +924,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Processes paint-related performance entries to update paint timing metrics.
    * @param {PerformanceObserverEntryList} list - The list of performance entries.
+   * @since — v1.29.0
    */
   #handlePaintEntry(list) {
     list.getEntries().forEach((entry) => {
@@ -913,6 +941,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Extracts and updates navigation timing metrics from performance entries.
    * @param {PerformanceObserverEntryList} list - The list of performance entries.
+   * @since — v1.29.0
    */
   #handleNavigationEntry(list) {
     /** @type {PerformanceNavigationTiming} */
@@ -932,6 +961,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Processes layout shift entries to track Cumulative Layout Shift (CLS).
    * @param {PerformanceObserverEntryList} list - The list of performance entries.
+   * @since — v1.29.0
    */
   #handleLayoutShiftEntry(list) {
     list.getEntries().forEach((entry) => {
@@ -950,6 +980,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Updates the Largest Contentful Paint (LCP) value using the latest entry.
    * @param {PerformanceObserverEntryList} list - The list of performance entries.
+   * @since — v1.29.0
    */
   #handleLCPEntry(list) {
     const lastEntry = list.getEntries().pop();
@@ -963,6 +994,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Collects durations of long tasks to monitor main thread responsiveness.
    * @param {PerformanceObserverEntryList} list - The list of performance entries.
+   * @since — v1.29.0
    */
   #handleLongTaskEntry(list) {
     list.getEntries().forEach((entry) => {
@@ -989,6 +1021,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Updates the connectivity status.
+   * @since — v1.29.0
    */
   #updateConnectivity() {
     this.#connectivity = { isOnline: navigator.onLine };
@@ -997,6 +1030,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Updates the connection quality metrics using the Network Information API.
+   * @since — v1.29.0
    */
   #updateQualityMetrics() {
     if (navigator.connection) {
@@ -1016,6 +1050,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Validates the data structure and executes the callback and emitters.
    * @param {Event} [event] - The browser event object.
+   * @since — v1.29.0
    */
   #notify(event) {
     this.#validateInternalState();
@@ -1040,6 +1075,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Validates internal state to prevent runtime corruption.
    * @throws {TypeError} If internal state is inconsistent.
+   * @since — v1.29.0
    */
   #validateInternalState() {
     if (typeof this.#connectivity.isOnline !== 'boolean') {
@@ -1052,6 +1088,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Removes all listeners and observers to prevent memory leaks.
+   * @since — v1.29.0
    */
   destroy() {
     if (this.#isDestroyed) return;

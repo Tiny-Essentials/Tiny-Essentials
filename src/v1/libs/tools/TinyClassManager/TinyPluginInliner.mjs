@@ -47,6 +47,7 @@ class TinyPluginInliner {
    * @param {boolean} isNpm - Whether this code comes from an external NPM package.
    * @param {string|null} npmPackageName - The name of the NPM package, if applicable.
    * @returns {string} The code with all paths corrected.
+   * @since — v1.27.0
    */
   _rewritePathsInString(code, sourceDir, isNpm, npmPackageName) {
     /**
@@ -117,6 +118,7 @@ class TinyPluginInliner {
    * @private
    * @param {string} code - The source code to parse.
    * @returns {string} The code with imports and typedefs removed.
+   * @since — v1.27.0
    */
   _extractAndHoist(code) {
     let processedCode = code;
@@ -143,6 +145,7 @@ class TinyPluginInliner {
    * @param {string} code - The raw plugin code.
    * @param {string} pluginName - The name of the plugin class/variable.
    * @returns {string} The formatted plugin code.
+   * @since — v1.27.0
    */
   _formatPluginCode(code, pluginName) {
     let cleanCode = code;
@@ -168,6 +171,7 @@ class TinyPluginInliner {
    * Executes the build process.
    *
    * @returns {Promise<void>}
+   * @since — v1.27.0
    */
   async build() {
     try {

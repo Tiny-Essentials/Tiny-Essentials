@@ -204,6 +204,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The registry that deduplicates concurrent downloads.
    * @returns {typeof TinyMediaMirror} The shared mirror registry.
+   * @since — v1.29.2
    */
   static get TinyMediaMirror() {
     return TinyMediaMirror;
@@ -224,6 +225,7 @@ class TinyMediaLoader extends TypedEmitter {
    * The uppercase tag name of the element this loader manages.
    * Subclasses must override it so the constructor can validate adopted elements.
    * @returns {string} The uppercase tag name, or an empty string when the subclass does not override it.
+   * @since — v1.29.1
    */
   static get tagName() {
     return '';
@@ -415,6 +417,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {K} name - The event name.
    * @param {Parameters<MediaLoaderEvents[K]>} args - The event arguments.
    * @returns {boolean} True when the event had listeners.
+   * @since — v1.29.1
    */
   emit(name, ...args) {
     const result = super.emit(name, ...args);
@@ -427,6 +430,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Whether concurrent loads of the same source share a single download.
    * @returns {boolean} True when mirroring is enabled.
+   * @since — v1.29.2
    */
   get mirror() {
     return this.#mirror;
@@ -435,6 +439,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Whether the last download was served by another loader.
    * @returns {boolean} True when the payload was shared by a mirrored download.
+   * @since — v1.29.2
    */
   get mirrored() {
     return this.#mirrored;
@@ -443,6 +448,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The HTTP response received from the media resource.
    * @returns {Response|null} The response object, or null if no response has been received yet.
+   * @since — v1.29.2
    */
   get response() {
     return this.#response;
@@ -451,6 +457,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The HTTP response received from the preliminary HEAD request.
    * @returns {Response|null} The response object, or null if no HEAD request was performed or received.
+   * @since — v1.29.2
    */
   get headResponse() {
     return this.#headResponse;
@@ -459,6 +466,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Whether to perform a HEAD request to fetch HTTP headers before downloading.
    * @returns {boolean}
+   * @since — v1.29.2
    */
   get useHeadRequest() {
     return this.#useHeadRequest;
@@ -467,6 +475,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The object URL created for a streamed blob, when one exists.
    * @returns {string|null} The active object URL, or null when none was created.
+   * @since — v1.29.1
    */
   get objectUrl() {
     return this.#objectUrl;
@@ -475,6 +484,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The current source URL.
    * @returns {string} The current source URL, or an empty string when unset.
+   * @since — v1.29.1
    */
   get src() {
     return this.#src;
@@ -483,6 +493,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The internal object URL currently assigned to the element.
    * @returns {string|null} The object URL assigned internally, or null when the element uses the network source.
+   * @since — v1.29.1
    */
   get internalSrc() {
     return this.#internalSrc;
@@ -491,6 +502,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Whether the loader mirrors the original URL into the `original-src` attribute.
    * @returns {boolean} True when the attribute is managed by this loader.
+   * @since — v1.29.1
    */
   get originalSrc() {
     return this.#originalSrc;
@@ -500,6 +512,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Whether the loader decodes the image dimensions from the response headers
    * through the WebCodecs `ImageDecoder`.
    * @returns {boolean} True when early decoding is enabled.
+   * @since — v1.29.1
    */
   get earlyDecode() {
     return this.#earlyDecode;
@@ -508,6 +521,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Whether the loader progressively updates the media element while downloading.
    * @returns {boolean} True when progressive loading is enabled.
+   * @since — v1.29.2
    */
   get progressive() {
     return this.#progressive;
@@ -517,6 +531,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Updates the source URL and mirrors it into the DOM element.
    * @param {string} value - The new source URL.
    * @throws {TypeError} If `value` is not a string.
+   * @since — v1.29.1
    */
   set src(value) {
     if (typeof value !== 'string') {
@@ -538,6 +553,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Indicates whether the last load was cancelled through {@link TinyMediaLoader#abort}.
    * @returns {boolean} True when the in-flight load was aborted.
+   * @since — v1.29.1
    */
   get aborted() {
     return this.#aborted;
@@ -546,6 +562,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Indicates whether this loader currently holds a reference on a shared cache entry.
    * @returns {boolean} True while a cache reference is held.
+   * @since — v1.29.1
    */
   get cacheAcquired() {
     return this.#cacheAcquired;
@@ -554,6 +571,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Indicates whether an external `src` change triggers an automatic reload.
    * @returns {boolean} True when automatic reloading is enabled.
+   * @since — v1.29.1
    */
   get autoReload() {
     return this.#autoReload;
@@ -562,6 +580,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Indicates whether the last load was served from the cache.
    * @returns {boolean} True when the last load was a cache hit.
+   * @since — v1.29.1
    */
   get cacheHint() {
     return this.#cacheHint;
@@ -570,6 +589,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The epoch timestamp, in milliseconds, captured when the last load finished.
    * @returns {number} The end timestamp, or 0 when no load has finished yet.
+   * @since — v1.29.1
    */
   get endTime() {
     return this.#endTime;
@@ -578,6 +598,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The high resolution timestamp captured when the last load started.
    * @returns {number} The start timestamp, or 0 when no load has started yet.
+   * @since — v1.29.1
    */
   get startTime() {
     return this.#startTime;
@@ -586,6 +607,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The current lifecycle state.
    * @returns {string} One of the {@link TinyMediaLoader.MediaState} values.
+   * @since — v1.29.1
    */
   get state() {
     return this.#state;
@@ -594,6 +616,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The underlying DOM element (available after construction of the subclass).
    * @returns {HTMLMainElement|null} The managed element, or null before it is created.
+   * @since — v1.29.1
    */
   get element() {
     return this.#element;
@@ -602,6 +625,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * A defensive copy of the last known metadata.
    * @returns {MediaMetadata} A shallow copy that is safe for the caller to mutate.
+   * @since — v1.29.1
    */
   get metadata() {
     return { ...this.#metadata, httpHeaders: { ...this.#metadata.httpHeaders } };
@@ -610,6 +634,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The total size in bytes of the media downloaded through the streaming path.
    * @returns {number} The number of bytes streamed, or `0` when the media was not streamed.
+   * @since — v1.29.1
    */
   get resourceSize() {
     return this.#resourceSize;
@@ -617,6 +642,7 @@ class TinyMediaLoader extends TypedEmitter {
 
   /**
    * @returns {boolean} True while the media is loading.
+   * @since — v1.29.1
    */
   get isLoading() {
     return this.#state === TinyMediaLoader.MediaState.LOADING;
@@ -624,6 +650,7 @@ class TinyMediaLoader extends TypedEmitter {
 
   /**
    * @returns {boolean} True when the media has finished loading.
+   * @since — v1.29.1
    */
   get isLoaded() {
     return this.#state === TinyMediaLoader.MediaState.LOADED;
@@ -631,6 +658,7 @@ class TinyMediaLoader extends TypedEmitter {
 
   /**
    * @returns {boolean} True when the last load failed.
+   * @since — v1.29.1
    */
   get hasError() {
     return this.#state === TinyMediaLoader.MediaState.ERROR;
@@ -639,6 +667,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The active progress tracker, or null when the load has not started.
    * @returns {TinyMediaProgress|null}
+   * @since — v1.29.1
    */
   get progress() {
     return this.#progress;
@@ -647,6 +676,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The shared memory cache, or null when disabled.
    * @returns {TinyMediaCache|null}
+   * @since — v1.29.1
    */
   get cache() {
     return this.#cache;
@@ -655,6 +685,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * @param {TinyMediaCache|null} value - The new cache instance.
    * @throws {TypeError} If `value` is neither a TinyMediaCache nor null.
+   * @since — v1.29.1
    */
   set cache(value) {
     if (value !== null && !(value instanceof TinyMediaCache)) {
@@ -666,6 +697,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * The AbortController bound to the current load.
    * @returns {AbortController}
+   * @since — v1.29.1
    */
   get signal() {
     if (!this.#controller) {
@@ -678,6 +710,7 @@ class TinyMediaLoader extends TypedEmitter {
    * The request body forwarded to the transport. It is ignored by `GET` and
    * `HEAD`, which the Fetch specification forbids from carrying a body.
    * @returns {BodyInit|undefined}
+   * @since — v1.29.2
    */
   get body() {
     return this.#body;
@@ -685,6 +718,7 @@ class TinyMediaLoader extends TypedEmitter {
 
   /**
    * @param {BodyInit|undefined} value - The request body.
+   * @since — v1.29.2
    */
   set body(value) {
     this.#body = value;
@@ -693,6 +727,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Whether another loader is already downloading the current source.
    * @returns {boolean} True when a mirrored download is in flight.
+   * @since — v1.29.2
    */
   get pending() {
     return TinyMediaMirror.has(this.#mirrorKey(this.#src));
@@ -702,6 +737,7 @@ class TinyMediaLoader extends TypedEmitter {
    * The fetch implementation used to download the media.
    * Subclasses may override it to inject a custom transport.
    * @returns {typeof globalThis.fetch} The fetch implementation.
+   * @since — v1.29.2
    */
   get _fetch() {
     return this.#fetch;
@@ -711,6 +747,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Replaces the fetch implementation used to download the media.
    * @param {typeof globalThis.fetch} implementation - The fetch implementation.
    * @throws {TypeError} If `implementation` is not a function.
+   * @since — v1.29.2
    */
   set _fetch(implementation) {
     if (typeof implementation !== 'function') {
@@ -723,6 +760,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Extra options forwarded to the fetch implementation.
    * Subclasses may override it to send headers, credentials or a body.
    * @returns {RequestInit} The fetch options.
+   * @since — v1.29.2
    */
   get _requestInit() {
     return this.#requestInit;
@@ -730,6 +768,7 @@ class TinyMediaLoader extends TypedEmitter {
 
   /**
    * @param {RequestInit} params - The fetch options.
+   * @since — v1.29.2
    */
   set _requestInit(params) {
     this.#requestInit = params;
@@ -747,6 +786,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @returns {boolean} True when the cache holds a live entry for the URL.
    * @throws {TypeError} If `src` is not a string.
    * @throws {Error} If the underlying cache was destroyed.
+   * @since — v1.29.2
    */
   isCached(src = this.#src) {
     if (typeof src !== 'string') {
@@ -761,6 +801,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Whether the current source is already available in the shared memory cache.
    * @returns {boolean} True when the current source can load without a network request.
+   * @since — v1.29.2
    */
   get cached() {
     return this.isCached();
@@ -772,6 +813,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @returns {import('./utils/TinyMediaCache.mjs').MediaCacheEntry|null} The cached entry, or null.
    * @throws {TypeError} If `src` is not a string.
    * @throws {Error} If the underlying cache was destroyed.
+   * @since — v1.29.2
    */
   peekCache(src = this.#src) {
     if (typeof src !== 'string') {
@@ -790,6 +832,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {string} mime - The MIME type (or prefix) that this decoder handles.
    * @param {DecoderCreator} callback - The factory function used to create the decoder.
    * @returns {void}
+   * @since — v1.29.2
    */
   _insertDecoder(mime, callback) {
     if (typeof mime !== 'string' || mime.length === 0) {
@@ -808,6 +851,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @returns {TinyMediaProgress} The freshly created and already started progress tracker.
    * @throws {TypeError} If `total` is not a finite number.
    * @throws {RangeError} If `total` is negative.
+   * @since — v1.29.1
    */
   _createProgress(total = 0) {
     if (typeof total !== 'number' || !Number.isFinite(total)) {
@@ -824,6 +868,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Emits a progress snapshot when a tracker is active.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _emitProgress() {
     if (this.#progress) {
@@ -842,6 +887,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {MediaMetadataType} type - The action type.
    * @returns {void}
    * @throws {TypeError} If `patch` is not a plain object.
+   * @since — v1.29.1
    */
   _emitMetadata(patch, type) {
     if (patch === null || typeof patch !== 'object') {
@@ -867,6 +913,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {EventListener} handler - The listener to register.
    * @returns {void}
    * @throws {TypeError} If any argument has an invalid type.
+   * @since — v1.29.1
    */
   _on(element, type, handler) {
     if (!(element instanceof HTMLElement)) {
@@ -889,6 +936,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {string[]} events - The DOM event names to forward.
    * @returns {void}
    * @throws {TypeError} If `events` is not an array of non-empty strings.
+   * @since — v1.29.1
    */
   _forwardEvents(element, events) {
     if (!Array.isArray(events)) {
@@ -910,6 +958,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Removes every forwarded DOM listener.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _detachEvents() {
     for (const off of this.#detachers) {
@@ -922,6 +971,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Starts loading the media and resolves with the final metadata.
    * @returns {Promise<MediaMetadata>} A promise that resolves with the final metadata of the loaded media.
    * @throws {Error} If the loader was destroyed or has no source.
+   * @since — v1.29.1
    */
   async load() {
     if (this.#state === TinyMediaLoader.MediaState.DESTROYED) {
@@ -970,6 +1020,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Resets the state machine and loads the current source again.
    * @returns {Promise<MediaMetadata>} A promise that resolves with the metadata of the new load.
    * @throws {Error} If the loader is loading or was destroyed.
+   * @since — v1.29.1
    */
   async reload() {
     if (this.#state === TinyMediaLoader.MediaState.LOADING) {
@@ -986,6 +1037,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Cancels the in-flight load, if any.
    * @returns {boolean} True when a load was cancelled.
+   * @since — v1.29.1
    */
   abort() {
     if (this.#state !== TinyMediaLoader.MediaState.LOADING) {
@@ -1004,6 +1056,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @returns {TinyMediaLoader<HTMLMainElement>} The current instance for chaining.
    * @throws {TypeError} If `container` is not an HTMLElement.
    * @throws {Error} If the element has not been created yet.
+   * @since — v1.29.1
    */
   mount(container) {
     if (!(container instanceof HTMLElement)) {
@@ -1019,6 +1072,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Releases every resource and detaches all listeners.
    * @returns {void}
+   * @since — v1.29.1
    */
   destroy() {
     if (this.#state === TinyMediaLoader.MediaState.DESTROYED) {
@@ -1048,6 +1102,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Subclasses must call this inside `_startLoad`.
    * @protected
    * @returns {HTMLMainElement}
+   * @since — v1.29.1
    */
   _resolveElement() {
     if (!this.#element) {
@@ -1063,6 +1118,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {HTMLMainElement} element - The element to expose through `element`.
    * @returns {void}
    * @throws {TypeError} If `element` is not an HTMLElement.
+   * @since — v1.29.1
    */
   _setElement(element) {
     if (!(element instanceof HTMLElement)) {
@@ -1078,6 +1134,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {boolean} value - The cache hint.
    * @returns {void}
    * @throws {TypeError} If `value` is not a boolean.
+   * @since — v1.29.1
    */
   _setCacheHint(value) {
     if (typeof value !== 'boolean') {
@@ -1095,6 +1152,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {string|null} url - The object URL assigned internally, or null to clear it.
    * @returns {void}
    * @throws {TypeError} If `url` is neither a string nor null.
+   * @since — v1.29.1
    */
   _setInternalSrc(url) {
     if (url !== null && typeof url !== 'string') {
@@ -1111,6 +1169,7 @@ class TinyMediaLoader extends TypedEmitter {
    * object URL is active, and removes it otherwise. The attribute is skipped
    * when the loader was created with `originalSrc: false`.
    * @returns {void}
+   * @since — v1.29.1
    */
   #syncOriginalSrc() {
     const element = this.#element;
@@ -1135,6 +1194,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @returns {Promise<void>} Resolves once the media is ready.
    * @throws {TypeError} If `element` is not an HTMLElement.
    * @throws {TypeError} If `readyEvent` is not a string.
+   * @since — v1.29.1
    */
   _waitForMedia(element, readyEvent = 'loadeddata') {
     if (!(element instanceof HTMLElement)) {
@@ -1181,6 +1241,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {Blob} blob - The downloaded blob.
    * @returns {string} The URL the element must use as its source.
    * @throws {TypeError} If `blob` is not a Blob.
+   * @since — v1.29.1
    */
   _cacheBlob(blob) {
     if (!(blob instanceof Blob)) {
@@ -1215,6 +1276,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {AbortSignal|null} [customSignal=null] - Signal to abort only the fetch without aborting the loader.
    * @returns {Promise<Blob>} The fully downloaded blob.
    * @throws {TypeError} If `url` is not a string.
+   * @since — v1.29.1
    */
   async _downloadStream(url, onChunk, startByte = 0, customSignal = null) {
     if (typeof url !== 'string') {
@@ -1259,6 +1321,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {AbortSignal|null} [customSignal=null] - Signal to abort only the fetch without aborting the loader.
    * @returns {Promise<Blob>} The fully downloaded blob.
    * @throws {Error} If the request fails or the body is not readable.
+   * @since — v1.29.2
    */
   async #download(url, onChunk, startByte = 0, customSignal = null) {
     if (typeof url !== 'string') {
@@ -1415,6 +1478,7 @@ class TinyMediaLoader extends TypedEmitter {
    * "the same resource" means.
    * @param {string} url - The media URL.
    * @returns {string} The normalized registry key.
+   * @since — v1.29.2
    */
   #mirrorKey(url) {
     if (!this.#cache?.ignoreSearch) {
@@ -1437,6 +1501,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {number} startByte - The byte offset of the request.
    * @param {AbortSignal|null} customSignal - The signal that aborts the request.
    * @returns {Promise<Blob>} The blob downloaded by the leading loader.
+   * @since — v1.29.2
    */
   async #mirrorStream(entry, url, onChunk, startByte, customSignal) {
     /** @type {BlobPart[]} */
@@ -1488,6 +1553,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {TinyMediaProgress} progress - The tracker advanced by every replayed chunk.
    * @param {((chunk: BlobPart, chunks: BlobPart[]) => void)|undefined} onChunk - The chunk callback.
    * @returns {void}
+   * @since — v1.29.2
    */
   #applyEvent(event, chunks, progress, onChunk) {
     if (event.name === 'metadata') {
@@ -1518,6 +1584,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {string} name - The event name.
    * @param {unknown[]} args - The original event arguments.
    * @returns {void}
+   * @since — v1.29.2
    */
   #replay(name, args) {
     this.#replaying = true;
@@ -1533,6 +1600,7 @@ class TinyMediaLoader extends TypedEmitter {
    * exposes exactly the same metadata as a local one.
    * @param {Blob} blob - The shared payload.
    * @returns {Promise<void>} Resolves once the probe consumed the header.
+   * @since — v1.29.2
    */
   async #probeBlob(blob) {
     this.#openDecoder(blob.type);
@@ -1551,6 +1619,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Failures are swallowed on purpose: early decoding is best-effort.
    * @param {string} type - The MIME type from the response headers.
    * @returns {void}
+   * @since — v1.29.1
    */
   #openDecoder(type) {
     if (!this.#earlyDecode) return;
@@ -1568,6 +1637,7 @@ class TinyMediaLoader extends TypedEmitter {
    * end of the stream (for example the frame count of an animated GIF) is
    * emitted before the decoder is torn down.
    * @returns {void}
+   * @since — v1.29.1
    */
   #closeDecoder() {
     if (!this.#decoder) {
@@ -1590,6 +1660,7 @@ class TinyMediaLoader extends TypedEmitter {
    * download path would have recorded, since no network request runs here.
    * @protected
    * @returns {import('./utils/TinyMediaCache.mjs').MediaCacheEntry|null}
+   * @since — v1.29.1
    */
   _acquireFromCache() {
     if (!this.#cache) {
@@ -1614,6 +1685,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Releases the reference held on the shared cache entry, when present.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _releaseFromCache() {
     if (this.#cache && this.#cacheAcquired) {
@@ -1626,6 +1698,7 @@ class TinyMediaLoader extends TypedEmitter {
    * The total time spent loading, in milliseconds.
    * @protected
    * @returns {number}
+   * @since — v1.29.1
    */
   _getLoadTime() {
     return this.#endTime - this.#startTime;
@@ -1635,6 +1708,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Uses the Resource Timing API to detect a cache hit.
    * @protected
    * @returns {boolean}
+   * @since — v1.29.1
    */
   _detectCache() {
     if (typeof performance === 'undefined' || typeof performance.getEntriesByName !== 'function') {
@@ -1655,6 +1729,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {number} size - The size in bytes.
    * @returns {void}
    * @throws {RangeError} If `size` is not a positive number.
+   * @since — v1.29.1
    */
   _setResourceSize(size) {
     if (typeof size !== 'number' || Number.isNaN(size) || size < 0) {
@@ -1669,6 +1744,7 @@ class TinyMediaLoader extends TypedEmitter {
    * keyed by absolute URL.
    * @protected
    * @returns {number} The size in bytes, or 0 when unavailable.
+   * @since — v1.29.1
    */
   _getResourceSize() {
     if (this.#resourceSize > 0) {
@@ -1691,6 +1767,7 @@ class TinyMediaLoader extends TypedEmitter {
    * otherwise the observer reports a false external change.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _flushMutations() {
     if (this.#observer) {
@@ -1704,6 +1781,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @param {Blob} blob - The blob to expose through an object URL.
    * @returns {string} The newly created object URL.
    * @throws {TypeError} If `blob` is not a Blob.
+   * @since — v1.29.1
    */
   _createObjectUrl(blob) {
     if (!(blob instanceof Blob)) {
@@ -1718,6 +1796,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Revokes the current object URL, if any.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _revokeObjectUrl() {
     if (this.#objectUrl) {
@@ -1730,6 +1809,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Creates a fresh AbortController for the current load and links its signal to
    * the coupled element, so aborting the signal stops the native download.
    * @returns {void}
+   * @since — v1.29.1
    */
   #createController() {
     this.#controller = new AbortController();
@@ -1740,6 +1820,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Builds a fresh metadata object for the current source. Every field is
    * explicit so a new property can never be forgotten here.
    * @returns {MediaMetadata} A zeroed metadata snapshot.
+   * @since — v1.29.1
    */
   #createMetadata() {
     return {
@@ -1762,6 +1843,7 @@ class TinyMediaLoader extends TypedEmitter {
    * very beginning of {@link TinyMediaLoader#load} so that a failed, aborted or
    * cached load can never leak its state into the next one.
    * @returns {void}
+   * @since — v1.29.1
    */
   #resetLoadState() {
     this.#aborted = false;
@@ -1781,6 +1863,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Applies a state transition and notifies the listeners.
    * @param {string} next - The next state.
    * @returns {void}
+   * @since — v1.29.1
    */
   #setState(next) {
     if (this.#state === next) {
@@ -1795,6 +1878,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Emits an `error` event without crashing when nobody is listening.
    * @param {Error} error - The error to report.
    * @returns {void}
+   * @since — v1.29.1
    */
   #emitError(error) {
     if (this.listenerCount('error') > 0) {
@@ -1806,6 +1890,7 @@ class TinyMediaLoader extends TypedEmitter {
    * Applies a new source value and emits `srcchange` when it differs.
    * @param {string} value - The candidate source URL.
    * @returns {boolean} True when the value actually changed.
+   * @since — v1.29.1
    */
   #applySrc(value) {
     if (value === this.#src) {
@@ -1824,6 +1909,7 @@ class TinyMediaLoader extends TypedEmitter {
    * was created with `originalSrc: true`, so a page that never opts into the
    * feature pays no cost for it.
    * @returns {void}
+   * @since — v1.29.1
    */
   #startObserver() {
     if (this.#observer || typeof MutationObserver === 'undefined' || !this.#element) {
@@ -1839,6 +1925,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Stops observing the element and drops every queued mutation.
    * @returns {void}
+   * @since — v1.29.1
    */
   #stopObserver() {
     if (this.#observer) {
@@ -1854,6 +1941,7 @@ class TinyMediaLoader extends TypedEmitter {
    * hold an object URL that this class created itself.
    * @param {MutationRecord[]} records - The records delivered by the observer.
    * @returns {void}
+   * @since — v1.29.1
    */
   #handleExternalSrcChange(records) {
     const element = this.#element;
@@ -1884,6 +1972,7 @@ class TinyMediaLoader extends TypedEmitter {
   /**
    * Builds the final metadata object.
    * @returns {MediaMetadata}
+   * @since — v1.29.1
    */
   #buildMetadata() {
     return {
@@ -1902,6 +1991,7 @@ class TinyMediaLoader extends TypedEmitter {
    * configured timeout, the current load operation is aborted and the promise rejects.
    * @param {Promise<*>} promise - The asynchronous operation to be guarded by the timeout.
    * @returns {Promise<*>} A promise that resolves with the original result or rejects on timeout.
+   * @since — v1.29.1
    */
   #withTimeout(promise) {
     if (this.#timeout <= 0) {
@@ -1936,6 +2026,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @abstract
    * @protected
    * @returns {HTMLMainElement}
+   * @since — v1.29.1
    */
   _createElement() {
     throw new Error('The "_createElement" method must be implemented by a subclass.');
@@ -1946,6 +2037,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @abstract
    * @protected
    * @returns {Promise<void>}
+   * @since — v1.29.1
    */
   _startLoad() {
     throw new Error('The "_startLoad" method must be implemented by a subclass.');
@@ -1956,6 +2048,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @abstract
    * @protected
    * @returns {MediaMetadataDetails} The media specific metadata details.
+   * @since — v1.29.1
    */
   _getMetadataDetails() {
     return { type: '', width: 0, height: 0, duration: 0, size: 0 };
@@ -1968,6 +2061,7 @@ class TinyMediaLoader extends TypedEmitter {
    * resources must override this method and call `super._abort()`.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _abort() {
     this._revokeObjectUrl();
@@ -1991,6 +2085,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @abstract
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _cleanup() {}
 }

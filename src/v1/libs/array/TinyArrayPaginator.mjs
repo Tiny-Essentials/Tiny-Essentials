@@ -39,6 +39,7 @@ class TinyArrayPaginator {
   /**
    * Gets current stored array.
    * @returns {ArrayItem[]|Set<ArrayItem>}
+   * @since — v1.21.0
    */
   get data() {
     return this.#data;
@@ -48,6 +49,7 @@ class TinyArrayPaginator {
    * Replaces the current data array.
    * @param {ArrayItem[]|Set<ArrayItem>} value - The new array to be used as the data source.
    * @throws {TypeError} If the provided value is not an array.
+   * @since — v1.21.0
    */
   set data(value) {
     if (!Array.isArray(value) && !(value instanceof Set))
@@ -58,6 +60,7 @@ class TinyArrayPaginator {
   /**
    * Gets the total number of items in the current data array.
    * @returns {number} Total number of stored items.
+   * @since — v1.21.0
    */
   get size() {
     return Array.isArray(this.#data) ? this.#data.length : this.#data.size;
@@ -83,6 +86,7 @@ class TinyArrayPaginator {
    *   - Object: key-value pairs for exact match, substring match, or RegExp
    *   - Function: custom filter function returning true for items to include
    * @returns {GetterResult<ArrayItem>}
+   * @since — v1.21.0
    */
   get({ page, perPage, filter }) {
     if (!Number.isInteger(page) || page < 1)

@@ -32,6 +32,7 @@ class TinyHtmlCanvas extends TinyHtmlTemplate {
    * @param {string} [type="2d"] - Context type ("2d", "webgl", etc.).
    * @param {any} [options={}] - Context options.
    * @returns {RenderingContext|null}
+   * @since — v1.24.1
    */
   getContext(type = '2d', options = {}) {
     if (typeof type !== 'string') {

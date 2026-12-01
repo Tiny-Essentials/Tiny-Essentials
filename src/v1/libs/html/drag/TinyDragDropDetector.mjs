@@ -52,6 +52,7 @@ class TinyDragDropDetector {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.12.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -114,6 +115,7 @@ class TinyDragDropDetector {
   /**
    * Returns the current target DOM element where the listeners are attached.
    * @returns {HTMLTarget}
+   * @since — v1.12.0
    */
   getTarget() {
     checkDestroy(this.#destroyed);
@@ -123,6 +125,7 @@ class TinyDragDropDetector {
   /**
    * Returns the CSS class applied during drag hover.
    * @returns {string}
+   * @since — v1.12.0
    */
   getHoverClass() {
     checkDestroy(this.#destroyed);
@@ -132,6 +135,7 @@ class TinyDragDropDetector {
   /**
    * Returns whether a drag operation is currently active over the target.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   isDragging() {
     checkDestroy(this.#destroyed);
@@ -141,6 +145,7 @@ class TinyDragDropDetector {
   /**
    * Returns whether the event listeners are currently bound to the target.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   bound() {
     checkDestroy(this.#destroyed);
@@ -151,6 +156,7 @@ class TinyDragDropDetector {
    * Binds the drag-and-drop event listeners to the target element.
    * Automatically called on instantiation.
    * @returns {void}
+   * @since — v1.12.0
    */
   #bindEvents() {
     if (this.#bound) return;
@@ -165,6 +171,7 @@ class TinyDragDropDetector {
   /**
    * Removes all previously attached drag-and-drop event listeners from the target.
    * @returns {void}
+   * @since — v1.12.0
    */
   #unbindEvents() {
     if (!this.#bound) return;
@@ -182,6 +189,7 @@ class TinyDragDropDetector {
    * @private
    * @param {DragEvent} event - The dragenter event.
    * @returns {void}
+   * @since — v1.12.0
    */
   _handleDragEnter(event) {
     event.preventDefault();
@@ -199,6 +207,7 @@ class TinyDragDropDetector {
    * @private
    * @param {DragEvent} event - The dragover event.
    * @returns {void}
+   * @since — v1.12.0
    */
   _handleDragOver(event) {
     event.preventDefault(); // Required to allow drop
@@ -215,6 +224,7 @@ class TinyDragDropDetector {
    * @private
    * @param {DragEvent} event - The dragleave event.
    * @returns {void}
+   * @since — v1.12.0
    */
   _handleDragLeave(event) {
     event.preventDefault();
@@ -234,6 +244,7 @@ class TinyDragDropDetector {
    * @private
    * @param {DragEvent} event - The drop event.
    * @returns {void}
+   * @since — v1.12.0
    */
   _handleDrop(event) {
     event.preventDefault();
@@ -254,6 +265,7 @@ class TinyDragDropDetector {
    * Destroys the detector instance, unbinding all event listeners and cleaning up.
    * Should be called when the detector is no longer needed to avoid memory leaks.
    * @returns {void}
+   * @since — v1.12.0
    */
   destroy() {
     if (this.#destroyed) return;

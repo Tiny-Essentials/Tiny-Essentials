@@ -54,6 +54,7 @@ class TinySimpleDice {
    * @param {string} expression - Mathematical expression to evaluate.
    * @returns {number} The calculated numeric result.
    * @private
+   * @since — v1.21.2
    */
   static _safeEvaluate(expression) {
     // Sanitize and validate only allowed math-safe characters
@@ -97,6 +98,7 @@ class TinySimpleDice {
    * @example
    * replaceValues("Attack: 2d4 + d8", [1, 3, 7]);
    * // → "Attack: 4 + 7"
+   * @since — v1.21.2
    */
   static replaceValues(input, values) {
     let index = 0;
@@ -148,6 +150,7 @@ class TinySimpleDice {
    * @example
    * tokenizeValues("2d4 - 1d8 + 7", [1, 3, 7]);
    * // → [4, "-", 7, "+", 7]
+   * @since — v1.21.2
    */
   static tokenizeValues(input, values) {
     // Tokenizer: numbers become numbers, operators become strings.
@@ -176,6 +179,7 @@ class TinySimpleDice {
    *   sides: { count: number, sides: number }[],
    *   modifiers: { index: number, original: string, expression: string }[]
    * }}
+   * @since — v1.21.2
    */
   static parseString(input) {
     if (typeof input !== 'string') {
@@ -257,6 +261,7 @@ class TinySimpleDice {
    * @param {DiceModifiersValues} values - Starting number (e.g., dice base value).
    * @param {{ expression: string, original: string }[]} modifiers - Parsed modifiers from TinySimpleDice.parseString.
    * @returns {ApplyDiceModifiersResult}
+   * @since — v1.21.2
    */
   static applyModifiers(values, modifiers) {
     if (
@@ -440,6 +445,7 @@ class TinySimpleDice {
    * @param {any[]|Set<any>} arr - The array or Set to get a random index from.
    * @returns {number} - Valid index for the array or Set.
    * @throws {TypeError} If the input is not an array or Set.
+   * @since — v1.21.2
    */
   static rollArrayIndex(arr) {
     const isArray = Array.isArray(arr);
@@ -456,6 +462,7 @@ class TinySimpleDice {
   /**
    * Maximum value the dice can roll.
    * @type {number}
+   * @since — v1.21.2
    */
   get maxValue() {
     return this.#maxValue;
@@ -465,6 +472,7 @@ class TinySimpleDice {
    * Set the maximum value the dice can roll.
    * @param {number} value - New maximum value (must be a non-negative integer)
    * @throws {TypeError} If value is not a non-negative integer
+   * @since — v1.21.2
    */
   set maxValue(value) {
     if (!Number.isInteger(value) || value < 0)
@@ -475,6 +483,7 @@ class TinySimpleDice {
   /**
    * Whether 0 is allowed as a result.
    * @type {boolean}
+   * @since — v1.21.2
    */
   get allowZero() {
     return this.#allowZero;
@@ -484,6 +493,7 @@ class TinySimpleDice {
    * Set whether 0 is allowed as a result.
    * @param {boolean} value - true to allow 0, false to disallow
    * @throws {TypeError} If value is not a boolean
+   * @since — v1.21.2
    */
   set allowZero(value) {
     if (typeof value !== 'boolean') throw new TypeError('allowZero must be a boolean.');
@@ -508,6 +518,7 @@ class TinySimpleDice {
   /**
    * Rolls the dice according to the configuration.
    * @returns {number} - Random number according to the dice configuration.
+   * @since — v1.21.2
    */
   roll() {
     const min = this.#allowZero ? 0 : 1;

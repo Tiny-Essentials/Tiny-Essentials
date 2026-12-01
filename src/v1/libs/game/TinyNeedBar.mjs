@@ -66,6 +66,7 @@ class TinyNeedBar {
    * Each factor is returned as a plain object to prevent direct mutation of the internal map.
    *
    * @returns {Record<string, BarFactor>} A record of all factors indexed by their key.
+   * @since — v1.21.1
    */
   get factors() {
     /** @type {Record<string, BarFactor>} */
@@ -80,6 +81,7 @@ class TinyNeedBar {
    * Returns the current percentage of the bar relative to the maximum value.
    *
    * @returns {number} Percentage from `0` to `100`.
+   * @since — v1.21.1
    */
   get currentPercent() {
     return (this.#currentValue / this.#maxValue) * 100;
@@ -90,6 +92,7 @@ class TinyNeedBar {
    * Ensures `currentValue` never exceeds the new maximum.
    *
    * @param {number} value - New maximum value.
+   * @since — v1.21.1
    */
   set maxValue(value) {
     if (typeof value !== 'number' || Number.isNaN(value) || value <= 0)
@@ -102,6 +105,7 @@ class TinyNeedBar {
    * Returns the maximum possible value of the bar.
    *
    * @returns {number} The maximum value.
+   * @since — v1.21.1
    */
   get maxValue() {
     return this.#maxValue;
@@ -112,6 +116,7 @@ class TinyNeedBar {
    * This value will never be below `0`.
    *
    * @returns {number} Current value (≥ 0).
+   * @since — v1.21.1
    */
   get currentValue() {
     return this.#currentValue;
@@ -122,6 +127,7 @@ class TinyNeedBar {
    * Automatically recalculates the `currentValue` (never below 0).
    *
    * @param {number} value - New infinite value.
+   * @since — v1.21.1
    */
   set infiniteValue(value) {
     if (typeof value !== 'number' || Number.isNaN(value))
@@ -136,6 +142,7 @@ class TinyNeedBar {
    * Unlike `currentValue`, this one can go below zero.
    *
    * @returns {number} Current infinite value.
+   * @since — v1.21.1
    */
   get infiniteValue() {
     return this.#infiniteValue;
@@ -165,6 +172,7 @@ class TinyNeedBar {
    * @param {string} key - The unique key of the factor.
    * @returns {BarFactor} The requested factor object.
    * @throws {Error} If the factor does not exist.
+   * @since — v1.21.1
    */
   getFactor(key) {
     if (typeof key !== 'string' || !key) throw new TypeError('Key must be a non-empty string.');
@@ -178,6 +186,7 @@ class TinyNeedBar {
    *
    * @param {string} key - The factor key to check.
    * @returns {boolean} `true` if the factor exists, otherwise `false`.
+   * @since — v1.21.1
    */
   hasFactor(key) {
     if (typeof key !== 'string' || !key) throw new TypeError('Key must be a non-empty string.');
@@ -190,6 +199,7 @@ class TinyNeedBar {
    * @param {string} key - Unique identifier for the factor.
    * @param {number} amount - Amount reduced per tick.
    * @param {number} [multiplier=1] - Multiplier applied to the amount.
+   * @since — v1.21.1
    */
   setFactor(key, amount, multiplier = 1) {
     if (typeof key !== 'string' || !key) throw new TypeError('Key must be a non-empty string.');
@@ -206,6 +216,7 @@ class TinyNeedBar {
    * @param {string} key - The factor key to remove.
    * @returns {boolean} Returns `true` if the factor existed and was successfully removed,
    *                    or `false` if the factor did not exist.
+   * @since — v1.21.1
    */
   removeFactor(key) {
     if (typeof key !== 'string' || !key) throw new TypeError('Key must be a non-empty string.');
@@ -218,6 +229,7 @@ class TinyNeedBar {
    *
    * @param {number} removedTotal - The total amount to remove from the bar during this tick.
    * @returns {TickResult} An object containing detailed information about the tick.
+   * @since — v1.21.1
    */
   #tick(removedTotal) {
     const prevValue = this.#infiniteValue;
@@ -240,6 +252,7 @@ class TinyNeedBar {
    * Executes one tick of decay, applying all active factors.
    *
    * @returns {TickResult}
+   * @since — v1.21.1
    */
   tick() {
     let removedTotal = 0;
@@ -254,6 +267,7 @@ class TinyNeedBar {
    *
    * @param {BarFactor} tempFactor - Temporary factor to apply only in this tick.
    * @returns {TickResult}
+   * @since — v1.21.1
    */
   tickWithTempFactor(tempFactor) {
     if (typeof tempFactor !== 'object' || tempFactor === null)
@@ -279,6 +293,7 @@ class TinyNeedBar {
    *
    * @param {BarFactor} factor - The single factor to apply.
    * @returns {TickResult}
+   * @since — v1.21.1
    */
   tickSingleFactor(factor) {
     if (typeof factor !== 'object' || factor === null)
@@ -299,6 +314,7 @@ class TinyNeedBar {
   /**
    * Serializes the current state of the need bar.
    * @returns {SerializedData}
+   * @since — v1.21.1
    */
   toJSON() {
     return {
@@ -313,6 +329,7 @@ class TinyNeedBar {
    * Restores a need bar from a serialized object.
    * @param {SerializedData} data
    * @returns {TinyNeedBar}
+   * @since — v1.21.1
    */
   static fromJSON(data) {
     const bar = new TinyNeedBar(data.maxValue, 0, 0);
@@ -328,6 +345,7 @@ class TinyNeedBar {
   /**
    * Creates a deep clone of this need bar.
    * @returns {TinyNeedBar}
+   * @since — v1.21.1
    */
   clone() {
     return TinyNeedBar.fromJSON(this.toJSON());
@@ -335,6 +353,7 @@ class TinyNeedBar {
 
   /**
    * Clear the factors map, clearing all factor data.
+   * @since — v1.21.1
    */
   clearFactors() {
     this.#factors.clear();

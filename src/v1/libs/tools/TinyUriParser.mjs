@@ -58,6 +58,7 @@ class TinyUriParser {
    * @param {(uri: string) => Data} parser - A function that extracts and returns the parsed data from the URI string.
    * @param {StringifyCallback<Type, Data>} stringify - A function used to convert the parsed data back into a URI string.
    * @returns {ParserPair<Type, Data>} An immutable tuple containing the type, validation checker, parser, and stringifier.
+   * @since — v1.29.0
    */
   static buildParserPair(type, conditions, parser, stringify) {
     return Object.freeze([
@@ -80,6 +81,7 @@ class TinyUriParser {
   /**
    * Indicates whether this instance has been destroyed.
    * @type {boolean}
+   * @since — v1.29.0
    */
   get isDestroyed() {
     return this.#isDestroyed;
@@ -94,6 +96,7 @@ class TinyUriParser {
   /**
    * Returns an array containing shallow copies of the registered parser pairs to prevent direct mutation of the internal set.
    * @type {Parser[]}
+   * @since — v1.29.0
    */
   get parsers() {
     checkDestroy(this.#isDestroyed);
@@ -104,6 +107,7 @@ class TinyUriParser {
   /**
    * Returns the total number of registered parser pairs.
    * @type {number}
+   * @since — v1.29.0
    */
   get size() {
     checkDestroy(this.#isDestroyed);
@@ -164,6 +168,7 @@ class TinyUriParser {
    * @param {string} uriString - The raw URI string to parse.
    * @returns {ReturnType<Parser[2]>} The parsed object.
    * @throws {TypeError | RangeError | Error} If the input is invalid or parsing fails.
+   * @since — v1.29.0
    */
   parse(uriString) {
     checkDestroy(this.#isDestroyed);
@@ -182,6 +187,7 @@ class TinyUriParser {
    * @param {ReturnType<Parser[2]>} parsedObject - The object returned by the parse method.
    * @returns {string} The reconstructed URI string.
    * @throws {TypeError | Error} If the object is invalid or no reconstructor is found.
+   * @since — v1.29.0
    */
   stringify(parsedObject) {
     checkDestroy(this.#isDestroyed);
@@ -205,6 +211,7 @@ class TinyUriParser {
   /**
    * Cleans up internal parsers and marks the instance as destroyed to prevent memory leaks.
    * @returns {void}
+   * @since — v1.29.0
    */
   destroy() {
     if (this.#isDestroyed) return;

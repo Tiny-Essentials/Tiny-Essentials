@@ -26,24 +26,36 @@ class TinyInventoryTrader {
 
   ///////////////////////////////////////////////
 
-  /** @returns {TinyInventory|null} The currently connected sender inventory. */
+  /**
+   * @returns {TinyInventory|null} The currently connected sender inventory.
+   * @since — v1.21.0
+   */
   get sender() {
     return this.#sender;
   }
 
-  /** @returns {TinyInventory|null} The currently connected receiver inventory. */
+  /**
+   * @returns {TinyInventory|null} The currently connected receiver inventory.
+   * @since — v1.21.0
+   */
   get receiver() {
     return this.#receiver;
   }
 
-  /** @param {TinyInventory} value Sets the sender inventory. */
+  /**
+   * @param {TinyInventory} value Sets the sender inventory.
+   * @since — v1.21.0
+   */
   set sender(value) {
     if (!(value instanceof TinyInventory) || !(this.receiver instanceof TinyInventory))
       throw new Error('Both sender and receiver must be TinyInventory instances.');
     this.#sender = value;
   }
 
-  /** @param {TinyInventory} value Sets the receiver inventory. */
+  /**
+   * @param {TinyInventory} value Sets the receiver inventory.
+   * @since — v1.21.0
+   */
   set receiver(value) {
     if (!(this.sender instanceof TinyInventory) || !(value instanceof TinyInventory))
       throw new Error('Both sender and receiver must be TinyInventory instances.');
@@ -69,6 +81,7 @@ class TinyInventoryTrader {
    * Connects the sender and receiver inventories for trading.
    * @param {TinyInventory} sender - Inventory to remove items from.
    * @param {TinyInventory} receiver - Inventory to add items to.
+   * @since — v1.21.0
    */
   connect(sender, receiver) {
     if (!(sender instanceof TinyInventory) || !(receiver instanceof TinyInventory))
@@ -79,6 +92,7 @@ class TinyInventoryTrader {
 
   /**
    * Disconnects the sender and receiver inventories, preventing further transfers.
+   * @since — v1.21.0
    */
   disconnect() {
     this.#sender = null;
@@ -88,6 +102,7 @@ class TinyInventoryTrader {
   /**
    * Inverts the sender and receiver roles.
    * Useful when performing bidirectional transfers.
+   * @since — v1.21.0
    */
   invert() {
     const sender = this.#sender;
@@ -103,6 +118,7 @@ class TinyInventoryTrader {
    * @returns {Partial<AddItemResult>} Remaining quantity that could NOT be transferred.
    * @throws {Error} If sender or receiver is not connected, item does not exist in sender,
    * or if strict mode is enabled and receiver has no space for full transfer.
+   * @since — v1.21.0
    */
   transferItem({
     slotIndex,
@@ -232,6 +248,7 @@ class TinyInventoryTrader {
    * Transfers multiple items at once.
    * @param {TransferItemCfg[]} items - Array of transfer configs (see transferItem options).
    * @returns {Partial<AddItemResult>[]} Array of remaining quantities for each item.
+   * @since — v1.21.0
    */
   transferMultiple(items) {
     return items.map((cfg) => this.transferItem(cfg));

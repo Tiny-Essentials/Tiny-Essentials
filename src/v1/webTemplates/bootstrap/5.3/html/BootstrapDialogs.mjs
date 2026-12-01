@@ -79,6 +79,7 @@ class BootstrapDialogs {
   /**
    * Gets a deep copy of the default configuration.
    * @returns {Object<string, CustomElementConfig>}
+   * @since — v1.28.19
    */
   static get defaultConfig() {
     return structuredClone(this.#defaultConfig);
@@ -88,6 +89,7 @@ class BootstrapDialogs {
    * Sets the entire default configuration.
    * @param {Object<string, CustomElementConfig>} config - The new default configuration.
    * @throws {TypeError} If the configuration is invalid.
+   * @since — v1.28.19
    */
   static set defaultConfig(config) {
     this._validateOptions(config);
@@ -98,6 +100,7 @@ class BootstrapDialogs {
    * Sets the Modal class constructor (e.g., Bootstrap's Modal).
    * @param {ModalClass} Modal - The Bootstrap Modal class constructor.
    * @throws {Error} If a Modal class has already been set.
+   * @since — v1.28.19
    */
   static set Modal(Modal) {
     if (BootstrapDialogs.#Modal !== null)
@@ -109,6 +112,7 @@ class BootstrapDialogs {
    * Gets the currently set Modal class constructor.
    * @returns {ModalClass} The currently configured Modal class.
    * @throws {Error} If no Modal class has been set.
+   * @since — v1.28.19
    */
   static get Modal() {
     if (BootstrapDialogs.#Modal === null) throw new Error('Modal class has not been initialized.');
@@ -120,6 +124,7 @@ class BootstrapDialogs {
    * @param {string} key - The key within #defaultConfig to update.
    * @param {CustomElementConfig} config - The partial or full configuration to merge.
    * @private
+   * @since — v1.28.19
    */
   static _updateConfigKey(key, config) {
     if (!(key in this.#defaultConfig)) {
@@ -146,73 +151,133 @@ class BootstrapDialogs {
 
   // --- Individual Configuration Setters ---
 
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set modalConfig(cfg) {
     this._updateConfigKey('modalConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get modalConfig() {
     return structuredClone(this.#defaultConfig.modalConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set headerConfig(cfg) {
     this._updateConfigKey('headerConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get headerConfig() {
     return structuredClone(this.#defaultConfig.headerConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set titleConfig(cfg) {
     this._updateConfigKey('titleConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get titleConfig() {
     return structuredClone(this.#defaultConfig.titleConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set closeBtnConfig(cfg) {
     this._updateConfigKey('closeBtnConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get closeBtnConfig() {
     return structuredClone(this.#defaultConfig.closeBtnConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set bodyConfig(cfg) {
     this._updateConfigKey('bodyConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get bodyConfig() {
     return structuredClone(this.#defaultConfig.bodyConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set footerConfig(cfg) {
     this._updateConfigKey('footerConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get footerConfig() {
     return structuredClone(this.#defaultConfig.footerConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set confirmBtnConfig(cfg) {
     this._updateConfigKey('confirmBtnConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get confirmBtnConfig() {
     return structuredClone(this.#defaultConfig.confirmBtnConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set cancelBtnConfig(cfg) {
     this._updateConfigKey('cancelBtnConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get cancelBtnConfig() {
     return structuredClone(this.#defaultConfig.cancelBtnConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set contentConfig(cfg) {
     this._updateConfigKey('contentConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get contentConfig() {
     return structuredClone(this.#defaultConfig.contentConfig);
   }
-  /** @param {CustomElementConfig} cfg */
+  /**
+   * @param {CustomElementConfig} cfg
+   * @since — v1.28.19
+   */
   static set dialogConfig(cfg) {
     this._updateConfigKey('dialogConfig', cfg);
   }
+  /**
+   * @since — v1.28.19
+   */
   static get dialogConfig() {
     return structuredClone(this.#defaultConfig.dialogConfig);
   }
@@ -220,6 +285,7 @@ class BootstrapDialogs {
   /**
    * Helper to forcefully clean up body styles injected by Bootstrap JS.
    * @returns {void}
+   * @since — v1.28.19
    */
   static _restoreBody() {
     const hasDialog = this._modalElement;
@@ -241,6 +307,7 @@ class BootstrapDialogs {
    * @param {CustomElementConfig} [defaultConfig] - The default configuration.
    * @param {CustomElementConfig} [userConfig] - The user customization.
    * @private
+   * @since — v1.28.19
    */
   static _applyCustomizations(element, defaultConfig, userConfig) {
     // Helper to normalize className into a flat array of strings
@@ -271,6 +338,7 @@ class BootstrapDialogs {
    * @param {ModalOptions} options - The options to validate.
    * @throws {TypeError} If validation fails.
    * @private
+   * @since — v1.28.19
    */
   static _validateOptions(options) {
     if (typeof options !== 'object' || options === null) {
@@ -335,6 +403,7 @@ class BootstrapDialogs {
    * @param {string} message - The text message to be displayed to the user.
    * @param {ModalOptions} [options={}] - Configuration options for the alert modal.
    * @returns {Promise<void>} A promise that resolves when the alert is closed.
+   * @since — v1.28.19
    */
   static async alert(message, options = {}) {
     const title = options.title ?? 'Alert';
@@ -347,6 +416,7 @@ class BootstrapDialogs {
    * @param {string} message - The question or message to be displayed to the user.
    * @param {ModalOptions} [options={}] - Configuration options for the confirmation modal.
    * @returns {Promise<boolean>} A promise that resolves with true if confirmed, or false if cancelled.
+   * @since — v1.28.19
    */
   static async confirm(message, options = {}) {
     const title = options.title ?? 'Confirm';
@@ -361,6 +431,7 @@ class BootstrapDialogs {
    * @param {string} [defaultValue=''] - The initial value for the input field.
    * @param {ModalOptions} [options={}] - Configuration options for the prompt modal.
    * @returns {Promise<string|null>} A promise that resolves with the input value, or null if cancelled.
+   * @since — v1.28.19
    */
   static async prompt(message, defaultValue = '', options = {}) {
     const title = options.title ?? 'Prompt';
@@ -389,6 +460,7 @@ class BootstrapDialogs {
    * @param {string} [message='Processing...'] - The text to display while the loading state is active.
    * @param {CustomElementConfig} [config] - Customization for the loading message element.
    * @returns {void}
+   * @since — v1.28.19
    */
   static showLoading(message = 'Processing...', config = {}) {
     // Base configuration for the loading text
@@ -460,6 +532,7 @@ class BootstrapDialogs {
   /**
    * Hides and destroys the active loading overlay.
    * @returns {void}
+   * @since — v1.28.19
    */
   static hideLoading() {
     if (this._loadingInstance) {
@@ -485,6 +558,7 @@ class BootstrapDialogs {
    * @param {string|null} [cancelText='Cancel'] - The text for the cancel button.
    * @param {ModalOptions} [options={}] - Configuration options for customization.
    * @returns {HTMLElement} The constructed modal element.
+   * @since — v1.28.19
    */
   static _buildModalElement(
     titleText,
@@ -569,6 +643,7 @@ class BootstrapDialogs {
   /**
    * Clean up any existing modal and resolve its promise.
    * @returns {void}
+   * @since — v1.28.19
    */
   static _cleanup() {
     if (this._activeKeydownHandler) {
@@ -610,6 +685,7 @@ class BootstrapDialogs {
    * @param {'alert'|'confirm'|'prompt'} [type='alert'] - The type of dialog being shown.
    * @param {ModalOptions} [options={}] - Configuration options for customization.
    * @returns {Promise<any>} A promise that resolves with the user's action.
+   * @since — v1.28.19
    */
   static _show(
     title,

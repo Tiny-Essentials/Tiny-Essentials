@@ -21,6 +21,9 @@ class TinyTextDiffer {
   /** @type {boolean} */
   #destroyed = false;
 
+  /**
+   * @since — v1.25.1
+   */
   get destroyed() {
     return this.#destroyed;
   }
@@ -28,6 +31,7 @@ class TinyTextDiffer {
   /**
    * Retrieves a shallow copy of the current history array.
    * @returns {string[]}
+   * @since — v1.25.1
    */
   get history() {
     checkDestroy(this.#destroyed);
@@ -37,6 +41,7 @@ class TinyTextDiffer {
   /**
    * Overwrites the current history array, ensuring all elements are valid strings.
    * @param {string[]} history
+   * @since — v1.25.1
    */
   set history(history) {
     checkDestroy(this.#destroyed);
@@ -53,6 +58,7 @@ class TinyTextDiffer {
   /**
    * Gets the total number of versions currently stored in the history.
    * @returns {number}
+   * @since — v1.25.1
    */
   get size() {
     checkDestroy(this.#destroyed);
@@ -71,6 +77,7 @@ class TinyTextDiffer {
    * @param {any} index
    * @throws {TypeError}
    * @returns {void}
+   * @since — v1.25.1
    */
   #checkIndex(index) {
     if (typeof index !== 'number') {
@@ -82,6 +89,7 @@ class TinyTextDiffer {
    * @param {any} text
    * @throws {TypeError}
    * @returns {void}
+   * @since — v1.25.1
    */
   #checkText(text) {
     if (typeof text !== 'string') {
@@ -93,6 +101,7 @@ class TinyTextDiffer {
    * Retrieves the text string at the specified index.
    * @param {number} index
    * @returns {string}
+   * @since — v1.25.1
    */
   get(index) {
     checkDestroy(this.#destroyed);
@@ -107,6 +116,7 @@ class TinyTextDiffer {
    * Checks if a text string exists at the specified index.
    * @param {number} index
    * @returns {boolean}
+   * @since — v1.25.1
    */
   has(index) {
     checkDestroy(this.#destroyed);
@@ -118,6 +128,7 @@ class TinyTextDiffer {
    * Appends a new text string to the end of the history.
    * @param {string} text
    * @returns {void}
+   * @since — v1.25.1
    */
   add(text) {
     checkDestroy(this.#destroyed);
@@ -128,6 +139,7 @@ class TinyTextDiffer {
   /**
    * Removes and returns the last text string from the history.
    * @returns {string | undefined}
+   * @since — v1.25.1
    */
   remove() {
     checkDestroy(this.#destroyed);
@@ -139,6 +151,7 @@ class TinyTextDiffer {
    * @param {number} index
    * @param {string} text
    * @returns {void}
+   * @since — v1.25.1
    */
   addAt(index, text) {
     checkDestroy(this.#destroyed);
@@ -151,6 +164,7 @@ class TinyTextDiffer {
    * Removes the text string at the specified index position.
    * @param {number} index
    * @returns {boolean}
+   * @since — v1.25.1
    */
   removeAt(index) {
     checkDestroy(this.#destroyed);
@@ -164,6 +178,7 @@ class TinyTextDiffer {
   /**
    * Empties the entire history.
    * @returns {void}
+   * @since — v1.25.1
    */
   clear() {
     checkDestroy(this.#destroyed);
@@ -175,6 +190,7 @@ class TinyTextDiffer {
    * Each pair of indices (e.g., index1 and index2) will produce a DiffResult array.
    * @param {...number} indexes - An even number of indices to be compared in pairs.
    * @returns {(DiffResult[])[]} An array of DiffResult arrays for each compared pair.
+   * @since — v1.25.1
    */
   compare(...indexes) {
     checkDestroy(this.#destroyed);
@@ -214,6 +230,7 @@ class TinyTextDiffer {
    * @param {string} str1
    * @param {string} str2
    * @returns {DiffResult[]}
+   * @since — v1.25.1
    */
   _computeDiff(str1, str2) {
     /** @type {number} */
@@ -277,6 +294,7 @@ class TinyTextDiffer {
   /**
    * Cleans up internal references and marks the instance as destroyed to prevent memory leaks.
    * @returns {void}
+   * @since — v1.25.1
    */
   destroy() {
     if (this.#destroyed) return;

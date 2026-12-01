@@ -58,72 +58,108 @@ class TinyHtmlRangeInput extends TinyHtmlInput {
     if (autocomplete !== undefined) this.autocomplete = autocomplete;
   }
 
-  /** @param {number} value */
+  /**
+   * @param {number} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'number')
       throw new TypeError('TinyHtmlRangeInput: "value" must be a number.');
     this.setVal(value);
   }
 
-  /** @returns {number} */
+  /**
+   * @returns {number}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valNb();
   }
 
-  /** @param {number} min */
+  /**
+   * @param {number} min
+   * @since — v1.24.1
+   */
   set min(min) {
     if (typeof min !== 'number') throw new TypeError('TinyHtmlRangeInput: "min" must be a number.');
     this.setAttr('min', String(min));
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get min() {
     return this.attrNumber('min');
   }
 
-  /** @param {number} max */
+  /**
+   * @param {number} max
+   * @since — v1.24.1
+   */
   set max(max) {
     if (typeof max !== 'number') throw new TypeError('TinyHtmlRangeInput: "max" must be a number.');
     this.setAttr('max', String(max));
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get max() {
     return this.attrNumber('max');
   }
 
-  /** @param {number} step */
+  /**
+   * @param {number} step
+   * @since — v1.24.1
+   */
   set step(step) {
     if (typeof step !== 'number')
       throw new TypeError('TinyHtmlRangeInput: "step" must be a number.');
     this.setAttr('step', String(step));
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get step() {
     return this.attrNumber('step');
   }
 
-  /** @param {string} list */
+  /**
+   * @param {string} list
+   * @since — v1.24.1
+   */
   set list(list) {
     if (typeof list !== 'string')
       throw new TypeError('TinyHtmlRangeInput: "list" must be a string (datalist id).');
     this.setAttr('list', list);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get list() {
     return this.attrString('list');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyHtmlRangeInput: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }

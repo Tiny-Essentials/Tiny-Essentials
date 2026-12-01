@@ -77,104 +77,161 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
 
   // --- attributes ---
 
-  /** @param {string} src */
+  /**
+   * @param {string} src
+   * @since — v1.24.1
+   */
   set src(src) {
     if (typeof src !== 'string') throw new TypeError('TinyIframe: "src" must be a string.');
     this.setAttr('src', src);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get src() {
     return this.attrString('src');
   }
 
-  /** @param {string} srcdoc */
+  /**
+   * @param {string} srcdoc
+   * @since — v1.24.1
+   */
   set srcdoc(srcdoc) {
     if (typeof srcdoc !== 'string') throw new TypeError('TinyIframe: "srcdoc" must be a string.');
     this.setAttr('srcdoc', srcdoc);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get srcdoc() {
     return this.attrString('srcdoc');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string') throw new TypeError('TinyIframe: "name" must be a string.');
     this.setAttr('name', name);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {string} allow */
+  /**
+   * @param {string} allow
+   * @since — v1.24.1
+   */
   set allow(allow) {
     if (typeof allow !== 'string') throw new TypeError('TinyIframe: "allow" must be a string.');
     this.setAttr('allow', allow);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get allow() {
     return this.attrString('allow');
   }
 
-  /** @param {boolean} allowFullScreen */
+  /**
+   * @param {boolean} allowFullScreen
+   * @since — v1.24.1
+   */
   set allowFullScreen(allowFullScreen) {
     if (typeof allowFullScreen !== 'boolean')
       throw new TypeError('TinyIframe: "allowFullScreen" must be a boolean.');
     if (allowFullScreen) this.addProp('allowfullscreen');
     else this.removeProp('allowfullscreen');
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get allowFullScreen() {
     return this.hasProp('allowfullscreen');
   }
 
-  /** @param {boolean} browsingtopics */
+  /**
+   * @param {boolean} browsingtopics
+   * @since — v1.24.1
+   */
   set browsingtopics(browsingtopics) {
     if (typeof browsingtopics !== 'boolean')
       throw new TypeError('TinyIframe: "browsingtopics" must be a boolean.');
     if (browsingtopics) this.addProp('browsingtopics');
     else this.removeProp('browsingtopics');
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get browsingtopics() {
     return this.hasProp('browsingtopics');
   }
 
-  /** @param {boolean} credentialless */
+  /**
+   * @param {boolean} credentialless
+   * @since — v1.24.1
+   */
   set credentialless(credentialless) {
     if (typeof credentialless !== 'boolean')
       throw new TypeError('TinyIframe: "credentialless" must be a boolean.');
     if (credentialless) this.addProp('credentialless');
     else this.removeProp('credentialless');
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get credentialless() {
     return this.hasProp('credentialless');
   }
 
-  /** @param {string} csp */
+  /**
+   * @param {string} csp
+   * @since — v1.24.1
+   */
   set csp(csp) {
     if (typeof csp !== 'string') throw new TypeError('TinyIframe: "csp" must be a string.');
     this.setAttr('csp', csp);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get csp() {
     return this.attrString('csp');
   }
 
-  /** @param {string} sandbox */
+  /**
+   * @param {string} sandbox
+   * @since — v1.24.1
+   */
   set sandbox(sandbox) {
     if (typeof sandbox !== 'string')
       throw new TypeError('TinyIframe: "sandbox" must be a string (space-separated tokens).');
     this.setAttr('sandbox', sandbox);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get sandbox() {
     return this.attrString('sandbox');
   }
 
-  /** @param {string} referrerpolicy */
+  /**
+   * @param {string} referrerpolicy
+   * @since — v1.24.1
+   */
   set referrerpolicy(referrerpolicy) {
     const valid = [
       'no-referrer',
@@ -190,29 +247,44 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
       throw new TypeError(`TinyIframe: "referrerpolicy" must be one of: ${valid.join(', ')}.`);
     this.setAttr('referrerpolicy', referrerpolicy);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get referrerpolicy() {
     return this.attrString('referrerpolicy');
   }
 
-  /** @param {string} title */
+  /**
+   * @param {string} title
+   * @since — v1.24.1
+   */
   set title(title) {
     if (typeof title !== 'string') throw new TypeError('TinyIframe: "title" must be a string.');
     this.setAttr('title', title);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get title() {
     return this.attrString('title');
   }
 
-  /** @param {'lazy'|'eager'} loading */
+  /**
+   * @param {'lazy'|'eager'} loading
+   * @since — v1.24.1
+   */
   set loading(loading) {
     const valid = ['lazy', 'eager'];
     if (!valid.includes(loading))
       throw new TypeError(`TinyIframe: "loading" must be one of: ${valid.join(', ')}.`);
     this.setAttr('loading', loading);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get loading() {
     return this.attrString('loading');
   }

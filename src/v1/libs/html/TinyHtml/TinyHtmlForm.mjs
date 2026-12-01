@@ -100,17 +100,26 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     if (target !== undefined) this.target = target;
   }
 
-  /** @param {string} action */
+  /**
+   * @param {string} action
+   * @since — v1.24.1
+   */
   set action(action) {
     if (typeof action !== 'string') throw new TypeError('TinyForm: "action" must be a string.');
     if (action) this.setAttr('action', action);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get action() {
     return this.attrString('action');
   }
 
-  /** @param {'get'|'post'|'dialog'} method */
+  /**
+   * @param {'get'|'post'|'dialog'} method
+   * @since — v1.24.1
+   */
   set method(method) {
     if (typeof method !== 'string') throw new TypeError('TinyForm: "method" must be a string.');
     const valid = ['get', 'post', 'dialog'];
@@ -119,24 +128,36 @@ class TinyHtmlForm extends TinyHtmlTemplate {
       throw new TypeError(`TinyForm: "method" must be one of ${valid.join(', ')}.`);
     this.setAttr('method', norm);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get method() {
     return this.attrString('method');
   }
 
-  /** @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} enctype */
+  /**
+   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} enctype
+   * @since — v1.24.1
+   */
   set enctype(enctype) {
     const valid = ['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'];
     if (!valid.includes(enctype))
       throw new TypeError(`TinyForm: "enctype" must be one of ${valid.join(', ')}.`);
     this.setAttr('enctype', enctype);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get enctype() {
     return this.attrString('enctype');
   }
 
-  /** @param {string} charset */
+  /**
+   * @param {string} charset
+   * @since — v1.24.1
+   */
   set acceptCharset(charset) {
     if (typeof charset !== 'string')
       throw new TypeError('TinyForm: "acceptCharset" must be a string.');
@@ -144,68 +165,104 @@ class TinyHtmlForm extends TinyHtmlTemplate {
       console.warn('TinyForm: Only "UTF-8" is recommended for accept-charset.');
     this.setAttr('accept-charset', charset);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get acceptCharset() {
     return this.attrString('accept-charset');
   }
 
-  /** @param {'none'|'off'|'sentences'|'on'|'words'|'characters'} value */
+  /**
+   * @param {'none'|'off'|'sentences'|'on'|'words'|'characters'} value
+   * @since — v1.24.1
+   */
   set autocapitalize(value) {
     const valid = ['none', 'off', 'sentences', 'on', 'words', 'characters'];
     if (!valid.includes(value))
       throw new TypeError(`TinyForm: "autocapitalize" must be one of ${valid.join(', ')}.`);
     this.setAttr('autocapitalize', value);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocapitalize() {
     return this.attrString('autocapitalize');
   }
 
-  /** @param {'on'|'off'} value */
+  /**
+   * @param {'on'|'off'} value
+   * @since — v1.24.1
+   */
   set autocomplete(value) {
     if (!['on', 'off'].includes(value))
       throw new TypeError('TinyForm: "autocomplete" must be "on" or "off".');
     this.setAttr('autocomplete', value);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string') throw new TypeError('TinyForm: "name" must be a string.');
     if (name.trim() === '') throw new TypeError('TinyForm: "name" cannot be empty.');
     this.setAttr('name', name);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {string} rel */
+  /**
+   * @param {string} rel
+   * @since — v1.24.1
+   */
   set rel(rel) {
     if (typeof rel !== 'string') throw new TypeError('TinyForm: "rel" must be a string.');
     this.setAttr('rel', rel);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get rel() {
     return this.attrString('rel');
   }
 
-  /** @param {boolean} novalidate */
+  /**
+   * @param {boolean} novalidate
+   * @since — v1.24.1
+   */
   set novalidate(novalidate) {
     if (typeof novalidate !== 'boolean')
       throw new TypeError('TinyForm: "novalidate" must be a boolean.');
     if (novalidate) this.addProp('novalidate');
     else this.removeProp('novalidate');
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get novalidate() {
     return this.hasProp('novalidate');
   }
 
-  /** @param {string} target */
+  /**
+   * @param {string} target
+   * @since — v1.24.1
+   */
   set target(target) {
     if (typeof target !== 'string') throw new TypeError('TinyForm: "target" must be a string.');
     const validTargets = ['_self', '_blank', '_parent', '_top', '_unfencedTop'];
@@ -216,7 +273,10 @@ class TinyHtmlForm extends TinyHtmlTemplate {
       );
     this.setAttr('target', target);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get target() {
     return this.attrString('target');
   }
@@ -224,6 +284,7 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   /**
    * Programmatically submits the form.
    * @returns {this}
+   * @since — v1.24.1
    */
   submit() {
     this.el.submit();
@@ -233,6 +294,7 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   /**
    * Resets the form.
    * @returns {this}
+   * @since — v1.24.1
    */
   reset() {
     this.el.reset();

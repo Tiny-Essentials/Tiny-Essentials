@@ -95,6 +95,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * Validates if an event type is a reserved name for the internal lifecycle.
    * @param {string} type - The name of the event to validate.
    * @throws {TypeError} If the event name is in the reserved list.
+   * @since — v1.29.0
    */
   static #validateEventType(type) {
     if (type.startsWith('ww:')) {
@@ -119,6 +120,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
   /**
    * Indicates if the engine has been initialized.
    * @returns {boolean} True if started, false otherwise.
+   * @since — v1.29.0
    */
   get started() {
     return this.#started;
@@ -151,6 +153,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * @param {string} type - The identifier for the call.
    * @param {ApiHandlerCallback} callback - Function that processes the request and returns a payload.
    * @throws {TypeError} If callback is not a function.
+   * @since — v1.29.0
    */
   onApi(type, callback) {
     if (typeof callback !== 'function') throw new TypeError('Callback must be a function.');
@@ -161,6 +164,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * Removes a registered API handler.
    * @param {string} type - The identifier for the call.
    * @returns {boolean} True if the handler was removed.
+   * @since — v1.29.0
    */
   offApi(type) {
     return this.#apiHandlers.delete(type);
@@ -171,6 +175,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * @param {string} type - The identifier for the message type.
    * @param {MessageCallback} callback - The callback to execute.
    * @throws {TypeError} If callback is not a function.
+   * @since — v1.29.0
    */
   addMessageListener(type, callback) {
     if (typeof callback !== 'function') throw new TypeError('Callback must be a function.');
@@ -181,6 +186,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * Removes a message listener.
    * @param {string} type - The identifier for the message type.
    * @returns {boolean} True if the listener was removed.
+   * @since — v1.29.0
    */
   removeMessageListener(type) {
     return this.#messages.delete(type);
@@ -197,6 +203,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * @param {...any} args - The data content (only the first argument is used).
    * @returns {boolean} Always true when the message is dispatched.
    * @throws {TypeError} If type is not a string or data is invalid.
+   * @since — v1.29.0
    */
   emit(type, ...args) {
     const data = args[0];
@@ -220,6 +227,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * @param {number} [timeout=10000] - Maximum waiting time in milliseconds.
    * @returns {Promise<any>} A promise that resolves with the result object.
    * @throws {Error} If the timeout is reached.
+   * @since — v1.29.0
    */
   async emitApi(type, data, timeout = 10000) {
     const correlationId = crypto.randomUUID();
@@ -247,6 +255,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
    * Initializes the Web Worker event listeners.
    * @returns {void}
    * @throws {Error} If the engine has already been started.
+   * @since — v1.29.0
    */
   init() {
     if (this.#started) throw new Error('TinyWebWorkerEngine is already initialized.');

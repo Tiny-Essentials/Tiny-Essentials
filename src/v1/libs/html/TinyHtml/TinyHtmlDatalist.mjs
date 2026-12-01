@@ -37,7 +37,10 @@ class TinyHtmlDatalist extends TinyHtmlTemplate {
     if (options !== undefined) this.options = options;
   }
 
-  /** @param {Array<DatalistOption>} options */
+  /**
+   * @param {Array<DatalistOption>} options
+   * @since — v1.24.1
+   */
   set options(options) {
     if (!Array.isArray(options)) {
       throw new TypeError('TinyHtmlDatalist: "options" must be an array.');
@@ -49,7 +52,10 @@ class TinyHtmlDatalist extends TinyHtmlTemplate {
     }
   }
 
-  /** @returns {Array<DatalistOption>} */
+  /**
+   * @returns {Array<DatalistOption>}
+   * @since — v1.24.1
+   */
   get options() {
     return Array.from(this.el.children)
       .filter((child) => child instanceof HTMLOptionElement)
@@ -65,6 +71,7 @@ class TinyHtmlDatalist extends TinyHtmlTemplate {
    * @param {string} config.value - The value of the option (required).
    * @param {string} [config.label] - Optional label for accessibility or display.
    * @returns {HTMLOptionElement} The created <option> element.
+   * @since — v1.24.1
    */
   addOption({ value, label }) {
     if (typeof value !== 'string') {
@@ -85,6 +92,7 @@ class TinyHtmlDatalist extends TinyHtmlTemplate {
    * Removes an option by its value.
    * @param {string} value - The value of the option to remove.
    * @returns {boolean} True if an option was removed, false otherwise.
+   * @since — v1.24.1
    */
   removeOption(value) {
     if (typeof value !== 'string')

@@ -59,130 +59,199 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     if (!src && content) this.content = content;
   }
 
-  /** @param {string} src */
+  /**
+   * @param {string} src
+   * @since — v1.24.1
+   */
   set src(src) {
     if (typeof src !== 'string') throw new TypeError('TinyHtmlScript: "src" must be a string.');
     this.setAttr('src', src);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get src() {
     return this.attrString('src');
   }
 
-  /** @param {string} type */
+  /**
+   * @param {string} type
+   * @since — v1.24.1
+   */
   set type(type) {
     if (typeof type !== 'string') throw new TypeError('TinyHtmlScript: "type" must be a string.');
     this.setAttr('type', type);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get type() {
     return this.attrString('type');
   }
 
-  /** @param {boolean} async */
+  /**
+   * @param {boolean} async
+   * @since — v1.24.1
+   */
   set async(async) {
     if (typeof async !== 'boolean')
       throw new TypeError('TinyHtmlScript: "async" must be a boolean.');
     if (async && !this.src) throw new Error('TinyHtmlScript: "async" requires a "src" attribute.');
     this.toggleProp('async', async);
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get async() {
     return this.hasProp('async');
   }
 
-  /** @param {boolean} defer */
+  /**
+   * @param {boolean} defer
+   * @since — v1.24.1
+   */
   set defer(defer) {
     if (typeof defer !== 'boolean')
       throw new TypeError('TinyHtmlScript: "defer" must be a boolean.');
     if (defer && !this.src) throw new Error('TinyHtmlScript: "defer" requires a "src" attribute.');
     this.toggleProp('defer', defer);
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get defer() {
     return this.hasProp('defer');
   }
 
-  /** @param {string[]} blocking */
+  /**
+   * @param {string[]} blocking
+   * @since — v1.24.1
+   */
   set blocking(blocking) {
     for (const v of blocking) {
       if (v !== 'render') throw new Error(`TinyHtmlScript: invalid blocking token "${v}".`);
     }
     this.setAttr('blocking', blocking.join(' '));
   }
-  /** @returns {string[]|null} */
+  /**
+   * @returns {string[]|null}
+   * @since — v1.24.1
+   */
   get blocking() {
     const val = this.attrString('blocking');
     return val ? val.split(/\s+/) : null;
   }
 
-  /** @param {"anonymous"|"use-credentials"} crossorigin */
+  /**
+   * @param {"anonymous"|"use-credentials"} crossorigin
+   * @since — v1.24.1
+   */
   set crossorigin(crossorigin) {
     if (!['anonymous', 'use-credentials'].includes(crossorigin))
       throw new Error('TinyHtmlScript: "crossorigin" must be "anonymous" or "use-credentials".');
     this.setAttr('crossorigin', crossorigin);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get crossorigin() {
     return this.attrString('crossorigin');
   }
 
-  /** @param {"auto"|"high"|"low"} fetchpriority */
+  /**
+   * @param {"auto"|"high"|"low"} fetchpriority
+   * @since — v1.24.1
+   */
   set fetchpriority(fetchpriority) {
     if (!['auto', 'high', 'low'].includes(fetchpriority))
       throw new Error('TinyHtmlScript: "fetchpriority" must be "auto", "high", or "low".');
     this.setAttr('fetchpriority', fetchpriority);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get fetchpriority() {
     return this.attrString('fetchpriority');
   }
 
-  /** @param {string} integrity */
+  /**
+   * @param {string} integrity
+   * @since — v1.24.1
+   */
   set integrity(integrity) {
     if (!this.src) throw new Error('TinyHtmlScript: "integrity" requires "src".');
     if (typeof integrity !== 'string')
       throw new TypeError('TinyHtmlScript: "integrity" must be a string.');
     this.setAttr('integrity', integrity);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get integrity() {
     return this.attrString('integrity');
   }
 
-  /** @param {boolean} nomodule */
+  /**
+   * @param {boolean} nomodule
+   * @since — v1.24.1
+   */
   set nomodule(nomodule) {
     if (typeof nomodule !== 'boolean')
       throw new TypeError('TinyHtmlScript: "nomodule" must be a boolean.');
     this.toggleProp('nomodule', nomodule);
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get nomodule() {
     return this.hasProp('nomodule');
   }
 
-  /** @param {string} nonce */
+  /**
+   * @param {string} nonce
+   * @since — v1.24.1
+   */
   set nonce(nonce) {
     if (typeof nonce !== 'string') throw new TypeError('TinyHtmlScript: "nonce" must be a string.');
     this.setAttr('nonce', nonce);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get nonce() {
     return this.attrString('nonce');
   }
 
-  /** @param {string} referrerpolicy */
+  /**
+   * @param {string} referrerpolicy
+   * @since — v1.24.1
+   */
   set referrerpolicy(referrerpolicy) {
     if (typeof referrerpolicy !== 'string')
       throw new TypeError('TinyHtmlScript: "referrerpolicy" must be a string.');
     this.setAttr('referrerpolicy', referrerpolicy);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get referrerpolicy() {
     return this.attrString('referrerpolicy');
   }
 
-  /** @param {string} code */
+  /**
+   * @param {string} code
+   * @since — v1.24.1
+   */
   set content(code) {
     if (typeof code !== 'string')
       throw new TypeError('TinyHtmlScript: "content" must be a string.');
@@ -190,7 +259,10 @@ class TinyHtmlScript extends TinyHtmlTemplate {
       throw new Error('TinyHtmlScript: Cannot set inline content when "src" is defined.');
     this._preHtmlElem('content').textContent = code;
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get content() {
     return this._preHtmlElem('content').textContent || null;
   }

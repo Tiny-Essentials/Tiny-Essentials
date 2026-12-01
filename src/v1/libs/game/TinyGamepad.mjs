@@ -335,6 +335,7 @@ class TinyGamepad {
    * Add or update a special key mapping.
    * @param {string} char - The character to map.
    * @param {string} code - The corresponding key code.
+   * @since — v1.21.0
    */
   static addSpecialKey(char, code) {
     if (typeof char !== 'string')
@@ -349,6 +350,7 @@ class TinyGamepad {
   /**
    * Remove a special key mapping.
    * @param {string} char - The character to remove from mapping.
+   * @since — v1.21.0
    */
   static removeSpecialKey(char) {
     if (typeof char !== 'string')
@@ -362,6 +364,7 @@ class TinyGamepad {
    * Get the mapped code for a special character.
    * @param {string} char - The character to look up.
    * @returns {string | undefined} - The mapped code or undefined if not found.
+   * @since — v1.21.0
    */
   static getSpecialKey(char) {
     if (typeof char !== 'string')
@@ -374,6 +377,7 @@ class TinyGamepad {
   /**
    * Get all current special key mappings.
    * @returns {Record<string, string>}
+   * @since — v1.21.0
    */
   static getAllSpecialKeys() {
     return { ...TinyGamepad.#specialMap };
@@ -384,6 +388,7 @@ class TinyGamepad {
    * Example: "pudding" → ['KeyP', 'KeyU', 'KeyD', 'KeyD', 'KeyI', 'KeyN', 'KeyG']
    * @param {string} text - Input text.
    * @returns {string[]} Array of key codes.
+   * @since — v1.21.0
    */
   static stringToKeys(text) {
     if (typeof text !== 'string')
@@ -503,6 +508,7 @@ class TinyGamepad {
   /**
    * Initializes listeners for gamepad connection and disconnection.
    * Automatically detects and handles supported gamepads.
+   * @since — v1.21.0
    */
   #initGamepadEvents() {
     window.addEventListener('gamepadconnected', this.#gamepadConnected);
@@ -513,6 +519,7 @@ class TinyGamepad {
    * Internal callback when a gamepad is connected.
    * Starts polling and emits a "connected" event.
    * @param {Gamepad} gamepad
+   * @since — v1.21.0
    */
   #onGamepadConnect(gamepad) {
     if (this.#isDestroyed) return;
@@ -532,6 +539,7 @@ class TinyGamepad {
    * Internal callback when a gamepad is disconnected.
    * Cancels polling and emits a "disconnected" event.
    * @param {Gamepad} gamepad
+   * @since — v1.21.0
    */
   #onGamepadDisconnect(gamepad) {
     if (this.#isDestroyed) return;
@@ -547,6 +555,7 @@ class TinyGamepad {
 
   /**
    * Starts the polling loop for tracking gamepad state.
+   * @since — v1.21.0
    */
   #startPolling() {
     const loop = () => {
@@ -559,6 +568,7 @@ class TinyGamepad {
 
   /**
    * Compares and emits input changes from buttons and axes on the gamepad.
+   * @since — v1.21.0
    */
   #checkGamepadState() {
     if (this.#isDestroyed) return;
@@ -783,6 +793,7 @@ class TinyGamepad {
 
   /**
    * Initializes keyboard and mouse event listeners to emulate input behavior.
+   * @since — v1.21.0
    */
   #initKeyboardMouse() {
     // Keyboard
@@ -837,6 +848,7 @@ class TinyGamepad {
    *  - Payload injection for callbacks with contextual data
    *
    * @param {InputEvents|InputAnalogEvents} settings - Input event data containing key, value, type, etc.
+   * @since — v1.21.0
    */
   #handleInput(settings) {
     if (this.#isDestroyed) return;
@@ -1113,6 +1125,7 @@ class TinyGamepad {
    * Emits a custom internal event to all listeners.
    * @param {string} event - Event name.
    * @param {*} data - Payload data.
+   * @since — v1.21.0
    */
   #emit(event, data) {
     const cbs = this.#callbacks.get(event) || [];
@@ -1124,6 +1137,7 @@ class TinyGamepad {
    * @param {string} logicalName
    * @param {CallbackList} callback
    * @param {string} nameStart
+   * @since — v1.21.0
    */
   #onTemplate(logicalName, callback, nameStart) {
     if (typeof logicalName !== 'string')
@@ -1146,6 +1160,7 @@ class TinyGamepad {
    * @param {string} logicalName
    * @param {CallbackList} callback
    * @param {string} nameStart
+   * @since — v1.21.0
    */
   #onceTemplate(logicalName, callback, nameStart) {
     if (typeof logicalName !== 'string')
@@ -1166,6 +1181,7 @@ class TinyGamepad {
    * @param {string} logicalName
    * @param {CallbackList} callback
    * @param {string} nameStart
+   * @since — v1.21.0
    */
   #prependTemplate(logicalName, callback, nameStart) {
     if (typeof logicalName !== 'string')
@@ -1184,6 +1200,7 @@ class TinyGamepad {
    * @param {string} logicalName
    * @param {CallbackList} callback
    * @param {string} nameStart
+   * @since — v1.21.0
    */
   #offTemplate(logicalName, callback, nameStart) {
     if (typeof logicalName !== 'string')
@@ -1220,6 +1237,7 @@ class TinyGamepad {
    *   - `key`: the identifier of the pressed input (e.g., "KeyW", "Button0", "LeftClick"),
    *   - `source`: the origin of the input ("keyboard", "mouse", "gamepad-button", or "gamepad-analog"),
    *   - `gp`: the Gamepad object (only if the input source is a gamepad).
+   * @since — v1.21.0
    */
   awaitInputMapping({ timeout = 10000, eventName = 'MappingInput', canMove = false } = {}) {
     checkDestroy(this.#isDestroyed);
@@ -1267,6 +1285,7 @@ class TinyGamepad {
    * Assigns a physical input to a logical name (e.g., "Jump" => "Button1")
    * @param {string} logicalName
    * @param {string|string[]} physicalInput
+   * @since — v1.21.0
    */
   mapInput(logicalName, physicalInput) {
     checkDestroy(this.#isDestroyed);
@@ -1285,6 +1304,7 @@ class TinyGamepad {
   /**
    * Removes a logical input mapping
    * @param {string} logicalName
+   * @since — v1.21.0
    */
   unmapInput(logicalName) {
     checkDestroy(this.#isDestroyed);
@@ -1297,6 +1317,7 @@ class TinyGamepad {
    * Checks if a logical name is mapped to any physical input.
    * @param {string} logicalName
    * @returns {boolean}
+   * @since — v1.21.0
    */
   hasMappedInput(logicalName) {
     checkDestroy(this.#isDestroyed);
@@ -1309,6 +1330,7 @@ class TinyGamepad {
    * Returns the physical input(s) mapped to a given logical name.
    * @param {string} logicalName
    * @returns {string | string[]}
+   * @since — v1.21.0
    */
   getMappedInput(logicalName) {
     checkDestroy(this.#isDestroyed);
@@ -1321,6 +1343,7 @@ class TinyGamepad {
 
   /**
    * Clears all mappings for all logical inputs.
+   * @since — v1.21.0
    */
   clearMapInputs() {
     checkDestroy(this.#isDestroyed);
@@ -1333,6 +1356,7 @@ class TinyGamepad {
    * Registers a sequence of logical inputs that triggers a specific callback.
    * @param {string[]} sequence - Ordered list of logical input names (e.g., ['Jump', 'Action'])
    * @param {InputSequenceCallback} callback - Function to invoke when the sequence is fully held
+   * @since — v1.21.0
    */
   registerInputSequence(sequence, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1350,6 +1374,7 @@ class TinyGamepad {
   /**
    * Unregisters a previously registered input sequence.
    * @param {string[]} sequence - The sequence to remove from detection
+   * @since — v1.21.0
    */
   unregisterInputSequence(sequence) {
     checkDestroy(this.#isDestroyed);
@@ -1363,6 +1388,7 @@ class TinyGamepad {
 
   /**
    * Removes all registered input sequences.
+   * @since — v1.21.0
    */
   unregisterAllInputSequences() {
     checkDestroy(this.#isDestroyed);
@@ -1373,6 +1399,7 @@ class TinyGamepad {
    * Checks whether a given input sequence is currently registered.
    * @param {string[]} sequence - The sequence to check
    * @returns {boolean}
+   * @since — v1.21.0
    */
   hasInputSequence(sequence) {
     checkDestroy(this.#isDestroyed);
@@ -1390,6 +1417,7 @@ class TinyGamepad {
    * Registers a sequence of logical inputs that triggers a specific callback.
    * @param {string[]} sequence - Ordered list of logical input names (e.g., ['Jump', 'Action'])
    * @param {InputSequenceCallback} callback - Function to invoke when the sequence is fully held
+   * @since — v1.21.0
    */
   registerKeySequence(sequence, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1407,6 +1435,7 @@ class TinyGamepad {
   /**
    * Unregisters a previously registered input sequence.
    * @param {string[]} sequence - The sequence to remove from detection
+   * @since — v1.21.0
    */
   unregisterKeySequence(sequence) {
     checkDestroy(this.#isDestroyed);
@@ -1420,6 +1449,7 @@ class TinyGamepad {
 
   /**
    * Removes all registered input sequences.
+   * @since — v1.21.0
    */
   unregisterAllKeySequences() {
     checkDestroy(this.#isDestroyed);
@@ -1430,6 +1460,7 @@ class TinyGamepad {
    * Checks whether a given input sequence is currently registered.
    * @param {string[]} sequence - The sequence to check
    * @returns {boolean}
+   * @since — v1.21.0
    */
   hasKeySequence(sequence) {
     checkDestroy(this.#isDestroyed);
@@ -1445,6 +1476,7 @@ class TinyGamepad {
 
   /**
    * Renew the currently held combo logical keys.
+   * @since — v1.21.0
    */
   renewComboMapped() {
     checkDestroy(this.#isDestroyed);
@@ -1456,6 +1488,7 @@ class TinyGamepad {
 
   /**
    * Resets the currently held key combo logical inputs.
+   * @since — v1.21.0
    */
   resetComboMapped() {
     checkDestroy(this.#isDestroyed);
@@ -1472,6 +1505,7 @@ class TinyGamepad {
   /**
    * Registers a callback for when a mapped key is activated (pressed down)
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onMappedKeyStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1482,6 +1516,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "mapped-key-start" event.
    * The callback will be automatically removed after it runs once.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onceMappedKeyStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1491,6 +1526,7 @@ class TinyGamepad {
   /**
    * Prepends a callback to the "mapped-key-start" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   prependMappedKeyStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1500,6 +1536,7 @@ class TinyGamepad {
   /**
    * Removes a callback from the "mapped-key-start" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   offMappedKeyStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1508,6 +1545,7 @@ class TinyGamepad {
 
   /**
    * Removes all callbacks from the "mapped-key-start" event.
+   * @since — v1.21.0
    */
   offAllMappedKeyStart() {
     checkDestroy(this.#isDestroyed);
@@ -1519,6 +1557,7 @@ class TinyGamepad {
   /**
    * Registers a callback for when a mapped key is deactivated (released)
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onMappedKeyEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1529,6 +1568,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "mapped-key-end" event.
    * The callback will be automatically removed after it runs once.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onceMappedKeyEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1538,6 +1578,7 @@ class TinyGamepad {
   /**
    * Prepends a callback to the "mapped-key-end" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   prependMappedKeyEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1547,6 +1588,7 @@ class TinyGamepad {
   /**
    * Removes a callback from the "mapped-key-end" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   offMappedKeyEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1555,6 +1597,7 @@ class TinyGamepad {
 
   /**
    * Removes all callbacks from the "mapped-key-end" event.
+   * @since — v1.21.0
    */
   offAllMappedKeyEnd() {
     checkDestroy(this.#isDestroyed);
@@ -1566,6 +1609,7 @@ class TinyGamepad {
   /**
    * Registers a callback for when a mapped input is activated (pressed down)
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onMappedInputStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1576,6 +1620,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "mapped-input-start" event.
    * The callback will be automatically removed after it runs once.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onceMappedInputStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1585,6 +1630,7 @@ class TinyGamepad {
   /**
    * Prepends a callback to the "mapped-input-start" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   prependMappedInputStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1594,6 +1640,7 @@ class TinyGamepad {
   /**
    * Removes a callback from the "mapped-input-start" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   offMappedInputStart(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1602,6 +1649,7 @@ class TinyGamepad {
 
   /**
    * Removes all callbacks from the "mapped-input-start" event.
+   * @since — v1.21.0
    */
   offAllMappedInputStart() {
     checkDestroy(this.#isDestroyed);
@@ -1613,6 +1661,7 @@ class TinyGamepad {
   /**
    * Registers a callback for when a mapped input is deactivated (released)
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onMappedInputEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1623,6 +1672,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "mapped-input-end" event.
    * The callback will be automatically removed after it runs once.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   onceMappedInputEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1632,6 +1682,7 @@ class TinyGamepad {
   /**
    * Prepends a callback to the "mapped-input-end" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   prependMappedInputEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1641,6 +1692,7 @@ class TinyGamepad {
   /**
    * Removes a callback from the "mapped-input-end" event.
    * @param {MappedInputCallback} callback
+   * @since — v1.21.0
    */
   offMappedInputEnd(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1649,6 +1701,7 @@ class TinyGamepad {
 
   /**
    * Removes all callbacks from the "mapped-input-end" event.
+   * @since — v1.21.0
    */
   offAllMappedInputEnd() {
     checkDestroy(this.#isDestroyed);
@@ -1661,6 +1714,7 @@ class TinyGamepad {
    * Registers a callback for a logical input
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onInput(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1672,6 +1726,7 @@ class TinyGamepad {
    * The callback is removed after the first invocation.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onceInput(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1682,6 +1737,7 @@ class TinyGamepad {
    * Prepends a callback to the input event list.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   prependInput(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1692,6 +1748,7 @@ class TinyGamepad {
    * Removes a callback from a specific logical input event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   offInput(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1704,6 +1761,7 @@ class TinyGamepad {
    * Registers a callback for the "input-start" event of a logical name
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onInputStart(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1714,6 +1772,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "input-start" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onceInputStart(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1724,6 +1783,7 @@ class TinyGamepad {
    * Prepends a callback to the "input-start" event list.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   prependInputStart(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1734,6 +1794,7 @@ class TinyGamepad {
    * Removes a callback from a specific logical "input-start" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   offInputStart(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1746,6 +1807,7 @@ class TinyGamepad {
    * Registers a callback for the "input-end" event of a logical name
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onInputEnd(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1756,6 +1818,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "input-end" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onceInputEnd(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1766,6 +1829,7 @@ class TinyGamepad {
    * Prepends a callback to the "input-end" event list.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   prependInputEnd(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1776,6 +1840,7 @@ class TinyGamepad {
    * Removes a callback from a specific logical "input-end" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   offInputEnd(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1788,6 +1853,7 @@ class TinyGamepad {
    * Registers a callback for the "input-hold" event of a logical name
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onInputHold(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1798,6 +1864,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "input-hold" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onceInputHold(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1808,6 +1875,7 @@ class TinyGamepad {
    * Prepends a callback to the "input-hold" event list.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   prependInputHold(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1818,6 +1886,7 @@ class TinyGamepad {
    * Removes a callback from a specific logical "input-hold" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   offInputHold(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1830,6 +1899,7 @@ class TinyGamepad {
    * Registers a callback for the "input-change" event of a logical name
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onInputChange(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1840,6 +1910,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "input-change" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onceInputChange(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1850,6 +1921,7 @@ class TinyGamepad {
    * Prepends a callback to the "input-change" event list.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   prependInputChange(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1860,6 +1932,7 @@ class TinyGamepad {
    * Removes a callback from a specific logical "input-change" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   offInputChange(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1872,6 +1945,7 @@ class TinyGamepad {
    * Registers a callback for the "input-move" event of a logical name
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onInputMove(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1882,6 +1956,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "input-move" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   onceInputMove(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1892,6 +1967,7 @@ class TinyGamepad {
    * Prepends a callback to the "input-move" event list.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   prependInputMove(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1902,6 +1978,7 @@ class TinyGamepad {
    * Removes a callback from a specific logical "input-move" event.
    * @param {string} logicalName
    * @param {PayloadCallback} callback
+   * @since — v1.21.0
    */
   offInputMove(logicalName, callback) {
     checkDestroy(this.#isDestroyed);
@@ -1915,6 +1992,7 @@ class TinyGamepad {
    * @param {string} logicalName
    * @param {'all' | 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all']
    * @returns {Function[]}
+   * @since — v1.21.0
    */
   getCalls(logicalName, type = 'all') {
     checkDestroy(this.#isDestroyed);
@@ -1940,6 +2018,7 @@ class TinyGamepad {
    * Removes all callbacks for a specific logical input event.
    * @param {string} logicalName
    * @param {'all'| 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all']
+   * @since — v1.21.0
    */
   offAllInputs(logicalName, type = 'all') {
     checkDestroy(this.#isDestroyed);
@@ -1964,6 +2043,7 @@ class TinyGamepad {
    * @param {string} logicalName
    * @param {'all' | 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all']
    * @returns {number}
+   * @since — v1.21.0
    */
   getCallSize(logicalName, type = 'all') {
     checkDestroy(this.#isDestroyed);
@@ -2010,6 +2090,7 @@ class TinyGamepad {
    * The returned object is a shallow clone to prevent external mutation.
    *
    * @returns {{ type: GamepadHapticEffectType; params: GamepadEffectParameters; }} The default haptic effect settings.
+   * @since — v1.21.0
    */
   get defaultHapticEffect() {
     checkDestroy(this.#isDestroyed);
@@ -2023,6 +2104,7 @@ class TinyGamepad {
    * Sets the default haptic feedback effect configuration.
    * @param {GamepadHapticEffectType} type - Type of effect.
    * @param {GamepadEffectParameters} params - Effect parameters.
+   * @since — v1.21.0
    */
   setDefaultHapticEffect(type, params) {
     checkDestroy(this.#isDestroyed);
@@ -2039,6 +2121,7 @@ class TinyGamepad {
   /**
    * Checks if the connected gamepad supports haptic feedback.
    * @returns {boolean}
+   * @since — v1.21.0
    */
   hasHapticEffect() {
     checkDestroy(this.#isDestroyed);
@@ -2054,6 +2137,7 @@ class TinyGamepad {
    * @param {GamepadEffectParameters} [params] - Custom parameters.
    * @param {GamepadHapticEffectType} [type] - Custom type.
    * @returns {Promise<GamepadHapticsResult>}
+   * @since — v1.21.0
    */
   vibrate(params, type) {
     checkDestroy(this.#isDestroyed);
@@ -2079,6 +2163,7 @@ class TinyGamepad {
   /**
    * Adds an ID to the ignored list
    * @param {string} id
+   * @since — v1.21.0
    */
   ignoreId(id) {
     checkDestroy(this.#isDestroyed);
@@ -2090,6 +2175,7 @@ class TinyGamepad {
   /**
    * Removes an ID from the ignored list
    * @param {string} id
+   * @since — v1.21.0
    */
   unignoreId(id) {
     checkDestroy(this.#isDestroyed);
@@ -2101,6 +2187,7 @@ class TinyGamepad {
   /**
    * Registers a callback for the "connected" event
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   onConnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2111,6 +2198,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "connected" event.
    * The callback will be automatically removed after it runs once.
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   onceConnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2120,6 +2208,7 @@ class TinyGamepad {
   /**
    * Prepends a callback to the "connected" event.
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   prependConnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2129,6 +2218,7 @@ class TinyGamepad {
   /**
    * Removes a callback from the "connected" event.
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   offConnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2137,6 +2227,7 @@ class TinyGamepad {
 
   /**
    * Removes all callbacks from the "connected" event.
+   * @since — v1.21.0
    */
   offAllConnected() {
     checkDestroy(this.#isDestroyed);
@@ -2146,6 +2237,7 @@ class TinyGamepad {
   /**
    * Registers a callback for the "disconnected" event
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   onDisconnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2156,6 +2248,7 @@ class TinyGamepad {
    * Registers a one-time callback for the "disconnected" event.
    * The callback will be automatically removed after it runs once.
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   onceDisconnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2165,6 +2258,7 @@ class TinyGamepad {
   /**
    * Prepends a callback to the "disconnected" event.
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   prependDisconnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2174,6 +2268,7 @@ class TinyGamepad {
   /**
    * Removes a callback from the "disconnected" event.
    * @param {ConnectionCallback} callback
+   * @since — v1.21.0
    */
   offDisconnected(callback) {
     checkDestroy(this.#isDestroyed);
@@ -2182,6 +2277,7 @@ class TinyGamepad {
 
   /**
    * Removes all callbacks from the "disconnected" event.
+   * @since — v1.21.0
    */
   offAllDisconnected() {
     checkDestroy(this.#isDestroyed);
@@ -2193,6 +2289,7 @@ class TinyGamepad {
   /**
    * Returns whether a gamepad is currently connected.
    * @returns {boolean}
+   * @since — v1.21.0
    */
   hasGamepad() {
     checkDestroy(this.#isDestroyed);
@@ -2203,6 +2300,7 @@ class TinyGamepad {
    * Returns the currently connected Gamepad instance.
    * Throws if no gamepad is connected.
    * @returns {Gamepad}
+   * @since — v1.21.0
    */
   getGamepad() {
     checkDestroy(this.#isDestroyed);
@@ -2214,6 +2312,7 @@ class TinyGamepad {
    * Checks if there is a recorded last state for a given button index.
    * @param {number} index - The index of the button to check.
    * @returns {boolean} True if a last state exists for the specified button index; otherwise, false.
+   * @since — v1.21.0
    */
   hasLastButtonState(index) {
     checkDestroy(this.#isDestroyed);
@@ -2227,6 +2326,7 @@ class TinyGamepad {
    * @param {number} index - The index of the button to retrieve.
    * @returns {KeyStatus} A copy of the last known state for the specified button index.
    * @throws {Error} If no last state exists for the specified button index.
+   * @since — v1.21.0
    */
   getLastButtonState(index) {
     checkDestroy(this.#isDestroyed);
@@ -2241,6 +2341,7 @@ class TinyGamepad {
    * Exports the current TinyGamepad configuration as a plain object suitable for serialization.
    * Includes device filters, input mappings, and various sensitivity settings.
    * @returns {ExportedConfig} The current configuration snapshot.
+   * @since — v1.21.0
    */
   exportConfig() {
     checkDestroy(this.#isDestroyed);
@@ -2260,6 +2361,7 @@ class TinyGamepad {
    * @param {string | ExportedConfig} json - JSON string or configuration object to apply.
    * @throws {TypeError} Throws if the provided argument is not a valid JSON string or configuration object,
    * or if any property has an incorrect type.
+   * @since — v1.21.0
    */
   importConfig(json) {
     checkDestroy(this.#isDestroyed);
@@ -2308,6 +2410,7 @@ class TinyGamepad {
   /**
    * Returns a cloned list of the "mapped-key-start" event callbacks.
    * @returns {MappedInputCallback[]}
+   * @since — v1.21.0
    */
   get mappedKeyStartCalls() {
     checkDestroy(this.#isDestroyed);
@@ -2320,6 +2423,7 @@ class TinyGamepad {
   /**
    * Returns a cloned list of the "mapped-key-end" event callbacks.
    * @returns {MappedInputCallback[]}
+   * @since — v1.21.0
    */
   get mappedKeyEndCalls() {
     checkDestroy(this.#isDestroyed);
@@ -2334,6 +2438,7 @@ class TinyGamepad {
   /**
    * Returns a clone of currently held key combo logical inputs.
    * @returns {string[]}
+   * @since — v1.21.0
    */
   get comboMappedKeys() {
     checkDestroy(this.#isDestroyed);
@@ -2343,6 +2448,7 @@ class TinyGamepad {
   /**
    * Returns a clone of currently held combo logical inputs.
    * @returns {string[]}
+   * @since — v1.21.0
    */
   get comboMappedInputs() {
     checkDestroy(this.#isDestroyed);
@@ -2354,6 +2460,7 @@ class TinyGamepad {
   /**
    * Returns the number of input sequences currently registered.
    * @returns {number}
+   * @since — v1.21.0
    */
   get keySequenceSize() {
     checkDestroy(this.#isDestroyed);
@@ -2363,6 +2470,7 @@ class TinyGamepad {
   /**
    * Returns a shallow clone of all input sequences and their associated data.
    * @returns {InputSequenceCallback[]}
+   * @since — v1.21.0
    */
   get keySequences() {
     checkDestroy(this.#isDestroyed);
@@ -2374,6 +2482,7 @@ class TinyGamepad {
   /**
    * Returns a clone of currently held mapped logical keys.
    * @returns {string[]}
+   * @since — v1.21.0
    */
   get activeMappedKeys() {
     checkDestroy(this.#isDestroyed);
@@ -2385,6 +2494,7 @@ class TinyGamepad {
   /**
    * Returns a cloned list of the "mapped-input-start" event callbacks.
    * @returns {MappedInputCallback[]}
+   * @since — v1.21.0
    */
   get mappedInputStartCalls() {
     checkDestroy(this.#isDestroyed);
@@ -2397,6 +2507,7 @@ class TinyGamepad {
   /**
    * Returns a cloned list of the "mapped-input-end" event callbacks.
    * @returns {MappedInputCallback[]}
+   * @since — v1.21.0
    */
   get mappedInputEndCalls() {
     checkDestroy(this.#isDestroyed);
@@ -2411,6 +2522,7 @@ class TinyGamepad {
   /**
    * Returns the number of input sequences currently registered.
    * @returns {number}
+   * @since — v1.21.0
    */
   get inputSequenceSize() {
     checkDestroy(this.#isDestroyed);
@@ -2420,6 +2532,7 @@ class TinyGamepad {
   /**
    * Returns a shallow clone of all input sequences and their associated data.
    * @returns {InputSequenceCallback[]}
+   * @since — v1.21.0
    */
   get inputSequences() {
     checkDestroy(this.#isDestroyed);
@@ -2431,6 +2544,7 @@ class TinyGamepad {
   /**
    * Returns a clone of currently held mapped logical inputs.
    * @returns {string[]}
+   * @since — v1.21.0
    */
   get activeMappedInputs() {
     checkDestroy(this.#isDestroyed);
@@ -2442,6 +2556,7 @@ class TinyGamepad {
   /**
    * Returns a shallow clone of all logical-to-physical input mappings as a plain object.
    * @returns {{ [logicalName: string]: string | string[] }}
+   * @since — v1.21.0
    */
   get mappedInputs() {
     checkDestroy(this.#isDestroyed);
@@ -2456,6 +2571,7 @@ class TinyGamepad {
   /**
    * Returns the number of logical inputs currently mapped.
    * @returns {number}
+   * @since — v1.21.0
    */
   get mappedInputSize() {
     checkDestroy(this.#isDestroyed);
@@ -2467,6 +2583,7 @@ class TinyGamepad {
   /**
    * Returns a cloned list of the "connected" event callbacks.
    * @returns {ConnectionCallback[]}
+   * @since — v1.21.0
    */
   get connectedCalls() {
     checkDestroy(this.#isDestroyed);
@@ -2479,6 +2596,7 @@ class TinyGamepad {
   /**
    * Returns a cloned list of the "disconnected" event callbacks.
    * @returns {ConnectionCallback[]}
+   * @since — v1.21.0
    */
   get disconnectedCalls() {
     checkDestroy(this.#isDestroyed);
@@ -2493,6 +2611,7 @@ class TinyGamepad {
   /**
    * Returns a shallow clone of the set of ignored device IDs.
    * @returns {string[]}
+   * @since — v1.21.0
    */
   get ignoredDeviceIds() {
     checkDestroy(this.#isDestroyed);
@@ -2502,6 +2621,7 @@ class TinyGamepad {
   /**
    * Returns a shallow clone of the currently held keys.
    * @returns {string[]}
+   * @since — v1.21.0
    */
   get heldKeys() {
     checkDestroy(this.#isDestroyed);
@@ -2513,6 +2633,7 @@ class TinyGamepad {
   /**
    * Returns the total number of sub event keys inside all events currently registered.
    * @returns {number}
+   * @since — v1.21.0
    */
   get eventsSize() {
     checkDestroy(this.#isDestroyed);
@@ -2526,6 +2647,7 @@ class TinyGamepad {
   /**
    * Returns the total number of unique event keys currently registered.
    * @returns {number}
+   * @since — v1.21.0
    */
   get callSize() {
     checkDestroy(this.#isDestroyed);
@@ -2535,6 +2657,7 @@ class TinyGamepad {
   /**
    * Returns the number of callbacks registered for the "connected" event.
    * @returns {number}
+   * @since — v1.21.0
    */
   get connectedCallSize() {
     checkDestroy(this.#isDestroyed);
@@ -2545,6 +2668,7 @@ class TinyGamepad {
   /**
    * Returns the number of callbacks registered for the "disconnected" event.
    * @returns {number}
+   * @since — v1.21.0
    */
   get disconnectedCallSize() {
     checkDestroy(this.#isDestroyed);
@@ -2555,6 +2679,7 @@ class TinyGamepad {
   /**
    * Returns the number of callbacks registered for the "mapped-key-start" event.
    * @returns {number}
+   * @since — v1.21.0
    */
   get mappedKeyStartCallSize() {
     checkDestroy(this.#isDestroyed);
@@ -2565,6 +2690,7 @@ class TinyGamepad {
   /**
    * Returns the number of callbacks registered for the "mapped-key-end" event.
    * @returns {number}
+   * @since — v1.21.0
    */
   get mappedKeyEndCallSize() {
     checkDestroy(this.#isDestroyed);
@@ -2575,6 +2701,7 @@ class TinyGamepad {
   /**
    * Returns the number of callbacks registered for the "mapped-input-start" event.
    * @returns {number}
+   * @since — v1.21.0
    */
   get mappedInputStartCallSize() {
     checkDestroy(this.#isDestroyed);
@@ -2585,6 +2712,7 @@ class TinyGamepad {
   /**
    * Returns the number of callbacks registered for the "mapped-input-end" event.
    * @returns {number}
+   * @since — v1.21.0
    */
   get mappedInputEndCallSize() {
     checkDestroy(this.#isDestroyed);
@@ -2598,6 +2726,7 @@ class TinyGamepad {
    * Retrieves a snapshot of the most recent button states.
    * Each element represents the status of a specific button at the last update cycle.
    * @returns {KeyStatus[]} An array of button states from the last poll.
+   * @since — v1.21.0
    */
   get lastButtonStates() {
     checkDestroy(this.#isDestroyed);
@@ -2613,6 +2742,7 @@ class TinyGamepad {
    * Retrieves a snapshot of the most recent axis values.
    * Each element is a numeric value representing the position or tilt of a specific axis at the last update cycle.
    * @returns {number[]} An array of axis values from the last poll.
+   * @since — v1.21.0
    */
   get lastAxes() {
     checkDestroy(this.#isDestroyed);
@@ -2624,6 +2754,7 @@ class TinyGamepad {
   /**
    * Returns the current input mode (e.g., 'keyboard-only', 'gamepad-only', or 'both').
    * @returns {InputMode}
+   * @since — v1.21.0
    */
   get inputMode() {
     checkDestroy(this.#isDestroyed);
@@ -2633,6 +2764,7 @@ class TinyGamepad {
   /**
    * Returns the base element or window used for event binding.
    * @returns {Window|Element}
+   * @since — v1.21.0
    */
   get elementBase() {
     checkDestroy(this.#isDestroyed);
@@ -2642,6 +2774,7 @@ class TinyGamepad {
   /**
    * Returns the timestamp of the last mapped input combo.
    * @returns {number}
+   * @since — v1.21.0
    */
   get timeComboInputs() {
     checkDestroy(this.#isDestroyed);
@@ -2651,6 +2784,7 @@ class TinyGamepad {
   /**
    * Returns the timestamp of the last raw key combo.
    * @returns {number}
+   * @since — v1.21.0
    */
   get timeComboKeys() {
     checkDestroy(this.#isDestroyed);
@@ -2660,6 +2794,7 @@ class TinyGamepad {
   /**
    * Returns the timestamp of the last mapped input activity.
    * @returns {number}
+   * @since — v1.21.0
    */
   get timeMappedInputs() {
     checkDestroy(this.#isDestroyed);
@@ -2669,6 +2804,7 @@ class TinyGamepad {
   /**
    * Returns the timeout duration (in milliseconds) before raw key combos are reset.
    * @returns {number}
+   * @since — v1.21.0
    */
   get timeoutComboKeys() {
     checkDestroy(this.#isDestroyed);
@@ -2679,6 +2815,7 @@ class TinyGamepad {
    * Sets the timeout duration (in milliseconds) before raw key combos are reset.
    * Must be a positive number.
    * @param {number} value
+   * @since — v1.21.0
    */
   set timeoutComboKeys(value) {
     checkDestroy(this.#isDestroyed);
@@ -2694,6 +2831,7 @@ class TinyGamepad {
    * A value of 0 means even the slightest movement is detected; a value closer to 1 means only strong input is accepted.
    *
    * @returns {number} The current axis activity sensitivity (between 0 and 1).
+   * @since — v1.21.0
    */
   get axisActiveSensitivity() {
     checkDestroy(this.#isDestroyed);
@@ -2708,6 +2846,7 @@ class TinyGamepad {
    * Values must be between 0 and 1. An error is thrown if the value is outside this range or not a number.
    *
    * @param {number} value - The new sensitivity value between 0 and 1.
+   * @since — v1.21.0
    */
   set axisActiveSensitivity(value) {
     checkDestroy(this.#isDestroyed);
@@ -2719,6 +2858,7 @@ class TinyGamepad {
   /**
    * Returns the current dead zone threshold for analog inputs.
    * @returns {number}
+   * @since — v1.21.0
    */
   get deadZone() {
     checkDestroy(this.#isDestroyed);
@@ -2729,6 +2869,7 @@ class TinyGamepad {
    * Sets a new dead zone threshold for analog inputs.
    * Must be a number between 0 and 1.
    * @param {number} value
+   * @since — v1.21.0
    */
   set deadZone(value) {
     checkDestroy(this.#isDestroyed);
@@ -2740,6 +2881,7 @@ class TinyGamepad {
   /**
    * Returns the expected device ID, or null if any is accepted.
    * @returns {string|null}
+   * @since — v1.21.0
    */
   get expectedId() {
     checkDestroy(this.#isDestroyed);
@@ -2748,6 +2890,7 @@ class TinyGamepad {
 
   /**
    * Sets the expected device ID.
+   * @since — v1.21.0
    */
   set expectedId(value) {
     checkDestroy(this.#isDestroyed);
@@ -2760,6 +2903,7 @@ class TinyGamepad {
   /**
    * Returns whether the instance has been destroyed
    * @returns {boolean}
+   * @since — v1.21.0
    */
   get isDestroyed() {
     return this.#isDestroyed;
@@ -2768,6 +2912,7 @@ class TinyGamepad {
   /**
    * Clears internal state and stops any ongoing input monitoring or loops.
    * Marks the instance as destroyed.
+   * @since — v1.21.0
    */
   destroy() {
     if (this.#isDestroyed) return;

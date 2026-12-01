@@ -267,6 +267,7 @@ class TinyColorValidator {
   /**
    * Returns all HTML color names as an array.
    * @returns {string[]}
+   * @since — v1.24.0
    */
   static getNames() {
     return Array.from(TinyColorValidator.#HTML_COLOR_NAMES);
@@ -276,6 +277,7 @@ class TinyColorValidator {
    * Adds a new HTML color name.
    * @param {string} name
    * @returns {boolean} True if added, false if it already existed.
+   * @since — v1.24.0
    */
   static addName(name) {
     const before = TinyColorValidator.#HTML_COLOR_NAMES.size;
@@ -287,6 +289,7 @@ class TinyColorValidator {
    * Removes an HTML color name.
    * @param {string} name
    * @returns {boolean} True if removed, false if not found.
+   * @since — v1.24.0
    */
   static removeName(name) {
     return TinyColorValidator.#HTML_COLOR_NAMES.delete(name.toLowerCase());
@@ -296,6 +299,7 @@ class TinyColorValidator {
    * Checks if an HTML color name exists.
    * @param {string} name
    * @returns {boolean}
+   * @since — v1.24.0
    */
   static hasName(name) {
     return TinyColorValidator.#HTML_COLOR_NAMES.has(name.toLowerCase());
@@ -305,6 +309,7 @@ class TinyColorValidator {
   /**
    * Returns all special color names as an array.
    * @returns {string[]}
+   * @since — v1.24.0
    */
   static getSpecialNames() {
     return Array.from(TinyColorValidator.#SPECIAL_COLOR_NAMES);
@@ -314,6 +319,7 @@ class TinyColorValidator {
    * Adds a new special color name.
    * @param {string} name
    * @returns {boolean} True if added, false if it already existed.
+   * @since — v1.24.0
    */
   static addSpecialName(name) {
     const before = TinyColorValidator.#SPECIAL_COLOR_NAMES.size;
@@ -325,6 +331,7 @@ class TinyColorValidator {
    * Removes a special color name.
    * @param {string} name
    * @returns {boolean} True if removed, false if not found.
+   * @since — v1.24.0
    */
   static removeSpecialName(name) {
     return TinyColorValidator.#SPECIAL_COLOR_NAMES.delete(name);
@@ -334,6 +341,7 @@ class TinyColorValidator {
    * Checks if a special color name exists.
    * @param {string} name
    * @returns {boolean}
+   * @since — v1.24.0
    */
   static hasSpecialName(name) {
     return TinyColorValidator.#SPECIAL_COLOR_NAMES.has(name);
@@ -350,6 +358,7 @@ class TinyColorValidator {
   /**
    * Gets the current code.
    * @returns {string} The stored code.
+   * @since — v1.24.0
    */
   get code() {
     return this.#code;
@@ -364,6 +373,7 @@ class TinyColorValidator {
   /**
    * Gets the current code.
    * @returns {ColorTypes|null} The stored code type.
+   * @since — v1.24.0
    */
   get type() {
     return this.#type;
@@ -383,6 +393,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid HEX color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isHex(input) {
     if (typeof input !== 'string') throw new TypeError('isHex: input must be a string.');
@@ -393,6 +404,7 @@ class TinyColorValidator {
    * Validates if a string is a valid HEX color (#RGB, #RRGGBB).
    * @returns {boolean} True if the input is a valid HEX color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isHex() {
     return TinyColorValidator.isHex(this.#code);
@@ -403,6 +415,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid HEXA color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isHexa(input) {
     if (typeof input !== 'string') throw new TypeError('isHexa: input must be a string.');
@@ -413,6 +426,7 @@ class TinyColorValidator {
    * Validates if a string is a valid HEX color (#RRGGBBAA).
    * @returns {boolean} True if the input is a valid HEXA color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isHexa() {
     return TinyColorValidator.isHexa(this.#code);
@@ -423,6 +437,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid RGB color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isRgb(input) {
     if (typeof input !== 'string') throw new TypeError('isRgb: input must be a string.');
@@ -433,6 +448,7 @@ class TinyColorValidator {
    * Validates if a string is a valid RGB color.
    * @returns {boolean} True if the input is a valid RGB color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isRgb() {
     return TinyColorValidator.isRgb(this.#code);
@@ -443,6 +459,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid RGBA color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isRgba(input) {
     if (typeof input !== 'string') throw new TypeError('isRgba: input must be a string.');
@@ -453,6 +470,7 @@ class TinyColorValidator {
    * Validates if a string is a valid RGBA color.
    * @returns {boolean} True if the input is a valid RGBA color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isRgba() {
     return TinyColorValidator.isRgba(this.#code);
@@ -463,6 +481,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid HSL color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isHsl(input) {
     if (typeof input !== 'string') throw new TypeError('isHsl: input must be a string.');
@@ -473,6 +492,7 @@ class TinyColorValidator {
    * Validates if a string is a valid HSL color.
    * @returns {boolean} True if the input is a valid HSL color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isHsl() {
     return TinyColorValidator.isHsl(this.#code);
@@ -483,6 +503,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid HSLA color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isHsla(input) {
     if (typeof input !== 'string') throw new TypeError('isHsla: input must be a string.');
@@ -493,6 +514,7 @@ class TinyColorValidator {
    * Validates if a string is a valid HSLA color.
    * @returns {boolean} True if the input is a valid HSLA color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isHsla() {
     return TinyColorValidator.isHsla(this.#code);
@@ -503,6 +525,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid HWB color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isHwb(input) {
     if (typeof input !== 'string') throw new TypeError('isHwb: input must be a string.');
@@ -513,6 +536,7 @@ class TinyColorValidator {
    * Validates if a string is a valid HWB color.
    * @returns {boolean} True if the input is a valid HWB color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isHwb() {
     return TinyColorValidator.isHwb(this.#code);
@@ -523,6 +547,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid Lab color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isLab(input) {
     if (typeof input !== 'string') throw new TypeError('isLab: input must be a string.');
@@ -533,6 +558,7 @@ class TinyColorValidator {
    * Validates if a string is a valid CIELAB color.
    * @returns {boolean} True if the input is a valid Lab color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isLab() {
     return TinyColorValidator.isLab(this.#code);
@@ -543,6 +569,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid LCH color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isLch(input) {
     if (typeof input !== 'string') throw new TypeError('isLch: input must be a string.');
@@ -553,6 +580,7 @@ class TinyColorValidator {
    * Validates if a string is a valid LCH color.
    * @returns {boolean} True if the input is a valid LCH color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isLch() {
     return TinyColorValidator.isLch(this.#code);
@@ -563,6 +591,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a valid HTML color name.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isName(input) {
     if (typeof input !== 'string') throw new TypeError('isName: input must be a string.');
@@ -573,6 +602,7 @@ class TinyColorValidator {
    * Validates if a string matches a standard HTML color name.
    * @returns {boolean} True if the input is a valid HTML color name.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isName() {
     return TinyColorValidator.isName(this.#code);
@@ -583,6 +613,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {boolean} True if the input is a special color keyword.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isSpecialName(input) {
     if (typeof input !== 'string') throw new TypeError('isSpecialName: input must be a string.');
@@ -593,6 +624,7 @@ class TinyColorValidator {
    * Validates if a string matches a special CSS color keyword.
    * @returns {boolean} True if the input is a special color keyword.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   isSpecialName() {
     return TinyColorValidator.isSpecialName(this.#code);
@@ -603,6 +635,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to validate.
    * @returns {ColorTypes|null} if the input is a valid CSS color.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static isColor(input) {
     if (typeof input !== 'string') throw new TypeError('isColor: input must be a string.');
@@ -623,6 +656,7 @@ class TinyColorValidator {
   /**
    * Automatically parses the stored code based on its detected type.
    * @returns {any[]|string|null} Parsed color components according to type, or null if invalid.
+   * @since — v1.24.0
    */
   parse() {
     switch (this.#type) {
@@ -660,6 +694,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {string|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseHex(input) {
     if (typeof input !== 'string') throw new TypeError('parseHex: input must be a string.');
@@ -673,6 +708,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups or null if invalid.
    * @returns {string|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseHex() {
     return TinyColorValidator.parseHex(this.#code);
@@ -684,6 +720,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {string|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseHexa(input) {
     if (typeof input !== 'string') throw new TypeError('parseHexa: input must be a string.');
@@ -697,6 +734,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups or null if invalid.
    * @returns {string|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseHexa() {
     return TinyColorValidator.parseHexa(this.#code);
@@ -710,6 +748,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {[number, number, number]|null} Regex match result with groups [r, g, b], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseRgb(input) {
     if (typeof input !== 'string') throw new TypeError('parseRgb: input must be a string.');
@@ -723,6 +762,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups for r, g, and b or null if invalid.
    * @returns {[number, number, number]|null} Regex match result with groups [r, g, b], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseRgb() {
     return TinyColorValidator.parseRgb(this.#code);
@@ -734,6 +774,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {[number, number, number, number]|null} Regex match result with groups [r, g, b, a], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseRgba(input) {
     if (typeof input !== 'string') throw new TypeError('parseRgba: input must be a string.');
@@ -752,6 +793,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups for r, g, b, and a or null if invalid.
    * @returns {[number, number, number, number]|null} Regex match result with groups [r, g, b, a], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseRgba() {
     return TinyColorValidator.parseRgba(this.#code);
@@ -765,6 +807,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {[number, number, number]|null} Regex match result with groups [h, s, l], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseHsl(input) {
     if (typeof input !== 'string') throw new TypeError('parseHsl: input must be a string.');
@@ -778,6 +821,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups for h, s, and l or null if invalid.
    * @returns {[number, number, number]|null} Regex match result with groups [h, s, l], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseHsl() {
     return TinyColorValidator.parseHsl(this.#code);
@@ -789,6 +833,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {[number, number, number, number]|null} Regex match result with groups [h, s, l, a], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseHsla(input) {
     if (typeof input !== 'string') throw new TypeError('parseHsla: input must be a string.');
@@ -807,6 +852,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups for h, s, l, and a or null if invalid.
    * @returns {[number, number, number, number]|null} Regex match result with groups [h, s, l, a], or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseHsla() {
     return TinyColorValidator.parseHsla(this.#code);
@@ -820,6 +866,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {[number, AngleUnit|null, number, number]|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseHwb(input) {
     if (typeof input !== 'string') throw new TypeError('parseHwb: input must be a string.');
@@ -839,6 +886,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups or null if invalid.
    * @returns {[number, AngleUnit|null, number, number]|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseHwb() {
     return TinyColorValidator.parseHwb(this.#code);
@@ -852,6 +900,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {[number, number, number]|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseLab(input) {
     if (typeof input !== 'string') throw new TypeError('parseLab: input must be a string.');
@@ -865,6 +914,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups or null if invalid.
    * @returns {[number, number, number]|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseLab() {
     return TinyColorValidator.parseLab(this.#code);
@@ -878,6 +928,7 @@ class TinyColorValidator {
    * @param {string} input - The input string to parse.
    * @returns {[number, number, number, AngleUnit|null]|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   static parseLch(input) {
     if (typeof input !== 'string') throw new TypeError('parseLch: input must be a string.');
@@ -897,6 +948,7 @@ class TinyColorValidator {
    * Returns the regex match array with captured groups or null if invalid.
    * @returns {[number, number, number, AngleUnit|null]|null} Regex match result with captured groups, or null if not valid.
    * @throws {TypeError} If input is not a string.
+   * @since — v1.24.0
    */
   parseLch() {
     return TinyColorValidator.parseLch(this.#code);

@@ -48,6 +48,7 @@ class TinyNotifyCenter {
    * into elements using JavaScript or jQuery, depending on the needs of the system.
    *
    * @returns {string} The complete HTML structure for the notification center.
+   * @since — v1.11.0
    */
   static getTemplate() {
     return `
@@ -107,6 +108,7 @@ class TinyNotifyCenter {
    *
    * @param {'beforebegin'|'afterbegin'|'beforeend'|'afterend'} [where='afterbegin']
    * The position relative to `document.body` where the HTML should be inserted.
+   * @since — v1.11.0
    */
   static insertTemplate(where = 'afterbegin') {
     document.body.insertAdjacentHTML(where, TinyNotifyCenter.getTemplate());
@@ -122,6 +124,7 @@ class TinyNotifyCenter {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.11.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -144,7 +147,10 @@ class TinyNotifyCenter {
   #markAllAsReadOnClose = false;
   #modes = new WeakMap();
 
-  /** @param {HTMLElement|ChildNode} item */
+  /**
+   * @param {HTMLElement|ChildNode} item
+   * @since — v1.11.0
+   */
   #removeItem(item) {
     this.#modes.delete(item);
     if (item instanceof HTMLElement) {
@@ -160,6 +166,7 @@ class TinyNotifyCenter {
   /**
    * Update notify count and badge.
    * @param {number} value
+   * @since — v1.11.0
    */
   #updateCount(value) {
     this.#count = Math.max(0, value);
@@ -222,6 +229,7 @@ class TinyNotifyCenter {
   /**
    * Enable or disable automatic mark-as-read on close.
    * @param {boolean} value
+   * @since — v1.11.0
    */
   setMarkAllAsReadOnClose(value) {
     checkDestroy(this.#destroyed);
@@ -233,6 +241,7 @@ class TinyNotifyCenter {
   /**
    * Define how long the remove animation takes (in ms).
    * @param {number} ms
+   * @since — v1.11.0
    */
   setRemoveDelay(ms) {
     checkDestroy(this.#destroyed);
@@ -244,6 +253,7 @@ class TinyNotifyCenter {
    * Get rendering mode ('text' or 'html') by index.
    * @param {number} index
    * @returns {'text' | 'html' | null}
+   * @since — v1.11.0
    */
   getItemMode(index) {
     checkDestroy(this.#destroyed);
@@ -255,6 +265,7 @@ class TinyNotifyCenter {
    * Get a notify element by index.
    * @param {number} index
    * @returns {HTMLElement}
+   * @since — v1.11.0
    */
   getItem(index) {
     checkDestroy(this.#destroyed);
@@ -268,6 +279,7 @@ class TinyNotifyCenter {
    * Check if a notify exists at the given index.
    * @param {number} index
    * @returns {boolean}
+   * @since — v1.11.0
    */
   hasItem(index) {
     checkDestroy(this.#destroyed);
@@ -277,6 +289,7 @@ class TinyNotifyCenter {
   /**
    * Mark a notification index as read.
    * @param {number|HTMLElement} index
+   * @since — v1.11.0
    */
   markAsRead(index) {
     checkDestroy(this.#destroyed);
@@ -292,6 +305,7 @@ class TinyNotifyCenter {
    *
    * @param {NotifyData} message - Notification content or a full object with title, avatar, and callback.
    * @param {'text'|'html'} [mode='text'] - How to treat the message content.
+   * @since — v1.11.0
    */
   add(message, mode = 'text') {
     checkDestroy(this.#destroyed);
@@ -374,6 +388,7 @@ class TinyNotifyCenter {
   /**
    * Remove a notify by index.
    * @param {number} index
+   * @since — v1.11.0
    */
   remove(index) {
     checkDestroy(this.#destroyed);
@@ -383,6 +398,7 @@ class TinyNotifyCenter {
 
   /**
    * Clear all notifications safely.
+   * @since — v1.11.0
    */
   clear() {
     checkDestroy(this.#destroyed);
@@ -401,6 +417,7 @@ class TinyNotifyCenter {
 
   /**
    * Open the notify center.
+   * @since — v1.11.0
    */
   open() {
     checkDestroy(this.#destroyed);
@@ -410,6 +427,7 @@ class TinyNotifyCenter {
 
   /**
    * Close the notify center.
+   * @since — v1.11.0
    */
   close() {
     checkDestroy(this.#destroyed);
@@ -425,6 +443,7 @@ class TinyNotifyCenter {
 
   /**
    * Toggle open/close state.
+   * @since — v1.11.0
    */
   toggle() {
     checkDestroy(this.#destroyed);
@@ -434,6 +453,7 @@ class TinyNotifyCenter {
 
   /**
    * Recalculate the number of notifications based on the actual DOM list.
+   * @since — v1.11.0
    */
   recount() {
     checkDestroy(this.#destroyed);
@@ -444,6 +464,7 @@ class TinyNotifyCenter {
   /**
    * Get current count.
    * @returns {number}
+   * @since — v1.11.0
    */
   get count() {
     return this.#count;
@@ -456,6 +477,7 @@ class TinyNotifyCenter {
    * Call this when the notification center is no longer needed to prevent memory leaks.
    *
    * @returns {void}
+   * @since — v1.11.0
    */
   destroy() {
     if (this.#destroyed) return;

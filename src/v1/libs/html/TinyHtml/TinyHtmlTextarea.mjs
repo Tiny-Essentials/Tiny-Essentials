@@ -104,54 +104,81 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
     if (wrap !== undefined) this.wrap = wrap;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string') throw new TypeError('TinyTextarea: "value" must be a string.');
     this.setVal(value);
   }
 
-  /** @returns {string} */
+  /**
+   * @returns {string}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {number} rows */
+  /**
+   * @param {number} rows
+   * @since — v1.24.1
+   */
   set rows(rows) {
     if (!Number.isInteger(rows) || rows < 1)
       throw new TypeError('TinyTextarea: "rows" must be a positive integer.');
     this.setAttr('rows', rows);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get rows() {
     return this.attrNumber('rows');
   }
 
-  /** @param {number} cols */
+  /**
+   * @param {number} cols
+   * @since — v1.24.1
+   */
   set cols(cols) {
     if (!Number.isInteger(cols) || cols < 1)
       throw new TypeError('TinyTextarea: "cols" must be a positive integer.');
     this.setAttr('cols', cols);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get cols() {
     return this.attrNumber('cols');
   }
 
-  /** @param {string} placeholder */
+  /**
+   * @param {string} placeholder
+   * @since — v1.24.1
+   */
   set placeholder(placeholder) {
     if (typeof placeholder !== 'string')
       throw new TypeError('TinyTextarea: "placeholder" must be a string.');
     this.setAttr('placeholder', placeholder);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get placeholder() {
     return this.attrString('placeholder');
   }
 
-  /** @param {'none'|'sentences'|'words'|'characters'|'on'|'off'} autocapitalize */
+  /**
+   * @param {'none'|'sentences'|'words'|'characters'|'on'|'off'} autocapitalize
+   * @since — v1.24.1
+   */
   set autocapitalize(autocapitalize) {
     const valid = ['none', 'sentences', 'words', 'characters', 'on', 'off'];
     if (!valid.includes(autocapitalize))
@@ -159,24 +186,36 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
     this.setAttr('autocapitalize', autocapitalize);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocapitalize() {
     return this.attrString('autocapitalize');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyTextarea: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {boolean} autocorrect */
+  /**
+   * @param {boolean} autocorrect
+   * @since — v1.24.1
+   */
   set autocorrect(autocorrect) {
     if (typeof autocorrect !== 'boolean')
       throw new TypeError('TinyTextarea: "autocorrect" must be "true" or "false".');
@@ -184,7 +223,10 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
     return;
   }
 
-  /** @returns {boolean|null} */
+  /**
+   * @returns {boolean|null}
+   * @since — v1.24.1
+   */
   get autocorrect() {
     const autocorrect = this.attrString('autocorrect');
     if (autocorrect === 'on') return true;
@@ -192,127 +234,190 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
     return null;
   }
 
-  /** @param {boolean} autofocus */
+  /**
+   * @param {boolean} autofocus
+   * @since — v1.24.1
+   */
   set autofocus(autofocus) {
     if (typeof autofocus !== 'boolean') throw new TypeError('"autofocus" must be a boolean.');
     if (autofocus) this.addProp('autofocus');
     else this.removeProp('autofocus');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get autofocus() {
     return this.hasProp('autofocus');
   }
 
-  /** @param {string} dirname */
+  /**
+   * @param {string} dirname
+   * @since — v1.24.1
+   */
   set dirname(dirname) {
     if (typeof dirname !== 'string')
       throw new TypeError('TinyTextarea: "dirname" must be a string.');
     this.setAttr('dirname', dirname);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get dirname() {
     return this.attrString('dirname');
   }
 
-  /** @param {boolean} disabled */
+  /**
+   * @param {boolean} disabled
+   * @since — v1.24.1
+   */
   set disabled(disabled) {
     if (typeof disabled !== 'boolean') throw new TypeError('"disabled" must be a boolean.');
     if (disabled) this.addProp('disabled');
     else this.removeProp('disabled');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get disabled() {
     return this.hasProp('disabled');
   }
 
-  /** @param {string} form */
+  /**
+   * @param {string} form
+   * @since — v1.24.1
+   */
   set form(form) {
     if (typeof form !== 'string') throw new TypeError('TinyTextarea: "form" must be a string.');
     this.setAttr('form', form);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get form() {
     return this.attrString('form');
   }
 
-  /** @param {number} maxlength */
+  /**
+   * @param {number} maxlength
+   * @since — v1.24.1
+   */
   set maxlength(maxlength) {
     if (!Number.isInteger(maxlength) || maxlength < 1)
       throw new TypeError('TinyTextarea: "maxlength" must be a positive integer.');
     this.setAttr('maxlength', maxlength);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get maxlength() {
     return this.attrNumber('maxlength');
   }
 
-  /** @param {number} minlength */
+  /**
+   * @param {number} minlength
+   * @since — v1.24.1
+   */
   set minlength(minlength) {
     if (!Number.isInteger(minlength) || minlength < 0)
       throw new TypeError('TinyTextarea: "minlength" must be a non-negative integer.');
     this.setAttr('minlength', minlength);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get minlength() {
     return this.attrNumber('minlength');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string') throw new TypeError('TinyTextarea: "name" must be a string.');
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {boolean} readonly */
+  /**
+   * @param {boolean} readonly
+   * @since — v1.24.1
+   */
   set readonly(readonly) {
     if (typeof readonly !== 'boolean') throw new TypeError('"readonly" must be a boolean.');
     if (readonly) this.addProp('readonly');
     else this.removeProp('readonly');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get readonly() {
     return this.hasProp('readonly');
   }
 
-  /** @param {boolean} required */
+  /**
+   * @param {boolean} required
+   * @since — v1.24.1
+   */
   set required(required) {
     if (typeof required !== 'boolean') throw new TypeError('"required" must be a boolean.');
     if (required) this.addProp('required');
     else this.removeProp('required');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get required() {
     return this.hasProp('required');
   }
 
-  /** @param {boolean|'default'} spellcheck */
+  /**
+   * @param {boolean|'default'} spellcheck
+   * @since — v1.24.1
+   */
   set spellcheck(spellcheck) {
     if (![true, false, 'default'].includes(spellcheck))
       throw new TypeError('TinyTextarea: "spellcheck" must be "true", "false" or "default".');
     this.setAttr('spellcheck', typeof spellcheck === 'boolean' ? String(spellcheck) : spellcheck);
   }
 
-  /** @returns {boolean|'default'|null} */
+  /**
+   * @returns {boolean|'default'|null}
+   * @since — v1.24.1
+   */
   get spellcheck() {
     const value = this.attrString('spellcheck');
     if (typeof value === 'boolean' || value === 'default') return value;
     return null;
   }
 
-  /** @param {'hard'|'soft'|'off'} wrap */
+  /**
+   * @param {'hard'|'soft'|'off'} wrap
+   * @since — v1.24.1
+   */
   set wrap(wrap) {
     const valid = ['hard', 'soft', 'off'];
     if (!valid.includes(wrap))
@@ -320,7 +425,10 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
     this.setAttr('wrap', wrap);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get wrap() {
     return this.attrString('wrap');
   }

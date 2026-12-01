@@ -179,7 +179,10 @@ class SoundCloudWidget {
 
   // --- Getters and Setters with Validation ---
 
-  /** @returns {number} The current volume level. */
+  /**
+   * @returns {number} The current volume level.
+   * @since — v1.28.6
+   */
   get volume() {
     return this.#volume;
   }
@@ -189,6 +192,7 @@ class SoundCloudWidget {
    * @param {number} value - Volume value between 0 and 100.
    * @throws {TypeError} If value is not a number.
    * @throws {RangeError} If value is outside the 0-100 range.
+   * @since — v1.28.6
    */
   set volume(value) {
     if (typeof value !== 'number') {
@@ -207,6 +211,7 @@ class SoundCloudWidget {
    * @param {string} eventName - The name of the event.
    * @param {Function} listener - The callback function.
    * @throws {TypeError} If listener is not a function.
+   * @since — v1.28.6
    */
   bind(eventName, listener) {
     if (typeof listener !== 'function') {
@@ -221,6 +226,7 @@ class SoundCloudWidget {
   /**
    * Removes all listeners for a specific event.
    * @param {string} eventName - The name of the event.
+   * @since — v1.28.6
    */
   unbind(eventName) {
     this.#listeners.delete(eventName);
@@ -230,6 +236,7 @@ class SoundCloudWidget {
    * Simulates loading a new widget.
    * @param {string} url - The URL of the new widget.
    * @param {Record<string, Function>} [options] - Configuration options.
+   * @since — v1.28.6
    */
   load(url, options = {}) {
     console.log(`[Mock] Loading new widget from: ${url}`);
@@ -239,19 +246,28 @@ class SoundCloudWidget {
     }, 500);
   }
 
-  /** Plays the sound. */
+  /**
+   * Plays the sound.
+   * @since — v1.28.6
+   */
   play() {
     this.#isPaused = false;
     this._triggerEvent('PLAY', { currentPosition: this.#position });
   }
 
-  /** Pauses the sound. */
+  /**
+   * Pauses the sound.
+   * @since — v1.28.6
+   */
   pause() {
     this.#isPaused = true;
     this._triggerEvent('PAUSE', { currentPosition: this.#position });
   }
 
-  /** Toggles the sound state. */
+  /**
+   * Toggles the sound state.
+   * @since — v1.28.6
+   */
   toggle() {
     if (this.#isPaused) {
       this.play();
@@ -264,6 +280,7 @@ class SoundCloudWidget {
    * Jumps to a specific position.
    * @param {number} milliseconds - Position in milliseconds.
    * @throws {TypeError} If milliseconds is not a number.
+   * @since — v1.28.6
    */
   seekTo(milliseconds) {
     if (typeof milliseconds !== 'number') {
@@ -276,12 +293,16 @@ class SoundCloudWidget {
   /**
    * Sets the volume via method.
    * @param {number} volume - Value between 0 and 100.
+   * @since — v1.28.6
    */
   setVolume(volume) {
     this.volume = volume;
   }
 
-  /** Skips to the next sound. */
+  /**
+   * Skips to the next sound.
+   * @since — v1.28.6
+   */
   next() {
     if (this.#currentSoundIndex < this.#sounds.length - 1) {
       this.#currentSoundIndex++;
@@ -289,7 +310,10 @@ class SoundCloudWidget {
     }
   }
 
-  /** Skips to the previous sound. */
+  /**
+   * Skips to the previous sound.
+   * @since — v1.28.6
+   */
   prev() {
     if (this.#currentSoundIndex > 0) {
       this.#currentSoundIndex--;
@@ -301,6 +325,7 @@ class SoundCloudWidget {
    * Jumps to a specific sound index.
    * @param {number} soundIndex - Index starting from 0.
    * @throws {RangeError} If index is out of bounds.
+   * @since — v1.28.6
    */
   skip(soundIndex) {
     if (soundIndex < 0 || soundIndex >= this.#sounds.length) {
@@ -314,6 +339,7 @@ class SoundCloudWidget {
 
   /**
    * @param {(volume: number) => void} callback - Receives the volume.
+   * @since — v1.28.6
    */
   getVolume(callback) {
     callback(this.#volume);
@@ -321,6 +347,7 @@ class SoundCloudWidget {
 
   /**
    * @param {(volume: number) => void} callback - Receives the duration.
+   * @since — v1.28.6
    */
   getDuration(callback) {
     callback(this.#duration);
@@ -328,6 +355,7 @@ class SoundCloudWidget {
 
   /**
    * @param {(position: number) => void} callback - Receives the current position.
+   * @since — v1.28.6
    */
   getPosition(callback) {
     callback(this.#position);
@@ -335,6 +363,7 @@ class SoundCloudWidget {
 
   /**
    * @param {(soundsData: Partial<SoundObject>[]) => void} callback - Receives the list of sounds.
+   * @since — v1.28.6
    */
   getSounds(callback) {
     callback(this.#sounds);
@@ -342,6 +371,7 @@ class SoundCloudWidget {
 
   /**
    * @param {(soundData: Partial<SoundObject>) => void} callback - Receives the current sound object.
+   * @since — v1.28.6
    */
   getCurrentSound(callback) {
     callback(this.#sounds[this.#currentSoundIndex]);
@@ -349,6 +379,7 @@ class SoundCloudWidget {
 
   /**
    * @param {(index: number) => void} callback - Receives the current sound index.
+   * @since — v1.28.6
    */
   getCurrentSoundIndex(callback) {
     callback(this.#currentSoundIndex);
@@ -356,6 +387,7 @@ class SoundCloudWidget {
 
   /**
    * @param {(paused: boolean) => void} callback - Receives the paused status.
+   * @since — v1.28.6
    */
   isPaused(callback) {
     callback(true);
@@ -368,6 +400,7 @@ class SoundCloudWidget {
    * @param {string} eventName
    * @param {any} data
    * @private
+   * @since — v1.28.6
    */
   _triggerEvent(eventName, data) {
     const eventListeners = this.#listeners.get(eventName);

@@ -110,6 +110,7 @@ class TinyHtmlButton extends TinyHtmlTemplate {
    * @returns {this}
    * @throws {TypeError} If the label is invalid.
    * @throws {Error} If DOM/HTML is passed but allowHtml=false.
+   * @since — v1.24.1
    */
   setLabel(label, allowHtml = false) {
     if (typeof label === 'string') {
@@ -127,11 +128,17 @@ class TinyHtmlButton extends TinyHtmlTemplate {
 
   // --- Getters & Setters ---
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get type() {
     return this.attrString('type');
   }
-  /** @param {'button'|'submit'|'reset'} val */
+  /**
+   * @param {'button'|'submit'|'reset'} val
+   * @since — v1.24.1
+   */
   set type(val) {
     const allowed = ['button', 'submit', 'reset'];
     if (typeof val !== 'string' || !allowed.includes(val))
@@ -139,22 +146,34 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     this.setAttr('type', val);
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get disabled() {
     return this.hasProp('disabled');
   }
-  /** @param {boolean} state */
+  /**
+   * @param {boolean} state
+   * @since — v1.24.1
+   */
   set disabled(state) {
     if (typeof state !== 'boolean') throw new TypeError('TinyHtmlButton.disabled must be boolean.');
     if (state) this.addProp('disabled');
     else this.removeProp('disabled');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get autofocus() {
     return this.hasProp('autofocus');
   }
-  /** @param {boolean} state */
+  /**
+   * @param {boolean} state
+   * @since — v1.24.1
+   */
   set autofocus(state) {
     if (typeof state !== 'boolean')
       throw new TypeError('TinyHtmlButton.autofocus must be boolean.');
@@ -162,11 +181,17 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     else this.removeProp('autofocus');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get formnovalidate() {
     return this.hasProp('formnovalidate');
   }
-  /** @param {boolean} state */
+  /**
+   * @param {boolean} state
+   * @since — v1.24.1
+   */
   set formnovalidate(state) {
     if (typeof state !== 'boolean')
       throw new TypeError('TinyHtmlButton.formnovalidate must be boolean.');
@@ -174,11 +199,17 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     else this.removeProp('formnovalidate');
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get command() {
     return this.attrString('command');
   }
-  /** @param {'show-modal'|'close'|'request-close'|'show-popover'|'hide-popover'|'toggle-popover'} cmd */
+  /**
+   * @param {'show-modal'|'close'|'request-close'|'show-popover'|'hide-popover'|'toggle-popover'} cmd
+   * @since — v1.24.1
+   */
   set command(cmd) {
     const builtins = [
       'show-modal',
@@ -195,44 +226,68 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     this.setAttr('command', cmd);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get commandfor() {
     return this.attrString('commandfor');
   }
-  /** @param {string} val */
+  /**
+   * @param {string} val
+   * @since — v1.24.1
+   */
   set commandfor(val) {
     if (typeof val !== 'string' || !val.trim())
       throw new TypeError('TinyHtmlButton.commandfor must be a non-empty string.');
     this.setAttr('commandfor', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get form() {
     return this.attrString('form');
   }
-  /** @param {string} val */
+  /**
+   * @param {string} val
+   * @since — v1.24.1
+   */
   set form(val) {
     if (typeof val !== 'string' || !val.trim())
       throw new TypeError('TinyHtmlButton.form must be a non-empty string.');
     this.setAttr('form', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formaction() {
     return this.attrString('formaction');
   }
-  /** @param {string} val */
+  /**
+   * @param {string} val
+   * @since — v1.24.1
+   */
   set formaction(val) {
     if (typeof val !== 'string' || !val.trim())
       throw new TypeError('TinyHtmlButton.formaction must be a non-empty string.');
     this.setAttr('formaction', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formenctype() {
     return this.attrString('formenctype');
   }
-  /** @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} val */
+  /**
+   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} val
+   * @since — v1.24.1
+   */
   set formenctype(val) {
     const valid = ['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'];
     if (!valid.includes(val))
@@ -240,11 +295,17 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     this.setAttr('formenctype', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formmethod() {
     return this.attrString('formmethod');
   }
-  /** @param {'get'|'post'|'dialog'} val */
+  /**
+   * @param {'get'|'post'|'dialog'} val
+   * @since — v1.24.1
+   */
   set formmethod(val) {
     const valid = ['get', 'post', 'dialog'];
     if (typeof val !== 'string' || !valid.includes(val.toLowerCase()))
@@ -252,11 +313,17 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     this.setAttr('formmethod', val.toLowerCase());
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formtarget() {
     return this.attrString('formtarget');
   }
-  /** @param {'_self'|'_blank'|'_parent'|'_top'|'_unfencedTop'} val */
+  /**
+   * @param {'_self'|'_blank'|'_parent'|'_top'|'_unfencedTop'} val
+   * @since — v1.24.1
+   */
   set formtarget(val) {
     const validTargets = ['_self', '_blank', '_parent', '_top', '_unfencedTop'];
     const validName = /^[a-zA-Z_][\w-]*$/;
@@ -267,33 +334,51 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     this.setAttr('formtarget', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attr('name');
   }
-  /** @param {string} val */
+  /**
+   * @param {string} val
+   * @since — v1.24.1
+   */
   set name(val) {
     if (typeof val !== 'string' || !val.trim())
       throw new TypeError('TinyHtmlButton.name must be a non-empty string.');
     this.setAttr('name', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get popovertarget() {
     return this.attr('popovertarget');
   }
-  /** @param {string} val */
+  /**
+   * @param {string} val
+   * @since — v1.24.1
+   */
   set popovertarget(val) {
     if (typeof val !== 'string' || !val.trim())
       throw new TypeError('TinyHtmlButton.popovertarget must be a non-empty string.');
     this.setAttr('popovertarget', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get popovertargetaction() {
     return this.attrString('popovertargetaction');
   }
-  /** @param {'show'|'hide'|'toggle'} val */
+  /**
+   * @param {'show'|'hide'|'toggle'} val
+   * @since — v1.24.1
+   */
   set popovertargetaction(val) {
     const allowed = ['show', 'hide', 'toggle'];
     if (typeof val !== 'string' || !allowed.includes(val))
@@ -303,10 +388,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
     this.setAttr('popovertargetaction', val);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
+  /**
+   * @since — v1.24.1
+   */
   set value(val) {
     if (typeof val !== 'string') throw new TypeError('TinyHtmlButton.value must be a string.');
     this.setAttr('value', val);

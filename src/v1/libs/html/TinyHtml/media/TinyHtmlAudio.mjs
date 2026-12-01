@@ -55,19 +55,28 @@ class TinyHtmlAudio extends TinyHtmlMedia {
     if (volume !== undefined) this.volume = volume;
   }
 
-  /** @param {string} src */
+  /**
+   * @param {string} src
+   * @since — v1.24.1
+   */
   set src(src) {
     if (typeof src !== 'string') throw new TypeError('TinyHtmlAudio: "src" must be a string.');
     if (src) this.setAttr('src', src);
     else this.removeAttr('src');
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get src() {
     return this.attrString('src');
   }
 
-  /** @param {boolean} controls */
+  /**
+   * @param {boolean} controls
+   * @since — v1.24.1
+   */
   set controls(controls) {
     if (typeof controls !== 'boolean')
       throw new TypeError('TinyHtmlAudio: "controls" must be a boolean.');
@@ -75,12 +84,18 @@ class TinyHtmlAudio extends TinyHtmlMedia {
     else this.removeProp('controls');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get controls() {
     return this.hasProp('controls');
   }
 
-  /** @param {boolean} autoplay */
+  /**
+   * @param {boolean} autoplay
+   * @since — v1.24.1
+   */
   set autoplay(autoplay) {
     if (typeof autoplay !== 'boolean')
       throw new TypeError('TinyHtmlAudio: "autoplay" must be a boolean.');
@@ -88,24 +103,36 @@ class TinyHtmlAudio extends TinyHtmlMedia {
     else this.removeProp('autoplay');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get autoplay() {
     return this.hasProp('autoplay');
   }
 
-  /** @param {boolean} loop */
+  /**
+   * @param {boolean} loop
+   * @since — v1.24.1
+   */
   set loop(loop) {
     if (typeof loop !== 'boolean') throw new TypeError('TinyHtmlAudio: "loop" must be a boolean.');
     if (loop) this.addProp('loop');
     else this.removeProp('loop');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get loop() {
     return this.hasProp('loop');
   }
 
-  /** @param {boolean} muted */
+  /**
+   * @param {boolean} muted
+   * @since — v1.24.1
+   */
   set muted(muted) {
     if (typeof muted !== 'boolean')
       throw new TypeError('TinyHtmlAudio: "muted" must be a boolean.');
@@ -113,19 +140,28 @@ class TinyHtmlAudio extends TinyHtmlMedia {
     else this.removeProp('muted');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get muted() {
     return this.hasProp('muted');
   }
 
-  /** @param {number} volume */
+  /**
+   * @param {number} volume
+   * @since — v1.24.1
+   */
   set volume(volume) {
     if (typeof volume !== 'number' || volume < 0 || volume > 1)
       throw new TypeError('TinyHtmlAudio: "volume" must be a number between 0.0 and 1.0.');
     this.el.volume = volume; // direct property on <audio>
   }
 
-  /** @returns {number} */
+  /**
+   * @returns {number}
+   * @since — v1.24.1
+   */
   get volume() {
     return this.el.volume;
   }

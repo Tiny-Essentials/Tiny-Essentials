@@ -68,74 +68,110 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
     if (autocomplete !== undefined) this.autocomplete = autocomplete;
   }
 
-  /** @param {string|number|Date} value */
+  /**
+   * @param {string|number|Date} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string' && typeof value !== 'number' && !(value instanceof Date))
       throw new TypeError('TinyHtmlDateTimeInput: "value" must be a string or date.');
     this.setVal(value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {string} min */
+  /**
+   * @param {string} min
+   * @since — v1.24.1
+   */
   set min(min) {
     if (typeof min !== 'string')
       throw new TypeError('TinyHtmlDateTimeInput: "min" must be a string (YYYY-MM-DDTHH:MM).');
     this.setAttr('min', min);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get min() {
     return this.attrString('min');
   }
 
-  /** @param {string} max */
+  /**
+   * @param {string} max
+   * @since — v1.24.1
+   */
   set max(max) {
     if (typeof max !== 'string')
       throw new TypeError('TinyHtmlDateTimeInput: "max" must be a string (YYYY-MM-DDTHH:MM).');
     this.setAttr('max', max);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get max() {
     return this.attrString('max');
   }
 
-  /** @param {number} step */
+  /**
+   * @param {number} step
+   * @since — v1.24.1
+   */
   set step(step) {
     if (!Number.isInteger(step) || step < 1)
       throw new TypeError('TinyHtmlDateTimeInput: "step" must be a positive integer.');
     this.setAttr('step', step);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get step() {
     return this.attrNumber('step');
   }
 
-  /** @param {string} list */
+  /**
+   * @param {string} list
+   * @since — v1.24.1
+   */
   set list(list) {
     if (typeof list !== 'string')
       throw new TypeError('TinyHtmlDateTimeInput: "list" must be a string (datalist id).');
     this.setAttr('list', list);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get list() {
     return this.attrString('list');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyHtmlDateTimeInput: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }

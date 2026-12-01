@@ -433,6 +433,7 @@ class UltraRandomMsgGen {
    * Utility to validate arrays before setting.
    * @param {any} value
    * @param {string} field
+   * @since — v1.17.0
    */
   static #validateArray(value, field) {
     if (!Array.isArray(value)) throw new TypeError(`${field} must be an array of strings`);
@@ -441,61 +442,97 @@ class UltraRandomMsgGen {
     if (value.length === 0) throw new Error(`${field} cannot be empty`);
   }
 
-  /** @returns {string[]} */
+  /**
+   * @returns {string[]}
+   * @since — v1.17.0
+   */
   static get defaultWords() {
     return [...this.#defaultWords];
   }
-  /** @param {string[]} value */
+  /**
+   * @param {string[]} value
+   * @since — v1.17.0
+   */
   static set defaultWords(value) {
     this.#validateArray(value, 'defaultWords');
     this.#defaultWords = [...value];
   }
 
-  /** @returns {string[]} */
+  /**
+   * @returns {string[]}
+   * @since — v1.17.0
+   */
   static get defaultEmojis() {
     return [...this.#defaultEmojis];
   }
-  /** @param {string[]} value */
+  /**
+   * @param {string[]} value
+   * @since — v1.17.0
+   */
   static set defaultEmojis(value) {
     this.#validateArray(value, 'defaultEmojis');
     this.#defaultEmojis = [...value];
   }
 
-  /** @returns {string[]} */
+  /**
+   * @returns {string[]}
+   * @since — v1.17.0
+   */
   static get defaultNouns() {
     return [...this.#defaultNouns];
   }
-  /** @param {string[]} value */
+  /**
+   * @param {string[]} value
+   * @since — v1.17.0
+   */
   static set defaultNouns(value) {
     this.#validateArray(value, 'defaultNouns');
     this.#defaultNouns = [...value];
   }
 
-  /** @returns {string[]} */
+  /**
+   * @returns {string[]}
+   * @since — v1.17.0
+   */
   static get defaultVerbs() {
     return [...this.#defaultVerbs];
   }
-  /** @param {string[]} value */
+  /**
+   * @param {string[]} value
+   * @since — v1.17.0
+   */
   static set defaultVerbs(value) {
     this.#validateArray(value, 'defaultVerbs');
     this.#defaultVerbs = [...value];
   }
 
-  /** @returns {string[]} */
+  /**
+   * @returns {string[]}
+   * @since — v1.17.0
+   */
   static get defaultAdjectives() {
     return [...this.#defaultAdjectives];
   }
-  /** @param {string[]} value */
+  /**
+   * @param {string[]} value
+   * @since — v1.17.0
+   */
   static set defaultAdjectives(value) {
     this.#validateArray(value, 'defaultAdjectives');
     this.#defaultAdjectives = [...value];
   }
 
-  /** @returns {string[]} */
+  /**
+   * @returns {string[]}
+   * @since — v1.17.0
+   */
   static get defaultTemplates() {
     return [...this.#defaultTemplates];
   }
-  /** @param {string[]} value */
+  /**
+   * @param {string[]} value
+   * @since — v1.17.0
+   */
   static set defaultTemplates(value) {
     this.#validateArray(value, 'defaultTemplates');
     this.#defaultTemplates = [...value];
@@ -511,6 +548,7 @@ class UltraRandomMsgGen {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.17.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -543,6 +581,9 @@ class UltraRandomMsgGen {
     },
   };
 
+  /**
+   * @since — v1.17.0
+   */
   get config() {
     checkDestroy(this.#destroyed);
     return structuredClone(this.#config);
@@ -550,6 +591,9 @@ class UltraRandomMsgGen {
 
   #symbols = '!@#$%^&*()-_=+[]{}|;:,.<>?/\\~'.split('');
 
+  /**
+   * @since — v1.17.0
+   */
   get symbols() {
     checkDestroy(this.#destroyed);
     return structuredClone(this.#symbols);
@@ -727,6 +771,7 @@ class UltraRandomMsgGen {
    * Merges new configuration values into the current instance.
    * @param {Object} newConfig - Object with one or more configuration overrides.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   configure(newConfig = {}) {
     checkDestroy(this.#destroyed);
@@ -738,6 +783,7 @@ class UltraRandomMsgGen {
    * Replaces the entire list of grammar templates.
    * @param {...string[]} templates - One or more arrays or strings containing sentence templates.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   setGrammarTemplates(...templates) {
     checkDestroy(this.#destroyed);
@@ -749,6 +795,7 @@ class UltraRandomMsgGen {
    * Adds new grammar templates to the existing list.
    * @param {...string[]} templates - One or more arrays or strings containing sentence templates.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   addGrammarTemplates(...templates) {
     checkDestroy(this.#destroyed);
@@ -760,6 +807,7 @@ class UltraRandomMsgGen {
    * Replaces the list of noun words used in grammar templates.
    * @param {...string[]} nouns - One or more arrays or strings of nouns.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   setGrammarNouns(...nouns) {
     checkDestroy(this.#destroyed);
@@ -771,6 +819,7 @@ class UltraRandomMsgGen {
    * Adds noun words to the existing list used in grammar templates.
    * @param {...string[]} nouns - One or more arrays or strings of nouns.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   addGrammarNouns(...nouns) {
     checkDestroy(this.#destroyed);
@@ -782,6 +831,7 @@ class UltraRandomMsgGen {
    * Replaces the list of verb words used in grammar templates.
    * @param {...string[]} verbs - One or more arrays or strings of verbs.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   setGrammarVerbs(...verbs) {
     checkDestroy(this.#destroyed);
@@ -793,6 +843,7 @@ class UltraRandomMsgGen {
    * Adds verb words to the existing list used in grammar templates.
    * @param {...string[]} verbs - One or more arrays or strings of verbs.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   addGrammarVerbs(...verbs) {
     checkDestroy(this.#destroyed);
@@ -804,6 +855,7 @@ class UltraRandomMsgGen {
    * Replaces the list of adjective words used in grammar templates.
    * @param {...string[]} adjectives - One or more arrays or strings of adjectives.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   setGrammarAdjectives(...adjectives) {
     checkDestroy(this.#destroyed);
@@ -815,6 +867,7 @@ class UltraRandomMsgGen {
    * Adds adjective words to the existing list used in grammar templates.
    * @param {...string[]} adjectives - One or more arrays or strings of adjectives.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   addGrammarAdjectives(...adjectives) {
     checkDestroy(this.#destroyed);
@@ -826,6 +879,7 @@ class UltraRandomMsgGen {
    * Removes specific grammar templates from the current list.
    * @param {...string[]} templates - One or more arrays or strings of templates to remove.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   removeGrammarTemplates(...templates) {
     checkDestroy(this.#destroyed);
@@ -840,6 +894,7 @@ class UltraRandomMsgGen {
    * Removes specific noun words from the grammar noun list.
    * @param {...string[]} nouns - One or more arrays or strings of nouns to remove.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   removeGrammarNouns(...nouns) {
     checkDestroy(this.#destroyed);
@@ -852,6 +907,7 @@ class UltraRandomMsgGen {
    * Removes specific verb words from the grammar verb list.
    * @param {...string[]} verbs - One or more arrays or strings of verbs to remove.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   removeGrammarVerbs(...verbs) {
     checkDestroy(this.#destroyed);
@@ -864,6 +920,7 @@ class UltraRandomMsgGen {
    * Removes specific adjective words from the grammar adjective list.
    * @param {...string[]} adjectives - One or more arrays or strings of adjectives to remove.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   removeGrammarAdjectives(...adjectives) {
     checkDestroy(this.#destroyed);
@@ -878,6 +935,7 @@ class UltraRandomMsgGen {
    * Replaces the entire word set used in readable/mixed modes.
    * @param {...string[]} words - One or more arrays or strings of words.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   setWords(...words) {
     checkDestroy(this.#destroyed);
@@ -889,6 +947,7 @@ class UltraRandomMsgGen {
    * Adds new words to the word set used in readable/mixed modes.
    * @param {...string[]} words - One or more arrays or strings of words.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   addWords(...words) {
     checkDestroy(this.#destroyed);
@@ -900,6 +959,7 @@ class UltraRandomMsgGen {
    * Removes specific words from the word set.
    * @param {...string[]} words - Words to be removed.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   removeWords(...words) {
     checkDestroy(this.#destroyed);
@@ -912,6 +972,7 @@ class UltraRandomMsgGen {
    * Replaces the emoji set used in generated output.
    * @param {...string[]} emojis - One or more arrays or strings of emojis.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   setEmojis(...emojis) {
     checkDestroy(this.#destroyed);
@@ -923,6 +984,7 @@ class UltraRandomMsgGen {
    * Adds new emojis to the emoji set.
    * @param {...string[]} emojis - One or more arrays or strings of emojis.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   addEmojis(...emojis) {
     checkDestroy(this.#destroyed);
@@ -934,6 +996,7 @@ class UltraRandomMsgGen {
    * Removes specific emojis from the emoji set.
    * @param {...string[]} emojis - Emojis to be removed.
    * @returns {this} - The instance for chaining.
+   * @since — v1.17.0
    */
   removeEmojis(...emojis) {
     checkDestroy(this.#destroyed);
@@ -947,6 +1010,7 @@ class UltraRandomMsgGen {
    * @private
    * @param {string[]} array - Array to pick from.
    * @returns {string} - Random item from array.
+   * @since — v1.17.0
    */
   _getRandomItem(array) {
     return array[Math.floor(Math.random() * array.length)];
@@ -956,6 +1020,7 @@ class UltraRandomMsgGen {
    * Generates a single random content chunk based on the mode and settings.
    * @private
    * @returns {string} - A chunk (word, emoji, symbol, number, etc.).
+   * @since — v1.17.0
    */
   _generateChunk() {
     const {
@@ -1002,6 +1067,7 @@ class UltraRandomMsgGen {
    * Generates a natural sentence by replacing placeholders in a template.
    * @private
    * @returns {string} - A generated sentence.
+   * @since — v1.17.0
    */
   _generateNaturalSentence() {
     const { templates, nouns, verbs, adjectives } = this.#config.grammar;
@@ -1020,6 +1086,7 @@ class UltraRandomMsgGen {
    * @param {number} targetLength - Target character length for the line.
    * @param {Set<string>} [seenWords] - Set of already used words (for avoiding repeats).
    * @returns {string} - A generated line.
+   * @since — v1.17.0
    */
   _generateLine(targetLength, seenWords) {
     const { allowWeirdSpacing, repeatWords, readable, emojiSet, useEmojis, emojiPlacement, line } =
@@ -1062,6 +1129,7 @@ class UltraRandomMsgGen {
    * @private
    * @param {number} totalLength - Total target character count for the paragraph.
    * @returns {string[]} - Array of lines that form the paragraph.
+   * @since — v1.17.0
    */
   _generateParagraphLines(totalLength) {
     const { line } = this.#config;
@@ -1087,6 +1155,7 @@ class UltraRandomMsgGen {
    * Generates the final random message, which can be a paragraph or block of lines.
    * Uses full configuration rules (grammar, symbols, emojis, etc).
    * @returns {string} - A full generated message.
+   * @since — v1.17.0
    */
   generate() {
     checkDestroy(this.#destroyed);
@@ -1117,6 +1186,7 @@ class UltraRandomMsgGen {
    *
    * @throws {Error} If the instance has already been destroyed.
    * @returns {void}
+   * @since — v1.17.0
    */
   destroy() {
     if (this.destroyed) return;

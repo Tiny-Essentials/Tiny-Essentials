@@ -61,7 +61,10 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
     this.required = required;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string' && typeof value !== 'number') {
       throw new TypeError('TinyHtmlRadioInput: "value" must be a string or number.');
@@ -70,12 +73,18 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
     this.setVal(value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string') {
       throw new TypeError('TinyHtmlRadioInput: "name" must be a string.');
@@ -83,12 +92,18 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {boolean} checked */
+  /**
+   * @param {boolean} checked
+   * @since — v1.24.1
+   */
   set checked(checked) {
     if (typeof checked !== 'boolean') {
       throw new TypeError('TinyHtmlRadioInput: "checked" must be a boolean.');
@@ -97,7 +112,10 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
     else this.removeProp('checked');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get checked() {
     return this.hasProp('checked');
   }
@@ -105,6 +123,7 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
   /**
    * Toggles the checked state of the radio.
    * @returns {this}
+   * @since — v1.24.1
    */
   toggle() {
     this.checked = !this.checked;

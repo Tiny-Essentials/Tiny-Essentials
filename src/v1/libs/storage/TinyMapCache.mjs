@@ -96,6 +96,7 @@ class TinyMapCache extends TypedEventEmitter {
    * A collection of all active `TinyMapCache` instances.
    * This collection is used to facilitate cascaded operations (like `purgeExpired`) across all existing cache instances.
    * @type {Array<TinyMapCache<any>>}
+   * @since — v1.29.0
    */
   static get activeInstances() {
     return Array.from(TinyMapCache.#instances);
@@ -104,6 +105,7 @@ class TinyMapCache extends TypedEventEmitter {
   /**
    * Returns the total number of active `TinyMapCache` instances currently being tracked.
    * @returns {number} The count of active instances.
+   * @since — v1.29.0
    */
   static get activeInstancesSize() {
     return TinyMapCache.#instances.size;
@@ -124,6 +126,7 @@ class TinyMapCache extends TypedEventEmitter {
   /**
    * Gets the current Time-To-Live (TTL) in milliseconds.
    * @returns {number}
+   * @since — v1.29.0
    */
   get ttl() {
     return this.#ttl;
@@ -134,6 +137,7 @@ class TinyMapCache extends TypedEventEmitter {
    * @param {number} value - The new TTL value.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is less than 0.
+   * @since — v1.29.0
    */
   set ttl(value) {
     if (typeof value !== 'number') {
@@ -148,6 +152,7 @@ class TinyMapCache extends TypedEventEmitter {
   /**
    * Returns the number of items currently stored in the cache.
    * @returns {number}
+   * @since — v1.29.0
    */
   get size() {
     return this.#cache.size;
@@ -160,6 +165,7 @@ class TinyMapCache extends TypedEventEmitter {
    * @param {string} key - The identifier for the data.
    * @returns {boolean} True if the key exists, false otherwise.
    * @throws {TypeError} If the key is not a string.
+   * @since — v1.29.0
    */
   has(key) {
     if (typeof key !== 'string') {
@@ -176,6 +182,7 @@ class TinyMapCache extends TypedEventEmitter {
    * @param {string} key - The identifier for the data.
    * @returns {boolean} True if an element in the Map existed and has been removed, false otherwise.
    * @throws {TypeError} If the key is not a string.
+   * @since — v1.29.0
    */
   delete(key) {
     if (typeof key !== 'string') {
@@ -198,6 +205,7 @@ class TinyMapCache extends TypedEventEmitter {
    * @param {string} key - The identifier for the data.
    * @param {T} data - The data to be stored.
    * @throws {TypeError} If the key is not a string.
+   * @since — v1.29.0
    */
   set(key, data) {
     if (typeof key !== 'string') {
@@ -223,6 +231,7 @@ class TinyMapCache extends TypedEventEmitter {
    * @param {string} key - The identifier for the data.
    * @returns {T | null} The data if valid, or null if expired/not found.
    * @throws {TypeError} If the key is not a string.
+   * @since — v1.29.0
    */
   get(key) {
     if (typeof key !== 'string') {
@@ -248,6 +257,7 @@ class TinyMapCache extends TypedEventEmitter {
    *
    * Note: This method triggers a full purge of all expired items in the cache.
    * @returns {IterableIterator<string>} An iterator over the cache keys.
+   * @since — v1.29.0
    */
   keys() {
     this.purgeExpired(true);
@@ -261,6 +271,7 @@ class TinyMapCache extends TypedEventEmitter {
    *
    * Note: This method triggers a full purge of all expired items in the cache.
    * @returns {IterableIterator<T>} An iterator over the cache values.
+   * @since — v1.29.0
    */
   values() {
     this.purgeExpired(true);
@@ -274,6 +285,7 @@ class TinyMapCache extends TypedEventEmitter {
    *
    * Note: This method triggers a full purge of all expired items in the cache.
    * @returns {IterableIterator<[string, T]>} An iterator over the cache entries.
+   * @since — v1.29.0
    */
   entries() {
     this.purgeExpired(true);
@@ -299,6 +311,7 @@ class TinyMapCache extends TypedEventEmitter {
    * @param {any} [thisArg] - The value to use as `this` when executing `callbackFn`.
    * @returns {void}
    * @throws {TypeError} If the callback is not a function.
+   * @since — v1.29.0
    */
   forEach(callbackFn, thisArg) {
     if (typeof callbackFn !== 'function') {
@@ -314,6 +327,7 @@ class TinyMapCache extends TypedEventEmitter {
    * Builds a snapshot of all valid (non-expired) entries as `[key, value]` pairs.
    * Expired entries are expected to be removed beforehand via `purgeExpired`.
    * @returns {Array<[string, T]>} The list of valid entries.
+   * @since — v1.29.0
    */
   #validEntries() {
     /** @type {Array<[string, T]>} */
@@ -328,6 +342,7 @@ class TinyMapCache extends TypedEventEmitter {
    * Iterates through the current cache and removes all entries that have exceeded the TTL.
    * @param {boolean} [clearAll=true] - If true, triggers a purge on all other active cache instances.
    * @returns {void}
+   * @since — v1.29.0
    */
   purgeExpired(clearAll = false) {
     const now = Date.now();
@@ -361,6 +376,7 @@ class TinyMapCache extends TypedEventEmitter {
   /**
    * Removes all items from the cache.
    * @returns {void}
+   * @since — v1.29.0
    */
   clear() {
     TinyMapCache.#instances.delete(this);

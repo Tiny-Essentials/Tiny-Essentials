@@ -73,6 +73,7 @@ class TinyVersion {
   /**
    * Retrieves the major version number (incompatible API changes).
    * @returns {number}
+   * @since — v1.29.0
    */
   get major() {
     return this.#major;
@@ -81,6 +82,7 @@ class TinyVersion {
   /**
    * Retrieves the minor version number (added functionality in a backwards-compatible manner).
    * @returns {number}
+   * @since — v1.29.0
    */
   get minor() {
     return this.#minor;
@@ -89,6 +91,7 @@ class TinyVersion {
   /**
    * Retrieves the patch version number (backwards-compatible bug fixes).
    * @returns {number}
+   * @since — v1.29.0
    */
   get patch() {
     return this.#patch;
@@ -97,6 +100,7 @@ class TinyVersion {
   /**
    * Retrieves the release tag, or null if it does not exist (e.g., "alpha", "rc.1").
    * @returns {string | null}
+   * @since — v1.29.0
    */
   get tag() {
     return this.#tag;
@@ -109,6 +113,7 @@ class TinyVersion {
    * @param {VersionInstance} version - The version to compare against.
    * @returns {boolean} True if this version is greater than the provided version.
    * @throws {TypeError} If the provided version is not an instance of TinyVersion.
+   * @since — v1.29.0
    */
   isGreaterThan(version) {
     if (!(version instanceof TinyVersion)) {
@@ -154,6 +159,7 @@ class TinyVersion {
    * @param {VersionInstance} version - The version to compare against.
    * @returns {boolean} True if both versions are identical.
    * @throws {TypeError} If the provided version is not an instance of TinyVersion.
+   * @since — v1.29.0
    */
   isEqualTo(version) {
     if (!(version instanceof TinyVersion)) {
@@ -177,6 +183,7 @@ class TinyVersion {
    * @param {VersionInstance} version - The version to compare against.
    * @returns {boolean} True if this version is less than the provided version.
    * @throws {TypeError} If the provided version is not an instance of TinyVersion.
+   * @since — v1.29.0
    */
   isLessThan(version) {
     if (!(version instanceof TinyVersion)) {
@@ -192,6 +199,7 @@ class TinyVersion {
   /**
    * Returns the string representation of the version.
    * @returns {VersionString} The reconstructed version string.
+   * @since — v1.29.0
    */
   toString() {
     const baseVersion = `${this.#major}.${this.#minor}.${this.#patch}`;

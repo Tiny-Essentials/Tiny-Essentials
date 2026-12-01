@@ -56,7 +56,10 @@ class TinyHtmlColorInput extends TinyHtmlInput {
     this.required = required;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string' && typeof value !== 'number')
       throw new TypeError('TinyHtmlColorInput: "value" must be a string.');
@@ -64,56 +67,83 @@ class TinyHtmlColorInput extends TinyHtmlInput {
     this.setVal(String(value));
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {number} alpha */
+  /**
+   * @param {number} alpha
+   * @since — v1.24.1
+   */
   set alpha(alpha) {
     if (typeof alpha !== 'string' && typeof alpha !== 'number')
       throw new TypeError('TinyHtmlColorInput: "alpha" must be a number.');
     this.setAttr('alpha', String(alpha));
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get alpha() {
     const value = this.attrString('alpha');
     return typeof value === 'string' ? parseFloat(value) : value;
   }
 
-  /** @param {string} list */
+  /**
+   * @param {string} list
+   * @since — v1.24.1
+   */
   set list(list) {
     if (typeof list !== 'string')
       throw new TypeError('TinyHtmlColorInput: "list" must be a string (datalist id).');
     this.setAttr('list', list);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get list() {
     return this.attrString('list');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyHtmlColorInput: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {string} colorspace */
+  /**
+   * @param {string} colorspace
+   * @since — v1.24.1
+   */
   set colorspace(colorspace) {
     if (typeof colorspace !== 'string')
       throw new TypeError('TinyHtmlColorInput: "colorspace" must be a string (e.g., "sRGB").');
     this.setAttr('colorspace', colorspace);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get colorspace() {
     return this.attrString('colorspace');
   }

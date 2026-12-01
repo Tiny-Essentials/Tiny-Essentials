@@ -75,6 +75,7 @@ class TinyArrayComparator {
    * @param {any} item - The item to be hashed.
    * @returns {string} The unique hash representing the item's value.
    * @throws {TypeError} Throws a TypeError if the item cannot be stringified due to circular references.
+   * @since — v1.25.4
    */
   static generateHash(item) {
     let stringified;
@@ -117,6 +118,7 @@ class TinyArrayComparator {
   /**
    * Gets the current identity key.
    * @returns {string|null}
+   * @since — v1.25.4
    */
   get idKey() {
     return this.#idKey;
@@ -126,6 +128,7 @@ class TinyArrayComparator {
    * Sets the identity key used for object comparison.
    * @param {string|null} value - The property name to use as an identifier.
    * @throws {TypeError} Throws a TypeError if the value is not a string.
+   * @since — v1.25.4
    */
   set idKey(value) {
     if (value !== null && typeof value !== 'string')
@@ -136,6 +139,7 @@ class TinyArrayComparator {
   /**
    * Gets whether deep comparison is enabled.
    * @returns {boolean}
+   * @since — v1.25.4
    */
   get deepComparison() {
     return this.#deepComparison;
@@ -144,6 +148,7 @@ class TinyArrayComparator {
   /**
    * Sets whether deep comparison is enabled.
    * @param {boolean} value - The configuration value.
+   * @since — v1.25.4
    */
   set deepComparison(value) {
     if (typeof value !== 'boolean')
@@ -154,6 +159,7 @@ class TinyArrayComparator {
   /**
    * Gets the current base array used for comparisons.
    * @returns {ArrayItem[]} The current initial state of the array.
+   * @since — v1.25.4
    */
   get oldArray() {
     return this.#oldArray;
@@ -163,6 +169,7 @@ class TinyArrayComparator {
    * Sets a new base array for future comparisons.
    * @param {ArrayItem[]} oldArray - The initial state of the array.
    * @throws {TypeError} Throws an error if the provided value is not an array.
+   * @since — v1.25.4
    */
   set oldArray(oldArray) {
     if (!Array.isArray(oldArray))
@@ -192,6 +199,7 @@ class TinyArrayComparator {
    * @param {ArrayItem} item - The item to be hashed.
    * @returns {string} The unique hash representing the item's value.
    * @private
+   * @since — v1.25.4
    */
   _generateHash(item) {
     return TinyArrayComparator.generateHash(item);
@@ -202,6 +210,7 @@ class TinyArrayComparator {
    * @param {Object} oldObj - The original object.
    * @param {Object} newObj - The modified object.
    * @returns {ObjectDiff<ArrayItem>} A structured object containing the differences.
+   * @since — v1.25.4
    */
   #getDeepDiff(oldObj, newObj) {
     /** @type {ObjectDiff<ArrayItem>} */
@@ -266,6 +275,7 @@ class TinyArrayComparator {
    * @param {ArrayItem[]} newArray - The modified state of the array.
    * @returns {AffectedItems<ArrayItem>} An array containing the affected items and their status.
    * @throws {TypeError} Throws an error if the provided value is not an array.
+   * @since — v1.25.4
    */
   compare(newArray) {
     if (!Array.isArray(newArray))

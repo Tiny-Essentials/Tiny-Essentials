@@ -212,6 +212,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the globally configured default container for YouTube players.
    * @returns {HTMLElement|null}
+   * @since — v1.28.5
    */
   static get defaultContainer() {
     return this.#defaultContainer;
@@ -221,6 +222,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Sets the globally configured default container for YouTube players.
    * @param {HTMLElement|null} element - The element to be used as the default container.
    * @throws {TypeError} If the provided element is not an instance of HTMLElement.
+   * @since — v1.28.5
    */
   static set defaultContainer(element) {
     if (element !== null && !(element instanceof HTMLElement)) {
@@ -233,6 +235,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Gets the default options used to initialize every `YT.Player` instance.
    * The returned object is a shallow copy, so mutating it will not affect the adapter.
    * @returns {YTPlayerOptions}
+   * @since — v1.28.5
    */
   static get playerOptions() {
     return { ...this.#playerOptions };
@@ -244,6 +247,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * internally by the adapter, such as `videoId`, `playerVars` and `events`.
    * @param {YTPlayerOptions} options - The options to be used as defaults.
    * @throws {TypeError} If the provided options are not a plain object.
+   * @since — v1.28.5
    */
   static set playerOptions(options) {
     if (options === null || typeof options !== 'object' || Array.isArray(options)) {
@@ -260,6 +264,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * @param {IframeContainerOptions} options - Configuration for the iframe creation.
    * @returns {HTMLIFrameElement} The created iframe element.
    * @throws {TypeError} If the `videoId` is not a valid string.
+   * @since — v1.28.5
    */
   static createIframeContainer(options) {
     const {
@@ -359,6 +364,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    *
    * @param {ContainerOptions} [options] - Configuration for the container creation.
    * @returns {HTMLDivElement} The created container element.
+   * @since — v1.28.5
    */
   static createContainer(options = {}) {
     const { hidden = true, id = null, className = null } = options;
@@ -387,6 +393,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * @param {string} [quality='maxresdefault'] - The thumbnail quality (e.g., 'default', 'mqdefault', 'hqdefault', 'sddefault', 'maxresdefault').
    * @returns {string} The thumbnail URL.
    * @throws {TypeError} If the videoId is not a valid string.
+   * @since — v1.28.5
    */
   static getThumbnailUrl(videoId, quality = 'maxresdefault') {
     if (typeof videoId !== 'string' || videoId.trim() === '') {
@@ -398,6 +405,9 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
     return `https://img.youtube.com/vi/${videoId}/${quality}.jpg`;
   }
 
+  /**
+   * @since — v1.28.5
+   */
   get id() {
     return 'youtubeEmbedApi';
   }
@@ -428,6 +438,9 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /** @type {string|null} */
   #currentContentId = null;
 
+  /**
+   * @since — v1.28.5
+   */
   get currentContentId() {
     return this.#currentContentId;
   }
@@ -447,11 +460,17 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /** @type {boolean} */
   #isEnded = false;
 
+  /**
+   * @since — v1.28.5
+   */
   get pollingTimeUpdateValue() {
     checkDestroy(this.#destroyed);
     return this.#pollingTimeUpdateValue;
   }
 
+  /**
+   * @since — v1.28.5
+   */
   set pollingTimeUpdateValue(timeMs) {
     checkDestroy(this.#destroyed);
     if (typeof timeMs !== 'number') throw new TypeError('Time must be a number.');
@@ -461,6 +480,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets whether the adapter has been destroyed.
    * @returns {boolean}
+   * @since — v1.28.5
    */
   get destroyed() {
     return this.#destroyed;
@@ -493,6 +513,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * @returns {YouTubePlayer} The current YouTube player instance.
    * @throws {Error} If the player has not been initialized.
+   * @since — v1.28.5
    */
   get player() {
     checkDestroy(this.#destroyed);
@@ -505,6 +526,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * @param {number} value - The volume level from 0.0 to 1.0.
    * @throws {RangeError} If the volume is not between 0.0 and 1.0.
+   * @since — v1.28.5
    */
   set volume(value) {
     checkDestroy(this.#destroyed);
@@ -520,6 +542,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * @returns {number} The current volume level from 0.0 to 1.0.
+   * @since — v1.28.5
    */
   get volume() {
     checkDestroy(this.#destroyed);
@@ -529,6 +552,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Synchronously checks whether the YouTube media adapter is fully initialized and ready.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isReady() {
     checkDestroy(this.#destroyed);
@@ -538,6 +562,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isPaused() {
     checkDestroy(this.#destroyed);
@@ -547,6 +572,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isEnded() {
     checkDestroy(this.#destroyed);
@@ -556,6 +582,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Asynchronously waits until the YouTube media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
+   * @since — v1.28.5
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -565,6 +592,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves a consolidated object containing all time-related metrics for the current media content.
    * @returns {ContentTimeData} An object containing total, current, remaining time, and playback percentage.
+   * @since — v1.28.5
    */
   getTimeData() {
     const total = this.getTotalDuration();
@@ -578,6 +606,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Determines if the content is a valid YouTube URL or ID.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the content is a YouTube link/ID, false otherwise.
+   * @since — v1.28.5
    */
   static canHandle(content) {
     if (!isValidObj(content)) {
@@ -593,6 +622,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Determines if the content is a valid YouTube URL or ID.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the content is a YouTube link/ID, false otherwise.
+   * @since — v1.28.5
    */
   canHandle(content) {
     checkDestroy(this.#destroyed);
@@ -607,6 +637,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * @param {MediaContent} content - The media content to play.
    * @returns {Promise<void>}
    * @throws {TypeError} If the content data is invalid.
+   * @since — v1.28.5
    */
   async play(content) {
     checkDestroy(this.#destroyed);
@@ -645,6 +676,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Initializes the YT.Player instance and sets up semantic event bridging.
    * @param {string} videoId - The video ID to load.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async #initializePlayer(videoId) {
     checkDestroy(this.#destroyed);
@@ -740,6 +772,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Starts a polling interval to emit 'timeupdate' events, matching the HTML5 Audio interface.
    * Also detects 'seek' events by monitoring large jumps in the playback time.
+   * @since — v1.28.5
    */
   #startPollingTimeUpdate() {
     this.#timeUpdateInterval = setInterval(() => {
@@ -768,6 +801,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Connects this instance to the master emitter of the shared player.
+   * @since — v1.28.5
    */
   #attachToMaster() {
     checkDestroy(this.#destroyed);
@@ -785,6 +819,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Extracts the 11-character video ID from a URL or returns the string if it is already an ID.
    * @param {string} url - The URL or ID.
    * @returns {string} The extracted video ID.
+   * @since — v1.28.5
    */
   #extractVideoId(url) {
     checkDestroy(this.#destroyed);
@@ -797,6 +832,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Pauses the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async pause() {
     checkDestroy(this.#destroyed);
@@ -806,6 +842,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Stops the playback completely.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async stop() {
     checkDestroy(this.#destroyed);
@@ -817,6 +854,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * @param {number} timeMs - The target time in milliseconds.
    * @returns {Promise<void>}
    * @throws {TypeError} If timeMs is not a number.
+   * @since — v1.28.5
    */
   async seek(timeMs) {
     checkDestroy(this.#destroyed);
@@ -828,6 +866,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the player is currently muted.
    * @returns {boolean|null} True if muted, false otherwise.
+   * @since — v1.28.5
    */
   isMuted() {
     checkDestroy(this.#destroyed);
@@ -837,6 +876,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -846,6 +886,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -855,6 +896,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the current playback time.
    * @returns {number} The current time in milliseconds.
+   * @since — v1.28.5
    */
   getCurrentTime() {
     checkDestroy(this.#destroyed);
@@ -864,6 +906,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the total duration of the YouTube video.
    * @returns {number} The total duration in milliseconds.
+   * @since — v1.28.5
    */
   getTotalDuration() {
     checkDestroy(this.#destroyed);
@@ -873,6 +916,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the remaining time until the YouTube video ends.
    * @returns {number} The remaining time in milliseconds.
+   * @since — v1.28.5
    */
   getRemainingTime() {
     checkDestroy(this.#destroyed);
@@ -884,6 +928,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the percentage of the YouTube video that has been played.
    * @returns {number} The percentage from 0 to 100.
+   * @since — v1.28.5
    */
   getPlaybackPercentage() {
     checkDestroy(this.#destroyed);
@@ -897,6 +942,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * @param {number} volume - The volume level from 0.0 to 1.0.
    * @returns {void}
    * @throws {RangeError} If volume is outside [0.0, 1.0].
+   * @since — v1.28.5
    */
   setVolume(volume) {
     this.volume = volume;
@@ -906,6 +952,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Gets the playback volume.
    * @returns {number}
    * @throws {RangeError} If volume is outside [0.0, 1.0].
+   * @since — v1.28.5
    */
   getVolume() {
     return this.volume;
@@ -915,6 +962,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Retrieves the thumbnail URL for the currently loaded video with a specified quality.
    * @param {string} [quality='maxresdefault'] - The thumbnail quality.
    * @returns {string|null} The thumbnail URL or null if no video is loaded.
+   * @since — v1.28.5
    */
   getThumbnailUrl(quality = 'maxresdefault') {
     checkDestroy(this.#destroyed);
@@ -927,6 +975,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    * Retrieves the metadata of the currently loaded YouTube video, returning a structured
    * object containing details such as the video ID, title, author, and duration.
    * @returns {Promise<ContentData>}
+   * @since — v1.28.5
    */
   async getContentData() {
     const video = this.#player?.getVideoData();
@@ -946,6 +995,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Cleans up the instance and disconnects from the shared player.
+   * @since — v1.28.5
    */
   destroy() {
     if (this.#destroyed) return;

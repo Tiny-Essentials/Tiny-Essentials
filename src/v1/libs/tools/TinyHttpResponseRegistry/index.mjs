@@ -84,6 +84,7 @@ class TinyHttpResponseRegistry {
    * Returns a deep clone to prevent external mutation of the private state.
    *
    * @returns {HttpResponses} A deep copy of the current status codes.
+   * @since — v1.29.0
    */
   static get defaultRequestCodes() {
     return structuredClone(TinyHttpResponseRegistry.#DefaultRequestCodes);
@@ -95,6 +96,7 @@ class TinyHttpResponseRegistry {
    *
    * @param {HttpResponses} newCodes - The new mapping of HTTP responses.
    * @throws {TypeError} If the input is not a valid HttpResponses object.
+   * @since — v1.29.0
    */
   static set defaultRequestCodes(newCodes) {
     // 1. Validate that the input is a non-null object
@@ -178,6 +180,7 @@ class TinyHttpResponseRegistry {
    * @throws {TypeError} If the data structure or types are incorrect.
    * @throws {RangeError} If the ID is not a valid HTTP status code range.
    * @throws {Error} If the ID already exists in the registry.
+   * @since — v1.29.0
    */
   #validateResponse(id, data) {
     if (typeof data !== 'object' || data === null) {
@@ -207,6 +210,7 @@ class TinyHttpResponseRegistry {
    * @param {number} id - The HTTP status code (e.g., 404).
    * @param {HttpResponse} response - The response object to be added.
    * @param {string} [locale] - The locale to use for storing the response.
+   * @since — v1.29.0
    */
   addResponse(id, response, locale = this.#locale) {
     this.#validateResponse(id, response);
@@ -228,6 +232,7 @@ class TinyHttpResponseRegistry {
    * @returns {HttpResponse | null} The response object or null if not found.
    * @param {import('../../text/TinyI18/index.mjs').Dict} [params]
    * @param {string} [locale] - The locale to use for retrieval.
+   * @since — v1.29.0
    */
   get(id, params = {}, locale = this.#locale) {
     const name = this.#i18.get(`${id}.name`, params, { locale });
@@ -244,6 +249,7 @@ class TinyHttpResponseRegistry {
    * Checks if a response ID exists in the registry.
    * @param {number} id - The HTTP status code.
    * @returns {boolean} True if the ID exists, false otherwise.
+   * @since — v1.29.0
    */
   has(id) {
     return !!this.#i18.get(String(id));
@@ -252,6 +258,7 @@ class TinyHttpResponseRegistry {
   /**
    * Returns all registered responses as an object.
    * @returns {HttpResponses} An object containing all registered response objects.
+   * @since — v1.29.0
    */
   getAll() {
     /** @type {HttpResponses} */

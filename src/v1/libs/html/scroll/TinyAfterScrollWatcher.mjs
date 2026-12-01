@@ -23,6 +23,9 @@ class TinyAfterScrollWatcher {
   /** @type {ScrollElement} */
   #scrollTarget;
 
+  /**
+   * @since — v1.16.1
+   */
   get scrollTarget() {
     checkDestroy(this.#destroyed);
     return this.#scrollTarget;
@@ -34,6 +37,9 @@ class TinyAfterScrollWatcher {
   /** @type {FnData[]} */
   #afterScrollQueue = [];
 
+  /**
+   * @since — v1.16.1
+   */
   get afterScrollQueueSize() {
     checkDestroy(this.#destroyed);
     return this.#afterScrollQueue.length;
@@ -51,6 +57,9 @@ class TinyAfterScrollWatcher {
   /** @type {boolean} */
   #destroyed = false;
 
+  /**
+   * @since — v1.16.1
+   */
   get destroyed() {
     return this.#destroyed;
   }
@@ -85,6 +94,7 @@ class TinyAfterScrollWatcher {
   /**
    * Gets the current inactivity time in milliseconds.
    * @returns {number}
+   * @since — v1.16.1
    */
   get inactivityTime() {
     checkDestroy(this.#destroyed);
@@ -96,6 +106,7 @@ class TinyAfterScrollWatcher {
    * Must be a positive number (in milliseconds).
    * @param {number} value
    * @throws {Error} If value is not a positive number
+   * @since — v1.16.1
    */
   set inactivityTime(value) {
     checkDestroy(this.#destroyed);
@@ -107,6 +118,7 @@ class TinyAfterScrollWatcher {
   /**
    * Continuously checks whether the user has stopped scrolling,
    * and if so, runs all queued functions.
+   * @since — v1.16.1
    */
   #checkQueue() {
     if (this.#destroyed) return;
@@ -128,6 +140,7 @@ class TinyAfterScrollWatcher {
    *
    * @param {() => void} fn - A function to execute once scrolling has stopped.
    * @throws {TypeError} If the argument is not a function.
+   * @since — v1.16.1
    */
   doAfterScroll(fn) {
     checkDestroy(this.#destroyed);
@@ -142,6 +155,7 @@ class TinyAfterScrollWatcher {
    *
    * @param {FnData} fn - A function to execute after scroll stop.
    * @throws {TypeError} If the argument is not a function.
+   * @since — v1.16.1
    */
   onStop(fn) {
     checkDestroy(this.#destroyed);
@@ -154,6 +168,7 @@ class TinyAfterScrollWatcher {
    *
    * @param {FnData} fn - The function to remove.
    * @throws {TypeError} If the argument is not a function.
+   * @since — v1.16.1
    */
   offStop(fn) {
     checkDestroy(this.#destroyed);
@@ -166,6 +181,7 @@ class TinyAfterScrollWatcher {
    *
    * @param {OnScrollFunc} fn - The scroll listener to add
    * @throws {TypeError} If the argument is not a function.
+   * @since — v1.16.1
    */
   onScroll(fn) {
     checkDestroy(this.#destroyed);
@@ -179,6 +195,7 @@ class TinyAfterScrollWatcher {
    *
    * @param {OnScrollFunc} fn - The scroll listener to remove
    * @throws {TypeError} If the argument is not a function.
+   * @since — v1.16.1
    */
   offScroll(fn) {
     checkDestroy(this.#destroyed);
@@ -191,6 +208,7 @@ class TinyAfterScrollWatcher {
 
   /**
    * Destroys the watcher by removing internal listeners and clearing data.
+   * @since — v1.16.1
    */
   destroy() {
     if (this.#destroyed) return;

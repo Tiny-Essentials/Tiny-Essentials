@@ -149,6 +149,7 @@ class TinyFSCore {
 
   /**
    * @returns {FSCapabilities} The capabilities advertised by the backend.
+   * @since — v1.29.0
    */
   static get capabilities() {
     return Object.freeze({
@@ -161,17 +162,26 @@ class TinyFSCore {
     });
   }
 
-  /** @returns {string} Working directory used to resolve relative paths. */
+  /**
+   * @returns {string} Working directory used to resolve relative paths.
+   * @since — v1.29.0
+   */
   get cwd() {
     return this.#cwd;
   }
 
-  /** @returns {number} Permission mask applied on creation. */
+  /**
+   * @returns {number} Permission mask applied on creation.
+   * @since — v1.29.0
+   */
   get umask() {
     return this.#umask;
   }
 
-  /** @returns {FSIdentity} Effective identity used by `access`. */
+  /**
+   * @returns {FSIdentity} Effective identity used by `access`.
+   * @since — v1.29.0
+   */
   get identity() {
     return this.#identity;
   }
@@ -184,6 +194,7 @@ class TinyFSCore {
    * @protected
    * @param {string} targetPath Absolute path of the file.
    * @returns {Promise<Uint8Array>} The raw file contents.
+   * @since — v1.29.0
    */
   async _readFile(targetPath) {
     throw this.#unsupported('readFile', targetPath);
@@ -195,6 +206,7 @@ class TinyFSCore {
    * @param {Uint8Array} bytes Payload to persist.
    * @param {TWriteFileOptions} options Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
+   * @since — v1.29.0
    */
   async _writeFile(targetPath, bytes, options) {
     throw this.#unsupported('writeFile', targetPath);
@@ -204,6 +216,7 @@ class TinyFSCore {
    * @protected
    * @param {string} targetPath Absolute path of the directory.
    * @returns {Promise<FSDirectoryEntry[]>} The directory entries.
+   * @since — v1.29.0
    */
   async _readdir(targetPath) {
     throw this.#unsupported('readdir', targetPath);
@@ -214,6 +227,7 @@ class TinyFSCore {
    * @param {string} targetPath Absolute path of the directory.
    * @param {TMkdirOptions} options Creation options.
    * @returns {Promise<void>} Resolves once the directory exists.
+   * @since — v1.29.0
    */
   async _mkdir(targetPath, options) {
     throw this.#unsupported('mkdir', targetPath);
@@ -224,6 +238,7 @@ class TinyFSCore {
    * @param {string} targetPath Absolute path of the entry.
    * @param {TRmOptions} options Removal options.
    * @returns {Promise<void>} Resolves once the entry is gone.
+   * @since — v1.29.0
    */
   async _rm(targetPath, options) {
     throw this.#unsupported('rm', targetPath);
@@ -233,6 +248,7 @@ class TinyFSCore {
    * @protected
    * @param {string} targetPath Absolute path of the entry.
    * @returns {Promise<FSStatDescriptor | undefined>} The raw descriptor, or `undefined`.
+   * @since — v1.29.0
    */
   async _stat(targetPath) {
     throw this.#unsupported('stat', targetPath);
@@ -243,6 +259,7 @@ class TinyFSCore {
    * @param {string} oldPath Current absolute path.
    * @param {string} newPath Target absolute path.
    * @returns {Promise<void>} Resolves once the move is complete.
+   * @since — v1.29.0
    */
   async _rename(oldPath, newPath) {
     throw this.#unsupported('rename', oldPath);
@@ -254,6 +271,7 @@ class TinyFSCore {
    * @param {string} destinationPath Absolute path of the destination file.
    * @param {number} mode Bitmask of `constants.COPYFILE_*` flags.
    * @returns {Promise<void>} Resolves once the copy is complete.
+   * @since — v1.29.0
    */
   async _copyFile(sourcePath, destinationPath, mode) {
     throw this.#unsupported('copyFile', sourcePath);
@@ -263,6 +281,7 @@ class TinyFSCore {
    * @protected
    * @param {string} targetPath Absolute path of the entry.
    * @returns {Promise<FSMetadata>} The stored metadata.
+   * @since — v1.29.0
    */
   async _readMetadata(targetPath) {
     return this.#metadata.get(targetPath) ?? createDefaultMetadata();
@@ -273,6 +292,7 @@ class TinyFSCore {
    * @param {string} targetPath Absolute path of the entry.
    * @param {FSMetadata} metadata Metadata to persist.
    * @returns {Promise<void>} Resolves once the metadata is committed.
+   * @since — v1.29.0
    */
   async _writeMetadata(targetPath, metadata) {
     this.#metadata.set(targetPath, metadata);
@@ -288,6 +308,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the file.
    * @param {TReadFileOptions} [options] Read options.
    * @returns {Promise<string | Uint8Array>} The file contents.
+   * @since — v1.29.0
    */
   async readFile(path, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -304,6 +325,7 @@ class TinyFSCore {
    * @param {string | Uint8Array | ArrayBuffer} data Payload to persist.
    * @param {TWriteFileOptions} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
+   * @since — v1.29.0
    */
   async writeFile(path, data, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -336,6 +358,7 @@ class TinyFSCore {
    * @param {string | Uint8Array | ArrayBuffer} data Payload to append.
    * @param {TWriteFileOptions} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
+   * @since — v1.29.0
    */
   async appendFile(path, data, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -349,6 +372,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the directory.
    * @param {TReaddirOptions} [options] Read options.
    * @returns {Promise<Array<string | Dirent>>} The entry names, or `Dirent` objects.
+   * @since — v1.29.0
    */
   async readdir(path, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -380,6 +404,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the directory.
    * @param {TMkdirOptions} [options] Creation options.
    * @returns {Promise<string | undefined>} The created path when `recursive` is `true`.
+   * @since — v1.29.0
    */
   async mkdir(path, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -404,6 +429,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the entry.
    * @param {TRmOptions} [options] Removal options.
    * @returns {Promise<void>} Resolves once the entry is gone.
+   * @since — v1.29.0
    */
   async rm(path, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -417,6 +443,7 @@ class TinyFSCore {
    *
    * @param {string} path Absolute path of the file.
    * @returns {Promise<void>} Resolves once the file is gone.
+   * @since — v1.29.0
    */
   async unlink(path) {
     const targetPath = assertPath(path, 'path');
@@ -433,6 +460,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the directory.
    * @param {TRmOptions} [options] Removal options.
    * @returns {Promise<void>} Resolves once the directory is gone.
+   * @since — v1.29.0
    */
   async rmdir(path, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -446,6 +474,7 @@ class TinyFSCore {
    * @param {string} oldPath Current absolute path.
    * @param {string} newPath Target absolute path.
    * @returns {Promise<void>} Resolves once the move is complete.
+   * @since — v1.29.0
    */
   async rename(oldPath, newPath) {
     const sourcePath = assertPath(oldPath, 'oldPath');
@@ -463,6 +492,7 @@ class TinyFSCore {
    * @param {string} destinationPath Absolute path of the destination file.
    * @param {number | TCopyFileOptions} [mode] Bitmask of `constants.COPYFILE_*` flags.
    * @returns {Promise<void>} Resolves once the copy is complete.
+   * @since — v1.29.0
    */
   async copyFile(sourcePath, destinationPath, mode = 0) {
     const source = assertPath(sourcePath, 'sourcePath');
@@ -479,6 +509,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the entry.
    * @param {TStatOptions} [options] Stat options.
    * @returns {Promise<Stats | undefined>} The metadata snapshot.
+   * @since — v1.29.0
    */
   async __stat(path, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -514,6 +545,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the entry.
    * @param {TStatOptions} [options] Stat options.
    * @returns {Promise<Stats>} The metadata snapshot.
+   * @since — v1.29.0
    */
   async stat(path, options = {}) {
     const targetPath = assertPath(path, 'path');
@@ -530,6 +562,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the entry.
    * @param {TStatOptions} [options] Stat options.
    * @returns {Promise<Stats | undefined>} The metadata snapshot.
+   * @since — v1.29.0
    */
   async lstat(path, options = {}) {
     return this.stat(path, options);
@@ -542,6 +575,7 @@ class TinyFSCore {
    * @param {number} [mode] Bitmask of `constants.F_OK`, `R_OK`, `W_OK` and `X_OK`.
    * @returns {Promise<void>} Resolves when the path is reachable.
    * @throws {Error} With `code: 'EACCES'` when the permission is missing.
+   * @since — v1.29.0
    */
   async access(path, mode = constants.F_OK) {
     const targetPath = assertPath(path, 'path');
@@ -572,6 +606,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the entry.
    * @param {number} mode New permission bits.
    * @returns {Promise<void>} Resolves once the mode is committed.
+   * @since — v1.29.0
    */
   async chmod(path, mode) {
     const targetPath = assertPath(path, 'path');
@@ -587,6 +622,7 @@ class TinyFSCore {
    * @param {number} uid New owner user id.
    * @param {number} [gid] New owner group id. Defaults to `uid`.
    * @returns {Promise<void>} Resolves once the ownership is committed.
+   * @since — v1.29.0
    */
   async chown(path, uid, gid) {
     const targetPath = assertPath(path, 'path');
@@ -603,6 +639,7 @@ class TinyFSCore {
    * @param {number} atimeMs New access time in milliseconds since the epoch.
    * @param {number} [mtimeMs] New modification time. Defaults to `atimeMs`.
    * @returns {Promise<void>} Resolves once the timestamps are committed.
+   * @since — v1.29.0
    */
   async utimes(path, atimeMs, mtimeMs) {
     const targetPath = assertPath(path, 'path');
@@ -622,6 +659,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the file.
    * @param {number} [length] Target length in bytes.
    * @returns {Promise<void>} Resolves once the file is truncated.
+   * @since — v1.29.0
    */
   async truncate(path, length = 0) {
     const targetPath = assertPath(path, 'path');
@@ -638,6 +676,7 @@ class TinyFSCore {
    *
    * @param {string} path Absolute path of the entry.
    * @returns {Promise<string>} The normalised absolute path.
+   * @since — v1.29.0
    */
   async realpath(path) {
     const targetPath = assertPath(path, 'path');
@@ -651,6 +690,7 @@ class TinyFSCore {
    * @param {string} path Absolute path of the file.
    * @param {string} [flags] Access mode, e.g. `'r'`, `'w'`, `'a'`.
    * @returns {Promise<FileHandle>} The opened handle.
+   * @since — v1.29.0
    */
   async open(path, flags = 'r') {
     const targetPath = assertPath(path, 'path');
@@ -672,6 +712,7 @@ class TinyFSCore {
    *
    * @param {string} path Absolute path of the entry.
    * @returns {Promise<boolean>} `true` when the entry exists.
+   * @since — v1.29.0
    */
   async exists(path) {
     const stats = await this.__stat(path, { throwIfNoEntry: false });
@@ -682,6 +723,7 @@ class TinyFSCore {
    * @param {string} syscall Name of the unsupported operation.
    * @param {string} targetPath Path the operation was applied to.
    * @returns {Error} The error to throw.
+   * @since — v1.29.0
    */
   #unsupported(syscall, targetPath) {
     return createFileSystemError(
@@ -696,6 +738,7 @@ class TinyFSCore {
    * @param {number} uid Owner user id of the entry.
    * @param {number} gid Owner group id of the entry.
    * @returns {number} Bit shift applied to the permission triad.
+   * @since — v1.29.0
    */
   #resolvePermissionShift(uid, gid) {
     if (uid === this.#identity.uid) {

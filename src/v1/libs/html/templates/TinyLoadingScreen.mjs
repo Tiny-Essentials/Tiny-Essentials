@@ -33,7 +33,10 @@ class TinyLoadingScreen {
   /** @type {HTMLDivElement|null} Overlay container element */
   #overlay = null;
 
-  /** @returns {HTMLDivElement|null} The overlay element if active, otherwise `null`. */
+  /**
+   * @returns {HTMLDivElement|null} The overlay element if active, otherwise `null`.
+   * @since — v1.23.0
+   */
   get overlay() {
     return this.#overlay;
   }
@@ -41,7 +44,10 @@ class TinyLoadingScreen {
   /** @type {HTMLDivElement|null} Element containing the loading message */
   #messageElement = null;
 
-  /** @returns {HTMLDivElement|null} The element used to render the message, or `null` if inactive. */
+  /**
+   * @returns {HTMLDivElement|null} The element used to render the message, or `null` if inactive.
+   * @since — v1.23.0
+   */
   get messageElement() {
     return this.#messageElement;
   }
@@ -49,7 +55,10 @@ class TinyLoadingScreen {
   /** @type {HTMLElement} Container where the overlay will be attached */
   #container;
 
-  /** @returns {HTMLElement} The container element that holds the overlay. */
+  /**
+   * @returns {HTMLElement} The container element that holds the overlay.
+   * @since — v1.23.0
+   */
   get container() {
     return this.#container;
   }
@@ -57,7 +66,10 @@ class TinyLoadingScreen {
   /** @type {LoadingSettings} Internal configuration */
   #options = { fadeIn: null, fadeOut: null, zIndex: 9999 };
 
-  /** @returns {LoadingSettings} A copy of the current configuration options. */
+  /**
+   * @returns {LoadingSettings} A copy of the current configuration options.
+   * @since — v1.23.0
+   */
   get options() {
     return { ...this.#options };
   }
@@ -66,6 +78,7 @@ class TinyLoadingScreen {
    * Updates the loading screen options.
    * @param {Partial<LoadingSettings>} value - New configuration values.
    * @throws {TypeError} If any option has an invalid type or value.
+   * @since — v1.23.0
    */
   set options(value) {
     if (typeof value !== 'object' || value === null)
@@ -98,7 +111,10 @@ class TinyLoadingScreen {
   /** @type {LoadingStatus} Current status of the loading screen */
   #status = 'none';
 
-  /** @returns {LoadingStatus} The current loading screen status. */
+  /**
+   * @returns {LoadingStatus} The current loading screen status.
+   * @since — v1.23.0
+   */
   get status() {
     return this.#status;
   }
@@ -106,7 +122,10 @@ class TinyLoadingScreen {
   /** @type {string|HTMLElement} Default message shown when no custom message is provided */
   #defaultMessage = '';
 
-  /** @returns {string|HTMLElement} The default message. */
+  /**
+   * @returns {string|HTMLElement} The default message.
+   * @since — v1.23.0
+   */
   get defaultMessage() {
     return this.#defaultMessage;
   }
@@ -114,6 +133,7 @@ class TinyLoadingScreen {
   /**
    * @param {string|HTMLElement} value - New default message.
    * @throws {TypeError} If the value is neither a string nor an HTMLElement.
+   * @since — v1.23.0
    */
   set defaultMessage(value) {
     if (typeof value !== 'string' && !(value instanceof HTMLElement))
@@ -124,7 +144,10 @@ class TinyLoadingScreen {
   /** @type {string|HTMLElement|null} Current active message */
   #message = null;
 
-  /** @returns {string|HTMLElement|null} The currently displayed message. */
+  /**
+   * @returns {string|HTMLElement|null} The currently displayed message.
+   * @since — v1.23.0
+   */
   get message() {
     return this.#message;
   }
@@ -132,7 +155,10 @@ class TinyLoadingScreen {
   /** @type {boolean} Whether HTML is allowed in string messages */
   #allowHtmlText = false;
 
-  /** @returns {boolean} True if HTML is allowed inside string messages. */
+  /**
+   * @returns {boolean} True if HTML is allowed inside string messages.
+   * @since — v1.23.0
+   */
   get allowHtmlText() {
     return this.#allowHtmlText;
   }
@@ -141,6 +167,7 @@ class TinyLoadingScreen {
    * Enables or disables HTML rendering in string messages.
    * @param {boolean} value - Whether to allow HTML.
    * @throws {TypeError} If value is not a boolean.
+   * @since — v1.23.0
    */
   set allowHtmlText(value) {
     if (typeof value !== 'boolean') throw new TypeError('allowHtmlText must be a boolean');
@@ -150,7 +177,10 @@ class TinyLoadingScreen {
   /** @type {NodeJS.Timeout|null} Timeout handler for fadeIn */
   #fadeInTimeout = null;
 
-  /** @returns {boolean} Whether a fadeIn timeout is currently pending. */
+  /**
+   * @returns {boolean} Whether a fadeIn timeout is currently pending.
+   * @since — v1.23.0
+   */
   get fadeInTimeout() {
     return this.#fadeInTimeout !== null;
   }
@@ -158,12 +188,18 @@ class TinyLoadingScreen {
   /** @type {NodeJS.Timeout|null} Timeout handler for fadeOut */
   #fadeOutTimeout = null;
 
-  /** @returns {boolean} Whether a fadeOut timeout is currently pending. */
+  /**
+   * @returns {boolean} Whether a fadeOut timeout is currently pending.
+   * @since — v1.23.0
+   */
   get fadeOutTimeout() {
     return this.#fadeOutTimeout !== null;
   }
 
-  /** @returns {boolean} True if the overlay is currently visible. */
+  /**
+   * @returns {boolean} True if the overlay is currently visible.
+   * @since — v1.23.0
+   */
   get visible() {
     return !!this.#overlay;
   }
@@ -177,6 +213,7 @@ class TinyLoadingScreen {
   /**
    * Returns the current status-change callback.
    * @returns {((status: LoadingStatus) => void) | null}
+   * @since — v1.23.0
    */
   get onChange() {
     return this.#onChange;
@@ -186,6 +223,7 @@ class TinyLoadingScreen {
    * Sets the status-change callback.
    * @param {((status: LoadingStatus) => void) | null} value
    * @throws {TypeError} If value is neither a function nor null.
+   * @since — v1.23.0
    */
   set onChange(value) {
     if (value !== null && typeof value !== 'function') {
@@ -197,6 +235,7 @@ class TinyLoadingScreen {
   /**
    * Internal helper to emit the onChange callback.
    * @private
+   * @since — v1.23.0
    */
   _emitChange() {
     if (typeof this.#onChange === 'function') this.#onChange(this.#status);
@@ -219,6 +258,7 @@ class TinyLoadingScreen {
    * @throws {TypeError} If the message is not a string or HTMLElement.
    * @throws {Error} If trying to use HTMLElement without allowHtmlText enabled.
    * @private
+   * @since — v1.23.0
    */
   _updateMessage(message = this.#defaultMessage) {
     if (!this.#messageElement) throw new Error('messageElement is not initialized');
@@ -244,6 +284,7 @@ class TinyLoadingScreen {
    *
    * @private
    * @returns {void}
+   * @since — v1.23.0
    */
   _removeOldClasses() {
     this.#overlay?.classList.remove('active');
@@ -256,6 +297,7 @@ class TinyLoadingScreen {
    * @param {string|HTMLElement} [message=this.#defaultMessage] - Message to display.
    * @returns {boolean} `true` if the overlay was created, `false` if only the message was updated.
    * @throws {TypeError} If message is not a string or HTMLElement.
+   * @since — v1.23.0
    */
   start(message = this.#defaultMessage) {
     if (typeof message !== 'string' && !(message instanceof HTMLElement))
@@ -315,6 +357,7 @@ class TinyLoadingScreen {
    * @param {string|HTMLElement} [message=this.#defaultMessage] - The new message.
    * @returns {boolean} `true` if the message was updated, `false` if overlay is not active.
    * @throws {TypeError} If message is not a string or HTMLElement.
+   * @since — v1.23.0
    */
   update(message = this.#defaultMessage) {
     if (typeof message !== 'string' && !(message instanceof HTMLElement))
@@ -330,6 +373,7 @@ class TinyLoadingScreen {
   /**
    * Stops and removes the loading screen.
    * @returns {boolean} `true` if the overlay was removed, `false` if not active.
+   * @since — v1.23.0
    */
   stop() {
     if (this.#overlay) {

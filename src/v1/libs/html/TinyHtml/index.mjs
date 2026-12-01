@@ -118,6 +118,9 @@ class TinyHtmlElems {
     TinyHtmlTemplate,
   ];
 
+  /**
+   * @since — v1.24.1
+   */
   static get list() {
     return [...this.#list];
   }

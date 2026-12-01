@@ -50,6 +50,7 @@ class TinyTimeout {
    * Whether this instance has been destroyed and is no longer usable.
    *
    * @returns {boolean}
+   * @since — v1.19.0
    */
   isDestroyed() {
     return this.#isDestroyed;
@@ -59,6 +60,7 @@ class TinyTimeout {
    * Whether auto config change is enabled.
    *
    * @returns {boolean}
+   * @since — v1.19.0
    */
   getAllowAutoConfigChange() {
     checkDestroy(this.#isDestroyed);
@@ -69,6 +71,7 @@ class TinyTimeout {
    * Gets the interval time used for cooldown decrementing.
    *
    * @returns {number}
+   * @since — v1.19.0
    */
   getCooldownWatcherTime() {
     checkDestroy(this.#isDestroyed);
@@ -79,6 +82,7 @@ class TinyTimeout {
    * Sets whether to allow auto-updating an ID's timeout config if `value` changes.
    *
    * @param {boolean} value
+   * @since — v1.19.0
    */
   setAllowAutoConfigChange(value) {
     checkDestroy(this.#isDestroyed);
@@ -91,6 +95,7 @@ class TinyTimeout {
    * Automatically resets the interval if it was already running.
    *
    * @param {number} value
+   * @since — v1.19.0
    */
   setCooldownWatcherTime(value) {
     checkDestroy(this.#isDestroyed);
@@ -119,6 +124,7 @@ class TinyTimeout {
    * @param {number|null} [limit=null] - Optional maximum delay cap.
    * @returns {number} Handle to the scheduled timeout.
    * @throws {Error} Throws if the instance has been destroyed or arguments are invalid.
+   * @since — v1.19.0
    */
   set(id, callback, value, limit = null) {
     checkDestroy(this.#isDestroyed);
@@ -152,6 +158,7 @@ class TinyTimeout {
    * @param {number|null} [checkInterval=100] - How often (in ms) to check the condition.
    * @returns {Promise<void>} Resolves when the condition is met.
    * @throws {Error} If the instance is destroyed or arguments are invalid.
+   * @since — v1.19.0
    */
   waitForTrue(getValue, checkInterval = 100) {
     checkDestroy(this.#isDestroyed);
@@ -166,6 +173,7 @@ class TinyTimeout {
   /**
    * Cleans up all internal references and stops the cooldown watcher.
    * After calling this, the instance becomes unusable.
+   * @since — v1.19.0
    */
   destroy() {
     if (this.#isDestroyed) return;

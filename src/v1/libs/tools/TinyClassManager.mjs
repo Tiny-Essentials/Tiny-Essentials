@@ -26,6 +26,7 @@ class TinyClassManager {
   /**
    * Gets the list of plugins currently applied to this instance.
    * @returns {string[]} Array of applied plugin names.
+   * @since — v1.26.2
    */
   get appliedPlugins() {
     if (this.#used) throw new Error(`[TinyClassManager] Cannot get a consumed manager instance.`);
@@ -42,6 +43,7 @@ class TinyClassManager {
   /**
    * Gets the list of plugin classes currently applied to this instance.
    * @returns {[...oldT[], T]} Array of applied plugin classes.
+   * @since — v1.26.2
    */
   get appliedPluginClasses() {
     if (this.#used) throw new Error(`[TinyClassManager] Cannot get a consumed manager instance.`);
@@ -51,6 +53,7 @@ class TinyClassManager {
   /**
    * Gets the total size of the current class chain hierarchy.
    * @returns {number} The count of applied plugins plus the core base.
+   * @since — v1.26.2
    */
   get size() {
     if (this.#used) throw new Error(`[TinyClassManager] Cannot get a consumed manager instance.`);
@@ -65,6 +68,7 @@ class TinyClassManager {
 
   /**
    * Holds the current state of the class chain.
+   * @since — v1.26.2
    */
   get currentClass() {
     if (this.#used) throw new Error(`[TinyClassManager] Cannot get a consumed manager instance.`);
@@ -78,6 +82,7 @@ class TinyClassManager {
 
   /**
    * Protects the instance from being consumed or reused after transition.
+   * @since — v1.26.2
    */
   get used() {
     return this.#used;
@@ -104,6 +109,7 @@ class TinyClassManager {
    * @param {string[]} deps - The plugin dependencies.
    * @param {R} ExtendedClass - The newly extended class returned by the apply function.
    * @returns {TinyClassManager<R, T | oldT>} A new manager instance.
+   * @since — v1.26.2
    */
   #validateAndTransition(name, deps, ExtendedClass) {
     // Verifies if the current manager has already been consumed to prevent branching.
@@ -140,6 +146,7 @@ class TinyClassManager {
    * @param {PluginDefinition<T, R, [...oldT[], T]>} plugin - The plugin module to be integrated.
    * @returns {TinyClassManager<R, T | oldT>} A new manager instance holding the extended class chain.
    * @throws {Error} Throws if instance is already consumed, plugin is duplicate, or dependencies are missing.
+   * @since — v1.26.2
    */
   use(plugin) {
     /**
@@ -164,6 +171,7 @@ class TinyClassManager {
    * @param {(ClassItem: T, classes: [...oldT[], T]) => R} applyFn - Function that receives the base class and returns the extended class.
    * @returns {TinyClassManager<R, T | oldT>} A new manager instance holding the extended class chain.
    * @throws {Error} Throws if static properties are missing, instance is consumed, or validation fails.
+   * @since — v1.26.2
    */
   insert(applyFn) {
     /** * @type {R}
@@ -204,6 +212,7 @@ class TinyClassManager {
    * Finalizes the composition and returns the fully built class.
    * @returns {T} The final class representing the last extended version in the chain.
    * @throws {Error} Throws if the manager instance has already been used or finalized.
+   * @since — v1.26.2
    */
   build() {
     if (this.#used)

@@ -48,50 +48,74 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
     this.required = required;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string')
       throw new TypeError('TinyHtmlHiddenInput: "value" must be a string.');
     this.setAttr('value', String(value));
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.attrString('value');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string')
       throw new TypeError('TinyHtmlHiddenInput: "name" must be a string.');
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyHtmlHiddenInput: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {string} dirname */
+  /**
+   * @param {string} dirname
+   * @since — v1.24.1
+   */
   set dirname(dirname) {
     if (typeof dirname !== 'string')
       throw new TypeError('TinyHtmlHiddenInput: "dirname" must be a string.');
     this.setAttr('dirname', dirname);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get dirname() {
     return this.attrString('dirname');
   }

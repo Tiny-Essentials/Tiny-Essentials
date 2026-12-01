@@ -33,6 +33,7 @@ class TinyAudioLoader extends TinyContentLoader {
   /**
    * Retrieves the uppercase tag name of the element this loader creates.
    * @returns {string} The literal string `'AUDIO'`.
+   * @since — v1.29.1
    */
   static get tagName() {
     return 'AUDIO';
@@ -66,6 +67,7 @@ class TinyAudioLoader extends TinyContentLoader {
   /**
    * The underlying `<audio>` element managed by the loader.
    * @returns {HTMLAudioElement|null} The underlying `<audio>` element, or `null` before the load starts.
+   * @since — v1.29.1
    */
   get audio() {
     return this.media;

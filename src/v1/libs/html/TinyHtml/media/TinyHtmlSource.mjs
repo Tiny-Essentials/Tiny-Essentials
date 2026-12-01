@@ -98,58 +98,88 @@ class TinyHtmlSource extends TinyHtmlTemplate {
     if (width !== undefined) this.width = width;
   }
 
-  /** @param {string} type */
+  /**
+   * @param {string} type
+   * @since — v1.24.1
+   */
   set type(type) {
     if (typeof type !== 'string') throw new TypeError('TinyHtmlSource: "type" must be a string.');
     this.setAttr('type', type);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get type() {
     return this.attrString('type');
   }
 
-  /** @param {string} src */
+  /**
+   * @param {string} src
+   * @since — v1.24.1
+   */
   set src(src) {
     if (typeof src !== 'string') throw new TypeError('TinyHtmlSource: "src" must be a string.');
     this.setAttr('src', src);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get src() {
     return this.attrString('src');
   }
 
-  /** @param {string} srcset */
+  /**
+   * @param {string} srcset
+   * @since — v1.24.1
+   */
   set srcset(srcset) {
     if (typeof srcset !== 'string')
       throw new TypeError('TinyHtmlSource: "srcset" must be a string.');
     this.setAttr('srcset', srcset);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get srcset() {
     return this.attrString('srcset');
   }
 
-  /** @param {string} sizes */
+  /**
+   * @param {string} sizes
+   * @since — v1.24.1
+   */
   set sizes(sizes) {
     if (typeof sizes !== 'string') throw new TypeError('TinyHtmlSource: "sizes" must be a string.');
     this.setAttr('sizes', sizes);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get sizes() {
     return this.attrString('sizes');
   }
 
-  /** @param {string} media */
+  /**
+   * @param {string} media
+   * @since — v1.24.1
+   */
   set media(media) {
     if (typeof media !== 'string') throw new TypeError('TinyHtmlSource: "media" must be a string.');
     this.setAttr('media', media);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get media() {
     return this.attrString('media');
   }

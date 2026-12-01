@@ -84,6 +84,7 @@ class TinySiteMap {
   /**
    * Gets the maximum number of URLs allowed in a single sitemap.
    * @returns {number}
+   * @since — v1.29.0
    */
   static get maxUrls() {
     return TinySiteMap.#MAX_URLS;
@@ -93,6 +94,7 @@ class TinySiteMap {
    * Sets the maximum number of URLs allowed in a single sitemap.
    * @param {number} value
    * @throws {TypeError} If the value is not a number.
+   * @since — v1.29.0
    */
   static set maxUrls(value) {
     if (typeof value !== 'number' || Number.isNaN(value)) {
@@ -114,6 +116,7 @@ class TinySiteMap {
    * From package "sitemap.js" by Eugene Kalinin.
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-xml.ts
    *
+   * @since — v1.29.0
    */
   static get xmlNameRegex() {
     return new RegExp(TinySiteMap.#xmlNameRegex.source, TinySiteMap.#xmlNameRegex.flags);
@@ -145,6 +148,7 @@ class TinySiteMap {
    * Retrieves the URI for a specific namespace ID.
    * @param {string} id - The namespace identifier.
    * @returns {string|undefined} The namespace URI or undefined if not found.
+   * @since — v1.29.0
    */
   static getAttrVal(id) {
     return TinySiteMap.#attrValues.get(id);
@@ -155,6 +159,7 @@ class TinySiteMap {
    * @param {string} id - The namespace identifier.
    * @param {string} value - The namespace URI.
    * @throws {TypeError} If the ID or value are not strings.
+   * @since — v1.29.0
    */
   static setAttrVal(id, value) {
     if (typeof id !== 'string') throw new TypeError('Namespace ID must be a string.');
@@ -166,6 +171,7 @@ class TinySiteMap {
    * Checks if a namespace ID exists.
    * @param {string} id - The namespace identifier.
    * @returns {boolean} True if it exists, false otherwise.
+   * @since — v1.29.0
    */
   static hasAttrVal(id) {
     return TinySiteMap.#attrValues.has(id);
@@ -174,6 +180,7 @@ class TinySiteMap {
   /**
    * Gets all namespaces as a plain object.
    * @returns {Record<string, string>} A map of IDs to URIs.
+   * @since — v1.29.0
    */
   static get attrValues() {
     return Object.fromEntries(TinySiteMap.#attrValues);
@@ -183,6 +190,7 @@ class TinySiteMap {
    * Replaces all current namespaces with a new set.
    * @param {Record<string, string>} obj - The new namespace mapping.
    * @throws {TypeError} If the input is not a valid object or contains non-string values.
+   * @since — v1.29.0
    */
   static set attrValues(obj) {
     if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
@@ -205,6 +213,7 @@ class TinySiteMap {
   /**
    * Gets the total number of registered namespaces.
    * @returns {number} The count of namespaces.
+   * @since — v1.29.0
    */
   static get attrValuesSize() {
     return TinySiteMap.#attrValues.size;
@@ -213,6 +222,7 @@ class TinySiteMap {
   /**
    * Clears all registered namespaces in the static attribute map.
    * Note: This affects all instances of TinySiteMap globally.
+   * @since — v1.29.0
    */
   static clearAttrValues() {
     TinySiteMap.#attrValues.clear();
@@ -249,6 +259,7 @@ class TinySiteMap {
    * @param {SitemapNamespace} ns
    * @param {RegExp} regex
    * @throws {TypeError}
+   * @since — v1.29.0
    */
   #validateNamespace(ns, regex = TinySiteMap.#xmlNameRegex) {
     if (typeof ns !== 'object' || ns === null)
@@ -280,6 +291,7 @@ class TinySiteMap {
    * Validates a collection of namespace objects.
    * @param {SitemapNamespace[]} namespaces
    * @throws {TypeError}
+   * @since — v1.29.0
    */
   #validateNamespaceSet(namespaces) {
     if (!Array.isArray(namespaces)) throw new TypeError('namespaces must be an array.');
@@ -292,6 +304,7 @@ class TinySiteMap {
    * @param {boolean} isOtag
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-xml.ts
    * @returns {string} The escaped string with characters like <, >, &, ", and ' replaced by entities.
+   * @since — v1.29.0
    */
   static #escapeXml(str, isOtag) {
     const amp = /&/g;
@@ -316,6 +329,7 @@ class TinySiteMap {
    * @param {boolean} isOtag
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-xml.ts
    * @returns {string} The escaped string with characters like <, >, &, ", and ' replaced by entities.
+   * @since — v1.29.0
    */
   static escapeXml(str, isOtag) {
     return this.#escapeXml(str, isOtag);
@@ -325,6 +339,7 @@ class TinySiteMap {
    * Validates the initial configuration object.
    * @param {SitemapConfig} config - The configuration to validate.
    * @throws {TypeError} If config is not an object, baseUrl is invalid, type is unsupported, or namespaces are malformed.
+   * @since — v1.29.0
    */
   #validateConfig(config) {
     if (typeof config !== 'object' || config === null) {
@@ -354,6 +369,7 @@ class TinySiteMap {
    * @returns {SitemapEntry | SitemapIndexEntry} A new, normalized, and validated entry object.
    * @throws {TypeError} If the entry is invalid, if loc is not a string, if origin doesn't match, or if field values are invalid.
    * @throws {RangeError} If the resolved URL exceeds maxResolvedUrlSize or if priority is outside [0.0, 1.0].
+   * @since — v1.29.0
    */
   static #resolveAndValidate(entry, baseUrl, type, maxUrlSize, regex, urlVerifier) {
     if (typeof entry !== 'object' || entry === null)
@@ -448,6 +464,7 @@ class TinySiteMap {
    * @returns {SitemapEntry | SitemapIndexEntry} A new, normalized, and validated entry object.
    * @throws {TypeError} If the entry is invalid, if loc is not a string, if origin doesn't match, or if field values are invalid.
    * @throws {RangeError} If the resolved URL exceeds maxResolvedUrlSize or if priority is outside [0.0, 1.0].
+   * @since — v1.29.0
    */
   static resolveAndValidate(entry, baseUrl, type, maxUrlSize, regex, urlVerifier) {
     return TinySiteMap.#resolveAndValidate(entry, baseUrl, type, maxUrlSize, regex, urlVerifier);
@@ -459,6 +476,7 @@ class TinySiteMap {
    * @returns {SitemapEntry | SitemapIndexEntry} A new, normalized, and validated entry object.
    * @throws {TypeError} If the entry is invalid, if loc is not a string, if origin doesn't match, or if field values are invalid.
    * @throws {RangeError} If the resolved URL exceeds maxResolvedUrlSize or if priority is outside [0.0, 1.0].
+   * @since — v1.29.0
    */
   #rav(entry) {
     return TinySiteMap.#resolveAndValidate(
@@ -475,6 +493,7 @@ class TinySiteMap {
    * Adds a namespace to the sitemap, preventing duplicate prefixes or attribute names.
    * @param {SitemapNamespace} ns - The namespace to add.
    * @throws {TypeError} If the namespace format is invalid.
+   * @since — v1.29.0
    */
   addNamespace(ns) {
     this.#validateNamespace(ns);
@@ -502,6 +521,7 @@ class TinySiteMap {
   /**
    * Removes a namespace from the sitemap list by its identifier (prefix or name).
    * @param {string} identifier - The identifier to remove.
+   * @since — v1.29.0
    */
   removeNamespace(identifier) {
     this.#namespaces = this.#namespaces.filter((ns) => {
@@ -513,6 +533,7 @@ class TinySiteMap {
 
   /**
    * Clears all manually added namespaces.
+   * @since — v1.29.0
    */
   clearNamespaces() {
     this.#namespaces = [];
@@ -523,6 +544,7 @@ class TinySiteMap {
    * @param {SitemapEntry | SitemapIndexEntry} entry - The entry to add.
    * @param {number} [index] - The optional index at which to insert the entry.
    * @returns {number} The new length of the entries array.
+   * @since — v1.29.0
    */
   addEntry(entry, index) {
     if (this.#entries.length >= TinySiteMap.#MAX_URLS) {
@@ -539,6 +561,7 @@ class TinySiteMap {
    * @param {number} index - The index of the entry to remove.
    * @returns {boolean} True if an element was removed, false otherwise.
    * @throws {RangeError} If the index is out of bounds.
+   * @since — v1.29.0
    */
   removeEntry(index) {
     if (index < 0 || index >= this.#entries.length) {
@@ -554,6 +577,7 @@ class TinySiteMap {
    * @param {number} index - The index of the entry to update.
    * @param {Partial<SitemapEntry | SitemapIndexEntry>} entryData - The partial data to merge into the existing entry.
    * @throws {RangeError} If the index is out of bounds.
+   * @since — v1.29.0
    */
   updateEntry(index, entryData) {
     if (index < 0 || index >= this.#entries.length) {
@@ -570,6 +594,7 @@ class TinySiteMap {
    * @param {number} fromIndex - The index of the entry to move.
    * @param {number} toIndex - The index to move the entry to.
    * @throws {RangeError} If either index is out of bounds.
+   * @since — v1.29.0
    */
   moveEntry(fromIndex, toIndex) {
     if (
@@ -586,6 +611,7 @@ class TinySiteMap {
 
   /**
    * Clears all manually added entries.
+   * @since — v1.29.0
    */
   clearEntries() {
     this.#entries = [];
@@ -594,6 +620,7 @@ class TinySiteMap {
   /**
    * Gets the URL security verifier.
    * @returns {TinyURLSecurityVerifier}
+   * @since — v1.29.0
    */
   get urlVerifier() {
     return this.#urlVerifier;
@@ -603,6 +630,7 @@ class TinySiteMap {
    * Sets a dynamic strategy to provide namespaces based on the instance state.
    * @param {NamespaceStrategy} strategy - The strategy function.
    * @throws {TypeError} If the strategy is not a function.
+   * @since — v1.29.0
    */
   set namespaceStrategy(strategy) {
     if (typeof strategy !== 'function') {
@@ -614,6 +642,7 @@ class TinySiteMap {
   /**
    * Returns a copy of the manually added namespaces.
    * @returns {SitemapNamespace[]}
+   * @since — v1.29.0
    */
   get namespaces() {
     return this.#namespaces.map((i) => ({ ...i }));
@@ -623,6 +652,7 @@ class TinySiteMap {
    * Sets the manual namespaces for the sitemap.
    * @param {SitemapNamespace[]} nss - The array of namespaces to set.
    * @throws {TypeError} If the namespaces array is invalid.
+   * @since — v1.29.0
    */
   set namespaces(nss) {
     if (!Array.isArray(nss)) throw new TypeError('namespaces must be an array.');
@@ -639,6 +669,7 @@ class TinySiteMap {
   /**
    * Gets the sitemap type.
    * @returns {'normal'|'index'} The type of sitemap.
+   * @since — v1.29.0
    */
   get type() {
     return this.#type;
@@ -647,6 +678,7 @@ class TinySiteMap {
   /**
    * Gets the base URL.
    * @returns {URL} The copy of the base URL instance.
+   * @since — v1.29.0
    */
   get baseUrl() {
     return new URL(this.#baseUrl.href);
@@ -655,6 +687,7 @@ class TinySiteMap {
   /**
    * Gets a shallow copy of the current entries.
    * @returns {SitemapEntry[] | SitemapIndexEntry[]} A copy of the entries array.
+   * @since — v1.29.0
    */
   get entries() {
     return this.#entries.map((/** @type {SitemapEntry} */ e) => ({
@@ -667,6 +700,7 @@ class TinySiteMap {
    * Sets the sitemap entries, validating each one via the addEntry method.
    * @param {SitemapEntry[] | SitemapIndexEntry[]} entries - The entries to set.
    * @throws {TypeError} If the entries is not an array.
+   * @since — v1.29.0
    */
   set entries(entries) {
     if (!Array.isArray(entries)) throw new TypeError('entries must be an array.');
@@ -683,6 +717,7 @@ class TinySiteMap {
   /**
    * Gets the maximum allowed URL size.
    * @returns {number} The current maximum size.
+   * @since — v1.29.0
    */
   get maxResolvedUrlSize() {
     return this.#maxResolvedUrlSize;
@@ -692,6 +727,7 @@ class TinySiteMap {
    * Sets the maximum allowed URL size.
    * @param {number} value - The new maximum size.
    * @throws {TypeError} If the provided value is not a non-negative number.
+   * @since — v1.29.0
    */
   set maxResolvedUrlSize(value) {
     if (typeof value !== 'number' || Number.isNaN(value) || !Number.isFinite(value) || value < 0) {
@@ -703,6 +739,7 @@ class TinySiteMap {
   /**
    * Gets the current configuration state for 'lastmod' date formatting.
    * @returns {boolean} True if date-only formatting is enabled, false otherwise.
+   * @since — v1.29.0
    */
   get lastmodDateOnly() {
     return this.#lastmodDateOnly;
@@ -712,6 +749,7 @@ class TinySiteMap {
    * Sets whether the 'lastmod' field should be formatted as a simple date (YYYY-MM-DD) instead of full ISO 8601.
    * @param {boolean} value - True to use YYYY-MM-DD format, false to use full ISO 8601.
    * @throws {TypeError} If the provided value is not a boolean.
+   * @since — v1.29.0
    */
   set lastmodDateOnly(value) {
     if (typeof value !== 'boolean') {
@@ -723,6 +761,7 @@ class TinySiteMap {
   /**
    * Gets the URL of the XSL stylesheet used to style the XML output.
    * @returns {string|null} The XSL stylesheet URL or null.
+   * @since — v1.29.0
    */
   get xslUrl() {
     return this.#xslUrlPathnameOnly
@@ -734,6 +773,7 @@ class TinySiteMap {
    * Sets the URL of the XSL stylesheet used to style the XML output.
    * @param {string|null} value - The URL of the XSL stylesheet used to style the XML output.
    * @throws {TypeError} If the value is not a string or null.
+   * @since — v1.29.0
    */
   set xslUrl(value) {
     if (value !== null && typeof value !== 'string') {
@@ -749,6 +789,7 @@ class TinySiteMap {
   /**
    * Gets whether the XSL URL is treated as a pathname only.
    * @returns {boolean}
+   * @since — v1.29.0
    */
   get xslUrlPathnameOnly() {
     return this.#xslUrlPathnameOnly;
@@ -758,6 +799,7 @@ class TinySiteMap {
    * Sets whether the XSL URL is treated as a pathname only.
    * @param {boolean} value - Sets whether the XSL URL is treated as a pathname only.
    * @throws {TypeError} If the value is not a boolean.
+   * @since — v1.29.0
    */
   set xslUrlPathnameOnly(value) {
     if (value !== null && typeof value !== 'boolean') {
@@ -769,6 +811,7 @@ class TinySiteMap {
   /**
    * Gets the total number of entries in the sitemap.
    * @returns {number}
+   * @since — v1.29.0
    */
   get entriesSize() {
     return this.#entries.length;
@@ -777,6 +820,7 @@ class TinySiteMap {
   /**
    * Gets the total number of namespaces in the sitemap.
    * @returns {number}
+   * @since — v1.29.0
    */
   get namespacesSize() {
     return this.#namespaces.length;
@@ -784,6 +828,7 @@ class TinySiteMap {
 
   /**
    * Resets the instance by clearing all entries and namespaces.
+   * @since — v1.29.0
    */
   clearAll() {
     this.clearEntries();
@@ -796,6 +841,7 @@ class TinySiteMap {
    * @param {string} [xslUrl]
    * @param {'normal'|'index'} [type]
    * @returns {string}
+   * @since — v1.29.0
    */
   static #generateHeader(namespaces, xslUrl, type) {
     let header = '';
@@ -828,6 +874,7 @@ class TinySiteMap {
    * @param {'normal'|'index'} type
    * @param {boolean} [lastmodDateOnly=false]
    * @returns {string}
+   * @since — v1.29.0
    */
   static #generateEntry(entry, type, lastmodDateOnly = false) {
     let lastmodStr = '';
@@ -847,13 +894,25 @@ class TinySiteMap {
     }
 
     let xml = `  <url>\n    <loc>${TinySiteMap.#escapeXml(entry.loc, false)}</loc>\n`;
+    /**
+     * @since — v1.29.0
+     */
     if (lastmodStr) xml += `    <lastmod>${lastmodStr}</lastmod>\n`;
+    /**
+     * @since — v1.29.0
+     */
     if (entry.changefreq)
       xml += `    <changefreq>${TinySiteMap.#escapeXml(entry.changefreq, false)}</changefreq>\n`;
+    /**
+     * @since — v1.29.0
+     */
     if (entry.priority !== undefined)
       xml += `    <priority>${entry.priority.toFixed(1)}</priority>\n`;
 
     // Render custom tags
+    /**
+     * @since — v1.29.0
+     */
     if (entry.customTags) {
       for (const [tag, value] of Object.entries(entry.customTags)) {
         xml += `    <${TinySiteMap.#escapeXml(tag, true)}>${TinySiteMap.#escapeXml(value, false)}</${tag}>\n`;

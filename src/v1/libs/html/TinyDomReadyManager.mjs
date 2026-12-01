@@ -37,6 +37,7 @@ class TinyDomReadyManager {
 
   /**
    * Checks if the DOM is ready and if all Promises have been resolved.
+   * @since — v1.13.0
    */
   #checkAllReady() {
     if (this.#isDomReady) {
@@ -54,6 +55,7 @@ class TinyDomReadyManager {
   /**
    * Executes handlers by filtering them by `domOnly` flag and sorting by priority.
    * @param {boolean} domOnlyOnly - Whether to run only `domOnly` handlers.
+   * @since — v1.13.0
    */
   #runHandlers(domOnlyOnly) {
     this.#handlers
@@ -67,6 +69,7 @@ class TinyDomReadyManager {
   /**
    * Executes a handler if its filter passes.
    * @param {Handler} handler
+   * @since — v1.13.0
    */
   #invokeHandler(handler) {
     if (typeof handler.filter === 'function') {
@@ -88,6 +91,7 @@ class TinyDomReadyManager {
   /**
    * Marks the system as DOM-ready and runs DOM-only handlers.
    * @private
+   * @since — v1.13.0
    */
   _markDomReady() {
     this.#isDomReady = true;
@@ -97,6 +101,7 @@ class TinyDomReadyManager {
 
   /**
    * Initializes the manager using `DOMContentLoaded`.
+   * @since — v1.13.0
    */
   init() {
     if (this.#isDomReady) throw new Error('[TinyDomReadyManager] init() has already been called.');
@@ -112,6 +117,7 @@ class TinyDomReadyManager {
    * Adds a Promise to delay full readiness.
    * @param {Promise<any>} promise
    * @throws {TypeError}
+   * @since — v1.13.0
    */
   addPromise(promise) {
     if (!(promise instanceof Promise))
@@ -132,6 +138,7 @@ class TinyDomReadyManager {
    * @param {FnFilter|null} [options.filter=null] - Optional filter function.
    * @param {boolean} [options.domOnly=false] - If true, executes after DOM ready only.
    * @throws {TypeError} If fn is not a function.
+   * @since — v1.13.0
    */
   onReady(fn, { once = true, priority = 0, filter = null, domOnly = false } = {}) {
     if (typeof fn !== 'function')
@@ -155,6 +162,7 @@ class TinyDomReadyManager {
   /**
    * Returns whether the system is fully ready (DOM + Promises).
    * @returns {boolean}
+   * @since — v1.13.0
    */
   isReady() {
     return this.#isFullyReady;
@@ -164,6 +172,7 @@ class TinyDomReadyManager {
    * Returns whether the DOM is ready (DOMContentLoaded has fired).
    * Does not wait for promises.
    * @returns {boolean}
+   * @since — v1.13.0
    */
   isDomReady() {
     return this.#isDomReady;

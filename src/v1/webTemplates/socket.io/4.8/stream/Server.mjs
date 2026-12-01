@@ -325,6 +325,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @param {unknown} data - Payload to measure.
    * @param {StreamSerializer} [serializer] - Serializer used to measure. Defaults to `JSON.stringify`.
    * @returns {number} Size in bytes, or `0` when it cannot be serialized.
+   * @since — v1.29.14
    */
   static getPayloadSize(data, serializer = DEFAULT_SERIALIZER) {
     try {
@@ -350,6 +351,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @throws {TypeError} When `eventName` collides with a protocol event.
    * @throws {RangeError} When `chunkSize` is not a positive integer.
    * @throws {Error} When `signal` is aborted.
+   * @since — v1.29.14
    */
   async emitStreamed(emit, eventName, data, options = {}) {
     if (this.#destroyed) {
@@ -442,6 +444,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @param {StreamOptions} [options] - Defaults for every transfer.
    * @returns {(roomId: string, eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
    * @throws {TypeError} When `broadcast` is not a function.
+   * @since — v1.29.14
    */
   createStreamBroadcast(broadcast, options = {}) {
     if (typeof broadcast !== 'function') {
@@ -475,6 +478,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @param {StreamOptions} [options] - Defaults for every transfer.
    * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
    * @throws {TypeError} When `emit` is not a function.
+   * @since — v1.29.14
    */
   createStreamEmit(emit, options = {}) {
     if (typeof emit !== 'function') {
@@ -495,6 +499,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
    * @throws {TypeError} When neither `io` nor the constructor option is set.
    * @throws {TypeError} When the resolved target does not implement `emit`.
+   * @since — v1.29.14
    */
   createStreamBroadcastAll(io, options = {}) {
     const target = io ?? this.#io;
@@ -518,6 +523,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @returns {this} The same instance, to allow chaining.
    * @throws {TypeError} When `event` is not a non-empty string.
    * @throws {TypeError} When `serializer` is not a function.
+   * @since — v1.29.14
    */
   registerSerializer(event, serializer) {
     if (typeof event !== 'string' || event.length === 0) {
@@ -538,6 +544,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @param {string} event - Event name, or `'*'` to remove the fallback serializer.
    * @returns {boolean} `true` when a serializer was removed.
    * @throws {TypeError} When `event` is not a non-empty string.
+   * @since — v1.29.14
    */
   unregisterSerializer(event) {
     if (typeof event !== 'string' || event.length === 0) {
@@ -554,6 +561,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * empty report after the first call.
    *
    * @returns {{ aborted: number, ids: string[] }} Ids of the aborted transfers.
+   * @since — v1.29.14
    */
   destroy() {
     if (this.#destroyed) {
@@ -576,6 +584,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * Default Socket.io target used by `createStreamBroadcastAll`.
    *
    * @returns {IO} The stored target, or `null` when there is none.
+   * @since — v1.29.14
    */
   get io() {
     return this.#io;
@@ -585,6 +594,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * Registered serializers, keyed by event name.
    *
    * @returns {Map<string, StreamSerializer>} A defensive copy, safe to mutate.
+   * @since — v1.29.14
    */
   get serializers() {
     return new Map(this.#serializers);
@@ -597,6 +607,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * already declares an `eventNames()` method.
    *
    * @returns {EventNames} A defensive copy, safe to mutate.
+   * @since — v1.29.14
    */
   get streamEventNames() {
     return { ...this.#eventNames };
@@ -606,6 +617,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * Whether `destroy()` has already run.
    *
    * @returns {boolean} `true` after `destroy()` has been called.
+   * @since — v1.29.14
    */
   get destroyed() {
     return this.#destroyed;
@@ -615,6 +627,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * Amount of transfers that are currently being emitted.
    *
    * @returns {number} Number of in-flight transfers.
+   * @since — v1.29.14
    */
   get activeCount() {
     return this.#active.size;
@@ -627,6 +640,7 @@ class TinySocketStreamServer extends TinyDebugger {
    *
    * @param {string} event - Event name that will be sent.
    * @returns {StreamSerializer} The serializer to use.
+   * @since — v1.29.14
    */
   #resolveSerializer(event) {
     return (
@@ -643,6 +657,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * @returns {void}
    * @throws {TypeError} When `eventName` is not a non-empty string.
    * @throws {Error} When `eventName` is reserved by the protocol.
+   * @since — v1.29.14
    */
   #assertNotReserved(eventName) {
     if (typeof eventName !== 'string' || eventName.length === 0) {

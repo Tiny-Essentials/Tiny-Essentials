@@ -86,6 +86,7 @@ class TinyPasswordValidator {
   /**
    * Creates and returns a new RegExp instance based on the full pattern string.
    * @returns {RegExp}
+   * @since — v1.29.0
    */
   static #getFullPattern() {
     return new RegExp(TinyPasswordValidator.#fullPatternString);
@@ -94,6 +95,7 @@ class TinyPasswordValidator {
   /**
    * Provides access to the raw regex pattern string.
    * @returns {string}
+   * @since — v1.29.0
    */
   static get fullPatternString() {
     return TinyPasswordValidator.#fullPatternString;
@@ -102,6 +104,7 @@ class TinyPasswordValidator {
   /**
    * Provides access to the internal method that generates the RegExp instance.
    * @returns {function}
+   * @since — v1.29.0
    */
   static get getFullPattern() {
     return TinyPasswordValidator.#getFullPattern;
@@ -116,6 +119,7 @@ class TinyPasswordValidator {
   /**
    * Provides access to the static hashing function.
    * @returns {HashText} The current hashing function.
+   * @since — v1.29.0
    */
   static get hashText() {
     return TinyPasswordValidator.#hashText;
@@ -125,6 +129,7 @@ class TinyPasswordValidator {
    * Sets a new static hashing function.
    * @param {HashText} value - The new hashing function to be used.
    * @throws {TypeError} If the provided value is not a function.
+   * @since — v1.29.0
    */
   static set hashText(value) {
     if (typeof value !== 'function')
@@ -145,32 +150,50 @@ class TinyPasswordValidator {
     maxLength: 128,
   };
 
-  /** @returns {boolean} Whether lowercase letters are required. */
+  /**
+   * @returns {boolean} Whether lowercase letters are required.
+   * @since — v1.29.0
+   */
   get requireLowercase() {
     return this.#rules.requireLowercase;
   }
 
-  /** @returns {boolean} Whether uppercase letters are required. */
+  /**
+   * @returns {boolean} Whether uppercase letters are required.
+   * @since — v1.29.0
+   */
   get requireUppercase() {
     return this.#rules.requireUppercase;
   }
 
-  /** @returns {boolean} Whether numeric digits are required. */
+  /**
+   * @returns {boolean} Whether numeric digits are required.
+   * @since — v1.29.0
+   */
   get requireNumbers() {
     return this.#rules.requireNumbers;
   }
 
-  /** @returns {boolean} Whether special characters are required. */
+  /**
+   * @returns {boolean} Whether special characters are required.
+   * @since — v1.29.0
+   */
   get requireSpecial() {
     return this.#rules.requireSpecial;
   }
 
-  /** @returns {number} The minimum allowed length of the password. */
+  /**
+   * @returns {number} The minimum allowed length of the password.
+   * @since — v1.29.0
+   */
   get minLength() {
     return this.#rules.minLength;
   }
 
-  /** @returns {number} The maximum allowed length of the password. */
+  /**
+   * @returns {number} The maximum allowed length of the password.
+   * @since — v1.29.0
+   */
   get maxLength() {
     return this.#rules.maxLength;
   }
@@ -185,6 +208,7 @@ class TinyPasswordValidator {
    * Adds a new validator to the manager.
    * @param {CustomValidator} validator - The validator object to add.
    * @throws {TypeError} If the validator does not match the CustomValidator typedef.
+   * @since — v1.29.0
    */
   add(validator) {
     if (!validator || typeof validator !== 'object') {
@@ -212,6 +236,7 @@ class TinyPasswordValidator {
    * Removes a validator by its unique ID.
    * @param {string} id - The ID of the validator to remove.
    * @throws {TypeError} If the ID is not a string.
+   * @since — v1.29.0
    */
   remove(id) {
     if (typeof id !== 'string') {
@@ -232,6 +257,7 @@ class TinyPasswordValidator {
    * @param {number} newIndex - The target index for the validator.
    * @throws {TypeError} If indices are not integers.
    * @throws {RangeError} If indices are out of bounds.
+   * @since — v1.29.0
    */
   reorder(oldIndex, newIndex) {
     if (!Number.isInteger(oldIndex) || !Number.isInteger(newIndex)) {
@@ -254,6 +280,7 @@ class TinyPasswordValidator {
    * Sorts the validators using a custom comparator function.
    * @param {(a: CustomValidator, b: CustomValidator) => number} comparator - A function that defines the sort order.
    * @throws {TypeError} If the comparator is not a function.
+   * @since — v1.29.0
    */
   sort(comparator) {
     if (typeof comparator !== 'function') {
@@ -264,6 +291,7 @@ class TinyPasswordValidator {
 
   /**
    * Clears all validators from the manager.
+   * @since — v1.29.0
    */
   clear() {
     this.#validators = [];
@@ -272,6 +300,7 @@ class TinyPasswordValidator {
   /**
    * Gets the total number of validators currently registered.
    * @returns {number}
+   * @since — v1.29.0
    */
   get size() {
     return this.#validators.length;
@@ -297,6 +326,7 @@ class TinyPasswordValidator {
    * @param {PasswordRules} rules
    * @throws {TypeError} If a property type is incorrect or missing.
    * @throws {RangeError} If numeric values are invalid.
+   * @since — v1.29.0
    */
   #validateRulesConfig(rules) {
     if (!rules || typeof rules !== 'object') {
@@ -338,6 +368,7 @@ class TinyPasswordValidator {
   /**
    * Getter to access the current rules.
    * @returns {PasswordRules}
+   * @since — v1.29.0
    */
   get rules() {
     return { ...this.#rules };
@@ -347,6 +378,7 @@ class TinyPasswordValidator {
    * Setter to update rules with strict validation.
    * @param {PasswordRules} newRules - New configuration to merge.
    * @throws {TypeError} If the provided rules are invalid.
+   * @since — v1.29.0
    */
   set rules(newRules) {
     if (!newRules || typeof newRules !== 'object') {
@@ -360,6 +392,7 @@ class TinyPasswordValidator {
    * Setter to update rules partialy with strict validation.
    * @param {Partial<PasswordRules>} newRules - New configuration to merge.
    * @throws {TypeError} If the provided rules are invalid.
+   * @since — v1.29.0
    */
   setRules(newRules) {
     if (!newRules || typeof newRules !== 'object') {
@@ -375,6 +408,7 @@ class TinyPasswordValidator {
    * @param {string} password - The password to be validated.
    * @returns {ManagerValidationResult}
    * @throws {TypeError} If the password is not a string.
+   * @since — v1.29.0
    */
   execute(password) {
     if (typeof password !== 'string') {
@@ -395,6 +429,7 @@ class TinyPasswordValidator {
    * @param {string} password - The password to be validated.
    * @returns {ValidationResult}
    * @throws {TypeError} If the provided password is not a string.
+   * @since — v1.29.0
    */
   validate(password) {
     if (typeof password !== 'string') {

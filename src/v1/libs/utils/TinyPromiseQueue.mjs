@@ -30,6 +30,7 @@ class TinyPromiseQueue {
    * Returns whether the queue is currently processing a task.
    *
    * @returns {boolean}
+   * @since — v1.5.0
    */
   isRunning() {
     return this.#running;
@@ -41,6 +42,7 @@ class TinyPromiseQueue {
    * @param {QueuedTask} data
    *
    * @returns {Promise<void>}
+   * @since — v1.5.0
    */
   async #normalProcessQueue(data) {
     if (
@@ -84,6 +86,7 @@ class TinyPromiseQueue {
    * Processes a group task.
    *
    * @returns {Promise<void>}
+   * @since — v1.5.0
    */
   async #groupProcessQueue() {
     /** @type {Array<QueuedTask>} */
@@ -124,6 +127,7 @@ class TinyPromiseQueue {
    * Ensures tasks are executed in order, one at a time.
    *
    * @returns {Promise<void>}
+   * @since — v1.5.0
    */
   async #processQueue() {
     if (this.#running || this.#queue.length === 0) return;
@@ -140,6 +144,7 @@ class TinyPromiseQueue {
    *
    * @param {string} id The ID of the task to locate.
    * @returns {number} The index of the task in the queue, or -1 if not found.
+   * @since — v1.5.0
    */
   getIndexById(id) {
     return this.#queue.findIndex((item) => item.id === id);
@@ -149,6 +154,7 @@ class TinyPromiseQueue {
    * Returns a list of IDs for all tasks currently in the queue.
    *
    * @returns {{ index: number, id: string }[]} An array of task IDs currently queued.
+   * @since — v1.5.0
    */
   getQueuedIds() {
     // @ts-ignore
@@ -162,6 +168,7 @@ class TinyPromiseQueue {
    *
    * @param {number} fromIndex The current index of the task to move.
    * @param {number} toIndex The index where the task should be placed.
+   * @since — v1.5.0
    */
   reorderQueue(fromIndex, toIndex) {
     if (
@@ -186,6 +193,7 @@ class TinyPromiseQueue {
    * @param {string} [id] Optional ID to identify the task in the queue.
    * @returns {Promise<PromiseResult>} A Promise that resolves or rejects with the result of the task once it's processed.
    * @throws {Error} Throws if param is invalid.
+   * @since — v1.5.0
    */
   async enqueuePoint(task, id) {
     if (typeof task !== 'function')
@@ -212,6 +220,7 @@ class TinyPromiseQueue {
    * @param {string} [id] Optional ID to identify the task in the queue.
    * @returns {Promise<PromiseResult>} A Promise that resolves or rejects with the result of the task once it's processed.
    * @throws {Error} Throws if param is invalid.
+   * @since — v1.5.0
    */
   enqueue(task, delay, id) {
     if (typeof task !== 'function')
@@ -234,6 +243,7 @@ class TinyPromiseQueue {
    * @param {string} id The ID of the task to cancel.
    * @returns {boolean} True if a delay was cancelled and the task was removed.
    * @throws {Error} Throws if `id` is not a string.
+   * @since — v1.5.0
    */
   cancelTask(id) {
     if (typeof id !== 'string') throw new Error('The "id" parameter must be a string.');

@@ -219,6 +219,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Indicates whether this instance has been destroyed.
    * @type {boolean}
+   * @since — v1.21.0
    */
   get isDestroyed() {
     return this.#isDestroyed;
@@ -228,6 +229,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Returns a plain object representation of the draw frequency map.
    * The keys are item IDs and the values are the number of times each item was drawn.
    * @returns {Record<string, number>} - Object with item IDs as keys and their respective draw counts.
+   * @since — v1.21.0
    */
   get freq() {
     checkDestroy(this.#isDestroyed);
@@ -237,6 +239,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Returns the total number of registered items in the raffle.
    * @returns {number} Total count of items.
+   * @since — v1.21.0
    */
   get size() {
     checkDestroy(this.#isDestroyed);
@@ -246,6 +249,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets the current probability normalization strategy.
    * @returns {Normalization} Current normalization mode.
+   * @since — v1.21.0
    */
   get normalization() {
     checkDestroy(this.#isDestroyed);
@@ -256,6 +260,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Sets the probability normalization strategy.
    * @param {Normalization} value - Accepted values: `'relative'` or `'softmax'`.
    * @throws {TypeError} If value is not a non-empty string.
+   * @since — v1.21.0
    */
   set normalization(value) {
     checkDestroy(this.#isDestroyed);
@@ -270,6 +275,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets the current RNG seed value, if any.
    * @returns {number|null} Current seed or `null` if RNG is not seeded.
+   * @since — v1.21.0
    */
   get seed() {
     checkDestroy(this.#isDestroyed);
@@ -280,6 +286,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Sets the RNG seed for deterministic randomization.
    * @param {number|null} value - Finite number or `null` to disable seeding.
    * @throws {TypeError} If not `null` or a finite number.
+   * @since — v1.21.0
    */
   set seed(value) {
     checkDestroy(this.#isDestroyed);
@@ -292,6 +299,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets all global weight modifier callbacks.
    * @returns {WeightsCallback[]} Array of registered global modifier functions.
+   * @since — v1.21.0
    */
   get globalModifiers() {
     checkDestroy(this.#isDestroyed);
@@ -302,6 +310,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Replaces all global weight modifier callbacks.
    * @param {WeightsCallback[]} value - Array of modifier functions.
    * @throws {TypeError} If not an array of functions.
+   * @since — v1.21.0
    */
   set globalModifiers(value) {
     checkDestroy(this.#isDestroyed);
@@ -313,6 +322,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets all temporary modifiers with usage counters.
    * @returns {TempModifier[]} Array of temporary modifier entries.
+   * @since — v1.21.0
    */
   get temporaryModifiers() {
     checkDestroy(this.#isDestroyed);
@@ -323,6 +333,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Replaces all temporary modifiers.
    * @param {TempModifier[]} value - Each object must have a function and a positive integer usage count.
    * @throws {TypeError} If structure is invalid.
+   * @since — v1.21.0
    */
   set temporaryModifiers(value) {
     checkDestroy(this.#isDestroyed);
@@ -341,6 +352,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets all conditional rule callbacks.
    * @returns {WeightsCallback[]} Array of conditional rule functions.
+   * @since — v1.21.0
    */
   get conditionalRules() {
     checkDestroy(this.#isDestroyed);
@@ -351,6 +363,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Replaces all conditional rule callbacks.
    * @param {WeightsCallback[]} value - Array of functions.
    * @throws {TypeError} If not an array of functions.
+   * @since — v1.21.0
    */
   set conditionalRules(value) {
     checkDestroy(this.#isDestroyed);
@@ -362,6 +375,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets a shallow copy of all configured pity systems.
    * @returns {Record<string, Pity>} Object keyed by system name.
+   * @since — v1.21.0
    */
   get pitySystems() {
     checkDestroy(this.#isDestroyed);
@@ -372,6 +386,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Replaces all pity systems.
    * @param {Map<string, Pity>} value - Map of pity systems with numeric fields.
    * @throws {TypeError} If structure is invalid.
+   * @since — v1.21.0
    */
   set pitySystems(value) {
     checkDestroy(this.#isDestroyed);
@@ -394,6 +409,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets a copy of all exclusion IDs.
    * @returns {string[]} Array of item IDs excluded from draws.
+   * @since — v1.21.0
    */
   get exclusions() {
     checkDestroy(this.#isDestroyed);
@@ -404,6 +420,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Replaces all exclusion IDs.
    * @param {Set<string>} value - Set of excluded item IDs.
    * @throws {TypeError} If not a Set of strings.
+   * @since — v1.21.0
    */
   set exclusions(value) {
     checkDestroy(this.#isDestroyed);
@@ -415,6 +432,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets all group definitions.
    * @returns {Record<string, string[]>} Object where each key is a group name and value is an array of item IDs.
+   * @since — v1.21.0
    */
   get groups() {
     checkDestroy(this.#isDestroyed);
@@ -428,6 +446,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Replaces all group definitions.
    * @param {Map<string, Set<string>>} value - Map of group names to item ID sets.
    * @throws {TypeError} If not a valid Map<string, Set<string>>.
+   * @since — v1.21.0
    */
   set groups(value) {
     checkDestroy(this.#isDestroyed);
@@ -444,6 +463,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets the current RNG function.
    * @returns {RngGenerator} Function returning a floating-point number in [0, 1).
+   * @since — v1.21.0
    */
   get rng() {
     checkDestroy(this.#isDestroyed);
@@ -454,6 +474,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Sets the RNG function.
    * @param {RngGenerator} value - Function returning a number between 0 and 1.
    * @throws {TypeError} If not a valid function.
+   * @since — v1.21.0
    */
   set rng(value) {
     checkDestroy(this.#isDestroyed);
@@ -465,6 +486,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Gets all item definitions with group names expanded to arrays.
    * @returns {Record<string, ItemDataGetter>} Object keyed by item ID.
+   * @since — v1.21.0
    */
   get items() {
     checkDestroy(this.#isDestroyed);
@@ -480,6 +502,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Replaces all items (**and CLEAR OLD LIST**).
    * @param {Map<string, ItemData>} value - Map of item IDs to definitions.
    * @throws {TypeError} If structure is invalid.
+   * @since — v1.21.0
    */
   set items(value) {
     checkDestroy(this.#isDestroyed);
@@ -528,6 +551,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} itemId - Item ID to check.
    * @returns {boolean} `true` if the item exists, otherwise `false`.
    * @throws {TypeError} If `itemId` is not a string.
+   * @since — v1.21.0
    */
   hasItem(itemId) {
     checkDestroy(this.#isDestroyed);
@@ -545,6 +569,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string[]|Set<string>} [opts.groups=[]] - Group names to attach.
    * @returns {ItemData}
    * @throws {TypeError} If any parameter has an invalid type.
+   * @since — v1.21.0
    */
   addItem(id, opts = {}) {
     checkDestroy(this.#isDestroyed);
@@ -586,6 +611,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} id - The unique item identifier to remove.
    * @returns {boolean} True if the item was removed, false if it did not exist.
    * @throws {TypeError} If id is not a string.
+   * @since — v1.21.0
    */
   removeItem(id) {
     checkDestroy(this.#isDestroyed);
@@ -609,6 +635,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {number} weight - The new base weight (must be >= 0).
    * @throws {Error} If the item is not found.
    * @throws {TypeError} If weight is invalid.
+   * @since — v1.21.0
    */
   setBaseWeight(id, weight) {
     checkDestroy(this.#isDestroyed);
@@ -626,6 +653,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} id - The unique item identifier.
    * @returns {ItemData|null} The item data, or null if not found.
    * @throws {TypeError} If id is not a string.
+   * @since — v1.21.0
    */
   getItem(id) {
     checkDestroy(this.#isDestroyed);
@@ -636,6 +664,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * List all items as cloned objects.
    * @returns {ItemData[]} Array of cloned item objects.
+   * @since — v1.21.0
    */
   listItems() {
     checkDestroy(this.#isDestroyed);
@@ -644,6 +673,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
 
   /**
    * Clear all items from the system.
+   * @since — v1.21.0
    */
   clearList() {
     checkDestroy(this.#isDestroyed);
@@ -661,6 +691,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {WeightsCallback} fn - Modifier callback function to check.
    * @returns {boolean} `true` if the modifier exists, otherwise `false`.
    * @throws {TypeError} If `fn` is not a function.
+   * @since — v1.21.0
    */
   hasGlobalModifier(fn) {
     checkDestroy(this.#isDestroyed);
@@ -673,6 +704,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * The callback receives `(weightsMap, context)` and must return a Map of overrides/additions or modifications.
    * @param {WeightsCallback} fn - Modifier callback function.
    * @throws {TypeError} If `fn` is not a function.
+   * @since — v1.21.0
    */
   addGlobalModifier(fn) {
     checkDestroy(this.#isDestroyed);
@@ -684,6 +716,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Remove a persistent modifier callback.
    * @param {WeightsCallback} fn - Modifier callback to remove.
    * @throws {TypeError} If `fn` is not a function.
+   * @since — v1.21.0
    */
   removeGlobalModifier(fn) {
     checkDestroy(this.#isDestroyed);
@@ -696,6 +729,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {WeightsCallback} fn - Temporary modifier callback to check.
    * @returns {boolean} `true` if the modifier exists, otherwise `false`.
    * @throws {TypeError} If `fn` is not a function.
+   * @since — v1.21.0
    */
   hasTemporaryModifier(fn) {
     checkDestroy(this.#isDestroyed);
@@ -710,6 +744,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {number} [uses=1] - Number of draws the modifier will be active for.
    * @throws {TypeError} If `fn` is not a function.
    * @throws {TypeError} If `uses` is not a number.
+   * @since — v1.21.0
    */
   addTemporaryModifier(fn, uses = 1) {
     checkDestroy(this.#isDestroyed);
@@ -725,6 +760,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {WeightsCallback} fn - The temporary modifier callback to remove.
    * @returns {boolean} `true` if a modifier was removed, `false` otherwise.
    * @throws {TypeError} If `fn` is not a function.
+   * @since — v1.21.0
    */
   removeTemporaryModifier(fn) {
     checkDestroy(this.#isDestroyed);
@@ -739,6 +775,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {WeightsCallback} ruleFn - Conditional rule function to check.
    * @returns {boolean} `true` if the rule exists, otherwise `false`.
    * @throws {TypeError} If `ruleFn` is not a function.
+   * @since — v1.21.0
    */
   hasConditionalRule(ruleFn) {
     checkDestroy(this.#isDestroyed);
@@ -752,6 +789,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Should return a Map of `itemId => deltaWeight` (can be positive or negative).
    * @param {WeightsCallback} ruleFn - Conditional rule function.
    * @throws {TypeError} If `ruleFn` is not a function.
+   * @since — v1.21.0
    */
   addConditionalRule(ruleFn) {
     checkDestroy(this.#isDestroyed);
@@ -765,6 +803,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {WeightsCallback} ruleFn - The conditional rule function to remove.
    * @returns {boolean} `true` if a rule was removed, `false` otherwise.
    * @throws {TypeError} If `ruleFn` is not a function.
+   * @since — v1.21.0
    */
   removeConditionalRule(ruleFn) {
     checkDestroy(this.#isDestroyed);
@@ -783,6 +822,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} itemId - Item ID to check.
    * @returns {boolean} `true` if pity is configured, otherwise `false`.
    * @throws {TypeError} If `itemId` is not a string.
+   * @since — v1.21.0
    */
   hasPity(itemId) {
     checkDestroy(this.#isDestroyed);
@@ -800,6 +840,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {number} [cfg.cap=Infinity] - Maximum additional weight allowed.
    * @throws {Error} If the item does not exist.
    * @throws {TypeError} If parameters are invalid.
+   * @since — v1.21.0
    */
   configurePity(itemId, cfg) {
     checkDestroy(this.#isDestroyed);
@@ -824,6 +865,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Reset pity counters for a given item.
    * @param {string} itemId - ID of the item.
    * @throws {TypeError} If itemId is not a string.
+   * @since — v1.21.0
    */
   resetPity(itemId) {
     checkDestroy(this.#isDestroyed);
@@ -838,6 +880,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
 
   /**
    * Remove all pity configurations.
+   * @since — v1.21.0
    */
   clearPities() {
     checkDestroy(this.#isDestroyed);
@@ -853,6 +896,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} itemId - Item ID to check.
    * @returns {boolean} `true` if excluded, otherwise `false`.
    * @throws {TypeError} If `itemId` is not a string.
+   * @since — v1.21.0
    */
   hasExclusion(itemId) {
     checkDestroy(this.#isDestroyed);
@@ -864,6 +908,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Exclude an item from the raffle.
    * @param {string} itemId - ID of the item.
    * @throws {TypeError} If `itemId` is not a string.
+   * @since — v1.21.0
    */
   excludeItem(itemId) {
     checkDestroy(this.#isDestroyed);
@@ -875,6 +920,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Re-include an item in the raffle.
    * @param {string} itemId - ID of the item.
    * @throws {TypeError} If `itemId` is not a string.
+   * @since — v1.21.0
    */
   includeItem(itemId) {
     checkDestroy(this.#isDestroyed);
@@ -888,6 +934,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @returns {Set<string>} The group set.
    * @throws {TypeError} If `name` is not a string.
    * @private
+   * @since — v1.21.0
    */
   _ensureGroup(name) {
     checkDestroy(this.#isDestroyed);
@@ -906,6 +953,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} groupName - Name of the group.
    * @returns {boolean} `true` if the item is in the group, otherwise `false`.
    * @throws {TypeError} If parameters are not strings.
+   * @since — v1.21.0
    */
   hasInGroup(itemId, groupName) {
     checkDestroy(this.#isDestroyed);
@@ -921,6 +969,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} groupName - Name of the group.
    * @throws {Error} If the item does not exist.
    * @throws {TypeError} If parameters are not strings.
+   * @since — v1.21.0
    */
   addToGroup(itemId, groupName) {
     checkDestroy(this.#isDestroyed);
@@ -937,6 +986,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} itemId - ID of the item.
    * @param {string} groupName - Name of the group.
    * @throws {TypeError} If parameters are not strings.
+   * @since — v1.21.0
    */
   removeFromGroup(itemId, groupName) {
     checkDestroy(this.#isDestroyed);
@@ -955,6 +1005,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
   /**
    * Clears the draw frequency count for all items.
    * Effectively resets the internal frequency map to an empty state.
+   * @since — v1.21.0
    */
   clearFreqs() {
     checkDestroy(this.#isDestroyed);
@@ -967,6 +1018,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    *
    * @param {string} itemId - Unique identifier of the item whose frequency should be reset.
    * @throws {TypeError} If `itemId` is not a string.
+   * @since — v1.21.0
    */
   resetFreq(itemId) {
     checkDestroy(this.#isDestroyed);
@@ -982,6 +1034,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {ComputeEffectiveWeightsContext} [context={}] - Optional context with previous draws and metadata.
    * @returns {Map<string, number>} A Map of itemId to effective weight.
    * @throws {TypeError} If `context` is provided but is not an object.
+   * @since — v1.21.0
    */
   computeEffectiveWeights(context = {}) {
     checkDestroy(this.#isDestroyed);
@@ -1074,6 +1127,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @returns {Array<{id: string, weight: number, p: number, cumulative: number}>} Distribution array.
    * @throws {TypeError} If `weights` is not a Map.
    * @private
+   * @since — v1.21.0
    */
   _weightsToDistribution(weights) {
     if (!(weights instanceof Map))
@@ -1127,6 +1181,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {ItemMetadata} [opts.metadata={}] - Arbitrary metadata for conditional rules.
    * @returns {DrawOne|null} The drawn item object or null if no items available.
    * @throws {TypeError} If `opts` is not an object.
+   * @since — v1.21.0
    */
   drawOne(opts = {}) {
     checkDestroy(this.#isDestroyed);
@@ -1189,6 +1244,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Internal helper to decrement usage counts of temporary modifiers,
    * removing them when their uses reach zero.
    * @private
+   * @since — v1.21.0
    */
   _consumeTemporaryModifiers() {
     for (let i = this.#temporaryModifiers.length - 1; i >= 0; --i) {
@@ -1210,6 +1266,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @returns {DrawOne[]} List of drawn items.
    * @throws {TypeError} If `count` is not a positive integer.
    * @throws {TypeError} If `opts` is not an object.
+   * @since — v1.21.0
    */
   drawMany(count = 1, opts = {}) {
     checkDestroy(this.#isDestroyed);
@@ -1293,6 +1350,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Contains all items, pity systems, exclusions, normalization mode, and seed.
    *
    * @returns {ExportedJson} Exported configuration object.
+   * @since — v1.21.0
    */
   exportToJson() {
     checkDestroy(this.#isDestroyed);
@@ -1320,6 +1378,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {ExportedJson} data - Data to load from.
    * @throws {TypeError} If `data` is not an object or missing required properties.
    * @throws {TypeError} If `data.seed` is not a number, null, or undefined.
+   * @since — v1.21.0
    */
   loadFromJson(data) {
     checkDestroy(this.#isDestroyed);
@@ -1374,6 +1433,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * All Maps, Sets, and Arrays are fully duplicated to avoid shared references.
    * Functions are copied by reference since they are immutable in JavaScript.
    * @returns {TinyAdvancedRaffle} A new cloned instance, fully independent from the original.
+   * @since — v1.21.0
    */
   clone() {
     checkDestroy(this.#isDestroyed);
@@ -1437,6 +1497,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @returns {RngGenerator} A function that returns a pseudo-random number in [0, 1).
    * @throws {TypeError} If `seed` is not a finite number.
    * @private
+   * @since — v1.21.0
    */
   _makeSeededRng(seed) {
     if (typeof seed !== 'number' || !Number.isFinite(seed))
@@ -1455,6 +1516,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * Completely destroys the raffle instance, clearing all data,
    * releasing references, and making the object unusable.
    * Once destroyed, any further method calls will throw errors.
+   * @since — v1.21.0
    */
   destroy() {
     if (this.#isDestroyed) return;

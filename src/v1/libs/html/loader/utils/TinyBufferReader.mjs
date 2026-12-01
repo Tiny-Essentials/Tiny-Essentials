@@ -60,27 +60,42 @@ export default class TinyBufferReader {
     this.#limit = limit;
   }
 
-  /** @returns {number} The absolute cursor position. */
+  /**
+   * @returns {number} The absolute cursor position.
+   * @since — v1.29.1
+   */
   get offset() {
     return this.#offset;
   }
 
-  /** @returns {number} The byte after the last readable byte. */
+  /**
+   * @returns {number} The byte after the last readable byte.
+   * @since — v1.29.1
+   */
   get limit() {
     return this.#limit;
   }
 
-  /** @returns {number} The number of readable bytes left. */
+  /**
+   * @returns {number} The number of readable bytes left.
+   * @since — v1.29.1
+   */
   get remaining() {
     return this.#limit - this.#offset;
   }
 
-  /** @returns {boolean} True when the cursor reached the limit. */
+  /**
+   * @returns {boolean} True when the cursor reached the limit.
+   * @since — v1.29.1
+   */
   get eof() {
     return this.#offset >= this.#limit;
   }
 
-  /** @returns {Uint8Array} The full backing buffer. */
+  /**
+   * @returns {Uint8Array} The full backing buffer.
+   * @since — v1.29.1
+   */
   get buffer() {
     return this.#bytes;
   }
@@ -90,6 +105,7 @@ export default class TinyBufferReader {
    * @param {number} count - The number of bytes to test.
    * @returns {boolean} True when at least `count` bytes are readable.
    * @throws {TypeError} If `count` is not an integer.
+   * @since — v1.29.1
    */
   has(count) {
     if (!Number.isInteger(count)) {
@@ -106,6 +122,7 @@ export default class TinyBufferReader {
    * @throws {TypeError} If `count` is not an integer.
    * @throws {RangeError} If `count` is negative.
    * @throws {TinyNeedMoreData} If fewer than `count` bytes are readable.
+   * @since — v1.29.1
    */
   #require(count) {
     if (!Number.isInteger(count)) {
@@ -124,6 +141,7 @@ export default class TinyBufferReader {
    * @param {number} position - The absolute position to move to.
    * @returns {TinyBufferReader} The current instance for chaining.
    * @throws {RangeError} If `position` is not a positive integer.
+   * @since — v1.29.1
    */
   seek(position) {
     if (!Number.isInteger(position) || position < 0) {
@@ -138,6 +156,7 @@ export default class TinyBufferReader {
    * @param {number} count - The number of bytes to skip.
    * @returns {TinyBufferReader} The current instance for chaining.
    * @throws {TinyNeedMoreData} If fewer than `count` bytes are readable.
+   * @since — v1.29.1
    */
   skip(count) {
     if (!Number.isInteger(count) || count < 0) {
@@ -151,6 +170,7 @@ export default class TinyBufferReader {
   /**
    * Reads the next unsigned 8-bit integer.
    * @returns {number} The next unsigned 8-bit integer.
+   * @since — v1.29.1
    */
   uint8() {
     this.#require(1);
@@ -160,6 +180,7 @@ export default class TinyBufferReader {
   /**
    * Reads the next unsigned 16-bit big-endian integer.
    * @returns {number} The next unsigned 16-bit big-endian integer.
+   * @since — v1.29.1
    */
   uint16() {
     this.#require(2);
@@ -171,6 +192,7 @@ export default class TinyBufferReader {
   /**
    * Reads the next unsigned 16-bit little-endian integer.
    * @returns {number} The next unsigned 16-bit little-endian integer.
+   * @since — v1.29.1
    */
   uint16le() {
     this.#require(2);
@@ -182,6 +204,7 @@ export default class TinyBufferReader {
   /**
    * Reads the next unsigned 24-bit big-endian integer.
    * @returns {number} The next unsigned 24-bit big-endian integer.
+   * @since — v1.29.1
    */
   uint24() {
     this.#require(3);
@@ -196,6 +219,7 @@ export default class TinyBufferReader {
   /**
    * Reads the next unsigned 32-bit big-endian integer.
    * @returns {number} The next unsigned 32-bit big-endian integer.
+   * @since — v1.29.1
    */
   uint32() {
     this.#require(4);
@@ -207,6 +231,7 @@ export default class TinyBufferReader {
   /**
    * Reads the next unsigned 32-bit little-endian integer.
    * @returns {number} The next unsigned 32-bit little-endian integer.
+   * @since — v1.29.1
    */
   uint32le() {
     this.#require(4);
@@ -218,6 +243,7 @@ export default class TinyBufferReader {
   /**
    * Reads the next signed 32-bit little-endian integer.
    * @returns {number} The next signed 32-bit little-endian integer.
+   * @since — v1.29.1
    */
   int32le() {
     this.#require(4);
@@ -230,6 +256,7 @@ export default class TinyBufferReader {
    * Reads an unsigned 64-bit big-endian integer as a Number. Values above 2^53
    * lose precision, which is acceptable for the box sizes and offsets we read.
    * @returns {number} The decoded value.
+   * @since — v1.29.1
    */
   uint64() {
     const high = this.uint32();
@@ -241,6 +268,7 @@ export default class TinyBufferReader {
    * Reads a fixed-length string using Latin-1 encoding.
    * @param {number} length - The number of bytes to read.
    * @returns {string} The decoded Latin-1 string.
+   * @since — v1.29.1
    */
   ascii(length) {
     if (!Number.isInteger(length) || length < 0) {
@@ -259,6 +287,7 @@ export default class TinyBufferReader {
    * Extracts a view over a specified range of bytes from the buffer.
    * @param {number} length - The number of bytes to read.
    * @returns {Uint8Array} A view over the requested bytes.
+   * @since — v1.29.1
    */
   bytes(length) {
     if (!Number.isInteger(length) || length < 0) {

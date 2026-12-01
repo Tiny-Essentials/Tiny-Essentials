@@ -29,23 +29,35 @@ class TinyTextRangeEditor {
     this.#closeTag = closeTag;
   }
 
-  /** @returns {string} The current open tag symbol. */
+  /**
+   * @returns {string} The current open tag symbol.
+   * @since — v1.18.0
+   */
   getOpenTag() {
     return this.#openTag;
   }
 
-  /** @returns {string} The current close tag symbol. */
+  /**
+   * @returns {string} The current close tag symbol.
+   * @since — v1.18.0
+   */
   getCloseTag() {
     return this.#closeTag;
   }
 
-  /** @param {string} tag - New open tag symbol to use (e.g., `'['`). */
+  /**
+   * @param {string} tag - New open tag symbol to use (e.g., `'['`).
+   * @since — v1.18.0
+   */
   setOpenTag(tag) {
     if (typeof tag !== 'string') throw new TypeError('Open tag must be a string.');
     this.#openTag = tag;
   }
 
-  /** @param {string} tag - New close tag symbol to use (e.g., `']'`). */
+  /**
+   * @param {string} tag - New close tag symbol to use (e.g., `']'`).
+   * @since — v1.18.0
+   */
   setCloseTag(tag) {
     if (typeof tag !== 'string') throw new TypeError('Close tag must be a string.');
     this.#closeTag = tag;
@@ -54,6 +66,7 @@ class TinyTextRangeEditor {
   /**
    * Ensures the element has focus.
    * @returns {this}
+   * @since — v1.18.0
    */
   ensureFocus() {
     if (document.activeElement !== this.#el) this.#el.focus();
@@ -63,13 +76,17 @@ class TinyTextRangeEditor {
   /**
    * Focus the element.
    * @returns {this}
+   * @since — v1.18.0
    */
   focus() {
     this.#el.focus();
     return this;
   }
 
-  /** @returns {{ start: number, end: number }} The current selection range. */
+  /**
+   * @returns {{ start: number, end: number }} The current selection range.
+   * @since — v1.18.0
+   */
   getSelectionRange() {
     return {
       start: this.#el.selectionStart ?? NaN,
@@ -83,6 +100,7 @@ class TinyTextRangeEditor {
    * @param {number} end - End index.
    * @param {boolean} [preserveScroll=true] - Whether to preserve scroll position.
    * @returns {this}
+   * @since — v1.18.0
    */
   setSelectionRange(start, end, preserveScroll = true) {
     if (typeof start !== 'number' || typeof end !== 'number')
@@ -99,7 +117,10 @@ class TinyTextRangeEditor {
     return this;
   }
 
-  /** @returns {string} The full current text value. */
+  /**
+   * @returns {string} The full current text value.
+   * @since — v1.18.0
+   */
   getValue() {
     return this.#el.value;
   }
@@ -108,6 +129,7 @@ class TinyTextRangeEditor {
    * Sets the full value of the element.
    * @param {string} value - The new value to assign.
    * @returns {this}
+   * @since — v1.18.0
    */
   setValue(value) {
     if (typeof value !== 'string') throw new TypeError('Value must be a string.');
@@ -115,7 +137,10 @@ class TinyTextRangeEditor {
     return this;
   }
 
-  /** @returns {string} The currently selected text. */
+  /**
+   * @returns {string} The currently selected text.
+   * @since — v1.18.0
+   */
   getSelectedText() {
     const { start, end } = this.getSelectionRange();
     return this.#el.value.slice(start, end);
@@ -130,6 +155,7 @@ class TinyTextRangeEditor {
    * @param {boolean} [settings.autoSpaceLeft=false]
    * @param {boolean} [settings.autoSpaceRight=false]
    * @returns {this}
+   * @since — v1.18.0
    */
   insertText(
     text,
@@ -173,6 +199,7 @@ class TinyTextRangeEditor {
   /**
    * Deletes the currently selected text.
    * @returns {this}
+   * @since — v1.18.0
    */
   deleteSelection() {
     this.insertText('');
@@ -183,6 +210,7 @@ class TinyTextRangeEditor {
    * Replaces the selection using a transformation function.
    * @param {(selected: string) => string} transformer - Function that modifies the selected text.
    * @returns {this}
+   * @since — v1.18.0
    */
   transformSelection(transformer) {
     if (typeof transformer !== 'function') throw new TypeError('transformer must be a function.');
@@ -199,6 +227,7 @@ class TinyTextRangeEditor {
    * @param {string} prefix - Text to insert before.
    * @param {string} suffix - Text to insert after.
    * @returns {this}
+   * @since — v1.18.0
    */
   surroundSelection(prefix, suffix) {
     if (typeof prefix !== 'string' || typeof suffix !== 'string')
@@ -212,6 +241,7 @@ class TinyTextRangeEditor {
    * Moves the caret by a given offset.
    * @param {number} offset - Characters to move.
    * @returns {this}
+   * @since — v1.18.0
    */
   moveCaret(offset) {
     if (typeof offset !== 'number') throw new TypeError('offset must be a number.');
@@ -224,6 +254,7 @@ class TinyTextRangeEditor {
   /**
    * Selects all content in the field.
    * @returns {this}
+   * @since — v1.18.0
    */
   selectAll() {
     this.setSelectionRange(0, this.#el.value.length);
@@ -235,6 +266,7 @@ class TinyTextRangeEditor {
    * @param {number} before - Characters to expand to the left.
    * @param {number} after - Characters to expand to the right.
    * @returns {this}
+   * @since — v1.18.0
    */
   expandSelection(before, after) {
     if (typeof before !== 'number' || typeof after !== 'number')
@@ -251,6 +283,7 @@ class TinyTextRangeEditor {
    * @param {RegExp} regex - Regex to match.
    * @param {(match: string) => string} replacer - Replacement function.
    * @returns {this}
+   * @since — v1.18.0
    */
   replaceAll(regex, replacer) {
     if (!(regex instanceof RegExp)) throw new TypeError('regex must be a RegExp.');
@@ -266,6 +299,7 @@ class TinyTextRangeEditor {
    * @param {RegExp} regex - Regular expression to match inside selection.
    * @param {(match: string) => string} replacer - Function to replace each match.
    * @returns {this}
+   * @since — v1.18.0
    */
   replaceInSelection(regex, replacer) {
     if (!(regex instanceof RegExp)) throw new TypeError('regex must be a RegExp.');
@@ -289,6 +323,7 @@ class TinyTextRangeEditor {
    * If it's already wrapped, unwraps it.
    * @param {string} codeName - The code to toggle.
    * @returns {this}
+   * @since — v1.18.0
    */
   toggleCode(codeName) {
     if (typeof codeName !== 'string') throw new TypeError('codeName must be a string.');
@@ -332,6 +367,7 @@ class TinyTextRangeEditor {
    * // Using mixed/empty object values
    * _insertAttr({ checked: "", class: "btn" });
    * // Returns: 'checked class="btn"'
+   * @since — v1.18.0
    */
   _insertAttr(attributes) {
     // Reuse attribute logic
@@ -367,6 +403,7 @@ class TinyTextRangeEditor {
    *   - If an array: boolean attributes (e.g., `["disabled", "readonly"]`).
    *
    * @returns {this}
+   * @since — v1.18.0
    */
   wrapWithTag(tagName, attributes = {}) {
     if (typeof tagName !== 'string') throw new TypeError('tagName must be a string.');
@@ -385,6 +422,7 @@ class TinyTextRangeEditor {
    * @param {string} [content=''] - Optional content between tags.
    * @param {Record<string,string> | string[]} [attributes={}] - Optional attributes or list of empty attributes.
    * @returns {this}
+   * @since — v1.18.0
    */
   insertTag(tagName, content = '', attributes = {}) {
     if (typeof tagName !== 'string') throw new TypeError('tagName must be a string.');
@@ -405,6 +443,7 @@ class TinyTextRangeEditor {
    * @param {string} tagName - The tag name.
    * @param {Record<string,string> | string[]} [attributes={}] - Optional attributes or list of empty attributes.
    * @returns {this}
+   * @since — v1.18.0
    */
   insertSelfClosingTag(tagName, attributes = {}) {
     if (typeof tagName !== 'string') throw new TypeError('tagName must be a string.');
@@ -424,6 +463,7 @@ class TinyTextRangeEditor {
    * @param {string} tagName - The tag to toggle.
    * @param {Record<string,string> | string[]} [attributes={}] - Optional attributes to apply when wrapping.
    * @returns {this}
+   * @since — v1.18.0
    */
   toggleTag(tagName, attributes = {}) {
     if (typeof tagName !== 'string') throw new TypeError('tagName must be a string.');

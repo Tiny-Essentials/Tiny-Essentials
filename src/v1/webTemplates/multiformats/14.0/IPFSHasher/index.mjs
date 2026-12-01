@@ -46,6 +46,7 @@ class IPFSHasher {
    * @param {Uint8Array} data - The raw data to be hashed.
    * @returns {Promise<CIDGenerationResult>} A promise resolving to the CID result.
    * @throws {TypeError} If the input data is not a Uint8Array.
+   * @since — v1.29.0
    */
   async generate(data) {
     if (!(data instanceof Uint8Array)) {

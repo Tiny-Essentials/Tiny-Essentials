@@ -33,6 +33,9 @@ const MAX_TTL_SECONDS = 2419200;
  */
 class TinyPushPayload {
   static #PUSH_TYPE = PUSH_TYPE;
+  /**
+   * @since — v1.29.0
+   */
   static get PUSH_TYPE() {
     return TinyPushPayload.#PUSH_TYPE;
   }
@@ -49,6 +52,7 @@ class TinyPushPayload {
    * @param {unknown} raw - The value received from the network.
    * @returns {TinyPushMessage} A frozen, normalized message.
    * @throws {TypeError} If `raw` is not a non-null object.
+   * @since — v1.29.0
    */
   static from(raw) {
     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
@@ -89,6 +93,7 @@ class TinyPushPayload {
    *
    * @param {PushEvent} event - The native push event.
    * @returns {Promise<TinyPushMessage>} The normalized message, never `null`.
+   * @since — v1.29.0
    */
   static async fromEvent(event) {
     if (typeof event !== 'object' || event === null || !('data' in event)) {
@@ -129,6 +134,7 @@ class TinyPushPayload {
    * @param {number} [now=Date.now()] - Reference time in milliseconds.
    * @returns {boolean} `true` when the message must be discarded.
    * @throws {TypeError} If `message` is not a non-null object or `now` is not a finite number.
+   * @since — v1.29.0
    */
   static isExpired(message, now = Date.now()) {
     if (typeof message !== 'object' || message === null) {
@@ -148,6 +154,7 @@ class TinyPushPayload {
    * @param {TinyPushNotificationDefaults} [defaults] - Fallback values.
    * @returns {{ title: string, options: NotificationOptions & { data: Record<string, unknown> } }} The arguments.
    * @throws {TypeError} If `message` is not a non-null object.
+   * @since — v1.29.0
    */
   static toNotification(message, defaults = {}) {
     if (typeof message !== 'object' || message === null) {
@@ -183,6 +190,7 @@ class TinyPushPayload {
    * @param {object} raw - The value to normalize.
    * @returns {TinyPushNotification} The normalized descriptor.
    * @throws {TypeError} If `title` is missing or not a string.
+   * @since — v1.29.0
    */
   static #normalizeNotification(raw) {
     const source = /** @type {Record<string, unknown>} */ (raw);

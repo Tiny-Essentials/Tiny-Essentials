@@ -112,6 +112,9 @@ class TinyPkgExportValidator {
     DIM: '\x1b[2m',
   };
 
+  /**
+   * @since — v1.28.16
+   */
   get COLORS() {
     return structuredClone(this.#COLORS);
   }
@@ -121,6 +124,7 @@ class TinyPkgExportValidator {
    *
    * @param {ConsoleColors} newColors - The new color configuration object.
    * @throws {TypeError} If newColors is not an object, if keys do not match exactly, or if any value is not a string.
+   * @since — v1.28.16
    */
   set COLORS(newColors) {
     // 1. Validate that the input is a non-null object and not an array
@@ -182,24 +186,45 @@ class TinyPkgExportValidator {
 
   // --- Getters ---
 
+  /**
+   * @since — v1.28.16
+   */
   get packageData() {
     return structuredClone(this.#packageData);
   }
+  /**
+   * @since — v1.28.16
+   */
   get packageJsonPath() {
     return this.#packageJsonPath;
   }
+  /**
+   * @since — v1.28.16
+   */
   get rootDir() {
     return this.#rootDir;
   }
+  /**
+   * @since — v1.28.16
+   */
   get results() {
     return structuredClone(this.#results);
   }
+  /**
+   * @since — v1.28.16
+   */
   get started() {
     return this.#started;
   }
+  /**
+   * @since — v1.28.16
+   */
   get projectName() {
     return this.#projectName;
   }
+  /**
+   * @since — v1.28.16
+   */
   get silent() {
     return this.#silent;
   }
@@ -237,6 +262,7 @@ class TinyPkgExportValidator {
    *
    * @param {ValidatorOptions} options - The options to validate.
    * @throws {TypeError} If any property does not match the expected type or structure.
+   * @since — v1.28.16
    */
   #validateOptions(options) {
     if (typeof options !== 'object' || options === null || Array.isArray(options)) {
@@ -281,6 +307,7 @@ class TinyPkgExportValidator {
    * @param {LogContext} context - Data for placeholders.
    * @returns {string} The processed string.
    * @throws {TypeError} If template is not a string or context is not an object.
+   * @since — v1.28.16
    */
   #applyTemplate(template, context) {
     if (typeof template !== 'string') {
@@ -306,6 +333,7 @@ class TinyPkgExportValidator {
    * @param {LogContext} [context={}] - Data for the template.
    * @returns {void}
    * @throws {TypeError} If arguments do not match required types or if type is invalid.
+   * @since — v1.28.16
    */
   #log(type, templateKey, context = {}) {
     if (this.#silent) return;
@@ -361,6 +389,7 @@ class TinyPkgExportValidator {
    * @param {string[]} args - The array of command-line arguments.
    * Defaults to `process.argv` if not provided.
    * @throws {TypeError} If the `actions` argument is not a non-null object.
+   * @since — v1.28.16
    */
   async execCommandTester(actions, args) {
     if (typeof actions !== 'object' || actions === null || Array.isArray(actions)) {
@@ -403,6 +432,7 @@ class TinyPkgExportValidator {
    * @returns {Promise<void>} A promise that resolves when the package data is loaded.
    * @throws {TypeError} If the parsed JSON content is not a non-null object.
    * @throws {Error} If the file cannot be read or parsed.
+   * @since — v1.28.16
    */
   async start() {
     if (this.#started) return;
@@ -427,6 +457,7 @@ class TinyPkgExportValidator {
    *
    * @returns {Promise<boolean>} True if all paths are valid, false otherwise.
    * @throws {TypeError} If the "exports" field mixes subpath keys with condition keys.
+   * @since — v1.28.16
    */
   async validate() {
     if (!this.#started) {
@@ -470,6 +501,7 @@ class TinyPkgExportValidator {
    * @param {Record<string, unknown>} exportsObject - The root "exports" object.
    * @returns {void}
    * @throws {TypeError} If subpath keys and condition keys are mixed.
+   * @since — v1.28.16
    */
   #assertRootKeys(exportsObject) {
     const keys = Object.keys(exportsObject);
@@ -488,6 +520,7 @@ class TinyPkgExportValidator {
    * @param {string} key - The object key to validate.
    * @param {boolean} isRoot - Whether the key belongs to the root "exports" object.
    * @returns {string|null} A reason code when invalid, or null when the key is valid.
+   * @since — v1.28.16
    */
   #getKeyError(key, isRoot) {
     if (key.length === 0) return 'EMPTY_KEY';
@@ -513,6 +546,7 @@ class TinyPkgExportValidator {
    * @param {boolean} [isRoot=false] - Whether this node is the root "exports" value.
    * @returns {Promise<void>}
    * @throws {TypeError} If currentKey is not a string or node has an unsupported type.
+   * @since — v1.28.16
    */
   async #traverseExports(node, currentKey, isRoot = false) {
     if (typeof currentKey !== 'string') {
@@ -592,6 +626,7 @@ class TinyPkgExportValidator {
    * @param {string} target - The raw target string from package.json.
    * @param {string} context - The dotted context path used for reporting.
    * @returns {Promise<void>}
+   * @since — v1.28.16
    */
   async #checkTarget(target, context) {
     const targetError = this.#getTargetError(target);
@@ -620,6 +655,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} target - The raw target string from package.json.
    * @returns {string|null} A reason code when invalid, or null when the target is valid.
+   * @since — v1.28.16
    */
   #getTargetError(target) {
     if (target.length === 0) return 'EMPTY_TARGET';
@@ -648,6 +684,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} value - The value to decode.
    * @returns {string} The decoded value, or the original value when decoding fails.
+   * @since — v1.28.16
    */
   #safeDecode(value) {
     try {
@@ -662,6 +699,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} pattern - The file name pattern (e.g. "*.js").
    * @returns {RegExp} The anchored regular expression.
+   * @since — v1.28.16
    */
   #patternToRegExp(pattern) {
     const source = pattern
@@ -678,6 +716,7 @@ class TinyPkgExportValidator {
    * @param {string} target - The raw target containing at least one "*".
    * @param {string} context - The dotted context path used for reporting.
    * @returns {Promise<void>}
+   * @since — v1.28.16
    */
   async #checkPatternTarget(target, context) {
     const lastSlash = target.lastIndexOf('/');
@@ -723,6 +762,7 @@ class TinyPkgExportValidator {
    * @param {string} context - The key context for reporting purposes.
    * @returns {Promise<void>}
    * @throws {TypeError} If relativePath or context are not strings.
+   * @since — v1.28.16
    */
   async #checkFileExists(relativePath, context) {
     if (typeof relativePath !== 'string') {
@@ -764,6 +804,7 @@ class TinyPkgExportValidator {
    * Generates the final report in the console.
    *
    * @returns {boolean} True if there are no errors, false if there are failures.
+   * @since — v1.28.16
    */
   #report() {
     this.#log('cyan', 'header');

@@ -502,6 +502,7 @@ class TinyPluginLayer extends TinyDebugger {
   /**
    * Gets whether the layer is initialized and ready.
    * @returns {boolean} True if the layer is ready, false otherwise.
+   * @since — v1.29.0
    */
   get isReady() {
     return this.#isReady;
@@ -510,6 +511,7 @@ class TinyPluginLayer extends TinyDebugger {
   /**
    * Gets the current layer access control whitelist.
    * @returns {BwListProtected} The current layer access control whitelist.
+   * @since — v1.29.0
    */
   get accessControlWhitelist() {
     return Object.freeze({
@@ -523,6 +525,7 @@ class TinyPluginLayer extends TinyDebugger {
   /**
    * Gets the current layer access control blacklist.
    * @returns {BwListProtected} The current layer access control blacklist.
+   * @since — v1.29.0
    */
   get accessControlBlacklist() {
     return Object.freeze({
@@ -536,6 +539,7 @@ class TinyPluginLayer extends TinyDebugger {
   /**
    * Gets the current layer access control mode.
    * @returns {PluginAccessControlMode} The current layer access control mode.
+   * @since — v1.29.0
    */
   get accessControlMode() {
     return this.#accessControl.mode;
@@ -569,6 +573,7 @@ class TinyPluginLayer extends TinyDebugger {
    * @param {Args} args - The arguments to be passed to the callback.
    * @returns {this} The current instance of the TinyPluginLayer.
    * @throws {Error} If the layer has already been initialized.
+   * @since — v1.29.0
    */
   _startLayer(plugin, callback, ...args) {
     if (this.#isReady) {
@@ -587,6 +592,7 @@ class TinyPluginLayer extends TinyDebugger {
    * @param {readonly string[]} categories - The list of categories of the plugin.
    * @param {readonly string[]} tags - The list of tags of the plugin.
    * @returns {boolean} True if access is granted, false otherwise.
+   * @since — v1.29.0
    */
   canAccessLayer(pluginId, authors, categories, tags) {
     const { mode, whitelist, blacklist } = this.#accessControl;
@@ -610,6 +616,7 @@ class TinyPluginLayer extends TinyDebugger {
    * @param {string[]} tags - The tags list.
    * @param {string} signature - The cryptographic signature.
    * @returns {Promise<boolean>} A promise that resolves to true if the signature is valid, false otherwise.
+   * @since — v1.29.0
    */
   async verifyPluginSignature(pluginId, authors, categories, tags, signature) {
     return verifyPluginSignature(
@@ -630,6 +637,7 @@ class TinyPluginLayer extends TinyDebugger {
    * @param {BlackListValue[]} allowedSets - The list of keys allowed to be set.
    * @param {BlackListValue[]} allowedGets - The list of keys allowed to be accessed.
    * @returns {this} The proxied instance of the layer.
+   * @since — v1.29.0
    */
   _createSandbox(allowedSets, allowedGets) {
     return createSandbox(
@@ -732,7 +740,10 @@ class TinyPluginCore extends TinyDebugger {
   /** @type {typeof TinyPluginLayer} */
   static #TinyPluginLayer = TinyPluginLayer;
 
-  /** @returns {typeof TinyPluginLayer} */
+  /**
+   * @returns {typeof TinyPluginLayer}
+   * @since — v1.29.0
+   */
   static get TinyPluginLayer() {
     return TinyPluginCore.#TinyPluginLayer;
   }
@@ -750,6 +761,7 @@ class TinyPluginCore extends TinyDebugger {
   /**
    * Gets the event name used when all plugins are destroyed.
    * @returns {string} The event name.
+   * @since — v1.29.0
    */
   static get pluginsDestroyEventName() {
     return TinyPluginCore.#pluginsDestroyEventName;
@@ -759,6 +771,7 @@ class TinyPluginCore extends TinyDebugger {
    * Sets the event name used when all plugins are destroyed.
    * @param {string} value - The new event name.
    * @throws {TypeError} If the value is not a string.
+   * @since — v1.29.0
    */
   static set pluginsDestroyEventName(value) {
     if (typeof value !== 'string') throw new TypeError('pluginsDestroyEventName must be a string.');
@@ -771,6 +784,7 @@ class TinyPluginCore extends TinyDebugger {
   /**
    * Gets the blacklist of restricted keys for the engine.
    * @returns {BlackListCoreProtected} A read-only array of restricted keys.
+   * @since — v1.29.0
    */
   get sandboxBlacklist() {
     return Object.freeze({
@@ -784,6 +798,7 @@ class TinyPluginCore extends TinyDebugger {
    * This converts the internal Map into a standard object, providing a snapshot
    * of the plugins for easier external access.
    * @returns {Record<string, TinyPlugin<this, TinyPluginLayer, string, string, any[]>>} An object where keys are plugin names and values are the plugin instances.
+   * @since — v1.29.0
    */
   get plugins() {
     return Object.fromEntries(this.#plugins);
@@ -792,6 +807,7 @@ class TinyPluginCore extends TinyDebugger {
   /**
    * Gets the total number of registered plugins in the engine.
    * @returns {number} The total number of registered plugins in the engine.
+   * @since — v1.29.0
    */
   get pluginsSize() {
     return this.#plugins.size;
@@ -800,6 +816,7 @@ class TinyPluginCore extends TinyDebugger {
   /**
    * Gets the current engine access control whitelist.
    * @returns {BwListProtected} The current engine access control whitelist.
+   * @since — v1.29.0
    */
   get accessControlWhitelist() {
     return Object.freeze({
@@ -813,6 +830,7 @@ class TinyPluginCore extends TinyDebugger {
   /**
    * Gets the current engine access control blacklist.
    * @returns {BwListProtected} The current engine access control blacklist.
+   * @since — v1.29.0
    */
   get accessControlBlacklist() {
     return Object.freeze({
@@ -826,6 +844,7 @@ class TinyPluginCore extends TinyDebugger {
   /**
    * Gets the current engine access control mode.
    * @returns {PluginAccessControlMode} The current engine access control mode.
+   * @since — v1.29.0
    */
   get accessControlMode() {
     return this.#accessControl.mode;
@@ -847,6 +866,7 @@ class TinyPluginCore extends TinyDebugger {
    * @param {readonly string[]} categories - The list of categories of the plugin.
    * @param {readonly string[]} tags - The list of tags of the plugin.
    * @returns {boolean} True if access is granted, false otherwise.
+   * @since — v1.29.0
    */
   canAccessEngine(pluginId, authors, categories, tags) {
     const { mode, whitelist, blacklist } = this.#accessControl;
@@ -870,6 +890,7 @@ class TinyPluginCore extends TinyDebugger {
    * @param {string[]} tags - The list of tags of the plugin.
    * @param {string} signature - The cryptographic signature.
    * @returns {Promise<boolean>} A promise that resolves to true if the signature is valid, false otherwise.
+   * @since — v1.29.0
    */
   async verifyPluginSignature(pluginId, authors, categories, tags, signature) {
     return verifyPluginSignature(
@@ -889,6 +910,7 @@ class TinyPluginCore extends TinyDebugger {
    * @param {TinyPlugin<this, TinyPluginLayer, string, string, any[]>} plugin - The plugin instance to be registered.
    * @throws {TypeError} If the provided plugin is not an instance of TinyPlugin.
    * @throws {Error} If the plugin is denied access to the core based on current access control rules.
+   * @since — v1.29.0
    */
   _addPlugin(plugin) {
     if (!(plugin instanceof TinyPlugin))
@@ -911,6 +933,7 @@ class TinyPluginCore extends TinyDebugger {
    * @param {TinyPluginInstaller<this, Layer, Id, Version, Options>} plugin - The plugin instance to be registered.
    * @param {Options} options - Configuration options for the plugin.
    * @returns {TinyPlugin<this, Layer, Id, Version, Options>} The newly installed plugin instance.
+   * @since — v1.29.0
    */
   installPlugin(plugin, ...options) {
     return TinyPlugin._addModuleToCore(this, plugin, ...options);
@@ -920,6 +943,7 @@ class TinyPluginCore extends TinyDebugger {
    * Checks if a specific plugin is already registered in the engine's internal registry.
    * @param {TinyPlugin<this, TinyPluginLayer, string, string, any[]>|string} plugin - The plugin instance or ID to check.
    * @returns {boolean} True if the plugin is registered, false otherwise.
+   * @since — v1.29.0
    */
   hasPlugin(plugin) {
     return this.#plugins.has(typeof plugin === 'string' ? plugin : plugin.id);
@@ -929,6 +953,7 @@ class TinyPluginCore extends TinyDebugger {
    * Retrieves a plugin instance by its unique identifier.
    * @param {string} key - The unique identifier of the plugin.
    * @returns {TinyPlugin<this, TinyPluginLayer, string, string, any[]>|undefined} The plugin instance if found, otherwise undefined.
+   * @since — v1.29.0
    */
   getPlugin(key) {
     const plugin = this.#plugins.get(key);
@@ -944,6 +969,7 @@ class TinyPluginCore extends TinyDebugger {
    * @param {string} targetId - The unique identifier of the target plugin.
    * @param {ExternalPlugin} externalPlugin - The external plugin trying to get the target plugin.
    * @returns {TinyPlugin<this, TinyPluginLayer, string, string, any[]>|undefined} The plugin instance if access is granted, otherwise undefined.
+   * @since — v1.29.0
    */
   _getPlugin(targetId, externalPlugin) {
     if (!(externalPlugin instanceof TinyPlugin))
@@ -973,6 +999,7 @@ class TinyPluginCore extends TinyDebugger {
 
   /**
    * Destroys all registered plugins and emits the destruction event.
+   * @since — v1.29.0
    */
   destroyPlugins() {
     this.#verifiedPlugins.clear();
@@ -1023,6 +1050,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the logging configuration for the TinyPlugin class.
    * @returns {DebuggerConstructor} The logging configuration constructor.
+   * @since — v1.29.0
    */
   static get logCfg() {
     return { ...TinyPlugin.#logCfg };
@@ -1031,6 +1059,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Sets the logging configuration for the TinyPlugin class.
    * @param {DebuggerConstructor} value - The new logging configuration.
+   * @since — v1.29.0
    */
   static set logCfg(value) {
     this.#logCfg = value;
@@ -1048,6 +1077,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {ExternalOptions} options - Configuration options for the plugin.
    * @returns {TinyPlugin<ExternalEngine, ExternalLayer, ExternalIdString, ExternalVersionString, ExternalOptions>} - The plugin instance.
    * @throws {TypeError} If the provided engine is not an instance of TinyPluginCore.
+   * @since — v1.29.0
    */
   static _addModuleToCore(engine, plugin, ...options) {
     if (!(engine instanceof TinyPluginCore))
@@ -1113,6 +1143,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets whether the plugin has been destroyed.
    * @returns {boolean} True if the plugin has been destroyed, false otherwise.
+   * @since — v1.29.0
    */
   get isDestroyed() {
     return this.#isDestroyed;
@@ -1121,6 +1152,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the plugins object from the engine.
    * @returns {string[]} The plugins object from the engine.
+   * @since — v1.29.0
    */
   get plugins() {
     checkDestroy(this.#isDestroyed);
@@ -1130,6 +1162,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the total number of plugins in the engine.
    * @returns {number} The total number of plugins in the engine.
+   * @since — v1.29.0
    */
   get pluginsSize() {
     checkDestroy(this.#isDestroyed);
@@ -1140,6 +1173,7 @@ class TinyPlugin extends TinyDebugger {
    * Retrieves the plugin instance associated with the given ID from the engine.
    * @param {string} id - The unique identifier of the plugin.
    * @returns {TinyPlugin<Engine, TinyPluginLayer, string, string, any[]>|undefined} The plugin instance if found, otherwise undefined.
+   * @since — v1.29.0
    */
   getPlugin(id) {
     checkDestroy(this.#isDestroyed);
@@ -1150,6 +1184,7 @@ class TinyPlugin extends TinyDebugger {
    * Checks if the specified plugin or ID is registered in the engine.
    * @param {TinyPlugin<Engine, TinyPluginLayer, string, string, any[]>|string} plugin - The plugin instance or ID to check.
    * @returns {boolean} True if the plugin is registered, false otherwise.
+   * @since — v1.29.0
    */
   hasPlugin(plugin) {
     checkDestroy(this.#isDestroyed);
@@ -1159,6 +1194,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the readiness status of the plugin.
    * @returns {boolean} True if the plugin is ready, false otherwise.
+   * @since — v1.29.0
    */
   get isReady() {
     checkDestroy(this.#isDestroyed);
@@ -1168,6 +1204,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the unique identifier of the plugin.
    * @returns {IdString} The plugin id.
+   * @since — v1.29.0
    */
   get id() {
     checkDestroy(this.#isDestroyed);
@@ -1180,6 +1217,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {IdString} value - The new unique identifier for the plugin.
    * @throws {Error} If the id is already set.
    * @throws {TypeError} If the value is not a string or is empty.
+   * @since — v1.29.0
    */
   set id(value) {
     checkDestroy(this.#isDestroyed);
@@ -1193,6 +1231,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the description of the plugin.
    * @returns {string} The plugin description.
+   * @since — v1.29.0
    */
   get description() {
     checkDestroy(this.#isDestroyed);
@@ -1205,6 +1244,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {string} value - The new description for the plugin.
    * @throws {Error} If the description is already set.
    * @throws {TypeError} If the value is not a string or is empty.
+   * @since — v1.29.0
    */
   set description(value) {
     checkDestroy(this.#isDestroyed);
@@ -1218,6 +1258,7 @@ class TinyPlugin extends TinyDebugger {
    * Gets the list of authors for the plugin.
    * @returns {readonly string[]} The plugin authors.
    * @throws {Error} If the plugin authors are not set.
+   * @since — v1.29.0
    */
   get authors() {
     checkDestroy(this.#isDestroyed);
@@ -1230,6 +1271,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {string[]} value - The new list of authors for the plugin.
    * @throws {Error} If the authors are already set.
    * @throws {TypeError} If the value is not an array of non-empty strings or is empty.
+   * @since — v1.29.0
    */
   set authors(value) {
     checkDestroy(this.#isDestroyed);
@@ -1247,6 +1289,7 @@ class TinyPlugin extends TinyDebugger {
    * Gets the list of contributors to the plugin.
    * @returns {readonly string[]} The plugin contributors.
    * @throws {Error} If the plugin contributors are not set.
+   * @since — v1.29.0
    */
   get contributors() {
     checkDestroy(this.#isDestroyed);
@@ -1259,6 +1302,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {string[]} value - The new list of contributors for the plugin.
    * @throws {Error} If the contributors are already set.
    * @throws {TypeError} If the value is not an array of non-empty strings or is empty.
+   * @since — v1.29.0
    */
   set contributors(value) {
     checkDestroy(this.#isDestroyed);
@@ -1276,6 +1320,7 @@ class TinyPlugin extends TinyDebugger {
    * Gets the categories of the plugin.
    * @returns {readonly string[]} The plugin categories.
    * @throws {Error} If the plugin categories are not set.
+   * @since — v1.29.0
    */
   get categories() {
     checkDestroy(this.#isDestroyed);
@@ -1288,6 +1333,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {string[]} value - The new list of the plugin categories.
    * @throws {Error} If the categories are already set.
    * @throws {TypeError} If the value is not an array of non-empty strings or is empty.
+   * @since — v1.29.0
    */
   set categories(value) {
     checkDestroy(this.#isDestroyed);
@@ -1305,6 +1351,7 @@ class TinyPlugin extends TinyDebugger {
    * Gets the tags of the plugin.
    * @returns {readonly string[]} The plugin tags.
    * @throws {Error} If the plugin tags are not set.
+   * @since — v1.29.0
    */
   get tags() {
     checkDestroy(this.#isDestroyed);
@@ -1317,6 +1364,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {string[]} value - The new list of the plugin tags.
    * @throws {Error} If the tags are already set.
    * @throws {TypeError} If the value is not an array of non-empty strings or is empty.
+   * @since — v1.29.0
    */
   set tags(value) {
     checkDestroy(this.#isDestroyed);
@@ -1333,6 +1381,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the list of keys allowed to be set.
    * @returns {BlackListValue[]} The list of allowed keys for setting.
+   * @since — v1.29.0
    */
   get allowedSets() {
     checkDestroy(this.#isDestroyed);
@@ -1344,6 +1393,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {BlackListValue[]} value - The array of keys to be added to the allowed set.
    * @throws {Error} If the tags are already set.
    * @throws {TypeError} If the value is not an array of non-empty strings or is empty.
+   * @since — v1.29.0
    */
   set allowedSets(value) {
     checkDestroy(this.#isDestroyed);
@@ -1361,6 +1411,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the list of keys allowed to be accessed.
    * @returns {BlackListValue[]} The list of allowed keys for getting.
+   * @since — v1.29.0
    */
   get allowedGets() {
     checkDestroy(this.#isDestroyed);
@@ -1372,6 +1423,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {BlackListValue[]} value - The array of keys to be added to the allowed get list.
    * @throws {Error} If the tags are already set.
    * @throws {TypeError} If the value is not an array of non-empty strings or is empty.
+   * @since — v1.29.0
    */
   set allowedGets(value) {
     checkDestroy(this.#isDestroyed);
@@ -1390,6 +1442,7 @@ class TinyPlugin extends TinyDebugger {
    * Gets the version of the plugin as a string.
    * @returns {VersionString} The plugin version.
    * @throws {Error} If the plugin version is not set.
+   * @since — v1.29.0
    */
   get version() {
     checkDestroy(this.#isDestroyed);
@@ -1402,6 +1455,7 @@ class TinyPlugin extends TinyDebugger {
    * @param {VersionString} value - The new version string for the plugin.
    * @throws {Error} If the version is already set.
    * @throws {TypeError} If the value is not a string or is empty.
+   * @since — v1.29.0
    */
   set version(value) {
     checkDestroy(this.#isDestroyed);
@@ -1415,6 +1469,7 @@ class TinyPlugin extends TinyDebugger {
    * Retrieves the current version of the plugin as a TinyVersion instance.
    * @returns {TinyVersion<VersionString>} The TinyVersion instance representing the plugin's version.
    * @throws {Error} If the plugin version is not set.
+   * @since — v1.29.0
    */
   get tinyVersion() {
     checkDestroy(this.#isDestroyed);
@@ -1425,6 +1480,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the plugin's layer instance.
    * @returns {Layer} The proxied plugin layer.
+   * @since — v1.29.0
    */
   get layer() {
     checkDestroy(this.#isDestroyed);
@@ -1437,6 +1493,7 @@ class TinyPlugin extends TinyDebugger {
    * The engine is proxied to prevent unauthorized access to internal methods.
    * @returns {Engine} The engine instance.
    * @throws {Error} If the plugin is denied access to the engine by the access control rules.
+   * @since — v1.29.0
    */
   get engine() {
     checkDestroy(this.#isDestroyed);
@@ -1486,6 +1543,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Gets the configuration options of the plugin.
    * @returns {Options} The configuration options of the plugin.
+   * @since — v1.29.0
    */
   get options() {
     checkDestroy(this.#isDestroyed);
@@ -1496,6 +1554,7 @@ class TinyPlugin extends TinyDebugger {
    * Gets the blacklist of restricted keys from the engine.
    * This is accessible within the plugin's sandbox for inspection.
    * @returns {BlackListCoreProtected} The blacklist from the engine.
+   * @since — v1.29.0
    */
   get engineBlacklist() {
     checkDestroy(this.#isDestroyed);
@@ -1520,6 +1579,7 @@ class TinyPlugin extends TinyDebugger {
   /**
    * Creates a secure proxy to restrict plugin access to the host.
    * This prevents the plugin from accessing the 'engine' or mutating the plugin instance.
+   * @since — v1.29.0
    */
   #createSandbox() {
     const allowedSets = [
@@ -1581,6 +1641,7 @@ class TinyPlugin extends TinyDebugger {
    * Starts the plugin lifecycle by calling the installer.
    * @throws {Error} If the plugin is already ready.
    * @throws {Error} If the initialization fails.
+   * @since — v1.29.0
    */
   _startPlugin() {
     checkDestroy(this.#isDestroyed);
@@ -1626,6 +1687,7 @@ class TinyPlugin extends TinyDebugger {
 
   /**
    * Destroys the plugin instance.
+   * @since — v1.29.0
    */
   destroy() {
     if (this.#isDestroyed) return;

@@ -35,7 +35,10 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
     if (title !== undefined) this.title = title;
   }
 
-  /** @param {string} blocking */
+  /**
+   * @param {string} blocking
+   * @since — v1.24.1
+   */
   set blocking(blocking) {
     if (typeof blocking !== 'string')
       throw new TypeError('TinyHtmlStyle: "blocking" must be a string.');
@@ -52,55 +55,82 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
     else this.removeAttr('blocking');
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get blocking() {
     return this.attrString('blocking');
   }
 
-  /** @param {string} media */
+  /**
+   * @param {string} media
+   * @since — v1.24.1
+   */
   set media(media) {
     if (typeof media !== 'string') throw new TypeError('TinyHtmlStyle: "media" must be a string.');
     if (media.trim()) this.setAttr('media', media.trim());
     else this.removeAttr('media');
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get media() {
     return this.attrString('media');
   }
 
-  /** @param {string} nonce */
+  /**
+   * @param {string} nonce
+   * @since — v1.24.1
+   */
   set nonce(nonce) {
     if (typeof nonce !== 'string') throw new TypeError('TinyHtmlStyle: "nonce" must be a string.');
     if (nonce.trim()) this.setAttr('nonce', nonce.trim());
     else this.removeAttr('nonce');
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get nonce() {
     return this.attrString('nonce');
   }
 
-  /** @param {string} title */
+  /**
+   * @param {string} title
+   * @since — v1.24.1
+   */
   set title(title) {
     if (typeof title !== 'string') throw new TypeError('TinyHtmlStyle: "title" must be a string.');
     if (title.trim()) this.setAttr('title', title.trim());
     else this.removeAttr('title');
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get title() {
     return this.attrString('title');
   }
 
-  /** @param {string} cssText */
+  /**
+   * @param {string} cssText
+   * @since — v1.24.1
+   */
   set content(cssText) {
     if (typeof cssText !== 'string')
       throw new TypeError('TinyHtmlStyle: "content" must be a string.');
     this.el.textContent = cssText;
   }
 
-  /** @returns {string} */
+  /**
+   * @returns {string}
+   * @since — v1.24.1
+   */
   get content() {
     return this.el.textContent ?? '';
   }

@@ -51,26 +51,38 @@ class TinyHtmlEmbed extends TinyHtmlTemplate {
     if (height !== undefined) this.setHeight(height);
   }
 
-  /** @param {string} src */
+  /**
+   * @param {string} src
+   * @since — v1.24.1
+   */
   set src(src) {
     if (typeof src !== 'string')
       throw new TypeError(`TinyHtmlEmbed: "src" must be a string. Got: ${typeof src}`);
     this.setAttr('src', src);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get src() {
     return this.attrString('src');
   }
 
-  /** @param {string} type */
+  /**
+   * @param {string} type
+   * @since — v1.24.1
+   */
   set type(type) {
     if (typeof type !== 'string')
       throw new TypeError(`TinyHtmlEmbed: "type" must be a string. Got: ${typeof type}`);
     this.setAttr('type', type);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get type() {
     return this.attrString('type');
   }

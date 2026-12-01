@@ -179,6 +179,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {boolean} [convertBase64toBlob=true] - If the image content needs to be converted directly into a high-performance Blob URL, use this method.
    * @returns {Promise<MediaContent>} A promise that resolves to a valid MediaContent object.
    * @throws {MediaLoadingError} If the preparation process fails at any stage.
+   * @since — v1.27.0
    */
   static async parseContent(
     source,
@@ -208,6 +209,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the current value used to represent unknown artists.
    * @returns {UnknownArtistGetter}
+   * @since — v1.27.0
    */
   static get unknownArtist() {
     return TinyRadioFm.#unknownArtist;
@@ -217,6 +219,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Sets the value used to represent unknown artists.
    * @param {UnknownArtistGetter} value - A string or a function that returns a string.
    * @throws {TypeError} If the value is neither a string nor a function.
+   * @since — v1.27.0
    */
   static set unknownArtist(value) {
     if (typeof value !== 'string' && typeof value !== 'function')
@@ -227,6 +230,9 @@ class TinyRadioFm extends TypedEventEmitter {
   /** @type {boolean} */
   #destroyed = false;
 
+  /**
+   * @since — v1.27.0
+   */
   get destroyed() {
     return this.#destroyed;
   }
@@ -234,6 +240,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the total count of all content items (music and voice) in the system.
    * @returns {number}
+   * @since — v1.27.0
    */
   get size() {
     checkDestroy(this.#destroyed);
@@ -243,6 +250,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the total number of items in the music playlist.
    * @returns {number}
+   * @since — v1.27.0
    */
   get musicSize() {
     checkDestroy(this.#destroyed);
@@ -252,6 +260,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the total number of items in the voice playlist.
    * @returns {number}
+   * @since — v1.27.0
    */
   get voiceSize() {
     checkDestroy(this.#destroyed);
@@ -261,6 +270,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the number of active custom position injections.
    * @returns {number}
+   * @since — v1.27.0
    */
   get customPosSize() {
     checkDestroy(this.#destroyed);
@@ -270,6 +280,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the number of pending scheduled tasks.
    * @returns {number}
+   * @since — v1.27.0
    */
   get tasksSize() {
     checkDestroy(this.#destroyed);
@@ -279,6 +290,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the number of items currently stored in the cycle cache.
    * @returns {number}
+   * @since — v1.27.0
    */
   get cycleCacheSize() {
     checkDestroy(this.#destroyed);
@@ -290,6 +302,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets a deep clone of the music playlist.
    * @returns {MediaContent[]}
+   * @since — v1.27.0
    */
   get musicList() {
     checkDestroy(this.#destroyed);
@@ -301,6 +314,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets a deep clone of the voice playlist.
    * @returns {MediaContent[]}
+   * @since — v1.27.0
    */
   get voiceList() {
     checkDestroy(this.#destroyed);
@@ -312,6 +326,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets a deep clone of the custom position injections.
    * @returns {CustomPosition[]}
+   * @since — v1.27.0
    */
   get customPositions() {
     checkDestroy(this.#destroyed);
@@ -323,6 +338,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets a deep clone of the scheduled tasks.
    * @returns {ScheduledTask[]}
+   * @since — v1.27.0
    */
   get scheduledTasks() {
     checkDestroy(this.#destroyed);
@@ -332,6 +348,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Returns a deep clone of the internal all list cache.
    * @returns {MediaContent[]} A cloned object of the cache.
+   * @since — v1.27.0
    */
   get allList() {
     checkDestroy(this.#destroyed);
@@ -343,6 +360,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the current randomness seed.
    * @returns {number}
+   * @since — v1.27.0
    */
   get seed() {
     checkDestroy(this.#destroyed);
@@ -351,6 +369,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Sets the core randomness seed and clears the current cycle cache.
    * @param {number} seed - The new seed.
+   * @since — v1.27.0
    */
   set seed(seed) {
     checkDestroy(this.#destroyed);
@@ -365,6 +384,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets the absolute timestamp used as the timeline anchor.
    * @returns {number}
+   * @since — v1.27.0
    */
   get anchorDate() {
     checkDestroy(this.#destroyed);
@@ -392,6 +412,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets a deep clone of the current radio configuration.
    * @returns {RadioConfig}
+   * @since — v1.27.0
    */
   get config() {
     checkDestroy(this.#destroyed);
@@ -401,6 +422,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Performs a complete replacement of the configuration.
    * @param {RadioConfig} config - The new full configuration object.
    * @throws {TypeError|RangeError} If the new configuration is invalid.
+   * @since — v1.27.0
    */
   set config(config) {
     checkDestroy(this.#destroyed);
@@ -418,6 +440,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {Partial<RadioConfig> | RadioConfig} config - The configuration object to validate.
    * @throws {TypeError} If a property has an incorrect type.
    * @throws {RangeError} If a numeric value is out of allowed bounds or logically inconsistent.
+   * @since — v1.27.0
    */
   #validateConfig(config) {
     if (typeof config !== 'object' || config === null) {
@@ -494,6 +517,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Gets whether Blob URLs for media content
    * should be converted to Base64 during export and restored during import.
    * @returns {boolean}
+   * @since — v1.27.0
    */
   get optimizeMediaMemory() {
     checkDestroy(this.#destroyed);
@@ -504,6 +528,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Sets whether Blob URLs should be converted to Base64 during export and restored during import.
    * @param {boolean} value
    * @throws {TypeError} If value is not a boolean.
+   * @since — v1.27.0
    */
   set optimizeMediaMemory(value) {
     checkDestroy(this.#destroyed);
@@ -518,6 +543,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Gets whether Blob URLs for pictures
    * should be converted to Base64 during export and restored during import.
    * @returns {boolean}
+   * @since — v1.27.0
    */
   get optimizePictureMemory() {
     checkDestroy(this.#destroyed);
@@ -528,6 +554,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Sets whether Blob URLs should be converted to Base64 during export and restored during import.
    * @param {boolean} value
    * @throws {TypeError} If value is not a boolean.
+   * @since — v1.27.0
    */
   set optimizePictureMemory(value) {
     checkDestroy(this.#destroyed);
@@ -562,6 +589,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Converts new content base64 instantly to the blob url.
    * @param {MediaContent} data
+   * @since — v1.27.0
    */
   _ccBase64ToBlobUrl(data) {
     if (this.#optimizeMediaMemory) {
@@ -595,6 +623,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Restores the content blob instantly to the base64 url.
    * @param {MediaContent} data
+   * @since — v1.27.0
    */
   async _rcblobUrlToBase64(data) {
     // Optimizes the content url (audio/music) if it is a Blob URL
@@ -625,6 +654,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {MediaContent & { timestamp?: number }} data - The content payload to insert.
    * @param {boolean} [smartQueue=true] - If true, delays insertion until the end of the content playing at that timestamp (only affects 'custom').
    * @throws {TypeError} If the type is invalid or the data lacks a valid ID and numerical duration.
+   * @since — v1.27.0
    */
   add(type, data, smartQueue = true) {
     checkDestroy(this.#destroyed);
@@ -665,6 +695,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {ScheduledTaskPayload} payload - Data relative to the action.
    * @param {boolean} [smartQueue=true] - If true, delays the task execution until the end of the content playing at that timestamp.
    * @throws {TypeError} If arguments do not match the required types or action/type constraints.
+   * @since — v1.27.0
    */
   scheduleTask(timestamp, action, type, payload, smartQueue = true) {
     checkDestroy(this.#destroyed);
@@ -739,6 +770,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Removes content instantly by ID across all active lists, positions, and future tasks.
    * @param {string} id - The unique identifier of the content.
    * @throws {TypeError} If the id is not a string.
+   * @since — v1.27.0
    */
   remove(id) {
     checkDestroy(this.#destroyed);
@@ -785,6 +817,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Performs a partial update of the configuration.
    * @param {Partial<RadioConfig>} config - The configuration overrides.
    * @throws {TypeError|RangeError} If the provided values or the resulting state is invalid.
+   * @since — v1.27.0
    */
   setConfig(config) {
     checkDestroy(this.#destroyed);
@@ -805,6 +838,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Retrieves the exact event playing at the current system time.
    * @returns {RadioEvent|null} The current active event, or null if empty.
+   * @since — v1.27.0
    */
   getCurrentEvent() {
     checkDestroy(this.#destroyed);
@@ -821,6 +855,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @returns {RadioEvent[]} Array of resolved upcoming events.
    * @throws {TypeError} If limit is not a number.
    * @throws {RangeError} If the limit exceeds the configured queryLimit or is <= 0.
+   * @since — v1.27.0
    */
   queryTimeline(targetDate, limit = 10) {
     checkDestroy(this.#destroyed);
@@ -858,6 +893,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Returns all active custom positions currently injected into the timeline.
    * @returns {CustomPosition[]} Shallow copy of custom positions array.
+   * @since — v1.27.0
    */
   searchCustomPositions() {
     checkDestroy(this.#destroyed);
@@ -870,6 +906,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {MediaContent[]} list
    * @returns {Promise<MediaContent[]>}
    * @private
+   * @since — v1.27.0
    */
   async _processListForExport(list) {
     return Promise.all(
@@ -886,6 +923,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Exports the complete state of the radio, including caches and scheduled tasks.
    * @returns {string} Stringified JSON state.
    * @private
+   * @since — v1.27.0
    */
   _exportState() {
     return JSON.stringify({
@@ -902,6 +940,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Exports the complete state of the radio, including caches and scheduled tasks.
    * @returns {Promise<string>} Stringified JSON state.
+   * @since — v1.27.0
    */
   async exportState() {
     checkDestroy(this.#destroyed);
@@ -947,6 +986,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Imports a previously exported state, overwriting the current instance.
    * @param {string|TinyRadioFmImport} json - JSON state or object.
    * @throws {TypeError} If json is not a valid string or object.
+   * @since — v1.27.0
    */
   importState(json) {
     checkDestroy(this.#destroyed);
@@ -973,6 +1013,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {number} seed - The initialization seed.
    * @returns {() => number} PRNG function returning a float between 0 and 1.
    * @private
+   * @since — v1.27.0
    */
   _prng(seed) {
     return function () {
@@ -995,6 +1036,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {string|null} [initialLastId=null] - Memory of the last played ID.
    * @param {number} [initialConsecutiveCount=0] - Memory of the consecutive count.
    * @returns {{ items: MediaContent[], lastId: string|null, consecutiveCount: number }}
+   * @since — v1.27.0
    */
   #buildSequence(
     list,
@@ -1144,6 +1186,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Generates a structural block representing a single full cycle of the radio.
    * @param {number} loopIndex - The current cycle iteration to generate appropriate seeds.
    * @returns {CycleBlock} The generated cycle block containing sequenced items and total duration.
+   * @since — v1.27.0
    */
   #buildCycleBlock(loopIndex) {
     const cycleSeed = this.#seed + loopIndex;
@@ -1244,6 +1287,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {number} targetAbsoluteTime - The absolute epoch timestamp to locate.
    * @returns {CycleLocation|null} The resolved cycle location or null if lists are empty.
    * @throws {Error} If the loop safety limit is hit.
+   * @since — v1.27.0
    */
   #locateCycleForTime(targetAbsoluteTime) {
     if (this.#musicList.length === 0) return null;
@@ -1281,6 +1325,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {number} walkerTime - The internal time cursor during queries.
    * @param {number} originalTargetDate - The initial requested epoch target.
    * @returns {RadioEvent|null} The resolved next event.
+   * @since — v1.27.0
    */
   #resolveNextEvent(walkerTime, originalTargetDate) {
     /**
@@ -1325,6 +1370,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {number} walkerTime - The internal time cursor.
    * @param {number} originalTargetDate - The initial requested epoch target.
    * @returns {RadioEvent|null} The formatted base event.
+   * @since — v1.27.0
    */
   #getNextBaseEvent(walkerTime, originalTargetDate) {
     let cycleInfo = this.#locateCycleForTime(walkerTime);
@@ -1357,6 +1403,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {number} absoluteTime - The target time to inspect.
    * @param {number} originalQueryTime - Original requested time to calculate elapsed data.
    * @returns {RadioEvent|null} The active event or null.
+   * @since — v1.27.0
    */
   #getEventAtTime(absoluteTime, originalQueryTime) {
     const activeCustom = this.#customPositions.find(
@@ -1400,6 +1447,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {number} queryTime - Timestamp requested for progress math.
    * @param {boolean} isCustom - Flag indicating if it is a user injected custom event.
    * @returns {RadioEvent} Standardized output.
+   * @since — v1.27.0
    */
   #formatEvent(item, absoluteStart, queryTime, isCustom) {
     const elapsedTime = queryTime - absoluteStart;
@@ -1422,6 +1470,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Safely calculates the best absolute timestamp gap for a custom event without disrupting metadata.
    * @param {MediaContent & { timestamp?: number }} data - Target data to insert.
    * @param {boolean} smartQueue - Adjusts the insertion to the end of the currently playing content.
+   * @since — v1.27.0
    */
   #handleCustomInsertion(data, smartQueue) {
     let originalTarget = data.timestamp || Date.now();
@@ -1505,6 +1554,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Processes all pending tasks up to the requested boundary time and shifts internal timelines.
    * @param {number} boundaryTime - Threshold to apply mutations.
+   * @since — v1.27.0
    */
   #syncRealTimeState(boundaryTime) {
     const pendingTasks = this.#scheduledTasks.filter((t) => t.timestamp <= boundaryTime);
@@ -1563,6 +1613,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Hydrates class state from an exported JSON object.
    * @param {TinyRadioFmImport} data
+   * @since — v1.27.0
    */
   #hydrate(data) {
     // Revoke current blob URLs before overwriting state to prevent memory leaks
@@ -1619,6 +1670,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * Destroys the radio instance, releasing all allocated memory (including Blob URLs)
    * and permanently cleaning all caches, lists and tasks.
    * @param {boolean} [destroyThumbs=true]
+   * @since — v1.27.0
    */
   destroy(destroyThumbs = true) {
     if (this.#destroyed) return;

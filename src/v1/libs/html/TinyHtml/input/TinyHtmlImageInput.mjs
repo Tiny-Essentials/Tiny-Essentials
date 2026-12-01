@@ -72,51 +72,78 @@ class TinyHtmlImageInput extends TinyHtmlInput {
     if (autocomplete !== undefined) this.autocomplete = autocomplete;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set src(value) {
     if (typeof value !== 'string')
       throw new TypeError('TinyHtmlImageInput: "src" must be a string.');
     this.setAttr('src', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get src() {
     return this.attrString('src');
   }
 
-  /** @param {string} alt */
+  /**
+   * @param {string} alt
+   * @since — v1.24.1
+   */
   set alt(alt) {
     if (typeof alt !== 'string') throw new TypeError('TinyHtmlImageInput: "alt" must be a string.');
     this.setAttr('alt', alt);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get alt() {
     return this.attrString('alt');
   }
 
-  /** @param {string} list */
+  /**
+   * @param {string} list
+   * @since — v1.24.1
+   */
   set list(list) {
     if (typeof list !== 'string')
       throw new TypeError('TinyHtmlImageInput: "list" must be a string (datalist id).');
     this.setAttr('list', list);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get list() {
     return this.attrString('list');
   }
 
-  /** @param {string} formaction */
+  /**
+   * @param {string} formaction
+   * @since — v1.24.1
+   */
   set formaction(formaction) {
     if (typeof formaction !== 'string')
       throw new TypeError('TinyHtmlImageInput: "formaction" must be a string.');
     this.setAttr('formaction', formaction);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formaction() {
     return this.attrString('formaction');
   }
 
-  /** @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} formenctype */
+  /**
+   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} formenctype
+   * @since — v1.24.1
+   */
   set formenctype(formenctype) {
     const allowed = ['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'];
     if (!allowed.includes(formenctype))
@@ -125,53 +152,80 @@ class TinyHtmlImageInput extends TinyHtmlInput {
       );
     this.setAttr('formenctype', formenctype);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formenctype() {
     return this.attrString('formenctype');
   }
 
-  /** @param {'get'|'post'|'dialog'} formmethod */
+  /**
+   * @param {'get'|'post'|'dialog'} formmethod
+   * @since — v1.24.1
+   */
   set formmethod(formmethod) {
     const allowed = ['get', 'post', 'dialog'];
     if (!allowed.includes(formmethod))
       throw new TypeError(`TinyHtmlImageInput: "formmethod" must be one of ${allowed.join(', ')}.`);
     this.setAttr('formmethod', formmethod);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formmethod() {
     return this.attrString('formmethod');
   }
 
-  /** @param {boolean} formnovalidate */
+  /**
+   * @param {boolean} formnovalidate
+   * @since — v1.24.1
+   */
   set formnovalidate(formnovalidate) {
     if (typeof formnovalidate !== 'boolean')
       throw new TypeError('TinyHtmlImageInput: "formnovalidate" must be a boolean.');
     if (formnovalidate) this.addProp('formnovalidate');
     else this.removeProp('formnovalidate');
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get formnovalidate() {
     return this.hasProp('formnovalidate');
   }
 
-  /** @param {string} formtarget */
+  /**
+   * @param {string} formtarget
+   * @since — v1.24.1
+   */
   set formtarget(formtarget) {
     if (typeof formtarget !== 'string')
       throw new TypeError('TinyHtmlImageInput: "formtarget" must be a string.');
     this.setAttr('formtarget', formtarget);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formtarget() {
     return this.attrString('formtarget');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyHtmlImageInput: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }

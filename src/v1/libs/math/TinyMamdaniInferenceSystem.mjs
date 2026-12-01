@@ -112,6 +112,7 @@ class FuzzySet {
    * @param {number} d - End of the fall.
    * @param {boolean} [optimize=false] - Performance optimization flag.
    * @returns {number} Degree of membership [0, 1].
+   * @since — v1.25.5
    */
   static trapezoid(value, a, b, c, d, optimize = false) {
     return trapezoid(value, a, b, c, d, optimize);
@@ -130,49 +131,85 @@ class FuzzySet {
   /** @type {boolean} - Internal flag to enable calculation optimization */
   #optimize = false;
 
+  /**
+   * @since — v1.25.5
+   */
   get name() {
     return this.#name;
   }
+  /**
+   * @since — v1.25.5
+   */
   set name(value) {
     validateType(value, 'string', 'FuzzySet.name');
     this.#name = value;
   }
 
+  /**
+   * @since — v1.25.5
+   */
   get a() {
     return this.#a;
   }
+  /**
+   * @since — v1.25.5
+   */
   set a(value) {
     validateType(value, 'number', 'FuzzySet.a');
     this.#a = value;
   }
 
+  /**
+   * @since — v1.25.5
+   */
   get b() {
     return this.#b;
   }
+  /**
+   * @since — v1.25.5
+   */
   set b(value) {
     validateType(value, 'number', 'FuzzySet.b');
     this.#b = value;
   }
 
+  /**
+   * @since — v1.25.5
+   */
   get c() {
     return this.#c;
   }
+  /**
+   * @since — v1.25.5
+   */
   set c(value) {
     validateType(value, 'number', 'FuzzySet.c');
     this.#c = value;
   }
 
+  /**
+   * @since — v1.25.5
+   */
   get d() {
     return this.#d;
   }
+  /**
+   * @since — v1.25.5
+   */
   set d(value) {
     validateType(value, 'number', 'FuzzySet.d');
     this.#d = value;
   }
 
+  /**
+   * @since — v1.25.5
+   */
   get optimize() {
     return this.#optimize;
   }
+  /**
+   * @since — v1.25.5
+   */
   set optimize(value) {
     validateType(value, 'boolean', 'FuzzySet.optimize');
     this.#optimize = value;
@@ -199,6 +236,7 @@ class FuzzySet {
    * Calculates the membership degree.
    * @param {number} x - Crisp input.
    * @returns {number}
+   * @since — v1.25.5
    */
   calculate(x) {
     validateType(x, 'number', 'calculate.x');
@@ -218,6 +256,7 @@ class MamdaniInferenceSystem {
    * Registers a linguistic variable and its sets.
    * @param {string} name - Variable name (e.g., "temperature").
    * @param {FuzzySet[]} sets - Array of fuzzy sets.
+   * @since — v1.25.5
    */
   addVariable(name, sets) {
     validateType(name, 'string', 'addVariable.name');
@@ -229,6 +268,7 @@ class MamdaniInferenceSystem {
    * Removes a linguistic variable.
    * @param {string} name - Variable name (e.g., "temperature").
    * @returns {boolean} True if the element was successfully removed.
+   * @since — v1.25.5
    */
   removeVariable(name) {
     validateType(name, 'string', 'removeVariable.name');
@@ -239,6 +279,7 @@ class MamdaniInferenceSystem {
    * Gets a linguistic variable and its sets.
    * @param {string} name - Variable name (e.g., "temperature").
    * @returns {FuzzySet[]}
+   * @since — v1.25.5
    */
   getVariable(name) {
     validateType(name, 'string', 'getVariable.name');
@@ -256,6 +297,7 @@ class MamdaniInferenceSystem {
    * Checks if a linguistic variable exists.
    * @param {string} name - Variable name (e.g., "temperature").
    * @returns {boolean}
+   * @since — v1.25.5
    */
   hasVariable(name) {
     validateType(name, 'string', 'hasVariable.name');
@@ -267,6 +309,7 @@ class MamdaniInferenceSystem {
    * @param {string} varName
    * @param {number} value
    * @returns {Object.<string, number>}
+   * @since — v1.25.5
    */
   fuzzify(varName, value) {
     validateType(varName, 'string', 'fuzzify.varName');

@@ -169,63 +169,93 @@ class TinyRouter extends TinyDebugger {
     this.#popstateHandler = this.#resolve.bind(this);
   }
 
-  /** @returns {boolean} Returns whether the router instance has been destroyed. */
+  /**
+   * @returns {boolean} Returns whether the router instance has been destroyed.
+   * @since — v1.29.0
+   */
   get isDestroyed() {
     return this.#isDestroyed;
   }
 
-  /** @returns {number} Returns the current position in history. */
+  /**
+   * @returns {number} Returns the current position in history.
+   * @since — v1.29.0
+   */
   get historyIndex() {
     checkDestroy(this.#isDestroyed);
     return this.#historyIndex;
   }
 
-  /** @returns {number} Returns the maximum number of history entries allowed. */
+  /**
+   * @returns {number} Returns the maximum number of history entries allowed.
+   * @since — v1.29.0
+   */
   get historyLimit() {
     checkDestroy(this.#isDestroyed);
     return this.#historyLimit;
   }
 
-  /** @returns {boolean} Returns whether the router detects changes in history navigation. */
+  /**
+   * @returns {boolean} Returns whether the router detects changes in history navigation.
+   * @since — v1.29.0
+   */
   get detectHistoryChange() {
     checkDestroy(this.#isDestroyed);
     return this.#detectHistoryChange;
   }
 
-  /** @param {boolean} value Sets whether the router detects changes in history navigation. */
+  /**
+   * @param {boolean} value Sets whether the router detects changes in history navigation.
+   * @since — v1.29.0
+   */
   set detectHistoryChange(value) {
     checkDestroy(this.#isDestroyed);
     if (typeof value !== 'boolean') throw new TypeError('detectHistoryChange must be a boolean.');
     this.#detectHistoryChange = value;
   }
 
-  /** @returns {RouteCallback} Returns the callback function for route changes. */
+  /**
+   * @returns {RouteCallback} Returns the callback function for route changes.
+   * @since — v1.29.0
+   */
   get onRouteChanged() {
     checkDestroy(this.#isDestroyed);
     return this.#onRouteChanged;
   }
 
-  /** @param {RouteCallback} value Sets the callback function for route changes. */
+  /**
+   * @param {RouteCallback} value Sets the callback function for route changes.
+   * @since — v1.29.0
+   */
   set onRouteChanged(value) {
     checkDestroy(this.#isDestroyed);
     if (typeof value !== 'function') throw new TypeError('onRouteChanged must be a function.');
     this.#onRouteChanged = value;
   }
 
-  /** @returns {RouteNotFoundCallback} Returns the callback function for unmatched routes. */
+  /**
+   * @returns {RouteNotFoundCallback} Returns the callback function for unmatched routes.
+   * @since — v1.29.0
+   */
   get onRouteNotFound() {
     checkDestroy(this.#isDestroyed);
     return this.#onRouteNotFound;
   }
 
-  /** @param {RouteNotFoundCallback} value Sets the callback function for unmatched routes. */
+  /**
+   * @param {RouteNotFoundCallback} value Sets the callback function for unmatched routes.
+   * @since — v1.29.0
+   */
   set onRouteNotFound(value) {
     checkDestroy(this.#isDestroyed);
     if (typeof value !== 'function') throw new TypeError('onRouteNotFound must be a function.');
     this.#onRouteNotFound = value;
   }
 
-  /** @returns {boolean} Returns whether the router is currently active. */
+  /**
+   * @returns {boolean} Returns whether the router is currently active.
+   * @since — v1.29.0
+   */
   get started() {
     checkDestroy(this.#isDestroyed);
     return this.#started;
@@ -234,6 +264,7 @@ class TinyRouter extends TinyDebugger {
   /**
    * Returns the current number of registered routes.
    * @returns {number}
+   * @since — v1.29.0
    */
   get size() {
     checkDestroy(this.#isDestroyed);
@@ -243,6 +274,7 @@ class TinyRouter extends TinyDebugger {
   /**
    * Returns an array of all registered path patterns.
    * @returns {string[]} An array of path pattern strings.
+   * @since — v1.29.0
    */
   get routes() {
     checkDestroy(this.#isDestroyed);
@@ -252,6 +284,7 @@ class TinyRouter extends TinyDebugger {
   /**
    * Returns a copy of the current navigation history.
    * @returns {RouterHistoryEntry[]} An array of history entries.
+   * @since — v1.29.0
    */
   get history() {
     checkDestroy(this.#isDestroyed);
@@ -262,6 +295,7 @@ class TinyRouter extends TinyDebugger {
    * Imports and validates a history log to restore previous navigation state.
    * @param {RouterHistoryEntry[]} historyData - The array of history entries to import.
    * @throws {TypeError} If historyData is not an array or if any entry is invalid.
+   * @since — v1.29.0
    */
   set history(historyData) {
     checkDestroy(this.#isDestroyed);
@@ -293,6 +327,7 @@ class TinyRouter extends TinyDebugger {
    * @param {RouteCallback} callback - Function to execute when this route is matched.
    * @throws {TypeError} If arguments are invalid.
    * @throws {Error} If the route pattern is already registered.
+   * @since — v1.29.0
    */
   add(patternOrOptions, callback) {
     checkDestroy(this.#isDestroyed);
@@ -349,6 +384,7 @@ class TinyRouter extends TinyDebugger {
    * Removes a registered route by its original pattern string.
    * @param {string} pathPattern - The pattern to remove.
    * @throws {TypeError} If pathPattern is not a string.
+   * @since — v1.29.0
    */
   remove(pathPattern) {
     checkDestroy(this.#isDestroyed);
@@ -370,6 +406,7 @@ class TinyRouter extends TinyDebugger {
    * @param {string} pathPattern - The pattern to check.
    * @returns {boolean} True if the route exists, false otherwise.
    * @throws {TypeError} If pathPattern is not a string.
+   * @since — v1.29.0
    */
   has(pathPattern) {
     checkDestroy(this.#isDestroyed);
@@ -383,6 +420,7 @@ class TinyRouter extends TinyDebugger {
    * @param {any} [state={}] - Optional state object to associate with history.
    * @returns {Promise<void>}
    * @throws {TypeError} If path is not a string or state is not an object.
+   * @since — v1.29.0
    */
   async navigate(path, state = {}) {
     checkDestroy(this.#isDestroyed);
@@ -398,6 +436,7 @@ class TinyRouter extends TinyDebugger {
    * Triggers the initial route resolution (for deep linking on page load).
    * @returns {Promise<void>}
    * @throws {Error} If the router has already been started.
+   * @since — v1.29.0
    */
   start() {
     if (this.#started)
@@ -442,6 +481,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Cleans up the router, removes event listeners, and stops the router.
+   * @since — v1.29.0
    */
   stop() {
     checkDestroy(this.#isDestroyed);
@@ -457,6 +497,7 @@ class TinyRouter extends TinyDebugger {
    * @param {number} delta - The number of steps to move (positive for forward, negative for backward).
    * @returns {Promise<boolean>} A promise that resolves to true if the URL changed, false otherwise.
    * @throws {TypeError} If delta is not an integer.
+   * @since — v1.29.0
    */
   async go(delta) {
     checkDestroy(this.#isDestroyed);
@@ -520,6 +561,7 @@ class TinyRouter extends TinyDebugger {
   /**
    * Navigates to the previous entry in the browser's history stack.
    * @returns {Promise<boolean>} A promise that resolves to true if the URL changed, false otherwise.
+   * @since — v1.29.0
    */
   async back() {
     return this.go(-1);
@@ -528,6 +570,7 @@ class TinyRouter extends TinyDebugger {
   /**
    * Navigates to the next entry in the browser's history stack.
    * @returns {Promise<boolean>} A promise that resolves to true if the URL changed, false otherwise.
+   * @since — v1.29.0
    */
   async forward() {
     return this.go(1);
@@ -536,6 +579,7 @@ class TinyRouter extends TinyDebugger {
   /**
    * Internal method to record a successful navigation.
    * @param {string} path - The path to record.
+   * @since — v1.29.0
    */
   #recordHistory(path) {
     checkDestroy(this.#isDestroyed);
@@ -567,6 +611,7 @@ class TinyRouter extends TinyDebugger {
   /**
    * Internal method to match the current URL against registered routes.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async #resolve() {
     checkDestroy(this.#isDestroyed);
@@ -607,6 +652,7 @@ class TinyRouter extends TinyDebugger {
    * @param {number} index - The index of the entry to remove.
    * @throws {TypeError} If index is not an integer.
    * @throws {RangeError} If the index is out of bounds.
+   * @since — v1.29.0
    */
   removeHistoryEntry(index) {
     checkDestroy(this.#isDestroyed);
@@ -624,6 +670,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Clears all entries from the navigation history.
+   * @since — v1.29.0
    */
   clearHistory() {
     checkDestroy(this.#isDestroyed);
@@ -634,6 +681,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Removes all registered routes.
+   * @since — v1.29.0
    */
   clear() {
     checkDestroy(this.#isDestroyed);
@@ -644,6 +692,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Removes all instance data.
+   * @since — v1.29.0
    */
   clearAll() {
     checkDestroy(this.#isDestroyed);
@@ -653,6 +702,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Destroy the instance.
+   * @since — v1.29.0
    */
   destroy() {
     if (this.#isDestroyed) return;

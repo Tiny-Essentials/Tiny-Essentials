@@ -566,10 +566,16 @@ class MockNotificationEvent extends Event {
   /** @type {Notification} The mocked notification instance. */
   #notification;
 
+  /**
+   * @since — v1.29.0
+   */
   get notification() {
     return this.#notification;
   }
 
+  /**
+   * @since — v1.29.0
+   */
   get action() {
     return this.#action;
   }
@@ -597,6 +603,7 @@ class MockNotificationEvent extends Event {
    * Mocking waitUntil to satisfy the ExtendableEvent/NotificationEvent interface.
    * @param {Promise<any>} promise - The promise to keep the event alive.
    * @returns {void} Nothing. The promise is forwarded to the wrapped event.
+   * @since — v1.29.0
    */
   waitUntil(promise) {
     return this.#event.waitUntil(promise);
@@ -614,6 +621,9 @@ const TypedPluginCore = TinyPluginCore;
  */
 class TinyServiceWorkerEngine extends TypedPluginCore {
   static #PUSH_TYPE = PUSH_TYPE;
+  /**
+   * @since — v1.29.0
+   */
   static get PUSH_TYPE() {
     return TinyServiceWorkerEngine.#PUSH_TYPE;
   }
@@ -622,6 +632,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Validates if an event type is a reserved name for the internal lifecycle.
    * @param {string} type - The name of the event to validate.
    * @throws {TypeError} If the event name is in the reserved list.
+   * @since — v1.29.0
    */
   static #validateEventType(type) {
     if (type.startsWith('sw:')) {
@@ -640,6 +651,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @returns {MessagingData} The formatted message object.
    * @throws {TypeError} If type is not a string, payload is not a non-null object,
    *   or strict is not a boolean.
+   * @since — v1.29.0
    */
   static #replyTemplate(type, payload, strict = false) {
     if (typeof type !== 'string') {
@@ -671,6 +683,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {MessagePayload} [payload] - The payload to be sent in the reply.
    * @returns {MessagingData} The formatted message object.
    * @throws {TypeError} If type is not a string.
+   * @since — v1.29.0
    */
   static replyTemplate(type, payload) {
     return TinyServiceWorkerEngine.#replyTemplate(type, payload, true);
@@ -685,6 +698,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {boolean} [strict=false] - Whether to enforce the reserved event name rules.
    * @returns {void} Nothing. The message is delivered as a side effect.
    * @throws {TypeError} If targetSource is invalid or type is not a string.
+   * @since — v1.29.0
    */
   static #replyTo(targetSource, type, payload, strict = false) {
     if (!(targetSource instanceof Client)) {
@@ -708,6 +722,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {MessagePayload} [payload] - The payload to be sent in the reply.
    * @returns {void} Nothing. The message is delivered as a side effect.
    * @throws {TypeError} If targetSource is invalid or type is not a string.
+   * @since — v1.29.0
    */
   static replyTo(targetSource, type, payload) {
     return TinyServiceWorkerEngine.#replyTo(targetSource, type, payload, true);
@@ -720,6 +735,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {boolean} [strict=false] - Whether to perform strict event type validation.
    * @returns {Promise<MessageReplyToAllResponse>} The result of the broadcast.
    * @throws {TypeError} If ops is not a valid object or strict is not a boolean.
+   * @since — v1.29.0
    */
   static async #replyToAll(ops, strict = false) {
     if (typeof ops !== 'object' || ops === null || Array.isArray(ops)) {
@@ -764,6 +780,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    *
    * @param {MessageReplyToAllOptions} ops - The options for the reply.
    * @returns {Promise<MessageReplyToAllResponse>} The result of the broadcast.
+   * @since — v1.29.0
    */
   static async replyToAll(ops) {
     return TinyServiceWorkerEngine.#replyToAll(ops, true);
@@ -773,6 +790,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Checks if the provided Request object is a navigation request.
    * @param {Request} req - The request to evaluate.
    * @returns {boolean} True if the request mode is 'navigate', false otherwise.
+   * @since — v1.29.0
    */
   static isNavigate(req) {
     return req.mode === 'navigate';
@@ -782,6 +800,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Determines whether the origin of a given Request or URL matches the origin of the current Service Worker context.
    * @param {Request|URL} data - The request or URL to check.
    * @returns {boolean} True if the origins match, false otherwise.
+   * @since — v1.29.0
    */
   static isSameOrigin(data) {
     // 1. Parse the request URL into a URL object to access its specific components
@@ -797,6 +816,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {number} c - The HTTP status code.
    * @returns {RouterCodeConfig} The configuration for the given code.
    * @throws {TypeError} If c is not a number.
+   * @since — v1.29.0
    */
   getCodeCfg(c) {
     if (typeof c !== 'number') throw new TypeError('Code must be a number.');
@@ -827,6 +847,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Sets the SPA mode configuration.
    * @param {boolean} value - The value to set for spaMode.
    * @throws {TypeError} If value is not a boolean.
+   * @since — v1.29.0
    */
   set spaMode(value) {
     if (typeof value !== 'boolean') {
@@ -838,6 +859,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets the current SPA mode configuration.
    * @returns {boolean} The current spaMode value.
+   * @since — v1.29.0
    */
   get spaMode() {
     return this.#config.spaMode;
@@ -847,6 +869,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Gets a deep clone of the current lifecycle configuration.
    *
    * @returns {LifecycleOptions} A deep cloned copy of the lifecycle configuration.
+   * @since — v1.29.0
    */
   get lifecycle() {
     return TinyCloner.clone(this.#config.lifecycle);
@@ -862,6 +885,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    *
    * @param {Partial<LifecycleOptions>} value - The lifecycle properties to merge.
    * @throws {TypeError} If `value` is not a valid partial {@link LifecycleOptions}.
+   * @since — v1.29.0
    */
   set lifecycle(value) {
     TinyServiceWorkerEngine.#assertLifecycle(value);
@@ -873,6 +897,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} path - The original path.
    * @returns {string} The path adjusted for SPA mode or the original path.
    * @throws {TypeError} If path is not a non-empty string.
+   * @since — v1.29.0
    */
   globalPathGetter(path) {
     if (typeof path !== 'string' || path.trim() === '') {
@@ -976,6 +1001,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string|PathGetter} pathGetter - The path to fetch.
    * @param {FnOptions} options - The options for the fetch operation.
    * @returns {Promise<Response>} A promise that resolves to the Response object.
+   * @since — v1.29.0
    */
   async fetchFn(msg, logMsg, pathGetter, options) {
     if (typeof msg !== 'string' || typeof logMsg !== 'string') {
@@ -1014,6 +1040,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string|PathGetter} pathGetter - The path to fetch.
    * @param {FnOptions} options - The options for the fetch operation.
    * @returns {Promise<Response>} A promise that resolves to the error Response object.
+   * @since — v1.29.0
    */
   async fetchErrorFn(msg, logMsg, pathGetter, options) {
     if (typeof msg !== 'string' || typeof logMsg !== 'string') {
@@ -1073,6 +1100,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string|PathGetter} ops.pathGetter - The path to use for the response.
    * @returns {RouterCodeConfig} The newly created configuration.
    * @throws {TypeError} If any property is missing or has the wrong type.
+   * @since — v1.29.0
    */
   createFetchRes({ isError, msg, logMsg, pathGetter }) {
     if (typeof isError !== 'boolean') {
@@ -1111,6 +1139,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Replaces the push router.
    * @param {TinyPushRouter} router - The new router.
    * @throws {TypeError} If `router` is not a TinyPushRouter.
+   * @since — v1.29.0
    */
   set pushRouter(router) {
     if (!(router instanceof TinyPushRouter)) {
@@ -1119,7 +1148,10 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
     this.#pushRouter = router;
   }
 
-  /** @returns {TinyPushRouter} The active push router. */
+  /**
+   * @returns {TinyPushRouter} The active push router.
+   * @since — v1.29.0
+   */
   get pushRouter() {
     return this.#pushRouter;
   }
@@ -1163,6 +1195,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Sets the engine configuration.
    * @param {ServiceWorkerSettings} config - The new configuration to apply.
    * @throws {TypeError} If the configuration does not meet the minimum requirements.
+   * @since — v1.29.0
    */
   set config(config) {
     this.#updateConfig(config, true);
@@ -1172,6 +1205,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Gets the current engine configuration.
    * Returns a deep clone to prevent external mutation of the internal state.
    * @returns {ServiceWorkerSettings} A deep cloned copy of the configuration.
+   * @since — v1.29.0
    */
   get config() {
     return TinyCloner.clone(this.#config);
@@ -1217,6 +1251,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Indicates if the engine has been initialized.
    * @returns {boolean} True if started, false otherwise.
+   * @since — v1.29.0
    */
   get started() {
     return this.#started;
@@ -1227,6 +1262,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {ServiceWorkerSettings | Partial<PartialServiceWorkerSettings>} config - The configuration object to validate.
    * @param {boolean} [strict=false] - If true, ensures all properties defined in the typedef are present.
    * @throws {TypeError} If any property is of the wrong type or is missing when in strict mode.
+   * @since — v1.29.0
    */
   #validateConfig(config, strict = false) {
     if (typeof config !== 'object' || config === null) {
@@ -1355,6 +1391,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Updates the internal configuration.
    * @param {Partial<PartialServiceWorkerSettings>} config - The partial configuration to apply.
    * @param {boolean} [forceFullValidation=false] - Whether to force full validation.
+   * @since — v1.29.0
    */
   #updateConfig(config, forceFullValidation = false) {
     this.#validateConfig(config, forceFullValidation);
@@ -1454,6 +1491,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} context - The method name used in the error message.
    * @returns {void} Nothing. The method only throws when the value is invalid.
    * @throws {TypeError} If type is not a non-empty string.
+   * @since — v1.29.0
    */
   static #assertListenerType(type, context) {
     if (typeof type !== 'string' || type.trim() === '') {
@@ -1467,6 +1505,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} context - The method name used in the error message.
    * @returns {void} Nothing. The method only throws when the value is invalid.
    * @throws {TypeError} If callback is not a function.
+   * @since — v1.29.0
    */
   static #assertListenerCallback(callback, context) {
     if (typeof callback !== 'function') {
@@ -1477,6 +1516,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets the number of registered fetch RegExp listeners.
    * @returns {number} The count of registered RegExp listeners.
+   * @since — v1.29.0
    */
   get fetchRegExpSize() {
     return this.#fetchRegExp.size;
@@ -1486,6 +1526,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Adds a fetch RegExp listener.
    * @param {string} type - The identifier for the fetch type.
    * @param {FetchCallback} callback - The callback to execute.
+   * @since — v1.29.0
    */
   addFetchRegExpListener(type, callback) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'addFetchRegExpListener');
@@ -1497,6 +1538,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Removes a fetch RegExp listener.
    * @param {string} type - The identifier for the fetch type.
    * @returns {boolean} True if the listener was removed, false otherwise.
+   * @since — v1.29.0
    */
   removeFetchRegExpListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'removeFetchRegExpListener');
@@ -1507,6 +1549,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Retrieves a fetch RegExp listener.
    * @param {string} type - The identifier for the fetch type.
    * @returns {FetchCallback|undefined} The listener, or undefined if not found.
+   * @since — v1.29.0
    */
   getFetchRegExpListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'getFetchRegExpListener');
@@ -1517,6 +1560,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Checks if a fetch RegExp listener exists.
    * @param {string} type - The identifier for the fetch type.
    * @returns {boolean} True if the listener exists, false otherwise.
+   * @since — v1.29.0
    */
   hasFetchRegExp(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'hasFetchRegExp');
@@ -1526,6 +1570,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Clears all registered fetch RegExp listeners.
    * @returns {void} Nothing. The internal registry is emptied in place.
+   * @since — v1.29.0
    */
   clearFetchRegExps() {
     return this.#fetchRegExp.clear();
@@ -1534,6 +1579,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets the number of registered fetch URL listeners.
    * @returns {number} The count of registered URL listeners.
+   * @since — v1.29.0
    */
   get fetchUrlSize() {
     return this.#fetchUrls.size;
@@ -1543,6 +1589,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Adds a fetch URL listener.
    * @param {string} type - The identifier for the fetch type.
    * @param {FetchCallback} callback - The callback to execute.
+   * @since — v1.29.0
    */
   addFetchUrlListener(type, callback) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'addFetchUrlListener');
@@ -1554,6 +1601,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Removes a fetch URL listener.
    * @param {string} type - The identifier for the fetch type.
    * @returns {boolean} True if the listener was removed, false otherwise.
+   * @since — v1.29.0
    */
   removeFetchUrlListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'removeFetchUrlListener');
@@ -1564,6 +1612,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Retrieves a fetch URL listener.
    * @param {string} type - The identifier for the fetch type.
    * @returns {FetchCallback|undefined} The listener, or undefined if not found.
+   * @since — v1.29.0
    */
   getFetchUrlListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'getFetchUrlListener');
@@ -1574,6 +1623,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Checks if a fetch URL listener exists.
    * @param {string} type - The identifier for the fetch type.
    * @returns {boolean} True if the listener exists, false otherwise.
+   * @since — v1.29.0
    */
   hasFetchUrl(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'hasFetchUrl');
@@ -1583,6 +1633,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Clears all registered fetch URL listeners.
    * @returns {void} Nothing. The internal registry is emptied in place.
+   * @since — v1.29.0
    */
   clearFetchUrls() {
     return this.#fetchUrls.clear();
@@ -1591,6 +1642,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets the number of registered global fetch tracking listeners.
    * @returns {number} The count of registered tracking listeners.
+   * @since — v1.29.0
    */
   get fetchGlobalSize() {
     return this.#fetchGlobal.size;
@@ -1600,6 +1652,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Adds a global fetch tracking listener.
    * @param {string} type - The identifier for the tracking type.
    * @param {FetchCallback} callback - The callback function to be executed.
+   * @since — v1.29.0
    */
   addFetchGlobalListener(type, callback) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'addFetchGlobalListener');
@@ -1611,6 +1664,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Removes a global fetch tracking listener.
    * @param {string} type - The identifier for the tracking type.
    * @returns {boolean} True if the listener was removed, false otherwise.
+   * @since — v1.29.0
    */
   removeFetchGlobalListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'removeFetchGlobalListener');
@@ -1621,6 +1675,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Retrieves a global fetch tracking listener.
    * @param {string} type - The identifier for the tracking type.
    * @returns {FetchCallback|undefined} The listener, or undefined if not found.
+   * @since — v1.29.0
    */
   getFetchGlobalListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'getFetchGlobalListener');
@@ -1631,6 +1686,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Checks if a global fetch tracking listener exists.
    * @param {string} type - The identifier for the tracking type.
    * @returns {boolean} True if the listener exists, false otherwise.
+   * @since — v1.29.0
    */
   hasFetchGlobal(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'hasFetchGlobal');
@@ -1640,6 +1696,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Clears all global fetch tracking listeners.
    * @returns {void} Nothing. The internal registry is emptied in place.
+   * @since — v1.29.0
    */
   clearFetchGlobals() {
     return this.#fetchGlobal.clear();
@@ -1648,6 +1705,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets the number of registered message listeners.
    * @returns {number} The count of registered message listeners.
+   * @since — v1.29.0
    */
   get messagesSize() {
     return this.#messages.size;
@@ -1657,6 +1715,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Adds a message listener.
    * @param {string} type - The identifier for the message type.
    * @param {MessageCallback} callback - The callback to execute.
+   * @since — v1.29.0
    */
   addMessageListener(type, callback) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'addMessageListener');
@@ -1668,6 +1727,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Removes a message listener.
    * @param {string} type - The identifier for the message type.
    * @returns {boolean} True if the listener was removed, false otherwise.
+   * @since — v1.29.0
    */
   removeMessageListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'removeMessageListener');
@@ -1678,6 +1738,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Retrieves a message listener.
    * @param {string} type - The identifier for the message type.
    * @returns {MessageCallback|undefined} The listener, or undefined if not found.
+   * @since — v1.29.0
    */
   getMessageListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'getMessageListener');
@@ -1688,6 +1749,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Checks if a message listener exists.
    * @param {string} type - The identifier for the message type.
    * @returns {boolean} True if the listener exists, false otherwise.
+   * @since — v1.29.0
    */
   hasMessageListener(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'hasMessageListener');
@@ -1697,6 +1759,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Clears all registered message listeners.
    * @returns {void} Nothing. The internal registry is emptied in place.
+   * @since — v1.29.0
    */
   clearMessageListeners() {
     return this.#messages.clear();
@@ -1705,6 +1768,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Returns a copy of the blacklisted event names.
    * @returns {string[]} An array with every blacklisted event name.
+   * @since — v1.29.0
    */
   get eventBlacklist() {
     return Array.from(this.#eventBlacklist);
@@ -1716,6 +1780,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} type - The event name to ignore.
    * @returns {void} Nothing. The name is stored in the internal blacklist.
    * @throws {TypeError} If the type is not a non-empty string.
+   * @since — v1.29.0
    */
   addToEventBlacklist(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'addToEventBlacklist');
@@ -1727,6 +1792,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} type - The event name to remove.
    * @returns {boolean} True if the event was removed, false otherwise.
    * @throws {TypeError} If the type is not a non-empty string.
+   * @since — v1.29.0
    */
   removeFromEventBlacklist(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'removeFromEventBlacklist');
@@ -1738,6 +1804,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} type - The event name to check.
    * @returns {boolean} True if the event is blacklisted, false otherwise.
    * @throws {TypeError} If the type is not a non-empty string.
+   * @since — v1.29.0
    */
   hasInEventBlacklist(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'hasInEventBlacklist');
@@ -1747,6 +1814,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Removes every event name from the blacklist.
    * @returns {void} Nothing. The blacklist is emptied in place.
+   * @since — v1.29.0
    */
   clearEventBlacklist() {
     this.#eventBlacklist.clear();
@@ -1762,6 +1830,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {ExtendableEvent} [event] - The lifecycle event that triggered the call, when any.
    * @returns {Promise<boolean>} `true` when `skipWaiting()` was requested.
    * @throws {TypeError} If `event` is provided and does not expose a `waitUntil` method.
+   * @since — v1.29.0
    */
   async skipWaiting(event) {
     if (!(event instanceof ExtendableEvent)) {
@@ -1785,6 +1854,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {ClientQueryOptions} [query] - Filter applied to the clients that must be claimed.
    * @returns {Promise<readonly Client[]>} The clients that are now controlled.
    * @throws {TypeError} If `query` is provided and is not a non-null object.
+   * @since — v1.29.0
    */
   async claimClients(query = { type: 'window', includeUncontrolled: true }) {
     if (typeof query !== 'object' || query === null || Array.isArray(query)) {
@@ -1810,6 +1880,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} [url] - Target URL. Defaults to the current URL of each client.
    * @returns {Promise<number>} The number of clients that were navigated.
    * @throws {TypeError} If `url` is provided and is not a non-empty string.
+   * @since — v1.29.0
    */
   async reloadClients(url) {
     if (url !== undefined && (typeof url !== 'string' || url.trim() === '')) {
@@ -1851,6 +1922,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {boolean} nullablePath - `true` when `path` is allowed to be `null`.
    * @returns {void} Nothing. The method only throws when the entry is invalid.
    * @throws {TypeError} If `item` is not a valid {@link GlobalMsgCodeItem}.
+   * @since — v1.29.0
    */
   static #validateGlobalMsgCodeItem(item, context, nullablePath) {
     if (typeof item !== 'object' || item === null || Array.isArray(item)) {
@@ -1897,6 +1969,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @returns {void}
    * @throws {TypeError} If `config` is not a non-null object, if it contains an
    *   unknown key, or if one of its entries is not a valid {@link GlobalMsgCodeItem}.
+   * @since — v1.29.0
    */
   static #validateGlobalMsgCode(config, strict = false) {
     if (typeof config !== 'object' || config === null || Array.isArray(config)) {
@@ -1955,6 +2028,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @returns {void} Nothing. The method only throws when the value is invalid.
    * @throws {TypeError} If `lifecycle` is not a non-null object, if it contains an
    *   unknown key, or if one of its values is not an accepted strategy.
+   * @since — v1.29.0
    */
   static #assertLifecycle(lifecycle) {
     if (typeof lifecycle !== 'object' || lifecycle === null || Array.isArray(lifecycle)) {
@@ -1988,6 +2062,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets a deep clone of the current global message configuration.
    * @returns {GlobalMsgCode} A deep cloned copy of the global message configuration.
+   * @since — v1.29.0
    */
   get globalMsgCode() {
     return TinyCloner.clone(this.#globalMsgCode);
@@ -2001,6 +2076,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    *
    * @param {GlobalMsgCode} newConfig - The complete configuration that replaces the current one.
    * @throws {TypeError} If `newConfig` is not a complete, valid {@link GlobalMsgCode} object.
+   * @since — v1.29.0
    */
   set globalMsgCode(newConfig) {
     TinyServiceWorkerEngine.#validateGlobalMsgCode(newConfig, true);
@@ -2013,6 +2089,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    *
    * @param {Partial<GlobalMsgCode>} newConfig - The properties to merge.
    * @throws {TypeError} If `newConfig` is not a valid partial {@link GlobalMsgCode} object.
+   * @since — v1.29.0
    */
   updateGlobalMsgCode(newConfig) {
     TinyServiceWorkerEngine.#validateGlobalMsgCode(newConfig, false);
@@ -2025,6 +2102,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {number} code - The HTTP status code.
    * @param {RouterCodeConfig} config - The configuration object.
    * @throws {TypeError} If code is not a number or config is invalid.
+   * @since — v1.29.0
    */
   addRouterCode(code, config) {
     if (typeof code !== 'number') throw new TypeError('Code must be a number.');
@@ -2058,6 +2136,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {number} code - The HTTP status code to remove.
    * @returns {boolean} True if a code was removed, false otherwise.
    * @throws {TypeError} If code is not a number.
+   * @since — v1.29.0
    */
   removeRouterCode(code) {
     if (typeof code !== 'number') {
@@ -2076,6 +2155,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {number} code - The HTTP status code.
    * @returns {RouterCodeConfig|undefined} A deep cloned copy of the configuration or undefined.
    * @throws {TypeError} If code is not a number.
+   * @since — v1.29.0
    */
   getRouterCode(code) {
     if (typeof code !== 'number') {
@@ -2092,6 +2172,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {FetchEvent} event - The original fetch event.
    * @param {URL} url - The parsed URL of the request.
    * @returns {Promise<FetchCheckerResult>} A promise that resolves to true if the request should proceed normally, or false if it was handled by a plugin.
+   * @since — v1.29.0
    */
   async #fetchChecker(event, url) {
     /** @type {Request} */
@@ -2183,6 +2264,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The tag of the sync event.
    * @param {SyncCallback} callback - The function to be executed.
    * @throws {TypeError} If tag is not a string or callback is not a function.
+   * @since — v1.29.0
    */
   addSyncListener(tag, callback) {
     if (typeof tag !== 'string' || tag.trim() === '') {
@@ -2199,6 +2281,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The tag of the sync event.
    * @returns {boolean} True if the handler was removed.
    * @throws {TypeError} If tag is not a non-empty string.
+   * @since — v1.29.0
    */
   removeSyncListener(tag) {
     if (typeof tag !== 'string' || tag.trim() === '') {
@@ -2212,6 +2295,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Returns the number of registered sync listeners.
    * @returns {number} The count of registered sync listeners.
+   * @since — v1.29.0
    */
   get syncListenerSize() {
     return this.#syncListeners.size;
@@ -2220,6 +2304,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Clears all sync listeners.
    * @returns {void} Nothing. The internal registry is emptied in place.
+   * @since — v1.29.0
    */
   clearSyncListeners() {
     return this.#syncListeners.clear();
@@ -2228,6 +2313,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets the number of registered install listeners.
    * @returns {number} The count of registered install listeners.
+   * @since — v1.29.0
    */
   get installListenerSize() {
     return this.#installListeners.size;
@@ -2239,6 +2325,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {LifecycleCallback} callback - The callback to execute.
    * @returns {void} Nothing. The listener is stored under the given tag.
    * @throws {TypeError} If tag is not a non-empty string or callback is not a function.
+   * @since — v1.29.0
    */
   addInstallListener(tag, callback) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'addInstallListener');
@@ -2251,6 +2338,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The identifier for the install listener.
    * @returns {boolean} True if the listener was removed, false otherwise.
    * @throws {TypeError} If tag is not a non-empty string.
+   * @since — v1.29.0
    */
   removeInstallListener(tag) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'removeInstallListener');
@@ -2262,6 +2350,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The identifier for the install listener.
    * @returns {LifecycleCallback|undefined} The listener, or undefined if not found.
    * @throws {TypeError} If tag is not a non-empty string.
+   * @since — v1.29.0
    */
   getInstallListener(tag) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'getInstallListener');
@@ -2273,6 +2362,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The identifier for the install listener.
    * @returns {boolean} True if the listener exists, false otherwise.
    * @throws {TypeError} If tag is not a non-empty string.
+   * @since — v1.29.0
    */
   hasInstallListener(tag) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'hasInstallListener');
@@ -2282,6 +2372,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Clears all registered install listeners.
    * @returns {void} Nothing. The internal registry is emptied in place.
+   * @since — v1.29.0
    */
   clearInstallListeners() {
     return this.#installListeners.clear();
@@ -2290,6 +2381,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Gets the number of registered activate listeners.
    * @returns {number} The count of registered activate listeners.
+   * @since — v1.29.0
    */
   get activateListenerSize() {
     return this.#activateListeners.size;
@@ -2301,6 +2393,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {LifecycleCallback} callback - The callback to execute.
    * @returns {void} Nothing. The listener is stored under the given tag.
    * @throws {TypeError} If tag is not a non-empty string or callback is not a function.
+   * @since — v1.29.0
    */
   addActivateListener(tag, callback) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'addActivateListener');
@@ -2313,6 +2406,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The identifier for the activate listener.
    * @returns {boolean} True if the listener was removed, false otherwise.
    * @throws {TypeError} If tag is not a non-empty string.
+   * @since — v1.29.0
    */
   removeActivateListener(tag) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'removeActivateListener');
@@ -2324,6 +2418,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The identifier for the activate listener.
    * @returns {LifecycleCallback|undefined} The listener, or undefined if not found.
    * @throws {TypeError} If tag is not a non-empty string.
+   * @since — v1.29.0
    */
   getActivateListener(tag) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'getActivateListener');
@@ -2335,6 +2430,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} tag - The identifier for the activate listener.
    * @returns {boolean} True if the listener exists, false otherwise.
    * @throws {TypeError} If tag is not a non-empty string.
+   * @since — v1.29.0
    */
   hasActivateListener(tag) {
     TinyServiceWorkerEngine.#assertListenerType(tag, 'hasActivateListener');
@@ -2344,6 +2440,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   /**
    * Clears all registered activate listeners.
    * @returns {void} Nothing. The internal registry is emptied in place.
+   * @since — v1.29.0
    */
   clearActivateListeners() {
     return this.#activateListeners.clear();
@@ -2354,6 +2451,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} type - The identifier for the call.
    * @returns {boolean} True if the handler was removed, false otherwise.
    * @throws {TypeError} If type is not a non-empty string.
+   * @since — v1.29.0
    */
   offApi(type) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'offApi');
@@ -2366,6 +2464,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {ApiHandlerCallback} callback - Function that processes the request and returns a payload.
    * @returns {void} Nothing. The handler is stored under the given type.
    * @throws {TypeError} If type is not a non-empty string or callback is not a function.
+   * @since — v1.29.0
    */
   onApi(type, callback) {
     TinyServiceWorkerEngine.#assertListenerType(type, 'onApi');
@@ -2381,6 +2480,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {number} [timeout=10000] - Maximum waiting time in milliseconds.
    * @returns {Promise<any>} A promise that resolves with the result object or undefined from the Service Worker.
    * @throws {TypeError} If any argument has an invalid type.
+   * @since — v1.29.0
    */
   async emitApi(client, type, data, timeout = 10000) {
     if (!(client instanceof Client)) {
@@ -2432,6 +2532,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    *
    * @param {PushEvent} event - The native push event.
    * @returns {Promise<void>} Resolves once the push message is handled and every client is notified.
+   * @since — v1.29.0
    */
   async #handlePush(event) {
     const pushCfg = this.#config.push;
@@ -2482,6 +2583,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    *
    * @param {NotificationEvent} event - The native notification click event.
    * @returns {Promise<void>} Resolves once the target client is focused or a new window is opened.
+   * @since — v1.29.0
    */
   async #handleNotificationClick(event) {
     const action = event.action || null;
@@ -2518,6 +2620,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    *
    * @param {Event} event - The native event.
    * @returns {Promise<void>} Resolves once every client has been notified of the rotation.
+   * @since — v1.29.0
    */
   async #handleSubscriptionChange(event) {
     this.emit('pushsubscriptionchange', { event });
@@ -2531,6 +2634,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {string} body - The message body.
    * @param {NotificationOptions} [options] - Additional options from the Notification API.
    * @returns {Promise<void>} Resolves once the browser has queued the notification.
+   * @since — v1.29.0
    */
   async showNotification(title, body, options = {}) {
     const pushCfg = this.#config.push;
@@ -2566,6 +2670,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {(event: ExtendableEvent) => Promise<void>} resolveStrategy - Resolves the phase strategy.
    * @returns {Promise<void>} Resolves once every listener has settled.
    * @throws {TypeError} If `phase` is unknown or `resolveStrategy` is not a function.
+   * @since — v1.29.0
    */
   async #runLifecycleListeners(listeners, event, phase, resolveStrategy) {
     if (typeof resolveStrategy !== 'function') {
@@ -2603,6 +2708,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {ExtendableEvent} event - The native install event.
    * @returns {Promise<void>} Resolves once the install strategy has been applied.
    * @throws {TypeError} If the configured install strategy is not recognized.
+   * @since — v1.29.0
    */
   async #resolveInstall(event) {
     const { installStrategy } = this.#config.lifecycle;
@@ -2631,6 +2737,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {ExtendableEvent} event - The native activate event.
    * @returns {Promise<void>} Resolves once the activate strategy has been applied.
    * @throws {TypeError} If the configured activate strategy is not recognized.
+   * @since — v1.29.0
    */
   async #resolveActivate(event) {
     const { activateStrategy } = this.#config.lifecycle;
@@ -2657,6 +2764,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * Initializes the Service Worker event listeners.
    * @returns {void} Nothing. Listeners are attached to the global scope as a side effect.
    * @throws {Error} If the engine has already been started.
+   * @since — v1.29.0
    */
   init() {
     if (this.#started) throw new Error('TinyServiceWorkerEngine is already initialized.');

@@ -66,6 +66,7 @@ class TinyNotifications {
    * Updates the internal `#allowed` flag.
    *
    * @returns {Promise<boolean>} Resolves to `true` if permission is granted, otherwise `false`.
+   * @since — v1.14.0
    */
   requestPerm() {
     const tinyThis = this;
@@ -96,6 +97,7 @@ class TinyNotifications {
    * Checks if the Notification API is supported by the current browser.
    *
    * @returns {boolean} Returns `true` if notifications are supported, otherwise `false`.
+   * @since — v1.14.0
    */
   isCompatible() {
     return 'Notification' in window;
@@ -109,6 +111,7 @@ class TinyNotifications {
    * @param {NotificationOptions & { vibrate?: number[] }} [config={}] - Optional configuration for the notification.
    * @returns {Notification|null} The created `Notification` instance, or `null` if permission is not granted.
    * @throws {TypeError} If the title is not a string or config is not a valid object.
+   * @since — v1.14.0
    */
   send(title, config = {}) {
     if (!this.#permissionRequested)
@@ -145,6 +148,7 @@ class TinyNotifications {
   /**
    * Whether the requestPerm() method was already called.
    * @returns {boolean}
+   * @since — v1.14.0
    */
   wasPermissionRequested() {
     return this.#permissionRequested;
@@ -153,6 +157,7 @@ class TinyNotifications {
   /**
    * Returns the current permission status.
    * @returns {boolean} `true` if permission was granted, otherwise `false`.
+   * @since — v1.14.0
    */
   isAllowed() {
     return this.#allowed;
@@ -161,6 +166,7 @@ class TinyNotifications {
   /**
    * Gets the current notification audio.
    * @returns {HTMLAudioElement|null} The sound element, or `null` if not set.
+   * @since — v1.14.0
    */
   getAudio() {
     return this.#audio;
@@ -170,6 +176,7 @@ class TinyNotifications {
    * Sets the audio element used for notification sounds.
    * @param {HTMLAudioElement|string|null} value - A valid `HTMLAudioElement` or `null` to disable sound.
    * @throws {TypeError} If the value is not an `HTMLAudioElement` or `null`.
+   * @since — v1.14.0
    */
   setAudio(value) {
     if (!(value instanceof HTMLAudioElement) && typeof value !== 'string' && value !== null)
@@ -180,6 +187,7 @@ class TinyNotifications {
   /**
    * Gets the maximum length of the notification body text.
    * @returns {number} Number of characters allowed.
+   * @since — v1.14.0
    */
   getBodyLimit() {
     return this.#bodyLimit;
@@ -189,6 +197,7 @@ class TinyNotifications {
    * Sets the maximum number of characters allowed in the notification body.
    * @param {number} value - A non-negative integer.
    * @throws {TypeError} If the value is not a valid non-negative number.
+   * @since — v1.14.0
    */
   setBodyLimit(value) {
     if (!Number.isFinite(value) || value < 0)
@@ -199,6 +208,7 @@ class TinyNotifications {
   /**
    * Gets the default avatar icon URL.
    * @returns {string|null} The URL string or `null`.
+   * @since — v1.14.0
    */
   getDefaultAvatar() {
     return this.#defaultIcon;
@@ -208,6 +218,7 @@ class TinyNotifications {
    * Sets the default avatar icon URL.
    * @param {string|null} value - A string URL or `null` to disable default icon.
    * @throws {TypeError} If the value is not a string or `null`.
+   * @since — v1.14.0
    */
   setDefaultAvatar(value) {
     if (!(typeof value === 'string' || value === null))
@@ -218,6 +229,7 @@ class TinyNotifications {
   /**
    * Gets the default click event handler for notifications.
    * @returns {(this: Notification, evt: Event) => any} The current click handler function.
+   * @since — v1.14.0
    */
   getDefaultOnClick() {
     return this.#defaultOnClick;
@@ -227,6 +239,7 @@ class TinyNotifications {
    * Sets the default click event handler for notifications.
    * @param {(this: Notification, evt: Event) => any} value - A function to handle the notification click event.
    * @throws {TypeError} If the value is not a function.
+   * @since — v1.14.0
    */
   setDefaultOnClick(value) {
     if (typeof value !== 'function') throw new TypeError('defaultOnClick must be a function.');

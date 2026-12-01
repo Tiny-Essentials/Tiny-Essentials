@@ -48,6 +48,7 @@ class TinyWebWorker extends TypedPluginCore {
    * Validates if an event type is a reserved name for the internal lifecycle.
    * @param {string} type - The name of the event to validate.
    * @throws {TypeError} If the event name starts with the reserved prefix 'ww:'.
+   * @since — v1.29.0
    */
   static #validateEventType(type) {
     if (type.startsWith('ww:')) {
@@ -81,17 +82,26 @@ class TinyWebWorker extends TypedPluginCore {
   /** @type {((event: ErrorEvent) => void) | null} */
   #errorHandler = null;
 
-  /** @returns {boolean} True if the worker is ready. */
+  /**
+   * @returns {boolean} True if the worker is ready.
+   * @since — v1.29.0
+   */
   get isReady() {
     return this.#isReady;
   }
 
-  /** @returns {boolean} True if the instance has been destroyed. */
+  /**
+   * @returns {boolean} True if the instance has been destroyed.
+   * @since — v1.29.0
+   */
   get isDestroyed() {
     return this.#isDestroyed;
   }
 
-  /** @returns {Worker | null} The native worker instance. */
+  /**
+   * @returns {Worker | null} The native worker instance.
+   * @since — v1.29.0
+   */
   get worker() {
     checkDestroy(this.#isDestroyed);
     return this.#worker;
@@ -145,6 +155,7 @@ class TinyWebWorker extends TypedPluginCore {
   /**
    * Initializes the Web Worker and sets up the message bridges.
    * @returns {Promise<void>} Resolves when the engine inside the worker signals readiness.
+   * @since — v1.29.0
    */
   async init() {
     checkDestroy(this.#isDestroyed);
@@ -261,6 +272,7 @@ class TinyWebWorker extends TypedPluginCore {
    * @param {string} type
    * @param {MessagePayload} [data]
    * @param {boolean} strictMode
+   * @since — v1.29.0
    */
   #emitMessage(type, data, strictMode = false) {
     checkDestroy(this.#isDestroyed);
@@ -282,6 +294,7 @@ class TinyWebWorker extends TypedPluginCore {
    * Sends a message to the active Web Worker.
    * @param {string} type
    * @param {MessagePayload} [data]
+   * @since — v1.29.0
    */
   emitMessage(type, data) {
     this.#emitMessage(type, data, true);
@@ -291,6 +304,7 @@ class TinyWebWorker extends TypedPluginCore {
    * Registers a handler for API calls coming from the Worker.
    * @param {string} type
    * @param {ApiHandlerCallback} callback
+   * @since — v1.29.0
    */
   onApi(type, callback) {
     if (typeof callback !== 'function') throw new TypeError('Callback must be a function.');
@@ -300,6 +314,7 @@ class TinyWebWorker extends TypedPluginCore {
   /**
    * Removes a registered API handler.
    * @param {string} type
+   * @since — v1.29.0
    */
   offApi(type) {
     return this.#apiHandlers.delete(type);
@@ -311,6 +326,7 @@ class TinyWebWorker extends TypedPluginCore {
    * @param {MessagePayload} [data] - The request payload.
    * @param {number} [timeout=10000] - Maximum waiting time in milliseconds.
    * @returns {Promise<any>}
+   * @since — v1.29.0
    */
   async emitApi(type, data, timeout = 10000) {
     checkDestroy(this.#isDestroyed);
@@ -338,6 +354,7 @@ class TinyWebWorker extends TypedPluginCore {
 
   /**
    * Terminates the Web Worker immediately and cleans up listeners.
+   * @since — v1.29.0
    */
   terminate() {
     if (this.#isDestroyed) return;
@@ -359,6 +376,7 @@ class TinyWebWorker extends TypedPluginCore {
 
   /**
    * Hard destroys the instance, clearing all references to avoid memory leaks.
+   * @since — v1.29.0
    */
   destroy() {
     if (this.#isDestroyed) return;

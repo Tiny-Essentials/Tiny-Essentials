@@ -30,6 +30,7 @@ class TinyVideoLoader extends TinyContentLoader {
   /**
    * Retrieves the uppercase tag name of the element this loader creates.
    * @returns {string} The uppercase tag name of the underlying media element.
+   * @since — v1.29.1
    */
   static get tagName() {
     return 'VIDEO';
@@ -59,6 +60,7 @@ class TinyVideoLoader extends TinyContentLoader {
   /**
    * The underlying `<video>` element managed by the loader.
    * @returns {HTMLVideoElement|null} The underlying `<video>` element, or null before the load starts.
+   * @since — v1.29.1
    */
   get video() {
     return this.media;

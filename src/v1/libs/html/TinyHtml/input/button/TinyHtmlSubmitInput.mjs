@@ -57,7 +57,10 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
     if (formtarget !== undefined) this.formtarget = formtarget;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string' && typeof value !== 'number')
       throw new TypeError('TinyHtmlSubmitInput: "value" must be a string or number.');
@@ -65,24 +68,36 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
     this.setVal(value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {string} formaction */
+  /**
+   * @param {string} formaction
+   * @since — v1.24.1
+   */
   set formaction(formaction) {
     if (typeof formaction !== 'string')
       throw new TypeError('TinyHtmlSubmitInput: "formaction" must be a string.');
     this.setAttr('formaction', formaction);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formaction() {
     return this.attrString('formaction');
   }
 
-  /** @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} formenctype */
+  /**
+   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} formenctype
+   * @since — v1.24.1
+   */
   set formenctype(formenctype) {
     const allowed = ['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'];
     if (!allowed.includes(formenctype))
@@ -92,12 +107,18 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
     this.setAttr('formenctype', formenctype);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formenctype() {
     return this.attrString('formenctype');
   }
 
-  /** @param {'get'|'post'|'dialog'} formmethod */
+  /**
+   * @param {'get'|'post'|'dialog'} formmethod
+   * @since — v1.24.1
+   */
   set formmethod(formmethod) {
     const allowed = ['get', 'post', 'dialog'];
     if (!allowed.includes(formmethod))
@@ -107,12 +128,18 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
     this.setAttr('formmethod', formmethod);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formmethod() {
     return this.attrString('formmethod');
   }
 
-  /** @param {boolean} formnovalidate */
+  /**
+   * @param {boolean} formnovalidate
+   * @since — v1.24.1
+   */
   set formnovalidate(formnovalidate) {
     if (typeof formnovalidate !== 'boolean')
       throw new TypeError('TinyHtmlSubmitInput: "formnovalidate" must be a boolean.');
@@ -120,19 +147,28 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
     else this.removeProp('formnovalidate');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get formnovalidate() {
     return this.hasProp('formnovalidate');
   }
 
-  /** @param {string} formtarget */
+  /**
+   * @param {string} formtarget
+   * @since — v1.24.1
+   */
   set formtarget(formtarget) {
     if (typeof formtarget !== 'string')
       throw new TypeError('TinyHtmlSubmitInput: "formtarget" must be a string.');
     this.setAttr('formtarget', formtarget);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get formtarget() {
     return this.attrString('formtarget');
   }

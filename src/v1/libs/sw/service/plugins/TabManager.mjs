@@ -36,6 +36,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
   /**
    * Gets the internal promise queue instance.
    * @returns {TinyPromiseQueue} - The instance of the promise queue.
+   * @since — v1.29.0
    */
   get queue() {
     return this.#queue;
@@ -72,6 +73,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
   /**
    * Initializes the database connection for persistence.
    * @returns {Promise<IDBDatabase>}
+   * @since — v1.29.0
    */
   async #getDB() {
     if (this.#dbPromise) return this.#dbPromise;
@@ -93,6 +95,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
   /**
    * Loads the tab registry from IndexedDB into the in-memory Map.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async #loadFromStorage() {
     const db = await this.#getDB();
@@ -118,6 +121,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
   /**
    * Synchronizes the current in-memory Map with the IndexedDB storage.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async persist() {
     const db = await this.#getDB();
@@ -144,6 +148,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
    * Retrieves a snapshot of all tabs currently managed by the instance corresponding to the provided key.
    * @param {number} key - The unique key of the instance to retrieve tabs from.
    * @returns {Record<string, TabInfo>|null} - An object mapping tab IDs to their information, or null if the instance is not found.
+   * @since — v1.29.0
    */
   static getTabsInstance(key) {
     const instance = TinySwTabsLayer.#instances.get(key);
@@ -164,6 +169,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
    * @returns {TabInfo|null} - The tab information if found, or null if the tab does not exist.
    * @throws {TypeError} If the provided id is not a string.
    * @throws {ReferenceError} If the internal layer instance cannot be found in the registry.
+   * @since — v1.29.0
    */
   getTab(id) {
     if (typeof id !== 'string') {
@@ -183,6 +189,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
    * @template {Parameters<TinySwTabsLayer['_startLayer']>[0]} Plugin - The TinyPlugin template.
    * @param {Plugin} plugin - The TinyPlugin instance.
    * @param {(tabs: TabInstance) => void} callback - The callback function to be executed with the current tabs upon initialization.
+   * @since — v1.29.0
    */
   _start(plugin, callback) {
     this.#queue.enqueue(() => this.#loadFromStorage());

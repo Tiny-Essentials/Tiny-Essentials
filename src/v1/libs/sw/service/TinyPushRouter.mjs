@@ -45,6 +45,9 @@ import { PUSH_TYPE } from '../utils.mjs';
  */
 class TinyPushRouter {
   static #PUSH_TYPE = PUSH_TYPE;
+  /**
+   * @since — v1.29.0
+   */
   static get PUSH_TYPE() {
     return TinyPushRouter.#PUSH_TYPE;
   }
@@ -74,6 +77,7 @@ class TinyPushRouter {
    * @param {TinyPushGuard} guard - The guard to register.
    * @returns {this} The router, for chaining.
    * @throws {TypeError} If `guard` is not a function.
+   * @since — v1.29.0
    */
   use(guard) {
     if (typeof guard !== 'function') {
@@ -90,6 +94,7 @@ class TinyPushRouter {
    * @param {TinyPushHandler} handler - The handler.
    * @returns {this} The router, for chaining.
    * @throws {TypeError} If `type` is not a non-empty string or `handler` is not a function.
+   * @since — v1.29.0
    */
   on(type, handler) {
     if (typeof type !== 'string' || type.trim() === '') {
@@ -109,6 +114,7 @@ class TinyPushRouter {
    * @param {TinyPushHandler} handler - The handler.
    * @returns {this} The router, for chaining.
    * @throws {TypeError} If `pattern` is not a RegExp or `handler` is not a function.
+   * @since — v1.29.0
    */
   onMatch(pattern, handler) {
     if (!(pattern instanceof RegExp)) {
@@ -127,6 +133,7 @@ class TinyPushRouter {
    * @param {TinyPushHandler} handler - The fallback handler.
    * @returns {this} The router, for chaining.
    * @throws {TypeError} If `handler` is not a function.
+   * @since — v1.29.0
    */
   otherwise(handler) {
     if (typeof handler !== 'function') {
@@ -142,6 +149,7 @@ class TinyPushRouter {
    * @param {(error: unknown, message: unknown) => void} handler - The error handler.
    * @returns {this} The router, for chaining.
    * @throws {TypeError} If `handler` is not a function.
+   * @since — v1.29.0
    */
   catch(handler) {
     if (typeof handler !== 'function') {
@@ -156,13 +164,17 @@ class TinyPushRouter {
    *
    * @param {string} type - The type to look up.
    * @returns {boolean} `true` when a handler is registered.
+   * @since — v1.29.0
    */
   has(type) {
     if (this.#exact.has(type)) return true;
     return this.#patterns.some(({ regex }) => regex.test(type));
   }
 
-  /** @returns {number} The number of registered handlers. */
+  /**
+   * @returns {number} The number of registered handlers.
+   * @since — v1.29.0
+   */
   get size() {
     return this.#exact.size + this.#patterns.length;
   }
@@ -174,6 +186,7 @@ class TinyPushRouter {
    * @param {TinyPushContext} context - The dispatch context.
    * @returns {Promise<boolean>} `true` when a handler claimed the message.
    * @throws {TypeError} If `message` or `context` are invalid.
+   * @since — v1.29.0
    */
   async dispatch(message, context) {
     if (typeof message !== 'object' || message === null) {

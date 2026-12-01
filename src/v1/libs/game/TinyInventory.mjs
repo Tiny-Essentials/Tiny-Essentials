@@ -165,6 +165,7 @@ class TinyInventory {
    * Ensures the caller cannot mutate the internal registry.
    *
    * @returns {Record<string, ItemDef>} A map of item IDs to their definitions.
+   * @since — v1.21.0
    */
   static get itemRegistry() {
     /** @type {Record<string, ItemDef>} */
@@ -187,6 +188,7 @@ class TinyInventory {
    * @param {OnUseEvent|null} [config.onUse=null] - Optional callback executed when the item is used.
    * @param {string|null} [config.type=null] - Optional type/category identifier for the item.
    * @throws {Error} If `id` is missing or not a string.
+   * @since — v1.21.0
    */
   static defineItem(config) {
     if (!config || typeof config !== 'object')
@@ -222,6 +224,7 @@ class TinyInventory {
    *
    * @param {string} itemId - Unique identifier of the item to remove.
    * @returns {boolean} True if the item was removed, false if it did not exist.
+   * @since — v1.21.0
    */
   static removeItem(itemId) {
     if (typeof itemId !== 'string') throw new TypeError('itemId must be a string.');
@@ -233,6 +236,7 @@ class TinyInventory {
    *
    * @param {string} itemId - The item ID to check.
    * @returns {boolean} True if the item exists in the registry, false otherwise.
+   * @since — v1.21.0
    */
   static hasItem(itemId) {
     if (typeof itemId !== 'string') throw new TypeError('itemId must be a string.');
@@ -245,6 +249,7 @@ class TinyInventory {
    * @param {string} itemId - The ID of the item to retrieve.
    * @returns {ItemDef} The definition of the requested item.
    * @throws {Error} If the item is not registered.
+   * @since — v1.21.0
    */
   static getItem(itemId) {
     if (typeof itemId !== 'string') throw new TypeError('itemId must be a string.');
@@ -292,6 +297,7 @@ class TinyInventory {
   /**
    * Gets the maximum stack size allowed per item.
    * @returns {number}
+   * @since — v1.21.0
    */
   get maxStack() {
     return this.#maxStack;
@@ -301,6 +307,7 @@ class TinyInventory {
    * Sets the maximum stack size per item.
    * @param {number} value - Must be a positive integer.
    * @throws {Error} If the value is not a valid positive integer.
+   * @since — v1.21.0
    */
   set maxStack(value) {
     if (!Number.isInteger(value) || (Number.isFinite(value) && value <= 0)) {
@@ -312,6 +319,7 @@ class TinyInventory {
   /**
    * Gets the maximum item size allowed.
    * @returns {number|null}
+   * @since — v1.21.0
    */
   get maxSize() {
     return this.#maxSize;
@@ -321,6 +329,7 @@ class TinyInventory {
    * Sets the maximum item size.
    * @param {number|null} value - Must be a positive integer or null.
    * @throws {Error} If the value is not null or a positive integer.
+   * @since — v1.21.0
    */
   set maxSize(value) {
     if (value !== null && (!Number.isInteger(value) || value <= 0)) {
@@ -332,6 +341,7 @@ class TinyInventory {
   /**
    * Gets the maximum number of slots allowed.
    * @returns {number|null}
+   * @since — v1.21.0
    */
   get maxSlots() {
     return this.#maxSlots;
@@ -341,6 +351,7 @@ class TinyInventory {
    * Sets the maximum number of slots.
    * @param {number|null} value - Must be a positive integer or null.
    * @throws {Error} If the value is not null or a positive integer.
+   * @since — v1.21.0
    */
   set maxSlots(value) {
     if (value !== null && (!Number.isInteger(value) || value <= 0)) {
@@ -352,6 +363,7 @@ class TinyInventory {
   /**
    * Gets the maximum inventory weight allowed.
    * @returns {number|null}
+   * @since — v1.21.0
    */
   get maxWeight() {
     return this.#maxWeight;
@@ -361,6 +373,7 @@ class TinyInventory {
    * Sets the maximum inventory weight.
    * @param {number|null} value - Must be a positive number or null.
    * @throws {Error} If the value is not null or a positive number.
+   * @since — v1.21.0
    */
   set maxWeight(value) {
     if (value !== null && (typeof value !== 'number' || value <= 0)) {
@@ -375,6 +388,7 @@ class TinyInventory {
    * Gets the registered inventory event listeners.
    * Always returns a clone to prevent external mutation.
    * @returns {{ add: AddItemEvent[], remove: RemoveItemEvent[], use: UseItemEvent[], set: SetItemEvent[] }}
+   * @since — v1.21.0
    */
   get events() {
     return {
@@ -389,6 +403,7 @@ class TinyInventory {
    * Gets the current inventory item slots.
    * Always returns a clone to prevent external mutation.
    * @returns {InvSlots}
+   * @since — v1.21.0
    */
   get items() {
     return [...this.#items].map((item) => (item ? this.#cloneItemData(item) : null));
@@ -398,6 +413,7 @@ class TinyInventory {
    * Gets the current special slots.
    * Always returns a clone to prevent external mutation.
    * @returns {Map<string, SpecialSlot>}
+   * @since — v1.21.0
    */
   get specialSlots() {
     return new Map(
@@ -418,6 +434,7 @@ class TinyInventory {
    * Unlike slot count, this sums up the `quantity` of each item.
    *
    * @returns {number} - The total number of item units stored in the inventory.
+   * @since — v1.21.0
    */
   get size() {
     const items = this.getAllItems();
@@ -430,6 +447,7 @@ class TinyInventory {
    * Gets the total quantity of used slots in the inventory.
    *
    * @returns {number} - The total number of used slots stored in the inventory.
+   * @since — v1.21.0
    */
   get slotsSize() {
     return this.getAllItems().length;
@@ -438,6 +456,7 @@ class TinyInventory {
   /**
    * Gets the total weight of all items in the inventory.
    * @returns {number} The total weight.
+   * @since — v1.21.0
    */
   get weight() {
     return this.getAllItems().reduce((total, item) => {
@@ -451,6 +470,7 @@ class TinyInventory {
   /**
    * Cleans up unnecessary trailing nulls in a collection.
    * @private
+   * @since — v1.21.0
    */
   _cleanNulls() {
     let lastIndex = this.#items.length - 1;
@@ -523,6 +543,7 @@ class TinyInventory {
    * @param {number} [settings.sizeLength=0] - Extra item count to include in the calculation (e.g., previewing a amount usage).
    * @param {number} [settings.slotsLength=0] - Extra item count to include in the calculation (e.g., previewing a slot usage).
    * @returns {boolean} True if there is space; false otherwise.
+   * @since — v1.21.0
    */
   hasSpace({ weight = 0, sizeLength = 0, slotsLength = 0 } = {}) {
     if (typeof weight !== 'number') throw new TypeError('`weight` must be a number.');
@@ -539,6 +560,7 @@ class TinyInventory {
    *
    * @param {number} [extraWeight=0] - Additional weight to consider in the calculation.
    * @returns {boolean} - Returns `true` if the total weight (current + extra) exceeds `maxWeight`, otherwise `false`.
+   * @since — v1.21.0
    */
   isHeavy(extraWeight = 0) {
     if (typeof extraWeight !== 'number') throw new TypeError('`extraWeight` must be a number.');
@@ -551,6 +573,7 @@ class TinyInventory {
    *
    * @param {number} [extraLength=0] - Additional length to consider in the calculation.
    * @returns {boolean} - Returns `true` if the total number of items is greater than or equal to `maxSlots`, otherwise `false`.
+   * @since — v1.21.0
    */
   areFull(extraLength = 0) {
     if (typeof extraLength !== 'number') throw new TypeError('`extraLength` must be a number.');
@@ -563,6 +586,7 @@ class TinyInventory {
    *
    * @param {number} [extraLength=0] - Additional length to consider in the calculation.
    * @returns {boolean} - Returns `true` if the total number of items is greater than or equal to `maxSlots`, otherwise `false`.
+   * @since — v1.21.0
    */
   isFull(extraLength = 0) {
     if (typeof extraLength !== 'number') throw new TypeError('`extraLength` must be a number.');
@@ -575,6 +599,7 @@ class TinyInventory {
    *
    * @param {number} [extraLength=0] - Additional length to consider in the calculation.
    * @returns {boolean} - Returns `true` if the total number of items is greater than or equal to `maxSlots`, otherwise `false`.
+   * @since — v1.21.0
    */
   areFullSlots(extraLength = 0) {
     if (typeof extraLength !== 'number') throw new TypeError('`extraLength` must be a number.');
@@ -587,6 +612,7 @@ class TinyInventory {
    *
    * @param {number} [extraLength=0] - Additional length to consider in the calculation.
    * @returns {boolean} - Returns `true` if the total number of items is greater than or equal to `maxSlots`, otherwise `false`.
+   * @since — v1.21.0
    */
   isFullSlots(extraLength = 0) {
     if (typeof extraLength !== 'number') throw new TypeError('`extraLength` must be a number.');
@@ -600,6 +626,7 @@ class TinyInventory {
    * Internal event trigger.
    * @param {EventsType} type - Event type.
    * @param {EventPayload} payload - Event data passed to listeners.
+   * @since — v1.21.0
    */
   #triggerEvent(type, payload) {
     if (typeof type !== 'string') throw new TypeError('`type` must be a string.');
@@ -614,6 +641,7 @@ class TinyInventory {
    * Unregisters a specific callback for the given event type.
    * @param {EventsType} eventType - The event type to remove from.
    * @param {OnEvent} callback - The callback function to remove.
+   * @since — v1.21.0
    */
   off(eventType, callback) {
     if (typeof eventType !== 'string') throw new TypeError('`eventType` must be a string.');
@@ -627,6 +655,7 @@ class TinyInventory {
   /**
    * Unregisters all callbacks for the given event type.
    * @param {EventsType} eventType - The event type to clear.
+   * @since — v1.21.0
    */
   offAll(eventType) {
     if (typeof eventType !== 'string') throw new TypeError('`eventType` must be a string.');
@@ -638,6 +667,7 @@ class TinyInventory {
    * Returns a shallow copy of the callbacks for a given event type.
    * @param {EventsType} eventType - The event type to clone.
    * @returns {OnEvent[]} A cloned array of callback functions.
+   * @since — v1.21.0
    */
   cloneEventCallbacks(eventType) {
     if (typeof eventType !== 'string') throw new TypeError('`eventType` must be a string.');
@@ -648,6 +678,7 @@ class TinyInventory {
   /**
    * Registers a callback to be executed when an item is added.
    * @param {AddItemEvent} callback - Function receiving the event payload.
+   * @since — v1.21.0
    */
   onAddItem(callback) {
     if (typeof callback !== 'function') throw new TypeError('`callback` must be a function.');
@@ -657,6 +688,7 @@ class TinyInventory {
   /**
    * Registers a callback to be executed when an item is removed.
    * @param {SetItemEvent} callback - Function receiving the event payload.
+   * @since — v1.21.0
    */
   onSetItem(callback) {
     if (typeof callback !== 'function') throw new TypeError('`callback` must be a function.');
@@ -666,6 +698,7 @@ class TinyInventory {
   /**
    * Registers a callback to be executed when an item is removed.
    * @param {RemoveItemEvent} callback - Function receiving the event payload.
+   * @since — v1.21.0
    */
   onRemoveItem(callback) {
     if (typeof callback !== 'function') throw new TypeError('`callback` must be a function.');
@@ -675,6 +708,7 @@ class TinyInventory {
   /**
    * Registers a callback to be executed when an item is used.
    * @param {UseItemEvent} callback - Function receiving the event payload.
+   * @since — v1.21.0
    */
   onUseItem(callback) {
     if (typeof callback !== 'function') throw new TypeError('`callback` must be a function.');
@@ -686,6 +720,7 @@ class TinyInventory {
   /**
    * Removes all unnecessary `null` values from the inventory, compacting the slots.
    * Preserves the relative order of items and does not modify metadata.
+   * @since — v1.21.0
    */
   compactInventory() {
     this.#items = this.#items.filter((i, index) => {
@@ -715,6 +750,7 @@ class TinyInventory {
    * @param {InventoryMetadata} [options.metadata={}] - Instance-specific metadata (must match for stacking).
    * @returns {AddItemResult} Quantity that could not be added (0 if all were added).
    * @throws {Error} If the item is not registered.
+   * @since — v1.21.0
    */
   addItem({ itemId, quantity = 1, metadata = {}, forceSpace = false }) {
     if (typeof itemId !== 'string') throw new TypeError('`itemId` must be a string.');
@@ -855,6 +891,7 @@ class TinyInventory {
    * @param {number} slotIndex - The slot index.
    * @returns {InventoryItem|null} The item object or null if empty.
    * @throws {Error} If the slot index is out of bounds.
+   * @since — v1.21.0
    */
   getItemFrom(slotIndex) {
     if (typeof slotIndex !== 'number' || !Number.isInteger(slotIndex))
@@ -873,6 +910,7 @@ class TinyInventory {
    * @param {InventoryItem|null} options.item - Item to place in the slot, or null to clear.
    * @param {boolean} [options.forceSpace=false] - Forces the item to be added even if space or stack limits would normally prevent it.
    * @throws {Error} If the index is out of range, or item type is invalid.
+   * @since — v1.21.0
    */
   setItem({ slotIndex, item, forceSpace = false }) {
     if (typeof slotIndex !== 'number' || !Number.isInteger(slotIndex))
@@ -964,6 +1002,7 @@ class TinyInventory {
    *
    * @param {number} slotIndex - Index of the slot to delete from.
    * @param {boolean} [forceSpace=false] - Forces the item to be added even if space or stack limits would normally prevent it.
+   * @since — v1.21.0
    */
   deleteItem(slotIndex, forceSpace = false) {
     if (typeof slotIndex !== 'number' || !Number.isInteger(slotIndex))
@@ -979,6 +1018,7 @@ class TinyInventory {
    * @param {number} toIndex - Target slot index.
    * @param {boolean} [forceSpace=false] - Forces the item to be added even if space or stack limits would normally prevent it.
    * @throws {Error} If the source slot is empty or the move is invalid.
+   * @since — v1.21.0
    */
   moveItem(fromIndex, toIndex, forceSpace = false) {
     if (typeof fromIndex !== 'number' || !Number.isInteger(fromIndex))
@@ -1005,6 +1045,7 @@ class TinyInventory {
    * @param {InventoryMetadata|null} [settings.metadata={}] - Metadata to match when removing (e.g., durability, enchantments).
    * @param {number} [settings.quantity=1] - Quantity to remove.
    * @returns {boolean} True if fully removed; false if insufficient quantity.
+   * @since — v1.21.0
    */
   removeItem({ itemId, metadata = null, quantity = 1 }) {
     if (typeof itemId !== 'string') throw new TypeError('`itemId` must be a string.');
@@ -1100,6 +1141,7 @@ class TinyInventory {
    * @param {number} [config.slotIndex] - Index of the slot if locationType is 'normal'.
    * @param {boolean} [config.forceSpace=false] - Whether to force the slot update even if blocked by space restrictions.
    * @returns {(forceSpace?: boolean) => void} A callback function that executes the removal.
+   * @since — v1.21.0
    */
   #removeItemCallback({ locationType, specialSlot, slotIndex, item, forceSpace = false }) {
     if (locationType !== 'normal' && locationType !== 'special')
@@ -1146,6 +1188,7 @@ class TinyInventory {
    * @param {...any} args - Additional arguments passed to the `onUse` handler.
    * @returns {any} - The return value of the `onUse` callback, or `null` if no callback exists.
    * @throws {Error} - If the item is not found in the specified location.
+   * @since — v1.21.0
    */
   useItem({ slotIndex, specialSlot, forceSpace = false }, ...args) {
     if (slotIndex !== undefined && (typeof slotIndex !== 'number' || !Number.isInteger(slotIndex)))
@@ -1217,6 +1260,7 @@ class TinyInventory {
    * Checks if a special slot with the given ID exists in the inventory.
    * @param {string} slotId - ID of the special slot.
    * @returns {boolean} True if the slot exists, otherwise false.
+   * @since — v1.21.0
    */
   hasSpecialSlot(slotId) {
     if (typeof slotId !== 'string') throw new TypeError('`slotId` must be a string.');
@@ -1228,6 +1272,7 @@ class TinyInventory {
    * @param {string} slotId - The special slot ID.
    * @returns {InventoryItem|null} The item object or null if empty.
    * @throws {Error} If the special slot does not exist.
+   * @since — v1.21.0
    */
   getSpecialItem(slotId) {
     if (typeof slotId !== 'string') throw new TypeError('`slotId` must be a string.');
@@ -1242,6 +1287,7 @@ class TinyInventory {
    * @param {string} slotId - The special slot ID.
    * @returns {string|null} The slot type, or null if no type restriction.
    * @throws {Error} If the special slot does not exist.
+   * @since — v1.21.0
    */
   getSpecialSlotType(slotId) {
     if (typeof slotId !== 'string') throw new TypeError('`slotId` must be a string.');
@@ -1259,6 +1305,7 @@ class TinyInventory {
    * @param {InventoryItem|null} options.item - Item to place, or null to clear.
    * @param {boolean} [options.forceSpace=false] - Forces the item to be added even if space or stack limits would normally prevent it.
    * @throws {Error} If the slot does not exist, or item is invalid.
+   * @since — v1.21.0
    */
   setSpecialSlot({ slotId, item, forceSpace = false }) {
     if (typeof slotId !== 'string') throw new TypeError('`slotId` must be a string.');
@@ -1336,6 +1383,7 @@ class TinyInventory {
    *
    * @param {string} slotId - Special slot to delete from.
    * @param {boolean} [forceSpace=false] - Forces the item to be added even if space or stack limits would normally prevent it.
+   * @since — v1.21.0
    */
   deleteSpecialItem(slotId, forceSpace = false) {
     if (typeof slotId !== 'string') throw new TypeError('`slotId` must be a string.');
@@ -1360,6 +1408,7 @@ class TinyInventory {
    * @returns {number} Amount of the item that could NOT be equipped (leftover remains in inventory).
    * @throws {Error} If the special slot does not exist, if the item type mismatches the slot,
    *                 or if the inventory lacks the required quantity.
+   * @since — v1.21.0
    */
   equipItem({ slotId, slotIndex, quantity = 1, forceSpace = false }) {
     if (typeof slotId !== 'string') throw new TypeError('`slotId` must be a string.');
@@ -1438,6 +1487,7 @@ class TinyInventory {
    * @param {boolean} [config.forceSpace=false] - Forces the item to be added even if space or stack limits would normally prevent it.
    * @returns {boolean} True if any item was unequipped; false if slot empty.
    * @throws {Error} If the slot does not exist or invalid quantity.
+   * @since — v1.21.0
    */
   unequipItem({ slotId, quantity = null, forceSpace = false }) {
     if (typeof slotId !== 'string') throw new TypeError('`slotId` must be a string.');
@@ -1484,6 +1534,7 @@ class TinyInventory {
    * Creates a deep clone of an inventory item, ensuring metadata is copied safely.
    * @param {InventoryItem} item - The item to clone.
    * @returns {InventoryItem} A new inventory item object with identical data.
+   * @since — v1.21.0
    */
   #cloneItemData(item) {
     if (!item || typeof item !== 'object')
@@ -1499,6 +1550,7 @@ class TinyInventory {
   /**
    * Returns all items from the inventory with their respective indexes.
    * @returns {ItemListData[]} An array where each entry is `[InventoryItem, index]`.
+   * @since — v1.21.0
    */
   getItemList() {
     // @ts-ignore
@@ -1511,6 +1563,7 @@ class TinyInventory {
    * Returns all items currently stored in the inventory,
    * excluding null or undefined entries.
    * @returns {InventoryItem[]} Array of item objects.
+   * @since — v1.21.0
    */
   getAllItems() {
     const data = [...this.#items].filter((item) => item !== null).map(this.#cloneItemData);
@@ -1525,6 +1578,7 @@ class TinyInventory {
    * Finds all items matching a given metadata filter function.
    * @param {GetItemsByMetadataCallback} filterFn - Function receiving (itemTypeMetadata, itemInstance).
    * @returns {InventoryItem[]} Array of matching items.
+   * @since — v1.21.0
    */
   getItemsByMetadata(filterFn) {
     if (typeof filterFn !== 'function') throw new TypeError('`filterFn` must be a function.');
@@ -1538,6 +1592,7 @@ class TinyInventory {
    * Finds the first item matching the given predicate.
    * @param {FindItemCallback} predicate - Function receiving the item instance.
    * @returns {InventoryItem|undefined} The first matching item, or undefined if none match.
+   * @since — v1.21.0
    */
   findItem(predicate) {
     if (typeof predicate !== 'function') throw new TypeError('`predicate` must be a function.');
@@ -1548,6 +1603,7 @@ class TinyInventory {
    * Finds all items matching the given predicate.
    * @param {FindItemCallback} predicate - Function receiving the item instance.
    * @returns {InventoryItem[]} Array of matching items.
+   * @since — v1.21.0
    */
   findItems(predicate) {
     if (typeof predicate !== 'function') throw new TypeError('`predicate` must be a function.');
@@ -1558,6 +1614,7 @@ class TinyInventory {
    * Counts the total quantity of a given item in the inventory.
    * @param {string} itemId - Item ID to count.
    * @returns {number} Total quantity of that item.
+   * @since — v1.21.0
    */
   getItemCount(itemId) {
     if (typeof itemId !== 'string') throw new TypeError('`itemId` must be a string.');
@@ -1571,6 +1628,7 @@ class TinyInventory {
    * @param {string} itemId - Item ID to check.
    * @param {number} [quantity=1] - Quantity to check.
    * @returns {boolean} True if the inventory has the quantity or more.
+   * @since — v1.21.0
    */
   hasItem(itemId, quantity = 1) {
     if (typeof itemId !== 'string') throw new TypeError('`itemId` must be a string.');
@@ -1584,6 +1642,7 @@ class TinyInventory {
    *
    * @param {number} slotIndex - The inventory slot to check.
    * @returns {boolean} True if the slot contains an item, otherwise false.
+   * @since — v1.21.0
    */
   existsItemAt(slotIndex) {
     if (typeof slotIndex !== 'number' || !Number.isInteger(slotIndex))
@@ -1598,6 +1657,7 @@ class TinyInventory {
    * Resets the inventory state but preserves max limits and slot definitions.
    *
    * @returns {void}
+   * @since — v1.21.0
    */
   clear() {
     this.clearAllItems();
@@ -1608,6 +1668,7 @@ class TinyInventory {
    * Removes all registered event listeners from the inventory.
    *
    * @returns {void}
+   * @since — v1.21.0
    */
   clearAllEvents() {
     this.#events = { add: [], remove: [], use: [], set: [] };
@@ -1617,6 +1678,7 @@ class TinyInventory {
    * Clears all items in normal and special slots and triggers remove events.
    *
    * @returns {void}
+   * @since — v1.21.0
    */
   clearAllItems() {
     this.clearItems();
@@ -1627,6 +1689,7 @@ class TinyInventory {
    * Clears all items in the normal inventory slots and triggers remove events.
    *
    * @returns {void}
+   * @since — v1.21.0
    */
   clearItems() {
     for (let i = this.#items.length - 1; i >= 0; i--) {
@@ -1638,6 +1701,7 @@ class TinyInventory {
    * Clears all items in special slots and triggers remove events.
    *
    * @returns {void}
+   * @since — v1.21.0
    */
   clearSpecialItems() {
     for (const slotId of this.#specialSlots.keys()) {
@@ -1654,6 +1718,7 @@ class TinyInventory {
    * not affect the original inventory and vice versa.
    *
    * @returns {TinyInventory} A new TinyInventory instance identical to this one.
+   * @since — v1.21.0
    */
   clone() {
     const obj = this.toObject();
@@ -1664,6 +1729,7 @@ class TinyInventory {
    * Creates a plain JSON-safe object representing the current inventory state.
    * Functions (e.g., onUse) are NOT serialized; only instance state is saved.
    * @returns {SerializedInventory} A plain object safe to JSON.stringify.
+   * @since — v1.21.0
    */
   toObject() {
     /** @type {Record<string, { type: string|null, item: InventoryItem|null }>} */
@@ -1693,6 +1759,7 @@ class TinyInventory {
    * Serializes the inventory to a JSON string.
    * @param {number} [space=0] - Pretty-print indentation (e.g., 2).
    * @returns {string} JSON string.
+   * @since — v1.21.0
    */
   toJSON(space = 0) {
     if (typeof space !== 'number' || !Number.isFinite(space) || space < 0)
@@ -1709,6 +1776,7 @@ class TinyInventory {
    * @param {SerializedInventory} obj - Parsed JSON object.
    * @returns {TinyInventory} A new TinyInventory instance populated with the saved state.
    * @throws {Error} If validation fails and `validate` is true.
+   * @since — v1.21.0
    */
   static fromObject(obj) {
     if (!obj || typeof obj !== 'object') throw new TypeError('Invalid state: expected object.');
@@ -1776,6 +1844,7 @@ class TinyInventory {
    * Rebuilds a TinyInventory from a JSON string produced by {@link TinyInventory.toJSON}.
    * @param {string} json - JSON string.
    * @returns {TinyInventory} A new TinyInventory instance.
+   * @since — v1.21.0
    */
   static fromJSON(json) {
     if (typeof json !== 'string') throw new TypeError('`json` must be a string.');

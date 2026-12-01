@@ -71,6 +71,7 @@ class ColorSafeStringify {
    * @param {string} str - Raw JSON string to be colorized.
    * @param {ColorsList} colors - ANSI color mapping to be applied to each JSON element type.
    * @returns {string} Colorized JSON string.
+   * @since — v1.8.0
    */
   #colorizeJSON(str, colors) {
     /** @type {{ marker: string, key: string }[]} */
@@ -134,6 +135,7 @@ class ColorSafeStringify {
    * @param {string} json - The JSON string to format.
    * @param {ColorsList} [customColors] - Optional temporary color override.
    * @returns {string}
+   * @since — v1.8.0
    */
   colorize(json, customColors = {}) {
     const colors = { ...this.#colors, ...customColors };
@@ -143,6 +145,7 @@ class ColorSafeStringify {
   /**
    * Returns the currently active color scheme.
    * @returns {ColorsList}
+   * @since — v1.8.0
    */
   getColors() {
     return { ...this.#colors };
@@ -151,6 +154,7 @@ class ColorSafeStringify {
   /**
    * Updates the current color scheme with a partial override.
    * @param {Partial<ColorsList>} newColors
+   * @since — v1.8.0
    */
   updateColors(newColors) {
     Object.assign(this.#colors, newColors);
@@ -158,6 +162,7 @@ class ColorSafeStringify {
 
   /**
    * Resets the current color scheme to the default preset.
+   * @since — v1.8.0
    */
   resetColors() {
     this.#colors = { ...ColorSafeStringify.#PRESETS.default };
@@ -167,6 +172,7 @@ class ColorSafeStringify {
    * Loads a color preset by name.
    * @param {string} presetName - Name of the preset to load.
    * @throws Will throw if the preset doesn't exist.
+   * @since — v1.8.0
    */
   loadColorPreset(presetName) {
     const preset = ColorSafeStringify.#PRESETS[presetName];
@@ -178,6 +184,7 @@ class ColorSafeStringify {
    * Saves a new custom color preset.
    * @param {string} name - Name of the new preset.
    * @param {ColorsList} colors - ANSI color map to save.
+   * @since — v1.8.0
    */
   saveColorPreset(name, colors) {
     ColorSafeStringify.#PRESETS[name] = { ...colors };
@@ -186,6 +193,7 @@ class ColorSafeStringify {
   /**
    * Returns a list of all available color preset names.
    * @returns {string[]}
+   * @since — v1.8.0
    */
   getAvailablePresets() {
     return Object.keys(ColorSafeStringify.#PRESETS);

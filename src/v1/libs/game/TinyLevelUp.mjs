@@ -29,6 +29,7 @@ class TinyLevelUp {
   /**
    * Creates a new user object starting at level 0 with 0 experience.
    * @returns {UserEditor} A fresh user object.
+   * @since — v1.1.0
    */
   createUser() {
     return {
@@ -44,6 +45,7 @@ class TinyLevelUp {
    *
    * @param {UserEditor} user - The user object to validate.
    * @throws {Error} If any property (exp, level, totalExp) is not a valid number.
+   * @since — v1.1.0
    */
   validateUser(user) {
     if (typeof user.exp !== 'number' || Number.isNaN(user.exp))
@@ -60,6 +62,7 @@ class TinyLevelUp {
    *
    * @param {UserEditor} user - The user object to check.
    * @returns {boolean} `true` if all properties (exp, level, totalExp) are valid numbers; otherwise `false`.
+   * @since — v1.1.0
    */
   isValidUser(user) {
     if (typeof user.exp !== 'number' || Number.isNaN(user.exp)) return false;
@@ -75,6 +78,7 @@ class TinyLevelUp {
    *
    * @returns {number} The base experience value.
    * @throws {Error} If giveExp is not a valid number.
+   * @since — v1.1.0
    */
   getGiveExpBase() {
     if (typeof this.giveExp !== 'number' || Number.isNaN(this.giveExp))
@@ -88,6 +92,7 @@ class TinyLevelUp {
    *
    * @returns {number} The base experience needed per level.
    * @throws {Error} If expLevel is not a valid number.
+   * @since — v1.1.0
    */
   getExpLevelBase() {
     if (typeof this.expLevel !== 'number' || Number.isNaN(this.expLevel))
@@ -100,6 +105,7 @@ class TinyLevelUp {
    * @param {UserEditor} user - The user object containing experience and level properties.
    * @returns {UserEditor} The updated user object.
    * @throws {Error} If any property (exp, level, totalExp) is not a valid number.
+   * @since — v1.1.0
    */
   expValidator(user) {
     const expLevel = this.getExpLevelBase();
@@ -134,6 +140,7 @@ class TinyLevelUp {
    * @param {UserEditor} user - The user object containing experience and level properties.
    * @returns {number} The total experience of the user.
    * @throws {Error} If any property (exp, level, totalExp) is not a valid number.
+   * @since — v1.1.0
    */
   getTotalExp(user) {
     this.validateUser(user);
@@ -147,6 +154,7 @@ class TinyLevelUp {
    * Generates random experience points based on the configured multiplier.
    * @param {number} [multi] - A multiplier for the generated experience.
    * @returns {number} The generated experience points.
+   * @since — v1.1.0
    */
   expGenerator(multi = 1) {
     if (typeof multi !== 'number' || Number.isNaN(multi))
@@ -159,6 +167,7 @@ class TinyLevelUp {
    * @param {UserEditor} user
    * @returns {number}
    * @throws {Error} If any property (exp, level, totalExp) is not a valid number.
+   * @since — v1.1.0
    */
   getMissingExp(user) {
     return this.getProgress(user) - user.exp;
@@ -169,6 +178,7 @@ class TinyLevelUp {
    * @param {UserEditor} user - The user object containing the level.
    * @returns {number} The experience required for the next level.
    * @throws {Error} If any property (exp, level, totalExp) is not a valid number.
+   * @since — v1.1.0
    */
   progress(user) {
     return this.getProgress(user);
@@ -179,6 +189,7 @@ class TinyLevelUp {
    * @param {UserEditor} user - The user object containing the level.
    * @returns {number} The experience required for the next level.
    * @throws {Error} If any property (exp, level, totalExp) is not a valid number.
+   * @since — v1.1.0
    */
   getProgress(user) {
     this.validateUser(user);
@@ -190,6 +201,7 @@ class TinyLevelUp {
    * @param {UserEditor} user - The user object.
    * @param {number} value - The new experience value to set.
    * @returns {UserEditor} The updated user object.
+   * @since — v1.1.0
    */
   set(user, value) {
     if (typeof value !== 'number' || Number.isNaN(value))
@@ -208,6 +220,7 @@ class TinyLevelUp {
    * @param {'add' | 'extra'} [type] - Type of addition ('add' or 'extra').
    * @param {number} [multi] - Multiplier for experience generation.
    * @returns {UserEditor} The updated user object.
+   * @since — v1.1.0
    */
   give(user, extraExp = 0, type = 'add', multi = 1) {
     if (typeof multi !== 'number' || Number.isNaN(multi))
@@ -231,6 +244,7 @@ class TinyLevelUp {
    * @param {'add' | 'extra'} [type] - Type of removal ('add' or 'extra').
    * @param {number} [multi] - Multiplier for experience generation.
    * @returns {UserEditor} The updated user object.
+   * @since — v1.1.0
    */
   remove(user, extraExp = 0, type = 'add', multi = 1) {
     if (typeof multi !== 'number' || Number.isNaN(multi))

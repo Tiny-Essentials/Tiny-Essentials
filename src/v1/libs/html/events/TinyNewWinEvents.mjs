@@ -74,6 +74,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.20.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -82,6 +83,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Gets the internal handshake event name.
    * @returns {string}
+   * @since — v1.20.0
    */
   get readyEventName() {
     checkDestroy(this.#destroyed);
@@ -92,6 +94,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Sets the internal handshake event name.
    * @param {string} name
    * @throws {TypeError} If the value is not a string.
+   * @since — v1.20.0
    */
   set readyEventName(name) {
     checkDestroy(this.#destroyed);
@@ -103,6 +106,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Gets the internal route event name.
    * @returns {string}
+   * @since — v1.20.0
    */
   get routeEventName() {
     checkDestroy(this.#destroyed);
@@ -113,6 +117,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Sets the internal route event name.
    * @param {string} name
    * @throws {TypeError} If the value is not a string.
+   * @since — v1.20.0
    */
   set routeEventName(name) {
     checkDestroy(this.#destroyed);
@@ -172,6 +177,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Returns the internal window reference.
    *
    * @returns {Window|null}
+   * @since — v1.20.0
    */
   getWin() {
     checkDestroy(this.#destroyed);
@@ -183,6 +189,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    *
    * @param {MessageEvent} event
    * @returns {void}
+   * @since — v1.20.0
    */
   #handleMessage(event) {
     if (!event.source || (this.#windowRef && event.source !== this.#windowRef)) return;
@@ -203,6 +210,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Sends all pending messages queued before handshake completion.
    *
    * @returns {void}
+   * @since — v1.20.0
    */
   #flushQueue() {
     while (this.#pendingQueue.length) {
@@ -221,6 +229,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * @param {any} payload Data to send
    * @param {string} [route=''] Optional route name
    * @returns {void}
+   * @since — v1.20.0
    */
   #postRaw(type, payload, route = '') {
     if (this.#windowRef && this.#windowRef.closed) return;
@@ -231,6 +240,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Closes the child window (only allowed from the host).
    *
    * @returns {void}
+   * @since — v1.20.0
    */
   close() {
     checkDestroy(this.#destroyed);
@@ -247,6 +257,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * @param {any} payload - Data to send along with the message.
    * @throws {Error} If the instance is already destroyed.
    * @returns {void}
+   * @since — v1.20.0
    */
   winEmit(route, payload) {
     checkDestroy(this.#destroyed);
@@ -263,6 +274,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Checks if the connection is active and the window is still open.
    *
    * @returns {boolean}
+   * @since — v1.20.0
    */
   isConnected() {
     checkDestroy(this.#destroyed);
@@ -273,6 +285,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Starts polling to detect when the window is closed.
    *
    * @returns {void}
+   * @since — v1.20.0
    */
   #startCloseWatcher() {
     if (!this.#windowRef || this.#pollClosedInterval) return;
@@ -290,6 +303,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    *
    * @param {handler} callback Callback to run on close
    * @returns {void}
+   * @since — v1.20.0
    */
   onClose(callback) {
     checkDestroy(this.#destroyed);
@@ -301,6 +315,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    *
    * @param {handler} callback Callback to remove
    * @returns {void}
+   * @since — v1.20.0
    */
   offClose(callback) {
     checkDestroy(this.#destroyed);
@@ -311,6 +326,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Checks if the communication instance has been destroyed.
    *
    * @returns {boolean}
+   * @since — v1.20.0
    */
   isDestroyed() {
     return !this.#windowRef;
@@ -320,6 +336,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Destroys the communication instance, cleaning up all resources and listeners.
    *
    * @returns {void}
+   * @since — v1.20.0
    */
   destroy() {
     if (!this.#windowRef) return;

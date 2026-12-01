@@ -105,6 +105,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Gets the target HTML tag name.
    * @returns {TagName}
+   * @since — v1.29.0
    */
   get tagName() {
     return this.#tagName;
@@ -113,6 +114,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Gets a copy of the attributes to be captured.
    * @returns {Attributes[]}
+   * @since — v1.29.0
    */
   get attributes() {
     return [...this.#attributes];
@@ -121,6 +123,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Gets the current free mode status.
    * @returns {boolean}
+   * @since — v1.29.0
    */
   get freeMode() {
     return this.#freeMode;
@@ -129,6 +132,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Sets the free mode status.
    * @param {boolean} value
+   * @since — v1.29.0
    */
   set freeMode(value) {
     if (typeof value !== 'boolean') throw new TypeError('freeMode must be a boolean.');
@@ -138,6 +142,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Gets the attribute capture mode.
    * @returns {CaptureAllAttributes}
+   * @since — v1.29.0
    */
   get captureAllAttributes() {
     return this.#captureAllAttributes;
@@ -146,6 +151,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Gets the current regex pattern for the tag's content.
    * @returns {string}
+   * @since — v1.29.0
    */
   get contentPattern() {
     return this.#contentPattern;
@@ -154,6 +160,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Sets the regex pattern for the tag's content.
    * @param {string} value
+   * @since — v1.29.0
    */
   set contentPattern(value) {
     if (typeof value !== 'string') throw new TypeError('contentPattern must be a string.');
@@ -163,6 +170,7 @@ class TinyHtmlTagRegexBuilder {
   /**
    * Constructs the RegExp string.
    * @returns {string} The constructed regular expression string.
+   * @since — v1.29.0
    */
   toString() {
     let regexString = `<${this.#tagName}`;
@@ -193,6 +201,7 @@ class TinyHtmlTagRegexBuilder {
    * Constructs and returns the final RegExp object.
    * @param {string} [flag='g']
    * @returns {RegExp} The configured regular expression.
+   * @since — v1.29.0
    */
   toRegExp(flag = 'g') {
     return new RegExp(this.toString(), flag);
@@ -203,6 +212,7 @@ class TinyHtmlTagRegexBuilder {
    *
    * @param {string} htmlString - The HTML text to be parsed.
    * @returns {ParsedHtmlTag[]} An array containing an object for each matched tag, with its attributes and child.
+   * @since — v1.29.0
    */
   parse(htmlString) {
     // We force the 'g' flag to ensure we can iterate over all occurrences.

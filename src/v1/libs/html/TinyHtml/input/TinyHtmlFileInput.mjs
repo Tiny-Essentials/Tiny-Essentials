@@ -55,7 +55,10 @@ class TinyHtmlFileInput extends TinyHtmlInput {
     if (capture !== undefined) this.capture = capture;
   }
 
-  /** @param {boolean} multiple */
+  /**
+   * @param {boolean} multiple
+   * @since — v1.24.1
+   */
   set multiple(multiple) {
     if (typeof multiple !== 'boolean')
       throw new TypeError('TinyHtmlFileInput: "multiple" must be a boolean.');
@@ -63,31 +66,46 @@ class TinyHtmlFileInput extends TinyHtmlInput {
     else this.removeProp('multiple');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get multiple() {
     return this.hasProp('multiple');
   }
 
-  /** @param {string} accept */
+  /**
+   * @param {string} accept
+   * @since — v1.24.1
+   */
   set accept(accept) {
     if (typeof accept !== 'string')
       throw new TypeError('TinyHtmlFileInput: "accept" must be a string.');
     this.setAttr('accept', accept);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get accept() {
     return this.attrString('accept');
   }
 
-  /** @param {string|boolean} capture */
+  /**
+   * @param {string|boolean} capture
+   * @since — v1.24.1
+   */
   set capture(capture) {
     if (typeof capture !== 'string' && typeof capture !== 'boolean')
       throw new TypeError('TinyHtmlFileInput: "capture" must be a string or boolean.');
     this.setAttr('capture', capture);
   }
 
-  /** @returns {string|boolean|null} */
+  /**
+   * @returns {string|boolean|null}
+   * @since — v1.24.1
+   */
   get capture() {
     const val = this.attrString('capture');
     if (val === null) return null;
@@ -99,6 +117,7 @@ class TinyHtmlFileInput extends TinyHtmlInput {
   /**
    * Gets the list of selected files.
    * @returns {FileList|null}
+   * @since — v1.24.1
    */
   get files() {
     return this.el.files;

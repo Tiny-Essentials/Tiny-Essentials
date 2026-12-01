@@ -156,6 +156,7 @@ class TinyI18 {
    * Sets the path join function used to resolve locale file paths.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {(...paths: string[]) => string} value - The path join function to cache.
+   * @since — v1.21.0
    */
   static set _join(value) {
     if (typeof value !== 'function') throw new TypeError('TinyI18: "_join" must be a function');
@@ -167,6 +168,7 @@ class TinyI18 {
    * Sets the file existence check function.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {((path: string) => boolean)|false} value - The existence check function, or false to disable.
+   * @since — v1.21.0
    */
   static set _existsSync(value) {
     if (typeof value !== 'function' && value !== false)
@@ -180,6 +182,7 @@ class TinyI18 {
    * Sets the asynchronous file read function.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {(path: string, options: BufferEncoding) => Promise<string>} value - The file read function to cache.
+   * @since — v1.21.0
    */
   static set _readFile(value) {
     if (typeof value !== 'function') throw new TypeError('TinyI18: "_readFile" must be a function');
@@ -191,6 +194,7 @@ class TinyI18 {
    * Sets the asynchronous file write function.
    * Throws if a non-function value is provided or if the function has already been set.
    * @param {(path: string, data: string, options: BufferEncoding) => Promise<void>} value - The file write function to cache.
+   * @since — v1.21.0
    */
   static set _writeFile(value) {
     if (typeof value !== 'function')
@@ -208,6 +212,7 @@ class TinyI18 {
    * @param {number} [options.spaces=0] - Number of spaces to use for indentation in the output file.
    * @throws {TypeError} If arguments are invalid.
    * @throws {Error} If file reading or writing fails.
+   * @since — v1.21.0
    */
   static async mergeLocaleFiles({ files, output, spaces = 0 }) {
     if (TinyI18.#existsSync === null || TinyI18.#readFile === null || TinyI18.#writeFile === null)
@@ -255,6 +260,7 @@ class TinyI18 {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.21.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -285,6 +291,7 @@ class TinyI18 {
   /**
    * Gets the currently selected locale, or null if only default is active.
    * @returns {LocaleCode|null} The currently active locale code, or null.
+   * @since — v1.21.0
    */
   get currentLocale() {
     checkDestroy(this.#destroyed);
@@ -295,6 +302,7 @@ class TinyI18 {
    * The default locale code chosen at construction time.
    * This locale is always kept in memory as a fallback.
    * @type {LocaleCode}
+   * @since — v1.21.0
    */
   get defaultLocale() {
     checkDestroy(this.#destroyed);
@@ -306,6 +314,7 @@ class TinyI18 {
    * Determines whether translations are managed in memory ("local")
    * or loaded from JSON files ("file").
    * @type {ModeTypes}
+   * @since — v1.21.0
    */
   get mode() {
     checkDestroy(this.#destroyed);
@@ -317,6 +326,7 @@ class TinyI18 {
    * - `true` → Missing keys, invalid regex, or helper errors throw exceptions.
    * - `false` → Failures are ignored silently, returning fallback values.
    * @type {boolean}
+   * @since — v1.21.0
    */
   get strict() {
     checkDestroy(this.#destroyed);
@@ -326,6 +336,7 @@ class TinyI18 {
   /**
    * Whether null results are accepted when a translation is missing.
    * @type {boolean}
+   * @since — v1.21.0
    */
   get acceptNullResults() {
     checkDestroy(this.#destroyed);
@@ -337,6 +348,7 @@ class TinyI18 {
    * - In `"local"` mode this will always be `null`.
    * - In `"file"` mode this is the root folder passed to the constructor.
    * @type {string|null}
+   * @since — v1.21.0
    */
   get basePath() {
     checkDestroy(this.#destroyed);
@@ -346,6 +358,7 @@ class TinyI18 {
   /**
    * Returns basic stats for debugging/memory insights.
    * @returns {StatLocale[]} Array of statistics for each registered locale.
+   * @since — v1.21.0
    */
   get stats() {
     checkDestroy(this.#destroyed);
@@ -358,6 +371,7 @@ class TinyI18 {
    * Deep-cloned view of string tables (Map → Object).
    * Preserves strings, $fn objects, and functions.
    * @returns {Record<string, Dict>} A deep clone of the string tables.
+   * @since — v1.21.0
    */
   get stringTables() {
     checkDestroy(this.#destroyed);
@@ -373,6 +387,7 @@ class TinyI18 {
    * Deep-cloned view of pattern tables (Map → Object).
    * Recreates RegExp objects to avoid mutation.
    * @returns {Record<string, PatternEntry[]>} A deep clone of the pattern tables.
+   * @since — v1.21.0
    */
   get patternTables() {
     checkDestroy(this.#destroyed);
@@ -392,6 +407,7 @@ class TinyI18 {
    * Deep-cloned view of helpers (Map → Object).
    * Functions are referenced (cannot deep clone functions).
    * @returns {Record<string, HelperCallback<any, any>>} A copy of the helpers registry.
+   * @since — v1.21.0
    */
   get helpers() {
     checkDestroy(this.#destroyed);
@@ -407,6 +423,7 @@ class TinyI18 {
    * Deep-cloned view of regex cache (Map → Object).
    * Recreates RegExp objects to avoid mutation.
    * @returns {Record<string, RegExp>} A copy of the regex cache.
+   * @since — v1.21.0
    */
   get regexCache() {
     checkDestroy(this.#destroyed);
@@ -428,6 +445,7 @@ class TinyI18 {
    * - RegExp are cloned
    * @param {any} value - The value to clone.
    * @returns {any} The deep-cloned value.
+   * @since — v1.21.0
    */
   #deepClone(value) {
     if (
@@ -455,6 +473,7 @@ class TinyI18 {
    *
    * @param {string} [forceLocale] - Optional locale to prioritize first.
    * @returns {string[]} Ordered list of locale codes to try.
+   * @since — v1.21.0
    */
   #resolveOrder(forceLocale) {
     if (forceLocale !== undefined && typeof forceLocale !== 'string')
@@ -477,6 +496,7 @@ class TinyI18 {
    * @param {string[]} order - Array of locale codes in resolution order.
    * @param {string} key - Key to look up.
    * @returns {any} The value for the key if found, otherwise undefined.
+   * @since — v1.21.0
    */
   #resolveExact(order, key) {
     if (!Array.isArray(order) || !order.every((value) => typeof value === 'string'))
@@ -498,6 +518,7 @@ class TinyI18 {
    * @param {string[]} order - Array of locale codes in resolution order.
    * @param {string} key - Key to match against patterns.
    * @returns {any} The value associated with the matching pattern, or undefined.
+   * @since — v1.21.0
    */
   #resolveByPattern(order, key) {
     if (!Array.isArray(order) || !order.every((value) => typeof value === 'string'))
@@ -525,6 +546,7 @@ class TinyI18 {
    * @param {string | HelperCallback<T, R> | { $fn: string; args?: any }} value - The raw translation value.
    * @param {Dict} [params] - Data used for interpolation or helper arguments.
    * @returns {string} The processed translation string.
+   * @since — v1.21.0
    */
   #materialize(value, params) {
     if (value === null || value === undefined) {
@@ -555,6 +577,7 @@ class TinyI18 {
    * @param {string} template - Template string containing placeholders.
    * @param {Dict} [params] - Object containing values to interpolate.
    * @returns {string} The interpolated string.
+   * @since — v1.21.0
    */
   #interpolate(template, params) {
     if (typeof template !== 'string')
@@ -576,6 +599,7 @@ class TinyI18 {
    * @param {Dict} obj - Object to retrieve from.
    * @param {string} path - Dot-separated path string (e.g., "a.b.c").
    * @returns {Dict|undefined} Value at the given path, or undefined if any part is missing.
+   * @since — v1.21.0
    */
   #dotGet(obj, path) {
     if (!obj || typeof obj !== 'object') throw new TypeError('#dotGet: "obj" must be an object');
@@ -595,6 +619,7 @@ class TinyI18 {
    * Provides a read-only facade for calling registered helpers safely.
    *
    * @returns {HelpersReadonly<any, any>} Read-only helper access.
+   * @since — v1.21.0
    */
   #helpersReadonly() {
     // Provide a minimal read-only facade for helpers to call other helpers safely if needed.
@@ -615,6 +640,7 @@ class TinyI18 {
    *
    * @param {string} locale - Locale code to ingest.
    * @param {Dict} raw - Raw locale data object.
+   * @since — v1.21.0
    */
   #ingestLocale(locale, raw) {
     if (typeof locale !== 'string' || !locale)
@@ -678,6 +704,7 @@ class TinyI18 {
    * Unloads a previously loaded locale, except the default locale.
    *
    * @param {string} locale - Locale code to unload.
+   * @since — v1.21.0
    */
   #unloadLocale(locale) {
     if (typeof locale !== 'string' || !locale)
@@ -698,6 +725,7 @@ class TinyI18 {
    *
    * @param {LocaleCode} locale - Locale identifier (e.g., "en", "pt-BR").
    * @returns {Promise<void>} A promise that resolves when the locale file has been loaded and ingested.
+   * @since — v1.21.0
    */
   async #loadLocaleFromFile(locale) {
     if (TinyI18.#join === null || TinyI18.#readFile === null)
@@ -782,6 +810,7 @@ class TinyI18 {
    *
    * @param {string} src - Regex source pattern (no flags allowed).
    * @returns {RegExp} The compiled regular expression, or a never-matching regex in non-strict mode.
+   * @since — v1.21.0
    */
   #safeRegExp(src) {
     if (typeof src !== 'string' || !src)
@@ -808,6 +837,7 @@ class TinyI18 {
    *
    * @param {string|FileValue} v - The value to normalize.
    * @returns {TranslationValue} The normalized translation value.
+   * @since — v1.21.0
    */
   #coerceFileValue(v) {
     // Strings pass through; objects with $fn kept as-is; everything else ignored gracefully
@@ -886,6 +916,7 @@ class TinyI18 {
    * The regex cache stores compiled {@link RegExp} objects to avoid
    * recompiling frequently used patterns. This wrapper ensures cache
    * management is always controlled via the API instead of direct access.
+   * @since — v1.21.0
    */
   clearRegexCache() {
     checkDestroy(this.#destroyed);
@@ -898,6 +929,7 @@ class TinyI18 {
    * @template {any} R
    * @param {string} name - The unique name of the helper.
    * @param {HelperCallback<T, R>} fn - The callback function to register.
+   * @since — v1.21.0
    */
   registerHelper(name, fn) {
     checkDestroy(this.#destroyed);
@@ -914,6 +946,7 @@ class TinyI18 {
    *
    * @param {string} name - The name of the helper to remove.
    * @returns {boolean} `true` if the helper was removed, `false` if it was not found.
+   * @since — v1.21.0
    */
   unregisterHelper(name) {
     checkDestroy(this.#destroyed);
@@ -926,6 +959,7 @@ class TinyI18 {
    * Loads or updates a locale data in-memory (local mode only).
    * @param {LocaleCode} locale - The locale to load.
    * @param {Dict} data - The dictionary data for the locale.
+   * @since — v1.21.0
    */
   loadLocaleLocal(locale, data) {
     checkDestroy(this.#destroyed);
@@ -939,6 +973,7 @@ class TinyI18 {
    * Keeps only the default and the selected locale in memory (unloads previous selected).
    * @param {LocaleCode|null} locale - The locale to set, or null to use only the default.
    * @returns {Promise<void>} A promise that resolves when the locale has been set and loaded.
+   * @since — v1.21.0
    */
   async setLocale(locale) {
     checkDestroy(this.#destroyed);
@@ -974,6 +1009,7 @@ class TinyI18 {
    * @param {Dict} [params] - Parameters for string interpolation or helper functions.
    * @param {ResolveOptions} [options] - Override resolution options (e.g., force locale).
    * @returns {TranslateResult} - Usually string, but may be HTMLElement, DocumentFragment, or any return type from a helper.
+   * @since — v1.21.0
    */
   t(key, params = undefined, options = undefined) {
     return this.get(key, params, options);
@@ -985,6 +1021,7 @@ class TinyI18 {
    * @param {Dict} [params] - Parameters for string interpolation or helper functions.
    * @param {ResolveOptions} [options] - Override resolution options (e.g., force locale).
    * @returns {TranslateResult} - Usually string, but may be HTMLElement, DocumentFragment, or any return type from a helper.
+   * @since — v1.21.0
    */
   get(key, params = undefined, options = undefined) {
     checkDestroy(this.#destroyed);
@@ -1012,6 +1049,7 @@ class TinyI18 {
    * @param {string} key - Input string to test against regex patterns.
    * @param {ResolveOptions} [options] - Override resolution options (e.g., force locale).
    * @returns {TranslateResult} - Translation value (string or custom return type).
+   * @since — v1.21.0
    */
   p(key, options) {
     return this.resolveByPattern(key, options);
@@ -1022,6 +1060,7 @@ class TinyI18 {
    * @param {string} key - Input string to test against regex patterns.
    * @param {ResolveOptions} [options] - Override resolution options (e.g., force locale).
    * @returns {TranslateResult} - Translation value (string or custom return type).
+   * @since — v1.21.0
    */
   resolveByPattern(key, options) {
     checkDestroy(this.#destroyed);
@@ -1041,6 +1080,7 @@ class TinyI18 {
   /**
    * Clears everything except the default locale (keeps its data).
    * Selected locale becomes null.
+   * @since — v1.21.0
    */
   resetToDefaultOnly() {
     checkDestroy(this.#destroyed);
@@ -1059,6 +1099,7 @@ class TinyI18 {
    * @param {LocaleCode} locale - The locale code to query.
    * @returns {StatLocale} An object containing the locale's current statistics.
    * @throws {Error} If the locale is not registered.
+   * @since — v1.21.0
    */
   getStatsForLocale(locale) {
     checkDestroy(this.#destroyed);
@@ -1085,6 +1126,7 @@ class TinyI18 {
    *
    * @throws {Error} If the instance has already been destroyed.
    * @returns {void} This method does not return a value.
+   * @since — v1.21.0
    */
   destroy() {
     if (this.#destroyed) return;

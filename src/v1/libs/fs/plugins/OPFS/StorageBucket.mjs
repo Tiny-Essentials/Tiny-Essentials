@@ -124,6 +124,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
 
   /**
    * @returns {boolean} `true` when the Storage Buckets API is available.
+   * @since — v1.29.0
    */
   static get isSupported() {
     return (
@@ -138,6 +139,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
    *
    * @returns {Promise<string[]>} The bucket names.
    * @throws {Error} When the Storage Buckets API is not available.
+   * @since — v1.29.0
    */
   static async listBuckets() {
     TinyStorageBucketFileSystem.#assertSupported('keys');
@@ -151,6 +153,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
    * @returns {Promise<boolean>} `true` when the bucket existed.
    * @throws {TypeError} When `name` is not a non-empty string.
    * @throws {Error} When the Storage Buckets API is not available.
+   * @since — v1.29.0
    */
   static async deleteBucket(name) {
     if (typeof name !== 'string' || name.length === 0) {
@@ -160,7 +163,10 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
     return navigator.storageBuckets.delete(name);
   }
 
-  /** @returns {string} Name of the storage bucket backing this instance. */
+  /**
+   * @returns {string} Name of the storage bucket backing this instance.
+   * @since — v1.29.0
+   */
   get bucketName() {
     return this.#bucketName;
   }
@@ -168,6 +174,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
   /**
    * @returns {Promise<FileSystemDirectoryHandle>} The bucket root directory.
    * @throws {Error} When the Storage Buckets API is not available.
+   * @since — v1.29.0
    */
   async _resolveRoot() {
     if (this.#bucketRoot !== null) {
@@ -183,6 +190,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
    * @param {string} syscall Name of the originating operation.
    * @returns {void}
    * @throws {Error} When the Storage Buckets API is not available.
+   * @since — v1.29.0
    */
   static #assertSupported(syscall) {
     if (!TinyStorageBucketFileSystem.isSupported) {

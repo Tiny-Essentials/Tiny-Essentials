@@ -74,6 +74,7 @@ class TinyMediaMirror {
   /**
    * The number of downloads currently in flight.
    * @returns {number} The number of registered downloads.
+   * @since — v1.29.2
    */
   static get size() {
     return TinyMediaMirror.#pending.size;
@@ -82,6 +83,7 @@ class TinyMediaMirror {
   /**
    * The key of every in-flight download.
    * @returns {string[]} A new array with the registered keys.
+   * @since — v1.29.2
    */
   static get keys() {
     return Array.from(TinyMediaMirror.#pending.keys());
@@ -90,6 +92,7 @@ class TinyMediaMirror {
   /**
    * A read-only snapshot of the registry counters.
    * @returns {MediaMirrorStats} The current counters.
+   * @since — v1.29.2
    */
   static get stats() {
     let mirrors = 0;
@@ -103,6 +106,7 @@ class TinyMediaMirror {
    * Checks whether a download is already in flight for the given key.
    * @param {string} key - The normalized registry key.
    * @returns {boolean} True when a download is in flight.
+   * @since — v1.29.2
    */
   static has(key) {
     return TinyMediaMirror.#pending.has(key);
@@ -112,6 +116,7 @@ class TinyMediaMirror {
    * Reads an in-flight download without attaching to it.
    * @param {string} key - The normalized registry key.
    * @returns {MediaMirrorEntry<string, unknown[]>|null} The shared entry, or null when nothing is in flight.
+   * @since — v1.29.2
    */
   static get(key) {
     return TinyMediaMirror.#pending.get(key) ?? null;
@@ -120,6 +125,7 @@ class TinyMediaMirror {
   /**
    * A read-only snapshot of every in-flight download.
    * @returns {MediaMirrorSnapshot[]} One record per in-flight download.
+   * @since — v1.29.2
    */
   static entries() {
     return Array.from(TinyMediaMirror.#pending.values(), (entry) => ({
@@ -139,6 +145,7 @@ class TinyMediaMirror {
    * @returns {MediaMirrorEntry<string, unknown[]>} The registered entry.
    * @throws {TypeError} If `key` is not a string.
    * @throws {TypeError} If `src` is not a string.
+   * @since — v1.29.2
    */
   static open(key, src) {
     if (typeof key !== 'string') {
@@ -185,6 +192,7 @@ class TinyMediaMirror {
    * Attaches a new consumer to an in-flight download.
    * @param {string} key - The normalized registry key.
    * @returns {MediaMirrorEntry<string, unknown[]>|null} The shared entry, or null when nothing is in flight.
+   * @since — v1.29.2
    */
   static attach(key) {
     const entry = TinyMediaMirror.#pending.get(key);
@@ -200,6 +208,7 @@ class TinyMediaMirror {
    * produced a payload rejects its waiters instead of hanging them forever.
    * @param {string} key - The normalized registry key.
    * @returns {boolean} True when an entry was removed.
+   * @since — v1.29.2
    */
   static close(key) {
     const entry = TinyMediaMirror.#pending.get(key);
@@ -215,6 +224,7 @@ class TinyMediaMirror {
   /**
    * Rejects every in-flight download and empties the registry.
    * @returns {void}
+   * @since — v1.29.2
    */
   static clear() {
     for (const entry of TinyMediaMirror.#pending.values()) {
@@ -236,6 +246,7 @@ class TinyMediaMirror {
    * @throws {TypeError} If `key` is not a string.
    * @throws {TypeError} If `name` is not a string.
    * @throws {TypeError} If `args` is not an array.
+   * @since — v1.29.2
    */
   static publish(key, name, args) {
     if (typeof key !== 'string') {
@@ -270,6 +281,7 @@ class TinyMediaMirror {
    * @param {MediaMirrorSubscriber<string, unknown[]>} handler - The callback invoked for every event.
    * @returns {(() => void)|null} A function that detaches the subscriber, or null when nothing is in flight.
    * @throws {TypeError} If `handler` is not a function.
+   * @since — v1.29.2
    */
   static subscribe(key, handler) {
     if (typeof handler !== 'function') {
@@ -292,6 +304,7 @@ class TinyMediaMirror {
    * must be treated as read-only.
    * @param {string} key - The normalized registry key.
    * @returns {MediaMirrorEvent<string, unknown[]>[]} The captured events, oldest first.
+   * @since — v1.29.2
    */
   static history(key) {
     return TinyMediaMirror.#pending.get(key)?.events ?? [];

@@ -37,17 +37,26 @@ export class FileHandle {
     this.#closed = false;
   }
 
-  /** @returns {string} Absolute path of the opened file. */
+  /**
+   * @returns {string} Absolute path of the opened file.
+   * @since — v1.29.0
+   */
   get path() {
     return this.#path;
   }
 
-  /** @returns {string} Access mode the handle was opened with. */
+  /**
+   * @returns {string} Access mode the handle was opened with.
+   * @since — v1.29.0
+   */
   get flags() {
     return this.#flags;
   }
 
-  /** @returns {boolean} `true` once `close()` has been awaited. */
+  /**
+   * @returns {boolean} `true` once `close()` has been awaited.
+   * @since — v1.29.0
+   */
   get closed() {
     return this.#closed;
   }
@@ -55,6 +64,7 @@ export class FileHandle {
   /**
    * @param {import('./index.mjs').TReadFileOptions} [options] Read options.
    * @returns {Promise<string | Uint8Array>} The file contents.
+   * @since — v1.29.0
    */
   async readFile(options) {
     this.#assertOpen();
@@ -65,6 +75,7 @@ export class FileHandle {
    * @param {string | Uint8Array | ArrayBuffer} data Payload to persist.
    * @param {import('./index.mjs').TWriteFileOptions} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
+   * @since — v1.29.0
    */
   async writeFile(data, options) {
     this.#assertOpen();
@@ -75,6 +86,7 @@ export class FileHandle {
    * @param {string | Uint8Array | ArrayBuffer} data Payload to append.
    * @param {import('./index.mjs').TWriteFileOptions} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
+   * @since — v1.29.0
    */
   async appendFile(data, options) {
     this.#assertOpen();
@@ -83,6 +95,7 @@ export class FileHandle {
 
   /**
    * @returns {Promise<import('./stats.mjs').Stats>} A fresh snapshot of the file metadata.
+   * @since — v1.29.0
    */
   async stat() {
     this.#assertOpen();
@@ -92,6 +105,7 @@ export class FileHandle {
   /**
    * @param {number} [length] Target length in bytes.
    * @returns {Promise<void>} Resolves once the file is truncated.
+   * @since — v1.29.0
    */
   async truncate(length) {
     this.#assertOpen();
@@ -100,6 +114,7 @@ export class FileHandle {
 
   /**
    * @returns {Promise<void>} Resolves once the handle is released.
+   * @since — v1.29.0
    */
   async close() {
     this.#closed = true;
@@ -108,6 +123,7 @@ export class FileHandle {
   /**
    * @returns {void}
    * @throws {Error} When the handle has already been closed.
+   * @since — v1.29.0
    */
   #assertOpen() {
     if (this.#closed) {

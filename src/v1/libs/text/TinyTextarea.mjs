@@ -39,6 +39,7 @@ class TinyTextarea {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.20.3
    */
   get destroyed() {
     return this.#destroyed;
@@ -67,6 +68,7 @@ class TinyTextarea {
   /**
    * Returns the computed line height in pixels.
    * @returns {number}
+   * @since — v1.20.3
    */
   get lineHeight() {
     return this.#lineHeight;
@@ -75,6 +77,7 @@ class TinyTextarea {
   /**
    * Returns the maximum number of rows allowed.
    * @returns {number}
+   * @since — v1.20.3
    */
   get maxRows() {
     return this.#maxRows - 1;
@@ -83,6 +86,7 @@ class TinyTextarea {
   /**
    * Returns the additional height added to the textarea.
    * @returns {number}
+   * @since — v1.20.3
    */
   get extraHeight() {
     return this.#extraHeight;
@@ -91,6 +95,7 @@ class TinyTextarea {
   /**
    * Returns the most recently applied height.
    * @returns {number}
+   * @since — v1.20.3
    */
   get currentHeight() {
     return this.#lastKnownHeight;
@@ -99,6 +104,7 @@ class TinyTextarea {
   /**
    * Returns the most recently calculated row count.
    * @returns {number}
+   * @since — v1.20.3
    */
   get currentRows() {
     return this.#lastKnownRows;
@@ -107,6 +113,7 @@ class TinyTextarea {
   /**
    * Returns the original textarea element managed by this instance.
    * @returns {HTMLTextAreaElement}
+   * @since — v1.20.3
    */
   get textarea() {
     return this.#textarea;
@@ -158,6 +165,7 @@ class TinyTextarea {
    * Automatically resize the textarea based on its content and notify listeners.
    * Triggers `onResize` if the number of rows has changed.
    * Always triggers `onInput`.
+   * @since — v1.20.3
    */
   #resize() {
     this.#textarea.style.height = 'auto';
@@ -207,6 +215,7 @@ class TinyTextarea {
    * Computes the current line height from the textarea's computed styles.
    * Falls back to `fontSize * 1.2` if lineHeight is not a number.
    * @returns {number} - The computed line height in pixels.
+   * @since — v1.20.3
    */
   #getLineHeight() {
     const style = window.getComputedStyle(this.#textarea);
@@ -218,6 +227,7 @@ class TinyTextarea {
   /**
    * Returns the latest height and row count of the textarea.
    * @returns {{ height: number, rows: number }} - Last known resize state.
+   * @since — v1.20.3
    */
   getData() {
     return {
@@ -228,6 +238,7 @@ class TinyTextarea {
 
   /**
    * Manually trigger a resize check.
+   * @since — v1.20.3
    */
   refresh() {
     this.#resize();
@@ -235,6 +246,7 @@ class TinyTextarea {
 
   /**
    * Cleans up internal listeners and disables dynamic behavior.
+   * @since — v1.20.3
    */
   destroy() {
     if (this.destroyed) return;

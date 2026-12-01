@@ -531,6 +531,9 @@ class TinyImageProbe {
   /** @type {number} */
   #lastFrames = 0;
 
+  /**
+   * @since — v1.29.1
+   */
   finalize() {
     if (!this.#animated || !this.#format || !this.#resolved) {
       return null;
@@ -554,6 +557,7 @@ class TinyImageProbe {
 
   /**
    * Internal helper to invoke the correct extractor based on the format.
+   * @since — v1.29.1
    */
   #extractAnimation() {
     const name = this.#format?.name;
@@ -569,6 +573,7 @@ class TinyImageProbe {
    * @param {Uint8Array} chunk - The bytes received so far.
    * @returns {ImageProbeSize|null} The dimensions, or null when more data is needed.
    * @throws {TypeError} If `chunk` is not a Uint8Array.
+   * @since — v1.29.1
    */
   push(chunk) {
     if (!(chunk instanceof Uint8Array)) {
@@ -642,6 +647,7 @@ class TinyImageProbe {
   /**
    * Releases the buffered header.
    * @returns {void}
+   * @since — v1.29.1
    */
   close() {
     this.#buffer = new Uint8Array(0);
@@ -650,6 +656,7 @@ class TinyImageProbe {
 
   /**
    * @returns {ImageFormat|null} The detected format, or null when more data is needed.
+   * @since — v1.29.1
    */
   #detect() {
     for (const format of FORMATS) {

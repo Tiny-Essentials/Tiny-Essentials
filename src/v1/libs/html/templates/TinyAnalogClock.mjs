@@ -49,6 +49,7 @@ class TinyAnalogClock {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.25.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -58,6 +59,7 @@ class TinyAnalogClock {
    * Retrieves the current date and extracts the specific hour, minute, and second components.
    * @returns {{ now: Date, s: number, m: number, h: number }}
    * @private
+   * @since — v1.25.1
    */
   _getDate() {
     const now = new Date();
@@ -185,6 +187,7 @@ class TinyAnalogClock {
   /**
    * Applies the current configuration to the DOM elements (colors, sizes, visibility).
    * @private
+   * @since — v1.25.1
    */
   _applyConfig() {
     const s = this.#element.style;
@@ -250,6 +253,7 @@ class TinyAnalogClock {
    * Renders the clock face, including tick marks and numbers, based on the current size and config.
    * Uses trigonometry to position elements perfectly from the center.
    * @private
+   * @since — v1.25.1
    */
   _renderFace() {
     this.#faceLayer.innerHTML = '';
@@ -308,6 +312,7 @@ class TinyAnalogClock {
   /**
    * Starts the RequestAnimationFrame loop to update hand positions.
    * @private
+   * @since — v1.25.1
    */
   _startTicker() {
     if (this.#animationFrame) return;
@@ -348,6 +353,7 @@ class TinyAnalogClock {
   /**
    * Gets the main HTML element of the clock.
    * @returns {HTMLElement} The clock container.
+   * @since — v1.25.1
    */
   get element() {
     checkDestroy(this.#destroyed);
@@ -358,6 +364,7 @@ class TinyAnalogClock {
    * Sets the size of the clock.
    * @param {number} value - The new size in pixels. Must be a positive number.
    * @throws {Error} If value is not a positive number.
+   * @since — v1.25.1
    */
   set size(value) {
     checkDestroy(this.#destroyed);
@@ -371,6 +378,7 @@ class TinyAnalogClock {
 
   /** * Gets the clock size in pixels.
    * @returns {number}
+   * @since — v1.25.1
    */
   get size() {
     checkDestroy(this.#destroyed);
@@ -381,6 +389,7 @@ class TinyAnalogClock {
    * Sets the background image (skin) of the clock.
    * @param {string|null} url - The URL string of the image, or null to remove the skin.
    * @throws {Error} If value is not a string or null.
+   * @since — v1.25.1
    */
   set skinUrl(url) {
     checkDestroy(this.#destroyed);
@@ -396,6 +405,7 @@ class TinyAnalogClock {
   /**
    * Gets the skin URL.
    * @returns {string|null}
+   * @since — v1.25.1
    */
   get skinUrl() {
     checkDestroy(this.#destroyed);
@@ -406,6 +416,7 @@ class TinyAnalogClock {
    * Sets the primary border color.
    * @param {string} color - A valid CSS color string.
    * @throws {Error} If value is not a non-empty string.
+   * @since — v1.25.1
    */
   set borderColor(color) {
     checkDestroy(this.#destroyed);
@@ -422,6 +433,7 @@ class TinyAnalogClock {
   /**
    * Gets the border color.
    * @returns {string}
+   * @since — v1.25.1
    */
   get borderColor() {
     checkDestroy(this.#destroyed);
@@ -432,6 +444,7 @@ class TinyAnalogClock {
    * Sets the primary marks color.
    * @param {string} color - A valid CSS color string.
    * @throws {Error} If value is not a non-empty string.
+   * @since — v1.25.1
    */
   set markColor(color) {
     checkDestroy(this.#destroyed);
@@ -448,6 +461,7 @@ class TinyAnalogClock {
   /**
    * Gets the tick marks color.
    * @returns {string}
+   * @since — v1.25.1
    */
   get markColor() {
     checkDestroy(this.#destroyed);
@@ -458,6 +472,7 @@ class TinyAnalogClock {
    * Sets the primary text color.
    * @param {string} color - A valid CSS color string.
    * @throws {Error} If value is not a non-empty string.
+   * @since — v1.25.1
    */
   set textColor(color) {
     checkDestroy(this.#destroyed);
@@ -474,6 +489,7 @@ class TinyAnalogClock {
   /**
    * Gets the text color.
    * @returns {string}
+   * @since — v1.25.1
    */
   get textColor() {
     checkDestroy(this.#destroyed);
@@ -484,6 +500,7 @@ class TinyAnalogClock {
    * Toggles the visibility of numbers on the clock face.
    * @param {boolean} value - True to show numbers, false to hide.
    * @throws {Error} If value is not a boolean.
+   * @since — v1.25.1
    */
   set showNumbers(value) {
     checkDestroy(this.#destroyed);
@@ -499,6 +516,7 @@ class TinyAnalogClock {
   /**
    * Gets numbers visibility.
    * @returns {boolean}
+   * @since — v1.25.1
    */
   get showNumbers() {
     checkDestroy(this.#destroyed);
@@ -508,6 +526,7 @@ class TinyAnalogClock {
   /**
    * Sets the background color.
    * @param {string} value
+   * @since — v1.25.1
    */
   set bgColor(value) {
     checkDestroy(this.#destroyed);
@@ -520,6 +539,7 @@ class TinyAnalogClock {
   /**
    * Gets the background color.
    * @returns {string}
+   * @since — v1.25.1
    */
   get bgColor() {
     checkDestroy(this.#destroyed);
@@ -529,6 +549,7 @@ class TinyAnalogClock {
   /**
    * Sets the border thickness in pixels.
    * @param {number} value
+   * @since — v1.25.1
    */
   set borderWidth(value) {
     checkDestroy(this.#destroyed);
@@ -542,6 +563,7 @@ class TinyAnalogClock {
   /**
    * Gets the border thickness.
    * @returns {number}
+   * @since — v1.25.1
    */
   get borderWidth() {
     checkDestroy(this.#destroyed);
@@ -551,6 +573,7 @@ class TinyAnalogClock {
   /**
    * Sets the hour hand color.
    * @param {string} value
+   * @since — v1.25.1
    */
   set hourHandColor(value) {
     checkDestroy(this.#destroyed);
@@ -563,6 +586,7 @@ class TinyAnalogClock {
   /**
    * Gets the hour hand color.
    * @returns {string}
+   * @since — v1.25.1
    */
   get hourHandColor() {
     checkDestroy(this.#destroyed);
@@ -572,6 +596,7 @@ class TinyAnalogClock {
   /**
    * Sets the minute hand color.
    * @param {string} value
+   * @since — v1.25.1
    */
   set minuteHandColor(value) {
     checkDestroy(this.#destroyed);
@@ -584,6 +609,7 @@ class TinyAnalogClock {
   /**
    * Gets the minute hand color.
    * @returns {string}
+   * @since — v1.25.1
    */
   get minuteHandColor() {
     checkDestroy(this.#destroyed);
@@ -593,6 +619,7 @@ class TinyAnalogClock {
   /**
    * Sets the second hand color.
    * @param {string} value
+   * @since — v1.25.1
    */
   set secondHandColor(value) {
     checkDestroy(this.#destroyed);
@@ -605,6 +632,7 @@ class TinyAnalogClock {
   /**
    * Gets the second hand color.
    * @returns {string}
+   * @since — v1.25.1
    */
   get secondHandColor() {
     checkDestroy(this.#destroyed);
@@ -614,6 +642,7 @@ class TinyAnalogClock {
   /**
    * Toggle second hand visibility.
    * @param {boolean} value
+   * @since — v1.25.1
    */
   set showSeconds(value) {
     checkDestroy(this.#destroyed);
@@ -626,6 +655,7 @@ class TinyAnalogClock {
   /**
    * Gets second hand visibility.
    * @returns {boolean}
+   * @since — v1.25.1
    */
   get showSeconds() {
     checkDestroy(this.#destroyed);
@@ -635,6 +665,7 @@ class TinyAnalogClock {
   /**
    * Sets the font size adjustment factor.
    * @param {number} value - Positive number.
+   * @since — v1.25.1
    */
   set sizeAdjust(value) {
     checkDestroy(this.#destroyed);
@@ -647,6 +678,7 @@ class TinyAnalogClock {
   /**
    * Gets the font size adjustment factor.
    * @returns {number}
+   * @since — v1.25.1
    */
   get sizeAdjust() {
     checkDestroy(this.#destroyed);
@@ -656,6 +688,7 @@ class TinyAnalogClock {
   /**
    * Sets the padding from edge to ticks.
    * @param {number} value - Non-negative number in pixels.
+   * @since — v1.25.1
    */
   set padding(value) {
     checkDestroy(this.#destroyed);
@@ -668,6 +701,7 @@ class TinyAnalogClock {
   /**
    * Gets the padding.
    * @returns {number}
+   * @since — v1.25.1
    */
   get padding() {
     checkDestroy(this.#destroyed);
@@ -677,6 +711,7 @@ class TinyAnalogClock {
   /**
    * Sets the angle distance multiplier for numbers placement.
    * @param {number} value - Positive number.
+   * @since — v1.25.1
    */
   set angleDistance(value) {
     checkDestroy(this.#destroyed);
@@ -689,6 +724,7 @@ class TinyAnalogClock {
   /**
    * Gets the angle distance multiplier.
    * @returns {number}
+   * @since — v1.25.1
    */
   get angleDistance() {
     checkDestroy(this.#destroyed);
@@ -698,6 +734,7 @@ class TinyAnalogClock {
   /**
    * Sets the Hour tick width percentage.
    * @param {number} value - Positive number.
+   * @since — v1.25.1
    */
   set pwH(value) {
     checkDestroy(this.#destroyed);
@@ -710,6 +747,7 @@ class TinyAnalogClock {
   /**
    * Gets the Hour tick width percentage.
    * @returns {number}
+   * @since — v1.25.1
    */
   get pwH() {
     checkDestroy(this.#destroyed);
@@ -719,6 +757,7 @@ class TinyAnalogClock {
   /**
    * Sets the Hour tick height percentage.
    * @param {number} value - Positive number.
+   * @since — v1.25.1
    */
   set phH(value) {
     checkDestroy(this.#destroyed);
@@ -731,6 +770,7 @@ class TinyAnalogClock {
   /**
    * Gets the Hour tick height percentage.
    * @returns {number}
+   * @since — v1.25.1
    */
   get phH() {
     checkDestroy(this.#destroyed);
@@ -740,6 +780,7 @@ class TinyAnalogClock {
   /**
    * Sets the Minute tick width percentage.
    * @param {number} value - Positive number.
+   * @since — v1.25.1
    */
   set pwM(value) {
     checkDestroy(this.#destroyed);
@@ -752,6 +793,7 @@ class TinyAnalogClock {
   /**
    * Gets the Minute tick width percentage.
    * @returns {number}
+   * @since — v1.25.1
    */
   get pwM() {
     checkDestroy(this.#destroyed);
@@ -761,6 +803,7 @@ class TinyAnalogClock {
   /**
    * Sets the Minute tick height percentage.
    * @param {number} value - Positive number.
+   * @since — v1.25.1
    */
   set phM(value) {
     checkDestroy(this.#destroyed);
@@ -773,6 +816,7 @@ class TinyAnalogClock {
   /**
    * Gets the Minute tick height percentage.
    * @returns {number}
+   * @since — v1.25.1
    */
   get phM() {
     checkDestroy(this.#destroyed);
@@ -782,6 +826,7 @@ class TinyAnalogClock {
   /**
    * Destroys the clock instance, stops animations, and removes the element from DOM.
    * @returns {void}
+   * @since — v1.25.1
    */
   destroy() {
     if (this.#destroyed) return;

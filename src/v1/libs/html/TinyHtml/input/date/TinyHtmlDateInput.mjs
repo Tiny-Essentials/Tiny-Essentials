@@ -36,6 +36,7 @@ class TinyHtmlDateInput extends TinyHtmlInput {
    * Convert a Date to Date String.
    * @param {Date} value
    * @returns {string}
+   * @since — v1.24.1
    */
   static dateToString(value) {
     if (!(value instanceof Date)) throw new TypeError('TinyHtmlDateInput: "value" must be a date.');
@@ -91,7 +92,10 @@ class TinyHtmlDateInput extends TinyHtmlInput {
     this.required = required;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (!isValidDateString(value))
       throw new TypeError(
@@ -100,12 +104,18 @@ class TinyHtmlDateInput extends TinyHtmlInput {
     this.setVal(value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {string} min */
+  /**
+   * @param {string} min
+   * @since — v1.24.1
+   */
   set min(min) {
     if (!isValidDateString(min))
       throw new TypeError(
@@ -114,12 +124,18 @@ class TinyHtmlDateInput extends TinyHtmlInput {
     this.setAttr('min', min);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get min() {
     return this.attrString('min');
   }
 
-  /** @param {string} max */
+  /**
+   * @param {string} max
+   * @since — v1.24.1
+   */
   set max(max) {
     if (!isValidDateString(max))
       throw new TypeError(
@@ -128,69 +144,102 @@ class TinyHtmlDateInput extends TinyHtmlInput {
     this.setAttr('max', max);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get max() {
     return this.attrString('max');
   }
 
-  /** @param {number|'any'} step */
+  /**
+   * @param {number|'any'} step
+   * @since — v1.24.1
+   */
   set step(step) {
     if (!(typeof step === 'number' && step > 0) && step !== 'any')
       throw new TypeError('TinyHtmlDateInput: "step" must be a positive number or "any".');
     this.setAttr('step', step);
   }
 
-  /** @returns {number|'any'|null} */
+  /**
+   * @returns {number|'any'|null}
+   * @since — v1.24.1
+   */
   get step() {
     const value = this.attrString('step');
     if (value === null || value === 'any') return value;
     return parseFloat(value);
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string')
       throw new TypeError('TinyHtmlDateInput: "name" must be a string.');
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {string} placeholder */
+  /**
+   * @param {string} placeholder
+   * @since — v1.24.1
+   */
   set placeholder(placeholder) {
     if (typeof placeholder !== 'string')
       throw new TypeError('TinyHtmlDateInput: "placeholder" must be a string.');
     this.setAttr('placeholder', placeholder);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get placeholder() {
     return this.attrString('placeholder');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyHtmlDateInput: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {string} list */
+  /**
+   * @param {string} list
+   * @since — v1.24.1
+   */
   set list(list) {
     if (typeof list !== 'string')
       throw new TypeError('TinyHtmlDateInput: "list" must be a string (datalist id).');
     this.setAttr('list', list);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get list() {
     return this.attrString('list');
   }

@@ -94,6 +94,7 @@ class TinyColorConverter {
    * @param {boolean} [pastel=false] - If true, generates pastel tones by adjusting the intensity and offset.
    * @returns {Array<RgbResult|HexResult|HslResult>} An array of color values in the selected format:
    * @private
+   * @since — v1.19.0
    */
   static _rca(len, type, pastel) {
     let eq1 = 127;
@@ -139,6 +140,7 @@ class TinyColorConverter {
    * @param {number} [len=24] - The number of colors to generate.
    * @param {boolean} [pastel=false] - If true, generates pastel tones by adjusting the intensity and offset.
    * @returns {RgbResult[]} An array of rgb color values.
+   * @since — v1.19.0
    */
   static rcaRgb(len, pastel) {
     return /** @type {RgbResult[]} */ (TinyColorConverter._rca(len, 'rgb', pastel));
@@ -150,6 +152,7 @@ class TinyColorConverter {
    * @param {number} [len=24] - The number of colors to generate.
    * @param {boolean} [pastel=false] - If true, generates pastel tones by adjusting the intensity and offset.
    * @returns {HslResult[]} An array of hsl color values.
+   * @since — v1.19.0
    */
   static rcaHsl(len, pastel) {
     return /** @type {HslResult[]} */ (TinyColorConverter._rca(len, 'hsl', pastel));
@@ -161,6 +164,7 @@ class TinyColorConverter {
    * @param {number} [len=24] - The number of colors to generate.
    * @param {boolean} [pastel=false] - If true, generates pastel tones by adjusting the intensity and offset.
    * @returns {HexResult[]} An array of hex color values.
+   * @since — v1.19.0
    */
   static rcaHex(len, pastel) {
     return /** @type {HexResult[]} */ (TinyColorConverter._rca(len, 'hex', pastel));
@@ -170,6 +174,7 @@ class TinyColorConverter {
    * Generates a random color in hexadecimal format.
    *
    * @returns {HexColor} A hex color string (e.g. `#a3e5f2`).
+   * @since — v1.19.0
    */
   static randomColor() {
     const hex = Math.floor(Math.random() * 0x1000000).toString(16);
@@ -181,6 +186,7 @@ class TinyColorConverter {
    * @param {ColorTypes} input
    * @param {boolean} isHsl
    * @returns {RgbaColor}
+   * @since — v1.19.0
    */
   static parseInput(input, isHsl) {
     if (typeof input === 'string') {
@@ -213,6 +219,7 @@ class TinyColorConverter {
    * @param {number} s - Saturation (0–100)
    * @param {number} l - Lightness (0–100)
    * @returns {number}
+   * @since — v1.19.0
    */
   static hslToInt(h, s, l) {
     const [r, g, b] = TinyColorConverter.hslToRgba(h, s, l);
@@ -225,6 +232,7 @@ class TinyColorConverter {
    * @param {number} s - Saturation (0–100)
    * @param {number} l - Lightness (0–100)
    * @returns {HexColor}
+   * @since — v1.19.0
    */
   static hslToHex(h, s, l) {
     const [r, g, b] = TinyColorConverter.hslToRgba(h, s, l);
@@ -235,6 +243,7 @@ class TinyColorConverter {
    * Converts hsl(a) string to RGBA array.
    * @param {string} hsl
    * @returns {RgbaColor}
+   * @since — v1.19.0
    */
   static hslStringToRgbaArray(hsl) {
     const match = hsl.match(/[\d.]+/g)?.map(Number);
@@ -250,6 +259,7 @@ class TinyColorConverter {
    * @param {number} l - Lightness (0–100)
    * @param {number} [a=1] - Alpha (0–1)
    * @returns {RgbaColor}
+   * @since — v1.19.0
    */
   static hslToRgba(h, s, l, a = 1) {
     s /= 100;
@@ -269,6 +279,7 @@ class TinyColorConverter {
    * @param {number} l - Lightness (0–100)
    * @param {number} [a=1] - Alpha (0–1)
    * @returns {RgbColor}
+   * @since — v1.19.0
    */
   static hslToRgb(h, s, l, a = 1) {
     return TinyColorConverter.hslToRgba(h, s, l, a).slice(0, 3);
@@ -280,6 +291,7 @@ class TinyColorConverter {
    * Converts hex to integer.
    * @param {HexColor} hex
    * @returns {number}
+   * @since — v1.19.0
    */
   static hexToInt(hex) {
     return parseInt(hex.replace(/^#/, ''), 16);
@@ -289,6 +301,7 @@ class TinyColorConverter {
    * Converts hex string to HSL array.
    * @param {HexColor} hex
    * @returns {HslColor}
+   * @since — v1.19.0
    */
   static hexToHsl(hex) {
     const [r, g, b, a] = TinyColorConverter.hexToRgba(hex);
@@ -299,6 +312,7 @@ class TinyColorConverter {
    * Converts hex string to HSL array.
    * @param {HexColor} hex
    * @returns {HslaColor}
+   * @since — v1.19.0
    */
   static hexToHsla(hex) {
     const [r, g, b, a] = TinyColorConverter.hexToRgba(hex);
@@ -309,6 +323,7 @@ class TinyColorConverter {
    * Converts hex string to RGBA array.
    * @param {HexColor} hex
    * @returns {RgbaColor}
+   * @since — v1.19.0
    */
   static hexToRgba(hex) {
     hex = hex.replace(/^#/, '');
@@ -328,6 +343,7 @@ class TinyColorConverter {
    * Converts HEX to RGB.
    * @param {HexColor} hex
    * @returns {RgbColor}
+   * @since — v1.19.0
    */
   static hexToRgb(hex) {
     return this.hexToRgba(hex).slice(0, 3);
@@ -341,6 +357,7 @@ class TinyColorConverter {
    * @param {number} g
    * @param {number} b
    * @returns {HexColor}
+   * @since — v1.19.0
    */
   static rgbToHex(r, g, b) {
     return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -352,6 +369,7 @@ class TinyColorConverter {
    * @param {number} g
    * @param {number} b
    * @returns {number}
+   * @since — v1.19.0
    */
   static rgbToInt(r, g, b) {
     return (r << 16) | (g << 8) | b;
@@ -364,6 +382,7 @@ class TinyColorConverter {
    * @param {number} b
    * @param {number} [a=1]
    * @returns {HslaColor}
+   * @since — v1.19.0
    */
   static rgbaToHsla(r, g, b, a = 1) {
     r /= 255;
@@ -402,6 +421,7 @@ class TinyColorConverter {
    * @param {number} b
    * @param {number} [a=1]
    * @returns {HslColor}
+   * @since — v1.19.0
    */
   static rgbaToHsl(r, g, b, a) {
     return this.rgbaToHsla(r, g, b, a).slice(0, 3);
@@ -411,6 +431,7 @@ class TinyColorConverter {
    * Converts rgb(a) string to RGBA array.
    * @param {string} rgb
    * @returns {RgbaColor}
+   * @since — v1.19.0
    */
   static rgbStringToRgbaArray(rgb) {
     const match = rgb.match(/[\d.]+/g)?.map(Number);
@@ -424,6 +445,7 @@ class TinyColorConverter {
    * Converts integer color to HSL.
    * @param {number} int
    * @returns {HslColor}
+   * @since — v1.19.0
    */
   static intToHsl(int) {
     const [r, g, b, a] = TinyColorConverter.intToRgba(int);
@@ -434,6 +456,7 @@ class TinyColorConverter {
    * Converts integer color to HSL.
    * @param {number} int
    * @returns {HslaColor}
+   * @since — v1.19.0
    */
   static intToHsla(int) {
     const [r, g, b, a] = TinyColorConverter.intToRgba(int);
@@ -444,6 +467,7 @@ class TinyColorConverter {
    * Converts integer color to hex.
    * @param {number} int
    * @returns {HexColor}
+   * @since — v1.19.0
    */
   static intToHex(int) {
     return '#' + int.toString(16).padStart(6, '0');
@@ -453,6 +477,7 @@ class TinyColorConverter {
    * Converts an integer (0xRRGGBB) to RGBA.
    * @param {number} value
    * @returns {RgbaColor}
+   * @since — v1.19.0
    */
   static intToRgba(value) {
     const r = (value >> 16) & 255;
@@ -481,6 +506,7 @@ class TinyColorConverter {
 
   /**
    * @param {ColorTypes} input - Any valid color (hex, rgb string, rgba string, hsl(a), css name, array or int).
+   * @since — v1.19.0
    */
   setColor(input) {
     this.#original = input;
@@ -496,6 +522,7 @@ class TinyColorConverter {
   /**
    * Returns HSLA array.
    * @returns {HslaColor}
+   * @since — v1.19.0
    */
   toHslaArray() {
     const [r, g, b, a] = this.#rgba;
@@ -505,6 +532,7 @@ class TinyColorConverter {
   /**
    * Returns RGB string.
    * @returns {string}
+   * @since — v1.19.0
    */
   toHslString() {
     const [r, g, b] = this.#rgba;
@@ -515,6 +543,7 @@ class TinyColorConverter {
   /**
    * Returns RGBA string.
    * @returns {string}
+   * @since — v1.19.0
    */
   toHslaString() {
     const [r, g, b, a] = this.#rgba;
@@ -525,6 +554,7 @@ class TinyColorConverter {
   /**
    * Returns RGBA array.
    * @returns {RgbaColor}
+   * @since — v1.19.0
    */
   toRgbaArray() {
     return [...this.#rgba];
@@ -533,6 +563,7 @@ class TinyColorConverter {
   /**
    * Returns RGB string.
    * @returns {string}
+   * @since — v1.19.0
    */
   toRgbString() {
     const [r, g, b] = this.#rgba;
@@ -542,6 +573,7 @@ class TinyColorConverter {
   /**
    * Returns RGBA string.
    * @returns {string}
+   * @since — v1.19.0
    */
   toRgbaString() {
     const [r, g, b, a] = this.#rgba;
@@ -551,6 +583,7 @@ class TinyColorConverter {
   /**
    * Returns hex color.
    * @returns {HexColor}
+   * @since — v1.19.0
    */
   toHex() {
     const [r, g, b] = this.#rgba;
@@ -560,6 +593,7 @@ class TinyColorConverter {
   /**
    * Returns color as integer.
    * @returns {number}
+   * @since — v1.19.0
    */
   toInt() {
     const [r, g, b] = this.#rgba;
@@ -569,6 +603,7 @@ class TinyColorConverter {
   /**
    * Returns the original input.
    * @returns {ColorTypes}
+   * @since — v1.19.0
    */
   getOriginal() {
     return this.#original;

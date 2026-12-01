@@ -121,6 +121,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @param {any} type - The type identifier, which can be a string (e.g., `"bigint"`, `"symbol"`)
    *                     or a reference to a class/constructor function.
    * @returns {boolean} True if the type has both an encoder and decoder registered.
+   * @since — v1.19.0
    */
   static hasJsonType(type) {
     return (customEncoders.has(type) && customDecoders.has(type)) || customTypesFreezed.has(type);
@@ -135,6 +136,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @param {DecodeFn} decodeFn - An object with `check(value)` to identify this type and `decode(value)` to restore it.
    * @param {boolean} [freezeType=false] - If true, prevents this type from being unregistered later.
    * @throws {Error} Throws an error if the type is frozen and cannot be registered.
+   * @since — v1.19.0
    */
   static registerJsonType(type, encodeFn, decodeFn, freezeType = false) {
     if (customTypesFreezed.has(type))
@@ -150,6 +152,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @param {any} type - The primitive name or constructor reference used in the registration.
    * @returns {boolean} Returns true if the type existed and was removed, or false if it wasn't found.
    * @throws {Error} Throws an error if the type is frozen and cannot be unregistered.
+   * @since — v1.19.0
    */
   static deleteJsonType(type) {
     if (customTypesFreezed.has(type))
@@ -170,6 +173,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * - `null` → `{ __null__: true }`
    *
    * @type {encodeSpecialJson}
+   * @since — v1.19.0
    */
   static encodeSpecialJson(value) {
     if (typeof value === 'undefined') return { __undefined__: true };
@@ -205,6 +209,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * - Any type registered via `registerJsonType`
    *
    * @type {decodeSpecialJson}
+   * @since — v1.19.0
    */
   static decodeSpecialJson(value) {
     const isJson = isJsonObject(value);
@@ -247,6 +252,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.19.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -287,6 +293,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to validate before writing to localStorage.
    * @throws {Error} If the key starts with `LSDB::`.
+   * @since — v1.19.0
    */
   #isProtectedDbKey(name) {
     if (typeof name === 'string' && name.startsWith('LSDB::'))
@@ -301,6 +308,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @throws {Error} If the database key has not been initialized.
    * @throws {TypeError} If `version` is not a valid positive number.
    * @throws {TypeError} If `onUpgrade` is not a function.
+   * @since — v1.19.0
    */
   updateStorageVersion(version, onUpgrade) {
     checkDestroy(this.#destroyed);
@@ -334,6 +342,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Gets the current database key used in localStorage.
    *
    * @returns {string|null} The database key, or null if not set.
+   * @since — v1.19.0
    */
   getDbKey() {
     checkDestroy(this.#destroyed);
@@ -344,6 +353,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Gets the current version of the database.
    *
    * @returns {number} The current version number.
+   * @since — v1.19.0
    */
   getVersion() {
     checkDestroy(this.#destroyed);
@@ -354,6 +364,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Defines a custom storage interface (e.g. `sessionStorage`).
    *
    * @param {Storage} localstorage - A valid Storage object (localStorage or sessionStorage).
+   * @since — v1.19.0
    */
   setLocalStorage(localstorage) {
     checkDestroy(this.#destroyed);
@@ -366,6 +377,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Checks if `localStorage` is supported by the current environment.
    *
    * @returns {boolean} True if `localStorage` exists, false otherwise.
+   * @since — v1.19.0
    */
   localStorageExists() {
     checkDestroy(this.#destroyed);
@@ -378,6 +390,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @param {string} name - The key under which to store the data.
    * @param {*} data - The data to be serialized.
    * @returns {*}
+   * @since — v1.19.0
    */
   #setJson(name, data) {
     if (typeof name !== 'string' || !name.length)
@@ -392,6 +405,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key under which to store the data.
    * @param {LocalStorageJsonValue} data - The data to be serialized and stored.
+   * @since — v1.19.0
    */
   setJson(name, data) {
     checkDestroy(this.#destroyed);
@@ -417,6 +431,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @param {string} name - The key to retrieve.
    * @param {'array'|'obj'|'map'|'set'|'null'} [defaultData] - Default fallback format if value is invalid.
    * @returns {{ decoded: any, fallback: any }} The parsed object or fallback.
+   * @since — v1.19.0
    */
   #getJson(name, defaultData) {
     if (typeof name !== 'string' || !name.length)
@@ -455,6 +470,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * @param {string} name - The key to retrieve.
    * @param {'array'|'obj'|'map'|'set'|'null'} [defaultData] - Default fallback format if value is invalid.
    * @returns {LocalStorageJsonValue|null} The parsed object or fallback.
+   * @since — v1.19.0
    */
   getJson(name, defaultData) {
     checkDestroy(this.#destroyed);
@@ -473,6 +489,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Stores a Date in localStorage.
    * @param {string} name
    * @param {Date} data
+   * @since — v1.19.0
    */
   setDate(name, data) {
     checkDestroy(this.#destroyed);
@@ -487,6 +504,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Retrieves a Date from localStorage.
    * @param {string} name
    * @returns {Date|null}
+   * @since — v1.19.0
    */
   getDate(name) {
     checkDestroy(this.#destroyed);
@@ -498,6 +516,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Stores a RegExp in localStorage.
    * @param {string} name
    * @param {RegExp} data
+   * @since — v1.19.0
    */
   setRegExp(name, data) {
     checkDestroy(this.#destroyed);
@@ -512,6 +531,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Retrieves a RegExp from localStorage.
    * @param {string} name
    * @returns {RegExp|null}
+   * @since — v1.19.0
    */
   getRegExp(name) {
     checkDestroy(this.#destroyed);
@@ -523,6 +543,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Stores a BigInt in localStorage.
    * @param {string} name
    * @param {bigint} data
+   * @since — v1.19.0
    */
   setBigInt(name, data) {
     checkDestroy(this.#destroyed);
@@ -537,6 +558,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Retrieves a BigInt from localStorage.
    * @param {string} name
    * @returns {bigint|null}
+   * @since — v1.19.0
    */
   getBigInt(name) {
     checkDestroy(this.#destroyed);
@@ -549,6 +571,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Only global symbols (`Symbol.for`) will preserve the key.
    * @param {string} name
    * @param {symbol} data
+   * @since — v1.19.0
    */
   setSymbol(name, data) {
     checkDestroy(this.#destroyed);
@@ -563,6 +586,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Retrieves a Symbol from localStorage.
    * @param {string} name
    * @returns {symbol|null}
+   * @since — v1.19.0
    */
   getSymbol(name) {
     checkDestroy(this.#destroyed);
@@ -575,6 +599,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to retrieve.
    * @returns {any} The stored value or null if not found.
+   * @since — v1.19.0
    */
   getValue(name) {
     checkDestroy(this.#destroyed);
@@ -586,6 +611,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to use.
    * @param {any} data - The data to store.
+   * @since — v1.19.0
    */
   setItem(name, data) {
     checkDestroy(this.#destroyed);
@@ -601,6 +627,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to retrieve.
    * @returns {string|null} The stored value or null if not found.
+   * @since — v1.19.0
    */
   getItem(name) {
     checkDestroy(this.#destroyed);
@@ -614,6 +641,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to store the string under.
    * @param {string} data - The string to store.
+   * @since — v1.19.0
    */
   setString(name, data) {
     checkDestroy(this.#destroyed);
@@ -637,6 +665,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to retrieve.
    * @returns {string|null} The string if valid, or null.
+   * @since — v1.19.0
    */
   getString(name) {
     checkDestroy(this.#destroyed);
@@ -661,6 +690,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to use.
    * @param {number} data - The number to store.
+   * @since — v1.19.0
    */
   setNumber(name, data) {
     checkDestroy(this.#destroyed);
@@ -677,6 +707,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to retrieve.
    * @returns {number|null} The number or null if invalid.
+   * @since — v1.19.0
    */
   getNumber(name) {
     checkDestroy(this.#destroyed);
@@ -698,6 +729,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to use.
    * @param {boolean} data - The boolean value to store.
+   * @since — v1.19.0
    */
   setBool(name, data) {
     checkDestroy(this.#destroyed);
@@ -714,6 +746,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key to retrieve.
    * @returns {boolean|null} The boolean or null if invalid.
+   * @since — v1.19.0
    */
   getBool(name) {
     checkDestroy(this.#destroyed);
@@ -734,6 +767,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * Removes a value from `localStorage`.
    *
    * @param {string} name - The key to remove.
+   * @since — v1.19.0
    */
   removeItem(name) {
     checkDestroy(this.#destroyed);
@@ -746,6 +780,7 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Clears all data from `localStorage`.
+   * @since — v1.19.0
    */
   clearLocalStorage() {
     checkDestroy(this.#destroyed);
@@ -754,6 +789,7 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Destroys the storage instance by removing the storage event listener.
+   * @since — v1.19.0
    */
   destroy() {
     if (this.#destroyed) return;

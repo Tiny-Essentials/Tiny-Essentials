@@ -63,6 +63,7 @@ class TinyToastNotify {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.11.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -110,6 +111,7 @@ class TinyToastNotify {
    *
    * @returns {HTMLElement} The notification container.
    * @throws {Error} If the container is not a valid HTMLElement.
+   * @since — v1.11.0
    */
   getContainer() {
     checkDestroy(this.#destroyed);
@@ -124,6 +126,7 @@ class TinyToastNotify {
    *
    * @param {string} value - The vertical position to validate.
    * @throws {Error} If the value is not 'top' or 'bottom'.
+   * @since — v1.11.0
    */
   #validateY(value) {
     if (!['top', 'bottom'].includes(value)) {
@@ -137,6 +140,7 @@ class TinyToastNotify {
    *
    * @param {string} value - The horizontal position to validate.
    * @throws {Error} If the value is not one of the accepted directions.
+   * @since — v1.11.0
    */
   #validateX(value) {
     if (!['left', 'right', 'center'].includes(value)) {
@@ -153,6 +157,7 @@ class TinyToastNotify {
    * @param {number} value - The number to validate.
    * @param {string} name - The name of the parameter (used for error messaging).
    * @throws {Error} If the number is invalid.
+   * @since — v1.11.0
    */
   #validateTiming(value, name) {
     if (typeof value !== 'number' || value < 0 || !Number.isFinite(value)) {
@@ -166,6 +171,7 @@ class TinyToastNotify {
    * Returns the current vertical position.
    *
    * @returns {'top'|'bottom'} The vertical direction of the notification container.
+   * @since — v1.11.0
    */
   getY() {
     checkDestroy(this.#destroyed);
@@ -178,6 +184,7 @@ class TinyToastNotify {
    *
    * @param {'top'|'bottom'} value - The vertical direction to set.
    * @throws {Error} If the value is invalid.
+   * @since — v1.11.0
    */
   setY(value) {
     checkDestroy(this.#destroyed);
@@ -193,6 +200,7 @@ class TinyToastNotify {
    * Returns the current horizontal position.
    *
    * @returns {'left'|'right'|'center'} The horizontal direction of the notification container.
+   * @since — v1.11.0
    */
   getX() {
     checkDestroy(this.#destroyed);
@@ -205,6 +213,7 @@ class TinyToastNotify {
    *
    * @param {'left'|'right'|'center'} value - The horizontal direction to set.
    * @throws {Error} If the value is invalid.
+   * @since — v1.11.0
    */
   setX(value) {
     checkDestroy(this.#destroyed);
@@ -220,6 +229,7 @@ class TinyToastNotify {
    * Returns the base duration for displaying the notification.
    *
    * @returns {number} Base time (in milliseconds) that a notification stays on screen.
+   * @since — v1.11.0
    */
   getBaseDuration() {
     checkDestroy(this.#destroyed);
@@ -231,6 +241,7 @@ class TinyToastNotify {
    *
    * @param {number} value - Base display time in milliseconds.
    * @throws {Error} If the value is not a valid non-negative finite number.
+   * @since — v1.11.0
    */
   setBaseDuration(value) {
     checkDestroy(this.#destroyed);
@@ -242,6 +253,7 @@ class TinyToastNotify {
    * Returns the extra display time added per character.
    *
    * @returns {number} Extra time (in milliseconds) per character in the notification.
+   * @since — v1.11.0
    */
   getExtraPerChar() {
     checkDestroy(this.#destroyed);
@@ -253,6 +265,7 @@ class TinyToastNotify {
    *
    * @param {number} value - Extra time in milliseconds per character.
    * @throws {Error} If the value is not a valid non-negative finite number.
+   * @since — v1.11.0
    */
   setExtraPerChar(value) {
     checkDestroy(this.#destroyed);
@@ -264,6 +277,7 @@ class TinyToastNotify {
    * Returns the fade-out duration.
    *
    * @returns {number} Time (in milliseconds) used for fade-out transition.
+   * @since — v1.11.0
    */
   getFadeOutDuration() {
     checkDestroy(this.#destroyed);
@@ -275,6 +289,7 @@ class TinyToastNotify {
    *
    * @param {number} value - Fade-out duration in milliseconds.
    * @throws {Error} If the value is not a valid non-negative finite number.
+   * @since — v1.11.0
    */
   setFadeOutDuration(value) {
     checkDestroy(this.#destroyed);
@@ -294,6 +309,7 @@ class TinyToastNotify {
    * }
    *
    * @param {NotifyData} data
+   * @since — v1.11.0
    */
   show(data) {
     checkDestroy(this.#destroyed);
@@ -412,6 +428,7 @@ class TinyToastNotify {
    * such as when unloading a page or switching views in a single-page app.
    *
    * @returns {void}
+   * @since — v1.11.0
    */
   destroy() {
     if (this.#destroyed) return;

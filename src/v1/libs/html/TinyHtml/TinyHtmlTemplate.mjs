@@ -31,7 +31,10 @@ class TinyHtmlTemplate extends TinyHtml {
   /** @type {Set<string>} */
   #mainClass = new Set();
 
-  /** @returns {TinyHtmlT} */
+  /**
+   * @returns {TinyHtmlT}
+   * @since — v1.24.1
+   */
   get el() {
     // @ts-ignore
     return this.get(0);
@@ -40,6 +43,7 @@ class TinyHtmlTemplate extends TinyHtml {
   /**
    * Updates the element's `className` attribute by combining
    * the current set of classes with the main class.
+   * @since — v1.24.1
    */
   #setClassString() {
     const classes =
@@ -55,6 +59,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * Ensures a given value is a valid ClassSetter.
    * @param {ClassSetter} value
    * @returns {Set<string>}
+   * @since — v1.24.1
    */
   static #normalizeClasses(value) {
     if (typeof value === 'string') {
@@ -76,6 +81,7 @@ class TinyHtmlTemplate extends TinyHtml {
   /**
    * Returns the combined list of all classes (regular + main).
    * @returns {string[]}
+   * @since — v1.24.1
    */
   get fullClass() {
     return [...Array.from(this.#classes), ...Array.from(this.#mainClass)];
@@ -84,6 +90,7 @@ class TinyHtmlTemplate extends TinyHtml {
   /**
    * Gets the current list of CSS classes applied to this element.
    * @returns {string[]}
+   * @since — v1.24.1
    */
   get classes() {
     return [...Array.from(this.#classes)];
@@ -93,6 +100,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * Sets the list of CSS classes applied to this element.
    * Automatically updates the element's `className` attribute.
    * @param {ClassSetter} value
+   * @since — v1.24.1
    */
   set classes(value) {
     this.#classes = TinyHtmlTemplate.#normalizeClasses(value);
@@ -103,6 +111,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * Gets the main CSS class applied to this element.
    * This class is always present in addition to the regular classes.
    * @returns {string[]}
+   * @since — v1.24.1
    */
   get mainClass() {
     return [...Array.from(this.#mainClass)];
@@ -112,6 +121,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * Sets the main CSS class applied to this element.
    * Automatically updates the element's `className` attribute.
    * @param {ClassSetter} value
+   * @since — v1.24.1
    */
   set mainClass(value) {
     this.#mainClass = TinyHtmlTemplate.#normalizeClasses(value);
@@ -134,6 +144,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * Add one or more CSS classes to the element.
    * @param {...string|string[]} tags
    * @returns {this}
+   * @since — v1.24.1
    */
   addClass(...tags) {
     for (const tag of tags.flat()) {
@@ -149,6 +160,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * Remove one or more CSS classes from the element.
    * @param {...string|string[]} tags
    * @returns {this}
+   * @since — v1.24.1
    */
   removeClass(...tags) {
     for (const tag of tags.flat()) {
@@ -165,6 +177,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * @param {string} tag - The class name to toggle.
    * @param {boolean} [force] - When `true`, adds the class; when `false`, removes it.
    * @returns {boolean} `true` if the class is present after toggling.
+   * @since — v1.24.1
    */
   toggleClass(tag, force) {
     if (typeof tag !== 'string')
@@ -184,6 +197,7 @@ class TinyHtmlTemplate extends TinyHtml {
    * @param {string} oldClass - The class to replace.
    * @param {string} newClass - The new class to add.
    * @returns {boolean} True if the replacement occurred, false otherwise.
+   * @since — v1.24.1
    */
   replaceClass(oldClass, newClass) {
     if (typeof oldClass !== 'string' || typeof newClass !== 'string')
@@ -198,6 +212,7 @@ class TinyHtmlTemplate extends TinyHtml {
   /**
    * Clears all CSS classes from the element.
    * @returns {this}
+   * @since — v1.24.1
    */
   resetClasses() {
     this.#classes.clear();

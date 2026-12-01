@@ -61,6 +61,9 @@ import { requestNotificationPermission } from './utils.mjs';
  */
 class TinyPushManager {
   static #PUSH_TYPE = PUSH_TYPE;
+  /**
+   * @since — v1.29.0
+   */
   static get PUSH_TYPE() {
     return TinyPushManager.#PUSH_TYPE;
   }
@@ -74,6 +77,7 @@ class TinyPushManager {
   /**
    * Reports whether the browser exposes the Push API.
    * @returns {boolean} `true` when the Push API is available.
+   * @since — v1.29.0
    */
   static isSupported() {
     return (
@@ -84,7 +88,10 @@ class TinyPushManager {
     );
   }
 
-  /** @returns {NotificationPermission} The current permission. */
+  /**
+   * @returns {NotificationPermission} The current permission.
+   * @since — v1.29.0
+   */
   static get permission() {
     return TinyPushManager.isSupported() ? Notification.permission : 'denied';
   }
@@ -94,6 +101,7 @@ class TinyPushManager {
    *
    * @returns {Promise<NotificationPermission>} The resulting permission.
    * @throws {Error} If the Push API is not supported.
+   * @since — v1.29.0
    */
   static async requestPermission() {
     if (!TinyPushManager.isSupported()) {
@@ -108,6 +116,7 @@ class TinyPushManager {
    * @param {string} base64 - The VAPID public key.
    * @returns {BufferSource} The decoded key.
    * @throws {TypeError} If `base64` is not a non-empty string.
+   * @since — v1.29.0
    */
   static decodeVapidKey(base64) {
     if (typeof base64 !== 'string' || base64 === '') {
@@ -182,7 +191,10 @@ class TinyPushManager {
     this.#onChange = onChange ?? null;
   }
 
-  /** @returns {TinyPushState} A frozen snapshot of the current state. */
+  /**
+   * @returns {TinyPushState} A frozen snapshot of the current state.
+   * @since — v1.29.0
+   */
   get state() {
     return Object.freeze({ ...this.#state });
   }
@@ -191,6 +203,7 @@ class TinyPushManager {
    * Returns the current subscription, if any.
    *
    * @returns {Promise<PushSubscription|null>} The subscription or `null`.
+   * @since — v1.29.0
    */
   async getSubscription() {
     if (!TinyPushManager.isSupported()) return null;
@@ -203,6 +216,7 @@ class TinyPushManager {
    * @param {PushSubscriptionOptionsInit} [options] - Extra options merged into `subscribe`.
    * @returns {Promise<PushSubscription>} The active subscription.
    * @throws {Error} If the permission is denied or the browser rejects the subscription.
+   * @since — v1.29.0
    */
   async subscribe(options = {}) {
     if (!TinyPushManager.isSupported()) {
@@ -237,6 +251,7 @@ class TinyPushManager {
    * Removes the subscription locally and on the backend.
    *
    * @returns {Promise<boolean>} `true` when a subscription was removed.
+   * @since — v1.29.0
    */
   async unsubscribe() {
     const subscription = await this.getSubscription();
@@ -264,6 +279,7 @@ class TinyPushManager {
    * Re-uploads the current subscription. Call it after a `pushsubscriptionchange`.
    *
    * @returns {Promise<PushSubscription|null>} The refreshed subscription.
+   * @since — v1.29.0
    */
   async syncWithServer() {
     const subscription = await this.getSubscription();
@@ -279,6 +295,7 @@ class TinyPushManager {
    * @param {PushSubscription} subscription - The subscription to upload.
    * @returns {Promise<void>} A promise that resolves once the upload finishes.
    * @throws {Error} If the backend responds with a non-2xx status.
+   * @since — v1.29.0
    */
   async #upload(subscription) {
     if (!this.#endpoints.subscribe) return;
@@ -299,6 +316,7 @@ class TinyPushManager {
    *
    * @param {Partial<TinyPushState>} patch - The fields to merge.
    * @returns {void} Nothing is returned; the state is updated in place.
+   * @since — v1.29.0
    */
   #setState(patch) {
     this.#state = { ...this.#state, ...patch };

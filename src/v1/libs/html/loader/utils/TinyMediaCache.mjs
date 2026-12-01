@@ -115,6 +115,7 @@ class TinyMediaCache {
   /**
    * The number of failed lookups recorded by this cache.
    * @returns {number} The current miss count.
+   * @since — v1.29.1
    */
   get misses() {
     return this.#misses;
@@ -123,6 +124,7 @@ class TinyMediaCache {
   /**
    * Whether the query string is ignored when building cache keys.
    * @returns {boolean} True when the query string is ignored.
+   * @since — v1.29.1
    */
   get ignoreSearch() {
     return this.#ignoreSearch;
@@ -131,6 +133,7 @@ class TinyMediaCache {
   /**
    * The cleanup strategy applied when an entry reaches zero references.
    * @returns {MediaCacheStrategy} The active cleanup strategy used by the cache.
+   * @since — v1.29.1
    */
   get strategy() {
     return this.#strategy;
@@ -139,6 +142,7 @@ class TinyMediaCache {
   /**
    * The entry lifetime in milliseconds.
    * @returns {number} The entry lifetime in milliseconds (0 = never expires).
+   * @since — v1.29.1
    */
   get ttl() {
     return this.#ttl;
@@ -147,6 +151,7 @@ class TinyMediaCache {
   /**
    * The maximum number of entries allowed in this cache.
    * @returns {number} The maximum number of entries.
+   * @since — v1.29.1
    */
   get maxItems() {
     return this.#maxItems;
@@ -155,6 +160,7 @@ class TinyMediaCache {
   /**
    * The maximum size in bytes allowed in this cache.
    * @returns {number} The maximum size in bytes.
+   * @since — v1.29.1
    */
   get maxBytes() {
     return this.#maxBytes;
@@ -163,6 +169,7 @@ class TinyMediaCache {
   /**
    * The number of entries evicted by the limit enforcement.
    * @returns {number} The current eviction count.
+   * @since — v1.29.1
    */
   get evictions() {
     return this.#evictions;
@@ -228,6 +235,7 @@ class TinyMediaCache {
   /**
    * A read-only snapshot of the shared blob registry.
    * @returns {Array<{ key: string, objectUrl: string, refs: number, size: number }>} One record per cached blob.
+   * @since — v1.29.1
    */
   static get registry() {
     return Array.from(TinyMediaCache.#blobs, ([key, record]) => ({ key, ...record }));
@@ -236,6 +244,7 @@ class TinyMediaCache {
   /**
    * Every live cache instance.
    * @returns {TinyMediaCache[]}
+   * @since — v1.29.1
    */
   static get instances() {
     return Array.from(TinyMediaCache.#instances);
@@ -244,6 +253,7 @@ class TinyMediaCache {
   /**
    * The number of blobs held by the shared registry.
    * @returns {number}
+   * @since — v1.29.1
    */
   static get size() {
     return TinyMediaCache.#blobs.size;
@@ -252,6 +262,7 @@ class TinyMediaCache {
   /**
    * The total number of bytes held by the shared registry.
    * @returns {number}
+   * @since — v1.29.1
    */
   static get bytes() {
     let total = 0;
@@ -266,6 +277,7 @@ class TinyMediaCache {
    * @param {string} url - The media URL.
    * @param {boolean} [ignoreSearch] - Whether the query string is ignored.
    * @returns {boolean}
+   * @since — v1.29.1
    */
   static has(url, ignoreSearch = false) {
     return TinyMediaCache.#blobs.has(TinyMediaCache.#normalize(url, ignoreSearch));
@@ -274,6 +286,7 @@ class TinyMediaCache {
   /**
    * Revokes every object URL in the shared registry.
    * @returns {void}
+   * @since — v1.29.1
    */
   static clear() {
     for (const record of TinyMediaCache.#blobs.values()) {
@@ -285,6 +298,7 @@ class TinyMediaCache {
   /**
    * Destroys every live cache instance.
    * @returns {void}
+   * @since — v1.29.1
    */
   static destroyAll() {
     for (const instance of Array.from(TinyMediaCache.#instances)) {
@@ -295,6 +309,7 @@ class TinyMediaCache {
   /**
    * The number of entries currently stored in this cache instance.
    * @returns {number} The number of entries in this cache.
+   * @since — v1.29.1
    */
   get size() {
     return this.#entries.size;
@@ -303,6 +318,7 @@ class TinyMediaCache {
   /**
    * The number of children's currently stored in this cache instance.
    * @returns {number} The number of children's in this cache.
+   * @since — v1.29.1
    */
   get links() {
     return this.#children.size;
@@ -310,6 +326,7 @@ class TinyMediaCache {
 
   /**
    * @returns {number} The total size in bytes held by this cache.
+   * @since — v1.29.1
    */
   get bytes() {
     let total = 0;
@@ -322,6 +339,7 @@ class TinyMediaCache {
   /**
    * Indicates whether the cache instance has been destroyed.
    * @returns {boolean} True if the cache was destroyed, false otherwise.
+   * @since — v1.29.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -330,6 +348,7 @@ class TinyMediaCache {
   /**
    * Returns a snapshot of the cache's internal performance counters.
    * @returns {MediaCacheStats} A snapshot of the cache counters.
+   * @since — v1.29.1
    */
   get stats() {
     let refs = 0;
@@ -352,6 +371,7 @@ class TinyMediaCache {
   /**
    * A read-only snapshot of every entry held by this cache.
    * @returns {MediaCacheEntry[]} A shallow copy of the entries.
+   * @since — v1.29.1
    */
   entries() {
     this.#assertAlive();
@@ -372,6 +392,7 @@ class TinyMediaCache {
    * @throws {TypeError} If `blob` is not a Blob.
    * @throws {TypeError} If `parent` is neither a string nor null.
    * @throws {Error} If the cache was destroyed.
+   * @since — v1.29.1
    */
   set(url, blob, pinned = false, metadata = {}, parent = null) {
     this.#assertAlive();
@@ -419,6 +440,7 @@ class TinyMediaCache {
    * Reads an entry without changing its reference count.
    * @param {string} url - The media URL.
    * @returns {MediaCacheEntry|null}
+   * @since — v1.29.1
    */
   get(url) {
     this.#assertAlive();
@@ -442,6 +464,7 @@ class TinyMediaCache {
    * Checks whether a live entry exists for the given URL.
    * @param {string} url - The media URL.
    * @returns {boolean} True when a non-expired entry exists.
+   * @since — v1.29.1
    */
   has(url) {
     this.#assertAlive();
@@ -453,6 +476,7 @@ class TinyMediaCache {
    * Increments the reference count of an entry.
    * @param {string} url - The media URL.
    * @returns {MediaCacheEntry|null} The acquired entry, or null when missing.
+   * @since — v1.29.1
    */
   acquire(url) {
     this.#assertAlive();
@@ -468,6 +492,7 @@ class TinyMediaCache {
    * Decrements the reference count and applies the cleanup strategy.
    * @param {string} url - The media URL.
    * @returns {boolean} True when the entry was released.
+   * @since — v1.29.1
    */
   release(url) {
     this.#assertAlive();
@@ -488,6 +513,7 @@ class TinyMediaCache {
    * entry is the last child of a parent, the parent is removed as well.
    * @param {string} url - The media URL.
    * @returns {boolean} True when an entry was removed.
+   * @since — v1.29.1
    */
   delete(url) {
     this.#assertAlive();
@@ -498,6 +524,7 @@ class TinyMediaCache {
    * The keys of the entries owned by the given key.
    * @param {string} url - The media URL of the owner.
    * @returns {string[]} The normalized keys of the children, in insertion order.
+   * @since — v1.29.1
    */
   children(url) {
     return Array.from(this.#children.get(this.#key(url)) ?? []);
@@ -510,6 +537,7 @@ class TinyMediaCache {
    * @param {boolean} cascade - Whether removing the last child also removes the parent.
    * @returns {boolean} True when an entry was removed.
    * @throws {TypeError} If `key` is not a string or `cascade` is not a boolean.
+   * @since — v1.29.1
    */
   #discard(key, cascade) {
     if (typeof key !== 'string') {
@@ -550,6 +578,7 @@ class TinyMediaCache {
    * @param {string} child - The normalized key of the child.
    * @returns {void}
    * @throws {TypeError} If `parent` or `child` is not a string.
+   * @since — v1.29.1
    */
   #link(parent, child) {
     if (typeof parent !== 'string') {
@@ -574,6 +603,7 @@ class TinyMediaCache {
    * @returns {MediaCacheEntry|null} The live entry, or null when absent or expired.
    * @throws {TypeError} If `url` is not a string.
    * @throws {Error} If the cache was destroyed.
+   * @since — v1.29.1
    */
   peek(url) {
     this.#assertAlive();
@@ -592,6 +622,7 @@ class TinyMediaCache {
    * @param {string} url - The media URL.
    * @param {boolean} [value] - The new pinned state.
    * @returns {boolean} True when the entry exists.
+   * @since — v1.29.1
    */
   pin(url, value = true) {
     this.#assertAlive();
@@ -609,6 +640,7 @@ class TinyMediaCache {
   /**
    * Removes every expired entry.
    * @returns {number} The number of removed entries.
+   * @since — v1.29.1
    */
   prune() {
     this.#assertAlive();
@@ -630,6 +662,7 @@ class TinyMediaCache {
   /**
    * Removes every entry, regardless of its reference count.
    * @returns {void}
+   * @since — v1.29.1
    */
   clear() {
     this.#assertAlive();
@@ -643,6 +676,7 @@ class TinyMediaCache {
   /**
    * Detaches this instance from the shared registry.
    * @returns {void}
+   * @since — v1.29.1
    */
   destroy() {
     if (this.#destroyed) {
@@ -661,6 +695,7 @@ class TinyMediaCache {
    * Evicts the least recently used entries until both the quantity limit
    * and the byte limit are respected.
    * @returns {void}
+   * @since — v1.29.1
    */
   #enforceLimit() {
     if (this.#entries.size <= this.#maxItems && this.bytes <= this.#maxBytes) {
@@ -689,6 +724,7 @@ class TinyMediaCache {
    * @param {MediaCacheEntry} entry - The entry to test.
    * @returns {boolean} True when the entry has expired.
    * @throws {TypeError} If `entry` is not an object.
+   * @since — v1.29.1
    */
   #isExpired(entry) {
     if (entry === null || typeof entry !== 'object') {
@@ -701,6 +737,7 @@ class TinyMediaCache {
    * Builds the normalized cache key for a URL.
    * @param {string} url - The media URL.
    * @returns {string} The normalized cache key.
+   * @since — v1.29.1
    */
   #key(url) {
     return TinyMediaCache.#normalize(url, this.#ignoreSearch);
@@ -710,6 +747,7 @@ class TinyMediaCache {
    * Ensures the cache has not been destroyed before performing an operation.
    * @returns {void}
    * @throws {Error} If the cache was destroyed.
+   * @since — v1.29.1
    */
   #assertAlive() {
     if (this.#destroyed) {
@@ -724,6 +762,7 @@ class TinyMediaCache {
    * @returns {string} The normalized cache key.
    * @throws {TypeError} If `url` is not a string.
    * @throws {TypeError} If `ignoreSearch` is not a boolean.
+   * @since — v1.29.1
    */
   static #normalize(url, ignoreSearch) {
     if (typeof url !== 'string') {
@@ -746,6 +785,7 @@ class TinyMediaCache {
    * @param {Blob} blob - The blob to register.
    * @returns {MediaCacheRecord} The shared registry record.
    * @throws {TypeError} If `key` is not a string or `blob` is not a Blob.
+   * @since — v1.29.1
    */
   static #acquire(key, blob) {
     if (typeof key !== 'string') {
@@ -774,6 +814,7 @@ class TinyMediaCache {
    * @param {string} key - The normalized cache key.
    * @returns {void}
    * @throws {TypeError} If `key` is not a string.
+   * @since — v1.29.1
    */
   static #release(key) {
     if (typeof key !== 'string') {

@@ -72,6 +72,7 @@ class TinyTableDb {
   /**
    * Name of the object store that backs this table.
    * @returns {string}
+   * @since — v1.29.0
    */
   get storeName() {
     return this.#storeName;
@@ -80,6 +81,7 @@ class TinyTableDb {
   /**
    * Whether the in-memory cache was already hydrated from IndexedDB.
    * @returns {boolean}
+   * @since — v1.29.0
    */
   get isReady() {
     return this.#hydrated;
@@ -97,6 +99,7 @@ class TinyTableDb {
    * Loads every persisted value into the in-memory cache.
    * Safe to call multiple times, the work happens only once.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   hydrate() {
     this.#ready ??= this.#hydrate();
@@ -107,6 +110,7 @@ class TinyTableDb {
    * Runs an operation with exclusive access to the in-memory cache.
    * @param {() => Promise<void>} operation - The operation to run.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   _action(operation) {
     return this.#actionQueue.enqueue(operation);
@@ -116,6 +120,7 @@ class TinyTableDb {
    * Runs a write operation with exclusive access to the object store.
    * @param {() => Promise<void>} operation - The operation to run.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   _write(operation) {
     return this.#writeQueue.enqueue(operation);
@@ -125,6 +130,7 @@ class TinyTableDb {
    * Persists a single record.
    * @param {TinyTableDbRecord<TableValue, unknown>|TinySetDbRecord<TableValue>} record - The record to persist.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async _persist(record) {
     const database = await this.#openDatabase();
@@ -140,6 +146,7 @@ class TinyTableDb {
    * Deletes a single record by its key.
    * @param {TableValue} key - The key to delete.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async _remove(key) {
     const database = await this.#openDatabase();
@@ -154,6 +161,7 @@ class TinyTableDb {
   /**
    * Deletes every record from the object store.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async _clear() {
     const database = await this.#openDatabase();
@@ -168,6 +176,7 @@ class TinyTableDb {
   /**
    * Reads every stored value into the cache.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async #hydrate() {
     const database = await this.#openDatabase();
@@ -181,6 +190,7 @@ class TinyTableDb {
    * @abstract
    * @param {(TinyTableDbRecord<TableValue, unknown>|TinySetDbRecord<TableValue>)[]} records - The persisted records.
    * @returns {void}
+   * @since — v1.29.0
    */
   _load(records) {
     throw new Error(`The "_load" method of "${this.constructor.name}" is not implemented.`);
@@ -191,6 +201,7 @@ class TinyTableDb {
    * @param {IDBDatabase} database - The open database connection.
    * @param {string} storeName - Name of the object store to read.
    * @returns {Promise<TinyTableDbRecord<TableValue, unknown>[]>} Every record currently stored.
+   * @since — v1.29.0
    */
   static #readAll(database, storeName) {
     return new Promise((resolve, reject) => {
@@ -270,6 +281,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Number of values currently held in the in-memory cache.
    * @returns {number}
+   * @since — v1.29.0
    */
   get size() {
     return this.#cache.size;
@@ -281,6 +293,7 @@ class TinySetDb extends TinyTableDb {
    * @returns {Promise<boolean>} `true` when the value was already logged.
    * @throws {TypeError} If `value` is not a non-empty string.
    * @throws {TypeError} If the table validator rejects the value.
+   * @since — v1.29.0
    */
   async has(value) {
     assertNonEmptyString(value);
@@ -299,6 +312,7 @@ class TinySetDb extends TinyTableDb {
    * @returns {Promise<boolean>} `true` when the value was added, `false` when it already existed.
    * @throws {TypeError} If `value` is not a non-empty string.
    * @throws {TypeError} If the table validator rejects the value.
+   * @since — v1.29.0
    */
   async add(value) {
     assertNonEmptyString(value);
@@ -320,6 +334,7 @@ class TinySetDb extends TinyTableDb {
    * @returns {Promise<boolean>} `true` when the value existed and was removed.
    * @throws {TypeError} If `value` is not a non-empty string.
    * @throws {TypeError} If the table validator rejects the value.
+   * @since — v1.29.0
    */
   async delete(value) {
     assertNonEmptyString(value);
@@ -338,6 +353,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Removes every value from both the cache and the object store.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async clear() {
     await this.hydrate();
@@ -350,6 +366,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Returns a snapshot of every stored value.
    * @returns {Promise<Value[]>} A new array with the current values.
+   * @since — v1.29.0
    */
   async toArray() {
     await this.hydrate();
@@ -359,6 +376,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Serialization hook used by `JSON.stringify`.
    * @returns {Promise<Value[]>} A new array with the current values.
+   * @since — v1.29.0
    */
   async toJSON() {
     return this.toArray();
@@ -367,6 +385,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Iterates over the stored values.
    * @returns {AsyncGenerator<Value, void, void>} An async generator of values.
+   * @since — v1.29.0
    */
   async *values() {
     await this.hydrate();
@@ -378,6 +397,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Alias of {@link TinySetDb#values}, mirroring `Set.prototype.keys`.
    * @returns {AsyncGenerator<Value, void, void>} An async generator of values.
+   * @since — v1.29.0
    */
   keys() {
     return this.values();
@@ -386,6 +406,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Iterates over `[value, value]` pairs, mirroring `Set.prototype.entries`.
    * @returns {AsyncGenerator<[Value, Value], void, void>} An async generator of pairs.
+   * @since — v1.29.0
    */
   async *entries() {
     for await (const value of this.values()) {
@@ -407,6 +428,7 @@ class TinySetDb extends TinyTableDb {
    * @param {unknown} [thisArg] - Value used as `this` inside the callback.
    * @returns {Promise<void>}
    * @throws {TypeError} If `callbackFn` is not a function.
+   * @since — v1.29.0
    */
   async forEach(callbackFn, thisArg) {
     if (typeof callbackFn !== 'function') {
@@ -422,6 +444,7 @@ class TinySetDb extends TinyTableDb {
    * Returns a new native `Set` with the values of this set and every source.
    * @param {...TinySetDbSource<Value>} sources - Extra value sources.
    * @returns {Promise<Set<Value>>} A new native `Set`.
+   * @since — v1.29.0
    */
   async union(...sources) {
     await this.hydrate();
@@ -437,6 +460,7 @@ class TinySetDb extends TinyTableDb {
    * Returns a new native `Set` with the values present in both sets.
    * @param {TinySetDbSource<Value>} other - The other value source.
    * @returns {Promise<Set<Value>>} A new native `Set`.
+   * @since — v1.29.0
    */
   async intersection(other) {
     const values = await TinySetDb.#resolveValues(other);
@@ -452,6 +476,7 @@ class TinySetDb extends TinyTableDb {
    * Returns a new native `Set` with the values of this set that are not in `other`.
    * @param {TinySetDbSource<Value>} other - The other value source.
    * @returns {Promise<Set<Value>>} A new native `Set`.
+   * @since — v1.29.0
    */
   async difference(other) {
     const values = await TinySetDb.#resolveValues(other);
@@ -467,6 +492,7 @@ class TinySetDb extends TinyTableDb {
    * Returns a new native `Set` with the values present in only one of the sets.
    * @param {TinySetDbSource<Value>} other - The other value source.
    * @returns {Promise<Set<Value>>} A new native `Set`.
+   * @since — v1.29.0
    */
   async symmetricDifference(other) {
     const values = await TinySetDb.#resolveValues(other);
@@ -485,6 +511,7 @@ class TinySetDb extends TinyTableDb {
    * Checks whether every value of this set exists in `other`.
    * @param {TinySetDbSource<Value>} other - The other value source.
    * @returns {Promise<boolean>} `true` when this set is a subset of `other`.
+   * @since — v1.29.0
    */
   async isSubsetOf(other) {
     const values = await TinySetDb.#resolveValues(other);
@@ -499,6 +526,7 @@ class TinySetDb extends TinyTableDb {
    * Checks whether every value of `other` exists in this set.
    * @param {TinySetDbSource<Value>} other - The other value source.
    * @returns {Promise<boolean>} `true` when this set is a superset of `other`.
+   * @since — v1.29.0
    */
   async isSupersetOf(other) {
     const values = await TinySetDb.#resolveValues(other);
@@ -513,6 +541,7 @@ class TinySetDb extends TinyTableDb {
    * Checks whether this set and `other` share no values.
    * @param {TinySetDbSource<Value>} other - The other value source.
    * @returns {Promise<boolean>} `true` when the sets are disjoint.
+   * @since — v1.29.0
    */
   async isDisjointFrom(other) {
     const values = await TinySetDb.#resolveValues(other);
@@ -527,6 +556,7 @@ class TinySetDb extends TinyTableDb {
    * Populates the in-memory cache from the persisted records.
    * @param {TinySetDbRecord<Value>[]} records - The persisted records.
    * @returns {void}
+   * @since — v1.29.0
    */
   _load(records) {
     for (const record of records.sort((a, b) => a.timestamp - b.timestamp)) {
@@ -540,6 +570,7 @@ class TinySetDb extends TinyTableDb {
    * @param {TinySetDbSource<Value>} source - The value source to normalize.
    * @returns {Promise<Set<Value>>} A native `Set` with the same values.
    * @throws {TypeError} If `source` is not a `TinySetDb`, a `Set` or an array.
+   * @since — v1.29.0
    */
   static async #resolveValues(source) {
     if (source instanceof TinySetDb) {
@@ -559,6 +590,7 @@ class TinySetDb extends TinyTableDb {
    * @param {Value} value - The candidate value.
    * @returns {void}
    * @throws {TypeError} If the validator rejects the value.
+   * @since — v1.29.0
    */
   #assertAccepted(value) {
     if (this.#validate === null) return;
@@ -641,6 +673,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Number of entries currently held in the in-memory cache.
    * @returns {number}
+   * @since — v1.29.0
    */
   get size() {
     return this.#cache.size;
@@ -651,6 +684,7 @@ class TinyMapDb extends TinyTableDb {
    * @param {Key} key - The key to look up.
    * @returns {Promise<boolean>} `true` when the key exists.
    * @throws {TypeError} If `key` is not a non-empty string.
+   * @since — v1.29.0
    */
   async has(key) {
     assertNonEmptyString(key, 'key');
@@ -667,6 +701,7 @@ class TinyMapDb extends TinyTableDb {
    * @param {Key} key - The key to look up.
    * @returns {Promise<Value|undefined>} The stored value, or `undefined` when absent.
    * @throws {TypeError} If `key` is not a non-empty string.
+   * @since — v1.29.0
    */
   async get(key) {
     assertNonEmptyString(key, 'key');
@@ -685,6 +720,7 @@ class TinyMapDb extends TinyTableDb {
    * @returns {Promise<this>} The same instance, allowing chained calls.
    * @throws {TypeError} If `key` is not a non-empty string.
    * @throws {TypeError} If the table validator rejects the entry.
+   * @since — v1.29.0
    */
   async set(key, value) {
     assertNonEmptyString(key, 'key');
@@ -702,6 +738,7 @@ class TinyMapDb extends TinyTableDb {
    * @param {Key} key - The key to remove.
    * @returns {Promise<boolean>} `true` when the key existed and was removed.
    * @throws {TypeError} If `key` is not a non-empty string.
+   * @since — v1.29.0
    */
   async delete(key) {
     assertNonEmptyString(key, 'key');
@@ -719,6 +756,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Removes every entry from both the cache and the object store.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async clear() {
     await this.hydrate();
@@ -731,6 +769,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Returns a snapshot of every stored entry.
    * @returns {Promise<Array<[Key, Value]>>} A new array with the current entries.
+   * @since — v1.29.0
    */
   async toArray() {
     await this.hydrate();
@@ -740,6 +779,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Serialization hook used by `JSON.stringify`.
    * @returns {Promise<Array<[Key, Value]>>} A new array with the current entries.
+   * @since — v1.29.0
    */
   async toJSON() {
     return this.toArray();
@@ -748,6 +788,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Iterates over the stored keys.
    * @returns {AsyncGenerator<Key, void, void>} An async generator of keys.
+   * @since — v1.29.0
    */
   async *keys() {
     await this.hydrate();
@@ -759,6 +800,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Iterates over the stored values.
    * @returns {AsyncGenerator<Value, void, void>} An async generator of values.
+   * @since — v1.29.0
    */
   async *values() {
     await this.hydrate();
@@ -770,6 +812,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Iterates over the stored entries.
    * @returns {AsyncGenerator<[Key, Value], void, void>} An async generator of entries.
+   * @since — v1.29.0
    */
   async *entries() {
     await this.hydrate();
@@ -792,6 +835,7 @@ class TinyMapDb extends TinyTableDb {
    * @param {unknown} [thisArg] - Value used as `this` inside the callback.
    * @returns {Promise<void>}
    * @throws {TypeError} If `callbackFn` is not a function.
+   * @since — v1.29.0
    */
   async forEach(callbackFn, thisArg) {
     if (typeof callbackFn !== 'function') {
@@ -807,6 +851,7 @@ class TinyMapDb extends TinyTableDb {
    * Populates the in-memory cache from the persisted records.
    * @param {TinyMapDbRecord<Key, Value>[]} records - The persisted records.
    * @returns {void}
+   * @since — v1.29.0
    */
   _load(records) {
     for (const record of records.sort((a, b) => a.timestamp - b.timestamp)) {
@@ -820,6 +865,7 @@ class TinyMapDb extends TinyTableDb {
    * @param {Value} value - The candidate value.
    * @returns {void}
    * @throws {TypeError} If the validator rejects the entry.
+   * @since — v1.29.0
    */
   #assertAccepted(key, value) {
     if (this.#validate === null) return;
@@ -940,6 +986,7 @@ class TinySetMapDatabase {
   /**
    * Name of the IndexedDB database in use.
    * @returns {string}
+   * @since — v1.29.0
    */
   get name() {
     return this.#name;
@@ -948,6 +995,7 @@ class TinySetMapDatabase {
   /**
    * Schema version of the IndexedDB database in use.
    * @returns {number}
+   * @since — v1.29.0
    */
   get version() {
     return this.#version;
@@ -956,6 +1004,7 @@ class TinySetMapDatabase {
   /**
    * Names of every table exposed by this database.
    * @returns {string[]}
+   * @since — v1.29.0
    */
   get tableNames() {
     return [...this.#tables.keys()];
@@ -964,6 +1013,7 @@ class TinySetMapDatabase {
   /**
    * Resolves once the connection is open and every table is hydrated.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   get ready() {
     return this.#ready;
@@ -975,6 +1025,7 @@ class TinySetMapDatabase {
    * @returns {TinySetDb<any>} The requested table.
    * @throws {TypeError} If `tableName` is not a non-empty string.
    * @throws {RangeError} If the table was not declared in the constructor.
+   * @since — v1.29.0
    */
   tableSet(tableName) {
     assertNonEmptyString(tableName, 'tableName');
@@ -993,6 +1044,7 @@ class TinySetMapDatabase {
    * @returns {TinyMapDb<any, any>} The requested table.
    * @throws {TypeError} If `tableName` is not a non-empty string.
    * @throws {RangeError} If the table was not declared in the constructor.
+   * @since — v1.29.0
    */
   tableMap(tableName) {
     assertNonEmptyString(tableName, 'tableName');
@@ -1010,6 +1062,7 @@ class TinySetMapDatabase {
    * @param {string} tableName - Name of the table.
    * @returns {boolean} `true` when the table exists.
    * @throws {TypeError} If `tableName` is not a non-empty string.
+   * @since — v1.29.0
    */
   has(tableName) {
     assertNonEmptyString(tableName, 'tableName');
@@ -1019,6 +1072,7 @@ class TinySetMapDatabase {
   /**
    * Closes the underlying connection.
    * @returns {Promise<void>}
+   * @since — v1.29.0
    */
   async close() {
     const database = await this.#connection;
@@ -1030,6 +1084,7 @@ class TinySetMapDatabase {
    * @param {TinyDatabaseTableDefinition} definition - The raw table definition.
    * @returns {Required<TinyDatabaseTableConfig>} The normalized configuration.
    * @throws {TypeError} If the definition is not a string or a valid object.
+   * @since — v1.29.0
    */
   static #normalizeTable(definition) {
     if (typeof definition === 'string') {
@@ -1054,6 +1109,7 @@ class TinySetMapDatabase {
    * @param {string} name - Name of the database.
    * @param {TinyDatabaseNormalizedMigration[]} history - Normalized migrations, in order.
    * @returns {Promise<IDBDatabase>} The open database connection.
+   * @since — v1.29.0
    */
   static #openDatabase(name, history) {
     return new Promise((resolve, reject) => {
@@ -1088,6 +1144,7 @@ class TinySetMapDatabase {
    * @param {IDBDatabase} database - The database being upgraded.
    * @param {TinyDatabaseNormalizedMigration} migration - The normalized migration.
    * @returns {void}
+   * @since — v1.29.0
    */
   static #applyMigration(database, migration) {
     for (const name of migration.delete) {
@@ -1111,6 +1168,7 @@ class TinySetMapDatabase {
    * @throws {TypeError} If the migration is not an object.
    * @throws {TypeError} If `create` is not an array of table definitions.
    * @throws {TypeError} If `delete` is not an array of non-empty strings.
+   * @since — v1.29.0
    */
   static #normalizeMigration(migration, index) {
     if (typeof migration !== 'object' || migration === null) {
@@ -1141,6 +1199,7 @@ class TinySetMapDatabase {
    * @param {TinyDatabaseNormalizedMigration[]} history - Normalized migrations, in order.
    * @returns {Map<string, Required<TinyDatabaseTableConfig>>} The final schema, keyed by table name.
    * @throws {Error} If a table is created twice without being dropped in between.
+   * @since — v1.29.0
    */
   static #resolveSchema(history) {
     /** @type {Map<string, Required<TinyDatabaseTableConfig>>} */

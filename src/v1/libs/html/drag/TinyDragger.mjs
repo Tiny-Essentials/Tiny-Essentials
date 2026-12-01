@@ -196,6 +196,7 @@ class TinyDragger {
 
   /**
    * Enables the drag functionality.
+   * @since — v1.12.0
    */
   enable() {
     checkDestroy(this.#destroyed);
@@ -205,6 +206,7 @@ class TinyDragger {
 
   /**
    * Disables the drag functionality.
+   * @since — v1.12.0
    */
   disable() {
     checkDestroy(this.#destroyed);
@@ -216,6 +218,7 @@ class TinyDragger {
    * Adds an element to be considered for collision detection.
    * @param {HTMLElement} element - The element to track collisions with.
    * @throws {Error} If the element is not a valid HTMLElement.
+   * @since — v1.12.0
    */
   addCollidable(element) {
     checkDestroy(this.#destroyed);
@@ -228,6 +231,7 @@ class TinyDragger {
    * Removes a collidable element from the tracking list.
    * @param {HTMLElement} element - The element to remove.
    * @throws {Error} If the element is not a valid HTMLElement.
+   * @since — v1.12.0
    */
   removeCollidable(element) {
     checkDestroy(this.#destroyed);
@@ -244,6 +248,7 @@ class TinyDragger {
    * @param {number[]|false} [param0.collidePattern=false] - Vibration on collision.
    * @param {number[]|false} [param0.movePattern=false] - Vibration during movement.
    * @throws {Error} If any pattern is not false or an array of numbers.
+   * @since — v1.12.0
    */
   setVibrationPattern({
     startPattern = false,
@@ -276,6 +281,7 @@ class TinyDragger {
 
   /**
    * Disables all vibration feedback.
+   * @since — v1.12.0
    */
   disableVibration() {
     checkDestroy(this.#destroyed);
@@ -287,6 +293,7 @@ class TinyDragger {
    * @param {MouseEvent|Touch} event - The mouse or touch event.
    * @returns {{x: number, y: number}} The offset in pixels.
    * @throws {Error} If event is not a MouseEvent or Touch with clientX/clientY.
+   * @since — v1.12.0
    */
   getOffset(event) {
     checkDestroy(this.#destroyed);
@@ -308,6 +315,7 @@ class TinyDragger {
   /**
    * Handles the start of a drag event.
    * @param {MouseEvent|Touch} event - The initiating event.
+   * @since — v1.12.0
    */
   #startDrag(event) {
     if (event instanceof MouseEvent) event.preventDefault();
@@ -369,6 +377,7 @@ class TinyDragger {
    * The element is stored in an internal list for easy removal later.
    *
    * @param {HTMLElement|null} el - The element to mark as collided.
+   * @since — v1.12.0
    */
   #addCollision(el) {
     if (!el) return;
@@ -380,6 +389,7 @@ class TinyDragger {
    * Removes the collision CSS class from all previously marked elements.
    * Also clears the last single collision element, if set.
    *
+   * @since — v1.12.0
    */
   #removeCollision() {
     while (this.#collisionsMarked.length > 0) {
@@ -393,6 +403,7 @@ class TinyDragger {
   /**
    * Handles dragging collision.
    * @param {MouseEvent|Touch} event - The drag event.
+   * @since — v1.12.0
    */
   checkDragCollision(event) {
     checkDestroy(this.#destroyed);
@@ -428,6 +439,7 @@ class TinyDragger {
   /**
    * Handles dragging movement.
    * @param {MouseEvent|Touch} event - The drag event.
+   * @since — v1.12.0
    */
   #drag(event) {
     if (event instanceof MouseEvent) event.preventDefault();
@@ -470,6 +482,7 @@ class TinyDragger {
    * Handles the collision of a drag.
    * @param {MouseEvent|Touch} event - The release event.
    * @returns {{ inJail: boolean; collidedElements: (HTMLElement | null)[] }}
+   * @since — v1.12.0
    */
   execCollision(event) {
     checkDestroy(this.#destroyed);
@@ -517,6 +530,7 @@ class TinyDragger {
   /**
    * Handles the end of a drag.
    * @param {MouseEvent|Touch} event - The release event.
+   * @since — v1.12.0
    */
   #endDrag(event) {
     if (event instanceof MouseEvent) event.preventDefault();
@@ -582,6 +596,7 @@ class TinyDragger {
    * @param {HTMLElement} el - The element to test for collision.
    * @param {DOMRect} rect - The bounding rectangle to check against.
    * @returns {boolean} True if the element intersects with the rectangle.
+   * @since — v1.12.0
    */
   #getCollidedElementByRect(el, rect) {
     const elRect = el.getBoundingClientRect();
@@ -599,6 +614,7 @@ class TinyDragger {
    * @param {DOMRect} rect - Bounding rectangle of the dragged proxy.
    * @returns {HTMLElement[]} A list of all collided elements.
    * @throws {Error} If the input is not a valid DOMRect with numeric bounds.
+   * @since — v1.12.0
    */
   getAllCollidedElementsByRect(rect) {
     checkDestroy(this.#destroyed);
@@ -618,6 +634,7 @@ class TinyDragger {
    * @param {DOMRect} rect - Bounding rectangle of the dragged proxy.
    * @returns {HTMLElement|null} The collided element or null.
    * @throws {Error} If rect is not a DOMRect with valid numeric properties.
+   * @since — v1.12.0
    */
   getCollidedElementByRect(rect) {
     checkDestroy(this.#destroyed);
@@ -639,6 +656,7 @@ class TinyDragger {
    * @param {number} x - Horizontal screen coordinate.
    * @param {number} y - Vertical screen coordinate.
    * @returns {boolean} True if the point is within the element's bounds.
+   * @since — v1.12.0
    */
   #getCollidedElement(el, x, y) {
     const rect = el.getBoundingClientRect();
@@ -649,6 +667,7 @@ class TinyDragger {
    * @param {number} x - Horizontal screen coordinate.
    * @param {number} y - Vertical screen coordinate.
    * @returns {HTMLElement[]} The collided element or null.
+   * @since — v1.12.0
    */
   getAllCollidedElements(x, y) {
     checkDestroy(this.#destroyed);
@@ -662,6 +681,7 @@ class TinyDragger {
    * @param {number} x - Horizontal screen coordinate.
    * @param {number} y - Vertical screen coordinate.
    * @returns {HTMLElement|null} The collided element or null.
+   * @since — v1.12.0
    */
   getCollidedElement(x, y) {
     checkDestroy(this.#destroyed);
@@ -673,6 +693,7 @@ class TinyDragger {
   /**
    * Dispatches a custom event from the target element.
    * @param {string} type - The event name.
+   * @since — v1.12.0
    */
   #dispatchEvent(type) {
     const event = new CustomEvent(type);
@@ -682,6 +703,7 @@ class TinyDragger {
   /**
    * Gets whether dragging is currently active.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   getDragging() {
     checkDestroy(this.#destroyed);
@@ -691,6 +713,7 @@ class TinyDragger {
   /**
    * Gets whether movement is restricted inside the jail container.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   getLockInsideJail() {
     checkDestroy(this.#destroyed);
@@ -700,6 +723,7 @@ class TinyDragger {
   /**
    * Sets whether movement is restricted inside the jail container.
    * @param {boolean} value
+   * @since — v1.12.0
    */
   setLockInsideJail(value) {
     checkDestroy(this.#destroyed);
@@ -710,6 +734,7 @@ class TinyDragger {
   /**
    * Gets whether the element should revert to original position on drop.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   getRevertOnDrop() {
     checkDestroy(this.#destroyed);
@@ -719,6 +744,7 @@ class TinyDragger {
   /**
    * Sets whether the element should revert to original position on drop.
    * @param {boolean} value
+   * @since — v1.12.0
    */
   setRevertOnDrop(value) {
     checkDestroy(this.#destroyed);
@@ -729,6 +755,7 @@ class TinyDragger {
   /**
    * Gets whether collision detection uses mouse position.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   getCollisionByMouse() {
     checkDestroy(this.#destroyed);
@@ -738,6 +765,7 @@ class TinyDragger {
   /**
    * Sets whether collision detection uses mouse position.
    * @param {boolean} value
+   * @since — v1.12.0
    */
   setCollisionByMouse(value) {
     checkDestroy(this.#destroyed);
@@ -748,6 +776,7 @@ class TinyDragger {
   /**
    * Gets whether dropping is restricted inside the jail container.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   getDropInJailOnly() {
     checkDestroy(this.#destroyed);
@@ -757,6 +786,7 @@ class TinyDragger {
   /**
    * Sets whether dropping is restricted inside the jail container.
    * @param {boolean} value
+   * @since — v1.12.0
    */
   setDropInJailOnly(value) {
     checkDestroy(this.#destroyed);
@@ -767,6 +797,7 @@ class TinyDragger {
   /**
    * Returns the current default z-index used for draggable items.
    * @returns {number}
+   * @since — v1.12.0
    */
   getDefaultZIndex() {
     checkDestroy(this.#destroyed);
@@ -776,6 +807,7 @@ class TinyDragger {
   /**
    * Sets a new default z-index for draggable items.
    * @param {number} newZIndex
+   * @since — v1.12.0
    */
   setDefaultZIndex(newZIndex) {
     checkDestroy(this.#destroyed);
@@ -787,6 +819,7 @@ class TinyDragger {
   /**
    * Returns whether the draggable element is mirrored or the original.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   isMirrorEnabled() {
     checkDestroy(this.#destroyed);
@@ -796,6 +829,7 @@ class TinyDragger {
   /**
    * Sets whether the draggable element should be a mirror or the original.
    * @param {boolean} useMirror
+   * @since — v1.12.0
    */
   setMirrorEnabled(useMirror) {
     checkDestroy(this.#destroyed);
@@ -807,6 +841,7 @@ class TinyDragger {
   /**
    * Returns the original target element being dragged.
    * @returns {HTMLElement}
+   * @since — v1.12.0
    */
   getTarget() {
     checkDestroy(this.#destroyed);
@@ -816,6 +851,7 @@ class TinyDragger {
   /**
    * Returns the current jail container (if any).
    * @returns {HTMLElement|null}
+   * @since — v1.12.0
    */
   getJail() {
     checkDestroy(this.#destroyed);
@@ -825,6 +861,7 @@ class TinyDragger {
   /**
    * Returns the current proxy element being dragged (if any).
    * @returns {HTMLElement|null}
+   * @since — v1.12.0
    */
   getDragProxy() {
     checkDestroy(this.#destroyed);
@@ -834,6 +871,7 @@ class TinyDragger {
   /**
    * Returns the last collided element (if any).
    * @returns {HTMLElement|null}
+   * @since — v1.12.0
    */
   getLastCollision() {
     checkDestroy(this.#destroyed);
@@ -843,6 +881,7 @@ class TinyDragger {
   /**
    * Returns all registered collidable elements.
    * @returns {HTMLElement[]}
+   * @since — v1.12.0
    */
   getCollidables() {
     checkDestroy(this.#destroyed);
@@ -852,6 +891,7 @@ class TinyDragger {
   /**
    * Returns the CSS class used to hide the target during drag.
    * @returns {string}
+   * @since — v1.12.0
    */
   getDragHiddenClass() {
     checkDestroy(this.#destroyed);
@@ -861,6 +901,7 @@ class TinyDragger {
   /**
    * Returns the CSS class applied to the clone during dragging.
    * @returns {string}
+   * @since — v1.12.0
    */
   getClassDragging() {
     checkDestroy(this.#destroyed);
@@ -870,6 +911,7 @@ class TinyDragger {
   /**
    * Returns the CSS class applied to <body> during dragging.
    * @returns {string}
+   * @since — v1.12.0
    */
   getClassBodyDragging() {
     checkDestroy(this.#destroyed);
@@ -879,6 +921,7 @@ class TinyDragger {
   /**
    * Returns the CSS class applied to the jail during dragging.
    * @returns {string}
+   * @since — v1.12.0
    */
   getClassJailDragging() {
     checkDestroy(this.#destroyed);
@@ -888,6 +931,7 @@ class TinyDragger {
   /**
    * Returns the CSS class applied to the jail when dragging is disabled.
    * @returns {string}
+   * @since — v1.12.0
    */
   getClassJailDragDisabled() {
     checkDestroy(this.#destroyed);
@@ -897,6 +941,7 @@ class TinyDragger {
   /**
    * Returns the CSS class applied to a collided element.
    * @returns {string}
+   * @since — v1.12.0
    */
   getClassDragCollision() {
     checkDestroy(this.#destroyed);
@@ -906,6 +951,7 @@ class TinyDragger {
   /**
    * Returns the full vibration configuration.
    * @returns {VibrationPatterns}
+   * @since — v1.12.0
    */
   getVibrations() {
     checkDestroy(this.#destroyed);
@@ -915,6 +961,7 @@ class TinyDragger {
   /**
    * Returns the vibration pattern for drag start.
    * @returns {number[]|boolean}
+   * @since — v1.12.0
    */
   getStartVibration() {
     checkDestroy(this.#destroyed);
@@ -924,6 +971,7 @@ class TinyDragger {
   /**
    * Returns the vibration pattern for drag end.
    * @returns {number[]|boolean}
+   * @since — v1.12.0
    */
   getEndVibration() {
     checkDestroy(this.#destroyed);
@@ -933,6 +981,7 @@ class TinyDragger {
   /**
    * Returns the vibration pattern for collisions.
    * @returns {number[]|boolean}
+   * @since — v1.12.0
    */
   getCollideVibration() {
     checkDestroy(this.#destroyed);
@@ -942,6 +991,7 @@ class TinyDragger {
   /**
    * Returns the vibration pattern during movement.
    * @returns {number[]|boolean}
+   * @since — v1.12.0
    */
   getMoveVibration() {
     checkDestroy(this.#destroyed);
@@ -951,6 +1001,7 @@ class TinyDragger {
   /**
    * Returns whether the dragger is currently enabled.
    * @returns {boolean}
+   * @since — v1.12.0
    */
   isEnabled() {
     checkDestroy(this.#destroyed);
@@ -960,6 +1011,7 @@ class TinyDragger {
   /**
    * Completely disables drag-and-drop and cleans up all event listeners.
    * Does NOT remove the original HTML element.
+   * @since — v1.12.0
    */
   destroy() {
     if (this.#destroyed) return;

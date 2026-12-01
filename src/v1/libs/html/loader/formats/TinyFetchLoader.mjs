@@ -92,6 +92,7 @@ class TinyFetchLoader extends TinyMediaLoader {
   /**
    * The downloaded file, or null before the load finishes.
    * @returns {Blob|null} The raw payload.
+   * @since — v1.29.2
    */
   get blob() {
     return this.#blob;
@@ -100,6 +101,7 @@ class TinyFetchLoader extends TinyMediaLoader {
   /**
    * The parsed payload, in the format requested by `responseType`.
    * @returns {Blob|ArrayBuffer|string|unknown|null} The parsed payload.
+   * @since — v1.29.2
    */
   get data() {
     return this.#data;
@@ -108,6 +110,7 @@ class TinyFetchLoader extends TinyMediaLoader {
   /**
    * The response body type requested at construction time.
    * @returns {FetchResponseType} The response body type.
+   * @since — v1.29.2
    */
   get responseType() {
     return this.#responseType;
@@ -116,6 +119,7 @@ class TinyFetchLoader extends TinyMediaLoader {
   /**
    * The fetch options forwarded to the transport.
    * @returns {RequestInit} A defensive copy of the fetch options.
+   * @since — v1.29.2
    */
   get init() {
     return { ...this.#init };
@@ -131,6 +135,7 @@ class TinyFetchLoader extends TinyMediaLoader {
    * @param {FetchLoaderOptions} [overrides] - Values that override the cloned configuration.
    * @returns {TinyFetchLoader} A new, independent loader.
    * @throws {TypeError} If `overrides` is not a plain object.
+   * @since — v1.29.2
    */
   clone(overrides = {}) {
     if (overrides === null || typeof overrides !== 'object' || Array.isArray(overrides)) {
@@ -143,6 +148,7 @@ class TinyFetchLoader extends TinyMediaLoader {
   /**
    * Returns a `fetch`-compatible function backed by this loader.
    * @returns {TinyFetch} A function with the same signature as `fetch`.
+   * @since — v1.29.2
    */
   exportFetch() {
     const self = this;
@@ -155,6 +161,7 @@ class TinyFetchLoader extends TinyMediaLoader {
    * Downloads the file, consulting the shared cache first.
    * @protected
    * @returns {Promise<void>} Resolves once the payload is ready.
+   * @since — v1.29.2
    */
   async _startLoad() {
     const cached = this._acquireFromCache();
@@ -181,6 +188,7 @@ class TinyFetchLoader extends TinyMediaLoader {
    * @param {Blob} blob - The downloaded or cached payload.
    * @returns {Promise<void>} Resolves once `data` is populated.
    * @throws {SyntaxError} If `responseType` is `'json'` and the body is not valid JSON.
+   * @since — v1.29.2
    */
   async #parse(blob) {
     if (this.#responseType === 'arraybuffer') {
@@ -198,6 +206,7 @@ class TinyFetchLoader extends TinyMediaLoader {
    * Builds the metadata descriptor for the loaded file.
    * @protected
    * @returns {import('../TinyMediaLoader.mjs').MediaMetadataDetails} The file metadata.
+   * @since — v1.29.2
    */
   _getMetadataDetails() {
     return {
@@ -214,6 +223,7 @@ class TinyFetchLoader extends TinyMediaLoader {
    * @protected
    * @returns {never} This method never returns.
    * @throws {Error} Always.
+   * @since — v1.29.2
    */
   _createElement() {
     throw new Error('TinyFetchLoader does not create a DOM element.');

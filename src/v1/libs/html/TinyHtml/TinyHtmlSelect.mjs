@@ -97,95 +97,143 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
     }
   }
 
-  /** @param {boolean} multiple */
+  /**
+   * @param {boolean} multiple
+   * @since — v1.24.1
+   */
   set multiple(multiple) {
     if (typeof multiple !== 'boolean') throw new TypeError('"multiple" must be a boolean.');
     if (multiple) this.addProp('multiple');
     else this.removeProp('multiple');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get multiple() {
     return this.hasProp('multiple');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string') throw new TypeError('"autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {boolean} autofocus */
+  /**
+   * @param {boolean} autofocus
+   * @since — v1.24.1
+   */
   set autofocus(autofocus) {
     if (typeof autofocus !== 'boolean') throw new TypeError('"autofocus" must be a boolean.');
     if (autofocus) this.addProp('autofocus');
     else this.removeProp('autofocus');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get autofocus() {
     return this.hasProp('autofocus');
   }
 
-  /** @param {boolean} disabled */
+  /**
+   * @param {boolean} disabled
+   * @since — v1.24.1
+   */
   set disabled(disabled) {
     if (typeof disabled !== 'boolean') throw new TypeError('"disabled" must be a boolean.');
     if (disabled) this.addProp('disabled');
     else this.removeProp('disabled');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get disabled() {
     return this.hasProp('disabled');
   }
 
-  /** @param {string} form */
+  /**
+   * @param {string} form
+   * @since — v1.24.1
+   */
   set form(form) {
     if (typeof form !== 'string') throw new TypeError('"form" must be a string (form id).');
     this.setAttr('form', form);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get form() {
     return this.attrString('form');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string') throw new TypeError('"name" must be a string.');
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {boolean} required */
+  /**
+   * @param {boolean} required
+   * @since — v1.24.1
+   */
   set required(required) {
     if (typeof required !== 'boolean') throw new TypeError('"required" must be a boolean.');
     if (required) this.addProp('required');
     else this.removeProp('required');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get required() {
     return this.hasProp('required');
   }
 
-  /** @param {number} size */
+  /**
+   * @param {number} size
+   * @since — v1.24.1
+   */
   set sizeEl(size) {
     if (!Number.isInteger(size) || size < 0)
       throw new TypeError('"size" must be a non-negative integer.');
     this.setAttr('size', size);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get sizeEl() {
     return this.attrNumber('size');
   }
@@ -194,6 +242,7 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
    * Adds an option element.
    * @param {{ value: string, label: string|Element|TinyHtml<any>, selected?: boolean, allowHtml?: boolean }} option
    * @returns {this}
+   * @since — v1.24.1
    */
   addOption({ value, label, allowHtml = false, selected = false }) {
     if (typeof value !== 'string') throw new TypeError('"value" must be a string.');
@@ -218,14 +267,20 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
     return this;
   }
 
-  /** @returns {string} */
+  /**
+   * @returns {string}
+   * @since — v1.24.1
+   */
   get value() {
     if (this.multiple)
       throw new Error('TinyHtmlSelect.value: Use "values" getter for multiple selects.');
     return this.valTxt();
   }
 
-  /** @param {string} val */
+  /**
+   * @param {string} val
+   * @since — v1.24.1
+   */
   set value(val) {
     if (this.multiple)
       throw new Error('TinyHtmlSelect.value: Use "values" setter for multiple selects.');
@@ -233,14 +288,20 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
     this.setValue(val);
   }
 
-  /** @returns {string[]} */
+  /**
+   * @returns {string[]}
+   * @since — v1.24.1
+   */
   get values() {
     if (!this.multiple)
       throw new Error('TinyHtmlSelect.values: Use "value" getter for single select.');
     return Array.from(this.prop('selectedOptions')).map((o) => o.value);
   }
 
-  /** @param {string[]} vals */
+  /**
+   * @param {string[]} vals
+   * @since — v1.24.1
+   */
   set values(vals) {
     if (!this.multiple)
       throw new Error('TinyHtmlSelect.values: Use "value" setter for single select.');
@@ -253,6 +314,7 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
    * Internal: apply selection to options.
    * @param {string|string[]} value
    * @returns {this}
+   * @since — v1.24.1
    */
   setValue(value) {
     const values = Array.isArray(value) ? value : [value];

@@ -114,141 +114,213 @@ class TinyHtmlImage extends TinyHtmlTemplate {
 
   // --- Attributes ---
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set src(value) {
     if (typeof value !== 'string') throw new TypeError('TinyImage: "src" must be a string.');
     this.setAttr('src', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get src() {
     return this.attrString('src');
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set alt(value) {
     if (typeof value !== 'string') throw new TypeError('TinyImage: "alt" must be a string.');
     this.setAttr('alt', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get alt() {
     return this.attrString('alt');
   }
 
-  /** @param {'anonymous'|'use-credentials'} value */
+  /**
+   * @param {'anonymous'|'use-credentials'} value
+   * @since — v1.24.1
+   */
   set crossorigin(value) {
     if (!['anonymous', 'use-credentials'].includes(value))
       throw new TypeError('TinyImage: "crossorigin" must be "anonymous" or "use-credentials".');
     this.setAttr('crossorigin', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get crossorigin() {
     return this.attrString('crossorigin');
   }
 
-  /** @param {'sync'|'async'|'auto'} value */
+  /**
+   * @param {'sync'|'async'|'auto'} value
+   * @since — v1.24.1
+   */
   set decoding(value) {
     if (!['sync', 'async', 'auto'].includes(value))
       throw new TypeError('TinyImage: "decoding" must be "sync", "async" or "auto".');
     this.setAttr('decoding', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get decoding() {
     return this.attrString('decoding');
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set elementtiming(value) {
     if (typeof value !== 'string')
       throw new TypeError('TinyImage: "elementtiming" must be a string.');
     this.setAttr('elementtiming', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get elementtiming() {
     return this.attrString('elementtiming');
   }
 
-  /** @param {'high'|'low'|'auto'} value */
+  /**
+   * @param {'high'|'low'|'auto'} value
+   * @since — v1.24.1
+   */
   set fetchpriority(value) {
     if (!['high', 'low', 'auto'].includes(value))
       throw new TypeError('TinyImage: "fetchpriority" must be "high", "low" or "auto".');
     this.setAttr('fetchpriority', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get fetchpriority() {
     return this.attrString('fetchpriority');
   }
 
-  /** @param {boolean} value */
+  /**
+   * @param {boolean} value
+   * @since — v1.24.1
+   */
   set ismap(value) {
     if (typeof value !== 'boolean') throw new TypeError('TinyImage: "ismap" must be a boolean.');
     if (value) this.addProp('ismap');
     else this.removeProp('ismap');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get ismap() {
     return this.hasProp('ismap');
   }
 
-  /** @param {'eager'|'lazy'} value */
+  /**
+   * @param {'eager'|'lazy'} value
+   * @since — v1.24.1
+   */
   set loading(value) {
     if (!['eager', 'lazy'].includes(value))
       throw new TypeError('TinyImage: "loading" must be "eager" or "lazy".');
     this.setAttr('loading', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get loading() {
     return this.attrString('loading');
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set referrerpolicy(value) {
     if (typeof value !== 'string')
       throw new TypeError('TinyImage: "referrerpolicy" must be a string.');
     this.setAttr('referrerpolicy', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get referrerpolicy() {
     return this.attrString('referrerpolicy');
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set sizes(value) {
     if (typeof value !== 'string') throw new TypeError('TinyImage: "sizes" must be a string.');
     this.setAttr('sizes', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get sizes() {
     return this.attrString('sizes');
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set srcset(value) {
     if (typeof value !== 'string') throw new TypeError('TinyImage: "srcset" must be a string.');
     this.setAttr('srcset', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get srcset() {
     return this.attrString('srcset');
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set usemap(value) {
     if (typeof value !== 'string') throw new TypeError('TinyImage: "usemap" must be a string.');
     this.setAttr('usemap', value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get usemap() {
     return this.attrString('usemap');
   }

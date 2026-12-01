@@ -69,75 +69,114 @@ class TinyHtmlSearchInput extends TinyHtmlInput {
     if (size !== undefined) this.sizeEl = size;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string') throw new TypeError('"value" must be a string.');
     this.setVal(value);
   }
 
-  /** @returns {string} */
+  /**
+   * @returns {string}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {number} minlength */
+  /**
+   * @param {number} minlength
+   * @since — v1.24.1
+   */
   set minlength(minlength) {
     if (!Number.isInteger(minlength) || minlength < 0)
       throw new TypeError('"minlength" must be a non-negative integer.');
     this.setAttr('minlength', minlength);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get minlength() {
     return this.attrNumber('minlength');
   }
 
-  /** @param {number} maxlength */
+  /**
+   * @param {number} maxlength
+   * @since — v1.24.1
+   */
   set maxlength(maxlength) {
     if (!Number.isInteger(maxlength) || maxlength < 1)
       throw new TypeError('"maxlength" must be a positive integer.');
     this.setAttr('maxlength', maxlength);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get maxlength() {
     return this.attrNumber('maxlength');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string') throw new TypeError('"name" must be a string.');
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {string} pattern */
+  /**
+   * @param {string} pattern
+   * @since — v1.24.1
+   */
   set pattern(pattern) {
     if (typeof pattern !== 'string') throw new TypeError('"pattern" must be a string.');
     this.setAttr('pattern', pattern);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get pattern() {
     return this.attrString('pattern');
   }
 
-  /** @param {string} list */
+  /**
+   * @param {string} list
+   * @since — v1.24.1
+   */
   set list(list) {
     if (typeof list !== 'string') throw new TypeError('"list" must be a string (datalist id).');
     this.setAttr('list', list);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get list() {
     return this.attrString('list');
   }
 
-  /** @param {'none'|'sentences'|'words'|'characters'} autocapitalize */
+  /**
+   * @param {'none'|'sentences'|'words'|'characters'} autocapitalize
+   * @since — v1.24.1
+   */
   set autocapitalize(autocapitalize) {
     const allowed = ['none', 'sentences', 'words', 'characters'];
     if (!allowed.includes(autocapitalize))
@@ -145,29 +184,44 @@ class TinyHtmlSearchInput extends TinyHtmlInput {
     this.setAttr('autocapitalize', autocapitalize);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocapitalize() {
     return this.attrString('autocapitalize');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string') throw new TypeError('"autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {string} dirname */
+  /**
+   * @param {string} dirname
+   * @since — v1.24.1
+   */
   set dirname(dirname) {
     if (typeof dirname !== 'string') throw new TypeError('"dirname" must be a string.');
     this.setAttr('dirname', dirname);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get dirname() {
     return this.attrString('dirname');
   }

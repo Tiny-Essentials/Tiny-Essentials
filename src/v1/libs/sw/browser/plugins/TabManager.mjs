@@ -52,6 +52,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Gets the current status of the focus tracking configuration.
    * @returns {boolean} - Whether the tab focus tracking is enabled.
+   * @since — v1.29.0
    */
   get trackFocus() {
     return this.#trackFocus;
@@ -60,6 +61,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Gets whether the tab allows closure requests from the Service Worker.
    * @returns {boolean} - Whether the tab allows closure requests.
+   * @since — v1.29.0
    */
   get allowTabClosing() {
     return this.#allowTabClosing;
@@ -68,6 +70,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Determines if the tab is truly active (visible and focused).
    * @returns {boolean} - True if the tab is visible and has focus.
+   * @since — v1.29.0
    */
   #getIsTabActive() {
     const isHidden =
@@ -86,6 +89,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
 
   /**
    * Initializes event listeners to detect navigation, visibility, and focus changes.
+   * @since — v1.29.0
    */
   #initListeners() {
     // Detect URL/Title changes (Navigation)
@@ -107,6 +111,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
    * Reports the current status and permissions of this tab to the Service Worker.
    * @param {boolean} isUnregistering - If true, tells the SW this tab is closing.
    * @returns {Promise<void>} - A promise that resolves when the status report is complete.
+   * @since — v1.29.0
    */
   async #reportStatus(isUnregistering = false) {
     await this.#sw.waitForReady();
@@ -133,6 +138,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
    * @param {boolean} [options.allowTabClosing] - New tab closing permission.
    * @returns {Promise<void>} - A promise that resolves when the status report is complete.
    * @throws {TypeError} If options is not an object or properties are not booleans.
+   * @since — v1.29.0
    */
   async setPermissions(options = {}) {
     if (typeof options !== 'object' || options === null || Array.isArray(options)) {
@@ -211,6 +217,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Registers this tab in the manager.
    * @returns {Promise<void>} - A promise that resolves when the registration is complete.
+   * @since — v1.29.0
    */
   async register() {
     this.#reportStatus();
@@ -219,6 +226,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Explicitly requests the current list of all open tabs.
    * @returns {Promise<TabList>} - A promise that resolves with the current list of tabs.
+   * @since — v1.29.0
    */
   async getTabList() {
     return this.#sw.emitApi('tab:get_list');
@@ -229,6 +237,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
    * @param {string} id - The unique identifier of the tab.
    * @returns {Promise<TabInfo|null>} - The tab information if found, or null if the tab does not exist.
    * @throws {TypeError} If the provided id is not a string.
+   * @since — v1.29.0
    */
   async getTab(id) {
     if (typeof id !== 'string')
@@ -240,6 +249,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
    * Closes a specific tab by its ID.
    * @param {string} id - The ID of the tab to close.
    * @returns {Promise<{ closed: boolean }>} - A promise that resolves with the result of the close request.
+   * @since — v1.29.0
    */
   closeTab(id) {
     if (typeof id !== 'string')
@@ -251,6 +261,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
    * Closes multiple tabs by their IDs.
    * @param {string[]} ids - Array of tab IDs.
    * @returns {Promise<{ closed: (-1|0|1)[] }>} (-1: no permission | 0: no closed | 1: closed)
+   * @since — v1.29.0
    */
   closeTabs(ids) {
     if (!Array.isArray(ids))
@@ -261,6 +272,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Closes all registered tabs.
    * @returns {Promise<void>} - A promise that resolves when all tabs have been requested to close.
+   * @since — v1.29.0
    */
   closeAllTabs() {
     return this.#sw.emitApi('tab:close_all');
@@ -269,6 +281,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Sets a callback to be executed whenever the tab list changes.
    * @param {(list: TabList) => void} callback - The function to execute when the tab list changes.
+   * @since — v1.29.0
    */
   onUpdate(callback) {
     this.#sw.on('tab:list_updated', callback);
@@ -277,6 +290,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
   /**
    * Removes a callback from tab list change events.
    * @param {(list: TabList) => void} callback - The callback function to remove.
+   * @since — v1.29.0
    */
   offUpdate(callback) {
     this.#sw.off('tab:list_updated', callback);

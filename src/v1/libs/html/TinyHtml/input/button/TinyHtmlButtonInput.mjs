@@ -46,7 +46,10 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
     if (popovertargetaction !== undefined) this.popovertargetaction = popovertargetaction;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string' && typeof value !== 'number')
       throw new TypeError('TinyHtmlButtonInput: "value" must be a string.');
@@ -54,24 +57,36 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
     this.setVal(String(value));
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {string} popovertarget */
+  /**
+   * @param {string} popovertarget
+   * @since — v1.24.1
+   */
   set popovertarget(popovertarget) {
     if (typeof popovertarget !== 'string')
       throw new TypeError('TinyHtmlButtonInput: "popovertarget" must be a string.');
     this.setAttr('popovertarget', popovertarget);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get popovertarget() {
     return this.attrString('popovertarget');
   }
 
-  /** @param {"show"|"hide"|"toggle"} action */
+  /**
+   * @param {"show"|"hide"|"toggle"} action
+   * @since — v1.24.1
+   */
   set popovertargetaction(action) {
     const allowed = ['show', 'hide', 'toggle'];
     if (!allowed.includes(action))
@@ -81,7 +96,10 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
     this.setAttr('popovertargetaction', action);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get popovertargetaction() {
     return this.attrString('popovertargetaction');
   }

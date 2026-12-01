@@ -33,7 +33,10 @@ class TinyOPFSFileSystem extends TinyFSCore {
     this.#root = options.root ?? null;
   }
 
-  /** @returns {import('../../index.mjs').FSCapabilities} The capabilities advertised by OPFS. */
+  /**
+   * @returns {import('../../index.mjs').FSCapabilities} The capabilities advertised by OPFS.
+   * @since — v1.29.0
+   */
   static get capabilities() {
     return Object.freeze({
       permissions: false,
@@ -54,6 +57,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @protected
    * @returns {Promise<FileSystemDirectoryHandle>} The OPFS root directory.
    * @throws {Error} When OPFS is not reachable in the current context.
+   * @since — v1.29.0
    */
   async _resolveRoot() {
     if (this.#root !== null) {
@@ -77,6 +81,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {string} syscall Name of the originating operation.
    * @param {string} displayPath Path used in error messages.
    * @returns {Promise<FileSystemDirectoryHandle>} The resolved directory handle.
+   * @since — v1.29.0
    */
   async #resolveDirectory(segments, create, syscall, displayPath) {
     let handle = await this._resolveRoot();
@@ -94,6 +99,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {string} targetPath Absolute path of the entry.
    * @param {string} syscall Name of the originating operation.
    * @returns {Promise<{ parent: FileSystemDirectoryHandle, name: string }>} The parent handle and leaf name.
+   * @since — v1.29.0
    */
   async #resolveParent(targetPath, syscall) {
     const segments = toSegments(targetPath);
@@ -109,6 +115,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {FileSystemDirectoryHandle} directory Source directory.
    * @param {string} displayPath Path used in error messages.
    * @returns {Promise<Array<{ name: string, kind: 'file' | 'directory' }>>} The entries, sorted by name.
+   * @since — v1.29.0
    */
   async #readEntries(directory, displayPath) {
     /** @type {Array<{ name: string, kind: 'file' | 'directory' }>} */
@@ -127,6 +134,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {FileSystemDirectoryHandle} source Source directory.
    * @param {FileSystemDirectoryHandle} destination Destination directory.
    * @returns {Promise<void>} Resolves once the tree is copied.
+   * @since — v1.29.0
    */
   async #copyTree(source, destination) {
     for await (const [name, entry] of source.entries()) {
@@ -147,6 +155,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   /**
    * @param {string} targetPath Absolute path of the file.
    * @returns {Promise<Uint8Array>} The raw file contents.
+   * @since — v1.29.0
    */
   async _readFile(targetPath) {
     const { parent, name } = await this.#resolveParent(targetPath, 'readFile');
@@ -164,6 +173,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {Uint8Array} bytes Payload to persist.
    * @param {import('../../index.mjs').TWriteFileOptions} options Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
+   * @since — v1.29.0
    */
   async _writeFile(targetPath, bytes, options) {
     const { parent, name } = await this.#resolveParent(targetPath, 'writeFile');
@@ -186,6 +196,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   /**
    * @param {string} targetPath Absolute path of the directory.
    * @returns {Promise<import('../../stats.mjs').FSDirectoryEntry[]>} The directory entries.
+   * @since — v1.29.0
    */
   async _readdir(targetPath) {
     const directory = await this.#resolveDirectory(
@@ -201,6 +212,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {string} targetPath Absolute path of the directory.
    * @param {import('../../index.mjs').TMkdirOptions} options Creation options.
    * @returns {Promise<void>} Resolves once the directory exists.
+   * @since — v1.29.0
    */
   async _mkdir(targetPath, options) {
     const segments = toSegments(targetPath);
@@ -230,6 +242,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {string} targetPath Absolute path of the entry.
    * @param {import('../../index.mjs').TRmOptions} options Removal options.
    * @returns {Promise<void>} Resolves once the entry is gone.
+   * @since — v1.29.0
    */
   async _rm(targetPath, options) {
     const { parent, name } = await this.#resolveParent(targetPath, 'rm');
@@ -258,6 +271,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   /**
    * @param {string} targetPath Absolute path of the entry.
    * @returns {Promise<import('../../stats.mjs').FSStatDescriptor | undefined>}
+   * @since — v1.29.0
    */
   async _stat(targetPath) {
     const segments = toSegments(targetPath);
@@ -283,6 +297,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {string} oldPath Current absolute path.
    * @param {string} newPath Target absolute path.
    * @returns {Promise<void>} Resolves once the move is complete.
+   * @since — v1.29.0
    */
   async _rename(oldPath, newPath) {
     const source = await this._stat(oldPath);
@@ -314,6 +329,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
    * @param {string} sourcePath Absolute path of the source file.
    * @param {string} destinationPath Absolute path of the destination file.
    * @returns {Promise<void>} Resolves once the copy is complete.
+   * @since — v1.29.0
    */
   async _copyFile(sourcePath, destinationPath) {
     const bytes = await this._readFile(sourcePath);

@@ -49,18 +49,27 @@ class TinyCookieConsent {
     renderModal: null,
   };
 
-  /** @type {Record<string, boolean>} */
+  /**
+   * @type {Record<string, boolean>}
+   * @since — v1.21.0
+   */
   get preferences() {
     const saved = localStorage.getItem(this.#config.storageKey);
     return saved ? JSON.parse(saved) : {};
   }
 
-  /** @type {Config} */
+  /**
+   * @type {Config}
+   * @since — v1.21.0
+   */
   get config() {
     return { ...this.#config, categories: [...this.#config.categories] };
   }
 
-  /** @param {Config} value */
+  /**
+   * @param {Config} value
+   * @since — v1.21.0
+   */
   set config(value) {
     this.validateConfig(value);
     this.#config = Object.assign(this.#config, value);
@@ -80,6 +89,7 @@ class TinyCookieConsent {
   /**
    * Validates config object against jsDoc typedefs
    * @param {Partial<Config>} config
+   * @since — v1.21.0
    */
   validateConfig(config) {
     if (typeof config.message !== 'undefined' && typeof config.message !== 'string')
@@ -127,6 +137,7 @@ class TinyCookieConsent {
    * Validates a single category object
    * @param {Category} cat
    * @param {number} index
+   * @since — v1.21.0
    */
   validateCategory(cat, index) {
     if (!cat || typeof cat !== 'object')
@@ -142,6 +153,7 @@ class TinyCookieConsent {
   /**
    * Loads saved preferences from localStorage
    * @returns {Record<string, boolean>|null}
+   * @since — v1.21.0
    */
   loadPreferences() {
     const saved = localStorage.getItem(this.#config.storageKey);
@@ -151,6 +163,7 @@ class TinyCookieConsent {
   /**
    * Smoothly removes an element with fade-out/slide-out animation
    * @param {HTMLElement} el
+   * @since — v1.21.0
    */
   removeWithAnimation(el) {
     if (!(el instanceof HTMLElement))
@@ -163,6 +176,7 @@ class TinyCookieConsent {
    * Saves preferences to localStorage
    *
    * @param {Record<string, boolean>} prefs
+   * @since — v1.21.0
    */
   savePreferences(prefs) {
     if (!prefs || typeof prefs !== 'object') throw new TypeError('Preferences must be an object.');
@@ -170,7 +184,10 @@ class TinyCookieConsent {
     this.#config.onSave(prefs);
   }
 
-  /** Shows the initial consent bar */
+  /**
+   * Shows the initial consent bar
+   * @since — v1.21.0
+   */
   showConsentBar() {
     const bar = document.createElement('div');
     bar.className = 'cookie-consent-bar';
@@ -217,6 +234,7 @@ class TinyCookieConsent {
    * Shows settings modal for fine-grained control
    *
    * @param {HTMLElement} bar
+   * @since — v1.21.0
    */
   showSettingsModal(bar) {
     const modal = document.createElement('div');
@@ -265,6 +283,7 @@ class TinyCookieConsent {
    * Checks if a category is allowed
    * @param {string} category
    * @returns {boolean}
+   * @since — v1.21.0
    */
   isAllowed(category) {
     if (typeof category !== 'string')

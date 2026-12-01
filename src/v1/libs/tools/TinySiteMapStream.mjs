@@ -45,6 +45,7 @@ class TinySiteMapStream extends Transform {
    * @param {SitemapEntry | SitemapIndexEntry} entry
    * @param {string} encoding
    * @param {import('node:stream').TransformCallback} callback
+   * @since — v1.29.0
    */
   _transform(entry, encoding, callback) {
     try {
@@ -98,6 +99,7 @@ class TinySiteMapStream extends Transform {
   /**
    * Finalizes the stream by ensuring the XML footer is appended.
    * @param {import('node:stream').TransformCallback} cb
+   * @since — v1.29.0
    */
   _flush(cb) {
     if (!this.#hasHeadOutput) {

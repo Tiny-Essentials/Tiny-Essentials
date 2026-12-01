@@ -12,12 +12,18 @@ class TinyHtmlIcon extends TinyHtmlTemplate {
   /** @type {string} */
   static #defaultTag = 'i';
 
-  /** @returns {string} */
+  /**
+   * @returns {string}
+   * @since — v1.24.1
+   */
   static get defaultTag() {
     return TinyHtmlIcon.#defaultTag;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   static set defaultTag(value) {
     if (typeof value !== 'string') throw new TypeError('defaultTag must be a string');
     TinyHtmlIcon.#defaultTag = value;

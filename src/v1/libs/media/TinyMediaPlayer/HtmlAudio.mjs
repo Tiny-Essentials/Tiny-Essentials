@@ -26,6 +26,9 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /** @type {boolean} */
   #isEnded = false;
 
+  /**
+   * @since — v1.28.5
+   */
   get id() {
     return 'html5Audio';
   }
@@ -39,6 +42,9 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /** @type {string|null} */
   #currentContentId = null;
 
+  /**
+   * @since — v1.28.5
+   */
   get currentContentId() {
     return this.#currentContentId;
   }
@@ -46,6 +52,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Gets whether the adapter has been destroyed.
    * @returns {boolean}
+   * @since — v1.28.5
    */
   get destroyed() {
     return this.#destroyed;
@@ -55,6 +62,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * Exposing the element to easily bind the 'ended' event in testing.
    * @returns {HTMLAudioElement}
    * @throws {Error} If the adapter has been destroyed.
+   * @since — v1.28.5
    */
   get audioElement() {
     checkDestroy(this.#destroyed);
@@ -96,6 +104,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Synchronously checks whether the media adapter is fully initialized and ready.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isReady() {
     checkDestroy(this.#destroyed);
@@ -105,6 +114,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isPaused() {
     checkDestroy(this.#destroyed);
@@ -114,6 +124,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.5
    */
   isEnded() {
     checkDestroy(this.#destroyed);
@@ -123,6 +134,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Asynchronously waits until the content media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
+   * @since — v1.28.5
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -132,6 +144,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Retrieves a consolidated object containing all time-related metrics for the current media content.
    * @returns {ContentTimeData} An object containing total, current, remaining time, and playback percentage.
+   * @since — v1.28.5
    */
   getTimeData() {
     const total = this.getTotalDuration();
@@ -146,6 +159,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * @param {MediaContent} content - The media content object.
    * @returns {boolean} True if the content is compatible, false otherwise.
    * @throws {TypeError} If content is not a valid object.
+   * @since — v1.28.5
    */
   static canHandle(content) {
     if (!isValidObj(content)) {
@@ -163,6 +177,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * @param {MediaContent} content - The media content object.
    * @returns {boolean} True if the content is compatible, false otherwise.
    * @throws {TypeError} If content is not a valid object.
+   * @since — v1.28.5
    */
   canHandle(content) {
     checkDestroy(this.#destroyed);
@@ -174,6 +189,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * @param {MediaContent} content - The media content object containing the URL.
    * @returns {Promise<void>} A promise that resolves when playback starts.
    * @throws {TypeError} If the content URL is not a string.
+   * @since — v1.28.5
    */
   async play(content) {
     checkDestroy(this.#destroyed);
@@ -195,6 +211,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Pauses the audio playback.
    * @returns {Promise<void>} A promise that resolves when playback is paused.
+   * @since — v1.28.5
    */
   async pause() {
     checkDestroy(this.#destroyed);
@@ -204,6 +221,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Stops the audio playback and resets the current time to zero.
    * @returns {Promise<void>} A promise that resolves when playback is stopped.
+   * @since — v1.28.5
    */
   async stop() {
     checkDestroy(this.#destroyed);
@@ -216,6 +234,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * @param {number} timeMs - The target time in milliseconds.
    * @returns {Promise<void>} A promise that resolves when the seek operation is complete.
    * @throws {TypeError} If timeMs is not a number.
+   * @since — v1.28.5
    */
   async seek(timeMs) {
     checkDestroy(this.#destroyed);
@@ -229,6 +248,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the player is currently muted.
    * @returns {boolean} True if muted, false otherwise.
+   * @since — v1.28.5
    */
   isMuted() {
     checkDestroy(this.#destroyed);
@@ -238,6 +258,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -247,6 +268,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -256,6 +278,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Gets the current playback time.
    * @returns {number} The current time in milliseconds.
+   * @since — v1.28.5
    */
   getCurrentTime() {
     checkDestroy(this.#destroyed);
@@ -265,6 +288,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Gets the total duration of the audio.
    * @returns {number} The total duration in milliseconds.
+   * @since — v1.28.5
    */
   getTotalDuration() {
     checkDestroy(this.#destroyed);
@@ -275,6 +299,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Gets the remaining time until the audio ends.
    * @returns {number} The remaining time in milliseconds.
+   * @since — v1.28.5
    */
   getRemainingTime() {
     checkDestroy(this.#destroyed);
@@ -286,6 +311,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Gets the percentage of the audio that has been played.
    * @returns {number} The percentage from 0 to 100.
+   * @since — v1.28.5
    */
   getPlaybackPercentage() {
     checkDestroy(this.#destroyed);
@@ -298,6 +324,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * Sets the volume level of the audio.
    * @param {number} volume - The volume level from 0.0 to 1.0.
    * @throws {RangeError} If the volume is not between 0.0 and 1.0.
+   * @since — v1.28.5
    */
   setVolume(volume) {
     this.volume = volume;
@@ -306,6 +333,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Gets the volume level of the audio.
    * @returns {number} The volume level from 0.0 to 1.0.
+   * @since — v1.28.5
    */
   getVolume() {
     return this.volume;
@@ -314,6 +342,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Gets the current volume level of the audio.
    * @returns {number} The current volume level from 0.0 to 1.0.
+   * @since — v1.28.5
    */
   get volume() {
     checkDestroy(this.#destroyed);
@@ -324,6 +353,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * Sets the volume level.
    * @param {number} value - The volume level from 0.0 to 1.0.
    * @throws {RangeError} If the volume is not between 0.0 and 1.0.
+   * @since — v1.28.5
    */
   set volume(value) {
     checkDestroy(this.#destroyed);
@@ -338,6 +368,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
    * @returns {Promise<ContentData>}
+   * @since — v1.28.5
    */
   async getContentData() {
     return {
@@ -356,6 +387,7 @@ class HtmlAudioAdapter extends BaseMediaAdapter {
   /**
    * Cleans up the adapter resources and marks it as destroyed.
    * @returns {Promise<void>}
+   * @since — v1.28.5
    */
   async destroy() {
     if (this.#destroyed) return;

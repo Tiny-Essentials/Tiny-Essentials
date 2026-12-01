@@ -220,6 +220,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Retrieves the tag name used to create the underlying element.
    * @returns {string} The uppercase tag name, always `'IMG'`.
+   * @since — v1.29.1
    */
   static get tagName() {
     return 'IMG';
@@ -332,6 +333,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * The underlying `<img>` element.
    * @returns {HTMLImageElement|null} The current image element, or `null` before the load starts.
+   * @since — v1.29.1
    */
   get image() {
     return this.#image;
@@ -340,6 +342,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Indicates whether the image is downloaded through fetch for byte-level progress.
    * @returns {boolean} `true` when streaming is enabled, otherwise `false`.
+   * @since — v1.29.1
    */
   get stream() {
     return this.#stream;
@@ -348,6 +351,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * The intrinsic width of the image in pixels.
    * @returns {number} The intrinsic width in pixels.
+   * @since — v1.29.1
    */
   get naturalWidth() {
     return this.#image?.naturalWidth ?? 0;
@@ -356,6 +360,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * The intrinsic height of the image in pixels.
    * @returns {number} The intrinsic height in pixels.
+   * @since — v1.29.1
    */
   get naturalHeight() {
     return this.#image?.naturalHeight ?? 0;
@@ -364,6 +369,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * The aspect ratio of the image (width / height).
    * @returns {number} The width divided by the height, or 0 when unknown.
+   * @since — v1.29.1
    */
   get aspectRatio() {
     const height = this.naturalHeight;
@@ -375,6 +381,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Freezes the animation. In native mode, falls back to the static 1st frame blob.
    * @param {number|null} [frameIndex] - Frame index to freeze on (controlled mode only).
+   * @since — v1.29.1
    */
   freeze(frameIndex = null) {
     if (frameIndex !== null && (!Number.isInteger(frameIndex) || frameIndex < 0)) {
@@ -403,6 +410,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Unfreezes and resumes the animation.
+   * @since — v1.29.1
    */
   unfreeze() {
     if (this.#animationControl === 'none' || this.#animationControl === 'script-only') return;
@@ -419,6 +427,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Plays the animation (controlled mode only).
+   * @since — v1.29.1
    */
   play() {
     if (this.#animationControl !== 'controlled') return;
@@ -430,6 +439,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Pauses the animation (controlled mode only).
+   * @since — v1.29.1
    */
   pause() {
     if (this.#animationControl !== 'controlled') return;
@@ -443,10 +453,14 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Gets or sets the playback speed modifier.
    * @type {number}
+   * @since — v1.29.1
    */
   get playbackRate() {
     return this.#playbackRate;
   }
+  /**
+   * @since — v1.29.1
+   */
   set playbackRate(value) {
     if (this.#animationControl !== 'controlled') return;
     this.#playbackRate = Math.max(0.1, Number(value) || 1);
@@ -455,6 +469,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Gets a deep copy of the current animation script or replaces it to modify behavior.
    * @type {AnimationScriptStep[]}
+   * @since — v1.29.1
    */
   get animationScript() {
     return JSON.parse(JSON.stringify(this.#animationScript));
@@ -464,6 +479,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {AnimationScriptStep[]} script - The new script.
    * @throws {TypeError} If `script` is not an array of `{ delay: number }`.
    * @throws {Error} If the loader is not in controlled mode.
+   * @since — v1.29.1
    */
   set animationScript(script) {
     if (this.#animationControl !== 'controlled') {
@@ -481,6 +497,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * Resolves the target element, wires the load listeners and decodes the image.
    * @protected
    * @returns {Promise<void>} A promise that resolves once the image is decoded and ready.
+   * @since — v1.29.1
    */
   async _startLoad() {
     // Frames, script and playback cursor are scoped to a single load. Releasing
@@ -524,6 +541,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {number} index - The zero-based frame index.
    * @returns {string} The cache key of the frame.
    * @throws {RangeError} If `index` is not a non-negative integer.
+   * @since — v1.29.1
    */
   #frameKey(index) {
     if (!Number.isInteger(index) || index < 0) {
@@ -538,6 +556,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @returns {string|null} The cached object URL.
    * @throws {RangeError} If `index` is not a non-negative integer.
    * @throws {Error} If no cache is available.
+   * @since — v1.29.1
    */
   #getFrame(index) {
     if (!Number.isInteger(index) || index < 0) {
@@ -560,6 +579,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @returns {string} The object URL of the stored frame.
    * @throws {RangeError} If `index` is not a non-negative integer.
    * @throws {TypeError} If `blob` is not a Blob.
+   * @since — v1.29.1
    */
   #setFrame(index, blob) {
     if (!Number.isInteger(index) || index < 0) {
@@ -583,6 +603,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @returns {Promise<Promise<void>>} A promise resolving to the final ready event load listener.
    * @throws {TypeError} If `image` is not an HTMLImageElement.
    * @throws {Error} If the network request fails.
+   * @since — v1.29.1
    */
   async #streamInto(image) {
     if (!(image instanceof HTMLImageElement)) {
@@ -674,6 +695,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {ArrayBuffer} arrayBuffer - The full file bytes.
    * @returns {Promise<void>} Resolves once the frames are sliced.
    * @throws {TypeError} If `arrayBuffer` is not an ArrayBuffer.
+   * @since — v1.29.1
    */
   async #parseAnimationFromBuffer(arrayBuffer) {
     if (!(arrayBuffer instanceof ArrayBuffer)) {
@@ -707,6 +729,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array} bytes - The bytes to checksum.
    * @returns {number} The unsigned 32-bit checksum.
    * @throws {TypeError} If `bytes` is not a Uint8Array.
+   * @since — v1.29.1
    */
   #crc32(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -727,6 +750,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full AVIF file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
+   * @since — v1.29.1
    */
   #extractAvifFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -877,6 +901,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full WebP file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
+   * @since — v1.29.1
    */
   #extractWebpFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -971,6 +996,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full APNG file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
+   * @since — v1.29.1
    */
   #extractApngFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -1218,6 +1244,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Uint8Array<ArrayBuffer>} bytes - The full GIF file.
    * @returns {void}
    * @throws {TypeError} If `bytes` is not a Uint8Array.
+   * @since — v1.29.1
    */
   #extractGifFrames(bytes) {
     if (!(bytes instanceof Uint8Array)) {
@@ -1310,6 +1337,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Executes the manual animation loop.
    * @returns {void}
+   * @since — v1.29.1
    */
   #playLoop() {
     if (!this.#isPlaying || this.#isFrozen || !this.#image || this.#frames.length === 0) {
@@ -1338,6 +1366,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * Builds the metadata descriptor for the loaded image.
    * @protected
    * @returns {import('../TinyMediaLoader.mjs').MediaMetadataDetails} The image metadata details.
+   * @since — v1.29.1
    */
   _getMetadataDetails() {
     const image = this.#image;
@@ -1356,6 +1385,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * triggering stale asynchronous cache responses.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _abort() {
     super._abort();
@@ -1371,6 +1401,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * timer pointing at a frame that no longer exists.
    * @protected
    * @returns {void}
+   * @since — v1.29.1
    */
   _releaseAnimationFrames() {
     if (this.#playbackTimer !== null) {
@@ -1398,6 +1429,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * Detaches the load handlers, revokes the object URL and clears the source of the image element.
    * @protected
    * @returns {void} This method does not return a value.
+   * @since — v1.29.1
    */
   _cleanup() {
     this._revokeObjectUrl();
@@ -1419,6 +1451,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * Creates the `<img>` element used by the loader.
    * @protected
    * @returns {HTMLImageElement} A new, detached image element.
+   * @since — v1.29.1
    */
   _createElement() {
     return document.createElement('img');
@@ -1431,6 +1464,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * @param {Blob} blob - The blob produced by the shared download.
    * @returns {string} The URL the element must render.
    * @throws {TypeError} If `blob` is not a Blob.
+   * @since — v1.29.1
    */
   #adoptSharedBlob(blob) {
     if (!(blob instanceof Blob)) {
@@ -1443,6 +1477,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Extracts the lowercase file extension from the image source.
    * @returns {string} The file extension without a dot, or `'png'` when none is found.
+   * @since — v1.29.1
    */
   #getExtension() {
     const clean = this.src.split('?')[0].split('#')[0];

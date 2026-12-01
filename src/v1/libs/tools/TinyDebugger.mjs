@@ -203,6 +203,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {string} The instance debug id.
+   * @since — v1.28.8
    */
   get logId() {
     return this.#logId;
@@ -210,6 +211,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {string} The instance debug sub id.
+   * @since — v1.28.8
    */
   get logSubId() {
     if (typeof this.#logSubId !== 'string') {
@@ -223,6 +225,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {string} value - The new instance debug sub id.
    * @throws {Error} If the sub id has not been set yet.
+   * @since — v1.28.8
    */
   set logSubId(value) {
     if (typeof value !== 'string') {
@@ -237,6 +240,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {boolean} Whether event emission is enabled.
+   * @since — v1.28.8
    */
   get canEmitLogs() {
     return this.#canEmitLogs;
@@ -244,6 +248,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {boolean} True if log colors mode is enabled.
+   * @since — v1.28.8
    */
   get useLogColors() {
     return this.#useLogColors;
@@ -252,6 +257,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {boolean} value - Enables or disables log colors mode.
    * @throws {TypeError} If the value is not a boolean.
+   * @since — v1.28.8
    */
   set useLogColors(value) {
     if (typeof value !== 'boolean') {
@@ -264,6 +270,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {boolean} True if debug mode is enabled.
+   * @since — v1.28.8
    */
   get debugMode() {
     return this.#debugMode;
@@ -272,6 +279,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {boolean} value - Enables or disables debug mode.
    * @throws {TypeError} If the value is not a boolean.
+   * @since — v1.28.8
    */
   set debugMode(value) {
     if (typeof value !== 'boolean') {
@@ -284,6 +292,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {boolean} True if the timestamp prefix is enabled.
+   * @since — v1.28.8
    */
   get useLogTimestamp() {
     return this.#useLogTimestamp;
@@ -292,6 +301,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {boolean} value - Enables or disables the timestamp prefix.
    * @throws {TypeError} If the value is not a boolean.
+   * @since — v1.28.8
    */
   set useLogTimestamp(value) {
     if (typeof value !== 'boolean') {
@@ -303,6 +313,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * @returns {LogTimestampFormatter|null} The custom timestamp formatter, if any.
+   * @since — v1.28.8
    */
   get formatLogTimestamp() {
     return this.#formatLogTimestamp;
@@ -311,6 +322,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * @param {LogTimestampFormatter|null} value - The custom timestamp formatter.
    * @throws {TypeError} If the value is neither a function nor null.
+   * @since — v1.28.8
    */
   set formatLogTimestamp(value) {
     if (value !== null && typeof value !== 'function') {
@@ -323,6 +335,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Formats a `Date` using the local timezone of the runtime.
    * @param {Date} date - The date to format.
    * @returns {string} The `YYYY-MM-DD HH:mm:ss.SSS` representation in local time.
+   * @since — v1.28.8
    */
   #formatLocalTimestamp(date) {
     /**
@@ -344,6 +357,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * Builds the timestamp prefix that is prepended to every log entry.
    * @returns {string} The formatted timestamp, or an empty string when disabled.
+   * @since — v1.28.8
    */
   #buildTimestampPrefix() {
     if (!this.#useLogTimestamp) return '';
@@ -359,6 +373,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Adds a new color shortcut.
    * @param {string} id - The shortcut ID (e.g., 'red').
    * @param {string} code - The replacement string (e.g., ANSI code).
+   * @since — v1.28.8
    */
   _addLogColor(id, code) {
     this.#colorMap.set(id, code);
@@ -367,6 +382,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * Removes a color shortcut.
    * @param {string} id - The shortcut ID to remove.
+   * @since — v1.28.8
    */
   _removeLogColor(id) {
     this.#colorMap.delete(id);
@@ -376,6 +392,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Adds a new prefix shortcut.
    * @param {string} id - The shortcut ID (e.g., 'info').
    * @param {string} text - The text to insert (e.g., '[INFO]').
+   * @since — v1.28.8
    */
   _addLogPrefix(id, text) {
     this.#prefixMap.set(id, text);
@@ -384,6 +401,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * Removes a prefix shortcut.
    * @param {string} id - The shortcut ID to remove.
+   * @since — v1.28.8
    */
   _removeLogPrefix(id) {
     this.#prefixMap.delete(id);
@@ -393,6 +411,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Internal method to apply prefix and color replacements.
    * @param {string} text - The text to format.
    * @returns {string} The formatted text.
+   * @since — v1.28.8
    */
   #applyFormatting(text) {
     if (typeof text !== 'string') return text;
@@ -417,6 +436,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Internal method to apply prefix and color replacements.
    * @param {string} text - The text to format.
    * @returns {string} The formatted text.
+   * @since — v1.28.8
    */
   _applyLogFormatting(text) {
     return this.#applyFormatting(text);
@@ -425,6 +445,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * Clears the console.
    * @returns {void|undefined}
+   * @since — v1.28.8
    */
   logClear() {
     if (!this.#debugMode) return;
@@ -435,6 +456,7 @@ class TinyDebugger extends TypedEventEmitter {
   /**
    * Ends the current console group.
    * @returns {void|undefined}
+   * @since — v1.28.8
    */
   logGroupEnd() {
     if (!this.#debugMode) return;
@@ -448,6 +470,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {string} [label] - The label to associate with the log.
    * @throws {TypeError} If the specified logType is not supported or label is not a string.
    * @returns {void}
+   * @since — v1.28.8
    */
   logLabel(logType, label) {
     if (!this.#debugMode) return;
@@ -485,6 +508,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {...any} args - Additional arguments for the timer.
    * @throws {TypeError} If label is not a string.
    * @returns {void}
+   * @since — v1.28.8
    */
   logTimeLabel(label, ...args) {
     if (!this.#debugMode) return;
@@ -499,6 +523,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {boolean} [condition] - The condition to evaluate.
    * @param {...any} args - Arguments to log if the condition is false.
    * @returns {void}
+   * @since — v1.28.8
    */
   logAssert(condition, ...args) {
     if (!this.#debugMode) return;
@@ -513,6 +538,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {any} [item] - The object to inspect.
    * @param {import('util').InspectOptions} [options] - Inspection options.
    * @returns {void}
+   * @since — v1.28.8
    */
   logDir(item, options) {
     if (!this.#debugMode) return;
@@ -526,6 +552,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {string[]} [properties] - The properties (columns) to display.
    * @throws {TypeError} If properties is provided but is not an array of strings.
    * @returns {void}
+   * @since — v1.28.8
    */
   logTable(tabularData, properties) {
     if (!this.#debugMode) return;
@@ -548,6 +575,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {...any} args - Additional arguments to pass to the logger.
    * @throws {TypeError} If logType is invalid or message is not a string.
    * @returns {void}
+   * @since — v1.28.8
    */
   log(logType, message, ...args) {
     if (!this.#debugMode) return;
@@ -599,6 +627,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {'log' | 'info' | 'warn' | 'error' | 'debug' | 'dirxml' | 'group' | 'groupCollapsed' | 'trace'} logType - The console method to use.
    * @param {any[]} data - The arguments forwarded to the logger.
    * @returns {void}
+   * @since — v1.28.8
    */
   #forwardLog(logType, data) {
     const [message = '', ...rest] = data;
@@ -612,6 +641,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Every call is routed through the existing logging methods, so formatting,
    * debug mode and event emission keep working without extra code.
    * @returns {ConsoleFacade} A `console`-compatible object bound to this instance.
+   * @since — v1.28.8
    */
   toConsole() {
     return {

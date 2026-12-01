@@ -65,55 +65,82 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
     if (value !== undefined) this.value = value;
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string')
       throw new TypeError('TinyHtmlEmailInput: "value" must be a string.');
     this.setVal(value);
   }
 
-  /** @returns {string} */
+  /**
+   * @returns {string}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
 
-  /** @param {number} minLength */
+  /**
+   * @param {number} minLength
+   * @since — v1.24.1
+   */
   set minLength(minLength) {
     if (!Number.isInteger(minLength) || minLength < 0)
       throw new TypeError('TinyHtmlEmailInput: "minLength" must be a non-negative integer.');
     this.setAttr('minlength', minLength);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get minLength() {
     return this.attrNumber('minlength');
   }
 
-  /** @param {number} maxLength */
+  /**
+   * @param {number} maxLength
+   * @since — v1.24.1
+   */
   set maxLength(maxLength) {
     if (!Number.isInteger(maxLength) || maxLength < 1)
       throw new TypeError('TinyHtmlEmailInput: "maxLength" must be a positive integer.');
     this.setAttr('maxlength', maxLength);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get maxLength() {
     return this.attrNumber('maxlength');
   }
 
-  /** @param {string} pattern */
+  /**
+   * @param {string} pattern
+   * @since — v1.24.1
+   */
   set pattern(pattern) {
     if (typeof pattern !== 'string')
       throw new TypeError('TinyHtmlEmailInput: "pattern" must be a string.');
     this.setAttr('pattern', pattern);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get pattern() {
     return this.attrString('pattern');
   }
 
-  /** @param {boolean} multiple */
+  /**
+   * @param {boolean} multiple
+   * @since — v1.24.1
+   */
   set multiple(multiple) {
     if (typeof multiple !== 'boolean')
       throw new TypeError('TinyHtmlEmailInput: "multiple" must be a boolean.');
@@ -121,55 +148,82 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
     else this.removeProp('multiple');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get multiple() {
     return this.hasProp('multiple');
   }
 
-  /** @param {string} list */
+  /**
+   * @param {string} list
+   * @since — v1.24.1
+   */
   set list(list) {
     if (typeof list !== 'string')
       throw new TypeError('TinyHtmlEmailInput: "list" must be a string (datalist id).');
     this.setAttr('list', list);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get list() {
     return this.attrString('list');
   }
 
-  /** @param {string} autocomplete */
+  /**
+   * @param {string} autocomplete
+   * @since — v1.24.1
+   */
   set autocomplete(autocomplete) {
     if (typeof autocomplete !== 'string')
       throw new TypeError('TinyHtmlEmailInput: "autocomplete" must be a string.');
     this.setAttr('autocomplete', autocomplete);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get autocomplete() {
     return this.attrString('autocomplete');
   }
 
-  /** @param {string} dirname */
+  /**
+   * @param {string} dirname
+   * @since — v1.24.1
+   */
   set dirname(dirname) {
     if (typeof dirname !== 'string')
       throw new TypeError('TinyHtmlEmailInput: "dirname" must be a string.');
     this.setAttr('dirname', dirname);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get dirname() {
     return this.attrString('dirname');
   }
 
-  /** @param {number} size */
+  /**
+   * @param {number} size
+   * @since — v1.24.1
+   */
   set sizeEl(size) {
     if (!Number.isInteger(size) || size < 1)
       throw new TypeError('TinyHtmlEmailInput: "size" must be a positive integer.');
     this.setAttr('size', size);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get sizeEl() {
     return this.attrNumber('size');
   }

@@ -729,6 +729,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {StreamParser} parser - Parser resolved for this event name.
    * @param {StreamParserContext} context - Metadata handed to the parser.
    * @returns {Promise<void>} Resolves once the listeners were notified.
+   * @since — v1.29.14
    */
   async #finishStream(stream, raw, parser, context) {
     let data;
@@ -778,6 +779,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    *
    * @param {string} event - Event name that will be replayed.
    * @returns {StreamParser} The parser to use.
+   * @since — v1.29.14
    */
   #resolveParser(event) {
     return (
@@ -790,6 +792,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    *
    * @param {() => Promise<void>} task - Work to run after the previous parse.
    * @returns {void}
+   * @since — v1.29.14
    */
   #enqueue(task) {
     this.#parseQueue = this.#parseQueue.then(task, task);
@@ -800,6 +803,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {string} name - Event name.
    * @param {unknown} payload - Event payload.
    * @returns {void}
+   * @since — v1.29.14
    */
   #emit(name, payload) {
     try {
@@ -817,6 +821,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {string} message - Human readable reason.
    * @param {unknown} [cause] - Original error, when there is one.
    * @returns {void}
+   * @since — v1.29.14
    */
   #emitError(id, code, message, cause) {
     this.log('error', `[stream] Transfer "${id}" was discarded: ${message}`);
@@ -831,6 +836,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {string} message - Human readable reason.
    * @param {unknown} [cause] - Original error, when there is one.
    * @returns {void}
+   * @since — v1.29.14
    */
   #failStream(id, code, message, cause) {
     this.#streams.delete(id);
@@ -844,6 +850,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {string} id - Transfer id.
    * @param {PendingStream} stream - Transfer state.
    * @returns {StreamSnapshot} A detached copy, safe to mutate.
+   * @since — v1.29.14
    */
   #toSnapshot(id, stream) {
     const now = Date.now();
@@ -914,6 +921,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Maximum amount of UTF-8 bytes a single reassembled payload may reach.
    *
    * @returns {number} The configured limit, or `Infinity` when unlimited.
+   * @since — v1.29.14
    */
   get maxStreamBytes() {
     return this.#maxStreamBytes;
@@ -924,6 +932,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    *
    * @param {number} value - New limit in bytes. Use `Infinity` to disable it.
    * @throws {RangeError} When `value` is not a number greater than or equal to zero.
+   * @since — v1.29.14
    */
   set maxStreamBytes(value) {
     this.#maxStreamBytes = assertMaxStreamBytes(value);
@@ -933,6 +942,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Lists every transfer that is still being received.
    *
    * @returns {StreamSnapshot[]} One snapshot per pending transfer.
+   * @since — v1.29.14
    */
   getStreams() {
     return [...this.#streams].map(([id, stream]) => this.#toSnapshot(id, stream));
@@ -944,6 +954,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {string} id - Transfer id.
    * @returns {StreamSnapshot | null} The snapshot, or `null` when the id is unknown.
    * @throws {TypeError} When `id` is not a non-empty string.
+   * @since — v1.29.14
    */
   getStream(id) {
     assertNonEmptyString(id, 'id');
@@ -955,6 +966,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Builds the full diagnostics report of this client.
    *
    * @returns {StreamReport} Aggregated counters plus one snapshot per pending transfer.
+   * @since — v1.29.14
    */
   getReport() {
     const streams = this.getStreams();
@@ -980,6 +992,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {string} id - Transfer id.
    * @returns {boolean} `true` when a transfer was dropped.
    * @throws {TypeError} When `id` is not a non-empty string.
+   * @since — v1.29.14
    */
   abortStream(id) {
     assertNonEmptyString(id, 'id');
@@ -1004,6 +1017,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Drops every pending transfer without touching the socket listeners.
    *
    * @returns {number} Amount of dropped transfers.
+   * @since — v1.29.14
    */
   clearStreams() {
     if (this.#streams.size === 0) return 0;
@@ -1023,6 +1037,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @returns {this} The same instance, to allow chaining.
    * @throws {TypeError} When `event` is not a non-empty string.
    * @throws {TypeError} When `parser` is not a function.
+   * @since — v1.29.14
    */
   registerParser(event, parser) {
     assertNonEmptyString(event, 'event');
@@ -1041,6 +1056,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {string} event - Event name, or `'*'` to remove the fallback parser.
    * @returns {boolean} `true` when a parser was removed.
    * @throws {TypeError} When `event` is not a non-empty string.
+   * @since — v1.29.14
    */
   unregisterParser(event) {
     assertNonEmptyString(event, 'event');
@@ -1051,6 +1067,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Registered parsers, keyed by event name.
    *
    * @returns {Map<string, StreamParser>} A defensive copy, safe to mutate.
+   * @since — v1.29.14
    */
   get parsers() {
     return new Map(this.#parsers);
@@ -1063,6 +1080,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * a payload is still being decoded.
    *
    * @returns {Promise<void>} Resolves when the queue is empty.
+   * @since — v1.29.14
    */
   async flush() {
     await this.#parseQueue;
@@ -1072,6 +1090,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Maximum amount of missing chunk positions listed by `StreamSnapshot.missingIndexes`.
    *
    * @returns {number} The configured limit, or `Infinity` when unlimited.
+   * @since — v1.29.14
    */
   get maxReportedGaps() {
     return this.#maxReportedGaps;
@@ -1082,6 +1101,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    *
    * @param {number} value - New limit. Use `Infinity` to list every gap.
    * @throws {RangeError} When `value` is not a non-negative integer or `Infinity`.
+   * @since — v1.29.14
    */
   set maxReportedGaps(value) {
     this.#maxReportedGaps = assertMaxReportedGaps(value);
@@ -1091,6 +1111,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Resolved event names, as used by the socket listeners.
    *
    * @returns {EventNames} A defensive copy, safe to mutate.
+   * @since — v1.29.14
    */
   get socketNames() {
     return { ...this.#socketNames };
@@ -1100,6 +1121,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Whether `destroy()` has already run.
    *
    * @returns {boolean} `true` after `destroy()` has been called.
+   * @since — v1.29.14
    */
   get destroyed() {
     return this.#destroyed;
@@ -1109,6 +1131,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Amount of transfers that started but did not finish yet.
    *
    * @returns {number} Number of buffered, incomplete transfers.
+   * @since — v1.29.14
    */
   get pendingCount() {
     return this.#streams.size;
@@ -1121,6 +1144,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * touch the socket again.
    *
    * @returns {void}
+   * @since — v1.29.14
    */
   destroy() {
     if (this.#destroyed) return;

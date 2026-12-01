@@ -32,6 +32,7 @@ class TinyElementObserver {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.22.1
    */
   get destroyed() {
     return this.#destroyed;
@@ -43,6 +44,7 @@ class TinyElementObserver {
   /**
    * Get the current element being observed.
    * @returns {HTMLElement} The DOM element being tracked, or `undefined` if none is set.
+   * @since — v1.22.1
    */
   get el() {
     checkDestroy(this.#destroyed);
@@ -59,6 +61,7 @@ class TinyElementObserver {
   /**
    * Get the observer settings.
    * @returns {MutationObserverInit}
+   * @since — v1.22.1
    */
   get settings() {
     checkDestroy(this.#destroyed);
@@ -68,6 +71,7 @@ class TinyElementObserver {
   /**
    * Set the observer settings.
    * @param {MutationObserverInit} settings
+   * @since — v1.22.1
    */
   set settings(settings) {
     checkDestroy(this.#destroyed);
@@ -85,6 +89,7 @@ class TinyElementObserver {
   /**
    * Get the current MutationObserver instance.
    * @returns {MutationObserver|null}
+   * @since — v1.22.1
    */
   get observer() {
     checkDestroy(this.#destroyed);
@@ -104,6 +109,7 @@ class TinyElementObserver {
   /**
    * Get the element detectors.
    * @returns {Array<[string, ElementDetectorsFn]>}
+   * @since — v1.22.1
    */
   get detectors() {
     checkDestroy(this.#destroyed);
@@ -113,6 +119,7 @@ class TinyElementObserver {
   /**
    * Set the element detectors.
    * @param {Array<[string, ElementDetectorsFn]>} detectors
+   * @since — v1.22.1
    */
   set detectors(detectors) {
     checkDestroy(this.#destroyed);
@@ -132,6 +139,7 @@ class TinyElementObserver {
   /**
    * Returns true if a MutationObserver is currently active.
    * @returns {boolean}
+   * @since — v1.22.1
    */
   get isActive() {
     checkDestroy(this.#destroyed);
@@ -142,6 +150,7 @@ class TinyElementObserver {
    * Get the number of registered detectors.
    *
    * @returns {number} Total count of detectors.
+   * @since — v1.22.1
    */
   get size() {
     checkDestroy(this.#destroyed);
@@ -166,6 +175,7 @@ class TinyElementObserver {
    * Remove all registered detectors.
    * After calling this, no mutation events will be processed
    * until new detectors are added again.
+   * @since — v1.22.1
    */
   clear() {
     checkDestroy(this.#destroyed);
@@ -176,6 +186,7 @@ class TinyElementObserver {
    * Start tracking DOM mutations on the defined element.
    *
    * @throws {Error} If no element has been set to observe.
+   * @since — v1.22.1
    */
   start() {
     checkDestroy(this.#destroyed);
@@ -192,6 +203,7 @@ class TinyElementObserver {
 
   /**
    * Stop tracking changes.
+   * @since — v1.22.1
    */
   stop() {
     checkDestroy(this.#destroyed);
@@ -206,6 +218,7 @@ class TinyElementObserver {
    * Add a detector to the end of the array.
    * @param {string} name
    * @param {ElementDetectorsFn} handler
+   * @since — v1.22.1
    */
   add(name, handler) {
     checkDestroy(this.#destroyed);
@@ -217,6 +230,7 @@ class TinyElementObserver {
    * Add a detector to the start of the array.
    * @param {string} name
    * @param {ElementDetectorsFn} handler
+   * @since — v1.22.1
    */
   insertAtStart(name, handler) {
     checkDestroy(this.#destroyed);
@@ -230,6 +244,7 @@ class TinyElementObserver {
    * @param {string} name
    * @param {ElementDetectorsFn} handler
    * @param {'before'|'after'} position - Position relative to the index
+   * @since — v1.22.1
    */
   insertAt(index, name, handler, position = 'after') {
     checkDestroy(this.#destroyed);
@@ -243,6 +258,7 @@ class TinyElementObserver {
   /**
    * Remove a detector at a specific index.
    * @param {number} index
+   * @since — v1.22.1
    */
   removeAt(index) {
     checkDestroy(this.#destroyed);
@@ -256,6 +272,7 @@ class TinyElementObserver {
    * @param {number} index - Reference index
    * @param {number} before - Number of items before the index to remove
    * @param {number} after - Number of items after the index to remove
+   * @since — v1.22.1
    */
   removeAround(index, before = 0, after = 0) {
     checkDestroy(this.#destroyed);
@@ -270,6 +287,7 @@ class TinyElementObserver {
    * Check if a detector exists at a specific index.
    * @param {number} index
    * @returns {boolean}
+   * @since — v1.22.1
    */
   isIndexUsed(index) {
     checkDestroy(this.#destroyed);
@@ -280,6 +298,7 @@ class TinyElementObserver {
    * Check if a handler function already exists in the array.
    * @param {ElementDetectorsFn} handler
    * @returns {boolean}
+   * @since — v1.22.1
    */
   hasHandler(handler) {
     checkDestroy(this.#destroyed);
@@ -291,6 +310,7 @@ class TinyElementObserver {
    * Internal validation for detector entries.
    * @param {string} name
    * @param {ElementDetectorsFn} handler
+   * @since — v1.22.1
    */
   #validateDetector(name, handler) {
     if (typeof name !== 'string' || !name.trim())
@@ -303,6 +323,7 @@ class TinyElementObserver {
    * Completely destroy this observer instance.
    * Stops the MutationObserver (if active) and clears all detectors,
    * leaving the instance unusable until reconfigured.
+   * @since — v1.22.1
    */
   destroy() {
     if (this.#destroyed) return;

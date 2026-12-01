@@ -127,6 +127,9 @@ const TypedPluginCore = TinyPluginCore;
 class TinyServiceWorker extends TypedPluginCore {
   static postMessage = postMessage;
   static #PUSH_TYPE = PUSH_TYPE;
+  /**
+   * @since — v1.29.0
+   */
   static get PUSH_TYPE() {
     return TinyServiceWorker.#PUSH_TYPE;
   }
@@ -136,6 +139,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {string} type - The name of the event to validate.
    * @throws {TypeError} If the event name is not a non-empty string.
    * @throws {TypeError} If the event name starts with the reserved prefix 'sw:'.
+   * @since — v1.29.0
    */
   static #validateEventType(type) {
     if (typeof type !== 'string' || type.trim() === '') {
@@ -152,6 +156,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * Validates that a value is a non-empty string usable as an event name.
    * @param {string} type - The value to validate.
    * @throws {TypeError} If the value is not a non-empty string.
+   * @since — v1.29.0
    */
   static #assertEventName(type) {
     if (typeof type !== 'string' || type.trim() === '') {
@@ -162,6 +167,7 @@ class TinyServiceWorker extends TypedPluginCore {
   /**
    * Returns a promise that resolves when the Service Worker is ready.
    * @returns {Promise<ServiceWorkerRegistration>} A promise that resolves to the Service Worker registration.
+   * @since — v1.29.0
    */
   static async waitForReady() {
     return navigator.serviceWorker.ready;
@@ -210,59 +216,87 @@ class TinyServiceWorker extends TypedPluginCore {
    */
   #eventBlacklist = new Set();
 
-  /** @returns {PushEventEmitter} The emitter to receive push events. */
+  /**
+   * @returns {PushEventEmitter} The emitter to receive push events.
+   * @since — v1.29.0
+   */
   get pushEvents() {
     return this.#pushEvents;
   }
 
-  /** @returns {boolean} True if the service worker is ready. */
+  /**
+   * @returns {boolean} True if the service worker is ready.
+   * @since — v1.29.0
+   */
   get isReady() {
     return this.#isReady;
   }
 
-  /** @returns {boolean} True if the registration process failed. */
+  /**
+   * @returns {boolean} True if the registration process failed.
+   * @since — v1.29.0
+   */
   get isFailed() {
     return this.#isFailed;
   }
 
-  /** @returns {boolean} True if the instance has been destroyed. */
+  /**
+   * @returns {boolean} True if the instance has been destroyed.
+   * @since — v1.29.0
+   */
   get isDestroyed() {
     return this.#isDestroyed;
   }
 
   /**
    * Emits a warning event and logs a message when no Service Worker controller is available.
+   * @since — v1.29.0
    */
   #noSwControllerWarn() {
     this.emit('sw:NoSwControllerWarn');
     this.log('warn', 'No active controller to receive message.');
   }
 
-  /** @returns {boolean} True if a service worker is supported and an active controller exists. */
+  /**
+   * @returns {boolean} True if a service worker is supported and an active controller exists.
+   * @since — v1.29.0
+   */
   get isSwAvailable() {
     checkDestroy(this.#isDestroyed);
     return 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
   }
 
-  /** @returns {IdWorker} The instance ID. */
+  /**
+   * @returns {IdWorker} The instance ID.
+   * @since — v1.29.0
+   */
   get id() {
     checkDestroy(this.#isDestroyed);
     return this.#id;
   }
 
-  /** @returns {SwUrl} The service worker URL. */
+  /**
+   * @returns {SwUrl} The service worker URL.
+   * @since — v1.29.0
+   */
   get swUrl() {
     checkDestroy(this.#isDestroyed);
     return this.#swUrl;
   }
 
-  /** @returns {string} The current version. */
+  /**
+   * @returns {string} The current version.
+   * @since — v1.29.0
+   */
   get version() {
     checkDestroy(this.#isDestroyed);
     return this.#version;
   }
 
-  /** @returns {ServiceWorkerRegistration | null} The current registration object. */
+  /**
+   * @returns {ServiceWorkerRegistration | null} The current registration object.
+   * @since — v1.29.0
+   */
   get registration() {
     checkDestroy(this.#isDestroyed);
     return this.#registration;
@@ -274,6 +308,7 @@ class TinyServiceWorker extends TypedPluginCore {
   /**
    * Returns a list of all registered event callbacks.
    * @returns {EventListener[]} An array of event listeners.
+   * @since — v1.29.0
    */
   get eventListeners() {
     checkDestroy(this.#isDestroyed);
@@ -283,6 +318,7 @@ class TinyServiceWorker extends TypedPluginCore {
   /**
    * Determines the current PWA display mode.
    * @returns {'twa' | 'standalone' | 'browser'} The current display mode.
+   * @since — v1.29.0
    */
   get displayMode() {
     checkDestroy(this.#isDestroyed);
@@ -292,13 +328,19 @@ class TinyServiceWorker extends TypedPluginCore {
   /** @type {boolean} Indicates if the browser should automatically show a notification when a push is received in browser mode. */
   #autoNotifyPush = true;
 
-  /** @returns {boolean} True if auto-notification is enabled. */
+  /**
+   * @returns {boolean} True if auto-notification is enabled.
+   * @since — v1.29.0
+   */
   get autoNotifyPush() {
     checkDestroy(this.#isDestroyed);
     return this.#autoNotifyPush;
   }
 
-  /** @param {boolean} value - Whether to enable auto-notification. */
+  /**
+   * @param {boolean} value - Whether to enable auto-notification.
+   * @since — v1.29.0
+   */
   set autoNotifyPush(value) {
     checkDestroy(this.#isDestroyed);
     if (typeof value !== 'boolean') {
@@ -310,6 +352,7 @@ class TinyServiceWorker extends TypedPluginCore {
   /**
    * Returns a copy of the blacklisted event names.
    * @returns {string[]} An array with every blacklisted event name.
+   * @since — v1.29.0
    */
   get eventBlacklist() {
     checkDestroy(this.#isDestroyed);
@@ -322,6 +365,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {string} type - The event name to ignore.
    * @returns {void}
    * @throws {TypeError} If the type is not a non-empty string.
+   * @since — v1.29.0
    */
   addToEventBlacklist(type) {
     checkDestroy(this.#isDestroyed);
@@ -334,6 +378,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {string} type - The event name to remove.
    * @returns {boolean} True if the event was removed, false otherwise.
    * @throws {TypeError} If the type is not a non-empty string.
+   * @since — v1.29.0
    */
   removeFromEventBlacklist(type) {
     checkDestroy(this.#isDestroyed);
@@ -346,6 +391,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {string} type - The event name to check.
    * @returns {boolean} True if the event is blacklisted, false otherwise.
    * @throws {TypeError} If the type is not a non-empty string.
+   * @since — v1.29.0
    */
   hasInEventBlacklist(type) {
     checkDestroy(this.#isDestroyed);
@@ -356,6 +402,7 @@ class TinyServiceWorker extends TypedPluginCore {
   /**
    * Removes every event name from the blacklist.
    * @returns {void}
+   * @since — v1.29.0
    */
   clearEventBlacklist() {
     checkDestroy(this.#isDestroyed);
@@ -418,6 +465,7 @@ class TinyServiceWorker extends TypedPluginCore {
 
   /**
    * Updates the internal displayMode state and emits an event.
+   * @since — v1.29.0
    */
   #updateDisplayMode() {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
@@ -438,6 +486,7 @@ class TinyServiceWorker extends TypedPluginCore {
 
   /**
    * Sets up listeners for PWA lifecycle events.
+   * @since — v1.29.0
    */
   #setupPwaListeners() {
     // 1. Handle Display Mode Changes
@@ -468,6 +517,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * Triggers the native PWA installation prompt.
    * @returns {Promise<void>} A promise that resolves when the prompt has been shown.
    * @throws {Error} If the prompt cannot be shown because the `beforeinstallprompt` event has not fired.
+   * @since — v1.29.0
    */
   async promptInstallation() {
     checkDestroy(this.#isDestroyed);
@@ -485,6 +535,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * initialized, and has taken control of the current page.
    * @returns {Promise<void>} A promise that resolves when the Service Worker is ready for use.
    * @throws {Error} If the Service Worker registration fails.
+   * @since — v1.29.0
    */
   async waitForReady() {
     checkDestroy(this.#isDestroyed);
@@ -548,6 +599,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @returns {Promise<void>} A promise that resolves when the sync registration is successful.
    * @throws {Error} If Background Sync is not supported by the browser.
    * @throws {TypeError} If the tag is not a non-empty string.
+   * @since — v1.29.0
    */
   async registerSync(tag) {
     checkDestroy(this.#isDestroyed);
@@ -581,6 +633,7 @@ class TinyServiceWorker extends TypedPluginCore {
    *
    * @returns {Promise<'granted' | 'denied' | 'default'>} The resulting permission status.
    * @throws {Error} If the Notification API is not supported by the browser.
+   * @since — v1.29.0
    */
   async requestNotificationPermission() {
     checkDestroy(this.#isDestroyed);
@@ -621,6 +674,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {TinyPushMessage & { notificationShown?: boolean }} pushData - The payload sent by the Service Worker.
    * @param {MessageEvent} event - The original message event.
    * @returns {void}
+   * @since — v1.29.0
    */
   #handlePushReceived(pushData, event) {
     const notificationShown = pushData.notificationShown === true;
@@ -669,6 +723,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {RegistrationOptions} [options] - Standard Service Worker registration options.
    * @returns {Promise<void>} A promise that resolves when registration is attempted.
    * @throws {Error} If the registration process encounters an error.
+   * @since — v1.29.0
    */
   async register(options) {
     checkDestroy(this.#isDestroyed);
@@ -821,6 +876,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @returns {Promise<boolean>} A promise that resolves to `true` if the Service Worker
    * was successfully unregistered, or `false` otherwise.
    * @throws {Error} If an unexpected error occurs during the unregistration process.
+   * @since — v1.29.0
    */
   async unregister() {
     checkDestroy(this.#isDestroyed);
@@ -859,6 +915,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {boolean} [strictMode=false] - Enable strict mode validator.
    * @returns {boolean} True if the message was sent, false otherwise.
    * @throws {TypeError} If the type is not a string or data is not a non-null object.
+   * @since — v1.29.0
    */
   #emitMessage(type, data, strictMode = false) {
     checkDestroy(this.#isDestroyed);
@@ -892,6 +949,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {string} type - The call identifier.
    * @returns {boolean} True if a handler was removed, false otherwise.
    * @throws {TypeError} If the type is not a non-empty string.
+   * @since — v1.29.0
    */
   offApi(type) {
     if (typeof type !== 'string' || type.trim() === '') {
@@ -907,6 +965,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @returns {void}
    * @throws {TypeError} If the type is not a non-empty string.
    * @throws {TypeError} If the callback is not a function.
+   * @since — v1.29.0
    */
   onApi(type, callback) {
     if (typeof type !== 'string' || type.trim() === '') {
@@ -929,6 +988,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @throws {TypeError} If the timeout is not a number.
    * @throws {RangeError} If the timeout is not a finite number greater than or equal to 0.
    * @throws {Error} If the timeout is reached or if the Service Worker is unavailable.
+   * @since — v1.29.0
    */
   async emitApi(type, data, timeout = 10000) {
     checkDestroy(this.#isDestroyed);
@@ -977,6 +1037,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {MessagePayload} [data] - The actual data content of the message.
    * @returns {boolean} True if the message was sent, false otherwise.
    * @throws {TypeError} If the type is not a string or data is not a non-null object.
+   * @since — v1.29.0
    */
   emitMessage(type, data) {
     return this.#emitMessage(type, data, true);
@@ -986,6 +1047,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * Sends a message to the active Service Worker controller using a full payload.
    * @param {ServiceWorkerMessagePayload} payload - The message payload.
    * @throws {TypeError} If the payload is not an object, type is not a string, or data is not a non-null object.
+   * @since — v1.29.0
    */
   postMessage(payload) {
     checkDestroy(this.#isDestroyed);
@@ -1014,6 +1076,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * Adds an event listener for messages from the Service Worker.
    * @param {EventListener} callback - The callback function to be invoked.
    * @throws {TypeError} If the callback is not a function.
+   * @since — v1.29.0
    */
   addEventListener(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1032,6 +1095,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {EventListener} callback - The callback to be removed.
    * @returns {boolean} True if the event listener was removed, false otherwise.
    * @throws {TypeError} If the callback is not a function.
+   * @since — v1.29.0
    */
   removeEventListener(callback) {
     checkDestroy(this.#isDestroyed);
@@ -1048,6 +1112,7 @@ class TinyServiceWorker extends TypedPluginCore {
   /**
    * Cleans up all event listeners and references to prevent memory leaks.
    * @returns {void}
+   * @since — v1.29.0
    */
   destroy() {
     if (this.#isDestroyed) return;

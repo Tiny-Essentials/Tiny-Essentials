@@ -90,6 +90,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    * @param {Parameters<API>} args
    * @returns {QueueResult<ReturnType<API>>} A promise that resolves with the API result.
    * @throws {TypeError} If the internal state is corrupted.
+   * @since — v1.29.0
    */
   async exec(...args) {
     checkDestroy(this.#isDestroyed);
@@ -152,6 +153,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Cleans up the instance, removing all listeners and stopping pending tasks.
    * @returns {void}
+   * @since — v1.29.0
    */
   destroy() {
     if (this.#isDestroyed) return;
@@ -165,6 +167,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    *
    * @param {Parameters<API>} args
    * @returns {QueueResult<ReturnType<API>>}
+   * @since — v1.29.0
    */
   async #performRequest(...args) {
     try {
@@ -179,6 +182,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Returns whether the instance has been destroyed.
    * @returns {boolean}
+   * @since — v1.29.0
    */
   get isDestroyed() {
     return this.#isDestroyed;
@@ -187,6 +191,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Gets the internal task queue.
    * @returns {TinyPromiseQueue} The internal task queue.
+   * @since — v1.29.0
    */
   get queue() {
     checkDestroy(this.#isDestroyed);
@@ -196,6 +201,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Gets the original API function.
    * @returns {API} The original API function.
+   * @since — v1.29.0
    */
   get api() {
     checkDestroy(this.#isDestroyed);
@@ -205,6 +211,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Gets the current concurrency limit.
    * @returns {number} The current concurrency limit.
+   * @since — v1.29.0
    */
   get concurrencyLimit() {
     checkDestroy(this.#isDestroyed);
@@ -215,6 +222,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    * Sets a new concurrency limit.
    * @param {number} value - The new maximum number of simultaneous requests.
    * @throws {TypeError} If value is not a positive number.
+   * @since — v1.29.0
    */
   set concurrencyLimit(value) {
     checkDestroy(this.#isDestroyed);
@@ -228,6 +236,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Gets the current TinyTimeout instance used for rate limiting.
    * @returns {TinyTimeout|null}
+   * @since — v1.29.0
    */
   get timeoutInstance() {
     checkDestroy(this.#isDestroyed);
@@ -237,6 +246,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Gets the current base delay multiplier in milliseconds.
    * @returns {number}
+   * @since — v1.29.0
    */
   get timeoutValue() {
     checkDestroy(this.#isDestroyed);
@@ -248,6 +258,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    * @param {number} value - The new base delay multiplier.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is a negative number.
+   * @since — v1.29.0
    */
   set timeoutValue(value) {
     checkDestroy(this.#isDestroyed);
@@ -264,6 +275,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Gets the current maximum delay cap.
    * @returns {number|null}
+   * @since — v1.29.0
    */
   get timeoutLimit() {
     checkDestroy(this.#isDestroyed);
@@ -273,6 +285,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Gets whether the first execution should be delayed by the timeout.
    * @returns {boolean}
+   * @since — v1.29.0
    */
   get timeoutFirst() {
     return this.#timeoutFirst;
@@ -282,6 +295,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    * Sets whether the first execution should be delayed by the timeout.
    * @param {boolean} value - The new boolean value.
    * @throws {TypeError} If the value is not a boolean.
+   * @since — v1.29.0
    */
   set timeoutFirst(value) {
     if (typeof value !== 'boolean') {
@@ -295,6 +309,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    * @param {number} value - The new maximum delay cap.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is a negative number.
+   * @since — v1.29.0
    */
   set timeoutLimit(value) {
     checkDestroy(this.#isDestroyed);
@@ -312,6 +327,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    * Returns the number of currently active requests.
    *
    * @returns {number}
+   * @since — v1.29.0
    */
   get activeCount() {
     checkDestroy(this.#isDestroyed);
@@ -322,6 +338,7 @@ class TinyThrottledApi extends TypedEventEmitter {
    * Returns the number of tasks waiting in the queue.
    *
    * @returns {number}
+   * @since — v1.29.0
    */
   get queuedCount() {
     checkDestroy(this.#isDestroyed);

@@ -19,6 +19,9 @@ const createdAt = new Date().toISOString();
  * @since — v1.28.8
  */
 class MockMediaAdapter extends BaseMediaAdapter {
+  /**
+   * @since — v1.28.8
+   */
   get id() {
     return 'mock';
   }
@@ -38,6 +41,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * @returns {boolean}
+   * @since — v1.28.8
    */
   get destroyed() {
     return this.#destroyed;
@@ -45,6 +49,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * @returns {boolean}
+   * @since — v1.28.8
    */
   get isPlaying() {
     checkDestroy(this.#destroyed);
@@ -53,6 +58,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * @returns {string|null}
+   * @since — v1.28.8
    */
   get currentContentId() {
     checkDestroy(this.#destroyed);
@@ -61,6 +67,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * @returns {number}
+   * @since — v1.28.8
    */
   get volume() {
     checkDestroy(this.#destroyed);
@@ -70,6 +77,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * @param {number} value - O volume de 0.0 a 1.0.
    * @throws {RangeError} Se o valor estiver fora do intervalo.
+   * @since — v1.28.8
    */
   set volume(value) {
     checkDestroy(this.#destroyed);
@@ -87,6 +95,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is fully initialized and ready.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.8
    */
   isReady() {
     checkDestroy(this.#destroyed);
@@ -96,6 +105,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is paused.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.8
    */
   isPaused() {
     checkDestroy(this.#destroyed);
@@ -105,6 +115,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the media adapter is ended.
    * @returns {boolean} True if the adapter is ready, false otherwise.
+   * @since — v1.28.8
    */
   isEnded() {
     checkDestroy(this.#destroyed);
@@ -114,6 +125,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Asynchronously waits until the content media adapter is fully initialized and ready.
    * @returns {Promise<void>} A promise that resolves once the adapter is ready.
+   * @since — v1.28.8
    */
   async waitIsReady() {
     checkDestroy(this.#destroyed);
@@ -123,6 +135,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves a consolidated object containing all time-related metrics for the current media content.
    * @returns {ContentTimeData} An object containing total, current, remaining time, and playback percentage.
+   * @since — v1.28.8
    */
   getTimeData() {
     checkDestroy(this.#destroyed);
@@ -137,6 +150,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
    * Determines if this adapter can play the provided content.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the adapter can handle the content, false otherwise.
+   * @since — v1.28.8
    */
   static canHandle(content) {
     return content && typeof content.url === 'string';
@@ -146,6 +160,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
    * Determines if this adapter can play the provided content.
    * @param {MediaContent} content - The media content to evaluate.
    * @returns {boolean} True if the adapter can handle the content, false otherwise.
+   * @since — v1.28.8
    */
   canHandle(content) {
     checkDestroy(this.#destroyed);
@@ -156,6 +171,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
    * Starts or resumes playback of the provided content.
    * @param {MediaContent} content - The media content to play.
    * @returns {Promise<void>}
+   * @since — v1.28.8
    */
   async play(content) {
     checkDestroy(this.#destroyed);
@@ -176,6 +192,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Pauses the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.8
    */
   async pause() {
     checkDestroy(this.#destroyed);
@@ -188,6 +205,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Stops the playback completely and resets the internal platform state.
    * @returns {Promise<void>}
+   * @since — v1.28.8
    */
   async stop() {
     checkDestroy(this.#destroyed);
@@ -202,6 +220,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
    * Seeks to a specific time in the media timeline.
    * @param {number} timeMs - The target time in milliseconds.
    * @returns {Promise<void>}
+   * @since — v1.28.8
    */
   async seek(timeMs) {
     checkDestroy(this.#destroyed);
@@ -215,6 +234,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Checks whether the player is currently muted.
    * @returns {boolean|null} True if muted, false otherwise.
+   * @since — v1.28.8
    */
   isMuted() {
     checkDestroy(this.#destroyed);
@@ -224,6 +244,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Mutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.8
    */
   async mute() {
     checkDestroy(this.#destroyed);
@@ -233,6 +254,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Unmutes the current playback.
    * @returns {Promise<void>}
+   * @since — v1.28.8
    */
   async unMute() {
     checkDestroy(this.#destroyed);
@@ -242,6 +264,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the current playback time from the underlying API.
    * @returns {number} The current time in milliseconds.
+   * @since — v1.28.8
    */
   getCurrentTime() {
     checkDestroy(this.#destroyed);
@@ -251,6 +274,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the total duration of the content.
    * @returns {number} The total duration in milliseconds.
+   * @since — v1.28.8
    */
   getTotalDuration() {
     checkDestroy(this.#destroyed);
@@ -260,6 +284,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the remaining time until the content ends.
    * @returns {number} The remaining time in milliseconds.
+   * @since — v1.28.8
    */
   getRemainingTime() {
     checkDestroy(this.#destroyed);
@@ -271,6 +296,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the percentage of the content that has been played.
    * @returns {number} The percentage from 0 to 100.
+   * @since — v1.28.8
    */
   getPlaybackPercentage() {
     checkDestroy(this.#destroyed);
@@ -283,6 +309,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
    * Sets the playback volume for the underlying API.
    * @param {number} volume - The volume level from 0.0 to 1.0.
    * @returns {void}
+   * @since — v1.28.8
    */
   setVolume(volume) {
     checkDestroy(this.#destroyed);
@@ -292,6 +319,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the playback volume for the underlying API.
    * @returns {number} - The volume level from 0.0 to 1.0.
+   * @since — v1.28.8
    */
   getVolume() {
     checkDestroy(this.#destroyed);
@@ -302,6 +330,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
    * @returns {Promise<ContentData>}
+   * @since — v1.28.8
    */
   async getContentData() {
     checkDestroy(this.#destroyed);
@@ -321,6 +350,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Cleans up the instance.
    * @returns {void}
+   * @since — v1.28.8
    */
   destroy() {
     if (this.#destroyed) return;

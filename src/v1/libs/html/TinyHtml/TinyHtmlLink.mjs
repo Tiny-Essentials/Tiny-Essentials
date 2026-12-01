@@ -81,18 +81,27 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     if (type !== undefined) this.type = type;
   }
 
-  /** @param {string} rel */
+  /**
+   * @param {string} rel
+   * @since — v1.24.1
+   */
   set rel(rel) {
     if (typeof rel !== 'string' || !rel.trim())
       throw new TypeError('TinyHtmlLink: "rel" must be a non-empty string.');
     this.setAttr('rel', rel.trim());
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get rel() {
     return this.attrString('rel');
   }
 
-  /** @param {string} as */
+  /**
+   * @param {string} as
+   * @since — v1.24.1
+   */
   set as(as) {
     const validAs = [
       'audio',
@@ -112,122 +121,188 @@ class TinyHtmlLink extends TinyHtmlTemplate {
       throw new TypeError(`TinyHtmlLink: "as" must be one of ${validAs.join(', ')}.`);
     this.setAttr('as', as);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get as() {
     return this.attrString('as');
   }
 
-  /** @param {'render'} blocking */
+  /**
+   * @param {'render'} blocking
+   * @since — v1.24.1
+   */
   set blocking(blocking) {
     if (blocking !== 'render')
       throw new TypeError('TinyHtmlLink: "blocking" only accepts "render".');
     this.setAttr('blocking', blocking);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get blocking() {
     return this.attrString('blocking');
   }
 
-  /** @param {'anonymous'|'use-credentials'} crossorigin */
+  /**
+   * @param {'anonymous'|'use-credentials'} crossorigin
+   * @since — v1.24.1
+   */
   set crossorigin(crossorigin) {
     const valid = ['anonymous', 'use-credentials'];
     if (!valid.includes(crossorigin))
       throw new TypeError(`TinyHtmlLink: "crossorigin" must be one of ${valid.join(', ')}.`);
     this.setAttr('crossorigin', crossorigin);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get crossorigin() {
     return this.attrString('crossorigin');
   }
 
-  /** @param {boolean} disabled */
+  /**
+   * @param {boolean} disabled
+   * @since — v1.24.1
+   */
   set disabled(disabled) {
     if (typeof disabled !== 'boolean') throw new TypeError('"disabled" must be a boolean.');
     if (disabled) this.addProp('disabled');
     else this.removeProp('disabled');
   }
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get disabled() {
     return this.hasProp('disabled');
   }
 
-  /** @param {'auto'|'high'|'low'} fetchpriority */
+  /**
+   * @param {'auto'|'high'|'low'} fetchpriority
+   * @since — v1.24.1
+   */
   set fetchpriority(fetchpriority) {
     const valid = ['auto', 'high', 'low'];
     if (!valid.includes(fetchpriority))
       throw new TypeError(`TinyHtmlLink: "fetchpriority" must be one of ${valid.join(', ')}.`);
     this.setAttr('fetchpriority', fetchpriority);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get fetchpriority() {
     return this.attrString('fetchpriority');
   }
 
-  /** @param {string} href */
+  /**
+   * @param {string} href
+   * @since — v1.24.1
+   */
   set href(href) {
     if (typeof href !== 'string') throw new TypeError('TinyHtmlLink: "href" must be a string.');
     this.setAttr('href', href);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get href() {
     return this.attrString('href');
   }
 
-  /** @param {string} hreflang */
+  /**
+   * @param {string} hreflang
+   * @since — v1.24.1
+   */
   set hreflang(hreflang) {
     if (typeof hreflang !== 'string')
       throw new TypeError('TinyHtmlLink: "hreflang" must be a string.');
     this.setAttr('hreflang', hreflang);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get hreflang() {
     return this.attrString('hreflang');
   }
 
-  /** @param {string} imagesizes */
+  /**
+   * @param {string} imagesizes
+   * @since — v1.24.1
+   */
   set imagesizes(imagesizes) {
     if (typeof imagesizes !== 'string')
       throw new TypeError('TinyHtmlLink: "imagesizes" must be a string.');
     this.setAttr('imagesizes', imagesizes);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get imagesizes() {
     return this.attrString('imagesizes');
   }
 
-  /** @param {string} imagesrcset */
+  /**
+   * @param {string} imagesrcset
+   * @since — v1.24.1
+   */
   set imagesrcset(imagesrcset) {
     if (typeof imagesrcset !== 'string')
       throw new TypeError('TinyHtmlLink: "imagesrcset" must be a string.');
     this.setAttr('imagesrcset', imagesrcset);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get imagesrcset() {
     return this.attrString('imagesrcset');
   }
 
-  /** @param {string} integrity */
+  /**
+   * @param {string} integrity
+   * @since — v1.24.1
+   */
   set integrity(integrity) {
     if (typeof integrity !== 'string')
       throw new TypeError('TinyHtmlLink: "integrity" must be a string.');
     this.setAttr('integrity', integrity);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get integrity() {
     return this.attrString('integrity');
   }
 
-  /** @param {string} media */
+  /**
+   * @param {string} media
+   * @since — v1.24.1
+   */
   set media(media) {
     if (typeof media !== 'string') throw new TypeError('TinyHtmlLink: "media" must be a string.');
     if (media.trim()) this.setAttr('media', media.trim());
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get media() {
     return this.attrString('media');
   }
 
-  /** @param {string} referrerpolicy */
+  /**
+   * @param {string} referrerpolicy
+   * @since — v1.24.1
+   */
   set referrerpolicy(referrerpolicy) {
     const validPolicies = [
       'no-referrer',
@@ -242,37 +317,58 @@ class TinyHtmlLink extends TinyHtmlTemplate {
       );
     this.setAttr('referrerpolicy', referrerpolicy);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get referrerpolicy() {
     return this.attrString('referrerpolicy');
   }
 
-  /** @param {string} sizes */
+  /**
+   * @param {string} sizes
+   * @since — v1.24.1
+   */
   set sizes(sizes) {
     if (typeof sizes !== 'string') throw new TypeError('TinyHtmlLink: "sizes" must be a string.');
     this.setAttr('sizes', sizes);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get sizes() {
     return this.attrString('sizes');
   }
 
-  /** @param {string} title */
+  /**
+   * @param {string} title
+   * @since — v1.24.1
+   */
   set title(title) {
     if (typeof title !== 'string') throw new TypeError('TinyHtmlLink: "title" must be a string.');
     this.setAttr('title', title);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get title() {
     return this.attrString('title');
   }
 
-  /** @param {string} type */
+  /**
+   * @param {string} type
+   * @since — v1.24.1
+   */
   set type(type) {
     if (typeof type !== 'string') throw new TypeError('TinyHtmlLink: "type" must be a string.');
     this.setAttr('type', type);
   }
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get type() {
     return this.attrString('type');
   }

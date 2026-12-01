@@ -245,6 +245,7 @@ class TinyDayNightCycle {
   /**
    * Gets the number of in-game seconds representing a full day.
    * @returns {number}
+   * @since — v1.21.0
    */
   get daySize() {
     checkDestroy(this.#isDestroyed);
@@ -254,6 +255,7 @@ class TinyDayNightCycle {
   /**
    * Gets whether automatic size adjustment is enabled.
    * @returns {boolean}
+   * @since — v1.21.0
    */
   get autoSizeAdjuste() {
     checkDestroy(this.#isDestroyed);
@@ -264,6 +266,7 @@ class TinyDayNightCycle {
    * Sets whether automatic size adjustment is enabled.
    * @param {boolean} value - `true` to keep the proportional relation between day, hour, and minute sizes; `false` to disable auto-adjustment.
    * @throws {TypeError} If `value` is not a boolean.
+   * @since — v1.21.0
    */
   set autoSizeAdjuste(value) {
     checkDestroy(this.#isDestroyed);
@@ -276,6 +279,7 @@ class TinyDayNightCycle {
    * Keeps the proportion based on the current `hourSize` and `minuteSize` if `autoSizeAdjuste` is enabled.
    * @param {number} value - Positive finite number representing seconds in a full day.
    * @throws {Error} If `value` is not a positive finite number.
+   * @since — v1.21.0
    */
   set daySize(value) {
     checkDestroy(this.#isDestroyed);
@@ -295,6 +299,7 @@ class TinyDayNightCycle {
   /**
    * Gets the number of in-game seconds representing a full hour.
    * @returns {number}
+   * @since — v1.21.0
    */
   get hourSize() {
     checkDestroy(this.#isDestroyed);
@@ -306,6 +311,7 @@ class TinyDayNightCycle {
    * Keeps the proportion based on the current `daySize` and `minuteSize` if `autoSizeAdjuste` is enabled.
    * @param {number} value - Positive finite number representing seconds in a full hour.
    * @throws {Error} If `value` is not a positive finite number.
+   * @since — v1.21.0
    */
   set hourSize(value) {
     checkDestroy(this.#isDestroyed);
@@ -325,6 +331,7 @@ class TinyDayNightCycle {
   /**
    * Gets the number of in-game seconds representing a full minute.
    * @returns {number}
+   * @since — v1.21.0
    */
   get minuteSize() {
     checkDestroy(this.#isDestroyed);
@@ -336,6 +343,7 @@ class TinyDayNightCycle {
    * Keeps the proportion based on the current `daySize` and `hourSize` if `autoSizeAdjuste` is enabled.
    * @param {number} value - Positive finite number representing seconds in a full minute.
    * @throws {Error} If `value` is not a positive finite number.
+   * @since — v1.21.0
    */
   set minuteSize(value) {
     checkDestroy(this.#isDestroyed);
@@ -355,6 +363,7 @@ class TinyDayNightCycle {
   /**
    * Indicates whether this instance has been destroyed.
    * @type {boolean}
+   * @since — v1.21.0
    */
   get isDestroyed() {
     return this.#isDestroyed;
@@ -363,6 +372,7 @@ class TinyDayNightCycle {
   /**
    * Gets the current time in seconds since midnight.
    * @returns {number} Current seconds (0 to 86399).
+   * @since — v1.21.0
    */
   get currentSeconds() {
     checkDestroy(this.#isDestroyed);
@@ -375,6 +385,7 @@ class TinyDayNightCycle {
    * @param {number} value - Current seconds since midnight (0 to 86399).
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is outside the valid range.
+   * @since — v1.21.0
    */
   set currentSeconds(value) {
     checkDestroy(this.#isDestroyed);
@@ -390,6 +401,7 @@ class TinyDayNightCycle {
   /**
    * Gets the current time in minutes since midnight.
    * @returns {number} Current minutes (0 to 1439).
+   * @since — v1.21.0
    */
   get currentMinutes() {
     checkDestroy(this.#isDestroyed);
@@ -402,6 +414,7 @@ class TinyDayNightCycle {
    * @param {number} value - Current minutes since midnight (0 to 1439).
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is outside the valid range.
+   * @since — v1.21.0
    */
   set currentMinutes(value) {
     checkDestroy(this.#isDestroyed);
@@ -418,6 +431,7 @@ class TinyDayNightCycle {
    * Gets the current time in hours since midnight.
    * May be a decimal value (e.g., 14.5 = 14:30).
    * @returns {number} Current hours (0 to less than 24).
+   * @since — v1.21.0
    */
   get currentHours() {
     checkDestroy(this.#isDestroyed);
@@ -431,6 +445,7 @@ class TinyDayNightCycle {
    * @param {number} value - Current hours since midnight (0 to less than 24).
    * @throws {TypeError} If the value is not a finite number.
    * @throws {RangeError} If the value is outside the valid range.
+   * @since — v1.21.0
    */
   set currentHours(value) {
     checkDestroy(this.#isDestroyed);
@@ -446,6 +461,7 @@ class TinyDayNightCycle {
   /**
    * Returns all moons with their current phase details.
    * @returns {MoonData[]} Array of moons including their name, current phase index, phase name, and cycle length.
+   * @since — v1.21.0
    */
   get moons() {
     checkDestroy(this.#isDestroyed);
@@ -455,49 +471,71 @@ class TinyDayNightCycle {
   /**
    * Returns a list of all season names currently configured.
    * @returns {string[]} Array of season names.
+   * @since — v1.21.0
    */
   get seasons() {
     checkDestroy(this.#isDestroyed);
     return Array.from(this.#seasons.keys());
   }
 
-  /** @returns {number} Hour at which day starts (0-23). */
+  /**
+   * @returns {number} Hour at which day starts (0-23).
+   * @since — v1.21.0
+   */
   get dayStart() {
     checkDestroy(this.#isDestroyed);
     return this.#dayStart;
   }
 
-  /** @returns {number} Hour at which night starts (0-23). */
+  /**
+   * @returns {number} Hour at which night starts (0-23).
+   * @since — v1.21.0
+   */
   get nightStart() {
     checkDestroy(this.#isDestroyed);
     return this.#nightStart;
   }
 
-  /** @returns {SelectedWeather} Currently active weather types or nulls if none. */
+  /**
+   * @returns {SelectedWeather} Currently active weather types or nulls if none.
+   * @since — v1.21.0
+   */
   get weather() {
     checkDestroy(this.#isDestroyed);
     return { ...this.#weather };
   }
 
-  /** @returns {string} Currently active season name. */
+  /**
+   * @returns {string} Currently active season name.
+   * @since — v1.21.0
+   */
   get currentSeason() {
     checkDestroy(this.#isDestroyed);
     return this.#currentSeason;
   }
 
-  /** @returns {number} Current day of the month. */
+  /**
+   * @returns {number} Current day of the month.
+   * @since — v1.21.0
+   */
   get currentDay() {
     checkDestroy(this.#isDestroyed);
     return this.#currentDay;
   }
 
-  /** @returns {number} Current month number. */
+  /**
+   * @returns {number} Current month number.
+   * @since — v1.21.0
+   */
   get currentMonth() {
     checkDestroy(this.#isDestroyed);
     return this.#currentMonth;
   }
 
-  /** @returns {number} Current year count. */
+  /**
+   * @returns {number} Current year count.
+   * @since — v1.21.0
+   */
   get currentYear() {
     checkDestroy(this.#isDestroyed);
     return this.#currentYear;
@@ -507,6 +545,7 @@ class TinyDayNightCycle {
    * Returns a shallow copy of the mapping of month numbers to days.
    * Can be customized for non-standard calendar systems.
    * @returns {number[]} Object mapping month number to days.
+   * @since — v1.21.0
    */
   get monthDays() {
     checkDestroy(this.#isDestroyed);
@@ -516,13 +555,17 @@ class TinyDayNightCycle {
   /**
    * Returns the configured range of weather durations in minutes.
    * @returns {{min: number, max: number}} Object with min and max weather duration.
+   * @since — v1.21.0
    */
   get weatherDuration() {
     checkDestroy(this.#isDestroyed);
     return { ...this.#weatherDuration };
   }
 
-  /** @returns {number} Minutes left until current weather expires. */
+  /**
+   * @returns {number} Minutes left until current weather expires.
+   * @since — v1.21.0
+   */
   get weatherTimeLeft() {
     checkDestroy(this.#isDestroyed);
     return this.#weatherTimeLeft;
@@ -532,6 +575,7 @@ class TinyDayNightCycle {
    * Sets the hour at which day starts.
    * @param {number} value Hour (0-23).
    * @throws {TypeError} If value is not a number.
+   * @since — v1.21.0
    */
   set dayStart(value) {
     checkDestroy(this.#isDestroyed);
@@ -544,6 +588,7 @@ class TinyDayNightCycle {
    * Sets the hour at which night starts.
    * @param {number} value Hour (0-23).
    * @throws {TypeError} If value is not a number.
+   * @since — v1.21.0
    */
   set nightStart(value) {
     checkDestroy(this.#isDestroyed);
@@ -558,6 +603,7 @@ class TinyDayNightCycle {
    * Sets the current weather type.
    * @param {SelectedWeather} value Weather type strings or nulls for no weather.
    * @throws {TypeError} If value is not a string or null.
+   * @since — v1.21.0
    */
   set weather(value) {
     checkDestroy(this.#isDestroyed);
@@ -576,6 +622,7 @@ class TinyDayNightCycle {
    * Must be one of the configured seasons.
    * @param {string} value Season name.
    * @throws {TypeError} If value is not a string or not a configured season.
+   * @since — v1.21.0
    */
   set currentSeason(value) {
     checkDestroy(this.#isDestroyed);
@@ -593,6 +640,7 @@ class TinyDayNightCycle {
    * Sets the current day of the month.
    * @param {number} value Day number.
    * @throws {TypeError} If value is not a number.
+   * @since — v1.21.0
    */
   set currentDay(value) {
     checkDestroy(this.#isDestroyed);
@@ -605,6 +653,7 @@ class TinyDayNightCycle {
    * Sets the current month.
    * @param {number} value Month number.
    * @throws {TypeError} If value is not a number.
+   * @since — v1.21.0
    */
   set currentMonth(value) {
     checkDestroy(this.#isDestroyed);
@@ -617,6 +666,7 @@ class TinyDayNightCycle {
    * Sets the current year.
    * @param {number} value Year count.
    * @throws {TypeError} If value is not a number.
+   * @since — v1.21.0
    */
   set currentYear(value) {
     checkDestroy(this.#isDestroyed);
@@ -631,6 +681,7 @@ class TinyDayNightCycle {
    * Sets a custom configuration for the number of days in each month.
    * This allows for non-standard calendar systems.
    * @param {number[]} value - An object where keys are month numbers and values are the number of days.
+   * @since — v1.21.0
    */
   set monthDays(value) {
     checkDestroy(this.#isDestroyed);
@@ -644,6 +695,7 @@ class TinyDayNightCycle {
    * Sets the weather duration range in minutes.
    * @param {{min: number, max: number}} value Object with min and max durations.
    * @throws {TypeError} If value or its min/max are invalid.
+   * @since — v1.21.0
    */
   set weatherDuration(value) {
     checkDestroy(this.#isDestroyed);
@@ -658,6 +710,7 @@ class TinyDayNightCycle {
    * Sets the remaining time for current weather in minutes.
    * @param {number} value Minutes remaining.
    * @throws {TypeError} If value is not a number.
+   * @since — v1.21.0
    */
   set weatherTimeLeft(value) {
     checkDestroy(this.#isDestroyed);
@@ -670,6 +723,7 @@ class TinyDayNightCycle {
    * Returns the entire weather configuration object.
    * Includes default, day, night, hours, and seasons settings.
    * @returns {WeatherCfgs} Deep copy of the weather configuration.
+   * @since — v1.21.0
    */
   get weatherConfig() {
     checkDestroy(this.#isDestroyed);
@@ -697,6 +751,7 @@ class TinyDayNightCycle {
    * Accepts default, day, night, hours, and seasons settings.
    * @param {WeatherCfgs} config - The new weather configuration.
    * @throws {TypeError} If the provided value is not a valid object or contains invalid data types.
+   * @since — v1.21.0
    */
   set weatherConfig(config) {
     checkDestroy(this.#isDestroyed);
@@ -775,6 +830,7 @@ class TinyDayNightCycle {
    * @param {string} name - The name of the season to add or update.
    * @param {number[]} values - An array of month values associated with the season.
    * @throws {TypeError} If `name` is not a string or `values` is not an array of numbers.
+   * @since — v1.21.0
    */
   addSeason(name, values) {
     checkDestroy(this.#isDestroyed);
@@ -790,6 +846,7 @@ class TinyDayNightCycle {
    *
    * @param {string} name - The name of the season to remove.
    * @throws {TypeError} If `name` is not a string.
+   * @since — v1.21.0
    */
   removeSeason(name) {
     checkDestroy(this.#isDestroyed);
@@ -805,6 +862,7 @@ class TinyDayNightCycle {
    * @param {string} name - The name of the season to check.
    * @returns {boolean} `true` if the season exists, otherwise `false`.
    * @throws {TypeError} If `name` is not a string.
+   * @since — v1.21.0
    */
   hasSeason(name) {
     checkDestroy(this.#isDestroyed);
@@ -820,6 +878,7 @@ class TinyDayNightCycle {
    * @returns {number[]} A copy of the month values for the specified season.
    * @throws {TypeError} If `name` is not a string.
    * @throws {Error} If the season does not exist.
+   * @since — v1.21.0
    */
   getSeason(name) {
     checkDestroy(this.#isDestroyed);
@@ -838,6 +897,7 @@ class TinyDayNightCycle {
    * @param {number} [settings.hour=0] - 0 to 23
    * @param {number} [settings.minute=0] - 0 to 59
    * @param {number} [settings.second=0] - 0 to 59
+   * @since — v1.21.0
    */
   setTime({ hour = 0, minute = 0, second = 0 }) {
     checkDestroy(this.#isDestroyed);
@@ -851,6 +911,7 @@ class TinyDayNightCycle {
    * @param {number} [settings.hours=0]
    * @param {number} [settings.minutes=0]
    * @param {number} [settings.seconds=0]
+   * @since — v1.21.0
    */
   addTime({ hours = 0, minutes = 0, seconds = 0 }) {
     checkDestroy(this.#isDestroyed);
@@ -885,6 +946,7 @@ class TinyDayNightCycle {
    *   second: number,
    *   formatted: string
    * }} An object containing the hour, minute, second, and the formatted time string.
+   * @since — v1.21.0
    */
   getTime({ withSeconds = false, hourSize = this.#hourSize, minuteSize = this.#minuteSize } = {}) {
     checkDestroy(this.#isDestroyed);
@@ -907,6 +969,7 @@ class TinyDayNightCycle {
    * Determines whether the current time is considered day.
    * Day is defined as the period between `dayStart` and `nightStart`.
    * @returns {boolean} True if current time is day, false otherwise.
+   * @since — v1.21.0
    */
   isDay() {
     checkDestroy(this.#isDestroyed);
@@ -926,6 +989,7 @@ class TinyDayNightCycle {
   /**
    * Calculates the number of minutes until the next day period starts.
    * @returns {number} Minutes until day start.
+   * @since — v1.21.0
    */
   minutesUntilDay() {
     return this.timeUntil(this.#dayStart, 'minutes');
@@ -934,6 +998,7 @@ class TinyDayNightCycle {
   /**
    * Calculates the number of seconds until the next day period starts.
    * @returns {number} Seconds until day start.
+   * @since — v1.21.0
    */
   secondsUntilDay() {
     return this.timeUntil(this.#dayStart, 'seconds');
@@ -942,6 +1007,7 @@ class TinyDayNightCycle {
   /**
    * Calculates the number of hours until the next day period starts.
    * @returns {number} Hours until day start.
+   * @since — v1.21.0
    */
   hoursUntilDay() {
     return this.timeUntil(this.#dayStart, 'hours');
@@ -950,6 +1016,7 @@ class TinyDayNightCycle {
   /**
    * Calculates the number of minutes until the next night period starts.
    * @returns {number} Minutes until night start.
+   * @since — v1.21.0
    */
   minutesUntilNight() {
     return this.timeUntil(this.#nightStart, 'minutes');
@@ -958,6 +1025,7 @@ class TinyDayNightCycle {
   /**
    * Calculates the number of seconds until the next night period starts.
    * @returns {number} Seconds until night start.
+   * @since — v1.21.0
    */
   secondsUntilNight() {
     return this.timeUntil(this.#nightStart, 'seconds');
@@ -966,6 +1034,7 @@ class TinyDayNightCycle {
   /**
    * Calculates the number of hours until the next night period starts.
    * @returns {number} Hours until night start.
+   * @since — v1.21.0
    */
   hoursUntilNight() {
     return this.timeUntil(this.#nightStart, 'hours');
@@ -980,6 +1049,7 @@ class TinyDayNightCycle {
    * @param {number} targetHour - The target hour (0–23).
    * @param {'minutes'|'seconds'|'hours'} unit - The unit to return.
    * @returns {number} Time until target hour, in the specified unit.
+   * @since — v1.21.0
    */
   timeUntil(targetHour, unit) {
     checkDestroy(this.#isDestroyed);
@@ -1001,6 +1071,7 @@ class TinyDayNightCycle {
   /**
    * Instantly sets the current time to the start of the specified phase.
    * @param {"day"|"night"} phase - The phase to set the time to.
+   * @since — v1.21.0
    */
   setTo(phase) {
     checkDestroy(this.#isDestroyed);
@@ -1015,6 +1086,7 @@ class TinyDayNightCycle {
    * Automatically wraps months and years based on the configured month days.
    * Also updates the season and advances moon phases by 1.
    * @param {number} [amount=1] - Number of days to move forward.
+   * @since — v1.21.0
    */
   nextDay(amount = 1) {
     checkDestroy(this.#isDestroyed);
@@ -1041,6 +1113,7 @@ class TinyDayNightCycle {
    * Automatically wraps months and years based on the configured month days.
    * Also updates the season and rewinds moon phases by 1.
    * @param {number} [amount=1] - Number of days to move backward.
+   * @since — v1.21.0
    */
   prevDay(amount = 1) {
     checkDestroy(this.#isDestroyed);
@@ -1061,6 +1134,7 @@ class TinyDayNightCycle {
 
   /**
    * Updates the current season based on the month.
+   * @since — v1.21.0
    */
   updateSeason() {
     checkDestroy(this.#isDestroyed);
@@ -1075,6 +1149,7 @@ class TinyDayNightCycle {
    * Sets the weather configuration.
    * @param {WeatherCfgs} config
    * An object defining default probabilities, time-based probabilities, day/night differences, and seasonal probabilities.
+   * @since — v1.21.0
    */
   setWeatherConfig(config) {
     checkDestroy(this.#isDestroyed);
@@ -1085,6 +1160,7 @@ class TinyDayNightCycle {
    * Sets the minimum and maximum duration for any weather type.
    * @param {number} minMinutes - Minimum duration in minutes.
    * @param {number} maxMinutes - Maximum duration in minutes.
+   * @since — v1.21.0
    */
   setWeatherDuration(minMinutes, maxMinutes) {
     checkDestroy(this.#isDestroyed);
@@ -1096,6 +1172,7 @@ class TinyDayNightCycle {
    * Updates the remaining time for the current weather.
    * Automatically selects a new weather type if time runs out.
    * @param {number} minutesPassed - Number of in-game minutes passed since last update.
+   * @since — v1.21.0
    */
   updateWeatherTimer(minutesPassed) {
     checkDestroy(this.#isDestroyed);
@@ -1111,6 +1188,7 @@ class TinyDayNightCycle {
    * @param {string} [settings.where='main'] - The target weather zone or location key.
    * @param {string|null} settings.type - The weather type (e.g., "sunny", "rain", "storm").
    * @param {number|null} [settings.duration=null] - Duration in minutes. If null, a random duration is used.
+   * @since — v1.21.0
    */
   forceWeather({ where = 'main', type, duration = null }) {
     checkDestroy(this.#isDestroyed);
@@ -1134,6 +1212,7 @@ class TinyDayNightCycle {
    * @param {string} [settings.where='main'] - The target weather zone or location key.
    * @param {WeatherCfg} [settings.customWeather] - Optional weather probability overrides.
    * @returns {string|null} - The selected weather type, or null if none selected.
+   * @since — v1.21.0
    */
   chooseNewWeather({ customWeather, where = 'main' } = {}) {
     checkDestroy(this.#isDestroyed);
@@ -1234,6 +1313,7 @@ class TinyDayNightCycle {
    * @param {number} max - Maximum value.
    * @returns {number} - A random integer between min and max.
    * @private
+   * @since — v1.21.0
    */
   _randomInRange(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -1248,6 +1328,7 @@ class TinyDayNightCycle {
    * @param {string[]} phaseNames - Optional list of phase names.
    * @param {number} [startingPhase=0] - Initial phase.
    * @returns {number} - The moon index.
+   * @since — v1.21.0
    */
   addMoon(name, cycleLength, phaseNames, startingPhase = 0) {
     checkDestroy(this.#isDestroyed);
@@ -1264,6 +1345,7 @@ class TinyDayNightCycle {
   /**
    * Remove a moon by name.
    * @param {string} name
+   * @since — v1.21.0
    */
   removeMoon(name) {
     checkDestroy(this.#isDestroyed);
@@ -1273,6 +1355,7 @@ class TinyDayNightCycle {
   /**
    * Advance all moons in a number of days.
    * @param {number} days
+   * @since — v1.21.0
    */
   advanceMoons(days = 1) {
     for (const index in this.#moons) this.advanceMoon(parseInt(index), days);
@@ -1281,6 +1364,7 @@ class TinyDayNightCycle {
   /**
    * Retrocede all moons in a number of days.
    * @param {number} days
+   * @since — v1.21.0
    */
   rewindMoons(days = 1) {
     for (const index in this.#moons) this.rewindMoon(parseInt(index), days);
@@ -1291,6 +1375,7 @@ class TinyDayNightCycle {
    * @param {number} moonIndex - The index of the moon to advance.
    * @param {number} days - Number of days to advance. Defaults to 1.
    * @throws {RangeError} If the moonIndex is invalid.
+   * @since — v1.21.0
    */
   advanceMoon(moonIndex, days = 1) {
     checkDestroy(this.#isDestroyed);
@@ -1304,6 +1389,7 @@ class TinyDayNightCycle {
    * @param {number} moonIndex - The index of the moon to rewind.
    * @param {number} days - Number of days to rewind. Defaults to 1.
    * @throws {RangeError} If the moonIndex is invalid.
+   * @since — v1.21.0
    */
   rewindMoon(moonIndex, days = 1) {
     checkDestroy(this.#isDestroyed);
@@ -1317,6 +1403,7 @@ class TinyDayNightCycle {
    *
    * @param {number} index - The index of the moon to check.
    * @returns {boolean} `true` if a moon exists at the given index, otherwise `false`.
+   * @since — v1.21.0
    */
   moonExists(index) {
     checkDestroy(this.#isDestroyed);
@@ -1332,6 +1419,7 @@ class TinyDayNightCycle {
    * @throws {TypeError} If `index` is neither a number nor a valid `MoonRaw` object.
    * @throws {RangeError} If `index` is a number but no moon exists at that position.
    * @throws {Error} If `index` is a `MoonRaw` object but required properties are missing or invalid.
+   * @since — v1.21.0
    */
   getMoon(index) {
     checkDestroy(this.#isDestroyed);
@@ -1367,6 +1455,7 @@ class TinyDayNightCycle {
    * Destroys all stored data and marks the instance as unusable.
    * Clears all internal maps, arrays, and resets primitive values to defaults.
    * Once destroyed, any further method calls should throw an error or be ignored.
+   * @since — v1.21.0
    */
   destroy() {
     if (this.#isDestroyed) return;

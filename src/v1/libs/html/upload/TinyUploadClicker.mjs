@@ -64,6 +64,7 @@ class TinyUploadClicker {
    * Gets the current destruction status of the instance.
    *
    * @returns {boolean} True if the instance is destroyed, false otherwise.
+   * @since — v1.12.0
    */
   get destroyed() {
     return this.#destroyed;
@@ -201,6 +202,7 @@ class TinyUploadClicker {
    * Handles the click on a trigger element and forwards it to the associated file input.
    *
    * @param {MouseEvent} event - The click event object.
+   * @since — v1.12.0
    */
   #handleClick(event) {
     const trigger = event.currentTarget;
@@ -215,6 +217,7 @@ class TinyUploadClicker {
 
   /**
    * Cleans up all internal elements and event listeners, removing created inputs and breaking references.
+   * @since — v1.12.0
    */
   destroy() {
     if (this.destroyed) return;

@@ -879,6 +879,7 @@ class TinyMediaProbe {
    * @param {Uint8Array} chunk - The bytes received so far.
    * @returns {MediaProbeSize|null} The dimensions, or null when more data is needed.
    * @throws {TypeError} If `chunk` is not a Uint8Array.
+   * @since — v1.29.1
    */
   push(chunk) {
     if (!(chunk instanceof Uint8Array)) {
@@ -922,6 +923,7 @@ class TinyMediaProbe {
   /**
    * Releases the buffered header.
    * @returns {void}
+   * @since — v1.29.1
    */
   close() {
     this.#buffer = new Uint8Array(0);
@@ -930,6 +932,7 @@ class TinyMediaProbe {
 
   /**
    * @returns {MediaFormat|null} The detected format, or null when more data is needed.
+   * @since — v1.29.1
    */
   #detect() {
     for (const format of FORMATS) {

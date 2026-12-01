@@ -37,6 +37,7 @@ class TinyCloner {
    * global default plugins if no match is found in the instance.
    *
    * @returns {boolean} True if the instance is isolated, false if it uses global fallbacks.
+   * @since — v1.29.0
    */
   get isolationMode() {
     return this.#isolationMode;
@@ -48,6 +49,7 @@ class TinyCloner {
   /**
    * Gets the global default value for the isDeep parameter.
    * @returns {boolean}
+   * @since — v1.29.0
    */
   static get defaultIsDeep() {
     return TinyCloner.#defaultIsDeep;
@@ -57,6 +59,7 @@ class TinyCloner {
    * Sets the global default value for the isDeep parameter.
    * @param {boolean} value - The new default value.
    * @throws {TypeError} If the value is not a boolean.
+   * @since — v1.29.0
    */
   static set defaultIsDeep(value) {
     if (typeof value !== 'boolean') {
@@ -94,6 +97,7 @@ class TinyCloner {
    * Creates a default plugin specifically designed to handle plain JavaScript objects.
    * @param {string} id - The function id.
    * @returns {CloningPlugin<Object.<string, any>>} A plugin object configured for object cloning.
+   * @since — v1.29.0
    */
   static _createObjectPlugin(id) {
     if (typeof id !== 'string') throw new TypeError('Id must be a string.');
@@ -124,6 +128,7 @@ class TinyCloner {
    * @template {any} T
    * @param {CloningPlugin<T>} plugin - The plugin object to validate.
    * @throws {TypeError} If the plugin does not implement the required 'canHandle' and 'clone' methods.
+   * @since — v1.29.0
    */
   static validatePlugin(plugin) {
     if (typeof plugin?.canHandle !== 'function' || typeof plugin?.clone !== 'function') {
@@ -141,6 +146,7 @@ class TinyCloner {
 
   /**
    * @returns {CloningPlugin<any>[]} A deep copy of the current default plugins array.
+   * @since — v1.29.0
    */
   static get plugins() {
     return TinyCloner.#defaultPlugins.map((plugin) => ({ ...plugin }));
@@ -148,6 +154,7 @@ class TinyCloner {
 
   /**
    * @returns {number} The total number of default plugins registered.
+   * @since — v1.29.0
    */
   static get size() {
     return TinyCloner.#defaultPlugins.length;
@@ -155,6 +162,7 @@ class TinyCloner {
 
   /**
    * @returns {string[]} An array containing the unique IDs of all default plugins.
+   * @since — v1.29.0
    */
   static get ids() {
     return TinyCloner.#defaultPlugins.map((p) => p.id);
@@ -163,6 +171,7 @@ class TinyCloner {
   /**
    * @param {CloningPlugin<any>[]} newPlugins - An array of plugins to replace the current ones.
    * @throws {TypeError} If the input is not an array or if plugins do not implement the required interface.
+   * @since — v1.29.0
    */
   static set plugins(newPlugins) {
     if (!Array.isArray(newPlugins)) {
@@ -183,6 +192,7 @@ class TinyCloner {
    * @param {'start' | 'end' | 'index'} [position='start'] - The position where the plugin should be inserted.
    * @param {number} [index=0] - The specific index to use if position is set to 'index'.
    * @throws {TypeError} If the plugin is invalid, the position is unrecognized, or index is not a valid integer.
+   * @since — v1.29.0
    */
   static addPlugin(plugin, position = 'start', index = 0) {
     TinyCloner.validatePlugin(plugin);
@@ -212,6 +222,7 @@ class TinyCloner {
    * @param {string} id - The ID of the plugin to search for.
    * @returns {boolean} True if the plugin exists, false otherwise.
    * @throws {TypeError} If the id is not a string.
+   * @since — v1.29.0
    */
   static hasPlugin(id) {
     if (typeof id !== 'string') throw new TypeError('The ID must be a string.');
@@ -224,6 +235,7 @@ class TinyCloner {
    * @param {string} id - The ID of the plugin to remove.
    * @returns {boolean} True if a plugin was removed, false if the plugin was not found.
    * @throws {TypeError} If the id is not a string.
+   * @since — v1.29.0
    */
   static removePlugin(id) {
     if (typeof id !== 'string') throw new TypeError('The ID must be a string.');
@@ -238,6 +250,7 @@ class TinyCloner {
   /**
    * Removes default plugins that satisfy the provided predicate.
    * @param {(plugin: CloningPlugin<any>) => boolean} predicate - A function that returns true for plugins to be removed.
+   * @since — v1.29.0
    */
   static filterPlugins(predicate) {
     if (typeof predicate !== 'function') throw new TypeError('Predicate must be a function.');
@@ -249,6 +262,7 @@ class TinyCloner {
    * @param {number} index - The index of the plugin to update.
    * @param {CloningPlugin<any>} plugin - The new plugin configuration.
    * @throws {RangeError} If the index is out of bounds.
+   * @since — v1.29.0
    */
   static updatePlugin(index, plugin) {
     if (index < 0 || index >= TinyCloner.#defaultPlugins.length) {
@@ -261,6 +275,7 @@ class TinyCloner {
   /**
    * Reorders the default plugins array.
    * @param {((a: CloningPlugin<any>, b: CloningPlugin<any>) => number)} [compareFn] - The function to make the new order of plugins.
+   * @since — v1.29.0
    */
   static reorderPlugins(compareFn) {
     TinyCloner.#defaultPlugins = TinyCloner.#defaultPlugins.sort(
@@ -277,6 +292,7 @@ class TinyCloner {
 
   /**
    * @returns {number} The total number of plugins registered in this specific instance.
+   * @since — v1.29.0
    */
   get size() {
     return this.#plugins.length;
@@ -284,6 +300,7 @@ class TinyCloner {
 
   /**
    * @returns {string[]} An array containing the unique IDs of all plugins in this instance.
+   * @since — v1.29.0
    */
   get ids() {
     return this.#plugins.map((p) => p.id);
@@ -291,6 +308,7 @@ class TinyCloner {
 
   /**
    * @returns {CloningPlugin<any>[]} A deep copy of the instance's plugins.
+   * @since — v1.29.0
    */
   get plugins() {
     return this.#plugins.map((plugin) => ({ ...plugin }));
@@ -299,6 +317,7 @@ class TinyCloner {
   /**
    * @param {CloningPlugin<any>[]} newPlugins - An array of plugins to replace the current ones.
    * @throws {TypeError} If the input is not an array or if plugins do not implement the required interface.
+   * @since — v1.29.0
    */
   set plugins(newPlugins) {
     if (!Array.isArray(newPlugins)) {
@@ -319,6 +338,7 @@ class TinyCloner {
    * @param {'start' | 'end' | 'index'} [position='start'] - The position where the plugin should be inserted.
    * @param {number} [index=0] - The specific index to use if position is set to 'index'.
    * @throws {TypeError} If the plugin is invalid, the position is unrecognized, or index is not a valid integer.
+   * @since — v1.29.0
    */
   addPlugin(plugin, position = 'start', index = 0) {
     TinyCloner.validatePlugin(plugin);
@@ -346,6 +366,7 @@ class TinyCloner {
    * @param {string} id - The ID of the plugin to search for.
    * @returns {boolean} True if the plugin exists, false otherwise.
    * @throws {TypeError} If the id is not a string.
+   * @since — v1.29.0
    */
   hasPlugin(id) {
     if (typeof id !== 'string') throw new TypeError('The ID must be a string.');
@@ -358,6 +379,7 @@ class TinyCloner {
    * @param {string} id - The ID of the plugin to remove.
    * @returns {boolean} True if a plugin was removed, false if the plugin was not found.
    * @throws {TypeError} If the id is not a string.
+   * @since — v1.29.0
    */
   removePlugin(id) {
     if (typeof id !== 'string') throw new TypeError('The ID must be a string.');
@@ -372,6 +394,7 @@ class TinyCloner {
   /**
    * Removes instance plugins that satisfy the provided predicate.
    * @param {(plugin: CloningPlugin<any>) => boolean} predicate - A function that returns true for plugins to be removed.
+   * @since — v1.29.0
    */
   filterPlugins(predicate) {
     if (typeof predicate !== 'function') throw new TypeError('Predicate must be a function.');
@@ -383,6 +406,7 @@ class TinyCloner {
    * @param {number} index - The index of the plugin to update.
    * @param {CloningPlugin<any>} plugin - The new plugin configuration.
    * @throws {RangeError} If the index is out of bounds.
+   * @since — v1.29.0
    */
   updatePlugin(index, plugin) {
     if (index < 0 || index >= this.#plugins.length) {
@@ -395,6 +419,7 @@ class TinyCloner {
   /**
    * Reorders the instance's plugins array.
    * @param {((a: CloningPlugin<any>, b: CloningPlugin<any>) => number)} [compareFn] - The function to make the new order of plugins.
+   * @since — v1.29.0
    */
   reorderPlugins(compareFn) {
     this.#plugins = this.#plugins.sort(
@@ -409,6 +434,7 @@ class TinyCloner {
    * @param {Value} item - The item to be cloned.
    * @param {boolean} [isDeep=true] - Whether to perform a deep clone (true) or a shallow clone (false).
    * @returns {Value} The cloned version of the input item.
+   * @since — v1.29.0
    */
   static clone(item, isDeep = TinyCloner.#defaultIsDeep) {
     for (const plugin of TinyCloner.#defaultPlugins) {
@@ -428,6 +454,7 @@ class TinyCloner {
    * @param {Value} item - The item to be cloned.
    * @param {boolean} [isDeep=true] - Whether to perform a deep clone (true) or a shallow clone (false).
    * @returns {Value} The cloned version of the input item.
+   * @since — v1.29.0
    */
   clone(item, isDeep = TinyCloner.#defaultIsDeep) {
     // 1. Check instance plugins first

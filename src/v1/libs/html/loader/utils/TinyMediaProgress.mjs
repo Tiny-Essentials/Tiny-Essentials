@@ -56,6 +56,7 @@ class TinyMediaProgress {
   /**
    * The total number of bytes (0 when unknown).
    * @returns {number}
+   * @since — v1.29.1
    */
   get total() {
     return this.#total;
@@ -65,6 +66,7 @@ class TinyMediaProgress {
    * Updates the total size of the media being loaded.
    * @param {number} value - The new total in bytes.
    * @throws {RangeError} If `value` is not a positive number.
+   * @since — v1.29.1
    */
   set total(value) {
     if (typeof value !== 'number' || Number.isNaN(value) || value < 0) {
@@ -75,6 +77,7 @@ class TinyMediaProgress {
 
   /**
    * @returns {number} The number of bytes downloaded so far.
+   * @since — v1.29.1
    */
   get loaded() {
     return this.#loaded;
@@ -82,6 +85,7 @@ class TinyMediaProgress {
 
   /**
    * @returns {number} The number of bytes left to download.
+   * @since — v1.29.1
    */
   get remaining() {
     return this.#total > 0 ? Math.max(0, this.#total - this.#loaded) : 0;
@@ -89,6 +93,7 @@ class TinyMediaProgress {
 
   /**
    * @returns {number} The completion percentage between 0 and 100.
+   * @since — v1.29.1
    */
   get percent() {
     return this.#total > 0 ? Math.min(100, (this.#loaded / this.#total) * 100) : 0;
@@ -96,6 +101,7 @@ class TinyMediaProgress {
 
   /**
    * @returns {number} The smoothed download rate in bytes per second.
+   * @since — v1.29.1
    */
   get rate() {
     return this.#rate;
@@ -103,6 +109,7 @@ class TinyMediaProgress {
 
   /**
    * @returns {number} The number of chunks received so far.
+   * @since — v1.29.1
    */
   get chunks() {
     return this.#chunks;
@@ -110,6 +117,7 @@ class TinyMediaProgress {
 
   /**
    * @returns {number} The elapsed time in milliseconds.
+   * @since — v1.29.1
    */
   get elapsed() {
     return this.#startTime === 0 ? 0 : performance.now() - this.#startTime;
@@ -117,6 +125,7 @@ class TinyMediaProgress {
 
   /**
    * @returns {number} The estimated time remaining in milliseconds.
+   * @since — v1.29.1
    */
   get eta() {
     if (this.#rate <= 0 || this.#total <= 0) {
@@ -128,6 +137,7 @@ class TinyMediaProgress {
   /**
    * Marks the start of the download.
    * @returns {TinyMediaProgress} The current instance for chaining.
+   * @since — v1.29.1
    */
   start() {
     this.#startTime = performance.now();
@@ -140,6 +150,7 @@ class TinyMediaProgress {
    * @param {number} bytes - The size of the chunk in bytes.
    * @returns {TinyMediaProgress} The current instance for chaining.
    * @throws {RangeError} If `bytes` is not a positive number.
+   * @since — v1.29.1
    */
   push(bytes) {
     if (typeof bytes !== 'number' || Number.isNaN(bytes) || bytes < 0) {
@@ -161,6 +172,7 @@ class TinyMediaProgress {
   /**
    * Resets every counter so the instance can be reused.
    * @returns {TinyMediaProgress} The current instance for chaining.
+   * @since — v1.29.1
    */
   reset() {
     this.#loaded = 0;
@@ -175,6 +187,7 @@ class TinyMediaProgress {
   /**
    * Returns a read-only snapshot of the current progress and derived metrics.
    * @returns {MediaProgressSnapshot} An immutable snapshot of the current state.
+   * @since — v1.29.1
    */
   snapshot() {
     return {

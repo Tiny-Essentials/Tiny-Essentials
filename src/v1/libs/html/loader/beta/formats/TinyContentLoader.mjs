@@ -139,6 +139,7 @@ class TinyContentLoader extends TinyMediaLoader {
   /**
    * The underlying media element managed by the loader.
    * @returns {HTMLContentElement|null} The element instance, or null before it is created.
+   * @since — v1.29.2
    */
   get media() {
     return this.#media;
@@ -147,6 +148,7 @@ class TinyContentLoader extends TinyMediaLoader {
   /**
    * Indicates whether the loader downloads the media through fetch for byte-level progress.
    * @returns {boolean} `true` when streaming is enabled, otherwise `false`.
+   * @since — v1.29.2
    */
   get stream() {
     return this.#stream;
@@ -158,6 +160,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * @override
    * @protected
    * @returns {Promise<void>} A promise that resolves once the media is ready and playback can start.
+   * @since — v1.29.2
    */
   async _startLoad() {
     const media = /** @type {HTMLContentElement} */ (this._resolveElement());
@@ -242,6 +245,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * @param {HTMLContentElement} media - The target media element.
    * @param {number} startByte - The byte offset to start the download from.
    * @returns {Promise<void>} A promise that resolves when the stream is established.
+   * @since — v1.29.2
    */
   async #streamInto(media, startByte) {
     const cached = this._acquireFromCache();
@@ -519,6 +523,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * Calculates the total buffered duration of the media and emits a progress event
    * based on time instead of bytes.
    * @returns {void} This method does not return a value.
+   * @since — v1.29.2
    */
   #updateTimeProgress() {
     const media = this.#media;
@@ -550,6 +555,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * Derives a generic MIME type (e.g., 'video/mp4') based on the file extension
    * of the current source URL.
    * @returns {string} The derived MIME type, or a generic fallback if no extension is found.
+   * @since — v1.29.2
    */
   #getMimeType() {
     const clean = this.src.split('?')[0].split('#')[0];
@@ -564,6 +570,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * @override
    * @protected
    * @returns {import('../../TinyMediaLoader.mjs').MediaMetadataDetails} The resolved metadata for the media.
+   * @since — v1.29.2
    */
   _getMetadataDetails() {
     const media = this.#media;
@@ -583,6 +590,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * @override
    * @protected
    * @returns {HTMLContentElement} A newly created HTMLAudioElement or HTMLVideoElement.
+   * @since — v1.29.2
    */
   _createElement() {
     // @ts-ignore
@@ -594,6 +602,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * @override
    * @protected
    * @returns {void}
+   * @since — v1.29.2
    */
   _abort() {
     if (this.#mseUrl) {
@@ -609,6 +618,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * @override
    * @protected
    * @returns {void} This method does not return a value.
+   * @since — v1.29.2
    */
   _cleanup() {
     if (this.#mseUrl) {

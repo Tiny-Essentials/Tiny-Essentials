@@ -42,7 +42,10 @@ class TinyHtmlResetInput extends TinyHtmlInput {
     if (value !== undefined) this.value = value;
   }
 
-  /** @param {string|number} value */
+  /**
+   * @param {string|number} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string' && typeof value !== 'number')
       throw new TypeError('TinyHtmlResetInput: "value" must be a string.');
@@ -50,7 +53,10 @@ class TinyHtmlResetInput extends TinyHtmlInput {
     this.setVal(value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }

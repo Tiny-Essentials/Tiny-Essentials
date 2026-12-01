@@ -53,6 +53,7 @@ class TinyNotificationAdapter {
    * @param {Partial<BrowserNotificationOptions>} [overrides] - Values that win over the descriptor.
    * @returns {BrowserNotification} The notification adapted for the page environment.
    * @throws {TypeError} If `notification` is neither `null` nor a non-null object.
+   * @since — v1.29.0
    */
   static toBrowser(notification, overrides = {}) {
     if (
@@ -100,6 +101,7 @@ class TinyNotificationAdapter {
    * @param {Partial<BrowserNotificationOptions>} [overrides] - Values that win over the descriptor.
    * @returns {{ title: string, body: string, options: BrowserNotificationOptions }} The payload shaped for the Service Worker, with a guaranteed string `body`.
    * @throws {TypeError} If `notification` is not a non-null object.
+   * @since — v1.29.0
    */
   static toServiceWorker(notification, overrides = {}) {
     if (typeof notification !== 'object' || notification === null || Array.isArray(notification)) {

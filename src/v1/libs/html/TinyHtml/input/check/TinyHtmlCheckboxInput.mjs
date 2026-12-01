@@ -44,7 +44,10 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
     if (value !== undefined) this.value = value;
   }
 
-  /** @param {boolean} checked */
+  /**
+   * @param {boolean} checked
+   * @since — v1.24.1
+   */
   set checked(checked) {
     if (typeof checked !== 'boolean') {
       throw new TypeError('TinyHtmlCheckboxInput: "checked" must be a boolean.');
@@ -53,12 +56,18 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
     else this.removeProp('checked');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get checked() {
     return this.hasProp('checked');
   }
 
-  /** @param {string} value */
+  /**
+   * @param {string} value
+   * @since — v1.24.1
+   */
   set value(value) {
     if (typeof value !== 'string' && typeof value !== 'number') {
       throw new TypeError('TinyHtmlCheckboxInput: "value" must be a string.');
@@ -67,7 +76,10 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
     this.setVal(value);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get value() {
     return this.valTxt();
   }
@@ -75,6 +87,7 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
   /**
    * Checks the checkbox.
    * @returns {this}
+   * @since — v1.24.1
    */
   check() {
     this.checked = true;
@@ -84,6 +97,7 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
   /**
    * Unchecks the checkbox.
    * @returns {this}
+   * @since — v1.24.1
    */
   uncheck() {
     this.checked = false;
@@ -93,6 +107,7 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
   /**
    * Toggles the checkbox state.
    * @returns {this}
+   * @since — v1.24.1
    */
   toggle() {
     this.checked = !this.checked;

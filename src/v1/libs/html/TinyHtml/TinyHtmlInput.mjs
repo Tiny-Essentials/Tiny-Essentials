@@ -52,42 +52,63 @@ class TinyHtmlInput extends TinyHtmlTemplate {
     if (form !== undefined) this.form = form;
   }
 
-  /** @param {string} type */
+  /**
+   * @param {string} type
+   * @since — v1.24.1
+   */
   set type(type) {
     if (typeof type !== 'string' || !type.trim())
       throw new TypeError('TinyHtmlInput: "type" must be a non-empty string.');
     this.setAttr('type', type);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get type() {
     return this.attrString('type');
   }
 
-  /** @param {string} placeholder */
+  /**
+   * @param {string} placeholder
+   * @since — v1.24.1
+   */
   set placeholder(placeholder) {
     if (typeof placeholder !== 'string')
       throw new TypeError('TinyHtmlInput: "placeholder" must be a string.');
     this.setAttr('placeholder', placeholder);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get placeholder() {
     return this.attrString('placeholder');
   }
 
-  /** @param {string} name */
+  /**
+   * @param {string} name
+   * @since — v1.24.1
+   */
   set name(name) {
     if (typeof name !== 'string') throw new TypeError('TinyHtmlInput: "name" must be a string.');
     this.setAttr('name', name);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get name() {
     return this.attrString('name');
   }
 
-  /** @param {boolean} disabled */
+  /**
+   * @param {boolean} disabled
+   * @since — v1.24.1
+   */
   set disabled(disabled) {
     if (typeof disabled !== 'boolean')
       throw new TypeError('TinyHtmlInput: "disabled" must be a boolean.');
@@ -95,12 +116,18 @@ class TinyHtmlInput extends TinyHtmlTemplate {
     else this.removeProp('disabled');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get disabled() {
     return this.hasProp('disabled');
   }
 
-  /** @param {boolean} readonly */
+  /**
+   * @param {boolean} readonly
+   * @since — v1.24.1
+   */
   set readonly(readonly) {
     if (typeof readonly !== 'boolean')
       throw new TypeError('TinyHtmlInput: "readonly" must be a boolean.');
@@ -108,12 +135,18 @@ class TinyHtmlInput extends TinyHtmlTemplate {
     else this.removeProp('readonly');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get readonly() {
     return this.hasProp('readonly');
   }
 
-  /** @param {boolean} required */
+  /**
+   * @param {boolean} required
+   * @since — v1.24.1
+   */
   set required(required) {
     if (typeof required !== 'boolean')
       throw new TypeError('TinyHtmlInput: "required" must be a boolean.');
@@ -121,30 +154,45 @@ class TinyHtmlInput extends TinyHtmlTemplate {
     else this.removeProp('required');
   }
 
-  /** @returns {boolean} */
+  /**
+   * @returns {boolean}
+   * @since — v1.24.1
+   */
   get required() {
     return this.hasProp('required');
   }
 
-  /** @param {string} form */
+  /**
+   * @param {string} form
+   * @since — v1.24.1
+   */
   set form(form) {
     if (typeof form !== 'string') throw new TypeError('TinyHtmlInput: "form" must be a string.');
     this.setAttr('form', form);
   }
 
-  /** @returns {string|null} */
+  /**
+   * @returns {string|null}
+   * @since — v1.24.1
+   */
   get form() {
     return this.attrString('form');
   }
 
-  /** @param {number} size */
+  /**
+   * @param {number} size
+   * @since — v1.24.1
+   */
   set sizeEl(size) {
     if (!Number.isInteger(size) || size < 1)
       throw new TypeError('TinyHtmlUrlInput: "size" must be a positive integer.');
     this.setAttr('size', size);
   }
 
-  /** @returns {number|null} */
+  /**
+   * @returns {number|null}
+   * @since — v1.24.1
+   */
   get sizeEl() {
     return this.attrNumber('size');
   }
