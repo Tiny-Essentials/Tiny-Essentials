@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node test/dev-server.mjs",
-    "test": "npm run test:mjs && npm run test:cjs && npm run test:js && npm run check-exports && npm run check-since",
+    "test": "npm run test:mjs && npm run test:cjs && npm run test:js && npm run check-exports && npm run check-since --members",
     "test:js": "node -r @babel/register test/index.js",
     "test:cjs": "node test/index.cjs",
     "test:mjs": "node --import ./test/registerWebTemplatesResolver.mjs test/index.mjs",
@@ -71,7 +71,7 @@
     "test:mjs:socketstream": "node test/index.mjs socketStream",
     "test:mjs:llmdocs": "node test/index.mjs llmDocs",
     "test:mjs:debugger": "node test/index.mjs tinyDebugger",
-    "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:tiny_fork && npm run prettier:check_exports",
+    "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:tiny_fork && npm run prettier:check_exports && npm run check-since:fix --members",
     "prettier:src": "prettier --write ./src/*",
     "prettier:build": "prettier --write ./build/*",
     "prettier:test": "prettier --write ./test/*",
