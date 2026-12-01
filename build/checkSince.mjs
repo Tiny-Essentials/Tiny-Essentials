@@ -14,16 +14,17 @@
  *   tiny-check-since --json              # machine readable report
  *   tiny-check-since --fix               # backfill the missing tags from git history
  *   tiny-check-since --fix --dry-run     # show what --fix would change
- *   tiny-check-since --members           # also check class members (methods, getters, fields)
+ *   tiny-check-since --members           # also check class methods and accessors
  *   tiny-check-since ./packages/api      # scan another folder
  *
  * Options:
  *   --cwd <dir>       Folder to scan. Default: the current working directory.
  *   --src <dir>       Source folder, relative to --cwd. Default: `src`, or `.`.
  *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
- *   --members         Also check the members of every class (methods, getters, setters
- *                     and public fields). Off by default so existing projects keep
- *                     passing while they are migrated.
+ *   --members         Also check the functions declared inside every class: methods,
+ *                     static methods and get/set accessors, private (#name) included.
+ *                     Class fields are ignored. Off by default so existing projects
+ *                     keep passing while they are migrated.
  *   --fix             Insert the missing tags using the git history.
  *   --dry-run         With --fix, report without writing anything.
  *   --json            Print the report as JSON.
@@ -394,7 +395,6 @@ function hasSinceAbove(lines, index) {
 function memberNeedle(kind, name) {
   if (kind === 'getter') return `get ${name}`;
   if (kind === 'setter') return `set ${name}`;
-  if (kind === 'field') return `${name} =`;
   return `${name}(`;
 }
 
@@ -424,10 +424,11 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
         const name = match[6];
         const accessor = match[4];
         const terminator = match[7];
-        const isPrivate = name.startsWith('#');
 
-        if (!isPrivate && name !== 'constructor') {
-          const kind = accessor || (terminator === '(' ? 'method' : 'field');
+        // Only functions carry `@since`: fields have no body to document and a
+        // class property is an implementation detail, not a callable member.
+        if (terminator === '(' && name !== 'constructor') {
+          const kind = accessor || 'method';
           members.push({
             name,
             kind,

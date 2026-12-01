@@ -135,7 +135,7 @@ something is missing and `2` when the command could not run.
 | `--cwd <dir>`  | Folder to scan. Default: `process.cwd()`.                            |
 | `--src <dir>`  | Source folder inside `--cwd`. Default: `src`, or the root.           |
 | `--ext <list>` | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.          |
-| `--members`    | Also check class members (methods, getters, setters and fields).     |
+| `--members`    | Also check the functions declared inside classes.                     |
 | `--fix`        | Insert the missing tags using the git history.                       |
 | `--dry-run`    | With `--fix`, report without writing.                                |
 | `--json`       | Print the report as JSON.                                            |
@@ -143,9 +143,12 @@ something is missing and `2` when the command could not run.
 
 ### 3.4.1. Class members
 
-`--members` extends the check to everything declared inside a `class` body: methods,
-`static` methods, `get`/`set` accessors and public fields. The `constructor` and
-`#private` members are skipped, because they are not part of the public API.
+`--members` extends the check to every **function** declared inside a `class` body:
+methods, `static` methods and `get`/`set` accessors. Private members (`#name`) are
+included, because they are still functions with a body that can be documented.
+
+Class **fields** are ignored, with or without `#`: a property is not callable and has
+no behaviour of its own. The `constructor` is ignored as well.
 
 The version of a member follows two rules, in this order:
 
