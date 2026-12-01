@@ -45,9 +45,10 @@
  * Class members follow one extra rule: a member can never be older than the class
  * that owns it. When the member and the class were introduced by the same commit
  * (or when the member is older than the class, which happens after a rename) the
- * class version wins.
+ * class version wins. A member that does not belong to any release yet receives the
+ * version being prepared, exactly like a top-level symbol.
  *
- * @version 1.2.0
+ * @version 1.2.1
  */
 
 import { execFileSync } from 'node:child_process';
@@ -55,7 +56,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 
 /** Version of this command, printed by `--version`. */
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 const SINCE = '@since';
 
@@ -723,6 +724,39 @@ function firstTagFor(context, commit) {
 }
 
 /**
+ * Commits that added or removed `needle`, oldest first.
+ *
+ * `--follow` is required so a renamed file keeps its history, but it cannot be
+ * combined with `--reverse`: git silently returns an empty history when both are
+ * present. The order is therefore reversed in memory instead.
+ *
+ * @param {(args: string[]) => string} git
+ * @param {string} rel Path of the file, relative to the repository root.
+ * @param {string} needle Text passed to `-S`.
+ * @returns {string[]} Commit hashes, oldest first.
+ */
+function pickaxeCommits(git, rel, needle) {
+  const run = (follow) => {
+    const args = ['log'];
+    if (follow) args.push('--follow');
+    args.push('--format=%H', `-S${needle}`, '--', rel);
+
+    return git(args).trim().split('\n').filter(Boolean);
+  };
+
+  for (const follow of [true, false]) {
+    try {
+      const commits = run(follow);
+      if (commits.length > 0) return commits.reverse();
+    } catch {
+      // Try the next strategy.
+    }
+  }
+
+  return [];
+}
+
+/**
  * Resolves the release that introduced a declaration.
  *
  * @param {object} context
@@ -740,15 +774,7 @@ function resolveVersion(context, file, kind, name) {
   const { git, root, fallbackVersion } = context;
   const rel = relative(root, file);
 
-  let commits = [];
-  try {
-    commits = git(['log', '--follow', '--reverse', '--format=%H', `-S${kind} ${name}`, '--', rel])
-      .trim()
-      .split('\n')
-      .filter(Boolean);
-  } catch {
-    commits = [];
-  }
+  let commits = pickaxeCommits(git, rel, `${kind} ${name}`);
 
   if (commits.length === 0) {
     try {
@@ -772,6 +798,10 @@ function resolveVersion(context, file, kind, name) {
  * used as a floor. When the member and the class were introduced by the same commit
  * the class version is returned unchanged.
  *
+ * A member that does not belong to any release yet (uncommitted, or committed but
+ * not tagged) is part of the version being prepared, so it receives the fallback
+ * version — the same rule applied to top-level symbols.
+ *
  * @param {object} context
  * @param {string} file Absolute path.
  * @param {{ name: string, parent: string, needle: string }} entry
@@ -787,30 +817,30 @@ function resolveMemberVersion(context, file, entry, classVersion) {
     const key = `${rel}::${needle}`;
     if (commitCache.has(key)) return commitCache.get(key);
 
-    let commit = null;
-    try {
-      const output = git(['log', '--follow', '--reverse', '--format=%H', `-S${needle}`, '--', rel])
-        .trim()
-        .split('\n')
-        .filter(Boolean);
-      commit = output[0] || null;
-    } catch {
-      commit = null;
-    }
+    const commit = pickaxeCommits(git, rel, needle)[0] || null;
 
     commitCache.set(key, commit);
     return commit;
   };
 
   const memberCommit = firstCommitFor(entry.needle);
+
+  // A member without a commit is brand new: it does not belong to any published
+  // release yet, so it ships with the version being prepared — exactly like a
+  // brand new top-level symbol.
+  if (!memberCommit) return fallbackVersion;
+
   const classCommit = entry.parent ? firstCommitFor(`class ${entry.parent}`) : null;
 
   // The member was born with the class (or the history is not conclusive):
   // it inherits the class version.
-  if (!memberCommit || !classCommit || memberCommit === classCommit) return fallback;
+  if (!classCommit || memberCommit === classCommit) return fallback;
 
   const memberVersion = firstTagFor(context, memberCommit);
-  if (!memberVersion) return fallback;
+
+  // The commit exists but no release contains it yet: the member is part of the
+  // version being prepared.
+  if (!memberVersion) return fallbackVersion;
 
   // A member can never predate its class.
   if (classVersion && cmpVersion(memberVersion, classVersion) <= 0) return classVersion;
