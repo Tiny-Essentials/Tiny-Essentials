@@ -58,6 +58,14 @@ import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 const VERSION = '1.2.0';
 
 const SINCE = '@since';
+
+/**
+ * Opt-in marker that forces a `@since` on the declaration right below it, even
+ * when the declaration would not be picked by the rules above (not exported,
+ * private, a class field, ...).
+ */
+const FORCE = '@force-tiny-check-since';
+
 const EOL = '\n';
 const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts'];
 
@@ -382,6 +390,34 @@ function findClassBody(stripped, from) {
 }
 
 /**
+ * `true` when the declaration at `index` is preceded by a `@force-tiny-check-since`
+ * marker.
+ * @param {string[]} lines
+ * @param {number} index
+ * @returns {boolean}
+ */
+function isForced(lines, index) {
+  let cursor = index - 1;
+  while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
+  if (cursor < 0) return false;
+
+  const line = lines[cursor];
+
+  // `// @force-tiny-check-since` or a one line `/* @force-tiny-check-since *&#47;`.
+  if (!line.trim().endsWith('*/')) return line.includes(FORCE);
+
+  // Walk the whole comment block and look for the marker inside it.
+  let start = cursor;
+  while (start >= 0 && !lines[start].includes('/*')) start -= 1;
+  if (start < 0) return false;
+
+  return lines
+    .slice(start, cursor + 1)
+    .join('\n')
+    .includes(FORCE);
+}
+
+/**
  * `true` when the JSDoc block right above `index` already has a `@since` tag.
  *
  * @param {string[]} lines
@@ -413,6 +449,7 @@ function hasSinceAbove(lines, index) {
 function memberNeedle(kind, name) {
   if (kind === 'getter') return `get ${name}`;
   if (kind === 'setter') return `set ${name}`;
+  if (kind === 'field') return `${name} =`;
   return `${name}(`;
 }
 
@@ -443,10 +480,13 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
         const accessor = match[4];
         const terminator = match[7];
 
+        const forced = isForced(lines, index);
+
         // Only functions carry `@since`: fields have no body to document and a
         // class property is an implementation detail, not a callable member.
-        if (terminator === '(' && name !== 'constructor') {
-          const kind = accessor || 'method';
+        // `@force-tiny-check-since` overrides that and documents the field too.
+        if ((terminator === '(' && name !== 'constructor') || forced) {
+          const kind = accessor || (terminator === '(' ? 'method' : 'field');
           members.push({
             name,
             kind,
@@ -454,6 +494,7 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
             hasSince: hasSinceAbove(lines, index),
             parent: className,
             needle: memberNeedle(kind, name),
+            forced,
           });
         }
       }
@@ -552,9 +593,11 @@ function inspectFile(file, options = {}) {
 
   const reachable = reachableNames(exportedNames(source), parents, classes);
 
-  // Second pass: keep only what the module actually publishes.
+  // Second pass: keep only what the module actually publishes, plus whatever the
+  // author explicitly opted into with `@force-tiny-check-since`.
   for (const { index, kind, name } of declarations) {
-    if (!reachable.has(name)) continue;
+    const forced = isForced(lines, index);
+    if (!reachable.has(name) && !forced) continue;
 
     found.push({
       name,
@@ -563,6 +606,7 @@ function inspectFile(file, options = {}) {
       hasSince: hasSinceAbove(lines, index),
       parent: null,
       needle: `${kind} ${name}`,
+      forced,
     });
 
     if (kind !== 'class' || !stripped || !strippedLines || !starts) continue;
@@ -994,7 +1038,8 @@ function main() {
         unresolved.push(entry);
         continue;
       }
-      if (!insertSince(lines, entry.line, version, { create: Boolean(entry.parent) })) {
+      const create = Boolean(entry.parent) || Boolean(entry.forced);
+      if (!insertSince(lines, entry.line, version, { create })) {
         skipped += 1;
         continue;
       }

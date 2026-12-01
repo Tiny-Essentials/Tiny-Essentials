@@ -178,6 +178,32 @@ export { GrandChild };
 A missing JSDoc block is **not** a reason to skip a symbol: if the symbol is public,
 `--fix` writes a new block for it.
 
+#### Forcing a tag with `@force-tiny-check-since`
+
+Some symbols are not reachable from an export but still deserve a `@since`: a private
+field that holds a migration, an internal constant that documents a protocol. Put
+`@force-tiny-check-since` in the comment right above the declaration and the checker
+stops ignoring it.
+
+```js
+// @force-tiny-check-since
+const INTERNAL_PROTOCOL_VERSION = 3;
+
+class Store {
+  // @force-tiny-check-since
+  #migration = 1;
+
+  /**
+   * @force-tiny-check-since
+   */
+  #upgrade() {}
+}
+```
+
+The marker works in a `//` comment, in a `/* */` block and inside the JSDoc of the
+declaration. It also promotes a class field (which is normally ignored) to a
+documented member.
+
 The version of a member follows two rules, in this order:
 
 1. **The member is newer than the class** → the release that introduced the member is
