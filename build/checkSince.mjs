@@ -83,6 +83,14 @@ const DECL =
   /^(export\s+)?(default\s+)?(async\s+)?(class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/;
 
 /**
+ * Matches `class X extends Y`, capturing the parent class name.
+ *
+ * A class that extends another one is only reachable when the parent is, so the
+ * chain has to be followed to know whether the child is part of the public API.
+ */
+const EXTENDS = /^class\s+([A-Za-z_$][\w$]*)\s+extends\s+([A-Za-z_$][\w$]*)/;
+
+/**
  * Matches a class member declaration.
  *
  * 1. indentation
@@ -181,13 +189,21 @@ function walk(dir, extensions, out = []) {
 }
 
 /**
- * Names re-exported by the file (`export { a, b }` / `export default X`).
+ * Names the file exports, either inline (`export class X`) or through a barrel
+ * (`export { a, b }` / `export default X`).
  *
  * @param {string} source
  * @returns {Set<string>}
  */
-function reexportedNames(source) {
+function exportedNames(source) {
   const names = new Set();
+
+  for (const match of source.matchAll(
+    /^export\s+(?:default\s+)?(?:async\s+)?(?:class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/gm,
+  )) {
+    names.add(match[1]);
+  }
+
   for (const match of source.matchAll(/^export\s*\{([^}]*)\}/gm)) {
     for (const part of match[1].split(',')) {
       const name = part
@@ -198,9 +214,11 @@ function reexportedNames(source) {
       if (name) names.add(name);
     }
   }
+
   for (const match of source.matchAll(/^export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/gm)) {
     names.add(match[1]);
   }
+
   return names;
 }
 
@@ -451,6 +469,47 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
 }
 
 /**
+ * Names that are part of the public API of a file.
+ *
+ * A name is reachable when it is exported, or when it is a class connected to an
+ * exported class through the `extends` chain, in either direction:
+ *
+ * ```js
+ * class A extends B {} // public: A is public because B is
+ * class B extends C {} // public: B is public because C is
+ * export { C, A };     // C is exported, so A and B are public too
+ * ```
+ *
+ * Only classes are propagated: a `const` that happens to be used as a parent is
+ * an alias, not a declaration of this file. Everything else is private to the
+ * module and does not need a `@since`.
+ *
+ * @param {Set<string>} exported
+ * @param {Map<string, string>} parents Class name -> parent class name.
+ * @param {Set<string>} classes Every class declared in the file.
+ * @returns {Set<string>}
+ */
+function reachableNames(exported, parents, classes) {
+  const reachable = new Set(exported);
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [child, parent] of parents) {
+      if (reachable.has(child) === reachable.has(parent)) continue;
+
+      const missing = reachable.has(child) ? parent : child;
+      if (!classes.has(missing)) continue;
+
+      reachable.add(missing);
+      changed = true;
+    }
+  }
+
+  return reachable;
+}
+
+/**
  * Collects the public declarations of a file and whether they already have `@since`.
  *
  * @param {string} file Absolute path.
@@ -460,37 +519,55 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
 function inspectFile(file, options = {}) {
   const source = readFileSync(file, 'utf8');
   const lines = source.split(EOL);
-  const reexported = reexportedNames(source);
   const found = [];
 
   const stripped = options.members ? stripNonCode(source) : null;
   const strippedLines = stripped === null ? null : stripped.split(EOL);
   const starts = stripped === null ? null : computeLineStarts(source);
 
+  // First pass: every top-level declaration, so the `extends` chain can be
+  // resolved before deciding what is public.
+  const declarations = [];
+  const parents = new Map();
+  const classes = new Set();
+
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
     if (!line || /^\s/.test(line)) continue;
     const match = line.match(DECL);
     if (!match) continue;
+    if (IGNORED_DECLARATIONS.some((pattern) => pattern.test(line))) continue;
 
-    const isExport = Boolean(match[1]);
     const kind = match[4];
     const name = match[5];
-    if (!isExport && kind !== 'class' && !reexported.has(name)) continue;
-    if (IGNORED_DECLARATIONS.some((pattern) => pattern.test(line))) continue;
+    declarations.push({ index: i, kind, name });
+
+    if (kind !== 'class') continue;
+
+    classes.add(name);
+
+    const extended = line.match(EXTENDS);
+    if (extended) parents.set(extended[1], extended[2]);
+  }
+
+  const reachable = reachableNames(exportedNames(source), parents, classes);
+
+  // Second pass: keep only what the module actually publishes.
+  for (const { index, kind, name } of declarations) {
+    if (!reachable.has(name)) continue;
 
     found.push({
       name,
       kind,
-      line: i + 1,
-      hasSince: hasSinceAbove(lines, i),
+      line: index + 1,
+      hasSince: hasSinceAbove(lines, index),
       parent: null,
       needle: `${kind} ${name}`,
     });
 
     if (kind !== 'class' || !stripped || !strippedLines || !starts) continue;
 
-    const body = findClassBody(stripped, starts[i]);
+    const body = findClassBody(stripped, starts[index]);
     if (!body) continue;
 
     found.push(

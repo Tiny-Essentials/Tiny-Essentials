@@ -150,6 +150,34 @@ included, because they are still functions with a body that can be documented.
 Class **fields** are ignored, with or without `#`: a property is not callable and has
 no behaviour of its own. The `constructor` is ignored as well.
 
+#### What counts as public
+
+A declaration only needs `@since` when it is reachable from an export:
+
+| Situation | Needs `@since`? |
+| :--- | :--- |
+| `export class A {}` | ✅ yes |
+| `class A {}` + `export { A }` | ✅ yes |
+| `class A {}` that is never exported | ❌ no |
+| `class A extends B {}` where `B` is public | ✅ yes |
+| `class A extends B {}` where neither is exported | ❌ no |
+
+The `extends` chain is followed in both directions, so a long hierarchy is covered:
+
+```js
+class Base {} // public: GrandChild is exported
+class Middle extends Base {} // public: same chain
+class GrandChild extends Middle {} // public: exported below
+
+class Orphan {} // private: nothing exports it
+class OrphanChild extends Orphan {} // private: same
+
+export { GrandChild };
+```
+
+A missing JSDoc block is **not** a reason to skip a symbol: if the symbol is public,
+`--fix` writes a new block for it.
+
 The version of a member follows two rules, in this order:
 
 1. **The member is newer than the class** → the release that introduced the member is
@@ -187,6 +215,20 @@ class Thing {
 
 Inside this repository the same command is available as `npm run check-since` and
 `npm run check-since:fix`, and it runs as part of `npm test`.
+
+### 3.4.2. Removing every tag again
+
+`tiny-remove-since` is the inverse of `--fix`. It strips every `@since` from the
+tree so the whole pipeline can be tested from scratch:
+
+```bash
+npx tiny-remove-since                  # remove every tag under ./src
+npx tiny-remove-since --dry-run        # show what would change
+npx tiny-remove-since --src .          # scan another folder
+```
+
+A block that only had the tag is removed as a whole, so a `remove` followed by
+`--fix` gives back the same file. Inside this repository use `npm run remove-since`.
 
 ### 3.5. One-shot helper
 
