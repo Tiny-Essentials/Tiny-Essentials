@@ -388,7 +388,6 @@ class TinyDragger {
   /**
    * Removes the collision CSS class from all previously marked elements.
    * Also clears the last single collision element, if set.
-   *
    * @since — v1.12.0
    */
   #removeCollision() {

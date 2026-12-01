@@ -115,7 +115,6 @@ class TinySiteMap {
    *
    * From package "sitemap.js" by Eugene Kalinin.
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-xml.ts
-   *
    * @since — v1.29.0
    */
   static get xmlNameRegex() {

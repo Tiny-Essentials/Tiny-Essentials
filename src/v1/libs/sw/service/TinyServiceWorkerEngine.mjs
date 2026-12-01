@@ -553,7 +553,6 @@ const getResType = (code) => {
 /**
  * A mock class to simulate NotificationEvent for messaging purposes.
  * @extends Event
- * @since — v1.29.0
  */
 class MockNotificationEvent extends Event {
   /** @type {ExtendableMessageEvent} The wrapped message event. */
@@ -566,16 +565,10 @@ class MockNotificationEvent extends Event {
   /** @type {Notification} The mocked notification instance. */
   #notification;
 
-  /**
-   * @since — v1.29.0
-   */
   get notification() {
     return this.#notification;
   }
 
-  /**
-   * @since — v1.29.0
-   */
   get action() {
     return this.#action;
   }
@@ -603,7 +596,6 @@ class MockNotificationEvent extends Event {
    * Mocking waitUntil to satisfy the ExtendableEvent/NotificationEvent interface.
    * @param {Promise<any>} promise - The promise to keep the event alive.
    * @returns {void} Nothing. The promise is forwarded to the wrapped event.
-   * @since — v1.29.0
    */
   waitUntil(promise) {
     return this.#event.waitUntil(promise);
