@@ -55,6 +55,60 @@ npm install tiny-essentials
   import { someFunction } from 'tiny-essentials/basics/module-path';
   ```
 
+## 🖥️ Command line tools
+
+Installing the package also gives you a few executables. They run through `npx` and do not
+need a global install.
+
+> 💡 These commands are general purpose: they work the same in an application and in a
+> library. The only exception is `tiny-essentials-fork`, which is aimed at people
+> **publishing a module** — see below.
+
+### 🍴 `tiny-essentials-fork` — copy only what you use
+
+> 👷 **For library and module authors.** This command exists for one scenario: you are
+> publishing a package, you want a couple of helpers from Tiny Essentials, and you would
+> rather vendor the source than take a runtime dependency. It copies files into your
+> repository — if you are writing an application, use the normal `import` instead.
+
+An AST powered extractor: point it at the modules, functions or static methods you want and
+it copies them **plus every internal dependency** into `vendor/tiny-essentials` (or any
+folder you choose). No bundler config, no dead code.
+
+```bash
+# a whole module
+npx tiny-essentials-fork basics/array
+
+# only two functions out of a module
+npx tiny-essentials-fork basics/array/multiplyArrayBlocks,diffArrayList
+
+# a static method, detached as a standalone function
+npx tiny-essentials-fork libs/array/TinyArrayComparator/generateHash
+
+# several targets at once, into a custom folder
+npx tiny-essentials-fork --out-dir=src/assets/tiny-modules libs/html/TinyHtml basics/array
+```
+
+Targets are resolved from the newest version down to `v1`; prefix the path with `v1/` to pin
+one. Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
+
+### 🧰 Other commands
+
+| Command | What it does |
+| :------ | :----------- |
+| `npx tiny-verify-hash <referenceDir> <targetDir>` | Compares two folders file by file and shows where they diverge. |
+| `npx tiny-check-since [dir]` | Reports (or backfills) the `@since` tag of every public symbol. |
+| `npx tiny-remove-since [dir]` | Strips every `@since` tag, so the pipeline can be replayed. |
+
+`tiny-verify-hash` needs both folders. `tiny-check-since` and `tiny-remove-since` default to
+the current directory, so they work with no argument at all.
+
+```bash
+npx tiny-verify-hash ../clone/dist ./dist
+npx tiny-check-since --members
+npx tiny-remove-since --dry-run
+```
+
 ## 🧪 Module Versions
 
 The core version of Tiny Essentials (version 1) is located in the folder [`/src/v1`](./src/v1).  

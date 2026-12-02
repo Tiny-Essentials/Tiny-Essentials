@@ -11,14 +11,15 @@
  * looked like before `--fix` ran.
  *
  * Usage:
- *   tiny-remove-since                      # remove every @since under ./src
- *   tiny-remove-since --dry-run            # show what would change
- *   tiny-remove-since --src .              # scan another folder
- *   tiny-remove-since --quiet              # only print errors
+ *   tiny-remove-since <dir>                # remove every @since under <dir>
+ *   tiny-remove-since <dir> --dry-run      # show what would change
+ *   tiny-remove-since <dir> --quiet        # only print errors
+ *
+ * The folder defaults to the current working directory.
  *
  * Options:
  *   --cwd <dir>       Folder to scan. Default: the current working directory.
- *   --src <dir>       Source folder, relative to --cwd. Default: `src`, or `.`.
+ *   --src <dir>       Only scan this sub folder of --cwd.
  *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
  *   --dry-run         Report without writing anything.
  *   --quiet           Only print errors.
@@ -179,20 +180,20 @@ function resolveRoot(args) {
 /**
  * Resolves the folder that contains the sources.
  *
+ * Without `--src` the whole `--cwd` folder is scanned. There is no implicit
+ * `src` fallback: a project that keeps the sources in `src` says so.
+ *
  * @param {string} root
  * @param {Map<string, string>} values
  * @returns {string}
  */
 function resolveSourceDir(root, values) {
   const explicit = values.get('--src');
-  if (explicit) {
-    const dir = isAbsolute(explicit) ? explicit : join(root, explicit);
-    if (!existsSync(dir)) fail(`Source folder not found: ${dir}`);
-    return dir;
-  }
+  if (!explicit) return root;
 
-  const src = join(root, 'src');
-  return existsSync(src) && statSync(src).isDirectory() ? src : root;
+  const dir = isAbsolute(explicit) ? explicit : join(root, explicit);
+  if (!existsSync(dir)) fail(`Source folder not found: ${dir}`);
+  return dir;
 }
 
 function printHelp() {

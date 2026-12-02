@@ -5,7 +5,8 @@
   "bin": {
     "tiny-essentials-fork": "TinyFork.mjs",
     "tiny-verify-hash": "build/verifyHash.mjs",
-    "tiny-check-since": "build/checkSince.mjs"
+    "tiny-check-since": "build/checkSince.mjs",
+    "tiny-remove-since": "build/removeSince.mjs"
   },
   "scripts": {
     "dev": "node test/dev-server.mjs",
@@ -82,9 +83,9 @@
     "prettier:check_exports": "prettier --write ./CheckExports.mjs",
     "auto-build": "npm run build",
     "check-exports": "node CheckExports.mjs",
-    "check-since": "node build/checkSince.mjs --members",
-    "check-since:fix": "node build/checkSince.mjs --fix --members",
-    "remove-since": "node build/removeSince.mjs",
+    "check-since": "node build/checkSince.mjs src --members",
+    "check-since:fix": "node build/checkSince.mjs src --fix --members",
+    "remove-since": "node build/removeSince.mjs src",
     "build": "node build.mjs",
     "build:sw": "tsc -p src/v1/libs/sw/service/tsconfig.json",
     "build:ts": "tsc -p tsconfig.json",
@@ -96,7 +97,7 @@
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run build",
     "install:webTemplates": "node build/installWebTemplates.mjs",
-    "verify:hash": "node build/verifyHash.mjs",
+    "verify:hash": "node build/verifyHashDist.mjs",
     "clean:node_modules": "node build/cleanNodeModules.mjs"
   },
   "funding": [

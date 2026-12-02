@@ -94,6 +94,47 @@ const testLlmDocs = async () => {
     t.ok(agents.includes('| Import | Symbols | Summary |'), 'Renders the entrypoint table');
     t.ok(agents.includes('tiny-essentials/libs/utils/TinyCloner'), 'Lists the subpaths');
 
+    section('llms - command line', '🖥️');
+    t.ok(agents.includes('## 4. Command line'), 'Documents the binaries in AGENTS.md');
+    t.ok(
+      agents.includes('publishing a module or library'),
+      'Explains that TinyFork targets module authors',
+    );
+    t.ok(
+      agents.includes('npx tiny-essentials-fork basics/array'),
+      'Shows a runnable TinyFork example',
+    );
+    t.ok(
+      agents.indexOf('### [`tiny-essentials-fork`]') < agents.indexOf('### `tiny-verify-hash`'),
+      'Features TinyFork before the other binaries',
+    );
+    t.ok(llms.includes('## Command line'), 'Lists the binaries in llms.txt');
+    t.ok(llms.includes('`tiny-essentials-fork`'), 'Names the featured binary in llms.txt');
+
+    const fork = api.bins['tiny-essentials-fork'];
+    t.ok(!!fork, 'Describes every binary in api.json');
+    t.equal(fork.target, 'TinyFork.mjs', 'Points at the executable');
+    t.ok(fork.usage.includes('tiny-essentials-fork'), 'Exposes the usage line');
+    t.ok(fork.examples.length > 0, 'Exposes the examples');
+    t.ok(
+      typeof fork.audience === 'string' && fork.audience.includes('publishing a module'),
+      'Explains that the command targets module authors',
+    );
+
+    const checkSince = api.bins['tiny-check-since'];
+    t.ok(!!checkSince, 'Describes tiny-check-since');
+    t.ok(checkSince.usage.includes('[dir]'), 'Documents that the folder is optional');
+    t.ok(!!api.bins['tiny-remove-since'], 'Describes tiny-remove-since');
+    t.ok(
+      api.bins['tiny-verify-hash'].usage.includes('<referenceDir> <targetDir>'),
+      'Requires both folders for tiny-verify-hash',
+    );
+    t.equal(fork.docs, 'docs/TinyFork.md', 'Links the hand written documentation');
+    t.ok(
+      Object.values(api.bins).every((bin) => bin.summary && bin.usage),
+      'Every binary has a summary and a usage line',
+    );
+
     section('llms - llms-full.txt', '📚');
     const full = readFileSync(join(out, 'llms-full.txt'), 'utf8');
     t.ok(full.includes('FILE: docs/v1/README.md'), 'Inlines the documentation files');

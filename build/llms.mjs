@@ -49,6 +49,162 @@ const PATH_LEGEND = {
 };
 
 /**
+ * Human written metadata for every executable declared in `package.json#bin`.
+ *
+ * `package.json` only knows which file is executed, which is not enough for a
+ * consumer to discover that the command exists. This table is the missing half:
+ * it is rendered in `llms.txt`, `AGENTS.md` and `api.json`.
+ *
+ * The first entry is the featured command and is rendered first, with the full
+ * example set. Add a new binary here when a new `bin` is published.
+ *
+ * Every command is a **maintainer** tool: it exists to help someone publish a
+ * module, never to be imported by an application. That distinction is rendered
+ * in every artifact, because an app developer must not be told to vendor files.
+ *
+ * @type {Record<string, {
+ *   summary: string,
+ *   usage: string,
+ *   description: string,
+ *   audience: string,
+ *   docs?: string,
+ *   examples?: { comment?: string, command: string }[],
+ * }>}
+ */
+const CLI_METADATA = {
+  'tiny-essentials-fork': {
+    summary: 'Copy only the modules, classes and functions you use into your own project.',
+    usage: 'npx tiny-essentials-fork [--out-dir=custom/path] <target1> [target2] ...',
+    description:
+      'AST powered tree-shaking extractor. Instead of installing the whole library, point it at the ' +
+      'modules you need and it copies them (plus every internal dependency) into `vendor/tiny-essentials`. ' +
+      'It understands whole files, single functions and static methods of a class.',
+    audience:
+      'Only for developers **publishing a module or library** that must ship without a runtime ' +
+      'dependency on this package. If you are building an application, import the module normally ' +
+      'and ignore this command.',
+    docs: 'docs/TinyFork.md',
+    examples: [
+      {
+        comment: 'Copy a whole module (and everything it imports)',
+        command: 'npx tiny-essentials-fork basics/array',
+      },
+      {
+        comment: 'Copy only two functions out of a module',
+        command: 'npx tiny-essentials-fork basics/array/multiplyArrayBlocks,diffArrayList',
+      },
+      {
+        comment: 'Pull a static method out of a class as a standalone function',
+        command: 'npx tiny-essentials-fork libs/array/TinyArrayComparator/generateHash',
+      },
+      {
+        comment: 'Pick the output folder',
+        command: 'npx tiny-essentials-fork --out-dir=src/assets/tiny-modules basics/array',
+      },
+    ],
+  },
+  'tiny-verify-hash': {
+    summary: 'Compare two folders file by file and show exactly where they diverge.',
+    usage: 'npx tiny-verify-hash <referenceDir> <targetDir> [options]',
+    description:
+      'Hashes every file of a reference folder and compares it with the target folder, printing a ' +
+      'line diff for the files that differ. Both folders are required: the command never guesses ' +
+      'a default, so it works the same in an application and in a library.',
+    audience:
+      'Useful in **any** project. Applications use it to prove that two builds are identical; ' +
+      'libraries use it to check a published artifact against the local build.',
+    examples: [
+      {
+        comment: 'Compare a reference clone with the local build',
+        command: 'npx tiny-verify-hash ../clone/dist ./dist',
+      },
+      {
+        comment: 'Machine readable report',
+        command: 'npx tiny-verify-hash ../clone/dist ./dist --json > report.json',
+      },
+    ],
+  },
+  'tiny-check-since': {
+    summary: 'Fail the build when a public symbol is missing its `@since` tag.',
+    usage: 'npx tiny-check-since [dir] [--members] [--fix] [--dry-run] [--json]',
+    description:
+      'Resolves the release that introduced each exported symbol from the git history and reports ' +
+      'the ones without a `@since` tag. With `--fix` the missing tags are written back. The ' +
+      'folder defaults to the current working directory.',
+    audience:
+      'Useful in **any** project that publishes a versioned API. Applications use it to keep a ' +
+      'changelog honest; libraries use it to document when each symbol first appeared.',
+    examples: [
+      { comment: 'Report the symbols without @since', command: 'npx tiny-check-since' },
+      { comment: 'Backfill from the git history', command: 'npx tiny-check-since --fix' },
+      {
+        comment: 'Also check class methods and accessors',
+        command: 'npx tiny-check-since --members',
+      },
+    ],
+  },
+  'tiny-remove-since': {
+    summary: 'Strip every `@since` tag from a tree, the inverse of `tiny-check-since --fix`.',
+    usage: 'npx tiny-remove-since [dir] [--dry-run] [--quiet]',
+    description:
+      'Removes every `@since` tag from the JSDoc blocks under a folder. It exists so the ' +
+      'provenance pipeline can be replayed from scratch: wipe the tags, run the checker again ' +
+      'and compare the result. The folder defaults to the current working directory.',
+    audience:
+      'Useful in **any** project that adopted the `@since` convention and needs to rebuild the ' +
+      'tags from the git history.',
+    examples: [
+      { comment: 'Show what would be removed', command: 'npx tiny-remove-since --dry-run' },
+      { comment: 'Remove every tag', command: 'npx tiny-remove-since' },
+    ],
+  },
+};
+
+/**
+ * Merges `package.json#bin` with {@link CLI_METADATA}.
+ *
+ * The featured command (the first key of `CLI_METADATA`) always comes first, so
+ * the most useful binary is the one a reader sees. Unknown binaries are kept and
+ * rendered with the information that `package.json` alone can provide.
+ *
+ * @param {Record<string, string>} [bin] - The `bin` field of `package.json`.
+ * @param {(absolutePath: string) => string} toLink - Builds a link relative to the output dir.
+ * @param {(absolutePath: string) => boolean} exists - File existence check.
+ * @param {string} root - Absolute repository root.
+ * @returns {Array<{ name: string, target: string, summary: string, usage: string, description: string, docs: string|null, docsLink: string|null, examples: { comment: string, command: string }[] }>} The binaries, featured first.
+ */
+function resolveBins(bin, toLink, exists, root) {
+  const featured = Object.keys(CLI_METADATA);
+  const names = Object.keys(bin || {}).sort((a, b) => {
+    const rankA = featured.indexOf(a);
+    const rankB = featured.indexOf(b);
+    return (
+      (rankA === -1 ? Number.MAX_SAFE_INTEGER : rankA) -
+        (rankB === -1 ? Number.MAX_SAFE_INTEGER : rankB) || a.localeCompare(b)
+    );
+  });
+
+  return names.map((name) => {
+    const target = bin[name];
+    const meta = CLI_METADATA[name] || {};
+    const docsPath = meta.docs ? join(root, meta.docs) : null;
+    const hasDocs = !!docsPath && exists(docsPath);
+
+    return {
+      name,
+      target,
+      summary: meta.summary || `Runs \`${target}\`.`,
+      usage: meta.usage || `npx ${name}`,
+      description: meta.description || `Runs \`${target}\`.`,
+      audience: meta.audience || null,
+      docs: hasDocs ? meta.docs : null,
+      docsLink: hasDocs ? toLink(docsPath) : null,
+      examples: meta.examples || [],
+    };
+  });
+}
+
+/**
  * Formats a byte count using binary units.
  *
  * @param {number} bytes - The value in bytes.
@@ -366,6 +522,8 @@ export function buildLlmDocs(options = {}) {
     written.push(fileName);
   };
 
+  const bins = resolveBins(pkg.bin, toLink, existsSync, root);
+
   // -------------------------------------------------------------------
   // 2. llms.txt — the index
   // -------------------------------------------------------------------
@@ -402,6 +560,23 @@ export function buildLlmDocs(options = {}) {
     llms.push(`- [Exports map](${toLink(docsExports)}): every public subpath`);
   }
   llms.push('');
+
+  if (bins.length) {
+    llms.push('## Command line', '');
+    llms.push(
+      'This package also ships executable commands. They run with `npx` and do not need to be',
+      'installed globally.',
+      '',
+      '`tiny-essentials-fork` is only for people **publishing a module or library**. The other',
+      'commands are general purpose and work the same in an application or in a library.',
+      '',
+    );
+    for (const bin of bins) {
+      const label = bin.docsLink ? `[\`${bin.name}\`](${bin.docsLink})` : `\`${bin.name}\``;
+      llms.push(`- ${label}: ${bin.summary}`);
+    }
+    llms.push('');
+  }
 
   for (const [group, entries] of groups) {
     llms.push(`## ${group === 'root' ? 'Root entrypoints' : group}`, '');
@@ -451,7 +626,20 @@ export function buildLlmDocs(options = {}) {
         },
       ]),
     ),
-    bins: pkg.bin || {},
+    bins: Object.fromEntries(
+      bins.map((bin) => [
+        bin.name,
+        {
+          target: bin.target,
+          summary: bin.summary,
+          usage: bin.usage,
+          description: bin.description,
+          audience: bin.audience,
+          docs: bin.docs,
+          examples: bin.examples,
+        },
+      ]),
+    ),
     assets: assets.map((asset) => asset.subpath),
     docs: {
       index: existsSync(join(docsRoot, 'README.md')) ? 'docs/v1/README.md' : null,
@@ -517,12 +705,33 @@ export function buildLlmDocs(options = {}) {
   agents.push('');
 
   let section = 4;
-  if (pkg.bin && Object.keys(pkg.bin).length) {
-    agents.push(`## ${section}. CLI`, '');
-    for (const [name, target] of Object.entries(pkg.bin)) {
-      agents.push(`- \`${name}\` → \`${target}\``);
+  if (bins.length) {
+    agents.push(`## ${section}. Command line`, '');
+    agents.push(
+      'The package ships executable commands. Run them with `npx`, no global install',
+      'required.',
+      '',
+      '> `tiny-essentials-fork` is only for people **publishing a module or library**;',
+      '> an application should import the package normally and ignore it. The other',
+      '> commands are general purpose.',
+      '',
+    );
+
+    for (const bin of bins) {
+      const title = bin.docsLink ? `[\`${bin.name}\`](${bin.docsLink})` : `\`${bin.name}\``;
+      agents.push(`### ${title}`, '');
+      agents.push(bin.description, '');
+      if (bin.audience) agents.push(`> ${bin.audience}`, '');
+      agents.push('```bash', bin.usage, '```', '');
+      if (bin.examples.length) {
+        for (const example of bin.examples) {
+          if (example.comment) agents.push(`- ${example.comment}`);
+          agents.push('', '```bash', example.command, '```', '');
+        }
+      }
+      agents.push(`Entry point: \`${bin.target}\``, '');
     }
-    agents.push('');
+
     section += 1;
   }
 

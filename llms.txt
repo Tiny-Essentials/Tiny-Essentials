@@ -1,15 +1,35 @@
 # tiny-essentials
 
 > Zero-dependency collection of small, focused JavaScript utilities (200+ entrypoints):
-> arrays, colors, clocks, storage, HTML/DOM helpers, file system, service workers, web
-> workers, games, media, routers, plugins and more. Ships ESM, CommonJS and TypeScript
-> declarations.
+arrays, colors, clocks, storage, HTML/DOM helpers, file system, service workers, web
+workers, games, media, routers, plugins and more. Ships ESM, CommonJS and TypeScript
+declarations.
 
 ## Start here
 
 - [AGENTS.md](./AGENTS.md): how the repository is organized and how to change it
 - [docs/v1/README.md](./docs/v1/README.md): full documentation index
 - [docs/v1/Exports.md](./docs/v1/Exports.md): every public subpath, grouped by category
+
+## Command line
+
+The package ships executable commands. They run through `npx`, no global install needed.
+
+- [`tiny-essentials-fork`](./docs/TinyFork.md): copies only the modules, functions or
+  static methods you use into your project, tracing every internal dependency. **Only for
+  people publishing a module or library** — an application should import the package
+  normally.
+- `tiny-verify-hash <referenceDir> <targetDir>`: compares two folders file by file.
+- `tiny-check-since [dir]`: reports or backfills the `@since` tag of every public symbol.
+- `tiny-remove-since [dir]`: strips every `@since` tag, so the pipeline can be replayed.
+
+`tiny-check-since` and `tiny-remove-since` default to the current directory.
+
+```bash
+npx tiny-essentials-fork basics/array
+npx tiny-verify-hash ../clone/dist ./dist
+npx tiny-check-since --members
+```
 
 ## Generated for consumers
 

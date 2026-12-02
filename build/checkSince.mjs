@@ -10,16 +10,17 @@
  * project, not only inside this repository.
  *
  * Usage:
- *   tiny-check-since                     # report the symbols that are missing @since
- *   tiny-check-since --json              # machine readable report
- *   tiny-check-since --fix               # backfill the missing tags from git history
- *   tiny-check-since --fix --dry-run     # show what --fix would change
- *   tiny-check-since --members           # also check class methods and accessors
- *   tiny-check-since ./packages/api      # scan another folder
+ *   tiny-check-since <dir>               # report the symbols that are missing @since
+ *   tiny-check-since <dir> --json        # machine readable report
+ *   tiny-check-since <dir> --fix         # backfill the missing tags from git history
+ *   tiny-check-since <dir> --fix --dry-run  # show what --fix would change
+ *   tiny-check-since <dir> --members     # also check class methods and accessors
+ *
+ * The folder defaults to the current working directory.
  *
  * Options:
  *   --cwd <dir>       Folder to scan. Default: the current working directory.
- *   --src <dir>       Source folder, relative to --cwd. Default: `src`, or `.`.
+ *   --src <dir>       Only scan this sub folder of --cwd.
  *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
  *   --members         Also check the functions declared inside every class: methods,
  *                     static methods and get/set accessors, private (#name) included.
@@ -1037,20 +1038,20 @@ function resolveRoot(args) {
 /**
  * Resolves the folder that contains the sources.
  *
+ * Without `--src` the whole `--cwd` folder is scanned. There is no implicit
+ * `src` fallback: a project that keeps the sources in `src` says so.
+ *
  * @param {string} root
  * @param {Map<string, string>} values
  * @returns {string}
  */
 function resolveSourceDir(root, values) {
   const explicit = values.get('--src');
-  if (explicit) {
-    const dir = isAbsolute(explicit) ? explicit : join(root, explicit);
-    if (!existsSync(dir)) fail(`Source folder not found: ${dir}`);
-    return dir;
-  }
+  if (!explicit) return root;
 
-  const src = join(root, 'src');
-  return existsSync(src) && statSync(src).isDirectory() ? src : root;
+  const dir = isAbsolute(explicit) ? explicit : join(root, explicit);
+  if (!existsSync(dir)) fail(`Source folder not found: ${dir}`);
+  return dir;
 }
 
 /** @param {{ parent: string|null, kind: string, name: string }} entry */

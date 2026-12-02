@@ -1,22 +1,20 @@
 #!/usr/bin/env node
 /**
- * @fileoverview Compares the hash of every file inside `dist` with a reference
- * copy of the build (a clone of the folder) and reports exactly which files are
- * different and where the difference starts.
+ * @fileoverview Compares the hash of every file inside a folder with a reference
+ * copy of the same folder and reports exactly which files are different and where
+ * the difference starts.
  *
  * Usage:
- *   tiny-verify-hash <referenceDir> [targetDir] [options]
+ *   tiny-verify-hash <referenceDir> <targetDir> [options]
  *
- * `targetDir` is the folder that will be verified and defaults to `dist`. Pass a
- * different folder to compare any two directories of your machine, which makes
- * the command usable as a standalone tool.
+ * Both folders are required. There is no default: the command is meant to be
+ * used from any project, so it never guesses which directory to inspect.
  *
  * Any directory named `build` (for example `v1/build`) is always skipped on both
  * sides, because it is never part of the published output. Minified bundles
  * (`*.min.js`) are ignored by default, use `--include-min-js` to compare them.
  *
  * Options:
- *   --dist <dir>          Folder that will be verified. Default: `dist`.
  *   --algorithm <name>    Hash algorithm. Default: `sha256`.
  *   --ignore <glob>       Skip paths matching the glob (repeatable).
  *   --include-min-js      Also compare `*.min.js` files (ignored by default).
@@ -38,10 +36,10 @@
  *   2 - Invalid usage or I/O error.
  *
  * Examples:
- *   tiny-verify-hash ../Tiny-Essentials-clone/dist
  *   tiny-verify-hash ../clone/dist ./dist
- *   tiny-verify-hash ../clone/dist --algorithm sha512 --ignore "**\/*.map"
- *   tiny-verify-hash ../clone/dist --json > report.json
+ *   tiny-verify-hash ../clone/dist ./dist --algorithm sha512
+ *   tiny-verify-hash ../clone/dist ./dist --ignore "**\/*.map"
+ *   tiny-verify-hash ../clone/dist ./dist --json > report.json
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -109,7 +107,6 @@ const COLORS = {
  * @typedef {Object} Options
  * @property {string} reference - Reference directory informed by the user.
  * @property {string} dist - Directory that will be verified.
- * @property {boolean} distFromCli - Whether `--dist` was explicitly informed.
  * @property {string} algorithm - Hash algorithm name.
  * @property {string[]} ignore - Glob patterns that must be skipped.
  * @property {boolean} includeMinJs - Compare `*.min.js` files too.
@@ -309,8 +306,7 @@ function parseArgs(argv) {
   /** @type {Options} */
   const options = {
     reference: '',
-    dist: 'dist',
-    distFromCli: false,
+    dist: '',
     algorithm: 'sha256',
     ignore: [],
     includeMinJs: false,
@@ -345,10 +341,6 @@ function parseArgs(argv) {
       case '--help':
       case '-h':
         options.help = true;
-        break;
-      case '--dist':
-        options.dist = readValue('--dist');
-        options.distFromCli = true;
         break;
       case '--algorithm':
       case '--algo':
@@ -389,10 +381,8 @@ function parseArgs(argv) {
 
   if (options.help) return options;
 
-  if (positional.length === 0) {
-    usageError(
-      'You must inform the reference directory.\n\n  tiny-verify-hash <referenceDir> [targetDir]',
-    );
+  if (positional.length < 2) {
+    usageError('You must inform both folders.\n\n  tiny-verify-hash <referenceDir> <targetDir>');
   }
 
   if (positional.length > 2) usageError(`Unexpected arguments: ${positional.slice(2).join(' ')}`);
@@ -410,15 +400,7 @@ function parseArgs(argv) {
   }
 
   options.reference = positional[0];
-
-  if (positional[1] !== undefined) {
-    if (options.distFromCli) {
-      usageError(
-        'Inform the folder to verify either with --dist or as the second argument, not both.',
-      );
-    }
-    options.dist = positional[1];
-  }
+  options.dist = positional[1];
 
   options.ignore = options.ignore.map((pattern) => pattern.replace(/\\/g, '/'));
 
@@ -434,19 +416,18 @@ function parseArgs(argv) {
  */
 function printHelp() {
   console.log(`
-Usage: tiny-verify-hash <referenceDir> [targetDir] [options]
+Usage: tiny-verify-hash <referenceDir> <targetDir> [options]
 
 Compares the hash of every file inside the target folder with a reference copy
 of the same folder and reports which files are different and where.
 
-The target folder is optional and defaults to "dist". Pass a different folder
-as the second argument (or with --dist) to compare any two directories.
+Both folders are required. There is no default, so the command behaves the same
+in every project.
 
 Text files are reported as a line based diff. Only files that really look
 binary (they contain NUL bytes) fall back to a hexadecimal preview.
 
 Options:
-  --dist <dir>          Folder that will be verified. Default: dist
   --algorithm <name>    Hash algorithm. Default: sha256
   --ignore <glob>       Skip paths matching the glob (repeatable)
   --include-min-js      Also compare *.min.js files (ignored by default)
