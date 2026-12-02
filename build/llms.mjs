@@ -124,6 +124,22 @@ const CLI_METADATA = {
       },
     ],
   },
+  'tiny-check-exports': {
+    summary: 'Fail the build when a path in `package.json#exports` does not exist.',
+    usage: 'npx tiny-check-exports [dir] [--json] [--quiet]',
+    description:
+      'Reads the `exports` field of a `package.json` and checks that every target exists on ' +
+      'disk, including the wildcard patterns. The folder defaults to the current working ' +
+      'directory, so it can be pointed at any project.',
+    audience:
+      'Useful in **any** project that publishes a `package.json#exports` map. Run it after the ' +
+      'build to catch a path that was renamed or never emitted.',
+    examples: [
+      { comment: 'Validate the current project', command: 'npx tiny-check-exports' },
+      { comment: 'Validate another folder', command: 'npx tiny-check-exports ./packages/api' },
+      { comment: 'Machine readable report', command: 'npx tiny-check-exports --json' },
+    ],
+  },
   'tiny-check-since': {
     summary: 'Fail the build when a public symbol is missing its `@since` tag.',
     usage: 'npx tiny-check-since [dir] [--members] [--fix] [--dry-run] [--json]',

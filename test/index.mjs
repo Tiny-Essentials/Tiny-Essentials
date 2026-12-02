@@ -56,6 +56,7 @@ import testBasicsText from './libs/TinyBasicsText.mjs';
 import testUserActivation from './libs/TinyUserActivationDetector.mjs';
 import testTinySocketStream from './libs/TinySocketStream.mjs';
 import testLlmDocs from './libs/LlmDocs.mjs';
+import testCheckExports from './libs/CheckExports.mjs';
 import testTinyDebugger from './libs/TinyDebugger.mjs';
 
 new TinyPkgExportValidator('../package.json', '../')
@@ -117,6 +118,7 @@ new TinyPkgExportValidator('../package.json', '../')
       userActivation: testUserActivation,
       socketStream: testTinySocketStream,
       llmDocs: testLlmDocs,
+      checkExports: testCheckExports,
       tinyDebugger: testTinyDebugger,
     },
     process.argv,

@@ -20,14 +20,17 @@ The package ships executable commands. They run through `npx`, no global install
   people publishing a module or library** — an application should import the package
   normally.
 - `tiny-verify-hash <referenceDir> <targetDir>`: compares two folders file by file.
+- `tiny-check-exports [dir]`: fails when a path in `package.json#exports` does not exist.
 - `tiny-check-since [dir]`: reports or backfills the `@since` tag of every public symbol.
 - `tiny-remove-since [dir]`: strips every `@since` tag, so the pipeline can be replayed.
 
-`tiny-check-since` and `tiny-remove-since` default to the current directory.
+`tiny-check-exports`, `tiny-check-since` and `tiny-remove-since` default to the current
+directory.
 
 ```bash
 npx tiny-essentials-fork basics/array
 npx tiny-verify-hash ../clone/dist ./dist
+npx tiny-check-exports
 npx tiny-check-since --members
 ```
 
