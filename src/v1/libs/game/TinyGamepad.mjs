@@ -1228,7 +1228,7 @@ class TinyGamepad {
    * input source, and the Gamepad object if applicable. If no input is received before the timeout,
    * the promise resolves with a `null` key and source.
    *
-   * @param {object} [options] - Optional configuration for input capture behavior.
+   * @param {Object} [options] - Optional configuration for input capture behavior.
    * @param {number} [options.timeout=10000] - Timeout in milliseconds before the promise resolves automatically with null values.
    * @param {string} [options.eventName='MappingInput'] - The temporary logical event name used internally to listen for input.
    * @param {boolean} [options.canMove=false] - Whether movement-based inputs (e.g., mouse movement) are allowed.

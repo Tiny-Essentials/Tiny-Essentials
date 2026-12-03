@@ -15,7 +15,7 @@ import { DEFAULT_TAG_ORDER } from './constants.mjs';
 /**
  * A single tag operation accepted by {@link applyTagOperations}.
  *
- * @typedef {object} TagOperation
+ * @typedef {Object} TagOperation
  * @property {string} [op] `set`, `add` or `remove`.
  * @property {string} [tag] Tag name, without the `@`.
  * @property {string} [type] Type expression, without the braces.
@@ -41,7 +41,7 @@ export function renderTag(tag) {
 /**
  * Renders a block from a description and a list of tags.
  *
- * @param {object} options
+ * @param {Object} options
  * @param {string} [options.indent]
  * @param {string} [options.description]
  * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} [options.tags]

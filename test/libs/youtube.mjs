@@ -49,7 +49,7 @@ const oembedPayload = (overrides = {}) => ({
 /**
  * Builds a `fetch` stub that always resolves with the given payload.
  * @param {unknown} payload - The JSON payload to resolve with.
- * @param {object} [init] - Extra response options.
+ * @param {Object} [init] - Extra response options.
  * @returns {{ fetchImpl: typeof fetch, calls: Array<{ url: string, init: object }> }}
  */
 const stubFetch = (payload, init = {}) => {

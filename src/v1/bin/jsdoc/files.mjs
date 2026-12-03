@@ -19,7 +19,7 @@ import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from './constants.mjs';
 
 /**
- * @typedef {object} DiscoveryOptions
+ * @typedef {Object} DiscoveryOptions
  * @property {string} cwd Base folder used to resolve relative paths.
  * @property {Set<string>} [extensions] Extensions to keep, dot included.
  * @property {boolean} [respectGitignore] Skip folders listed in `.gitignore`.

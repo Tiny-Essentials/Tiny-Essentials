@@ -29,7 +29,7 @@ import { tagValue, tagsOf } from './parser.mjs';
 import { satisfies } from './version.mjs';
 
 /**
- * @typedef {object} Query
+ * @typedef {Object} Query
  * @property {string} [text] Free text, case insensitive.
  * @property {string[]} [tag] Every tag must be present.
  * @property {string[]} [anyTag] At least one of these tags must be present.

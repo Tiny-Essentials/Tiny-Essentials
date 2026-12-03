@@ -168,7 +168,7 @@ const log = (level, label, payload) => {
  * @param {string} label Visible label.
  * @param {string} value Default value.
  * @param {string} [hint] Optional helper text.
- * @returns {object} A text field descriptor.
+ * @returns {Object} A text field descriptor.
  */
 const text = (id, label, value, hint) => ({ id, label, value, hint, type: 'text' });
 
@@ -177,7 +177,7 @@ const text = (id, label, value, hint) => ({ id, label, value, hint, type: 'text'
  * @param {string} label Visible label.
  * @param {boolean} checked Default state.
  * @param {string} [hint] Optional helper text.
- * @returns {object} A checkbox field descriptor.
+ * @returns {Object} A checkbox field descriptor.
  */
 const check = (id, label, checked, hint) => ({ id, label, checked, hint, type: 'checkbox' });
 
@@ -187,7 +187,7 @@ const check = (id, label, checked, hint) => ({ id, label, checked, hint, type: '
  * @param {string[]} values Allowed values.
  * @param {string} value Default value.
  * @param {string} [hint] Optional helper text.
- * @returns {object} A select field descriptor.
+ * @returns {Object} A select field descriptor.
  */
 const select = (id, label, values, value, hint) => ({
   id,
@@ -639,7 +639,7 @@ const registry = new Map();
 /**
  * Builds a single input control.
  *
- * @param {object} field Field descriptor.
+ * @param {Object} field Field descriptor.
  * @returns {HTMLElement} The control element.
  */
 const buildControl = (field) => {

@@ -28,7 +28,7 @@ const { default: TinyMediaCache } =
 /**
  * Builds a `fetch` stub that always answers with the same body.
  * @param {string} body - The response body.
- * @param {object} [init] - Extra response options.
+ * @param {Object} [init] - Extra response options.
  * @returns {{ fetch: typeof fetch, calls: Array<{ url: string, init: object }> }}
  */
 const stubFetch = (body, init = {}) => {

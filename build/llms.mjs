@@ -452,7 +452,7 @@ function resolveGroup(subpath) {
 /**
  * Generates the LLM oriented documentation artifacts.
  *
- * @param {object} [options] - Generator options.
+ * @param {Object} [options] - Generator options.
  * @param {string} [options.root] - Repository root. Defaults to `process.cwd()`.
  * @param {string} [options.out] - Output directory. Defaults to `<root>/dist`.
  * @param {boolean} [options.quiet] - Disables the console output.

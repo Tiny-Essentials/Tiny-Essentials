@@ -63,7 +63,7 @@ const createCanvas = (width, height) => new FakeCanvas(width, height);
  * @param {number} [left] - The layer X offset.
  * @param {number} [top] - The layer Y offset.
  * @param {number} [size] - The layer size (square).
- * @returns {object} A fake PSD layer.
+ * @returns {Object} A fake PSD layer.
  */
 const layer = (name, left = 0, top = 0, size = 2) => ({
   name,

@@ -100,7 +100,7 @@ export function blockLocation(cwd, file, block) {
 /**
  * Renders a list of matches as text.
  *
- * @param {object} options
+ * @param {Object} options
  * @param {string} options.cwd
  * @param {Array<{ file: import('./parser.mjs').ParsedFile, block: import('./parser.mjs').JsdocBlock }>} options.matches
  * @param {ReturnType<typeof createColors>} options.colors

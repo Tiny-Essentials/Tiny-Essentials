@@ -62,7 +62,7 @@ const VERSION = '1.2.1';
 /**
  * Shared state used to resolve the release that introduced a symbol.
  *
- * @typedef {object} SinceContext
+ * @typedef {Object} SinceContext
  * @property {(args: string[]) => string} git Runs `git` with the given arguments.
  * @property {string} root Repository root.
  * @property {string} fallbackVersion Version used when git has no answer.
@@ -606,7 +606,7 @@ function memberNeedle(kind, name) {
 /**
  * A public declaration found by {@link inspectFile}.
  *
- * @typedef {object} SymbolInfo
+ * @typedef {Object} SymbolInfo
  * @property {string} name Name of the declaration.
  * @property {string} kind `class`, `function`, `const`, `method`, `get`, `set`...
  * @property {number} line 1-based line of the declaration.
@@ -619,7 +619,7 @@ function memberNeedle(kind, name) {
 /**
  * Collects the members declared directly inside a class body.
  *
- * @param {object} options
+ * @param {Object} options
  * @param {string[]} options.lines
  * @param {string[]} options.strippedLines
  * @param {{ open: number, close: number }} options.body

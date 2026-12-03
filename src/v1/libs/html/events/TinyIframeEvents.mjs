@@ -15,7 +15,7 @@ const instances = new WeakMap();
  */
 
 /**
- * @typedef {object} TinyIframeEventsConfig
+ * @typedef {Object} TinyIframeEventsConfig
  * Configuration object for initializing TinyIframeEvents.
  * @property {HTMLIFrameElement} [targetIframe] - The target iframe element to post messages to. Required if instantiated in the parent window.
  * @property {string} [targetOrigin] - The target origin to restrict messages to. Defaults to `window.location.origin`.
@@ -25,7 +25,7 @@ const instances = new WeakMap();
  */
 
 /**
- * @typedef {object} IframeEventBase
+ * @typedef {Object} IframeEventBase
  * Internal message structure for routed communication.
  * @property {boolean} [secretIndicator] - Dynamic key based on secretEventName to validate the message.
  * @property {string} eventName - The name of the custom event route.

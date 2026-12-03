@@ -30,7 +30,7 @@ import {
 import { applyTagOperations, removeBlock, renderBlock, replaceBlock, sortTags } from './writer.mjs';
 
 /**
- * @typedef {object} CommandContext
+ * @typedef {Object} CommandContext
  * @property {import('./args.mjs').ParsedArgs} args
  * @property {string} cwd
  * @property {import('./parser.mjs').ParsedFile[]} [parsed]

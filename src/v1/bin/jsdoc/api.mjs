@@ -45,7 +45,7 @@ import { applyTagOperations, removeBlock, renderBlock } from './writer.mjs';
  */
 
 /**
- * @typedef {object} JsdocManagerOptions
+ * @typedef {Object} JsdocManagerOptions
  * @property {string} [cwd] Base folder. Default: `process.cwd()`.
  * @property {string[]} [extensions] Extensions to keep. Default: the parser list.
  * @since — v1.30.2
@@ -264,7 +264,7 @@ export class JsdocManager {
   /**
    * Adds a block above `line` (1-based).
    *
-   * @param {object} options
+   * @param {Object} options
    * @param {string} options.file Absolute path.
    * @param {number} options.line 1-based line of the declaration.
    * @param {string} [options.description]

@@ -10,7 +10,7 @@
  */
 
 /**
- * @typedef {object} ParsedArgs
+ * @typedef {Object} ParsedArgs
  * @property {Set<string>} flags Flags without a value.
  * @property {Map<string, string[]>} values Flags with one or more values.
  * @property {string[]} positional Positional arguments.

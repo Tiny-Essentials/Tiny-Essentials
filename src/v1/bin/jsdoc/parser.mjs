@@ -17,7 +17,7 @@
 import { NAMED_TAGS } from './constants.mjs';
 
 /**
- * @typedef {object} JsdocTag
+ * @typedef {Object} JsdocTag
  * @property {string} tag Tag name without the `@`.
  * @property {string} type Type expression, without the braces. Empty when absent.
  * @property {string} name Name of the tag, when the tag takes one.
@@ -27,7 +27,7 @@ import { NAMED_TAGS } from './constants.mjs';
  */
 
 /**
- * @typedef {object} JsdocBlock
+ * @typedef {Object} JsdocBlock
  * @property {number} start Offset of `/**`.
  * @property {number} end Offset just past `*\/`.
  * @property {number} startLine 1-based line of the opening `/**`.
@@ -39,7 +39,7 @@ import { NAMED_TAGS } from './constants.mjs';
  */
 
 /**
- * @typedef {object} ParsedFile
+ * @typedef {Object} ParsedFile
  * @property {string} file Absolute path.
  * @property {string} source Original source.
  * @property {string} eol Detected end of line.

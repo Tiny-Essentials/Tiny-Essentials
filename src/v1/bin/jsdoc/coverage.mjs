@@ -26,7 +26,7 @@ const KEYWORDS = new Set([
 ]);
 
 /**
- * @typedef {object} Declaration
+ * @typedef {Object} Declaration
  * @property {string} name
  * @property {string} kind `class`, `function`, `const`, `method`, `get`, `set`...
  * @property {number} line 1-based line of the declaration.

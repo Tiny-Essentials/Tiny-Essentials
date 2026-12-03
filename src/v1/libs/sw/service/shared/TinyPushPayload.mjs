@@ -187,7 +187,7 @@ class TinyPushPayload {
   /**
    * Validates and normalizes a notification descriptor.
    *
-   * @param {object} raw - The value to normalize.
+   * @param {Object} raw - The value to normalize.
    * @returns {TinyPushNotification} The normalized descriptor.
    * @throws {TypeError} If `title` is missing or not a string.
    * @since — v1.29.0
