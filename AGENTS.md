@@ -175,7 +175,37 @@ Reusable procedures live in [`.agents/skills`](./.agents/skills):
 
 ---
 
-## 8. Documentation for LLMs
+## 8. Managing the JSDoc of the project
+
+`build/jsdoc.mjs` (installed as **`tiny-jsdoc`**) is the tool that keeps the JSDoc of the
+repository healthy. It parses every `/** ... */` block, lets you query them like a database
+and writes the result back without touching the code around the block.
+
+```bash
+npx tiny-jsdoc src list                    # every block
+npx tiny-jsdoc src coverage --check        # fail when a declaration is undocumented
+npx tiny-jsdoc src list --since ">=1.30.0" # filter by @since
+npx tiny-jsdoc src edit --missing-tag since --set since=1.31.0 --fix
+```
+
+The same engine is available from JavaScript:
+
+```js
+import { load } from 'tiny-essentials/jsdoc';
+
+const manager = await load(['src']);
+manager.edit({ missingTag: ['since'] }, [{ op: 'set', tag: 'since', description: '1.31.0' }]);
+await manager.save();
+```
+
+The implementation lives in [`build/jsdoc/`](./build/jsdoc): `parser.mjs`, `filter.mjs`,
+`writer.mjs`, `coverage.mjs`, `report.mjs`, `files.mjs`, `version.mjs`, `args.mjs`,
+`api.mjs` (the programmatic API) and `cli.mjs` (the commands). Full guide in
+[`docs/v1/jsdoc-manager.md`](./docs/v1/jsdoc-manager.md).
+
+---
+
+## 9. Documentation for LLMs
 
 Two different audiences, two different files:
 

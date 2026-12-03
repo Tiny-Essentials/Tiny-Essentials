@@ -1,0 +1,377 @@
+#!/usr/bin/env node
+/**
+ * @fileoverview Programmatic API for the JSDoc manager.
+ *
+ * The command line is a thin layer on top of this module: everything the CLI can
+ * do can be done from JavaScript, without spawning a process and without
+ * writing to the file system until `save()` is called.
+ *
+ * ```js
+ * import { JsdocManager } from 'tiny-essentials/jsdoc';
+ *
+ * const manager = new JsdocManager({ cwd: process.cwd() });
+ * await manager.load(['src']);
+ *
+ * const blocks = manager.query({ text: 'cache', tag: ['param'] });
+ * console.log(blocks.length);
+ *
+ * manager.edit({ missingTag: ['since'] }, [
+ *   { op: 'set', tag: 'since', description: '1.31.0' },
+ * ]);
+ * await manager.save();
+ * ```
+ *
+ * The class is a thin, immutable-friendly wrapper: `query` and `coverage` never
+ * touch the disk, and every mutation is applied to an in-memory copy of the
+ * source. `save()` is the only method that writes, and it only writes the files
+ * that actually changed.
+ *
+ * @version 1.0.0
+ */
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { collectDeclarations, summarize } from './coverage.mjs';
+import { parseExtensions, resolveFiles } from './files.mjs';
+import { filterFiles, matches as matchesQuery } from './filter.mjs';
+import { parseFile } from './parser.mjs';
+import { applyTagOperations, removeBlock, renderBlock } from './writer.mjs';
+
+/**
+ * @typedef {import('./parser.mjs').JsdocBlock} JsdocBlock
+ * @typedef {import('./parser.mjs').ParsedFile} ParsedFile
+ * @typedef {import('./filter.mjs').Query} Query
+ */
+
+/**
+ * @typedef {object} JsdocManagerOptions
+ * @property {string} [cwd] Base folder. Default: `process.cwd()`.
+ * @property {string[]} [extensions] Extensions to keep. Default: the parser list.
+ */
+
+export class JsdocManager {
+  /**
+   * @param {JsdocManagerOptions} [options]
+   */
+  constructor(options = {}) {
+    /** @type {string} */
+    this.cwd = resolve(options.cwd || process.cwd());
+    /** @type {Set<string>} */
+    this.extensions = parseExtensions(options.extensions?.join(','));
+    /** @type {Map<string, ParsedFile>} */
+    this.files = new Map();
+    /** @type {Map<string, string>} */
+    this.original = new Map();
+  }
+
+  /**
+   * Loads every file that matches `targets`.
+   *
+   * @param {string|string[]} [targets] Files, folders or globs. Default: the cwd.
+   * @returns {Promise<JsdocManager>}
+   */
+  async load(targets = []) {
+    const list = Array.isArray(targets) ? targets : [targets];
+    const files = resolveFiles(list, { cwd: this.cwd, extensions: this.extensions });
+
+    for (const file of files) {
+      const source = readFileSync(file, 'utf8');
+      this.original.set(file, source);
+      this.files.set(file, parseFile(file, source));
+    }
+
+    return this;
+  }
+
+  /**
+   * Reloads a single file from the disk.
+   *
+   * @param {string} file Absolute path.
+   * @returns {JsdocManager}
+   */
+  reload(file) {
+    const source = readFileSync(file, 'utf8');
+    this.original.set(file, source);
+    this.files.set(file, parseFile(file, source));
+    return this;
+  }
+
+  /**
+   * Returns every parsed file.
+   *
+   * @returns<ParsedFile[]>
+   */
+  get parsed() {
+    return [...this.files.values()];
+  }
+
+  /**
+   * Returns the blocks that match `query`.
+   *
+   * @param {Query} [query]
+   * @returns {Array<{ file: ParsedFile, block: JsdocBlock }>}
+   */
+  query(query = {}) {
+    return filterFiles(this.parsed, query);
+  }
+
+  /**
+   * `true` when `block` matches `query`.
+   *
+   * @param {JsdocBlock} block
+   * @param {Query} query
+   * @param {{ file?: string }} [context]
+   * @returns {boolean}
+   */
+  matches(block, query, context) {
+    return matchesQuery(block, query, context);
+  }
+
+  /**
+   * Counts how many times each tag is used.
+   *
+   * @param {Query} [query]
+   * @returns {Array<{ tag: string, count: number }>}
+   */
+  tags(query = {}) {
+    /** @type {Map<string, number>} */
+    const counter = new Map();
+
+    for (const { block } of this.query(query)) {
+      for (const tag of block.tags) {
+        counter.set(tag.tag, (counter.get(tag.tag) || 0) + 1);
+      }
+    }
+
+    return [...counter.entries()]
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count);
+  }
+
+  /**
+   * Reports the declarations that have no JSDoc block.
+   *
+   * @param {{ members?: boolean }} [options]
+   * @returns {{ summary: ReturnType<typeof summarize>, missing: Array<object> }}
+   */
+  coverage(options = {}) {
+    const { members = true } = options;
+    /** @type {Array<object>} */
+    const all = [];
+
+    for (const [file, parsed] of this.files) {
+      for (const declaration of collectDeclarations(parsed.source, { members })) {
+        all.push({ file, declaration });
+      }
+    }
+
+    return {
+      summary: summarize(all.map((entry) => entry.declaration)),
+      missing: all.filter((entry) => !entry.declaration.documented),
+    };
+  }
+
+  /**
+   * Reports the `@template` parameters that no type of the block uses.
+   *
+   * @returns {Array<{ file: string, line: number, name: string }>}
+   */
+  templates() {
+    /** @type {Array<{ file: string, line: number, name: string }>} */
+    const unused = [];
+
+    for (const [file, parsed] of this.files) {
+      for (const block of parsed.blocks) {
+        const templates = block.tags.filter((tag) => tag.tag.toLowerCase() === 'template');
+        if (templates.length === 0) continue;
+
+        const names = new Set();
+        for (const tag of templates) {
+          for (const part of `${tag.name} ${tag.description}`.split(',')) {
+            const name = part.trim().split(/\s+/)[0];
+            if (name) names.add(name);
+          }
+        }
+
+        for (const name of names) {
+          const regex = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+          const used = block.tags.some(
+            (tag) => tag.tag !== 'template' && regex.test(`${tag.type} ${tag.description}`),
+          );
+          if (!used) unused.push({ file, line: block.startLine, name });
+        }
+      }
+    }
+
+    return unused;
+  }
+
+  /**
+   * Applies a list of tag operations to every block that matches `query`.
+   *
+   * @param {Query} query
+   * @param {Array<object>} operations
+   * @param {{ sort?: boolean }} [options]
+   * @returns {number} Number of blocks changed.
+   */
+  edit(query, operations, options = {}) {
+    const matches = this.query(query);
+    /** @type {Map<string, Array<{ start: number, end: number, text: string }>>} */
+    const byFile = new Map();
+
+    for (const { file, block } of matches) {
+      const text = applyTagOperations(block, operations, options);
+      if (!byFile.has(file.file)) byFile.set(file.file, []);
+      byFile.get(file.file).push({ start: block.start, end: block.end, text });
+    }
+
+    for (const [file, edits] of byFile) this.#applyEdits(file, edits);
+    return matches.length;
+  }
+
+  /**
+   * Removes every block that matches `query`.
+   *
+   * @param {Query} query
+   * @returns {number} Number of blocks removed.
+   */
+  remove(query) {
+    const matches = this.query(query);
+    /** @type {Map<string, Array<{ start: number, end: number, text: string }>>} */
+    const byFile = new Map();
+
+    for (const { file, block } of matches) {
+      if (!byFile.has(file.file)) byFile.set(file.file, []);
+      byFile.get(file.file).push({ start: block.start, end: block.end, text: '' });
+    }
+
+    for (const [file, edits] of byFile) this.#applyEdits(file, edits, { remove: true });
+    return matches.length;
+  }
+
+  /**
+   * Adds a block above `line` (1-based).
+   *
+   * @param {object} options
+   * @param {string} options.file Absolute path.
+   * @param {number} options.line 1-based line of the declaration.
+   * @param {string} [options.description]
+   * @param {Array<object>} [options.tags]
+   * @returns {boolean} `true` when the block was added.
+   */
+  add({ file, line, description = '', tags = [] }) {
+    const parsed = this.files.get(file);
+    if (!parsed) return false;
+    if (parsed.blocks.some((block) => block.startLine === line)) return false;
+
+    const lines = parsed.source.split('\n');
+    if (line < 1 || line > lines.length + 1) return false;
+
+    const indent = (lines[line - 1] || '').match(/^[ \t]*/)[0];
+    const block = renderBlock({ indent, description, tags });
+    lines.splice(line - 1, 0, block);
+
+    this.#setSource(file, lines.join('\n'));
+    return true;
+  }
+
+  /**
+   * Returns the files whose source changed since `load()`.
+   *
+   * @returns {string[]}
+   */
+  changed() {
+    return [...this.files.entries()]
+      .filter(([file, parsed]) => this.original.get(file) !== parsed.source)
+      .map(([file]) => file);
+  }
+
+  /**
+   * Writes the changed files.
+   *
+   * @param {{ dryRun?: boolean }} [options]
+   * @returns {string[]} The files that were written.
+   */
+  async save(options = {}) {
+    const { dryRun = false } = options;
+    const changed = this.changed();
+
+    if (dryRun) return changed;
+
+    for (const file of changed) {
+      const parsed = this.files.get(file);
+      writeFileSync(file, parsed.source);
+      this.original.set(file, parsed.source);
+    }
+
+    return changed;
+  }
+
+  /**
+   * Returns the current source of a file.
+   *
+   * @param {string} file
+   * @returns {string|undefined}
+   */
+  source(file) {
+    return this.files.get(file)?.source;
+  }
+
+  /**
+   * @param {string} file
+   * @param {Array<{ start: number, end: number, text: string }>} edits
+   * @param {{ remove?: boolean }} [options]
+   */
+  #applyEdits(file, edits, options = {}) {
+    const parsed = this.files.get(file);
+    if (!parsed) return;
+
+    let output = parsed.source;
+    const ordered = [...edits].sort((a, b) => b.start - a.start);
+
+    for (const edit of ordered) {
+      if (options.remove) {
+        const block = parsed.blocks.find((entry) => entry.start === edit.start);
+        output = block ? removeBlock(output, block) : output;
+      } else {
+        output = output.slice(0, edit.start) + edit.text + output.slice(edit.end);
+      }
+    }
+
+    this.#setSource(file, output);
+  }
+
+  /**
+   * @param {string} file
+   * @param {string} source
+   */
+  #setSource(file, source) {
+    this.files.set(file, parseFile(file, source));
+  }
+}
+
+/**
+ * Parses a source string without touching the file system.
+ *
+ * @param {string} source
+ * @param {string} [file]
+ * @returns {ParsedFile}
+ */
+export function parseSource(source, file = '<source>') {
+  return parseFile(file, source);
+}
+
+/**
+ * Creates a manager, loads the targets and returns it.
+ *
+ * @param {string|string[]} [targets]
+ * @param {JsdocManagerOptions} [options]
+ * @returns {Promise<JsdocManager>}
+ */
+export async function load(targets = [], options = {}) {
+  const manager = new JsdocManager(options);
+  return manager.load(targets);
+}
+
+export default JsdocManager;

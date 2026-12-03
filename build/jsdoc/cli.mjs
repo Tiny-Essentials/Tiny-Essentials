@@ -1,0 +1,589 @@
+#!/usr/bin/env node
+/**
+ * @fileoverview Command line interface for the JSDoc manager.
+ *
+ * The command is a thin dispatcher: it parses the arguments, builds a query,
+ * loads the files and hands everything to a command. Every command returns an
+ * exit code, so the tool can be chained in a `package.json` script.
+ *
+ * @version 1.0.0
+ */
+
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { has, parseArgs, value, values } from './args.mjs';
+import { BETA, DEFAULT_EXTENSIONS, VERSION, VERSION_SUFFIX } from './constants.mjs';
+import { collectDeclarations, summarize } from './coverage.mjs';
+import { display, parseExtensions, resolveFiles } from './files.mjs';
+import { filterFiles } from './filter.mjs';
+import { parseFile } from './parser.mjs';
+import {
+  blockSnippet,
+  createColors,
+  formatMatches,
+  formatSummary,
+  location,
+  progressBar,
+  toJson,
+} from './report.mjs';
+import { applyTagOperations, removeBlock, renderBlock, replaceBlock, sortTags } from './writer.mjs';
+
+/** Commands understood by the CLI. */
+const COMMANDS = new Set([
+  'list',
+  'search',
+  'coverage',
+  'add',
+  'edit',
+  'remove',
+  'tags',
+  'templates',
+]);
+
+const HELP = `
+Usage: tiny-jsdoc [path...] <command> [arguments] [options]
+${BETA ? '\nBETA: the interface may change in a backwards incompatible way.\n' : ''}
+The path is optional and comes first. Without a path the current folder is used.
+Without a command the \`list\` command is used.
+
+Commands:
+  list                       List every JSDoc block (default).
+  search <text>              Search the documentation.
+  coverage                   Report the declarations without a JSDoc block.
+  add                        Add a JSDoc block above a declaration.
+  edit                       Edit the tags of the matching blocks.
+  remove                     Remove the matching blocks.
+  tags                       List every tag and how many times it is used.
+  templates                  Report the @template usage and problems.
+
+Examples:
+  tiny-jsdoc src list
+  tiny-jsdoc src list --tag param
+  tiny-jsdoc src search "rate limit"
+  tiny-jsdoc src coverage --check
+  tiny-jsdoc src edit --missing-tag since --set since=1.31.0 --fix
+
+Selection:
+  --text <value>             Free text, anywhere in the block.
+  --tag <name>               The block must have this tag (repeatable).
+  --any-tag <name>           The block must have at least one of these tags.
+  --missing-tag <name>       The block must not have this tag (repeatable).
+  --no-tags                  Only blocks without any tag.
+  --empty                    Only blocks without description and without tags.
+  --since <range>            Version range for @since (e.g. ">=1.2.0 <2.0.0").
+  --tag-value <tag=value>    The tag must contain the value (repeatable).
+  --regex <pattern>          Regular expression over the raw block.
+  --file <substring>         Only files whose path contains the substring.
+
+Output:
+  --json                     Machine readable output.
+  --markdown                 Markdown output.
+  --quiet                    Only print errors.
+  --no-color                 Disable ANSI colors.
+
+Mutation:
+  --fix                      Write the changes (default is a dry run).
+  --set <tag=value>          Set a tag (repeatable).
+  --add-tag <tag=value>      Add a tag (repeatable).
+  --remove-tag <name>        Remove a tag (repeatable).
+  --sort                     Sort the tags using the canonical order.
+  --line <number>            Target a single block by its line.
+
+Other:
+  --help, -h                 Show this message.
+  --version, -v              Show the version.
+`;
+
+/**
+ * @param {string[]} argv
+ * @returns {number}
+ */
+export function run(argv) {
+  const args = parseArgs(argv);
+
+  if (has(args, '--help') || has(args, '-h')) {
+    console.log(HELP.trim());
+    return 0;
+  }
+
+  if (has(args, '--version') || has(args, '-v')) {
+    console.log(`${VERSION}${VERSION_SUFFIX}`);
+    return 0;
+  }
+
+  const colors = createColors(!has(args, '--no-color'));
+
+  if (BETA && !has(args, '--quiet')) {
+    console.error(
+      colors.yellow('beta') +
+        colors.dim(` — tiny-jsdoc ${VERSION}${VERSION_SUFFIX}, the interface may change.`),
+    );
+  }
+
+  const cwd = process.cwd();
+  const { command, targets, text } = parseCommand(args.positional);
+
+  const extensions = parseExtensions(value(args, '--ext'));
+  const files = resolveFiles(targets, { cwd, extensions });
+
+  if (files.length === 0) {
+    console.error('No file matched the given path.');
+    return 2;
+  }
+
+  const query = buildQuery(args, text);
+  const parsed = files.map((file) => parseFile(file, readFileSync(file, 'utf8')));
+
+  switch (command) {
+    case 'list':
+    case 'search':
+      return commandList({ args, cwd, parsed, query, colors });
+    case 'coverage':
+      return commandCoverage({ args, cwd, files, colors });
+    case 'tags':
+      return commandTags({ args, cwd, parsed, query, colors });
+    case 'templates':
+      return commandTemplates({ args, cwd, parsed, colors });
+    case 'add':
+      return commandAdd({ args, cwd, parsed, query, colors });
+    case 'edit':
+      return commandEdit({ args, cwd, parsed, query, colors });
+    case 'remove':
+      return commandRemove({ args, cwd, parsed, query, colors });
+    default:
+      console.error(`Unknown command: ${command}`);
+      console.error('Run with --help to see the available commands.');
+      return 2;
+  }
+}
+
+/**
+ * Splits the positional arguments into `[path...] <command> [text]`.
+ *
+ * The path comes first and is optional, so the command is the first positional
+ * that matches a known command name. Everything before it is a path, everything
+ * after it is a path too, except for `search`, where the first value after the
+ * command is the text to look for.
+ *
+ * @param {string[]} positional
+ * @returns {{ command: string, targets: string[], text?: string }}
+ */
+export function parseCommand(positional) {
+  const index = positional.findIndex((entry) => COMMANDS.has(entry));
+
+  if (index === -1) {
+    return { command: 'list', targets: positional };
+  }
+
+  const command = positional[index];
+  const before = positional.slice(0, index);
+  const after = positional.slice(index + 1);
+
+  // `search <text>`: the text is the positional right after the command, the
+  // rest are paths.
+  if (command === 'search' && after.length > 0) {
+    return { command, targets: [...before, ...after.slice(1)], text: after[0] };
+  }
+
+  return { command, targets: [...before, ...after] };
+}
+
+/**
+ * @param {import('./args.mjs').ParsedArgs} args
+ * @param {string} [positionalText]
+ * @returns {import('./filter.mjs').Query}
+ */
+function buildQuery(args, positionalText) {
+  /** @type {import('./filter.mjs').Query} */
+  const query = {};
+
+  // `--text` always wins over the positional form used by `search`.
+  const text = value(args, '--text') ?? positionalText;
+  if (text) query.text = text;
+
+  const tag = values(args, '--tag');
+  if (tag.length > 0) query.tag = tag;
+
+  const anyTag = values(args, '--any-tag');
+  if (anyTag.length > 0) query.anyTag = anyTag;
+
+  const missingTag = values(args, '--missing-tag');
+  if (missingTag.length > 0) query.missingTag = missingTag;
+
+  if (has(args, '--no-tags')) query.noTags = true;
+  if (has(args, '--empty')) query.empty = true;
+
+  const since = value(args, '--since');
+  if (since) query.since = since;
+
+  const tagValue = values(args, '--tag-value');
+  if (tagValue.length > 0) query.tagValue = tagValue;
+
+  const regex = value(args, '--regex');
+  if (regex) query.regex = regex;
+
+  const file = value(args, '--file');
+  if (file) query.file = file;
+
+  return query;
+}
+
+/**
+ * @param {object} context
+ * @returns {number}
+ */
+function commandList({ args, cwd, parsed, query, colors }) {
+  const matches = filterFiles(parsed, query);
+
+  if (has(args, '--json')) {
+    console.log(
+      toJson(
+        matches.map(({ file, block }) => ({
+          file: display(cwd, file.file),
+          line: block.startLine,
+          endLine: block.endLine,
+          description: block.description,
+          tags: block.tags.map((tag) => ({
+            tag: tag.tag,
+            type: tag.type,
+            name: tag.name,
+            description: tag.description,
+          })),
+        })),
+      ),
+    );
+    return 0;
+  }
+
+  if (matches.length === 0) {
+    if (!has(args, '--quiet')) console.log('No JSDoc block matched.');
+    return 0;
+  }
+
+  if (has(args, '--markdown')) {
+    for (const { file, block } of matches) {
+      console.log(`### ${display(cwd, file.file)}:${block.startLine}-${block.endLine}\n`);
+      console.log('```javascript');
+      console.log(block.raw);
+      console.log('```\n');
+    }
+    return 0;
+  }
+
+  console.log(formatMatches({ cwd, matches, colors }));
+  console.log(colors.dim(`${matches.length} block(s).`));
+  return 0;
+}
+
+/**
+ * @param {object} context
+ * @returns {number}
+ */
+function commandCoverage({ args, cwd, files, colors }) {
+  /** @type {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} */
+  const all = [];
+
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    for (const declaration of collectDeclarations(source, { members: true })) {
+      all.push({ file, declaration });
+    }
+  }
+
+  const summary = summarize(all.map((entry) => entry.declaration));
+  const missing = all.filter((entry) => !entry.declaration.documented);
+
+  if (has(args, '--json')) {
+    console.log(
+      toJson({
+        summary,
+        missing: missing.map(({ file, declaration }) => ({
+          file: display(cwd, file),
+          line: declaration.line,
+          name: declaration.name,
+          kind: declaration.kind,
+          parent: declaration.parent,
+        })),
+      }),
+    );
+    return missing.length === 0 ? 0 : 1;
+  }
+
+  for (const { file, declaration } of missing) {
+    const parent = declaration.parent ? `${declaration.parent}.` : '';
+    console.log(
+      `${colors.cyan(location(cwd, file, declaration.line))}  ${colors.yellow(declaration.kind)} ${parent}${declaration.name}`,
+    );
+  }
+
+  const bar = progressBar(summary.percent);
+  console.log('');
+  console.log(
+    formatSummary(
+      {
+        Documented: `${summary.documented}/${summary.total} (${summary.percent}%)`,
+        Missing: String(summary.missing),
+        Coverage: `${bar} ${summary.percent}%`,
+      },
+      colors,
+    ),
+  );
+
+  return has(args, '--check') && summary.missing > 0 ? 1 : 0;
+}
+
+/**
+ * @param {object} context
+ * @returns {number}
+ */
+function commandTags({ args, cwd, parsed, query, colors }) {
+  const matches = filterFiles(parsed, query);
+  /** @type {Map<string, number>} */
+  const counter = new Map();
+
+  for (const { block } of matches) {
+    for (const tag of block.tags) {
+      counter.set(tag.tag, (counter.get(tag.tag) || 0) + 1);
+    }
+  }
+
+  const sorted = [...counter.entries()].sort((a, b) => b[1] - a[1]);
+
+  if (has(args, '--json')) {
+    console.log(toJson(Object.fromEntries(sorted)));
+    return 0;
+  }
+
+  for (const [tag, count] of sorted) {
+    console.log(`${colors.cyan(`@${tag}`.padEnd(24))} ${count}`);
+  }
+  console.log(colors.dim(`\n${sorted.length} distinct tag(s) in ${matches.length} block(s).`));
+  return 0;
+}
+
+/**
+ * @param {object} context
+ * @returns {number}
+ */
+function commandTemplates({ args, cwd, parsed, colors }) {
+  /** @type {Array<{ file: string, line: number, name: string, used: boolean }>} */
+  const report = [];
+
+  for (const file of parsed) {
+    for (const block of file.blocks) {
+      const templates = block.tags.filter((tag) => tag.tag.toLowerCase() === 'template');
+      if (templates.length === 0) continue;
+
+      const names = new Set();
+      for (const tag of templates) {
+        for (const part of `${tag.name} ${tag.description}`.split(',')) {
+          const name = part.trim().split(/\s+/)[0];
+          if (name) names.add(name);
+        }
+      }
+
+      for (const name of names) {
+        const regex = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+        const used = block.tags.some(
+          (tag) => tag.tag !== 'template' && regex.test(`${tag.type} ${tag.description}`),
+        );
+        report.push({ file: file.file, line: block.startLine, name, used });
+      }
+    }
+  }
+
+  const unused = report.filter((entry) => !entry.used);
+
+  if (has(args, '--json')) {
+    console.log(
+      toJson(
+        unused.map((entry) => ({
+          file: display(cwd, entry.file),
+          line: entry.line,
+          template: entry.name,
+        })),
+      ),
+    );
+    return unused.length === 0 ? 0 : 1;
+  }
+
+  for (const entry of unused) {
+    console.log(
+      `${colors.cyan(location(cwd, entry.file, entry.line))}  ${colors.yellow('unused')} @template ${entry.name}`,
+    );
+  }
+
+  console.log(colors.dim(`\n${report.length} template(s), ${unused.length} unused.`));
+  return unused.length === 0 ? 0 : 1;
+}
+
+/**
+ * @param {object} context
+ * @returns {number}
+ */
+function commandAdd({ args, cwd, parsed, query, colors }) {
+  const line = Number(value(args, '--line'));
+  if (!line) {
+    console.error('--line <number> is required to add a block.');
+    return 2;
+  }
+
+  const description = value(args, '--description') || '';
+  const tags = collectTagOperations(args);
+  const dryRun = !has(args, '--fix');
+  let changed = 0;
+
+  for (const file of parsed) {
+    const target = file.blocks.find((block) => block.startLine === line);
+    if (target) {
+      console.error(`${display(cwd, file.file)}:${line} already has a JSDoc block.`);
+      return 1;
+    }
+
+    const lines = file.source.split('\n');
+    if (line < 1 || line > lines.length + 1) continue;
+
+    const indent = (lines[line - 1] || '').match(/^[ \t]*/)[0];
+    const block = renderBlock({ indent, description, tags });
+    const next = [...lines];
+    next.splice(line - 1, 0, block);
+
+    if (!dryRun) writeFileSync(file.file, next.join('\n'));
+    console.log(`${dryRun ? 'would add' : 'added'} block at ${display(cwd, file.file)}:${line}`);
+    changed += 1;
+  }
+
+  if (changed === 0) {
+    console.error('No file matched the given path.');
+    return 1;
+  }
+
+  if (dryRun) console.log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
+  return 0;
+}
+
+/**
+ * @param {object} context
+ * @returns {number}
+ */
+function commandEdit({ args, cwd, parsed, query, colors }) {
+  const matches = filterFiles(parsed, query);
+  const operations = collectTagOperations(args);
+  const sort = has(args, '--sort');
+  const dryRun = !has(args, '--fix');
+
+  if (operations.length === 0 && !sort) {
+    console.error('Nothing to do. Use --set, --add-tag or --remove-tag.');
+    return 2;
+  }
+
+  /** @type {Map<string, { source: string, edits: Array<{ start: number, end: number, text: string }> }>} */
+  const byFile = new Map();
+
+  for (const { file, block } of matches) {
+    const entry = byFile.get(file.file) || { source: file.source, edits: [] };
+    const text = applyTagOperations(block, operations, { sort });
+    entry.edits.push({ start: block.start, end: block.end, text });
+    byFile.set(file.file, entry);
+  }
+
+  for (const [file, entry] of byFile) {
+    let output = entry.source;
+    for (const edit of entry.edits.sort((a, b) => b.start - a.start)) {
+      output = output.slice(0, edit.start) + edit.text + output.slice(edit.end);
+    }
+
+    if (!dryRun) writeFileSync(file, output);
+    console.log(
+      `${dryRun ? 'would update' : 'updated'} ${display(cwd, file)} (${entry.edits.length} block(s))`,
+    );
+  }
+
+  if (dryRun) console.log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
+  return 0;
+}
+
+/**
+ * @param {object} context
+ * @returns {number}
+ */
+function commandRemove({ args, cwd, parsed, query, colors }) {
+  const matches = filterFiles(parsed, query);
+  const dryRun = !has(args, '--fix');
+
+  if (matches.length === 0) {
+    console.log('No JSDoc block matched.');
+    return 0;
+  }
+
+  /** @type {Map<string, { source: string, blocks: typeof matches }>} */
+  const byFile = new Map();
+  for (const entry of matches) {
+    const current = byFile.get(entry.file.file) || { source: entry.file.source, blocks: [] };
+    current.blocks.push(entry);
+    byFile.set(entry.file.file, current);
+  }
+
+  for (const [file, entry] of byFile) {
+    let output = entry.source;
+    const ordered = [...entry.blocks].sort((a, b) => b.block.start - a.block.start);
+    for (const { block } of ordered) output = removeBlock(output, block);
+
+    if (!dryRun) writeFileSync(file, output);
+    console.log(
+      `${dryRun ? 'would remove' : 'removed'} ${entry.blocks.length} block(s) from ${display(cwd, file)}`,
+    );
+  }
+
+  if (dryRun) console.log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
+  return 0;
+}
+
+/**
+ * Converts `--set tag=value` and friends into writer operations.
+ *
+ * @param {import('./args.mjs').ParsedArgs} args
+ * @returns {Array<object>}
+ */
+function collectTagOperations(args) {
+  /** @type {Array<object>} */
+  const operations = [];
+
+  for (const entry of values(args, '--set')) {
+    operations.push({ op: 'set', ...parseTagValue(entry) });
+  }
+  for (const entry of values(args, '--add-tag')) {
+    operations.push({ op: 'add', ...parseTagValue(entry) });
+  }
+  for (const entry of values(args, '--remove-tag')) {
+    operations.push({ op: 'remove', tag: entry });
+  }
+
+  return operations;
+}
+
+/**
+ * @param {string} entry
+ * @returns {{ tag: string, type?: string, name?: string, description?: string }}
+ */
+function parseTagValue(entry) {
+  const index = entry.indexOf('=');
+  const tag = (index === -1 ? entry : entry.slice(0, index)).trim();
+  const rest = index === -1 ? '' : entry.slice(index + 1).trim();
+
+  if (!rest) return { tag };
+
+  const typeMatch = rest.match(/^\{([^}]*)\}\s*([\s\S]*)$/);
+  if (typeMatch) {
+    const [name, ...description] = typeMatch[2].trim().split(/\s+/);
+    return {
+      tag,
+      type: typeMatch[1].trim(),
+      name: name || '',
+      description: description.join(' '),
+    };
+  }
+
+  return { tag, description: rest };
+}

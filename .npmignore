@@ -5,6 +5,9 @@ build/*
 !build/verifyHash.mjs
 !build/checkExports.mjs
 !build/checkSince.mjs
+!build/removeSince.mjs
+!build/jsdoc.mjs
+!build/jsdoc/**
 build.mjs
 dist/v1/libs/utils/examples
 dist-sw
