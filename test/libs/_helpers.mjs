@@ -128,6 +128,36 @@ export class TestRunner {
   }
 
   /**
+   * Asserts that a string matches a regular expression.
+   * @param {string} actual - The received value.
+   * @param {RegExp} pattern - The pattern the value must match.
+   * @param {string} [message] - Optional description.
+   * @returns {boolean}
+   */
+  match(actual, pattern, message = '') {
+    return this.ok(
+      typeof actual === 'string' && pattern.test(actual),
+      message || `Expected ${JSON.stringify(actual)} to match ${pattern}`,
+      { actual, pattern: String(pattern) },
+    );
+  }
+
+  /**
+   * Asserts that a string does not match a regular expression.
+   * @param {string} actual - The received value.
+   * @param {RegExp} pattern - The pattern the value must not match.
+   * @param {string} [message] - Optional description.
+   * @returns {boolean}
+   */
+  doesNotMatch(actual, pattern, message = '') {
+    return this.ok(
+      typeof actual === 'string' && !pattern.test(actual),
+      message || `Expected ${JSON.stringify(actual)} not to match ${pattern}`,
+      { actual, pattern: String(pattern) },
+    );
+  }
+
+  /**
    * Asserts that a function throws.
    * @param {() => unknown} fn - The function expected to throw.
    * @param {string} [message] - Optional description.

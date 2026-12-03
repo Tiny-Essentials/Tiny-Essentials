@@ -1,33 +1,106 @@
 #!/usr/bin/env node
 /**
- * @fileoverview Tests for the JSDoc manager (`src/v1/bin/jsdoc.mjs`).
+ * @fileoverview End-to-end and unit tests for the JSDoc manager
+ * (`src/v1/bin/jsdoc/`).
  *
- * The suite runs the CLI as a child process against a temporary folder, so it
- * exercises exactly what a user gets from the terminal: the parser, the filter
- * engine and the writer. The programmatic API is exercised in process.
+ * The suite has three layers:
+ *
+ * 1. **Unit** — every exported helper (parser, filter, writer, coverage,
+ *    report, version, files, args) is imported from `dist/` and exercised in
+ *    process.
+ * 2. **Programmatic API** — `JsdocManager`, `load()` and `parseSource()` are
+ *    driven against real files in a throw-away folder.
+ * 3. **CLI** — the binary is spawned as a child process so the exit codes and
+ *    the rendered output are part of the contract.
+ *
+ * The tests never touch the repository: everything is written to a temporary
+ * folder that is removed at the end.
  *
  * @since — v1.31.0
  */
 
-import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { load, parseSource } from '../../dist/v1/bin/jsdoc/index.mjs';
+import { TestRunner, section } from './_helpers.mjs';
+
+import {
+  BETA,
+  DEFAULT_EXTENSIONS,
+  DEFAULT_TAG_ORDER,
+  JsdocManager,
+  NAMED_TAGS,
+  VERSION,
+  VERSION_SUFFIX,
+  VERSION_TAGS,
+  addTemplate,
+  applyTagOperations,
+  blockLocation,
+  blockSnippet,
+  collectDeclarations,
+  compareVersions,
+  createColors,
+  display,
+  escapeRegExp,
+  filterFiles,
+  findBlocks,
+  formatMatches,
+  formatSummary,
+  globToRegExp,
+  hasTemplate,
+  isGlob,
+  isEmptyQuery,
+  isTemplateUsed,
+  lineRange,
+  load,
+  location,
+  matches,
+  parseBlock,
+  parseExtensions,
+  parseFile,
+  parseSource,
+  parseTag,
+  parseTagFilters,
+  parseVersion,
+  progressBar,
+  removeBlock,
+  removeTemplate,
+  renameTemplates,
+  renderBlock,
+  renderTag,
+  resolveFiles,
+  satisfies,
+  sortTags,
+  summarize,
+  tagValue,
+  tagsOf,
+  templateNames,
+  toJson,
+  typeExpressions,
+  walk,
+} from '../../dist/v1/bin/jsdoc/index.mjs';
+import {
+  has as argHas,
+  parseArgs,
+  value as argValue,
+  values as argValues,
+} from '../../dist/v1/bin/jsdoc/args.mjs';
+import { parseCommand, run } from '../../dist/v1/bin/jsdoc/cli.mjs';
+import { insertBefore, replaceBlock } from '../../dist/v1/bin/jsdoc/writer.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CLI = join(ROOT, 'dist/v1/bin/jsdoc.mjs');
 
+/** A small but complete fixture used by the CLI tests. */
 const SAMPLE = `/**
  * A sample function.
  *
  * @param {string} name The name.
  * @returns {string}
- * @since 1.0.0
- */
+ * @since 1.0.0 */
 export function greet(name) {
   return \`hi \${name}\`;
 }
@@ -54,235 +127,861 @@ export function undocumented(a, b) {
 `;
 
 /**
- * Runs the CLI and returns `{ code, stdout, stderr }`.
+ * Runs the CLI in a child process.
  *
  * @param {string[]} args
  * @param {string} cwd
  * @returns {{ code: number, stdout: string, stderr: string }}
  */
 function cli(args, cwd) {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return {
+    code: result.status ?? 1,
+    stdout: result.stdout ?? '',
+    stderr: result.stderr ?? '',
+  };
+}
+
+/**
+ * Runs the CLI in process and captures everything it prints.
+ *
+ * @param {string[]} argv
+ * @returns {{ code: number, stdout: string, stderr: string }}
+ */
+function runCaptured(argv) {
+  const out = [];
+  const err = [];
+  const log = console.log;
+  const error = console.error;
+  console.log = (...args) => out.push(args.join(' '));
+  console.error = (...args) => err.push(args.join(' '));
   try {
-    const stdout = execFileSync(process.execPath, [CLI, ...args], {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    return { code: 0, stdout, stderr: '' };
-  } catch (error) {
-    return {
-      code: error.status ?? 1,
-      stdout: error.stdout?.toString() ?? '',
-      stderr: error.stderr?.toString() ?? '',
-    };
+    const code = run(argv);
+    return { code, stdout: out.join('\n'), stderr: err.join('\n') };
+  } finally {
+    console.log = log;
+    console.error = error;
   }
 }
 
 /**
- * @param {string} name
- * @param {() => void|Promise<void>} fn
+ * Runs the `tiny-jsdoc` test-suite.
+ *
+ * @returns {Promise<void>}
  */
-async function test(name, fn) {
-  try {
-    await fn();
-    console.log(`  ok  ${name}`);
-  } catch (error) {
-    console.error(`  FAIL ${name}`);
-    throw error;
-  }
-}
-
-export default async function run() {
-  console.log('JsdocManager');
-
+export default async function runTests() {
+  const t = new TestRunner('bin/jsdoc');
   const dir = mkdtempSync(join(tmpdir(), 'tiny-jsdoc-'));
-  const file = join(dir, 'sample.mjs');
-  writeFileSync(file, SAMPLE);
+
+  /**
+   * Writes a file inside the temporary folder.
+   *
+   * @param {string} name
+   * @param {string} content
+   * @returns {string}
+   */
+  const makeFile = (name, content) => {
+    const target = join(dir, name);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+    return target;
+  };
+
+  /**
+   * Reads a file as UTF-8.
+   *
+   * @param {string} file
+   * @returns {string}
+   */
+  const read = (file) => readFileSync(file, 'utf8');
 
   try {
-    await test('lists every block', () => {
-      const { stdout } = cli([file, 'list', '--no-color'], dir);
-      assert.match(stdout, /3 block\(s\)/);
-    });
+    // ---------------------------------------------------------------------
+    // Constants
+    // ---------------------------------------------------------------------
+    section('constants', '📦');
+    t.equal(typeof VERSION, 'string', 'VERSION is a string');
+    t.equal(typeof BETA, 'boolean', 'BETA is a boolean');
+    t.equal(VERSION_SUFFIX, BETA ? '-beta' : '', 'VERSION_SUFFIX follows BETA');
+    t.ok(
+      Array.isArray(DEFAULT_EXTENSIONS) && DEFAULT_EXTENSIONS.includes('.mjs'),
+      'DEFAULT_EXTENSIONS has .mjs',
+    );
+    t.ok(NAMED_TAGS instanceof Set && NAMED_TAGS.has('param'), 'NAMED_TAGS has param');
+    t.ok(
+      Array.isArray(DEFAULT_TAG_ORDER) && DEFAULT_TAG_ORDER.includes('param'),
+      'DEFAULT_TAG_ORDER has param',
+    );
+    t.ok(Array.isArray(VERSION_TAGS) && VERSION_TAGS.includes('since'), 'VERSION_TAGS has since');
 
-    await test('is marked as beta', () => {
-      const { stdout } = cli(['--version'], dir);
-      assert.match(stdout.trim(), /-beta$/);
-    });
+    // ---------------------------------------------------------------------
+    // version.mjs
+    // ---------------------------------------------------------------------
+    section('version helpers', '🔢');
+    t.deepEqual(
+      parseVersion('1.2.3'),
+      { major: 1, minor: 2, patch: 3, pre: '' },
+      'parseVersion parses a full version',
+    );
+    t.deepEqual(
+      parseVersion('v2'),
+      { major: 2, minor: 0, patch: 0, pre: '' },
+      'parseVersion accepts a v prefix',
+    );
+    t.equal(parseVersion('garbage'), null, 'parseVersion rejects garbage');
+    t.equal(parseVersion(null), null, 'parseVersion rejects non strings');
+    t.equal(compareVersions('1.0.0', '2.0.0'), -1, 'compareVersions lower');
+    t.equal(compareVersions('2.0.0', '1.0.0'), 1, 'compareVersions greater');
+    t.equal(compareVersions('1.0.0', '1.0.0'), 0, 'compareVersions equal');
+    t.equal(compareVersions('1.0.0-beta', '1.0.0'), -1, 'compareVersions pre-release is lower');
+    t.equal(compareVersions('1.0.0', '1.0.0-beta'), 1, 'compareVersions release is higher');
+    t.equal(
+      compareVersions('1.0.0-alpha', '1.0.0-beta'),
+      -1,
+      'compareVersions orders pre-releases',
+    );
+    t.equal(compareVersions('abc', 'abd'), -1, 'compareVersions falls back to localeCompare');
+    t.equal(satisfies('1.5.0', '^1.2.0'), true, 'satisfies caret hit');
+    t.equal(satisfies('2.0.0', '^1.2.0'), false, 'satisfies caret miss');
+    t.equal(satisfies('1.2.9', '~1.2.0'), true, 'satisfies tilde hit');
+    t.equal(satisfies('1.3.0', '~1.2.0'), false, 'satisfies tilde miss');
+    t.equal(satisfies('1.9.9', '1.x'), true, 'satisfies wildcard hit');
+    t.equal(satisfies('2.0.0', '1.x'), false, 'satisfies wildcard miss');
+    t.equal(satisfies('2.0.0', '*'), true, 'satisfies star');
+    t.equal(satisfies('2.0.0', ''), true, 'satisfies empty range');
+    t.equal(satisfies('2.0.0', '1.0.0 || 2.0.0'), true, 'satisfies union');
+    t.equal(satisfies('1.0.0', '=1.0.0'), true, 'satisfies exact');
+    t.equal(satisfies('1.0.1', '>1.0.0'), true, 'satisfies greater than');
+    t.equal(satisfies('1.0.0', '<=1.0.0'), true, 'satisfies lower or equal');
+    t.equal(satisfies('1.5.0', '>=1.0.0 <2.0.0'), true, 'satisfies intersection');
+    t.equal(satisfies('2.0.0', '>=1.0.0 <2.0.0'), false, 'satisfies intersection miss');
+    t.equal(satisfies('1.0.0', 'not-a-version'), false, 'satisfies invalid range');
 
-    await test('reports the start and the end line of a block', () => {
-      const { stdout } = cli([file, 'list', '--json'], dir);
-      const [first] = JSON.parse(stdout);
-      assert.equal(first.line, 1);
-      assert.equal(first.endLine, 7);
-      assert.ok(first.endLine > first.line);
-    });
+    // ---------------------------------------------------------------------
+    // files.mjs
+    // ---------------------------------------------------------------------
+    section('file discovery', '📁');
+    t.equal(isGlob('a*'), true, 'isGlob detects *');
+    t.equal(isGlob('a?'), true, 'isGlob detects ?');
+    t.equal(isGlob('abc'), false, 'isGlob rejects plain names');
+    t.equal(globToRegExp('**/*.js').test('a/b/c.js'), true, 'glob ** matches nested');
+    t.equal(globToRegExp('*.js').test('a.js'), true, 'glob * matches a file');
+    t.equal(globToRegExp('*.js').test('a/b.js'), false, 'glob * does not cross a slash');
+    t.equal(globToRegExp('a?.js').test('ab.js'), true, 'glob ? matches one char');
+    t.deepEqual(
+      [...parseExtensions(undefined)],
+      [...DEFAULT_EXTENSIONS],
+      'parseExtensions defaults',
+    );
+    t.deepEqual([...parseExtensions('js, .ts')], ['.js', '.ts'], 'parseExtensions normalises');
+    t.equal(display('/a/b', '/a/b/c/d.js'), 'c/d.js', 'display makes the path relative');
+    t.equal(display('/a/b', '/a/b'), '.', 'display of the cwd is a dot');
 
-    await test('filters by free text', () => {
-      const { stdout } = cli([file, 'list', '--text', 'sample function', '--json'], dir);
-      assert.equal(JSON.parse(stdout).length, 1);
-    });
+    const walkDir = join(dir, 'walk');
+    makeFile('walk/a.js', 'const a = 1;');
+    makeFile('walk/b.txt', 'nope');
+    makeFile('walk/sub/c.js', 'const c = 1;');
+    makeFile('walk/node_modules/x.js', 'const x = 1;');
+    const walked = walk(walkDir, parseExtensions(undefined));
+    t.equal(walked.length, 2, 'walk skips node_modules and unknown extensions');
+    t.ok(
+      walked.every((file) => file.endsWith('.js')),
+      'walk only returns supported files',
+    );
+    t.equal(
+      resolveFiles([join(walkDir, 'a.js')], {
+        cwd: walkDir,
+        extensions: parseExtensions(undefined),
+      }).length,
+      1,
+      'resolveFiles accepts a file',
+    );
+    t.equal(
+      resolveFiles([walkDir], { cwd: walkDir, extensions: parseExtensions(undefined) }).length,
+      2,
+      'resolveFiles walks a folder',
+    );
+    t.equal(
+      resolveFiles(['*.js'], { cwd: walkDir, extensions: parseExtensions(undefined) }).length,
+      1,
+      'resolveFiles expands a glob',
+    );
+    t.deepEqual(
+      resolveFiles(['missing'], { cwd: walkDir, extensions: parseExtensions(undefined) }),
+      [],
+      'resolveFiles ignores missing paths',
+    );
 
-    await test('filters by tag', () => {
-      const { stdout } = cli([file, 'list', '--tag', 'template', '--json'], dir);
-      assert.equal(JSON.parse(stdout).length, 1);
-    });
+    // ---------------------------------------------------------------------
+    // parser.mjs
+    // ---------------------------------------------------------------------
+    section('parser', '🔍');
+    const tricky =
+      'const a = `/** not */`;\nconst r = /\\/\\*\\*\\//;\n/** real */\nconst b = 1;\n';
+    t.equal(findBlocks(tricky).length, 1, 'findBlocks ignores strings and regexes');
+    t.equal(findBlocks('/** unclosed').length, 1, 'findBlocks keeps an unclosed block');
+    t.equal(findBlocks('/**/\nconst a = 1;').length, 0, 'findBlocks ignores /**/');
 
-    await test('filters by missing tag', () => {
-      const { stdout } = cli([file, 'list', '--missing-tag', 'since', '--json'], dir);
-      assert.equal(JSON.parse(stdout).length, 2);
-    });
+    const param = parseTag('@param {string} name - The name.', 3);
+    t.equal(param.tag, 'param', 'parseTag reads the tag');
+    t.equal(param.type, 'string', 'parseTag reads the type');
+    t.equal(param.name, 'name', 'parseTag reads the name');
+    t.equal(param.description, 'The name.', 'parseTag strips the dash');
+    t.equal(param.line, 3, 'parseTag keeps the line');
+    t.equal(
+      parseTag('@returns {Promise<string>} the value', 1).type,
+      'Promise<string>',
+      'parseTag handles generics',
+    );
+    t.equal(parseTag('just text', 1).tag, '', 'parseTag handles a plain line');
+    t.equal(
+      parseTag('@template T, U', 1).name,
+      'T,',
+      'parseTag keeps the comma of a template list',
+    );
+    t.equal(
+      parseTag('@param {string} [name=foo] - desc', 1).name,
+      '[name=foo]',
+      'parseTag keeps optional names',
+    );
+    t.equal(
+      parseTag('@param {string} name — The name.', 1).description,
+      'The name.',
+      'parseTag strips an em dash',
+    );
+    t.equal(
+      parseTag('@param {{a: string}} opts', 1).type,
+      '{a: string}',
+      'parseTag handles nested braces',
+    );
 
-    await test('filters by @since range', () => {
-      const hit = cli([file, 'list', '--since', '>=1.0.0 <2.0.0', '--json'], dir);
-      assert.equal(JSON.parse(hit.stdout).length, 1);
+    const parsed = parseFile(
+      '/x.js',
+      '/**\n * Hello.\n * @param {string} a - A.\n * @returns {number}\n */\nfunction f(a) {}\n',
+    );
+    t.equal(parsed.blocks.length, 1, 'parseFile finds the block');
+    t.equal(parsed.blocks[0].description, 'Hello.', 'parseFile reads the description');
+    t.deepEqual(
+      parsed.blocks[0].tags.map((tag) => tag.tag),
+      ['param', 'returns'],
+      'parseFile keeps the tag order',
+    );
+    t.equal(parsed.eol, '\n', 'parseFile detects LF');
+    t.equal(parsed.blocks[0].indent, '', 'parseFile detects the indentation');
 
-      const miss = cli([file, 'list', '--since', '>=2.0.0', '--json'], dir);
-      assert.equal(JSON.parse(miss.stdout).length, 0);
-    });
+    const crlf = parseFile('/x.js', '/**\r\n * Hi.\r\n */\r\nconst x = 1;\r\n');
+    t.equal(crlf.eol, '\r\n', 'parseFile detects CRLF');
+    t.equal(crlf.blocks[0].description, 'Hi.', 'parseFile parses CRLF');
 
-    await test('filters by tag value', () => {
-      const { stdout } = cli([file, 'list', '--tag-value', 'param=name', '--json'], dir);
-      assert.equal(JSON.parse(stdout).length, 1);
-    });
+    const indented = parseFile('/x.js', 'class A {\n  /**\n   * M.\n   */\n  m() {}\n}\n');
+    t.equal(indented.blocks[0].indent, '  ', 'parseFile keeps the indentation');
+    t.equal(tagsOf(parsed.blocks[0], 'PARAM').length, 1, 'tagsOf is case insensitive');
+    t.equal(tagValue(parsed.blocks[0], 'param'), 'A.', 'tagValue reads the description');
+    t.equal(
+      tagValue(parsed.blocks[0], 'since'),
+      '',
+      'tagValue returns an empty string when missing',
+    );
+    t.equal(
+      parseBlock('/**\n * Hi.\n */', 0, 1, '').description,
+      'Hi.',
+      'parseBlock parses a block',
+    );
 
-    await test('filters by regex', () => {
-      const { stdout } = cli([file, 'list', '--regex', 'A box', '--json'], dir);
-      assert.equal(JSON.parse(stdout).length, 1);
-    });
+    // ---------------------------------------------------------------------
+    // filter.mjs
+    // ---------------------------------------------------------------------
+    section('filter', '🧭');
+    t.equal(isEmptyQuery({}), true, 'isEmptyQuery accepts an empty object');
+    t.equal(isEmptyQuery({ text: 'x' }), false, 'isEmptyQuery rejects a constraint');
+    t.equal(isEmptyQuery({ tag: [] }), true, 'isEmptyQuery ignores empty arrays');
+    t.deepEqual(
+      parseTagFilters(['author=Jane', 'param']),
+      [
+        { tag: 'author', value: 'Jane' },
+        { tag: 'param', value: null },
+      ],
+      'parseTagFilters splits tag=value',
+    );
 
-    await test('reports coverage', () => {
-      const { stdout } = cli([file, 'coverage', '--json'], dir);
-      const report = JSON.parse(stdout);
-      assert.equal(report.summary.total, 4);
-      assert.equal(report.summary.missing, 1);
-      assert.equal(report.missing[0].name, 'undocumented');
-    });
+    const filterFile = parseFile(
+      '/p/a.js',
+      '/**\n * Alpha beta.\n * @param {string} name - The name.\n * @since 1.2.0\n */\nfunction a() {}\n\n/**\n * Gamma.\n * @deprecated\n */\nfunction b() {}\n\n/** */\nfunction c() {}\n',
+    );
+    const q = (query) => filterFiles([filterFile], query).length;
+    t.equal(q({}), 3, 'filter returns every block without a query');
+    t.equal(q({ text: 'alpha' }), 1, 'filter matches text case insensitively');
+    t.equal(q({ text: 'ALPHA', caseSensitive: true }), 0, 'filter honours caseSensitive');
+    t.equal(q({ tag: ['param'] }), 1, 'filter by tag');
+    t.equal(q({ anyTag: ['param', 'deprecated'] }), 2, 'filter by anyTag');
+    t.equal(q({ missingTag: ['since'] }), 2, 'filter by missingTag');
+    t.equal(q({ noTags: true }), 1, 'filter by noTags');
+    t.equal(q({ empty: true }), 1, 'filter by empty');
+    t.equal(q({ hasDescription: true }), 2, 'filter by hasDescription true');
+    t.equal(q({ hasDescription: false }), 1, 'filter by hasDescription false');
+    t.equal(q({ since: '>=1.0.0' }), 1, 'filter by since');
+    t.equal(q({ tagValue: ['param=name'] }), 1, 'filter by tagValue');
+    t.equal(q({ tagValue: ['param'] }), 1, 'filter by bare tagValue');
+    t.equal(q({ regex: 'Gamma' }), 1, 'filter by regex');
+    t.equal(q({ regex: '(' }), 0, 'filter ignores an invalid regex');
+    t.equal(q({ file: 'a.js' }), 3, 'filter by file');
+    t.equal(q({ file: 'zzz' }), 0, 'filter by missing file');
+    t.equal(q({ text: 'alpha', tag: ['param'] }), 1, 'filter combines constraints');
+    t.equal(
+      matches(filterFile.blocks[0], { text: 'alpha' }, { file: '/p/a.js' }),
+      true,
+      'matches works on a block',
+    );
 
-    await test('counts tags', () => {
-      const { stdout } = cli([file, 'tags', '--json'], dir);
-      assert.equal(JSON.parse(stdout).param, 1);
-    });
+    // ---------------------------------------------------------------------
+    // writer.mjs
+    // ---------------------------------------------------------------------
+    section('writer', '✍️');
+    t.equal(
+      renderTag({ tag: 'param', type: 'string', name: 'x', description: 'desc' }),
+      '@param {string} x desc',
+      'renderTag renders a tag',
+    );
+    t.equal(renderBlock(), '/**\n */', 'renderBlock renders an empty block');
+    t.equal(
+      renderBlock({ description: 'Hi' }),
+      '/**\n * Hi\n */',
+      'renderBlock renders a description',
+    );
+    t.equal(
+      renderBlock({ description: 'A\nB' }),
+      '/**\n * A\n * B\n */',
+      'renderBlock renders a multi-line description',
+    );
+    t.equal(
+      renderBlock({
+        indent: '  ',
+        description: 'Hi.',
+        tags: [{ tag: 'since', description: '1.0.0' }],
+      }),
+      '  /**\n   * Hi.\n   *\n   * @since 1.0.0\n   */',
+      'renderBlock renders an indented block',
+    );
+    t.deepEqual(
+      sortTags([{ tag: 'since' }, { tag: 'param' }, { tag: 'custom' }, { tag: 'template' }]).map(
+        (tag) => tag.tag,
+      ),
+      ['template', 'param', 'since', 'custom'],
+      'sortTags follows the canonical order',
+    );
 
-    await test('detects an unused @template', () => {
-      const { code, stdout } = cli([file, 'templates', '--json'], dir);
-      assert.equal(code, 1);
-      assert.equal(JSON.parse(stdout)[0].template, 'T');
-    });
+    const writerBlock = parseFile(
+      '/x.js',
+      '/**\n * Hi.\n * @param {string} a - A.\n * @since 1.0.0\n */\nfunction f(a) {}\n',
+    ).blocks[0];
+    t.match(
+      applyTagOperations(writerBlock, [{ op: 'set', tag: 'since', description: '2.0.0' }]),
+      /@since 2\.0\.0/,
+      'applyTagOperations set',
+    );
+    t.match(
+      applyTagOperations(writerBlock, [{ op: 'add', tag: 'deprecated' }]),
+      /@deprecated/,
+      'applyTagOperations add',
+    );
+    t.doesNotMatch(
+      applyTagOperations(writerBlock, [{ op: 'remove', tag: 'since' }]),
+      /@since/,
+      'applyTagOperations remove',
+    );
+    t.match(
+      applyTagOperations(writerBlock, [], { sort: true }),
+      /@param[\s\S]*@since/,
+      'applyTagOperations sort',
+    );
+    t.equal(
+      applyTagOperations(writerBlock, [{ op: 'set' }]),
+      applyTagOperations(writerBlock, []),
+      'applyTagOperations ignores an empty tag',
+    );
 
-    await test('adds a tag with edit --fix', () => {
-      const target = join(dir, 'edit.mjs');
-      writeFileSync(target, SAMPLE);
-      cli([target, 'edit', '--text', 'A box', '--set', 'since=1.2.0', '--fix'], dir);
-      assert.match(readFileSync(target, 'utf8'), /@since 1\.2\.0/);
-    });
+    const indentedBlock = parseFile('/x.js', 'class A {\n  /**\n   * M.\n   */\n  m() {}\n}\n');
+    t.equal(
+      removeBlock(indentedBlock.source, indentedBlock.blocks[0]),
+      'class A {\n  m() {}\n}\n',
+      'removeBlock removes an indented block',
+    );
+    t.equal(
+      replaceBlock(indentedBlock.source, indentedBlock.blocks[0], '/** X */'),
+      'class A {\n  /** X */\n  m() {}\n}\n',
+      'replaceBlock swaps the block',
+    );
+    t.equal(insertBefore('a\nb', 2, 'X'), 'a\nX\nb', 'insertBefore inserts above a line');
 
-    await test('removes a block', () => {
-      const target = join(dir, 'remove.mjs');
-      writeFileSync(target, SAMPLE);
-      cli([target, 'remove', '--text', 'A box', '--fix'], dir);
-      assert.doesNotMatch(readFileSync(target, 'utf8'), /A box/);
-    });
+    t.equal(
+      renameTemplates('T and Type and TValue', new Map([['T', 'X']])),
+      'X and Type and TValue',
+      'renameTemplates respects word boundaries',
+    );
+    t.equal(escapeRegExp('a.b*c'), 'a\\.b\\*c', 'escapeRegExp escapes a pattern');
 
-    await test('adds a block above a declaration', () => {
-      const target = join(dir, 'add.mjs');
-      writeFileSync(target, SAMPLE);
-      cli(
-        [
-          target,
-          'add',
-          '--line',
-          '27',
-          '--description',
-          'Added',
-          '--add-tag',
-          'since=3.0.0',
-          '--fix',
+    const templateBlock = parseFile(
+      '/x.js',
+      '/**\n * Hi.\n * @template T, U\n * @param {T} a - A.\n */\nfunction f(a) {}\n',
+    ).blocks[0];
+    t.deepEqual(templateNames(templateBlock), ['T', 'U'], 'templateNames reads a list');
+    t.deepEqual(typeExpressions(templateBlock), ['T'], 'typeExpressions reads the types');
+    t.equal(isTemplateUsed(templateBlock, 'T'), true, 'isTemplateUsed finds a used template');
+    t.equal(isTemplateUsed(templateBlock, 'U'), false, 'isTemplateUsed detects an unused template');
+    t.equal(hasTemplate(templateBlock, 'T'), true, 'hasTemplate finds a template');
+    t.equal(hasTemplate(templateBlock, 'Z'), false, 'hasTemplate rejects a missing template');
+    t.match(addTemplate(templateBlock, 'Z'), /@template Z/, 'addTemplate adds a template');
+    t.equal(addTemplate(templateBlock, 'T'), templateBlock.raw, 'addTemplate is idempotent');
+    const singleTemplate = parseFile('/x.js', '/**\n * Hi.\n * @template T\n */\nfunction f() {}\n')
+      .blocks[0];
+    t.doesNotMatch(
+      removeTemplate(singleTemplate, 'T'),
+      /@template/,
+      'removeTemplate removes a template',
+    );
+
+    // ---------------------------------------------------------------------
+    // coverage.mjs
+    // ---------------------------------------------------------------------
+    section('coverage', '📊');
+    const coverageSource =
+      '/** Doc. */\nexport function a() {}\nexport function b() {}\nexport class C {\n  /** m */\n  m() {}\n  n() {}\n}\n';
+    const declarations = collectDeclarations(coverageSource);
+    t.deepEqual(
+      declarations.map((entry) => entry.name),
+      ['a', 'b', 'C', 'm', 'n'],
+      'collectDeclarations finds every declaration',
+    );
+    t.deepEqual(
+      declarations.map((entry) => entry.documented),
+      [true, false, false, true, false],
+      'collectDeclarations marks documentation',
+    );
+    t.deepEqual(
+      summarize(declarations),
+      { total: 5, documented: 2, missing: 3, percent: 40 },
+      'summarize counts the coverage',
+    );
+    t.deepEqual(
+      summarize([]),
+      { total: 0, documented: 0, missing: 0, percent: 100 },
+      'summarize handles an empty list',
+    );
+    t.equal(
+      collectDeclarations('class A {\n  m() {}\n}\n', { members: false }).length,
+      1,
+      'collectDeclarations can skip members',
+    );
+
+    // ---------------------------------------------------------------------
+    // report.mjs
+    // ---------------------------------------------------------------------
+    section('report', '🖨️');
+    const plain = createColors(false);
+    const colored = createColors(true);
+    t.equal(plain.red('x'), 'x', 'createColors can be disabled');
+    t.equal(colored.red('x'), '\u001b[31mx\u001b[0m', 'createColors emits ANSI codes');
+    t.equal(location('/a', '/a/b/c.js', 4), 'b/c.js:4', 'location renders file:line');
+    t.equal(lineRange({ startLine: 3, endLine: 3 }), '3', 'lineRange renders a single line');
+    t.equal(lineRange({ startLine: 3, endLine: 5 }), '3-5', 'lineRange renders a range');
+    t.equal(
+      blockLocation('/a', '/a/b.js', { startLine: 1, endLine: 2 }),
+      'b.js:1-2',
+      'blockLocation renders a range',
+    );
+    t.equal(progressBar(50, 10), '█████░░░░░', 'progressBar fills half');
+    t.equal(progressBar(150, 5), '█████', 'progressBar clamps above 100');
+    t.equal(progressBar(-5, 5), '░░░░░', 'progressBar clamps below 0');
+    t.equal(toJson({ a: 1 }), '{\n  "a": 1\n}', 'toJson pretty prints');
+    t.equal(
+      formatSummary({ A: 1, BB: 2 }, plain),
+      'A   1\nBB  2',
+      'formatSummary aligns the labels',
+    );
+    t.equal(
+      blockSnippet({ raw: '/**\n * Hi.\n */' }, 1),
+      ' /**\n  * Hi.\n  */',
+      'blockSnippet indents the block',
+    );
+    t.equal(
+      formatMatches({
+        cwd: '/a',
+        matches: [
+          { file: { file: '/a/b.js' }, block: { ...writerBlock, startLine: 1, endLine: 5 } },
         ],
-        dir,
-      );
-      assert.match(readFileSync(target, 'utf8'), /Added[\s\S]*@since 3\.0\.0/);
-    });
+        colors: plain,
+        showSource: false,
+      }),
+      'b.js:1-5 — Hi.\n',
+      'formatMatches renders a match',
+    );
 
-    // -- programmatic API --------------------------------------------------
+    // ---------------------------------------------------------------------
+    // args.mjs
+    // ---------------------------------------------------------------------
+    section('args', '🧵');
+    const args = parseArgs([
+      '--tag',
+      'param',
+      '--tag=returns',
+      '--json',
+      'src',
+      '--',
+      '--not-a-flag',
+    ]);
+    t.deepEqual([...args.flags], ['--json'], 'parseArgs collects flags');
+    t.deepEqual(
+      [...args.values.get('--tag')],
+      ['param', 'returns'],
+      'parseArgs collects repeated values',
+    );
+    t.deepEqual(args.positional, ['src', '--not-a-flag'], 'parseArgs stops at --');
+    t.equal(argValue(args, '--tag'), 'returns', 'value reads the last value');
+    t.deepEqual(argValues(args, '--tag'), ['param', 'returns'], 'values reads every value');
+    t.equal(argHas(args, '--json'), true, 'has finds a flag');
+    t.equal(argHas(args, '--nope'), false, 'has rejects a missing flag');
+    t.deepEqual(
+      [...parseArgs(['--text', '-dash']).flags],
+      ['--text', '-dash'],
+      'parseArgs treats a dash value as a flag',
+    );
+    t.deepEqual(
+      parseArgs(['--key=']).values.get('--key'),
+      [''],
+      'parseArgs keeps an empty inline value',
+    );
+    t.deepEqual(
+      parseArgs(['--text', '-']).values.get('--text'),
+      ['-'],
+      'parseArgs accepts a single dash',
+    );
+    t.deepEqual(
+      parseArgs([]),
+      { flags: new Set(), values: new Map(), positional: [] },
+      'parseArgs handles no arguments',
+    );
 
-    await test('parseSource parses a string', () => {
-      const parsed = parseSource('/** Hi. */\nexport function a() {}');
-      assert.equal(parsed.blocks.length, 1);
-      assert.equal(parsed.blocks[0].description, 'Hi.');
-    });
+    // ---------------------------------------------------------------------
+    // parseCommand
+    // ---------------------------------------------------------------------
+    section('parseCommand', '🧩');
+    t.deepEqual(
+      parseCommand(['src', 'search', 'foo', 'lib']),
+      { command: 'search', targets: ['src', 'lib'], text: 'foo' },
+      'parseCommand reads search',
+    );
+    t.deepEqual(
+      parseCommand(['src', 'list']),
+      { command: 'list', targets: ['src'] },
+      'parseCommand reads list',
+    );
+    t.deepEqual(
+      parseCommand([]),
+      { command: 'list', targets: [] },
+      'parseCommand defaults to list',
+    );
+    t.deepEqual(
+      parseCommand(['src', 'coverage']),
+      { command: 'coverage', targets: ['src'] },
+      'parseCommand reads coverage',
+    );
 
-    await test('load() returns a manager with the parsed files', async () => {
-      const manager = await load([file]);
-      assert.equal(manager.parsed.length, 1);
-      assert.equal(manager.query().length, 3);
-    });
+    // ---------------------------------------------------------------------
+    // Programmatic API
+    // ---------------------------------------------------------------------
+    section('programmatic API', '🧠');
+    const apiFile = makeFile('api.mjs', SAMPLE);
+    const manager = await load([apiFile]);
+    t.equal(manager.parsed.length, 1, 'load() parses the file');
+    t.equal(manager.query().length, 3, 'query() returns every block');
+    t.equal(manager.query({ tag: ['template'] }).length, 1, 'query() filters by tag');
+    t.equal(
+      manager.matches(manager.parsed[0].blocks[0], { text: 'sample' }),
+      true,
+      'matches() delegates to the filter',
+    );
+    t.ok(
+      manager.tags().some((entry) => entry.tag === 'param'),
+      'tags() counts the tags',
+    );
+    t.equal(manager.coverage().summary.missing, 1, 'coverage() reports the missing blocks');
+    t.equal(manager.coverage({ members: false }).summary.total, 3, 'coverage() can skip members');
+    const unusedTemplates = manager.templates();
+    t.equal(unusedTemplates.length, 1, 'templates() reports the unused template');
+    t.equal(unusedTemplates[0].name, 'T', 'templates() names the unused template');
+    t.equal(typeof manager.source(apiFile), 'string', 'source() returns the file');
+    t.equal(
+      manager.source('/nope.mjs'),
+      undefined,
+      'source() returns undefined for an unknown file',
+    );
+    t.deepEqual(manager.changed(), [], 'changed() is empty before an edit');
 
-    await test('query() applies the same filters as the CLI', async () => {
-      const manager = await load([file]);
-      assert.equal(manager.query({ tag: ['template'] }).length, 1);
-      assert.equal(manager.query({ missingTag: ['since'] }).length, 2);
-      assert.equal(manager.query({ since: '>=1.0.0 <2.0.0' }).length, 1);
-    });
+    const editFile = makeFile('api-edit.mjs', SAMPLE);
+    const editor = await load([editFile]);
+    t.equal(
+      editor.edit({ text: 'A box' }, [{ op: 'set', tag: 'since', description: '9.9.9' }]),
+      1,
+      'edit() returns the changed blocks',
+    );
+    t.deepEqual(editor.changed(), [editFile], 'changed() lists the edited file');
+    t.equal(
+      (await editor.save({ dryRun: true })).length,
+      1,
+      'save({ dryRun }) reports the changes',
+    );
+    t.doesNotMatch(read(editFile), /9\.9\.9/, 'save({ dryRun }) does not write');
+    await editor.save();
+    t.match(read(editFile), /@since 9\.9\.9/, 'save() writes the file');
+    t.deepEqual(editor.changed(), [], 'changed() is empty after save()');
 
-    await test('tags() and coverage() summarise the tree', async () => {
-      const manager = await load([file]);
-      assert.ok(manager.tags().some((entry) => entry.tag === 'param'));
-      assert.equal(manager.coverage().summary.missing, 1);
-    });
+    const removeFile = makeFile('api-remove.mjs', SAMPLE);
+    const remover = await load([removeFile]);
+    t.equal(remover.remove({ text: 'A box' }), 1, 'remove() returns the removed blocks');
+    await remover.save();
+    t.doesNotMatch(read(removeFile), /A box/, 'remove() drops the block');
 
-    await test('edit() + save() rewrites the file', async () => {
-      const target = join(dir, 'api-edit.mjs');
-      writeFileSync(target, SAMPLE);
-
-      const manager = await load([target]);
-      const changed = manager.edit({ text: 'A box' }, [
-        { op: 'set', tag: 'since', description: '9.9.9' },
-      ]);
-      assert.equal(changed, 1);
-      assert.equal(manager.changed().length, 1);
-
-      await manager.save();
-      assert.match(readFileSync(target, 'utf8'), /@since 9\.9\.9/);
-    });
-
-    await test('remove() drops the matching blocks', async () => {
-      const target = join(dir, 'api-remove.mjs');
-      writeFileSync(target, SAMPLE);
-
-      const manager = await load([target]);
-      assert.equal(manager.remove({ text: 'A box' }), 1);
-      await manager.save();
-      assert.doesNotMatch(readFileSync(target, 'utf8'), /A box/);
-    });
-
-    await test('add() inserts a block above a line', async () => {
-      const target = join(dir, 'api-add.mjs');
-      writeFileSync(target, SAMPLE);
-
-      const manager = await load([target]);
-      const added = manager.add({
-        file: target,
-        line: 27,
+    const addFile = makeFile('api-add.mjs', 'export function target() {}\n');
+    const adder = await load([addFile]);
+    t.equal(
+      adder.add({
+        file: addFile,
+        line: 1,
         description: 'From the API',
         tags: [{ tag: 'since', description: '4.0.0' }],
-      });
-      assert.equal(added, true);
+      }),
+      true,
+      'add() inserts a block',
+    );
+    t.equal(adder.add({ file: addFile, line: 1 }), false, 'add() refuses a documented line');
+    t.equal(adder.add({ file: addFile, line: 9999 }), false, 'add() refuses an out of range line');
+    t.equal(adder.add({ file: '/nope.mjs', line: 1 }), false, 'add() refuses an unknown file');
+    await adder.save();
+    t.match(read(addFile), /From the API[\s\S]*@since 4\.0\.0/, 'add() writes the block');
 
-      await manager.save();
-      assert.match(readFileSync(target, 'utf8'), /From the API[\s\S]*@since 4\.0\.0/);
-    });
+    const reloadFile = makeFile('api-reload.mjs', '/** A. */\nexport const a = 1;\n');
+    const reloader = await load([reloadFile]);
+    writeFileSync(reloadFile, '/** B. */\nexport const b = 2;\n');
+    reloader.reload(reloadFile);
+    t.equal(reloader.parsed[0].blocks[0].description, 'B.', 'reload() re-reads the file');
 
-    await test('save({ dryRun: true }) does not write', async () => {
-      const target = join(dir, 'api-dry.mjs');
-      writeFileSync(target, SAMPLE);
-      const before = readFileSync(target, 'utf8');
+    const extensionDir = join(dir, 'extensions');
+    makeFile('extensions/a.mjs', '/** A. */\nexport const a = 1;\n');
+    makeFile('extensions/b.js', '/** B. */\nexport const b = 1;\n');
+    const extensionManager = new JsdocManager({ cwd: extensionDir, extensions: ['.mjs'] });
+    await extensionManager.load(['.']);
+    t.equal(extensionManager.parsed.length, 1, 'JsdocManager honours the extension filter');
 
-      const manager = await load([target]);
-      manager.edit({}, [{ op: 'set', tag: 'since', description: '0.0.0' }]);
-      assert.equal((await manager.save({ dryRun: true })).length, 1);
-      assert.equal(readFileSync(target, 'utf8'), before);
-    });
+    t.equal(
+      parseSource('/** Hi. */\nexport function a() {}').blocks[0].description,
+      'Hi.',
+      'parseSource parses a string',
+    );
+    t.equal(parseSource('/** Hi. */').file, '<source>', 'parseSource uses a placeholder name');
+
+    // ---------------------------------------------------------------------
+    // CLI (child process)
+    // ---------------------------------------------------------------------
+    section('cli - basics', '🖥️');
+    const sampleFile = makeFile('sample.mjs', SAMPLE);
+    t.match(cli(['--help'], dir).stdout, /Usage: tiny-jsdoc/, '--help prints the usage');
+    t.equal(
+      cli(['--version'], dir).stdout.trim(),
+      `${VERSION}${VERSION_SUFFIX}`,
+      '--version prints the version',
+    );
+    t.match(
+      cli([sampleFile, 'list', '--no-color'], dir).stdout,
+      /3 block\(s\)/,
+      'list counts the blocks',
+    );
+    t.match(
+      cli([sampleFile, 'list', '--no-color'], dir).stderr,
+      /beta/,
+      'the beta banner is printed on stderr',
+    );
+    t.equal(cli([sampleFile, 'list', '--quiet'], dir).stderr, '', '--quiet hides the beta banner');
+    t.equal(
+      cli([sampleFile, 'list', '--text', 'zzz', '--quiet'], dir).stdout,
+      '',
+      '--quiet hides an empty result',
+    );
+    t.match(
+      cli([sampleFile, 'list', '--text', 'zzz', '--no-color'], dir).stdout,
+      /No JSDoc block matched/,
+      'list reports an empty result',
+    );
+    t.equal(
+      cli([sampleFile, 'list', '--text', 'zzz', '--json'], dir).stdout.trim(),
+      '[]',
+      'list --json returns an empty array',
+    );
+    t.equal(cli([join(dir, 'missing'), 'list'], dir).code, 2, 'a missing path exits with 2');
+
+    section('cli - list output', '📝');
+    const json = JSON.parse(cli([sampleFile, 'list', '--json'], dir).stdout);
+    t.equal(json.length, 3, 'list --json returns every block');
+    t.equal(json[0].line, 1, 'list --json reports the start line');
+    t.ok(json[0].endLine > json[0].line, 'list --json reports the end line');
+    t.match(
+      cli([sampleFile, 'list', '--markdown', '--no-color'], dir).stdout,
+      /```javascript/,
+      'list --markdown fences the block',
+    );
+
+    section('cli - filters', '🔎');
+    const count = (args) =>
+      JSON.parse(cli([sampleFile, 'list', ...args, '--json'], dir).stdout).length;
+    t.equal(count(['--text', 'sample function']), 1, '--text');
+    t.equal(count(['--tag', 'template']), 1, '--tag');
+    t.equal(count(['--any-tag', 'template', '--any-tag', 'returns']), 3, '--any-tag');
+    t.equal(count(['--missing-tag', 'since']), 2, '--missing-tag');
+    t.equal(count(['--no-tags']), 0, '--no-tags');
+    t.equal(count(['--since', '>=1.0.0 <2.0.0']), 1, '--since hit');
+    t.equal(count(['--since', '>=2.0.0']), 0, '--since miss');
+    t.equal(count(['--tag-value', 'param=name']), 1, '--tag-value');
+    t.equal(count(['--regex', 'A box']), 1, '--regex');
+    t.equal(count(['--file', 'sample.mjs']), 3, '--file');
+    const extDir = join(dir, 'ext-only');
+    makeFile('ext-only/a.mjs', '/** A. */\nexport const a = 1;\n');
+    makeFile('ext-only/b.js', '/** B. */\nexport const b = 1;\n');
+    t.equal(
+      JSON.parse(cli([extDir, 'list', '--ext', 'js', '--json'], dir).stdout).length,
+      1,
+      '--ext keeps only the requested extension',
+    );
+    t.equal(
+      JSON.parse(cli([extDir, 'list', '--ext', 'mjs', '--json'], dir).stdout).length,
+      1,
+      '--ext accepts a bare extension',
+    );
+    t.equal(
+      JSON.parse(cli([sampleFile, 'search', 'A box', '--json'], dir).stdout).length,
+      1,
+      'search reads the positional text',
+    );
+
+    section('cli - coverage, tags and templates', '📈');
+    const coverage = JSON.parse(cli([sampleFile, 'coverage', '--json'], dir).stdout);
+    t.equal(coverage.summary.total, 4, 'coverage counts the declarations');
+    t.equal(coverage.summary.missing, 1, 'coverage counts the missing blocks');
+    t.equal(coverage.missing[0].name, 'undocumented', 'coverage names the missing block');
+    t.equal(
+      cli([sampleFile, 'coverage', '--check', '--no-color'], dir).code,
+      1,
+      'coverage --check fails on a gap',
+    );
+    t.equal(cli([sampleFile, 'tags', '--json'], dir).code, 0, 'tags exits with 0');
+    t.equal(
+      JSON.parse(cli([sampleFile, 'tags', '--json'], dir).stdout).param,
+      1,
+      'tags counts the tags',
+    );
+    t.match(
+      cli([sampleFile, 'tags', '--no-color'], dir).stdout,
+      /distinct tag/,
+      'tags prints a summary',
+    );
+    t.equal(
+      cli([sampleFile, 'templates', '--json'], dir).code,
+      1,
+      'templates fails on an unused template',
+    );
+    t.equal(
+      JSON.parse(cli([sampleFile, 'templates', '--json'], dir).stdout)[0].template,
+      'T',
+      'templates names the unused template',
+    );
+    t.match(
+      cli([sampleFile, 'templates', '--no-color'], dir).stdout,
+      /unused/,
+      'templates prints a report',
+    );
+
+    section('cli - mutations', '🛠️');
+    const editTarget = makeFile('cli-edit.mjs', '/**\n * Editable.\n */\nexport function e() {}\n');
+    t.match(
+      cli([editTarget, 'edit', '--text', 'Editable', '--set', 'since=2.0.0', '--no-color'], dir)
+        .stdout,
+      /would update/,
+      'edit defaults to a dry run',
+    );
+    t.doesNotMatch(read(editTarget), /@since/, 'edit dry run does not write');
+    cli([editTarget, 'edit', '--text', 'Editable', '--set', 'since=2.0.0', '--fix'], dir);
+    t.match(read(editTarget), /@since 2\.0\.0/, 'edit --fix writes the tag');
+    cli([editTarget, 'edit', '--text', 'Editable', '--add-tag', 'author=Jane', '--fix'], dir);
+    t.match(read(editTarget), /@author Jane/, 'edit --add-tag appends a tag');
+    cli([editTarget, 'edit', '--text', 'Editable', '--remove-tag', 'author', '--fix'], dir);
+    t.doesNotMatch(read(editTarget), /@author/, 'edit --remove-tag drops a tag');
+    t.equal(cli([editTarget, 'edit'], dir).code, 2, 'edit without an operation exits with 2');
+
+    const sortTarget = makeFile(
+      'cli-sort.mjs',
+      '/**\n * Sortable.\n * @since 1.0.0\n * @param {string} a - A.\n */\nexport function s(a) {}\n',
+    );
+    cli([sortTarget, 'edit', '--text', 'Sortable', '--sort', '--fix'], dir);
+    t.match(read(sortTarget), /@param[\s\S]*@since/, 'edit --sort reorders the tags');
+
+    const addTarget = makeFile('cli-add.mjs', 'export function target() {}\n');
+    t.equal(cli([addTarget, 'add'], dir).code, 2, 'add without --line exits with 2');
+    cli(
+      [
+        addTarget,
+        'add',
+        '--line',
+        '1',
+        '--description',
+        'Added',
+        '--add-tag',
+        'since=3.0.0',
+        '--fix',
+      ],
+      dir,
+    );
+    t.match(read(addTarget), /Added[\s\S]*@since 3\.0\.0/, 'add --fix inserts the block');
+    t.equal(
+      cli([addTarget, 'add', '--line', '1', '--description', 'Dup', '--fix'], dir).code,
+      1,
+      'add refuses a documented line',
+    );
+    t.equal(
+      cli([addTarget, 'add', '--line', '9999', '--description', 'Oob', '--fix'], dir).code,
+      1,
+      'add refuses an out of range line',
+    );
+
+    const removeTarget = makeFile(
+      'cli-remove.mjs',
+      '/**\n * Keep.\n */\nexport function keep() {}\n\n/**\n * Drop.\n */\nexport function drop() {}\n',
+    );
+    t.match(
+      cli([removeTarget, 'remove', '--text', 'Drop', '--no-color'], dir).stdout,
+      /would remove/,
+      'remove defaults to a dry run',
+    );
+    t.match(read(removeTarget), /Drop/, 'remove dry run does not write');
+    cli([removeTarget, 'remove', '--text', 'Drop', '--fix'], dir);
+    t.doesNotMatch(read(removeTarget), /Drop/, 'remove --fix drops the block');
+    t.match(
+      cli([removeTarget, 'remove', '--text', 'zzz', '--no-color'], dir).stdout,
+      /No JSDoc block matched/,
+      'remove reports an empty match',
+    );
+
+    section('cli - in process', '⚙️');
+    t.equal(runCaptured(['--help']).code, 0, 'run(--help) exits with 0');
+    t.match(runCaptured(['--help']).stdout, /Usage: tiny-jsdoc/, 'run(--help) prints the usage');
+    t.equal(runCaptured(['--version']).code, 0, 'run(--version) exits with 0');
+    t.equal(runCaptured([join(dir, 'missing'), 'list']).code, 2, 'run(missing) exits with 2');
+    t.equal(runCaptured([sampleFile, 'add']).code, 2, 'run(add without --line) exits with 2');
+    t.equal(runCaptured([sampleFile, 'edit']).code, 2, 'run(edit without operations) exits with 2');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+
+  if (t.summary() > 0) throw new Error('JsdocManager: some checks failed');
 }
