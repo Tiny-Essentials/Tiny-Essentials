@@ -1,6 +1,6 @@
 {
   "name": "tiny-essentials",
-  "version": "1.30.3",
+  "version": "1.30.4",
   "description": "Collection of small, essential scripts designed to be used across various projects. These simple utilities are crafted for speed, ease of use, and versatility.",
   "bin": {
     "tiny-essentials-fork": "TinyFork.mjs",
@@ -132,7 +132,8 @@
       "require": "./dist/v1/index.cjs",
       "import": "./dist/v1/index.mjs"
     },
-    "./jsdoc": {
+    "./bin/jsdoc": {
+      "types": "./dist/v1/bin/jsdoc/index.d.mts",
       "import": "./dist/v1/bin/jsdoc/index.mjs"
     },
     "./webTemplates/bootstrap/5.3/html/BootstrapDialogs": {
