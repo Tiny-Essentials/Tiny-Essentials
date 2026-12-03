@@ -80,7 +80,7 @@
     "prettier:src": "prettier --write ./src/*",
     "prettier:build": "prettier --write ./build/*",
     "prettier:test": "prettier --write ./test/*",
-    "prettier:markdown": "prettier --write \"./*.md\" \"./.agents/**/*.md\" \"./changelog/**/*.md\" \"./docs/**/*.md\" \"./src/**/*.md\" \"./test/**/*.md\"",
+    "prettier:markdown": "prettier --write \"**/*.md\"",
     "prettier:rollup.config": "prettier --write ./rollup.config.mjs",
     "prettier:builder": "prettier --write ./build.mjs",
     "prettier:webpack.config": "prettier --write ./webpack.config.mjs",
