@@ -35,6 +35,7 @@ ESM + CJS + `.d.mts` by `tsc` and bundled by Rollup/Webpack.
 │   ├── _/                      # tiny internal helpers (numbers.mjs, ...)
 │   └── v1/
 │       ├── index.mjs           # root barrel — re-exports the whole public API
+│       ├── bin/                # CLI entry points (see section 3.1)
 │       ├── basics/             # pure helpers, no DOM, no Node APIs
 │       ├── regexp/             # regex builders and validators
 │       ├── fileManager/        # fs wrappers (normalFuncs / asyncFuncs)
@@ -44,7 +45,7 @@ ESM + CJS + `.d.mts` by `tsc` and bundled by Rollup/Webpack.
 │       └── libs/               # everything else, grouped by category
 │           ├── array/  color/  fs/  game/  html/  math/  media/
 │           └── plugin/ router/ storage/ sw/ text/ tools/ utils/ worker/
-├── build/                      # build helpers (sass, scss, hash verify, llms, ...)
+├── build/                      # build helpers (sass, scss, llms, ...)
 ├── build.mjs                   # build orchestrator (npm run build)
 ├── docs/                       # hand-written Markdown documentation (published)
 ├── test/                       # Node test-suite + browser playground
@@ -64,13 +65,30 @@ ESM + CJS + `.d.mts` by `tsc` and bundled by Rollup/Webpack.
 | 1   | Service worker types | `tsc -p src/v1/libs/sw/service/tsconfig.json`                |
 | 2   | Web worker types     | `tsc -p src/v1/libs/worker/engine/tsconfig.json`             |
 | 3   | Main types + emit    | `tsc -p tsconfig.json`                                       |
-| 4   | Styles               | `node build/sass.mjs && node build/scss.mjs`                 |
-| 5   | Bundles              | `rollup -c` then `webpack --mode production`                 |
-| 6   | PWA assets           | copies the service worker / worker output into `dist/`       |
-| 7   | Cleanup              | removes every `node_modules` copied from `webTemplates`      |
-| 8   | **LLM docs**         | `node build/llms.mjs` → `dist/llms.txt`, `dist/AGENTS.md`, … |
+| 4   | **CLI binaries**     | `tsc -p src/v1/bin/tsconfig.json` → `dist/v1/bin/**`         |
+| 5   | Styles               | `node build/sass.mjs && node build/scss.mjs`                 |
+| 6   | Bundles              | `rollup -c` then `webpack --mode production`                 |
+| 7   | PWA assets           | copies the service worker / worker output into `dist/`       |
+| 8   | Cleanup              | removes every `node_modules` copied from `webTemplates`      |
+| 9   | **LLM docs**         | `node build/llms.mjs` → `dist/llms.txt`, `dist/AGENTS.md`, … |
 
 `dist/` is generated. Never edit it by hand and never commit it.
+
+### 3.1. The CLI binaries (`src/v1/bin`)
+
+The commands installed by `package.json#bin` live in [`src/v1/bin`](./src/v1/bin) and are
+compiled by their own project ([`src/v1/bin/tsconfig.json`](./src/v1/bin/tsconfig.json)) to
+`dist/v1/bin`, emitting the same `.mjs` + `.d.mts` + `.d.mts.map` triple as the rest of the
+package. They are **excluded** from the root `tsconfig.json` and from the Rollup input
+(they use top-level `await`, which the CJS bundle cannot represent).
+
+| Binary               | Source                            | Published as                  |
+| :------------------- | :-------------------------------- | :---------------------------- |
+| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` |
+| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   |
+| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        |
+| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  |
+| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   |
 
 ---
 
@@ -158,6 +176,7 @@ npm run test:mjs:color # a single module
 npm run dev            # browser playground on test/html
 npm run check-since    # every public symbol has @since
 npm run check-since:fix # backfill @since from git history
+npm run jsdoc --help   # the JSDoc manager (see section 8)
 ```
 
 ---
