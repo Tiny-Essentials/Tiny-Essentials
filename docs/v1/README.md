@@ -29,6 +29,7 @@ Here, you can navigate through different sections of the project. Below are the 
   - [3. `regexp/`](#3-regexp)
   - [4. `webTemplates/`](#4-webtemplates)
   - [5. `fileManager/`](#5-filemanager)
+  - [6. `bin/`](#6-bin)
 - [📚 Tip Directories](#-tip-directories)
 - [🔌 Want to Extend These Libraries?](#-want-to-extend-these-libraries)
 - [🚀 Usage](#-usage)
@@ -279,6 +280,18 @@ Here, you can navigate through different sections of the project. Below are the 
 ### 5. **`fileManager/`**
 
 - 📁 **[Main](./fileManager/main.md)** — A Node.js file/directory utility module with support for JSON, backups, renaming, size analysis, and more.
+
+### 6. **`bin/`**
+
+Command line tools published by the package (`package.json#bin`). Every command is installed by
+`npm install` and can be run with `npx`.
+
+- 🧾 **[Check Exports](./bin/CheckExports.md)** — `tiny-check-exports` fails the build when a path in `package.json#exports` does not exist on disk.
+- 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` fails the build when a public symbol is missing its `@since` tag, and backfills it from the git history with `--fix`.
+- 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` strips every `@since` tag, the inverse of `tiny-check-since --fix`.
+- 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares two folders file by file and shows exactly where they diverge.
+- 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` queries, edits and reports the JSDoc of a tree as if it were a database.
+- 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` copies only the modules, classes and functions you use into your own project.
 
 ---
 

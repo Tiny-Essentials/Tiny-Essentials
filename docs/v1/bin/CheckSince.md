@@ -1,0 +1,70 @@
+# Check Since (`tiny-check-since`)
+
+`tiny-check-since` verifies that every public symbol carries a `@since` tag and, when asked,
+writes the missing ones back using the git history.
+
+The `@since` tag records the first release that shipped a symbol. It is the only way a consumer
+can tell whether a helper exists in the version they have installed, so it is mandatory for every
+exported class, function and constant.
+
+```bash
+npx tiny-check-since <dir>                 # report the symbols that are missing @since
+npx tiny-check-since <dir> --json          # machine readable report
+npx tiny-check-since <dir> --fix           # backfill the missing tags from git history
+npx tiny-check-since <dir> --fix --dry-run # show what --fix would change
+npx tiny-check-since <dir> --members       # also check class methods and accessors
+```
+
+The folder defaults to the current working directory, so the command works in any project, not
+only inside this repository.
+
+## How the version is resolved
+
+The version of a symbol is the first release tag that contains the commit that introduced it.
+This is the same rule described in
+[`@since` (Release Provenance)](../../../.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md).
+
+Class members follow one extra rule: a member can never be older than the class that owns it.
+When the member and the class were introduced by the same commit (or when the member is older
+than the class, which happens after a rename) the class version wins. A member that does not
+belong to any release yet receives the version being prepared, exactly like a top-level symbol.
+
+## Options
+
+| Option | Description |
+| :----- | :---------- |
+| `--cwd <dir>` | Folder to scan. Default: the current working directory. |
+| `--src <dir>` | Only scan this sub folder of `--cwd`. |
+| `--ext <list>` | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`. |
+| `--members` | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Class fields are ignored. |
+| `--fix` | Insert the missing tags using the git history. |
+| `--dry-run` | With `--fix`, report without writing anything. |
+| `--json` | Print the report as JSON. |
+| `--quiet` | Only print errors. |
+| `--no-color` | Disable ANSI colors. |
+| `--help`, `-h` | Show the help message. |
+| `--version`, `-v` | Show the version of the command. |
+
+## Opting a symbol in or out
+
+A declaration is only checked when it is part of the public API. When a symbol is not exported
+but still needs a `@since`, mark it with `@force-tiny-check-since` on the line above the
+declaration to force the check.
+
+## Exit codes
+
+| Code | Meaning |
+| :--: | :------ |
+| `0` | Every public symbol has a `@since` tag (or `--fix` wrote the missing ones). |
+| `1` | At least one symbol is missing `@since` (report mode only). |
+| `2` | The command could not run (not a git checkout, unreadable file, ...). |
+
+## In this repository
+
+```bash
+npm run check-since       # node src/v1/bin/checkSince.mjs src --members
+npm run check-since:fix   # backfill the missing tags from git history
+```
+
+`check-since` is part of `npm test`, and `npm run prettier` runs `check-since:fix` so a new
+symbol never reaches a commit without its provenance.

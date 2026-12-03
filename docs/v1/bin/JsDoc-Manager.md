@@ -1,0 +1,314 @@
+# JSDoc Manager (`tiny-jsdoc`) — Beta
+
+> **Beta.** The command is usable and tested, but the flags and the output format may
+> still change in a backwards incompatible way. `tiny-jsdoc --version` prints
+> `1.0.0-beta` while the beta lasts.
+
+`tiny-jsdoc` is the command line tool that keeps the JSDoc of the repository healthy. It parses every
+`/** ... */` block, lets you query them like a database and writes the result back without ever
+touching the code around the block.
+
+```bash
+npx tiny-jsdoc src list                 # every block under src/
+npx tiny-jsdoc src coverage --check     # fail the build when a declaration is undocumented
+npx tiny-jsdoc src search 'cache'       # free text search
+```
+
+## Why
+
+The repository has hundreds of public symbols and a `@since` on every one of them. Keeping that
+in sync by hand is error prone, so the manager treats the documentation as data: a block is a
+record, a tag is a field and every command is a query.
+
+## Argument order
+
+The path is optional and comes **first**; the command comes after it:
+
+```text
+tiny-jsdoc [path...] <command> [arguments] [options]
+```
+
+```bash
+tiny-jsdoc src list            # every block under src/
+tiny-jsdoc src coverage        # coverage of src/
+tiny-jsdoc src search 'cache'  # search inside src/
+tiny-jsdoc list                # no path: the current folder is used
+tiny-jsdoc src                 # no command: `list` is used
+```
+
+## Commands
+
+| Command | What it does |
+| :------ | :----------- |
+| `list` | Lists the blocks (default command). |
+| `search <text>` | Lists the blocks that contain `text`. |
+| `coverage` | Reports the declarations that have no JSDoc block. |
+| `add` | Adds a block above a declaration. |
+| `edit` | Adds, sets or removes tags. |
+| `remove` | Removes the matching blocks. |
+| `tags` | Counts how many times each tag is used. |
+| `templates` | Reports `@template` parameters that no type uses. |
+
+Every command accepts the same selection flags, so a query can be built once and reused.
+
+## Selecting blocks
+
+```bash
+# Free text, anywhere in the block
+npx tiny-jsdoc src list --text 'rate limit'
+
+# Blocks that have a tag
+npx tiny-jsdoc src list --tag deprecated
+
+# Blocks that have none of these tags
+npx tiny-jsdoc src list --missing-tag since --missing-tag example
+
+# Blocks without any tag at all
+npx tiny-jsdoc src list --no-tags
+
+# Blocks without a description and without tags
+npx tiny-jsdoc src list --empty
+
+# A single tag value
+npx tiny-jsdoc src list --tag-value 'param=callback'
+
+# A regular expression over the raw block
+npx tiny-jsdoc src list --regex 'TODO|FIXME'
+
+# Only files whose path contains a substring
+npx tiny-jsdoc src list --file libs/math
+```
+
+### Filtering by version
+
+`--since` accepts the same ranges as `semver`, without the dependency:
+
+```bash
+npx tiny-jsdoc src list --since '1.30.0'          # exactly 1.30.0
+npx tiny-jsdoc src list --since '>=1.20.0'        # 1.20.0 or newer
+npx tiny-jsdoc src list --since '^1.20.0'         # compatible with 1.20.0
+npx tiny-jsdoc src list --since '~1.20.0'         # patch releases of 1.20.x
+npx tiny-jsdoc src list --since '>=1.0.0 <2.0.0'  # intersection
+npx tiny-jsdoc src list --since '1.0.0 || 2.0.0'  # union
+```
+
+## Adding and editing
+
+Every mutation is a dry run until `--fix` is passed.
+
+```bash
+# Add a tag to every block that matches the query
+npx tiny-jsdoc src edit --text 'rate limit' --set 'since=1.31.0' --fix
+
+# Add a tag without replacing the existing ones
+npx tiny-jsdoc src edit --tag internal --add-tag 'deprecated' --fix
+
+# Remove a tag
+npx tiny-jsdoc src edit --missing-tag since --remove-tag todo --fix
+
+# Add a block above line 42
+npx tiny-jsdoc src/file.mjs add --line 42 \
+  --description 'Does the thing.' \
+  --add-tag 'since=1.31.0' --fix
+
+# Remove every block that matches
+npx tiny-jsdoc src remove --text 'obsolete' --fix
+```
+
+## Coverage
+
+`coverage` walks the AST-less declaration list and reports what has no block above it.
+
+```bash
+npx tiny-jsdoc src coverage
+npx tiny-jsdoc src coverage --check   # exit code 1 when something is missing
+npx tiny-jsdoc src coverage --json    # machine readable report
+```
+
+```
+src/v1/libs/math/TinyRateLimiter.mjs:42  method TinyRateLimiter.reset
+
+Documented  128/130 (98.5%)
+Missing     2
+Coverage    ████████████████████████ 98.5%
+```
+
+## `@template`
+
+`templates` reports a `@template` that no type of the block uses, which is almost always a
+leftover from a refactor:
+
+```bash
+npx tiny-jsdoc src templates
+```
+
+## Output
+
+Each result is printed as `file:start-end`, where `start` is the line of the opening
+`/**` and `end` the line of the closing `*/`:
+
+```text
+src/v1/libs/math/TinyRateLimiter.mjs:12-28 — A token bucket rate limiter.
+```
+
+Every command speaks three formats:
+
+```bash
+npx tiny-jsdoc src list              # text, colored when stdout is a TTY
+npx tiny-jsdoc src list --json       # JSON
+npx tiny-jsdoc src list --markdown   # Markdown, one fenced block per match
+```
+
+## Exit codes
+
+| Code | Meaning |
+| :--: | :------ |
+| `0` | Success. |
+| `1` | `--check` found something, or no file matched. |
+| `2` | The command could not run (bad arguments, unreadable file, ...). |
+
+## Programmatic API
+
+The command is a thin layer on top of a small, dependency-free API. Import it from
+`tiny-essentials/jsdoc` (or from `src/v1/bin/jsdoc/index.mjs` inside this repository):
+
+```js
+import { JsdocManager, load, parseSource } from 'tiny-essentials/jsdoc';
+```
+
+### Quick start
+
+```js
+import { load } from 'tiny-essentials/jsdoc';
+
+const manager = await load(['src']);
+
+console.log(manager.query({ tag: ['param'] }).length);
+console.log(manager.coverage().summary);
+```
+
+### `load(targets?, options?)`
+
+Creates a [`JsdocManager`](#jsdocmanager) and loads every file that matches `targets`
+(a file, a folder or a glob). Without `targets` the current folder is used.
+
+```js
+const manager = await load('src');
+const other = await load(['src', 'build'], { cwd: process.cwd() });
+```
+
+### `parseSource(source, file?)`
+
+Parses a string without touching the file system. Useful for tests and for a language
+server.
+
+```js
+import { parseSource } from 'tiny-essentials/jsdoc';
+
+const parsed = parseSource('/** Hi. */
+export function a() {}');
+console.log(parsed.blocks[0].description); // "Hi."
+```
+
+### `JsdocManager`
+
+| Member | Description |
+| :----- | :---------- |
+| `load(targets?)` | Loads the files. Returns the manager. |
+| `reload(file)` | Re-reads a single file from the disk. |
+| `parsed` | `ParsedFile[]` with the current state. |
+| `query(query?)` | Blocks that match the query. |
+| `matches(block, query)` | Tests a single block. |
+| `tags(query?)` | `[{ tag, count }]`, most used first. |
+| `coverage(options?)` | `{ summary, missing }`. |
+| `templates()` | `@template` parameters that no type uses. |
+| `edit(query, operations, options?)` | Applies tag operations. Returns how many blocks changed. |
+| `remove(query)` | Removes the matching blocks. Returns how many were removed. |
+| `add({ file, line, description, tags })` | Inserts a block above `line`. |
+| `changed()` | Files whose source changed since `load()`. |
+| `save({ dryRun })` | Writes the changed files. Returns the paths. |
+| `source(file)` | Current source of a file. |
+
+### Editing
+
+Nothing is written until `save()` is called, and `save({ dryRun: true })` returns the
+files that *would* change:
+
+```js
+const manager = await load(['src']);
+
+// Add @since to every block that does not have one.
+manager.edit({ missingTag: ['since'] }, [
+  { op: 'set', tag: 'since', description: '1.31.0' },
+]);
+
+// Remove the blocks that only say "deprecated".
+manager.remove({ text: 'deprecated' });
+
+// Insert a block above line 42 of a file.
+manager.add({
+  file: 'src/foo.mjs',
+  line: 42,
+  description: 'Does the thing.',
+  tags: [{ tag: 'since', description: '1.31.0' }],
+});
+
+console.log(manager.changed()); // files that would change
+await manager.save();          // write them
+```
+
+### Low level building blocks
+
+Every helper is exported, so a consumer can use only the part it needs:
+
+```js
+import {
+  parseFile,     // (file, source) => ParsedFile
+  matches,       // (block, query) => boolean
+  renderBlock,   // ({ indent, description, tags }) => string
+  applyTagOperations,
+  collectDeclarations,
+  satisfies,     // (version, range) => boolean
+  resolveFiles,
+} from 'tiny-essentials/jsdoc';
+```
+
+### Query object
+
+The query object is the same one the CLI builds from the flags:
+
+```js
+manager.query({
+  text: 'cache',              // free text
+  tag: ['param'],             // every tag must be present
+  anyTag: ['deprecated'],     // at least one must be present
+  missingTag: ['since'],      // none may be present
+  noTags: false,              // block has no tags at all
+  empty: false,               // no description and no tags
+  hasDescription: true,       // has (or has no) description
+  since: '>=1.20.0 <2.0.0',  // version range for @since
+  tagValue: ['param=name'],   // tag contains the value
+  regex: 'TODO|FIXME',        // regular expression over the raw block
+  file: 'libs/math',          // path filter
+});
+```
+
+## Architecture
+
+The command is a thin dispatcher; each responsibility lives in its own file under
+[`src/v1/bin/jsdoc/`](../../src/v1/bin/jsdoc):
+
+| File | Responsibility |
+| :--- | :------------- |
+| `constants.mjs` | Tags, extensions and folders that are never scanned. |
+| `parser.mjs` | Turns a file into a list of JSDoc blocks. |
+| `files.mjs` | Resolves the paths and walks the tree. |
+| `filter.mjs` | The query engine used by every command. |
+| `writer.mjs` | Safe rewriting of a block. |
+| `coverage.mjs` | Finds the declarations without a block. |
+| `report.mjs` | Text, JSON and Markdown output. |
+| `cli.mjs` | The commands themselves. |
+
+Because the parser keeps the absolute offset of every block, a write is always a `slice` of the
+original string: the code around the block is never re-printed, so formatting, comments and
+line endings survive untouched.
