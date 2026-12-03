@@ -38,16 +38,16 @@ tiny-jsdoc src                 # no command: `list` is used
 
 ## Commands
 
-| Command | What it does |
-| :------ | :----------- |
-| `list` | Lists the blocks (default command). |
-| `search <text>` | Lists the blocks that contain `text`. |
-| `coverage` | Reports the declarations that have no JSDoc block. |
-| `add` | Adds a block above a declaration. |
-| `edit` | Adds, sets or removes tags. |
-| `remove` | Removes the matching blocks. |
-| `tags` | Counts how many times each tag is used. |
-| `templates` | Reports `@template` parameters that no type uses. |
+| Command         | What it does                                       |
+| :-------------- | :------------------------------------------------- |
+| `list`          | Lists the blocks (default command).                |
+| `search <text>` | Lists the blocks that contain `text`.              |
+| `coverage`      | Reports the declarations that have no JSDoc block. |
+| `add`           | Adds a block above a declaration.                  |
+| `edit`          | Adds, sets or removes tags.                        |
+| `remove`        | Removes the matching blocks.                       |
+| `tags`          | Counts how many times each tag is used.            |
+| `templates`     | Reports `@template` parameters that no type uses.  |
 
 Every command accepts the same selection flags, so a query can be built once and reused.
 
@@ -161,11 +161,11 @@ npx tiny-jsdoc src list --markdown   # Markdown, one fenced block per match
 
 ## Exit codes
 
-| Code | Meaning |
-| :--: | :------ |
-| `0` | Success. |
-| `1` | `--check` found something, or no file matched. |
-| `2` | The command could not run (bad arguments, unreadable file, ...). |
+| Code | Meaning                                                          |
+| :--: | :--------------------------------------------------------------- |
+| `0`  | Success.                                                         |
+| `1`  | `--check` found something, or no file matched.                   |
+| `2`  | The command could not run (bad arguments, unreadable file, ...). |
 
 ## Programmatic API
 
@@ -212,35 +212,33 @@ console.log(parsed.blocks[0].description); // "Hi."
 
 ### `JsdocManager`
 
-| Member | Description |
-| :----- | :---------- |
-| `load(targets?)` | Loads the files. Returns the manager. |
-| `reload(file)` | Re-reads a single file from the disk. |
-| `parsed` | `ParsedFile[]` with the current state. |
-| `query(query?)` | Blocks that match the query. |
-| `matches(block, query)` | Tests a single block. |
-| `tags(query?)` | `[{ tag, count }]`, most used first. |
-| `coverage(options?)` | `{ summary, missing }`. |
-| `templates()` | `@template` parameters that no type uses. |
-| `edit(query, operations, options?)` | Applies tag operations. Returns how many blocks changed. |
-| `remove(query)` | Removes the matching blocks. Returns how many were removed. |
-| `add({ file, line, description, tags })` | Inserts a block above `line`. |
-| `changed()` | Files whose source changed since `load()`. |
-| `save({ dryRun })` | Writes the changed files. Returns the paths. |
-| `source(file)` | Current source of a file. |
+| Member                                   | Description                                                 |
+| :--------------------------------------- | :---------------------------------------------------------- |
+| `load(targets?)`                         | Loads the files. Returns the manager.                       |
+| `reload(file)`                           | Re-reads a single file from the disk.                       |
+| `parsed`                                 | `ParsedFile[]` with the current state.                      |
+| `query(query?)`                          | Blocks that match the query.                                |
+| `matches(block, query)`                  | Tests a single block.                                       |
+| `tags(query?)`                           | `[{ tag, count }]`, most used first.                        |
+| `coverage(options?)`                     | `{ summary, missing }`.                                     |
+| `templates()`                            | `@template` parameters that no type uses.                   |
+| `edit(query, operations, options?)`      | Applies tag operations. Returns how many blocks changed.    |
+| `remove(query)`                          | Removes the matching blocks. Returns how many were removed. |
+| `add({ file, line, description, tags })` | Inserts a block above `line`.                               |
+| `changed()`                              | Files whose source changed since `load()`.                  |
+| `save({ dryRun })`                       | Writes the changed files. Returns the paths.                |
+| `source(file)`                           | Current source of a file.                                   |
 
 ### Editing
 
 Nothing is written until `save()` is called, and `save({ dryRun: true })` returns the
-files that *would* change:
+files that _would_ change:
 
 ```js
 const manager = await load(['src']);
 
 // Add @since to every block that does not have one.
-manager.edit({ missingTag: ['since'] }, [
-  { op: 'set', tag: 'since', description: '1.31.0' },
-]);
+manager.edit({ missingTag: ['since'] }, [{ op: 'set', tag: 'since', description: '1.31.0' }]);
 
 // Remove the blocks that only say "deprecated".
 manager.remove({ text: 'deprecated' });
@@ -254,7 +252,7 @@ manager.add({
 });
 
 console.log(manager.changed()); // files that would change
-await manager.save();          // write them
+await manager.save(); // write them
 ```
 
 ### Low level building blocks
@@ -263,12 +261,12 @@ Every helper is exported, so a consumer can use only the part it needs:
 
 ```js
 import {
-  parseFile,     // (file, source) => ParsedFile
-  matches,       // (block, query) => boolean
-  renderBlock,   // ({ indent, description, tags }) => string
+  parseFile, // (file, source) => ParsedFile
+  matches, // (block, query) => boolean
+  renderBlock, // ({ indent, description, tags }) => string
   applyTagOperations,
   collectDeclarations,
-  satisfies,     // (version, range) => boolean
+  satisfies, // (version, range) => boolean
   resolveFiles,
 } from 'tiny-essentials/jsdoc';
 ```
@@ -279,35 +277,35 @@ The query object is the same one the CLI builds from the flags:
 
 ```js
 manager.query({
-  text: 'cache',              // free text
-  tag: ['param'],             // every tag must be present
-  anyTag: ['deprecated'],     // at least one must be present
-  missingTag: ['since'],      // none may be present
-  noTags: false,              // block has no tags at all
-  empty: false,               // no description and no tags
-  hasDescription: true,       // has (or has no) description
-  since: '>=1.20.0 <2.0.0',  // version range for @since
-  tagValue: ['param=name'],   // tag contains the value
-  regex: 'TODO|FIXME',        // regular expression over the raw block
-  file: 'libs/math',          // path filter
+  text: 'cache', // free text
+  tag: ['param'], // every tag must be present
+  anyTag: ['deprecated'], // at least one must be present
+  missingTag: ['since'], // none may be present
+  noTags: false, // block has no tags at all
+  empty: false, // no description and no tags
+  hasDescription: true, // has (or has no) description
+  since: '>=1.20.0 <2.0.0', // version range for @since
+  tagValue: ['param=name'], // tag contains the value
+  regex: 'TODO|FIXME', // regular expression over the raw block
+  file: 'libs/math', // path filter
 });
 ```
 
 ## Architecture
 
 The command is a thin dispatcher; each responsibility lives in its own file under
-[`src/v1/bin/jsdoc/`](../../src/v1/bin/jsdoc):
+[`src/v1/bin/jsdoc/`](../../../src/v1/bin/jsdoc):
 
-| File | Responsibility |
-| :--- | :------------- |
+| File            | Responsibility                                       |
+| :-------------- | :--------------------------------------------------- |
 | `constants.mjs` | Tags, extensions and folders that are never scanned. |
-| `parser.mjs` | Turns a file into a list of JSDoc blocks. |
-| `files.mjs` | Resolves the paths and walks the tree. |
-| `filter.mjs` | The query engine used by every command. |
-| `writer.mjs` | Safe rewriting of a block. |
-| `coverage.mjs` | Finds the declarations without a block. |
-| `report.mjs` | Text, JSON and Markdown output. |
-| `cli.mjs` | The commands themselves. |
+| `parser.mjs`    | Turns a file into a list of JSDoc blocks.            |
+| `files.mjs`     | Resolves the paths and walks the tree.               |
+| `filter.mjs`    | The query engine used by every command.              |
+| `writer.mjs`    | Safe rewriting of a block.                           |
+| `coverage.mjs`  | Finds the declarations without a block.              |
+| `report.mjs`    | Text, JSON and Markdown output.                      |
+| `cli.mjs`       | The commands themselves.                             |
 
 Because the parser keeps the absolute offset of every block, a write is always a `slice` of the
 original string: the code around the block is never re-printed, so formatting, comments and

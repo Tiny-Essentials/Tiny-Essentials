@@ -19,19 +19,26 @@ The package ships executable commands. They run through `npx`, no global install
   static methods you use into your project, tracing every internal dependency. **Only for
   people publishing a module or library** — an application should import the package
   normally.
-- `tiny-verify-hash <referenceDir> <targetDir>`: compares two folders file by file.
-- `tiny-check-exports [dir]`: fails when a path in `package.json#exports` does not exist.
-- `tiny-check-since [dir]`: reports or backfills the `@since` tag of every public symbol.
-- `tiny-remove-since [dir]`: strips every `@since` tag, so the pipeline can be replayed.
+- [`tiny-verify-hash`](./docs/v1/bin/VerifyHash.md) `<referenceDir> <targetDir>`: compares
+  two folders file by file.
+- [`tiny-check-exports`](./docs/v1/bin/CheckExports.md) `[dir]`: fails when a path in
+  `package.json#exports` does not exist.
+- [`tiny-check-since`](./docs/v1/bin/CheckSince.md) `[dir]`: reports or backfills the
+  `@since` tag of every public symbol.
+- [`tiny-remove-since`](./docs/v1/bin/RemoveSince.md) `[dir]`: strips every `@since` tag,
+  so the pipeline can be replayed.
+- [`tiny-jsdoc`](./docs/v1/bin/JsDoc-Manager.md) `[path...] <command>`: queries, edits and
+  reports the JSDoc blocks of a tree.
 
-`tiny-check-exports`, `tiny-check-since` and `tiny-remove-since` default to the current
-directory.
+`tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-check-since`,
+`tiny-remove-since` and `tiny-jsdoc` default to the current directory.
 
 ```bash
 npx tiny-essentials-fork basics/array
 npx tiny-verify-hash ../clone/dist ./dist
 npx tiny-check-exports
 npx tiny-check-since --members
+npx tiny-jsdoc src coverage --check
 ```
 
 ## Generated for consumers

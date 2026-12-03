@@ -113,6 +113,7 @@ const CLI_METADATA = {
     audience:
       'Useful in **any** project. Applications use it to prove that two builds are identical; ' +
       'libraries use it to check a published artifact against the local build.',
+    docs: 'docs/v1/bin/VerifyHash.md',
     examples: [
       {
         comment: 'Compare a reference clone with the local build',
@@ -134,6 +135,7 @@ const CLI_METADATA = {
     audience:
       'Useful in **any** project that publishes a `package.json#exports` map. Run it after the ' +
       'build to catch a path that was renamed or never emitted.',
+    docs: 'docs/v1/bin/CheckExports.md',
     examples: [
       { comment: 'Validate the current project', command: 'npx tiny-check-exports' },
       { comment: 'Validate another folder', command: 'npx tiny-check-exports ./packages/api' },
@@ -150,6 +152,7 @@ const CLI_METADATA = {
     audience:
       'Useful in **any** project that publishes a versioned API. Applications use it to keep a ' +
       'changelog honest; libraries use it to document when each symbol first appeared.',
+    docs: 'docs/v1/bin/CheckSince.md',
     examples: [
       { comment: 'Report the symbols without @since', command: 'npx tiny-check-since' },
       { comment: 'Backfill from the git history', command: 'npx tiny-check-since --fix' },
@@ -169,9 +172,33 @@ const CLI_METADATA = {
     audience:
       'Useful in **any** project that adopted the `@since` convention and needs to rebuild the ' +
       'tags from the git history.',
+    docs: 'docs/v1/bin/RemoveSince.md',
     examples: [
       { comment: 'Show what would be removed', command: 'npx tiny-remove-since --dry-run' },
       { comment: 'Remove every tag', command: 'npx tiny-remove-since' },
+    ],
+  },
+  'tiny-jsdoc': {
+    summary: 'Query, edit and report the JSDoc blocks of a tree as if they were a database.',
+    usage: 'npx tiny-jsdoc [path...] <command> [arguments] [options]',
+    description:
+      'Parses every `/** ... */` block of a tree and exposes it as a queryable collection: list, ' +
+      'search, coverage, tags and templates. Mutations are dry runs until `--fix` is passed, and ' +
+      'the writer only rewrites the block, never the code around it.',
+    audience:
+      'Useful in **any** project that documents its public API with JSDoc. Applications use it to ' +
+      'find the undocumented declarations; libraries use it to keep `@since` and `@param` honest.',
+    docs: 'docs/v1/bin/JsDoc-Manager.md',
+    examples: [
+      { comment: 'List every block under src/', command: 'npx tiny-jsdoc src list' },
+      {
+        comment: 'Fail the build when a declaration is undocumented',
+        command: 'npx tiny-jsdoc src coverage --check',
+      },
+      {
+        comment: 'Filter by the release that introduced the symbol',
+        command: 'npx tiny-jsdoc src list --since ">=1.30.0"',
+      },
     ],
   },
 };

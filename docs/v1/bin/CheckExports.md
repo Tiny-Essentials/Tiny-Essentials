@@ -17,15 +17,15 @@ used in CI and in a `prepublishOnly` hook.
 
 ## Options
 
-| Option | Description |
-| :----- | :---------- |
-| `--cwd <dir>` | Folder that contains the `package.json`. Default: the current directory. |
-| `--package <file>` | `package.json` to read. Default: `<cwd>/package.json`. |
-| `--json` | Print the report as JSON. |
-| `--quiet` | Only print errors. |
-| `--no-color` | Disable ANSI colors. |
-| `--help`, `-h` | Show the help message. |
-| `--version`, `-v` | Show the version of the command. |
+| Option             | Description                                                              |
+| :----------------- | :----------------------------------------------------------------------- |
+| `--cwd <dir>`      | Folder that contains the `package.json`. Default: the current directory. |
+| `--package <file>` | `package.json` to read. Default: `<cwd>/package.json`.                   |
+| `--json`           | Print the report as JSON.                                                |
+| `--quiet`          | Only print errors.                                                       |
+| `--no-color`       | Disable ANSI colors.                                                     |
+| `--help`, `-h`     | Show the help message.                                                   |
+| `--version`, `-v`  | Show the version of the command.                                         |
 
 The folder is optional and defaults to the current working directory, so the command behaves the
 same whether it runs from the repository root or from a sub-package.
@@ -41,11 +41,11 @@ npx tiny-check-exports --json > export-report.json
 
 ## Exit codes
 
-| Code | Meaning |
-| :--: | :------ |
-| `0` | Every path in `exports` exists. |
-| `1` | At least one path is missing or invalid. |
-| `2` | The command could not run (no `package.json`, unreadable file, ...). |
+| Code | Meaning                                                              |
+| :--: | :------------------------------------------------------------------- |
+| `0`  | Every path in `exports` exists.                                      |
+| `1`  | At least one path is missing or invalid.                             |
+| `2`  | The command could not run (no `package.json`, unreadable file, ...). |
 
 ## In this repository
 

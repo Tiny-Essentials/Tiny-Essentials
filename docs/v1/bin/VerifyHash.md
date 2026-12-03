@@ -31,27 +31,27 @@ is never part of the published output. Minified bundles (`*.min.js`) are ignored
 
 ## Options
 
-| Option | Description |
-| :----- | :---------- |
-| `--algorithm <name>` | Hash algorithm. Default: `sha256`. |
-| `--ignore <glob>` | Skip paths matching the glob (repeatable). |
-| `--include-min-js` | Also compare `*.min.js` files (ignored by default). |
-| `--concurrency <n>` | How many files are hashed in parallel. Default: `8`. |
-| `--context <n>` | Bytes shown around the first binary difference. Default: `24`. |
-| `--context-lines <n>` | Lines of context in the text diff. Default: `3`. |
-| `--no-diff` | Do not inspect the file contents, only compare the hashes. |
-| `--json` | Print the report as JSON. |
-| `--quiet` | Only print the summary and the problems. |
-| `--no-color` | Disable ANSI colors. |
-| `--help`, `-h` | Show the help message. |
+| Option                | Description                                                    |
+| :-------------------- | :------------------------------------------------------------- |
+| `--algorithm <name>`  | Hash algorithm. Default: `sha256`.                             |
+| `--ignore <glob>`     | Skip paths matching the glob (repeatable).                     |
+| `--include-min-js`    | Also compare `*.min.js` files (ignored by default).            |
+| `--concurrency <n>`   | How many files are hashed in parallel. Default: `8`.           |
+| `--context <n>`       | Bytes shown around the first binary difference. Default: `24`. |
+| `--context-lines <n>` | Lines of context in the text diff. Default: `3`.               |
+| `--no-diff`           | Do not inspect the file contents, only compare the hashes.     |
+| `--json`              | Print the report as JSON.                                      |
+| `--quiet`             | Only print the summary and the problems.                       |
+| `--no-color`          | Disable ANSI colors.                                           |
+| `--help`, `-h`        | Show the help message.                                         |
 
 ## Exit codes
 
-| Code | Meaning |
-| :--: | :------ |
-| `0` | Every file is identical. |
-| `1` | At least one file is different, missing or extra. |
-| `2` | Invalid usage or I/O error. |
+| Code | Meaning                                           |
+| :--: | :------------------------------------------------ |
+| `0`  | Every file is identical.                          |
+| `1`  | At least one file is different, missing or extra. |
+| `2`  | Invalid usage or I/O error.                       |
 
 ## In this repository
 

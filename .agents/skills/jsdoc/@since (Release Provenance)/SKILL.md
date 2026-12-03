@@ -133,7 +133,7 @@ something is missing and `2` when the command could not run.
 | Option         | Meaning                                                              |
 | :------------- | :------------------------------------------------------------------- |
 | `--cwd <dir>`  | Folder to scan. Default: `process.cwd()`.                            |
-| `--src <dir>`  | Source folder inside `--cwd`. Default: `src`, or the root.           |
+| `--src <dir>`  | Source folder inside `--cwd`. Default: the whole `--cwd` folder.     |
 | `--ext <list>` | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.          |
 | `--members`    | Also check the functions declared inside classes.                     |
 | `--fix`        | Insert the missing tags using the git history.                       |

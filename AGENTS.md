@@ -82,13 +82,17 @@ compiled by their own project ([`src/v1/bin/tsconfig.json`](./src/v1/bin/tsconfi
 package. They are **excluded** from the root `tsconfig.json` and from the Rollup input
 (they use top-level `await`, which the CJS bundle cannot represent).
 
-| Binary               | Source                            | Published as                  |
-| :------------------- | :-------------------------------- | :---------------------------- |
-| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` |
-| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   |
-| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        |
-| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  |
-| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   |
+| Binary               | Source                            | Published as                   | Docs                                                             |
+| :------------------- | :-------------------------------- | :----------------------------- | :--------------------------------------------------------------- |
+| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md)   |
+| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)       |
+| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md) |
+| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md)     |
+| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)       |
+
+The consumer facing page of every command lives in [`docs/v1/bin/`](./docs/v1/bin) and is
+indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). `TinyFork.mjs` is
+the only binary kept outside `src/`, so its page is [`docs/TinyFork.md`](./docs/TinyFork.md).
 
 ---
 
@@ -220,7 +224,7 @@ await manager.save();
 The implementation lives in [`src/v1/bin/jsdoc/`](./src/v1/bin/jsdoc): `parser.mjs`, `filter.mjs`,
 `writer.mjs`, `coverage.mjs`, `report.mjs`, `files.mjs`, `version.mjs`, `args.mjs`,
 `api.mjs` (the programmatic API) and `cli.mjs` (the commands). Full guide in
-[`docs/v1/jsdoc-manager.md`](./docs/v1/jsdoc-manager.md).
+[`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md).
 
 ---
 

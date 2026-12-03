@@ -22,7 +22,7 @@ only inside this repository.
 
 The version of a symbol is the first release tag that contains the commit that introduced it.
 This is the same rule described in
-[`@since` (Release Provenance)](../../../.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md).
+[`@since` (Release Provenance)](<../../../.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
 
 Class members follow one extra rule: a member can never be older than the class that owns it.
 When the member and the class were introduced by the same commit (or when the member is older
@@ -31,19 +31,19 @@ belong to any release yet receives the version being prepared, exactly like a to
 
 ## Options
 
-| Option | Description |
-| :----- | :---------- |
-| `--cwd <dir>` | Folder to scan. Default: the current working directory. |
-| `--src <dir>` | Only scan this sub folder of `--cwd`. |
-| `--ext <list>` | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`. |
-| `--members` | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Class fields are ignored. |
-| `--fix` | Insert the missing tags using the git history. |
-| `--dry-run` | With `--fix`, report without writing anything. |
-| `--json` | Print the report as JSON. |
-| `--quiet` | Only print errors. |
-| `--no-color` | Disable ANSI colors. |
-| `--help`, `-h` | Show the help message. |
-| `--version`, `-v` | Show the version of the command. |
+| Option            | Description                                                                                                                                                |
+| :---------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--cwd <dir>`     | Folder to scan. Default: the current working directory.                                                                                                    |
+| `--src <dir>`     | Only scan this sub folder of `--cwd`.                                                                                                                      |
+| `--ext <list>`    | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.                                                                                        |
+| `--members`       | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Class fields are ignored. |
+| `--fix`           | Insert the missing tags using the git history.                                                                                                             |
+| `--dry-run`       | With `--fix`, report without writing anything.                                                                                                             |
+| `--json`          | Print the report as JSON.                                                                                                                                  |
+| `--quiet`         | Only print errors.                                                                                                                                         |
+| `--no-color`      | Disable ANSI colors.                                                                                                                                       |
+| `--help`, `-h`    | Show the help message.                                                                                                                                     |
+| `--version`, `-v` | Show the version of the command.                                                                                                                           |
 
 ## Opting a symbol in or out
 
@@ -53,11 +53,11 @@ declaration to force the check.
 
 ## Exit codes
 
-| Code | Meaning |
-| :--: | :------ |
-| `0` | Every public symbol has a `@since` tag (or `--fix` wrote the missing ones). |
-| `1` | At least one symbol is missing `@since` (report mode only). |
-| `2` | The command could not run (not a git checkout, unreadable file, ...). |
+| Code | Meaning                                                                     |
+| :--: | :-------------------------------------------------------------------------- |
+| `0`  | Every public symbol has a `@since` tag (or `--fix` wrote the missing ones). |
+| `1`  | At least one symbol is missing `@since` (report mode only).                 |
+| `2`  | The command could not run (not a git checkout, unreadable file, ...).       |
 
 ## In this repository
 

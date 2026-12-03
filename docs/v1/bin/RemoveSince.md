@@ -18,22 +18,22 @@ The folder defaults to the current working directory.
 
 ## Options
 
-| Option | Description |
-| :----- | :---------- |
-| `--cwd <dir>` | Folder to scan. Default: the current working directory. |
-| `--src <dir>` | Only scan this sub folder of `--cwd`. |
-| `--ext <list>` | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`. |
-| `--dry-run` | Report without writing anything. |
-| `--quiet` | Only print errors. |
-| `--help`, `-h` | Show the help message. |
-| `--version`, `-v` | Show the version of the command. |
+| Option            | Description                                                         |
+| :---------------- | :------------------------------------------------------------------ |
+| `--cwd <dir>`     | Folder to scan. Default: the current working directory.             |
+| `--src <dir>`     | Only scan this sub folder of `--cwd`.                               |
+| `--ext <list>`    | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`. |
+| `--dry-run`       | Report without writing anything.                                    |
+| `--quiet`         | Only print errors.                                                  |
+| `--help`, `-h`    | Show the help message.                                              |
+| `--version`, `-v` | Show the version of the command.                                    |
 
 ## Exit codes
 
-| Code | Meaning |
-| :--: | :------ |
-| `0` | Every tag was removed (or there was nothing to remove). |
-| `2` | The command could not run (unreadable file, ...). |
+| Code | Meaning                                                 |
+| :--: | :------------------------------------------------------ |
+| `0`  | Every tag was removed (or there was nothing to remove). |
+| `2`  | The command could not run (unreadable file, ...).       |
 
 ## In this repository
 
