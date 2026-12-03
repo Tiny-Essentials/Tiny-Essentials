@@ -136,18 +136,18 @@ Customizable config object for controlling every aspect of the generation proces
 ## 🏗️ Constructor
 
 ```js
-new UltraRandomMsgGen(config = {})
+new UltraRandomMsgGen((config = {}));
 ```
 
 ### Arguments:
 
-* `config`: A partial or full `MsgGenConfig` object to customize generation behavior.
+- `config`: A partial or full `MsgGenConfig` object to customize generation behavior.
 
 ### Behavior:
 
-* Initializes internal configuration with defaults.
-* Validates all config types and values (length ranges, emoji placement, etc.).
-* Automatically loads default words, emojis, and grammar unless overridden.
+- Initializes internal configuration with defaults.
+- Validates all config types and values (length ranges, emoji placement, etc.).
+- Automatically loads default words, emojis, and grammar unless overridden.
 
 > ✨ This constructor sets up everything needed for cute, chaotic, or naturally structured nonsense generation!
 
@@ -157,10 +157,11 @@ new UltraRandomMsgGen(config = {})
 
 Merge new configuration values into the current generator settings.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `newConfig` *(Object)* — Partial config overrides.
-* **Returns:** `UltraRandomMsgGen` — The instance (for chaining).
+  - `newConfig` _(Object)_ — Partial config overrides.
+
+- **Returns:** `UltraRandomMsgGen` — The instance (for chaining).
 
 ---
 
@@ -170,79 +171,79 @@ These methods let you manage the grammar templates and word lists for sentence g
 
 ### Template Methods
 
-* **`setGrammarTemplates(...templates)`**
+- **`setGrammarTemplates(...templates)`**
   Replace the entire list of sentence templates.
-  *Accepts multiple strings or arrays of strings.*
+  _Accepts multiple strings or arrays of strings._
 
-* **`addGrammarTemplates(...templates)`**
+- **`addGrammarTemplates(...templates)`**
   Append new sentence templates to the existing list.
 
-* **`removeGrammarTemplates(...templates)`**
+- **`removeGrammarTemplates(...templates)`**
   Remove specific templates from the list.
 
 ---
 
 ### Noun Methods
 
-* **`setGrammarNouns(...nouns)`**
+- **`setGrammarNouns(...nouns)`**
   Replace the list of nouns.
 
-* **`addGrammarNouns(...nouns)`**
+- **`addGrammarNouns(...nouns)`**
   Add new nouns to the list.
 
-* **`removeGrammarNouns(...nouns)`**
+- **`removeGrammarNouns(...nouns)`**
   Remove specific nouns from the list.
 
 ---
 
 ### Verb Methods
 
-* **`setGrammarVerbs(...verbs)`**
+- **`setGrammarVerbs(...verbs)`**
   Replace the list of verbs.
 
-* **`addGrammarVerbs(...verbs)`**
+- **`addGrammarVerbs(...verbs)`**
   Add new verbs.
 
-* **`removeGrammarVerbs(...verbs)`**
+- **`removeGrammarVerbs(...verbs)`**
   Remove verbs from the list.
 
 ---
 
 ### Adjective Methods
 
-* **`setGrammarAdjectives(...adjectives)`**
+- **`setGrammarAdjectives(...adjectives)`**
   Replace the list of adjectives.
 
-* **`addGrammarAdjectives(...adjectives)`**
+- **`addGrammarAdjectives(...adjectives)`**
   Add adjectives.
 
-* **`removeGrammarAdjectives(...adjectives)`**
+- **`removeGrammarAdjectives(...adjectives)`**
   Remove adjectives.
 
 ---
 
 ## 🗣️ Word Set Management
 
-* **`setWords(...words)`**
+- **`setWords(...words)`**
   Replace the entire word set used in readable/mixed modes.
 
-* **`addWords(...words)`**
+- **`addWords(...words)`**
   Add new words to the existing word set.
 
-* **`removeWords(...words)`**
+- **`removeWords(...words)`**
   Remove specific words from the word set.
 
 ---
 
 ## 😄 Emoji Set Management
 
-* **`setEmojis(...emojis)`**
+- **`setEmojis(...emojis)`**
   Replace the emoji set used in generation.
 
-* **`addEmojis(...emojis)`**
+- **`addEmojis(...emojis)`**
   Add emojis to the current emoji set.
 
-* **`removeEmojis(...emojis)`**
+- **`removeEmojis(...emojis)`**
   Remove emojis from the current set.
 
 ---
@@ -253,12 +254,13 @@ These methods let you manage the grammar templates and word lists for sentence g
 
 Returns a random element from the given array.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `array` *(string\[])* — Array to pick from.
-* **Returns:**
+  - `array` _(string\[])_ — Array to pick from.
 
-  * *(string)* Random element.
+- **Returns:**
+
+  - _(string)_ Random element.
 
 ---
 
@@ -267,9 +269,9 @@ Returns a random element from the given array.
 Generates a single random chunk of content based on the current mode and settings.
 Chunks can be words, emojis, symbols, numbers, or full sentences (in natural mode).
 
-* **Returns:**
+- **Returns:**
 
-  * *(string)* Random chunk.
+  - _(string)_ Random chunk.
 
 ---
 
@@ -277,9 +279,9 @@ Chunks can be words, emojis, symbols, numbers, or full sentences (in natural mod
 
 Generates a natural-language sentence by filling placeholders (`{noun}`, `{verb}`, `{adj}`) in a random template.
 
-* **Returns:**
+- **Returns:**
 
-  * *(string)* Generated sentence.
+  - _(string)_ Generated sentence.
 
 ---
 
@@ -288,13 +290,14 @@ Generates a natural-language sentence by filling placeholders (`{noun}`, `{verb}
 Generates a single line of text aiming for `targetLength` characters, applying spacing, casing, and emoji placement rules.
 Avoids repeated words if configured.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `targetLength` *(number)* — Desired character length.
-  * `seenWords` *(Set<string>)* — Tracks used words to avoid repeats.
-* **Returns:**
+  - `targetLength` _(number)_ — Desired character length.
+  - `seenWords` _(Set<string>)_ — Tracks used words to avoid repeats.
 
-  * *(string)* Generated line.
+- **Returns:**
+
+  - _(string)_ Generated line.
 
 ---
 
@@ -302,12 +305,13 @@ Avoids repeated words if configured.
 
 Generates multiple lines that together reach approximately `totalLength` characters, building a paragraph.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `totalLength` *(number)* — Desired paragraph length in characters.
-* **Returns:**
+  - `totalLength` _(number)_ — Desired paragraph length in characters.
 
-  * *(string\[])* Array of generated lines.
+- **Returns:**
+
+  - _(string\[])_ Array of generated lines.
 
 ---
 
@@ -318,6 +322,6 @@ Generates multiple lines that together reach approximately `totalLength` charact
 Generates the final message string using all configured rules.
 May return a multi-paragraph text if paragraph config is set.
 
-* **Returns:**
+- **Returns:**
 
-  * *(string)* The full generated message.
+  - _(string)_ The full generated message.

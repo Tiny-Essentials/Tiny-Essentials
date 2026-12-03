@@ -25,10 +25,10 @@
 
 ## ✨ Highlights
 
-* **Token first** — colors, spacing, radii, shadows and typography live in overridable Sass maps.
-* **CSS custom properties** — every token is also exposed as a `--ui-*` variable, so runtime theming is a one-liner.
-* **Light and dark** — both themes are generated from the same source of truth.
-* **Optional plugins** — ghost buttons, contrast buttons, cube icon, sphere pulse and a background grid.
+- **Token first** — colors, spacing, radii, shadows and typography live in overridable Sass maps.
+- **CSS custom properties** — every token is also exposed as a `--ui-*` variable, so runtime theming is a one-liner.
+- **Light and dark** — both themes are generated from the same source of truth.
+- **Optional plugins** — ghost buttons, contrast buttons, cube icon, sphere pulse and a background grid.
 
 ---
 

@@ -54,15 +54,15 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 📖 Reads and parses a JSON file.
 
-* Throws an error if the file doesn't exist or contains invalid JSON.
-* Async version: `readJsonFileAsync`.
+- Throws an error if the file doesn't exist or contains invalid JSON.
+- Async version: `readJsonFileAsync`.
 
 ### `writeJsonFile(filePath: string, data: any, spaces: number = 2): void`
 
 💾 Saves a JavaScript object as a formatted JSON file.
 
-* Automatically creates the directory if it doesn't exist.
-* Async version: `writeJsonFileAsync`.
+- Automatically creates the directory if it doesn't exist.
+- Async version: `writeJsonFileAsync`.
 
 ---
 
@@ -76,7 +76,7 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 🧹 Deletes all contents inside a directory while keeping the directory itself.
 
-* Async version: `clearDirectoryAsync`.
+- Async version: `clearDirectoryAsync`.
 
 ---
 
@@ -94,7 +94,7 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 📭 Checks if a directory is empty.
 
-* Async version: `isDirEmptyAsync`.
+- Async version: `isDirEmptyAsync`.
 
 ---
 
@@ -104,13 +104,13 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 📋 Copies a file from `src` to `dest`, ensuring the destination directory exists.
 
-* Async version: `ensureCopyFileAsync`.
+- Async version: `ensureCopyFileAsync`.
 
 ### `tryDeleteFile(filePath: string): boolean`
 
 🗑️ Tries to delete a file if it exists. Returns `true` if deleted.
 
-* Async version: `tryDeleteFileAsync`.
+- Async version: `tryDeleteFileAsync`.
 
 ---
 
@@ -120,7 +120,7 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 ✍️ Writes text content to a file. Ensures the directory exists before writing.
 
-* Async version: `writeTextFileAsync`.
+- Async version: `writeTextFileAsync`.
 
 ---
 
@@ -130,13 +130,13 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 📃 Lists all files and dirs in a directory. Can be recursive.
 
-* Async version: `listFilesAsync`.
+- Async version: `listFilesAsync`.
 
 ### `listDirs(dirPath: string, recursive?: boolean): string[]`
 
 📁 Lists all directories in a directory. Can be recursive.
 
-* Async version: `listDirsAsync`.
+- Async version: `listDirsAsync`.
 
 ---
 
@@ -146,13 +146,13 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 ⚖️ Gets the size of a single file in bytes.
 
-* Async version: `fileSizeAsync`.
+- Async version: `fileSizeAsync`.
 
 ### `dirSize(dirPath: string): number`
 
 📦 Gets the total size of all files inside a directory (recursive).
 
-* Async version: `dirSizeAsync`.
+- Async version: `dirSizeAsync`.
 
 ---
 
@@ -162,7 +162,7 @@ A powerful and flexible utility toolkit for managing files and directories in No
 
 🛟 Creates a timestamped `.bak` copy of the file.
 
-* Async version: `backupFileAsync`.
+- Async version: `backupFileAsync`.
 
 ### `getLatestBackupPath(filePath: string, ext: string = 'bak'): void`
 
@@ -178,7 +178,7 @@ Output: `/home/yasmin/notes.txt.bak.20250625T153000`
 <file name>.<ext>.<timestamp>
 ```
 
-* Async version: `restoreLatestBackupAsync`.
+- Async version: `restoreLatestBackupAsync`.
 
 ---
 
@@ -188,7 +188,7 @@ Output: `/home/yasmin/notes.txt.bak.20250625T153000`
 
 🧠 Renames all files using a custom renaming function.
 
-* Only affects files with the specified extensions (if any).
+- Only affects files with the specified extensions (if any).
 
 ### `renameFileRegex(dirPath, pattern, replacement, extensions?)`
 
@@ -202,7 +202,7 @@ Output: `/home/yasmin/notes.txt.bak.20250625T153000`
 
 🆎 Converts filenames to lowercase or uppercase.
 
-* `mode`: `'lower'` or `'upper'`.
+- `mode`: `'lower'` or `'upper'`.
 
 ### `renameFilePadNumbers(dirPath, totalDigits, extensions?)`
 
@@ -216,12 +216,13 @@ Normalizes all filenames in a directory to lowercase or uppercase.
 
 ### 📥 Parameters:
 
-* `dirPath` *(string)*: Path to the target directory.
-* `mode` *(`'lower' | 'upper'`)*: Case conversion mode.
+- `dirPath` _(string)_: Path to the target directory.
+- `mode` _(`'lower' | 'upper'`)_: Case conversion mode.
 
-  * `'lower'`: Converts filenames to lowercase.
-  * `'upper'`: Converts filenames to uppercase.
-* `extensions` *(string\[])* *(optional)*: List of file extensions to filter. If provided, only files with these extensions will be renamed.
+  - `'lower'`: Converts filenames to lowercase.
+  - `'upper'`: Converts filenames to uppercase.
+
+- `extensions` _(string\[])_ _(optional)_: List of file extensions to filter. If provided, only files with these extensions will be renamed.
 
 ### 🎯 Example:
 
@@ -241,9 +242,9 @@ Pads the first numeric sequence found in each filename to a specified number of 
 
 ### 📥 Parameters:
 
-* `dirPath` *(string)*: Path to the target directory.
-* `totalDigits` *(number)*: Minimum number of digits. Numbers will be padded with leading zeros.
-* `extensions` *(string\[])* *(optional)*: Only rename files with matching extensions.
+- `dirPath` _(string)_: Path to the target directory.
+- `totalDigits` _(number)_: Minimum number of digits. Numbers will be padded with leading zeros.
+- `extensions` _(string\[])_ _(optional)_: Only rename files with matching extensions.
 
 ### 🎯 Example:
 
@@ -257,8 +258,8 @@ renameFilePadNumbers('./screenshots', 4, ['.jpg']);
 
 ### 🧠 Notes:
 
-* Only the **first** number in the filename is affected.
-* If a filename has no digits, it will not be changed.
+- Only the **first** number in the filename is affected.
+- If a filename has no digits, it will not be changed.
 
 ---
 

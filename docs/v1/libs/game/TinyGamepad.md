@@ -101,9 +101,9 @@ Represents the **status** of a key or button.
 
 ```ts
 type KeyStatus = {
-  pressed: boolean;      // Whether the key is currently pressed
-  value?: number;        // Optional analog value
-  value2?: number;       // Optional secondary analog value
+  pressed: boolean; // Whether the key is currently pressed
+  value?: number; // Optional analog value
+  value2?: number; // Optional secondary analog value
 };
 ```
 
@@ -113,9 +113,9 @@ type KeyStatus = {
 
 Defines the available **input modes**:
 
-* `'gamepad-only'` → Only gamepad input
-* `'keyboard-only'` → Only keyboard input
-* `'both'` → Accept both gamepad and keyboard
+- `'gamepad-only'` → Only gamepad input
+- `'keyboard-only'` → Only keyboard input
+- `'both'` → Accept both gamepad and keyboard
 
 ```ts
 type InputMode = 'gamepad-only' | 'keyboard-only' | 'both';
@@ -129,9 +129,9 @@ Callback fired when a **mapped logical input** (e.g., `"Jump"`, `"Shoot"`) is ac
 
 ```ts
 type MappedInputCallback = (payload: {
-  logicalName: string;    // Logical input name
-  activeTime: number;     // Time active in milliseconds
-  comboTime: number;      // Combo sequence timing
+  logicalName: string; // Logical input name
+  activeTime: number; // Time active in milliseconds
+  comboTime: number; // Combo sequence timing
 }) => void;
 ```
 
@@ -143,8 +143,8 @@ Callback fired when a **mapped key** (e.g., `"KeyA"`, `"KeyB"`) is activated or 
 
 ```ts
 type MappedKeyCallback = (payload: {
-  key: string;            // Physical key name
-  activeTime: number;     // Time active in milliseconds
+  key: string; // Physical key name
+  activeTime: number; // Time active in milliseconds
 }) => void;
 ```
 
@@ -195,11 +195,7 @@ type KeySequenceCallback = (timestamp: number) => void;
 Union of all possible **callback types** in the event system:
 
 ```ts
-type CallbackList =
-  | ConnectionCallback
-  | PayloadCallback
-  | MappedInputCallback
-  | MappedKeyCallback;
+type CallbackList = ConnectionCallback | PayloadCallback | MappedInputCallback | MappedKeyCallback;
 ```
 
 ---
@@ -208,8 +204,8 @@ type CallbackList =
 
 Specific gamepad input sources:
 
-* `'gamepad-analog'` → Analog sticks / triggers
-* `'gamepad-button'` → Digital buttons
+- `'gamepad-analog'` → Analog sticks / triggers
+- `'gamepad-button'` → Digital buttons
 
 ```ts
 type GamepadDeviceSource = 'gamepad-analog' | 'gamepad-button';
@@ -221,10 +217,10 @@ type GamepadDeviceSource = 'gamepad-analog' | 'gamepad-button';
 
 All possible **physical input sources**:
 
-* `'mouse'`
-* `'keyboard'`
-* `'gamepad-analog'`
-* `'gamepad-button'`
+- `'mouse'`
+- `'keyboard'`
+- `'gamepad-analog'`
+- `'gamepad-button'`
 
 ```ts
 type DeviceSource = 'mouse' | 'keyboard' | GamepadDeviceSource;
@@ -236,11 +232,11 @@ type DeviceSource = 'mouse' | 'keyboard' | GamepadDeviceSource;
 
 Describes **input interaction types**:
 
-* `'up'` → Released
-* `'down'` → Pressed
-* `'hold'` → Held
-* `'change'` → Value changed
-* `'move'` → Analog motion detected
+- `'up'` → Released
+- `'down'` → Pressed
+- `'hold'` → Held
+- `'change'` → Value changed
+- `'move'` → Analog motion detected
 
 ```ts
 type DeviceInputType = 'up' | 'down' | 'hold' | 'change' | 'move';
@@ -356,12 +352,12 @@ Structure for **exporting and importing TinyGamepad configurations**:
 
 ```ts
 type ExportedConfig = {
-  expectedId: string | null;                  // Expected gamepad ID or null
-  ignoreIds: string[];                        // IDs to ignore
-  deadZone: number;                            // Analog dead zone threshold
-  timeoutComboKeys: number;                    // Max time between combo inputs
-  axisActiveSensitivity: number;               // Analog movement sensitivity
-  inputMap: [string, string | string[]][];     // Logical-to-physical mappings
+  expectedId: string | null; // Expected gamepad ID or null
+  ignoreIds: string[]; // IDs to ignore
+  deadZone: number; // Analog dead zone threshold
+  timeoutComboKeys: number; // Max time between combo inputs
+  axisActiveSensitivity: number; // Analog movement sensitivity
+  inputMap: [string, string | string[]][]; // Logical-to-physical mappings
 };
 ```
 
@@ -401,13 +397,13 @@ Initializes a new instance of **TinyGamepad** with customizable input behavior.
 
 #### 🚨 Validation:
 
-* Throws `TypeError` or `RangeError` on invalid types or out-of-range values.
-* Ensures only valid configurations are accepted.
+- Throws `TypeError` or `RangeError` on invalid types or out-of-range values.
+- Ensures only valid configurations are accepted.
 
 #### 🔥 Behavior:
 
-* Initializes gamepad event listeners if mode includes `'gamepad-only'` or `'both'`.
-* Initializes keyboard and mouse listeners if mode includes `'keyboard-only'` or `'both'`.
+- Initializes gamepad event listeners if mode includes `'gamepad-only'` or `'both'`.
+- Initializes keyboard and mouse listeners if mode includes `'keyboard-only'` or `'both'`.
 
 ---
 
@@ -673,16 +669,16 @@ These methods use the logical input names to manage callbacks for different stag
 
 #### Common method patterns for logical inputs:
 
-* `on<EventType>(logicalName, callback)`
+- `on<EventType>(logicalName, callback)`
   Register a callback for the event.
 
-* `once<EventType>(logicalName, callback)`
+- `once<EventType>(logicalName, callback)`
   Register a one-time callback for the event.
 
-* `prepend<EventType>(logicalName, callback)`
+- `prepend<EventType>(logicalName, callback)`
   Add a callback to the **start** of the callback list.
 
-* `off<EventType>(logicalName, callback)`
+- `off<EventType>(logicalName, callback)`
   Remove a specific callback.
 
 ---
@@ -756,9 +752,9 @@ These methods help you inspect and control the callbacks registered for logical 
 
 Returns a **shallow clone** of the callback list for a given logical input and event type.
 
-* `logicalName`: Logical input name (e.g., "Jump")
-* `type`: Event type filter — `'all' | 'start' | 'end' | 'hold' | 'change' | 'move'` (default: `'all'`)
-* Returns an array of registered callback functions.
+- `logicalName`: Logical input name (e.g., "Jump")
+- `type`: Event type filter — `'all' | 'start' | 'end' | 'hold' | 'change' | 'move'` (default: `'all'`)
+- Returns an array of registered callback functions.
 
 ---
 
@@ -768,8 +764,8 @@ Returns a **shallow clone** of the callback list for a given logical input and e
 
 Removes **all callbacks** for a specific logical input and event type.
 
-* `logicalName`: Logical input name
-* `type`: Event type filter (same as `getCalls`)
+- `logicalName`: Logical input name
+- `type`: Event type filter (same as `getCalls`)
 
 ---
 
@@ -787,7 +783,7 @@ Returns the number of callbacks registered for the given logical input and event
 
 ### ⚙️ Default Haptic Effect Settings
 
-* Private field storing default effect type and parameters (duration, intensity, etc.)
+- Private field storing default effect type and parameters (duration, intensity, etc.)
 
 ---
 
@@ -801,8 +797,8 @@ Returns the current default haptic feedback effect configuration, including effe
 
 Sets the default haptic feedback effect for gamepad vibration.
 
-* `type`: Effect type (e.g., `'dual-rumble'`)
-* `params`: Effect parameters like duration, intensity
+- `type`: Effect type (e.g., `'dual-rumble'`)
+- `params`: Effect parameters like duration, intensity
 
 ---
 
@@ -810,7 +806,7 @@ Sets the default haptic feedback effect for gamepad vibration.
 
 Checks if the currently connected gamepad supports vibration feedback.
 
-* Returns: `true` if supported, `false` otherwise.
+- Returns: `true` if supported, `false` otherwise.
 
 ---
 
@@ -818,7 +814,7 @@ Checks if the currently connected gamepad supports vibration feedback.
 
 Triggers a vibration on the connected gamepad using either custom or default parameters.
 
-* Returns a Promise resolved when vibration completes.
+- Returns a Promise resolved when vibration completes.
 
 ---
 
@@ -908,9 +904,9 @@ Includes: device filters, ignored IDs, input mappings, sensitivities, and timeou
 
 Imports and applies a configuration object or JSON string to update TinyGamepad settings.
 
-* Accepts either a JSON string or a config object.
-* Validates types for each property and throws if invalid.
-* Updates internal settings accordingly.
+- Accepts either a JSON string or a config object.
+- Validates types for each property and throws if invalid.
+- Updates internal settings accordingly.
 
 ---
 
@@ -920,15 +916,15 @@ Imports and applies a configuration object or JSON string to update TinyGamepad 
 
 ### 🔑 Mapped Key Callbacks
 
-* `mappedKeyStartCalls` — Gets cloned list of callbacks for `"mapped-key-start"` event.
-* `mappedKeyEndCalls` — Gets cloned list of callbacks for `"mapped-key-end"` event.
+- `mappedKeyStartCalls` — Gets cloned list of callbacks for `"mapped-key-start"` event.
+- `mappedKeyEndCalls` — Gets cloned list of callbacks for `"mapped-key-end"` event.
 
 ---
 
 ### 🔀 Combo Keys and Inputs
 
-* `comboMappedKeys` — Clone of currently held **key combo** logical inputs.
-* `comboMappedInputs` — Clone of currently held **combo logical inputs**.
+- `comboMappedKeys` — Clone of currently held **key combo** logical inputs.
+- `comboMappedInputs` — Clone of currently held **combo logical inputs**.
 
 ---
 
@@ -938,99 +934,99 @@ Imports and applies a configuration object or JSON string to update TinyGamepad 
 
 ### 🔢 Key Sequences
 
-* `keySequenceSize` — Number of registered input sequences.
-* `keySequences` — Clone array of all input sequence callbacks.
+- `keySequenceSize` — Number of registered input sequences.
+- `keySequences` — Clone array of all input sequence callbacks.
 
 ---
 
 ### 🔑 Active Mapped Keys & Inputs
 
-* `activeMappedKeys` — Clone of currently held mapped logical keys.
-* `activeMappedInputs` — Clone of currently held mapped logical inputs.
+- `activeMappedKeys` — Clone of currently held mapped logical keys.
+- `activeMappedInputs` — Clone of currently held mapped logical inputs.
 
 ---
 
 ## 🔑 Mapped Input Callbacks
 
-* `mappedInputStartCalls` — Cloned callbacks for `"mapped-input-start"`.
-* `mappedInputEndCalls` — Cloned callbacks for `"mapped-input-end"`.
+- `mappedInputStartCalls` — Cloned callbacks for `"mapped-input-start"`.
+- `mappedInputEndCalls` — Cloned callbacks for `"mapped-input-end"`.
 
 ---
 
 ## 🧩 Input Sequences (Again)
 
-* `inputSequenceSize` — Number of registered input sequences (physical/logical).
-* `inputSequences` — Clone array of all input sequence callbacks.
+- `inputSequenceSize` — Number of registered input sequences (physical/logical).
+- `inputSequences` — Clone array of all input sequence callbacks.
 
 ---
 
 ## 🗺️ Logical-to-Physical Mapping Info
 
-* `mappedInputs` — Shallow clone object of all logical → physical input mappings.
-* `mappedInputSize` — Number of logical inputs currently mapped.
+- `mappedInputs` — Shallow clone object of all logical → physical input mappings.
+- `mappedInputSize` — Number of logical inputs currently mapped.
 
 ---
 
 ## 🔌 Connection Event Callbacks
 
-* `connectedCalls` — Clone of callbacks for `"connected"` event.
-* `disconnectedCalls` — Clone of callbacks for `"disconnected"` event.
+- `connectedCalls` — Clone of callbacks for `"connected"` event.
+- `disconnectedCalls` — Clone of callbacks for `"disconnected"` event.
 
 ---
 
 ## 🚫 Ignored Devices & Held Keys
 
-* `ignoredDeviceIds` — Clone of currently ignored device IDs.
-* `heldKeys` — Clone of currently held raw keys.
+- `ignoredDeviceIds` — Clone of currently ignored device IDs.
+- `heldKeys` — Clone of currently held raw keys.
 
 ---
 
 ## 📊 Event Counts & Sizes
 
-* `eventsSize` — Total number of registered callbacks (all events).
-* `callSize` — Number of unique event keys (types).
-* `connectedCallSize` — Number of callbacks registered for `"connected"`.
-* `disconnectedCallSize` — Number of callbacks registered for `"disconnected"`.
-* `mappedKeyStartCallSize` — Callbacks count for `"mapped-key-start"`.
-* `mappedKeyEndCallSize` — Callbacks count for `"mapped-key-end"`.
-* `mappedInputStartCallSize` — Callbacks count for `"mapped-input-start"`.
-* `mappedInputEndCallSize` — Callbacks count for `"mapped-input-end"`.
+- `eventsSize` — Total number of registered callbacks (all events).
+- `callSize` — Number of unique event keys (types).
+- `connectedCallSize` — Number of callbacks registered for `"connected"`.
+- `disconnectedCallSize` — Number of callbacks registered for `"disconnected"`.
+- `mappedKeyStartCallSize` — Callbacks count for `"mapped-key-start"`.
+- `mappedKeyEndCallSize` — Callbacks count for `"mapped-key-end"`.
+- `mappedInputStartCallSize` — Callbacks count for `"mapped-input-start"`.
+- `mappedInputEndCallSize` — Callbacks count for `"mapped-input-end"`.
 
 ---
 
 ## 🎮 Last Button and Axis States
 
-* `lastButtonStates` — Snapshot array of button statuses from last update cycle.
-* `lastAxes` — Snapshot array of axis values (thumbsticks, triggers) from last update.
+- `lastButtonStates` — Snapshot array of button statuses from last update cycle.
+- `lastAxes` — Snapshot array of axis values (thumbsticks, triggers) from last update.
 
 ---
 
 ## 🎛️ Input Modes and Event Targets
 
-* `inputMode` — Current input mode (e.g., `'keyboard-only'`, `'gamepad-only'`, `'both'`).
-* `elementBase` — DOM element or window used for event bindings.
+- `inputMode` — Current input mode (e.g., `'keyboard-only'`, `'gamepad-only'`, `'both'`).
+- `elementBase` — DOM element or window used for event bindings.
 
 ---
 
 ## ⏰ Timestamps & Timeouts
 
-* `timeComboInputs` — Timestamp of last mapped input combo.
-* `timeComboKeys` — Timestamp of last raw key combo.
-* `timeMappedInputs` — Timestamp of last mapped input activity.
-* `timeoutComboKeys` — Timeout in ms before raw key combos reset (getter/setter).
+- `timeComboInputs` — Timestamp of last mapped input combo.
+- `timeComboKeys` — Timestamp of last raw key combo.
+- `timeMappedInputs` — Timestamp of last mapped input activity.
+- `timeoutComboKeys` — Timeout in ms before raw key combos reset (getter/setter).
 
 ---
 
 ## 🎚️ Sensitivity & Dead Zone Settings
 
-* `axisActiveSensitivity` — Sensitivity threshold for axis movement to count as "active" input (getter/setter).
-* `deadZone` — Dead zone threshold for analog inputs (getter/setter).
+- `axisActiveSensitivity` — Sensitivity threshold for axis movement to count as "active" input (getter/setter).
+- `deadZone` — Dead zone threshold for analog inputs (getter/setter).
 
 ---
 
 ## 🆔 Device Identification
 
-* `expectedId` — Expected device ID filter (getter/setter).
+- `expectedId` — Expected device ID filter (getter/setter).
 
 ---
 
@@ -1042,8 +1038,8 @@ Imports and applies a configuration object or JSON string to update TinyGamepad 
 
 **Getter** that returns whether this TinyGamepad instance has been destroyed.
 
-* **Returns:** `true` if the instance has been cleaned up and disabled; otherwise `false`.
-* Use this to check if the instance is still active or has been terminated.
+- **Returns:** `true` if the instance has been cleaned up and disabled; otherwise `false`.
+- Use this to check if the instance is still active or has been terminated.
 
 ---
 
@@ -1051,11 +1047,11 @@ Imports and applies a configuration object or JSON string to update TinyGamepad 
 
 Cleans up and completely stops all internal input monitoring and loops.
 
-* Cancels any ongoing animation frames or loops.
-* Removes all event listeners (keyboard, mouse, gamepad) based on current input mode.
-* Resets combos and clears all internal state (maps, callbacks, keys, sequences, etc).
-* Marks the instance as destroyed (`isDestroyed` becomes `true`).
-* After calling this, the instance should no longer be used.
+- Cancels any ongoing animation frames or loops.
+- Removes all event listeners (keyboard, mouse, gamepad) based on current input mode.
+- Resets combos and clears all internal state (maps, callbacks, keys, sequences, etc).
+- Marks the instance as destroyed (`isDestroyed` becomes `true`).
+- After calling this, the instance should no longer be used.
 
 ---
 

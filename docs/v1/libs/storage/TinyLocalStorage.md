@@ -68,7 +68,13 @@ const storage = new TinyLocalStorage();
 storage.setString('name', 'Yasmin');
 storage.setNumber('age', 25);
 storage.setBool('likesCats', true);
-storage.setJson('myMap', new Map([['a', 1], ['b', 2]]));
+storage.setJson(
+  'myMap',
+  new Map([
+    ['a', 1],
+    ['b', 2],
+  ]),
+);
 storage.setDate('today', new Date());
 
 console.log(storage.getString('name')); // "Yasmin"
@@ -80,11 +86,11 @@ console.log(storage.getDate('today') instanceof Date); // true
 
 ## 🧠 Features
 
-* ✅ Store & restore `Map`, `Set`, `Date`, `RegExp`, `BigInt`, `Symbol`, `null`, `undefined`.
-* ✅ Custom type encoding and decoding system.
-* ✅ Type-safe methods for string, number and boolean.
-* ✅ Built-in event system with optional native `storage` listener.
-* ✅ Optional fallback when decoding fails.
+- ✅ Store & restore `Map`, `Set`, `Date`, `RegExp`, `BigInt`, `Symbol`, `null`, `undefined`.
+- ✅ Custom type encoding and decoding system.
+- ✅ Type-safe methods for string, number and boolean.
+- ✅ Built-in event system with optional native `storage` listener.
+- ✅ Optional fallback when decoding fails.
 
 ---
 
@@ -94,11 +100,11 @@ Initializes the `TinyLocalStorage` instance and sets up cross-tab synchronizatio
 
 ### 🔧 Parameters
 
-* `dbName` (optional, `string`) – A unique name for the database. It becomes the base key used internally in `localStorage`.
+- `dbName` (optional, `string`) – A unique name for the database. It becomes the base key used internally in `localStorage`.
 
 ### 📡 Behavior
 
-* Automatically adds a `storage` event listener to support syncing across browser tabs.
+- Automatically adds a `storage` event listener to support syncing across browser tabs.
 
 ---
 
@@ -108,16 +114,16 @@ Updates the version of the database. If the new version is higher than the curre
 
 ### 🔧 Parameters
 
-* `version` (`number`) – The desired new version of the database. Must be a positive integer.
-* `onUpgrade` (`function`) – A callback function executed during upgrade. Receives `oldVersion` and `newVersion` as arguments.
+- `version` (`number`) – The desired new version of the database. Must be a positive integer.
+- `onUpgrade` (`function`) – A callback function executed during upgrade. Receives `oldVersion` and `newVersion` as arguments.
 
 ### ⚠️ Throws
 
-* `Error` – If the database key hasn't been initialized via the constructor.
-* `TypeError` – If `version` is invalid (not a number, NaN, or < 1).
-* `TypeError` – If `onUpgrade` is not a function.
-* `TypeError` – If the saved version in `localStorage` is invalid.
-* `Error` – If the provided `version` is lower than the stored version (downgrade is not supported).
+- `Error` – If the database key hasn't been initialized via the constructor.
+- `TypeError` – If `version` is invalid (not a number, NaN, or < 1).
+- `TypeError` – If `onUpgrade` is not a function.
+- `TypeError` – If the saved version in `localStorage` is invalid.
+- `Error` – If the provided `version` is lower than the stored version (downgrade is not supported).
 
 ---
 
@@ -127,7 +133,7 @@ Returns the current internal database key used in `localStorage`.
 
 ### 🔙 Returns
 
-* `string | null` – The full storage key prefix (e.g. `LSDB::yourDbName`), or `null` if uninitialized.
+- `string | null` – The full storage key prefix (e.g. `LSDB::yourDbName`), or `null` if uninitialized.
 
 ---
 
@@ -137,7 +143,7 @@ Returns the current active version of the storage system.
 
 ### 🔙 Returns
 
-* `number` – The version number currently in use.
+- `number` – The version number currently in use.
 
 ---
 
@@ -438,10 +444,7 @@ destroy(): void
 
 ```ts
 type LocalStorageJsonValue =
-  | Record<string | number | symbol, any>
-  | any[]
-  | Map<string | number | symbol, any>
-  | Set<any>;
+  Record<string | number | symbol, any> | any[] | Map<string | number | symbol, any> | Set<any>;
 ```
 
 ---

@@ -29,9 +29,9 @@
 
 This project has two layers:
 
-| Layer | File | Responsibility |
-| --- | --- | --- |
-| 🧩 **Engine** | `TinyUriParser` | Generic, protocol-agnostic URI parser/stringifier. |
+| Layer          | File                    | Responsibility                                           |
+| -------------- | ----------------------- | -------------------------------------------------------- |
+| 🧩 **Engine**  | `TinyUriParser`         | Generic, protocol-agnostic URI parser/stringifier.       |
 | 💬 **Discord** | `TinyUriParser/Discord` | All Discord-specific parsers built on top of the engine. |
 
 The engine knows **nothing** about Discord. It only knows how to:
@@ -63,15 +63,15 @@ import { DiscordProtocolParsers } from 'tiny-essentials/libs/tools/TinyUriParser
 A `ParserPair` is an immutable tuple with **exactly four** elements:
 
 ```js
-[type, checker, parser, stringify]
+[type, checker, parser, stringify];
 ```
 
-| Index | Name | Type | Purpose |
-| --- | --- | --- | --- |
-| 0 | `type` | `string` | Unique identifier (e.g., `'emoji'`). |
-| 1 | `checker` | `(uri: string) => boolean` | Returns `true` if this parser can handle the URI. |
-| 2 | `parser` | `(uri: string) => ParsedUri` | Converts the URI into a structured object. |
-| 3 | `stringify` | `(data: object) => string` | Rebuilds the URI from parsed data. |
+| Index | Name        | Type                         | Purpose                                           |
+| ----- | ----------- | ---------------------------- | ------------------------------------------------- |
+| 0     | `type`      | `string`                     | Unique identifier (e.g., `'emoji'`).              |
+| 1     | `checker`   | `(uri: string) => boolean`   | Returns `true` if this parser can handle the URI. |
+| 2     | `parser`    | `(uri: string) => ParsedUri` | Converts the URI into a structured object.        |
+| 3     | `stringify` | `(data: object) => string`   | Rebuilds the URI from parsed data.                |
 
 ### The `ParsedUri` shape
 
@@ -166,12 +166,12 @@ const parser = new TinyUriParser(...DiscordProtocolParsers);
 
 Parses `<@id>`, `<@!id>`, `<@&id>` and `<#id>`.
 
-| Input | `target` | `isNickname` |
-| --- | --- | --- |
-| `<@123>` | `'user'` | `false` |
-| `<@!123>` | `'user'` | `true` |
-| `<@&123>` | `'role'` | `false` |
-| `<#123>` | `'channel'` | `false` |
+| Input     | `target`    | `isNickname` |
+| --------- | ----------- | ------------ |
+| `<@123>`  | `'user'`    | `false`      |
+| `<@!123>` | `'user'`    | `true`       |
+| `<@&123>` | `'role'`    | `false`      |
+| `<#123>`  | `'channel'` | `false`      |
 
 ```js
 parser.parse('<@!42>');
@@ -195,12 +195,12 @@ parser.parse('<@$1402418491272986635>');
 
 Parses `<id:type>` and `<id:linked-roles:roleId>`.
 
-| Target | Description |
-| --- | --- |
-| `customize` | Opens the "Customize" tab. |
-| `browse` | Opens the "Browse Channels" tab. |
-| `guide` | Opens the server guide. |
-| `linked-roles` | Requires a `roleId`. |
+| Target         | Description                      |
+| -------------- | -------------------------------- |
+| `customize`    | Opens the "Customize" tab.       |
+| `browse`       | Opens the "Browse Channels" tab. |
+| `guide`        | Opens the server guide.          |
+| `linked-roles` | Requires a `roleId`.             |
 
 ```js
 parser.parse('<id:linked-roles:123456789>');
@@ -224,17 +224,17 @@ parser.parse('<a:party:123456789>');
 
 Parses `<t:unix>` and `<t:unix:style>`.
 
-| Style | Meaning |
-| --- | --- |
-| `t` | Short time (16:20) |
-| `T` | Long time (16:20:30) |
-| `d` | Short date (20/04/2024) |
-| `D` | Long date (20 April 2024) |
-| `f` | Short date/time |
-| `F` | Long date/time |
-| `R` | Relative ("2 hours ago") |
-| `s` | Short date/time (lowercase) |
-| `S` | Long date/time (uppercase) |
+| Style | Meaning                     |
+| ----- | --------------------------- |
+| `t`   | Short time (16:20)          |
+| `T`   | Long time (16:20:30)        |
+| `d`   | Short date (20/04/2024)     |
+| `D`   | Long date (20 April 2024)   |
+| `f`   | Short date/time             |
+| `F`   | Long date/time              |
+| `R`   | Relative ("2 hours ago")    |
+| `s`   | Short date/time (lowercase) |
+| `S`   | Long date/time (uppercase)  |
 
 ```js
 parser.parse('<t:1618953630:R>');
@@ -268,12 +268,12 @@ parser.parse('</play music:123456789>');
 
 Parses clean and whitespace-obfuscated invite links.
 
-| Input | `host` | `kind` | `obfuscated` |
-| --- | --- | --- | --- |
-| `discord.gg/abc` | `'discord.gg'` | `null` | `false` |
-| `discord.com/invite/abc` | `'discord.com'` | `'invite'` | `false` |
-| `discord.com/servers/abc` | `'discord.com'` | `'servers'` | `false` |
-| `discord . gg / abc` | `'discord.gg'` | `null` | `true` |
+| Input                     | `host`          | `kind`      | `obfuscated` |
+| ------------------------- | --------------- | ----------- | ------------ |
+| `discord.gg/abc`          | `'discord.gg'`  | `null`      | `false`      |
+| `discord.com/invite/abc`  | `'discord.com'` | `'invite'`  | `false`      |
+| `discord.com/servers/abc` | `'discord.com'` | `'servers'` | `false`      |
+| `discord . gg / abc`      | `'discord.gg'`  | `null`      | `true`       |
 
 ```js
 parser.parse('discord.gg/abc?ref=friend');

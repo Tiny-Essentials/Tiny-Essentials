@@ -7,8 +7,8 @@ API surface — `readFile`, `writeFile`, `readdir`, `stat`, `chmod`, `rename`, a
 delegating the actual byte storage to a backend you write.
 
 The base class is **not a stub**. It ships with a working in-memory side table for permissions,
-ownership and timestamps, so a backend only has to answer one question: *"where do the bytes
-live?"*
+ownership and timestamps, so a backend only has to answer one question: _"where do the bytes
+live?"_
 
 ---
 
@@ -41,15 +41,15 @@ live?"*
 
 ## ✨ Features
 
-| Feature | Status |
-| --- | --- |
-| 🧩 Zero runtime dependencies | ✅ |
-| 📦 Pure ESM (`import` / `export`) | ✅ |
-| 🔒 Private class fields with getters | ✅ |
-| 🧪 Trivially mockable | ✅ |
-| 🪟 Windows-style path handling | ❌ POSIX only |
-| 🔗 Symbolic links | ❌ Base class only |
-| 🧵 Concurrent write safety | ❌ Backend's responsibility |
+| Feature                              | Status                      |
+| ------------------------------------ | --------------------------- |
+| 🧩 Zero runtime dependencies         | ✅                          |
+| 📦 Pure ESM (`import` / `export`)    | ✅                          |
+| 🔒 Private class fields with getters | ✅                          |
+| 🧪 Trivially mockable                | ✅                          |
+| 🪟 Windows-style path handling       | ❌ POSIX only               |
+| 🔗 Symbolic links                    | ❌ Base class only          |
+| 🧵 Concurrent write safety           | ❌ Backend's responsibility |
 
 ---
 
@@ -132,7 +132,7 @@ The shape of each record is:
  */
 ```
 
-A `null` field means *"not set"*. When `stat()` encounters a `null`, it substitutes a sensible
+A `null` field means _"not set"_. When `stat()` encounters a `null`, it substitutes a sensible
 default based on the entry kind.
 
 ---
@@ -143,18 +143,18 @@ Methods prefixed with a single underscore are **hooks**. They are the contract b
 and your backend. Every hook receives **raw, already-validated values** — no encoding, no
 defaults, no metadata merging.
 
-| Hook | Purpose |
-| --- | --- |
-| `_readFile(path)` | Return the raw bytes of a file. |
-| `_writeFile(path, bytes, options)` | Persist bytes. Honour `options.append`. |
-| `_readdir(path)` | Return `FSDirectoryEntry[]`. |
-| `_mkdir(path, options)` | Create a directory. Honour `options.recursive`. |
-| `_rm(path, options)` | Remove an entry. Honour `recursive` and `force`. |
-| `_stat(path)` | Return an `FSStatDescriptor`, or `undefined` when missing. |
-| `_rename(oldPath, newPath)` | Move an entry. |
-| `_copyFile(source, destination, mode)` | Copy a file. |
-| `_readMetadata(path)` | Read the side table. **Rarely overridden.** |
-| `_writeMetadata(path, metadata)` | Write the side table. **Rarely overridden.** |
+| Hook                                   | Purpose                                                    |
+| -------------------------------------- | ---------------------------------------------------------- |
+| `_readFile(path)`                      | Return the raw bytes of a file.                            |
+| `_writeFile(path, bytes, options)`     | Persist bytes. Honour `options.append`.                    |
+| `_readdir(path)`                       | Return `FSDirectoryEntry[]`.                               |
+| `_mkdir(path, options)`                | Create a directory. Honour `options.recursive`.            |
+| `_rm(path, options)`                   | Remove an entry. Honour `recursive` and `force`.           |
+| `_stat(path)`                          | Return an `FSStatDescriptor`, or `undefined` when missing. |
+| `_rename(oldPath, newPath)`            | Move an entry.                                             |
+| `_copyFile(source, destination, mode)` | Copy a file.                                               |
+| `_readMetadata(path)`                  | Read the side table. **Rarely overridden.**                |
+| `_writeMetadata(path, metadata)`       | Write the side table. **Rarely overridden.**               |
 
 Every hook throws `ENOSYS` by default, so an unimplemented operation fails loudly instead of
 silently corrupting data.
@@ -190,11 +190,11 @@ console.log(TinyFSCore.capabilities);
 The constructor accepts an `FSIdentity`. The `access()` method uses it to decide which permission
 triad applies:
 
-| Condition | Triad | Bit shift |
-| --- | --- | --- |
-| `uid === identity.uid` | Owner | `>> 6` |
-| `gid === identity.gid` or in `identity.groups` | Group | `>> 3` |
-| Otherwise | Other | `>> 0` |
+| Condition                                      | Triad | Bit shift |
+| ---------------------------------------------- | ----- | --------- |
+| `uid === identity.uid`                         | Owner | `>> 6`    |
+| `gid === identity.gid` or in `identity.groups` | Group | `>> 3`    |
+| Otherwise                                      | Other | `>> 0`    |
 
 ```javascript
 const fs = new MemoryFileSystem({
@@ -212,11 +212,11 @@ const fs = new MemoryFileSystem({
 new TinyFSCore(options?)
 ```
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options.cwd` | `string` | `ROOT_PATH` | Working directory used to resolve relative paths. |
-| `options.umask` | `number` | `DEFAULT_UMASK` | Mask applied to `mode` on creation. |
-| `options.identity` | `FSIdentity` | `{ uid: 0, gid: 0, groups: [] }` | Effective identity used by `access()`. |
+| Option             | Type         | Default                          | Description                                       |
+| ------------------ | ------------ | -------------------------------- | ------------------------------------------------- |
+| `options.cwd`      | `string`     | `ROOT_PATH`                      | Working directory used to resolve relative paths. |
+| `options.umask`    | `number`     | `DEFAULT_UMASK`                  | Mask applied to `mode` on creation.               |
+| `options.identity` | `FSIdentity` | `{ uid: 0, gid: 0, groups: [] }` | Effective identity used by `access()`.            |
 
 ```javascript
 const fs = new MemoryFileSystem({
@@ -231,8 +231,8 @@ const fs = new MemoryFileSystem({
 ### Instance Getters
 
 ```javascript
-fs.cwd;      // string       — the configured working directory
-fs.umask;    // number       — the configured umask
+fs.cwd; // string       — the configured working directory
+fs.umask; // number       — the configured umask
 fs.identity; // FSIdentity  — the effective identity
 ```
 
@@ -252,16 +252,16 @@ TinyFSCore.capabilities; // Readonly<FSCapabilities>
 
 Reads the entire contents of a file.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `path` | `string` | Absolute path of the file. |
+| Parameter          | Type             | Description                                         |
+| ------------------ | ---------------- | --------------------------------------------------- |
+| `path`             | `string`         | Absolute path of the file.                          |
 | `options.encoding` | `string \| null` | When omitted or `null`, resolves to a `Uint8Array`. |
 
 **Returns:** `Promise<string | Uint8Array>`
 
 ```javascript
-const buffer = await fs.readFile('/data/blob.bin');         // Uint8Array
-const text   = await fs.readFile('/data/notes.txt', { encoding: 'utf8' });
+const buffer = await fs.readFile('/data/blob.bin'); // Uint8Array
+const text = await fs.readFile('/data/notes.txt', { encoding: 'utf8' });
 ```
 
 ---
@@ -270,13 +270,13 @@ const text   = await fs.readFile('/data/notes.txt', { encoding: 'utf8' });
 
 Writes data to a file, replacing it when it already exists.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `path` | `string` | Absolute path of the file. |
-| `data` | `string \| Uint8Array \| ArrayBuffer` | Payload to persist. |
-| `options.encoding` | `string \| null` | Used to serialise string input. |
-| `options.append` | `boolean` | When `true`, appends instead of replacing. |
-| `options.mode` | `number` | Permission bits applied **when the file is created**. |
+| Parameter          | Type                                  | Description                                           |
+| ------------------ | ------------------------------------- | ----------------------------------------------------- |
+| `path`             | `string`                              | Absolute path of the file.                            |
+| `data`             | `string \| Uint8Array \| ArrayBuffer` | Payload to persist.                                   |
+| `options.encoding` | `string \| null`                      | Used to serialise string input.                       |
+| `options.append`   | `boolean`                             | When `true`, appends instead of replacing.            |
+| `options.mode`     | `number`                              | Permission bits applied **when the file is created**. |
 
 **Returns:** `Promise<void>`
 
@@ -329,10 +329,10 @@ await fs.truncate('/data.bin'); // length defaults to 0
 
 Reads directory entries.
 
-| Option | Type | Description |
-| --- | --- | --- |
-| `options.withFileTypes` | `boolean` | When `true`, resolves to `Dirent[]`. |
-| `options.recursive` | `boolean` | When `true`, walks sub-directories depth-first. |
+| Option                  | Type      | Description                                     |
+| ----------------------- | --------- | ----------------------------------------------- |
+| `options.withFileTypes` | `boolean` | When `true`, resolves to `Dirent[]`.            |
+| `options.recursive`     | `boolean` | When `true`, walks sub-directories depth-first. |
 
 **Returns:** `Promise<Array<string | Dirent>>`
 
@@ -351,10 +351,10 @@ const tree = await fs.readdir('/src', { recursive: true });
 
 Creates a directory.
 
-| Option | Type | Description |
-| --- | --- | --- |
+| Option              | Type      | Description                               |
+| ------------------- | --------- | ----------------------------------------- |
 | `options.recursive` | `boolean` | When `true`, missing parents are created. |
-| `options.mode` | `number` | Permission bits for the new directory. |
+| `options.mode`      | `number`  | Permission bits for the new directory.    |
 
 **Returns:** `Promise<string | undefined>` — the created path when `recursive` is `true`.
 
@@ -368,10 +368,10 @@ await fs.mkdir('/var/lib/app', { recursive: true, mode: 0o755 });
 
 Removes a file, or a directory tree when `recursive` is `true`.
 
-| Option | Type | Description |
-| --- | --- | --- |
-| `options.recursive` | `boolean` | Removes directories and their contents. |
-| `options.force` | `boolean` | When `true`, a missing path is not an error. |
+| Option              | Type      | Description                                  |
+| ------------------- | --------- | -------------------------------------------- |
+| `options.recursive` | `boolean` | Removes directories and their contents.      |
+| `options.force`     | `boolean` | When `true`, a missing path is not an error. |
 
 ```javascript
 await fs.rm('/tmp/cache', { recursive: true, force: true });
@@ -462,12 +462,12 @@ await fs.utimes('/var/log/app.log', Date.now(), Date.now());
 
 Checks whether a path is reachable with the requested permission.
 
-| Constant | Meaning |
-| --- | --- |
+| Constant         | Meaning                   |
+| ---------------- | ------------------------- |
 | `constants.F_OK` | Existence only (default). |
-| `constants.R_OK` | Read permission. |
-| `constants.W_OK` | Write permission. |
-| `constants.X_OK` | Execute permission. |
+| `constants.R_OK` | Read permission.          |
+| `constants.W_OK` | Write permission.         |
+| `constants.X_OK` | Execute permission.       |
 
 **Throws:** `Error` with `code: 'EACCES'` when the permission is missing.
 
@@ -515,11 +515,11 @@ if (await fs.exists('/etc/hosts')) {
 
 Opens a file and returns a `FileHandle`.
 
-| Flag | Behaviour |
-| --- | --- |
+| Flag            | Behaviour                 |
+| --------------- | ------------------------- |
 | `'r'` (default) | Verifies the file exists. |
-| `'w'` | Truncates the file. |
-| `'a'` | Opens for appending. |
+| `'w'`           | Truncates the file.       |
+| `'a'`           | Opens for appending.      |
 
 ```javascript
 const handle = await fs.open('/data/report.csv', 'w');
@@ -579,7 +579,9 @@ export class MemoryFileSystem extends TinyFSCore {
    * @returns {Promise<void>} Resolves once the payload is committed.
    */
   async _writeFile(targetPath, bytes, options) {
-    const previous = options.append ? this.#files.get(targetPath) ?? new Uint8Array(0) : new Uint8Array(0);
+    const previous = options.append
+      ? (this.#files.get(targetPath) ?? new Uint8Array(0))
+      : new Uint8Array(0);
     const merged = new Uint8Array(previous.length + bytes.length);
     merged.set(previous, 0);
     merged.set(bytes, previous.length);
@@ -627,10 +629,20 @@ export class MemoryFileSystem extends TinyFSCore {
   async _stat(targetPath) {
     const bytes = this.#files.get(targetPath);
     if (bytes !== undefined) {
-      return { name: targetPath.split('/').pop() ?? '', kind: 'file', size: bytes.length, mtimeMs: Date.now() };
+      return {
+        name: targetPath.split('/').pop() ?? '',
+        kind: 'file',
+        size: bytes.length,
+        mtimeMs: Date.now(),
+      };
     }
     if (this.#directories.has(targetPath)) {
-      return { name: targetPath.split('/').pop() ?? '', kind: 'directory', size: 0, mtimeMs: Date.now() };
+      return {
+        name: targetPath.split('/').pop() ?? '',
+        kind: 'directory',
+        size: 0,
+        mtimeMs: Date.now(),
+      };
     }
     return undefined;
   }
@@ -675,20 +687,20 @@ export class MemoryFileSystem extends TinyFSCore {
 
 All errors are created through `createFileSystemError(code, syscall, path, message?)`.
 
-| Code | Thrown by | Meaning |
-| --- | --- | --- |
-| `ENOENT` | `stat`, `access`, `realpath`, `open` | No such file or directory. |
-| `EACCES` | `access` | Permission denied. |
-| `EISDIR` | `unlink` | The path is a directory. |
-| `ENOSYS` | Any unoverridden hook | The backend does not implement this operation. |
+| Code     | Thrown by                            | Meaning                                        |
+| -------- | ------------------------------------ | ---------------------------------------------- |
+| `ENOENT` | `stat`, `access`, `realpath`, `open` | No such file or directory.                     |
+| `EACCES` | `access`                             | Permission denied.                             |
+| `EISDIR` | `unlink`                             | The path is a directory.                       |
+| `ENOSYS` | Any unoverridden hook                | The backend does not implement this operation. |
 
 ```javascript
 try {
   await fs.readFile('/missing.txt');
 } catch (error) {
-  console.error(error.code);    // "ENOENT"
+  console.error(error.code); // "ENOENT"
   console.error(error.syscall); // "open"
-  console.error(error.path);    // "/missing.txt"
+  console.error(error.path); // "/missing.txt"
 }
 ```
 
@@ -699,17 +711,17 @@ try {
 Read this section before you file a bug. These are the behaviours that differ from
 `node:fs/promises` or from the JSDoc.
 
-| # | Location | Behaviour |
-| --- | --- | --- |
-| 1 | `copyFile` | Accepts `TCopyFileOptions` in JSDoc but only honours the `number` form. Passing an object silently resolves to `0`. |
-| 2 | `readdir` | In `recursive` mode, every nested entry is reported with the kind `'file'`. |
-| 3 | `chmod` / `chown` / `utimes` | Do **not** verify that the path exists. They create orphan metadata records. |
-| 4 | `writeFile` | Writes metadata only on creation. Overwriting does **not** refresh `mtimeMs`. |
-| 5 | `rm` | Deletes only the exact path from the metadata map. Descendants keep their records. |
-| 6 | `lstat` | Alias of `stat`. There is no symlink support in the base class. |
-| 7 | `capabilities` | It is `static`. Use `this.constructor.capabilities` inside instance methods. |
-| 8 | `__stat` | Public by convention only. It is the internal implementation behind `stat`. |
-| 9 | `unlink` | Calls `__stat` first, so a missing file throws `ENOENT` before `rm` runs. |
+| #   | Location                     | Behaviour                                                                                                           |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1   | `copyFile`                   | Accepts `TCopyFileOptions` in JSDoc but only honours the `number` form. Passing an object silently resolves to `0`. |
+| 2   | `readdir`                    | In `recursive` mode, every nested entry is reported with the kind `'file'`.                                         |
+| 3   | `chmod` / `chown` / `utimes` | Do **not** verify that the path exists. They create orphan metadata records.                                        |
+| 4   | `writeFile`                  | Writes metadata only on creation. Overwriting does **not** refresh `mtimeMs`.                                       |
+| 5   | `rm`                         | Deletes only the exact path from the metadata map. Descendants keep their records.                                  |
+| 6   | `lstat`                      | Alias of `stat`. There is no symlink support in the base class.                                                     |
+| 7   | `capabilities`               | It is `static`. Use `this.constructor.capabilities` inside instance methods.                                        |
+| 8   | `__stat`                     | Public by convention only. It is the internal implementation behind `stat`.                                         |
+| 9   | `unlink`                     | Calls `__stat` first, so a missing file throws `ENOENT` before `rm` runs.                                           |
 
 ---
 
@@ -722,7 +734,7 @@ const fs = new MemoryFileSystem({ cwd: '/app', umask: 0o022 });
 // ─── Files ────────────────────────────────────────────────────────────
 await fs.writeFile('/a.txt', 'data', { encoding: 'utf8' });
 await fs.appendFile('/a.txt', 'more');
-const buffer = await fs.readFile('/a.txt');               // Uint8Array
+const buffer = await fs.readFile('/a.txt'); // Uint8Array
 const text = await fs.readFile('/a.txt', { encoding: 'utf8' });
 await fs.copyFile('/a.txt', '/b.txt');
 await fs.truncate('/a.txt', 2);

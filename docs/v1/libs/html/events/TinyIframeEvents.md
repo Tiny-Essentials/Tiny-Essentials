@@ -51,10 +51,10 @@ const parentEvents = new TinyIframeEvents({
   targetIframe: iframe, // Will use iframe.contentWindow
   targetOrigin: window.location.origin,
   // Optional: customize internal events to prevent collisions
-  secretEventName: '__myCustomSecret__', 
+  secretEventName: '__myCustomSecret__',
 });
 
-// You can safely emit before the iframe is ready. 
+// You can safely emit before the iframe is ready.
 // It will be queued and sent automatically!
 parentEvents.winEmit('hello:iframe', { text: '👋 From parent!' });
 
@@ -100,13 +100,13 @@ Creates a new instance for communication and automatically begins the handshake 
 
 #### Parameters:
 
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| `targetIframe` | `HTMLIFrameElement?` | The iframe element to communicate with (required in the parent only). |
-| `targetOrigin` | `string?` | Expected origin for the initial handshake. Defaults to `window.location.origin`. |
-| `secretEventName` | `string?` | Internal key used to validate standard routing messages. |
-| `handshakeEventName`| `string?` | Internal event name used for the initial `MessageChannel` port transfer. |
-| `readyEventName` | `string?` | Internal event name used to trigger `.onReady()` listeners. |
+| Name                 | Type                 | Description                                                                      |
+| :------------------- | :------------------- | :------------------------------------------------------------------------------- |
+| `targetIframe`       | `HTMLIFrameElement?` | The iframe element to communicate with (required in the parent only).            |
+| `targetOrigin`       | `string?`            | Expected origin for the initial handshake. Defaults to `window.location.origin`. |
+| `secretEventName`    | `string?`            | Internal key used to validate standard routing messages.                         |
+| `handshakeEventName` | `string?`            | Internal event name used for the initial `MessageChannel` port transfer.         |
+| `readyEventName`     | `string?`            | Internal event name used to trigger `.onReady()` listeners.                      |
 
 ---
 
@@ -126,14 +126,15 @@ iframeEvents.onReady(() => {
 
 Sends a message to the target frame through the secure port. If the port is not ready yet, the message is queued.
 
-| Param | Type | Description |
-| :--- | :--- | :--- |
-| `eventName` | `string` | Unique identifier of the event. |
-| `payload` | `any` | The data to send (must be a serializable value; DOM nodes and functions cannot be cloned). |
+| Param       | Type     | Description                                                                                |
+| :---------- | :------- | :----------------------------------------------------------------------------------------- |
+| `eventName` | `string` | Unique identifier of the event.                                                            |
+| `payload`   | `any`    | The data to send (must be a serializable value; DOM nodes and functions cannot be cloned). |
 
 #### Throws:
-* `TypeError` if `eventName` is not a string.
-* `Error` if the instance has been destroyed.
+
+- `TypeError` if `eventName` is not a string.
+- `Error` if the instance has been destroyed.
 
 ---
 
@@ -173,16 +174,17 @@ if (events.isDestroyed()) {
 
 ## 🔒 Security Notes
 
-* **Direct Pipeline:** Once the initial handshake passes the `MessagePort`, all communication happens directly between the two contexts. It does not broadcast to `window.addEventListener('message')`, making it immune to interception by other scripts or browser extensions.
-* **Internal Validation:** Messages are strictly validated using the `secretEventName` flag and direction checks (`iframe` vs `parent`).
+- **Direct Pipeline:** Once the initial handshake passes the `MessagePort`, all communication happens directly between the two contexts. It does not broadcast to `window.addEventListener('message')`, making it immune to interception by other scripts or browser extensions.
+- **Internal Validation:** Messages are strictly validated using the `secretEventName` flag and direction checks (`iframe` vs `parent`).
 
 ---
 
 ## 📚 Internals (for advanced users)
 
 This class internally wraps:
-* `MessageChannel` and `MessagePort` for isolated communication.
-* A minimal event router.
+
+- `MessageChannel` and `MessagePort` for isolated communication.
+- A minimal event router.
 
 ---
 
@@ -191,8 +193,5 @@ This class internally wraps:
 ### `@callback handler`
 
 ```ts
-type handler = (
-  payload: any,
-  event: MessageEvent<any>
-) => void;
+type handler = (payload: any, event: MessageEvent<any>) => void;
 ```

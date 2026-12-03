@@ -39,12 +39,12 @@ In other words: **the request is short-circuited and allowed through.**
 
 ## 🎯 Why would I use it?
 
-| Scenario | Without this plugin | With this plugin |
-| --- | --- | --- |
-| Dev server serving `*.css` | Router validates every asset | CSS bypasses the router |
-| Source maps in development | 404 noise in the console | Ignored via `exclude` |
-| Third-party CDN requests | Validated and rejected | Skipped with `sameOriginOnly` |
-| Production safety | Bypass rules leak to prod | Blocked with `devOnly: true` |
+| Scenario                   | Without this plugin          | With this plugin              |
+| -------------------------- | ---------------------------- | ----------------------------- |
+| Dev server serving `*.css` | Router validates every asset | CSS bypasses the router       |
+| Source maps in development | 404 noise in the console     | Ignored via `exclude`         |
+| Third-party CDN requests   | Validated and rejected       | Skipped with `sameOriginOnly` |
+| Production safety          | Bypass rules leak to prod    | Blocked with `devOnly: true`  |
 
 ---
 
@@ -74,12 +74,12 @@ That is the whole setup. Every request whose pathname matches `**/*.css`,
 
 The second argument of the plugin is the options object.
 
-| Option | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `patterns` | `string[]` | ✅ **Yes** | — | Glob patterns that trigger the bypass. |
-| `exclude` | `string[]` | ❌ No | `[]` | Glob patterns that cancel the bypass. |
-| `sameOriginOnly` | `boolean` | ❌ No | `true` | When `true`, only same-origin requests are evaluated. |
-| `devOnly` | `boolean` | ❌ No | `false` | When `true`, the bypass is only registered. |
+| Option           | Type       | Required   | Default | Description                                           |
+| ---------------- | ---------- | ---------- | ------- | ----------------------------------------------------- |
+| `patterns`       | `string[]` | ✅ **Yes** | —       | Glob patterns that trigger the bypass.                |
+| `exclude`        | `string[]` | ❌ No      | `[]`    | Glob patterns that cancel the bypass.                 |
+| `sameOriginOnly` | `boolean`  | ❌ No      | `true`  | When `true`, only same-origin requests are evaluated. |
+| `devOnly`        | `boolean`  | ❌ No      | `false` | When `true`, the bypass is only registered.           |
 
 ### `patterns` — required
 
@@ -87,7 +87,9 @@ An array of glob strings. Each entry is compiled once with `compileGlobRegExp()`
 and registered on the engine.
 
 ```js
-{ patterns: ['**/*.css', '**/*.map'] }
+{
+  patterns: ['**/*.css', '**/*.map'];
+}
 ```
 
 ### `exclude` — optional
@@ -167,13 +169,17 @@ When `true`, the plugin registers nothing. Use it to keep development shortcuts 
 ### 1. Bypass a single file
 
 ```js
-{ patterns: ['**/sw.js'] }
+{
+  patterns: ['**/sw.js'];
+}
 ```
 
 ### 2. Bypass by file extension
 
 ```js
-{ patterns: ['**/*.{css,scss,less}'] }
+{
+  patterns: ['**/*.{css,scss,less}'];
+}
 ```
 
 ### 3. Bypass everything except the service worker

@@ -103,10 +103,10 @@ type NodeSizesEvent = (elem, sizes, elemAmount) => NodeSizes | undefined;
 
 A **callback function** used to compare previous and current element sizes, optionally returning custom size adjustments.
 
-* `elem`: the DOM element.
-* `sizes.old`: previous size.
-* `sizes.now`: current size.
-* `elemAmount.old` / `elemAmount.now`: number of matching elements before/after.
+- `elem`: the DOM element.
+- `sizes.old`: previous size.
+- `sizes.now`: current size.
+- `elemAmount.old` / `elemAmount.now`: number of matching elements before/after.
 
 ### 📡 `ScrollListenersFunc`
 
@@ -160,8 +160,8 @@ const filter = scroller.getSimpleOnHeight(['IMG', 'VIDEO']);
 
 #### ✅ Use when:
 
-* You want to track layout shifts that affect only **vertical space**.
-* You want to limit updates by tag name (like images or videos only).
+- You want to track layout shifts that affect only **vertical space**.
+- You want to limit updates by tag name (like images or videos only).
 
 ### ➕ `addSimpleOnHeight(filter)`
 
@@ -260,7 +260,7 @@ scroller.hasAttributeFilter('src'); // true
 Clears attribute filters. If `addDefault` is true, resets to:
 
 ```js
-['class', 'style', 'src', 'data-*', 'height', 'width']
+['class', 'style', 'src', 'data-*', 'height', 'width'];
 ```
 
 ---
@@ -279,8 +279,8 @@ scroller.onSize((elem, sizes) => {
 });
 ```
 
-* 📌 **Throws** if `handler` is not a function.
-* 🚫 Does nothing if the instance is destroyed.
+- 📌 **Throws** if `handler` is not a function.
+- 🚫 Does nothing if the instance is destroyed.
 
 ---
 
@@ -292,8 +292,8 @@ Removes a previously registered size change handler.
 scroller.offSize(mySizeHandler);
 ```
 
-* 📌 **Throws** if `handler` is not a function.
-* 🚫 Does nothing if the instance is destroyed.
+- 📌 **Throws** if `handler` is not a function.
+- 🚫 Does nothing if the instance is destroyed.
 
 ---
 
@@ -309,9 +309,9 @@ scroller.on('onAutoScroll', (payload) => {
 });
 ```
 
-* 📌 **Valid events**:
+- 📌 **Valid events**:
   `onScrollBoundary`, `onAutoScroll`, `onScrollPause`, `onExtraScrollBoundary`
-* 📌 **Throws** if `event` is not a string or `handler` is not a function.
+- 📌 **Throws** if `event` is not a string or `handler` is not a function.
 
 ---
 
@@ -323,7 +323,7 @@ Removes a scroll event listener.
 scroller.off('onAutoScroll', myListener);
 ```
 
-* 📌 **Throws** if `event` is not a string or `handler` is not a function.
+- 📌 **Throws** if `event` is not a string or `handler` is not a function.
 
 ---
 
@@ -338,7 +338,7 @@ const result = scroller._scrollDataUpdater();
 // Map<Element, { oldIsVisible: boolean, isVisible: boolean }>
 ```
 
-* ✅ Returns a `Map` of visibility states for each target element.
+- ✅ Returns a `Map` of visibility states for each target element.
 
 ---
 
@@ -352,8 +352,8 @@ Calls all registered handlers for the specified scroll event.
 scroller._emit('onAutoScroll', { debug: true });
 ```
 
-* 📌 **Throws** if `event` is not a string.
-* 🚫 Does nothing if the instance is destroyed.
+- 📌 **Throws** if `event` is not a string.
+- 🚫 Does nothing if the instance is destroyed.
 
 ---
 
@@ -365,14 +365,14 @@ Handles scroll updates, boundary detection, and emits relevant events:
 
 ```js
 // Emits:
-'onScrollBoundary'
-'onExtraScrollBoundary'
-'onAutoScroll'
-'onScrollPause'
+'onScrollBoundary';
+'onExtraScrollBoundary';
+'onAutoScroll';
+'onScrollPause';
 ```
 
-* 🔄 Updates scroll direction states like `isAtBottom`, `isAtTop`.
-* 🧠 Determines whether to pause or continue auto-scroll.
+- 🔄 Updates scroll direction states like `isAtBottom`, `isAtTop`.
+- 🧠 Determines whether to pause or continue auto-scroll.
 
 ---
 
@@ -386,9 +386,9 @@ Attempts to correct scroll position after layout changes (like image loading or 
 scroller._fixScroll([imgElement]);
 ```
 
-* 🔍 Measures height & width delta using `ResizeObserver` entries.
-* 🔄 Preserves scroll position intelligently unless scrolled to bottom.
-* 📌 Throws if invalid return types are found in size handlers.
+- 🔍 Measures height & width delta using `ResizeObserver` entries.
+- 🔄 Preserves scroll position intelligently unless scrolled to bottom.
+- 📌 Throws if invalid return types are found in size handlers.
 
 ---
 
@@ -398,11 +398,12 @@ scroller._fixScroll([imgElement]);
 
 Initializes a `MutationObserver` to watch child mutations and trigger scroll adjustments.
 
-* 🎯 Watches:
+- 🎯 Watches:
 
-  * Element insertion/removal
-  * Attribute changes (filtered)
-* 📌 Automatically sets up `ResizeObserver` and load listeners on new elements.
+  - Element insertion/removal
+  - Attribute changes (filtered)
+
+- 📌 Automatically sets up `ResizeObserver` and load listeners on new elements.
 
 ---
 
@@ -416,8 +417,8 @@ Applies a `ResizeObserver` to elements for layout shift tracking.
 scroller._observeResizes(document.querySelectorAll('.message'));
 ```
 
-* 🎯 Updates size maps (`#oldSizes`, `#newSizes`)
-* 📌 Throws if `ResizeObserver` is missing or invalid.
+- 🎯 Updates size maps (`#oldSizes`, `#newSizes`)
+- 📌 Throws if `ResizeObserver` is missing or invalid.
 
 ---
 
@@ -431,9 +432,9 @@ Tracks loading of elements like `IMG`, `IFRAME`, and `VIDEO`.
 scroller._listenLoadEvents(imgElement);
 ```
 
-* ⏳ Listens for the `load` event.
-* ✅ Triggers scroll updates and auto-scroll when media finishes loading.
-* ✅ Honors load tags set by `addLoadTag()`.
+- ⏳ Listens for the `load` event.
+- ✅ Triggers scroll updates and auto-scroll when media finishes loading.
+- ✅ Honors load tags set by `addLoadTag()`.
 
 ---
 
@@ -447,7 +448,7 @@ Returns the internal scroll container element being monitored.
 const container = scroller.targetElement;
 ```
 
-* 🔙 Returns the target DOM element.
+- 🔙 Returns the target DOM element.
 
 ### 🕵️‍♀️ `getOldSize(el)`
 
@@ -457,7 +458,7 @@ Gets the previous recorded size of an element.
 scroller.getOldSize(myDiv); // → { height: 120, width: 300 }
 ```
 
-* ❓ Returns `null` if the element wasn't tracked.
+- ❓ Returns `null` if the element wasn't tracked.
 
 ### 📐 `getNewSize(el)`
 
@@ -467,7 +468,7 @@ Gets the most recent measured size of an element.
 scroller.getNewSize(myDiv); // → { height: 150, width: 300 }
 ```
 
-* ❓ Returns `null` if the element wasn't tracked.
+- ❓ Returns `null` if the element wasn't tracked.
 
 ---
 
@@ -501,7 +502,7 @@ Defines a custom pixel margin for top/bottom boundary detection.
 scroller.setExtraScrollBoundary(50);
 ```
 
-* 🔒 Throws if not a valid number.
+- 🔒 Throws if not a valid number.
 
 ### 📊 `getExtraScrollBoundary()`
 
@@ -599,6 +600,6 @@ Disconnects all internal listeners and observers and clears memory.
 scroller.destroy();
 ```
 
-* 🧹 Removes `scroll`, `resize`, and `load` listeners.
-* 🧼 Clears WeakMaps and listener registries.
-* ❌ Once destroyed, the instance should not be reused.
+- 🧹 Removes `scroll`, `resize`, and `load` listeners.
+- 🧼 Clears WeakMaps and listener registries.
+- ❌ Once destroyed, the instance should not be reused.

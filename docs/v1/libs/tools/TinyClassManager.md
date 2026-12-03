@@ -20,10 +20,10 @@ Welcome to **TinyClassManager**! This is a lightweight, linear mixin manager des
 
 ## 🚀 Key Features
 
-* **🔒 Immutable Chain State:** Each `.insert()` call consumes the previous manager, preventing unwanted side effects or weird mutations.
-* **🧩 Dependency Verification:** Automatically ensures that a required plugin is loaded before the dependent plugin is applied.
-* **🛑 Conflict Protection:** Prevents you from installing the exact same plugin twice on the same class chain.
-* **⚡ Clean Architecture:** Uses static class properties to manage metadata, keeping your plugin functions pure and direct.
+- **🔒 Immutable Chain State:** Each `.insert()` call consumes the previous manager, preventing unwanted side effects or weird mutations.
+- **🧩 Dependency Verification:** Automatically ensures that a required plugin is loaded before the dependent plugin is applied.
+- **🛑 Conflict Protection:** Prevents you from installing the exact same plugin twice on the same class chain.
+- **⚡ Clean Architecture:** Uses static class properties to manage metadata, keeping your plugin functions pure and direct.
 
 ---
 
@@ -33,17 +33,17 @@ Welcome to **TinyClassManager**! This is a lightweight, linear mixin manager des
 
 #### Properties
 
-* **`appliedPlugins`** (`string[]`): Returns an array of the names of all successfully installed plugins so far.
-* **`size`** (`number`): The total count of applied plugins plus the core base class.
-* **`currentClass`** (`T`): Accesses the current state of the class chain inside the manager.
-* **`used`** (`boolean`): Indicates whether this specific manager instance has already been transitioned or finalized.
+- **`appliedPlugins`** (`string[]`): Returns an array of the names of all successfully installed plugins so far.
+- **`size`** (`number`): The total count of applied plugins plus the core base class.
+- **`currentClass`** (`T`): Accesses the current state of the class chain inside the manager.
+- **`used`** (`boolean`): Indicates whether this specific manager instance has already been transitioned or finalized.
 
 #### Methods
 
-* **`constructor(coreClass)`**: Initializes the manager with your foundational core class.
-* **`insert(applyFn)`**: Applies a new plugin to the chain by passing a function that returns the extended class. The returned class **must** define a `static _tinyDepName` string, and can optionally define a `static _tinyDeps` array of strings. Returns a *new* `TinyClassManager` instance.
-* **`use(plugin)`**: *[Deprecated]* Legacy method for applying plugins using a definition object. Use `insert` instead.
-* **`build()`**: Finalizes the composition chain, marks the instance as consumed, and returns the fully compiled class ready for instantiation.
+- **`constructor(coreClass)`**: Initializes the manager with your foundational core class.
+- **`insert(applyFn)`**: Applies a new plugin to the chain by passing a function that returns the extended class. The returned class **must** define a `static _tinyDepName` string, and can optionally define a `static _tinyDeps` array of strings. Returns a _new_ `TinyClassManager` instance.
+- **`use(plugin)`**: _[Deprecated]_ Legacy method for applying plugins using a definition object. Use `insert` instead.
+- **`build()`**: Finalizes the composition chain, marks the instance as consumed, and returns the fully compiled class ready for instantiation.
 
 ---
 
@@ -68,7 +68,6 @@ class EntityCore {
     this.id = id;
   }
 }
-
 ```
 
 ### 🏷️ Step 2: Create an Independent Module
@@ -90,7 +89,7 @@ const applyHealth = (Base) =>
      */
     constructor(id) {
       super(id); // Always remember to pass arguments down!
-      
+
       /** @type {number} */
       this.hp = 100;
     }
@@ -104,7 +103,6 @@ const applyHealth = (Base) =>
       console.log(`Took ${amount} damage. HP left: ${this.hp}`);
     }
   };
-
 ```
 
 ### 🛡️ Step 3: Create a Dependent Module
@@ -125,7 +123,7 @@ const applyArmor = (Base) =>
      */
     constructor(id) {
       super(id);
-      
+
       /** @type {number} */
       this.armor = 50;
     }
@@ -137,12 +135,11 @@ const applyArmor = (Base) =>
     takeDamage(amount) {
       // Mitigates damage using the armor stat
       const reducedDamage = Math.max(0, amount - this.armor * 0.1);
-      
+
       // Pass the mitigated damage up to the Health layer
       super.takeDamage(reducedDamage);
     }
   };
-
 ```
 
 ### 🏗️ Step 4: Chain and Build Your Custom Class
@@ -153,27 +150,25 @@ Finally, use the manager to safely piece your modules together. Remember that `T
 try {
   // 1. Wrap your core class
   const CoreTest = new TinyClassManager(EntityCore);
-  
+
   // 2. Chain your modules and compile!
   // If you try to swap the order (.insert(applyArmor).insert(applyHealth)), it will throw an explicit dependency error.
   const FullyArmoredEntity = CoreTest.insert(applyHealth).insert(applyArmor).build();
 
   // 3. Create your custom instance!
   const myEntity = new FullyArmoredEntity('Player_1');
-  
+
   // 4. Test out the behaviors
-  myEntity.takeDamage(30); 
+  myEntity.takeDamage(30);
   // Output: "Took 25 damage. HP left: 75" (30 damage - 5 armor reduction = 25 damage)
-  
+
   console.log(`Armor value: ${myEntity.armor}`); // Output: Armor value: 50
-  console.log(`Current HP: ${myEntity.hp}`);     // Output: Current HP: 75
-  
+  console.log(`Current HP: ${myEntity.hp}`); // Output: Current HP: 75
 } catch (error) {
   if (error instanceof Error) {
     console.error(error.message);
   }
 }
-
 ```
 
 ---

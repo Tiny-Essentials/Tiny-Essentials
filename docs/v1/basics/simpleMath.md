@@ -58,12 +58,13 @@ ruleOfThree(2, 6, 3, true); // → 4
 **Calculates the actual value that corresponds to a percentage of a base number.**
 
 Unlike `getPercentage`, which tells how much something represents in percent,  
-this function tells how much a given percentage *is worth* in actual value.
+this function tells how much a given percentage _is worth_ in actual value.
 
-- **`price`**: The base number to apply the percentage to.  
+- **`price`**: The base number to apply the percentage to.
 - **`percentage`**: The percentage to calculate from the base.
 
 #### Example:
+
 ```js
 getSimplePerc(200, 15); // → 30
 ```
@@ -76,10 +77,11 @@ getSimplePerc(200, 15); // → 30
 
 This function is useful when you want to know what fraction of the total a value is, in percentage form.
 
-- **`part`**: The partial value to compare.  
+- **`part`**: The partial value to compare.
 - **`total`**: The total or maximum value.
 
 #### Example:
+
 ```js
 getPercentage(5, 100); // → 5
 ```
@@ -110,9 +112,9 @@ Converts a byte value into a human-readable format with the unit and value separ
 ### Parameters:
 
 - `bytes` (number) ➡️ **The number of bytes to format.**  
-  Must be a non-negative number.  
+  Must be a non-negative number.
 - `decimals` (number|null) ➡️ **The number of decimal places to include in the result.**  
-  Defaults to `2`. If negative, it will be treated as `0`. If `null`, no rounding is applied and the full precision is used.  
+  Defaults to `2`. If negative, it will be treated as `0`. If `null`, no rounding is applied and the full precision is used.
 - `maxUnit` (string|null) ➡️ **Optional unit limit.**  
   If provided, restricts conversion to this unit at most (e.g., `'MB'` prevents conversion to `'GB'` or higher).  
   Must be one of:  
@@ -139,13 +141,13 @@ formatBytes(1073741824, 2, 'MB');
 ```
 
 ```js
-formatBytes(10485760); 
+formatBytes(10485760);
 // Returns: { unit: 'MB', value: 10 }
 
-formatBytes(1073741824); 
+formatBytes(1073741824);
 // Returns: { unit: 'GB', value: 1 }
 
-formatBytes(1073741824, 2, 'MB'); 
+formatBytes(1073741824, 2, 'MB');
 // Returns: { unit: 'MB', value: 1024 }
 ```
 
@@ -153,9 +155,9 @@ formatBytes(1073741824, 2, 'MB');
 
 ### Notes:
 
-* **Formatting:** Converts bytes to the most appropriate unit (from 'Bytes' to 'YB') based on the byte value.
-* **Max Unit:** The `maxUnit` parameter allows you to limit the highest unit for conversion. If not provided, it will convert all the way up to 'YB'.
-* **Decimals:** The result can be customized with a specified number of decimal places for precision. If `decimals` is `null`, no rounding is applied, and the full precision value is returned.
+- **Formatting:** Converts bytes to the most appropriate unit (from 'Bytes' to 'YB') based on the byte value.
+- **Max Unit:** The `maxUnit` parameter allows you to limit the highest unit for conversion. If not provided, it will convert all the way up to 'YB'.
+- **Decimals:** The result can be customized with a specified number of decimal places for precision. If `decimals` is `null`, no rounding is applied, and the full precision value is returned.
 
 ---
 
@@ -167,17 +169,20 @@ Generates a customizable Fibonacci-like sequence. You can use simple numbers or 
 
 ```js
 genFibonacciSeq({
-  baseValues: [[0, 1], [1, 1]],
+  baseValues: [
+    [0, 1],
+    [1, 1],
+  ],
   length: 10,
-  combiner: ([x1, y1], [x2, y2]) => [x1 + x2, y1 + y2]
+  combiner: ([x1, y1], [x2, y2]) => [x1 + x2, y1 + y2],
 });
 ```
 
 #### ⚙️ Options
 
-* `baseValues` 🧬: Two starting values (default: `[0, 1]`)
-* `length` 📏: How many items to generate (default: `10`)
-* `combiner` 🧪: Custom function to generate next value from the last two (default: `(a, b) => a + b`)
+- `baseValues` 🧬: Two starting values (default: `[0, 1]`)
+- `length` 📏: How many items to generate (default: `10`)
+- `combiner` 🧪: Custom function to generate next value from the last two (default: `(a, b) => a + b`)
 
 #### 🧠 Returns
 
@@ -194,7 +199,7 @@ Calculates the price change of a stuff when its **market cap changes**.
 #### 🧩 Function Signature
 
 ```js
-compareMarketcap(originalMarketCap, circulatingSupply, newMarketCap)
+compareMarketcap(originalMarketCap, circulatingSupply, newMarketCap);
 ```
 
 #### 📥 Parameters
@@ -219,14 +224,14 @@ An object with the following fields:
 
 #### ⚠️ Validation Rules
 
-* Throws a `TypeError` if any of the numeric inputs are not finite numbers.
-* Throws an `Error` if `circulatingSupply` is less than or equal to zero.
-* If `newMarketCap` is omitted or not a number, `newPrice` and `priceChangePercent` will be `NaN`.
+- Throws a `TypeError` if any of the numeric inputs are not finite numbers.
+- Throws an `Error` if `circulatingSupply` is less than or equal to zero.
+- If `newMarketCap` is omitted or not a number, `newPrice` and `priceChangePercent` will be `NaN`.
 
 #### 📝 Notes
 
-* Useful for estimating the effect of market cap fluctuations on token price.
-* Ideal for financial dashboards, token simulations, or educational tools.
+- Useful for estimating the effect of market cap fluctuations on token price.
+- Ideal for financial dashboards, token simulations, or educational tools.
 
 ---
 
@@ -251,9 +256,9 @@ price = originalMarketCap / circulatingSupply
 
 #### 📤 Returns
 
-* `number` – The calculated **unit price** of the asset 🔢.
+- `number` – The calculated **unit price** of the asset 🔢.
 
 #### ⚠️ Throws
 
-* `TypeError` – If either parameter is not a finite number ❌.
-* `Error` – If `circulatingSupply` is less than or equal to zero 🚫.
+- `TypeError` – If either parameter is not a finite number ❌.
+- `Error` – If `circulatingSupply` is less than or equal to zero 🚫.

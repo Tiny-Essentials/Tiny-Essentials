@@ -15,8 +15,8 @@ Waits until a provided function returns `true`, polling periodically.
 waitForTrue(getValue: () => boolean, checkInterval?: number): Promise<void>
 ```
 
-* `getValue`: Function that returns `true` when the wait should end.
-* `checkInterval`: Polling interval in milliseconds.
+- `getValue`: Function that returns `true` when the wait should end.
+- `checkInterval`: Polling interval in milliseconds.
 
 ---
 
@@ -38,11 +38,11 @@ createSingletonTask<T, A extends any[]>(
 }
 ```
 
-* `callback`: The wrapped function that manages execution state.
-* `getActivePromise`: Returns the current active promise, or `null` if no task is running.
-* `resetActivePromise`: Forces the state to reset, allowing the next call to start a new execution.
-* `isEnded`: Returns `true` if the last execution (success or failure) has finished.
-* `isFailed`: Returns `true` if the last execution resulted in an error.
-* `isLoading`: Returns `true` if an execution is currently in progress.
+- `callback`: The wrapped function that manages execution state.
+- `getActivePromise`: Returns the current active promise, or `null` if no task is running.
+- `resetActivePromise`: Forces the state to reset, allowing the next call to start a new execution.
+- `isEnded`: Returns `true` if the last execution (success or failure) has finished.
+- `isFailed`: Returns `true` if the last execution resulted in an error.
+- `isLoading`: Returns `true` if an execution is currently in progress.
 
 > **Note:** This utility is designed for **request collapsing** (all callers receive the same result). If you need to execute multiple independent tasks sequentially where each call returns its own unique result, please refer to the documentation for `TinyPromiseQueue.mjs`.

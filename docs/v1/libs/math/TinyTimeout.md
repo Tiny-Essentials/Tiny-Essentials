@@ -26,11 +26,11 @@
 
 ## ✨ Features
 
-* ⏱️ **Dynamic Timeout Scaling** based on trigger frequency
-* 🔁 **Auto-decrement cooldowns** over time
-* ⚙️ Optional **value override support** per ID
-* 🔍 **Polling Support** with `waitForTrue`
-* 🧼 Easy cleanup with `destroy()`
+- ⏱️ **Dynamic Timeout Scaling** based on trigger frequency
+- 🔁 **Auto-decrement cooldowns** over time
+- ⚙️ Optional **value override support** per ID
+- 🔍 **Polling Support** with `waitForTrue`
+- 🧼 Easy cleanup with `destroy()`
 
 ---
 
@@ -40,14 +40,23 @@
 const timeout = new TinyTimeout();
 
 // Schedule a timeout with ID tracking and increasing delay
-timeout.set('example-id', () => {
-  console.log('Triggered after dynamic delay!');
-}, 200); // 200ms base multiplier
+timeout.set(
+  'example-id',
+  () => {
+    console.log('Triggered after dynamic delay!');
+  },
+  200,
+); // 200ms base multiplier
 
 // Optional limit
-timeout.set('example-id', () => {
-  console.log('Max delay limited to 2000ms');
-}, 500, 2000);
+timeout.set(
+  'example-id',
+  () => {
+    console.log('Max delay limited to 2000ms');
+  },
+  500,
+  2000,
+);
 
 // Wait until some condition becomes true
 await timeout.waitForTrue(() => document.readyState === 'complete');
@@ -81,17 +90,18 @@ Schedules a timeout using a delay based on how frequently the ID has been trigge
 set(id: string, callback: Function, value: number, limit?: number | null): number;
 ```
 
-| Parameter  | Type             | Required  | Description                                                                 |
-| ---------- | ---------------- | --------- | --------------------------------------------------------------------------- |
-| `id`       | `string`         | ✅        | Unique identifier for the timeout logic.                                    |
-| `callback` | `Function`       | ✅        | Function to execute after the delay.                                        |
-| `value`    | `number`         | ✅        | Base multiplier for delay in milliseconds.                                  |
-| `limit`    | `number \| null` | ❌        | Optional maximum delay in milliseconds to cap the calculated timeout.       |
+| Parameter  | Type             | Required | Description                                                           |
+| ---------- | ---------------- | -------- | --------------------------------------------------------------------- |
+| `id`       | `string`         | ✅       | Unique identifier for the timeout logic.                              |
+| `callback` | `Function`       | ✅       | Function to execute after the delay.                                  |
+| `value`    | `number`         | ✅       | Base multiplier for delay in milliseconds.                            |
+| `limit`    | `number \| null` | ❌       | Optional maximum delay in milliseconds to cap the calculated timeout. |
 
 📌 **Returns:**  
 A numeric ID returned by `setTimeout`, which can be manually canceled later using `clearTimeout(id)` if necessary.
 
-🛠️ **Behavior:**  
+🛠️ **Behavior:**
+
 - The more often an `id` is used consecutively, the longer the timeout becomes.
 - This delay is calculated as `value * now`, where `now` increases each time the `id` is triggered.
 - The delay will never exceed `limit` if it’s provided.
@@ -170,9 +180,9 @@ isDestroyed(): boolean
 
 ## 🧼 Best Practices
 
-* Use meaningful `id`s to separate timeout logic across components or users.
-* Consider enabling `allowAutoConfigChange` if base delays change dynamically in your app.
-* Always call `destroy()` when you're done to avoid memory leaks!
+- Use meaningful `id`s to separate timeout logic across components or users.
+- Consider enabling `allowAutoConfigChange` if base delays change dynamically in your app.
+- Always call `destroy()` when you're done to avoid memory leaks!
 
 ---
 

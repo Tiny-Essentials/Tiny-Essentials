@@ -27,13 +27,13 @@ This module plugs BlueSky into the generic `TinyUriParser` engine. It exports
 five ready-to-use `ParserPair`s plus a pre-sorted `BlueSkyProtocolParsers`
 array:
 
-| Export | `type` | Example |
-| --- | --- | --- |
-| `BlueSkyHandleParser` | `handle` | `@alice.bsky.social` |
-| `BlueSkyDidParser` | `did` | `did:plc:abc123` |
-| `BlueSkyAtUriParser` | `at_uri` | `at://did:plc:abc/app.bsky.feed.post/1` |
-| `BlueSkyWebUrlParser` | `web_url` | `https://bsky.app/profile/alice.bsky.social` |
-| `BlueSkyHashtagParser` | `hashtag` | `#javascript` |
+| Export                 | `type`    | Example                                      |
+| ---------------------- | --------- | -------------------------------------------- |
+| `BlueSkyHandleParser`  | `handle`  | `@alice.bsky.social`                         |
+| `BlueSkyDidParser`     | `did`     | `did:plc:abc123`                             |
+| `BlueSkyAtUriParser`   | `at_uri`  | `at://did:plc:abc/app.bsky.feed.post/1`      |
+| `BlueSkyWebUrlParser`  | `web_url` | `https://bsky.app/profile/alice.bsky.social` |
+| `BlueSkyHashtagParser` | `hashtag` | `#javascript`                                |
 
 Every parser validates its own output and throws `TypeError` (wrong shape) or
 `SyntaxError` (wrong grammar). `parse()` never returns a partially populated
@@ -57,7 +57,7 @@ const parser = new TinyUriParser(...BlueSkyProtocolParsers);
 Every parser follows the `ParserPair` contract from `TinyUriParser`:
 
 ```js
-[type, checker, parser, stringify]
+[type, checker, parser, stringify];
 ```
 
 `parser.parse(uri)` returns `{ type, data }`, and `parser.stringify(parsed)`
@@ -89,16 +89,16 @@ parser.parse('@alice.bsky.social');
 // }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `handle` | `string` | Normalized (lowercase) handle, without `@`. |
-| `labels` | `string[]` | DNS labels, in order. |
-| `labelCount` | `number` | Number of DNS labels. |
-| `tld` | `string` | The last label. |
-| `domain` | `string` | Best-effort registrable domain (last two labels). |
-| `subdomain` | `string \| null` | Everything before the registrable domain. |
-| `isBskyHosted` | `boolean` | Whether the handle ends with `bsky.social`. |
-| `isCustomDomain` | `boolean` | The logical inverse of `isBskyHosted`. |
+| Field            | Type             | Description                                       |
+| ---------------- | ---------------- | ------------------------------------------------- |
+| `handle`         | `string`         | Normalized (lowercase) handle, without `@`.       |
+| `labels`         | `string[]`       | DNS labels, in order.                             |
+| `labelCount`     | `number`         | Number of DNS labels.                             |
+| `tld`            | `string`         | The last label.                                   |
+| `domain`         | `string`         | Best-effort registrable domain (last two labels). |
+| `subdomain`      | `string \| null` | Everything before the registrable domain.         |
+| `isBskyHosted`   | `boolean`        | Whether the handle ends with `bsky.social`.       |
+| `isCustomDomain` | `boolean`        | The logical inverse of `isBskyHosted`.            |
 
 ---
 
@@ -177,11 +177,11 @@ parser.parse('https://bsky.app/profile/alice.bsky.social/post/3jkl');
 // }
 ```
 
-| `kind` | URL shape |
-| --- | --- |
-| `''` | `/profile/<actor>` (profile) |
-| `'post'` | `/profile/<actor>/post/<rkey>` |
-| `'feed'` | `/profile/<actor>/feed/<rkey>` |
+| `kind`    | URL shape                       |
+| --------- | ------------------------------- |
+| `''`      | `/profile/<actor>` (profile)    |
+| `'post'`  | `/profile/<actor>/post/<rkey>`  |
+| `'feed'`  | `/profile/<actor>/feed/<rkey>`  |
 | `'lists'` | `/profile/<actor>/lists/<rkey>` |
 
 `atUri` is `null` for a profile URL and a parsed AT URI otherwise.

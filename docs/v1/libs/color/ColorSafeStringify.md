@@ -30,7 +30,7 @@ Color Safe Stringify is a lightweight JavaScript class for transforming boring J
 - 🎯 **Syntax-aware highlighting**: Keys, strings, numbers, booleans, nulls, functions, URLs, and special values each get their own color.
 - 🎨 **Customizable presets**: Built-in themes like `default`, `solarized`, and `monokai` — and you can even define your own!
 - 🔧 **Dynamic updates**: Change only the parts of the color scheme you want.
-- 🧠 **Smart detection**: Differentiates between strings that *look* like booleans/numbers/URLs and real primitives.
+- 🧠 **Smart detection**: Differentiates between strings that _look_ like booleans/numbers/URLs and real primitives.
 - 🔁 **Safe formatting**: No circular structure errors — you can prepare your JSON ahead and color it afterward.
 
 ---
@@ -58,15 +58,15 @@ import ColorSafeStringify from 'tiny-essentials/libs/color/ColorSafeStringify';
 const colorizer = new ColorSafeStringify();
 
 const jsonObject = {
-  name: "Yasmin",
+  name: 'Yasmin',
   age: 27,
-  website: "https://equestria.social/@jasmindreasond",
+  website: 'https://equestria.social/@jasmindreasond',
   active: true,
   notes: null,
   big: BigInt(1234567890),
-  greet: () => "Hi!",
+  greet: () => 'Hi!',
   nested: {
-    color: "rainbow 🌈",
+    color: 'rainbow 🌈',
   },
 };
 
@@ -88,7 +88,7 @@ console.log(colorizer.colorize(jsonStr));
 Use them like so:
 
 ```js
-colorizer.loadColorPreset("monokai");
+colorizer.loadColorPreset('monokai');
 ```
 
 ---
@@ -156,7 +156,7 @@ Returns an array of all available preset names.
 ## 🤖 Best Practices
 
 - Use `safe-stable-stringify` or equivalent to avoid issues with functions, circular references, and BigInt.
-- Always apply coloring *after* serialization.
+- Always apply coloring _after_ serialization.
 - For advanced highlighting, use proper typing for values (avoid turning everything into strings!).
 
 ---

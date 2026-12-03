@@ -35,8 +35,8 @@ It allows you to display a customizable overlay with a spinner and message while
 new TinyLoadingScreen(container?: HTMLElement)
 ```
 
-* `container` — The HTML element where the overlay will be appended. Defaults to `document.body`.
-* Throws `TypeError` if the container is not an `HTMLElement`.
+- `container` — The HTML element where the overlay will be appended. Defaults to `document.body`.
+- Throws `TypeError` if the container is not an `HTMLElement`.
 
 ---
 
@@ -47,7 +47,7 @@ new TinyLoadingScreen(container?: HTMLElement)
 | `overlay`        | `HTMLDivElement \| null`                  | The overlay element if active, otherwise `null`.               |
 | `messageElement` | `HTMLDivElement \| null`                  | The element used to render the message, or `null` if inactive. |
 | `container`      | `HTMLElement`                             | The container element that holds the overlay.                  |
-| `status`         | `'none'\|'fadeIn'\|'active'\|'fadeOut'`    | Current state of the loading screen.                           |
+| `status`         | `'none'\|'fadeIn'\|'active'\|'fadeOut'`   | Current state of the loading screen.                           |
 | `defaultMessage` | `string \| HTMLElement`                   | Default message to display when no custom message is provided. |
 | `message`        | `string \| HTMLElement \| null`           | Currently displayed message.                                   |
 | `allowHtmlText`  | `boolean`                                 | Whether HTML is allowed inside string messages.                |
@@ -62,13 +62,13 @@ You can configure the loading screen using the `options` property:
 
 ```ts
 loader.options = {
-  fadeIn: 300,   // milliseconds, null = no animation
-  fadeOut: 300,  // milliseconds, null = no animation
-  zIndex: 9999   // overlay z-index
+  fadeIn: 300, // milliseconds, null = no animation
+  fadeOut: 300, // milliseconds, null = no animation
+  zIndex: 9999, // overlay z-index
 };
 ```
 
-* Throws `TypeError` if invalid values are provided.
+- Throws `TypeError` if invalid values are provided.
 
 ---
 
@@ -76,25 +76,25 @@ loader.options = {
 
 ### ✅ `start(message?: string | HTMLElement) → boolean`
 
-* Starts the loading screen, or updates the message if already active.
-* `message` — The message to display. Defaults to `defaultMessage`.
-* Returns `true` if overlay was created, `false` if only the message was updated.
-* Throws `TypeError` if `message` is not a string or HTMLElement.
+- Starts the loading screen, or updates the message if already active.
+- `message` — The message to display. Defaults to `defaultMessage`.
+- Returns `true` if overlay was created, `false` if only the message was updated.
+- Throws `TypeError` if `message` is not a string or HTMLElement.
 
 ---
 
 ### ✏️ `update(message?: string | HTMLElement) → boolean`
 
-* Updates the loading screen message.
-* Returns `true` if the message was updated, `false` if overlay is not active.
-* Throws `TypeError` if `message` is not a string or HTMLElement.
+- Updates the loading screen message.
+- Returns `true` if the message was updated, `false` if overlay is not active.
+- Throws `TypeError` if `message` is not a string or HTMLElement.
 
 ---
 
 ### ❌ `stop() → boolean`
 
-* Stops and removes the loading screen.
-* Returns `true` if overlay was removed, `false` if overlay was not active.
+- Stops and removes the loading screen.
+- Returns `true` if overlay was removed, `false` if overlay was not active.
 
 ---
 
@@ -121,7 +121,7 @@ The loading screen has four states:
 | `'active'`  | Fully visible and active             |
 | `'fadeOut'` | Disappearing with fade-out animation |
 
-* `onChange` callback is fired whenever the status changes.
+- `onChange` callback is fired whenever the status changes.
 
 ---
 
@@ -135,7 +135,7 @@ loader.onChange = (status) => {
 };
 ```
 
-* Fired on every status change: `fadeIn`, `active`, `fadeOut`, `none`.
+- Fired on every status change: `fadeIn`, `active`, `fadeOut`, `none`.
 
 ---
 
@@ -184,9 +184,9 @@ loader.onChange = (status) => {
 
 ```js
 loader.options = {
-  fadeIn: 500,  // fade-in duration in ms
+  fadeIn: 500, // fade-in duration in ms
   fadeOut: 500, // fade-out duration in ms
-  zIndex: 10000
+  zIndex: 10000,
 };
 ```
 
@@ -203,7 +203,7 @@ loader.start('<b>Loading <i>data</i>...</b>');
 
 ### 📝 Notes
 
-* Fade durations can be `null` to disable animations.
-* HTML messages require `allowHtmlText = true`.
-* `_removeOldClasses()` ensures that multiple animations don't conflict.
-* Use `onChange` to hook into status changes for debugging or UI updates.
+- Fade durations can be `null` to disable animations.
+- HTML messages require `allowHtmlText = true`.
+- `_removeOldClasses()` ensures that multiple animations don't conflict.
+- Use `onChange` to hook into status changes for debugging or UI updates.

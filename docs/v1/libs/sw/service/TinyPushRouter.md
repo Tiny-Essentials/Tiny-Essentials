@@ -24,13 +24,13 @@ Push handling usually turns into a giant `if / else if` chain inside `self.addEv
 
 TinyPushRouter gives you:
 
-| Feature | Benefit |
-| --- | --- |
-| 🎯 Exact, pattern, and fallback routes | Match `message.type` however you need |
-| 🛡️ Guards | Drop messages before any handler runs |
-| 🧩 Transport agnostic | No `Notification` API inside the router |
-| 🧪 Node-testable | Pure functions in, pure functions out |
-| 🔗 Chainable API | Fluent registration |
+| Feature                                | Benefit                                 |
+| -------------------------------------- | --------------------------------------- |
+| 🎯 Exact, pattern, and fallback routes | Match `message.type` however you need   |
+| 🛡️ Guards                              | Drop messages before any handler runs   |
+| 🧩 Transport agnostic                  | No `Notification` API inside the router |
+| 🧪 Node-testable                       | Pure functions in, pure functions out   |
+| 🔗 Chainable API                       | Fluent registration                     |
 
 ---
 
@@ -81,13 +81,13 @@ Every route receives a **normalized message**. The only property the router itse
 
 The `context` object is shared between the router and the active handler during a single dispatch cycle.
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `event` | `PushEvent` | The native push event. |
-| `message` | `TinyPushMessage` | The normalized message. |
-| `engine` | `TinyServiceWorkerEngine` | The engine that received the push. |
-| `handled` | `boolean` | Set to `true` to stop the chain. |
-| `notificationShown` | `boolean` | Set to `true` when a notification was displayed. |
+| Property            | Type                      | Description                                      |
+| ------------------- | ------------------------- | ------------------------------------------------ |
+| `event`             | `PushEvent`               | The native push event.                           |
+| `message`           | `TinyPushMessage`         | The normalized message.                          |
+| `engine`            | `TinyServiceWorkerEngine` | The engine that received the push.               |
+| `handled`           | `boolean`                 | Set to `true` to stop the chain.                 |
+| `notificationShown` | `boolean`                 | Set to `true` when a notification was displayed. |
 
 ### 🛡️ Guards
 
@@ -101,7 +101,7 @@ router.use((message) => {
 
 ### 🔗 The Fall-Through Rule
 
-A handler that returns `false` tells the router: *"I did not handle this, keep going."* Any other return value (including `undefined`) stops the chain.
+A handler that returns `false` tells the router: _"I did not handle this, keep going."_ Any other return value (including `undefined`) stops the chain.
 
 ---
 
@@ -115,7 +115,7 @@ Registers a guard. Every guard runs before the handler.
 - **Returns:** `this` (chainable)
 - **Throws:** `TypeError` if `guard` is not a function.
 
-> 🚫 A guard that returns `false` drops the message: no handler runs, and the `push` promise resolves with `true`, so the browser does **not** show a generic *"This site has been updated in the background"* notification.
+> 🚫 A guard that returns `false` drops the message: no handler runs, and the `push` promise resolves with `true`, so the browser does **not** show a generic _"This site has been updated in the background"_ notification.
 
 ---
 

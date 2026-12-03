@@ -37,18 +37,18 @@
 
 `TinyPushManager` is a single class that answers one question:
 
-> *"Is this browser subscribed to push notifications, and how do I keep my
-> backend in sync with that answer?"*
+> _"Is this browser subscribed to push notifications, and how do I keep my
+> backend in sync with that answer?"_
 
 It does **not** talk to a push service. It never touches FCM, Mozilla
 autopush or APNs. It delegates:
 
-| Responsibility | Delegated to |
-| --- | --- |
-| Asking the user for permission | `Notification.requestPermission()` |
-| Creating / destroying the subscription | `PushManager` |
-| Persisting the subscription | **Your** `POST` / `DELETE` endpoints |
-| Rendering the notification | **Your** service worker |
+| Responsibility                         | Delegated to                         |
+| -------------------------------------- | ------------------------------------ |
+| Asking the user for permission         | `Notification.requestPermission()`   |
+| Creating / destroying the subscription | `PushManager`                        |
+| Persisting the subscription            | **Your** `POST` / `DELETE` endpoints |
+| Rendering the notification             | **Your** service worker              |
 
 That is the whole point: the manager is a thin, testable, observable state
 machine on top of a very stateful browser API.
@@ -76,7 +76,7 @@ machine on top of a very stateful browser API.
 ```
 
 **Golden rule:** the browser is the source of truth for the subscription.
-Your backend is a *replica*. When they disagree, the browser wins — that is
+Your backend is a _replica_. When they disagree, the browser wins — that is
 what `syncWithServer()` is for.
 
 ---
@@ -185,7 +185,7 @@ self.addEventListener('notificationclick', (event) => {
 
 ### Static members
 
-#### `TinyPushManager.PUSH_TYPE` — `*` *(read-only)*
+#### `TinyPushManager.PUSH_TYPE` — `*` _(read-only)_
 
 The push payload discriminator. Use it in the
 service worker to ignore messages that are not yours.
@@ -233,10 +233,10 @@ switch (TinyPushManager.permission) {
 
 #### `TinyPushManager.requestPermission()` → `Promise<NotificationPermission>`
 
-| | |
-| --- | --- |
-| **Returns** | The resulting permission. |
-| **Throws** | `Error` when the Push API is not supported. |
+|             |                                             |
+| ----------- | ------------------------------------------- |
+| **Returns** | The resulting permission.                   |
+| **Throws**  | `Error` when the Push API is not supported. |
 
 > ⚠️ On iOS Safari this **must** be called from a user gesture, otherwise the
 > promise resolves to `'denied'` and the user never sees a prompt.
@@ -249,15 +249,15 @@ Decodes a Base64 **URL-safe** VAPID public key into a `Uint8Array`.
 The result is **memoized**: calling it twice with the same string returns the
 exact same `Uint8Array` instance.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `base64` | `string` | A non-empty Base64 URL-safe VAPID public key. |
+| Parameter | Type     | Description                                   |
+| --------- | -------- | --------------------------------------------- |
+| `base64`  | `string` | A non-empty Base64 URL-safe VAPID public key. |
 
-| | |
-| --- | --- |
-| **Returns** | `BufferSource` — the decoded key. |
-| **Throws** | `TypeError` if `base64` is not a non-empty string. |
-| **Throws** | `DOMException` (`InvalidCharacterError`) if the key is not valid Base64. |
+|             |                                                                          |
+| ----------- | ------------------------------------------------------------------------ |
+| **Returns** | `BufferSource` — the decoded key.                                        |
+| **Throws**  | `TypeError` if `base64` is not a non-empty string.                       |
+| **Throws**  | `DOMException` (`InvalidCharacterError`) if the key is not valid Base64. |
 
 ```js
 const key = TinyPushManager.decodeVapidKey(process.env.VAPID_PUBLIC_KEY);
@@ -270,13 +270,13 @@ console.log(key instanceof Uint8Array); // true
 
 #### `new TinyPushManager(options)`
 
-| Option | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `registration` | `ServiceWorkerRegistration` | ✅ | — | The active registration. |
-| `vapidPublicKey` | `string` | ✅ | — | Base64 URL-safe VAPID **public** key. |
-| `endpoints` | `TinyPushEndpoints` | ❌ | `{}` | Backend routes. |
-| `fetch` | `typeof fetch` | ❌ | `globalThis.fetch` | Injectable for tests. |
-| `onChange` | `(state: TinyPushState) => void` | ❌ | `null` | State observer. |
+| Option           | Type                             | Required | Default            | Description                           |
+| ---------------- | -------------------------------- | -------- | ------------------ | ------------------------------------- |
+| `registration`   | `ServiceWorkerRegistration`      | ✅       | —                  | The active registration.              |
+| `vapidPublicKey` | `string`                         | ✅       | —                  | Base64 URL-safe VAPID **public** key. |
+| `endpoints`      | `TinyPushEndpoints`              | ❌       | `{}`               | Backend routes.                       |
+| `fetch`          | `typeof fetch`                   | ❌       | `globalThis.fetch` | Injectable for tests.                 |
+| `onChange`       | `(state: TinyPushState) => void` | ❌       | `null`             | State observer.                       |
 
 **Throws** `TypeError` if `options` is not a plain object, if `registration` is
 not an object, if `vapidPublicKey` is not a non-empty string, if
@@ -330,17 +330,17 @@ The main entry point. Performs, in order:
 6. Uploads it to `endpoints.subscribe` (if configured).
 7. Sets `status` to `'subscribed'`.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
+| Parameter | Type                          | Description                            |
+| --------- | ----------------------------- | -------------------------------------- |
 | `options` | `PushSubscriptionOptionsInit` | Merged into `pushManager.subscribe()`. |
 
 > 🔒 `userVisibleOnly: true` and `applicationServerKey` are **always** forced
 > by the manager and cannot be overridden.
 
-| | |
-| --- | --- |
-| **Returns** | The active `PushSubscription`. |
-| **Throws** | `Error` if unsupported, denied, or if the upload fails. |
+|             |                                                         |
+| ----------- | ------------------------------------------------------- |
+| **Returns** | The active `PushSubscription`.                          |
+| **Throws**  | `Error` if unsupported, denied, or if the upload fails. |
 
 ```js
 try {
@@ -359,8 +359,8 @@ try {
 2. Calls `PushSubscription.unsubscribe()`.
 3. Sets `status` to `'unsubscribed'`.
 
-| | |
-| --- | --- |
+|             |                                                            |
+| ----------- | ---------------------------------------------------------- |
 | **Returns** | `true` when a subscription was removed, `false` otherwise. |
 
 > 🧯 Backend errors are **intentionally ignored**. A user must always be able to
@@ -381,8 +381,8 @@ Re-uploads the current subscription. Call it:
 - after the user logs in on a new device,
 - when your backend lost its database.
 
-| | |
-| --- | --- |
+|             |                                                         |
+| ----------- | ------------------------------------------------------- |
 | **Returns** | The refreshed subscription, or `null` if there is none. |
 
 ```js
@@ -411,14 +411,14 @@ await push.syncWithServer();
                      └────────────────────────────────┘
 ```
 
-| From | Call | To | Notes |
-| --- | --- | --- | --- |
-| `unsubscribed` | `subscribe()` | `pending` → `subscribed` | Happy path. |
-| `unsubscribed` | `subscribe()` | `pending` → `denied` | Throws. |
-| `subscribed` | `unsubscribe()` | `unsubscribed` | Returns `true`. |
-| `unsubscribed` | `unsubscribe()` | `unsubscribed` | Returns `false`. |
-| `subscribed` | `syncWithServer()` | `subscribed` | Re-uploads. |
-| any | `subscribe()` + upload failure | `pending` | ⚠️ See [gotchas](#-known-gotchas). |
+| From           | Call                           | To                       | Notes                              |
+| -------------- | ------------------------------ | ------------------------ | ---------------------------------- |
+| `unsubscribed` | `subscribe()`                  | `pending` → `subscribed` | Happy path.                        |
+| `unsubscribed` | `subscribe()`                  | `pending` → `denied`     | Throws.                            |
+| `subscribed`   | `unsubscribe()`                | `unsubscribed`           | Returns `true`.                    |
+| `unsubscribed` | `unsubscribe()`                | `unsubscribed`           | Returns `false`.                   |
+| `subscribed`   | `syncWithServer()`             | `subscribed`             | Re-uploads.                        |
+| any            | `subscribe()` + upload failure | `pending`                | ⚠️ See [gotchas](#-known-gotchas). |
 
 ---
 
@@ -426,28 +426,28 @@ await push.syncWithServer();
 
 #### `TinyPushEndpoints`
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `subscribe` | `string \| undefined` | `POST` route that persists a subscription. |
+| Property      | Type                  | Description                                 |
+| ------------- | --------------------- | ------------------------------------------- |
+| `subscribe`   | `string \| undefined` | `POST` route that persists a subscription.  |
 | `unsubscribe` | `string \| undefined` | `DELETE` route that removes a subscription. |
 
 #### `TinyPushManagerOptions`
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `registration` | `ServiceWorkerRegistration` | The active registration. |
-| `vapidPublicKey` | `string` | Base64 URL-safe VAPID public key. |
-| `endpoints` | `TinyPushEndpoints \| undefined` | Backend routes. |
-| `fetch` | `typeof fetch \| undefined` | Injectable for tests. |
-| `onChange` | `((state: TinyPushState) => void) \| undefined` | State observer. |
+| Property         | Type                                            | Description                       |
+| ---------------- | ----------------------------------------------- | --------------------------------- |
+| `registration`   | `ServiceWorkerRegistration`                     | The active registration.          |
+| `vapidPublicKey` | `string`                                        | Base64 URL-safe VAPID public key. |
+| `endpoints`      | `TinyPushEndpoints \| undefined`                | Backend routes.                   |
+| `fetch`          | `typeof fetch \| undefined`                     | Injectable for tests.             |
+| `onChange`       | `((state: TinyPushState) => void) \| undefined` | State observer.                   |
 
 #### `TinyPushState`
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `status` | `'unsupported' \| 'unsubscribed' \| 'subscribed' \| 'denied' \| 'pending'` | Current status. |
-| `subscription` | `PushSubscription \| null` | The active subscription, when any. |
-| `error` | `string \| null` | The last error message, when any. |
+| Property       | Type                                                                       | Description                        |
+| -------------- | -------------------------------------------------------------------------- | ---------------------------------- |
+| `status`       | `'unsupported' \| 'unsubscribed' \| 'subscribed' \| 'denied' \| 'pending'` | Current status.                    |
+| `subscription` | `PushSubscription \| null`                                                 | The active subscription, when any. |
+| `error`        | `string \| null`                                                           | The last error message, when any.  |
 
 ---
 
@@ -576,17 +576,17 @@ self.addEventListener('pushsubscriptionchange', (event) => {
   "expirationTime": null,
   "keys": {
     "p256dh": "BNc...",
-    "auth": "k9F..."
-  }
+    "auth": "k9F...",
+  },
 }
 ```
 
-| Status | Meaning |
-| --- | --- |
-| `201` | Subscription stored. |
-| `400` | Malformed body. |
-| `401` | Not authenticated. |
-| `429` | Rate limited. |
+| Status | Meaning              |
+| ------ | -------------------- |
+| `201`  | Subscription stored. |
+| `400`  | Malformed body.      |
+| `401`  | Not authenticated.   |
+| `429`  | Rate limited.        |
 
 #### `DELETE /api/push`
 
@@ -594,11 +594,11 @@ self.addEventListener('pushsubscriptionchange', (event) => {
 { "endpoint": "https://fcm.googleapis.com/fcm/send/abc123" }
 ```
 
-| Status | Meaning |
-| --- | --- |
-| `204` | Removed (idempotent). |
-| `400` | Malformed body. |
-| `401` | Not authenticated. |
+| Status | Meaning               |
+| ------ | --------------------- |
+| `204`  | Removed (idempotent). |
+| `400`  | Malformed body.       |
+| `401`  | Not authenticated.    |
 
 ---
 
@@ -621,7 +621,7 @@ The manager handles the **browser** half. The backend half is on you.
   ```
 
 - [ ] **Never `fetch()` a client-supplied endpoint** without an allowlist.
-  That is a Server-Side Request Forgery (SSRF) vector.
+      That is a Server-Side Request Forgery (SSRF) vector.
 - [ ] **Rate limit** by session and by IP. Subscribing is cheap; spamming is not.
 - [ ] **Keep the VAPID private key server-side only.** Only the public key
       reaches the browser, and it is not a secret.
@@ -684,16 +684,16 @@ sudo systemctl reload apache2
 
 ## 🩺 Troubleshooting
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `Push API is not supported in this browser.` | No service worker, no `PushManager`, or an insecure context. | Serve over HTTPS. |
-| `Notification permission was not granted: denied.` | The user blocked notifications. | Reset the permission in the site settings. |
-| `Failed to upload subscription: 401.` | The session expired between page load and the click. | Re-authenticate, then call `syncWithServer()`. |
-| `TypeError: decodeVapidKey: base64 must be a non-empty string.` | The VAPID key is `undefined`. | Check your environment variable at build time. |
-| `InvalidCharacterError` from `atob`. | You passed the **private** key, or a PEM file. | Use the Base64 URL-safe **public** key. |
-| `AbortError: Registration failed - permission denied`. | `subscribe()` was called without a user gesture. | Wrap it in a `click` handler. |
-| The state is stuck on `'pending'`. | `#upload()` threw. | See [gotchas](#-known-gotchas). |
-| The notification never appears. | The service worker does not call `showNotification()`. | See [the service worker recipe](#recipe-3--service-worker). |
+| Symptom                                                         | Likely cause                                                 | Fix                                                         |
+| --------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
+| `Push API is not supported in this browser.`                    | No service worker, no `PushManager`, or an insecure context. | Serve over HTTPS.                                           |
+| `Notification permission was not granted: denied.`              | The user blocked notifications.                              | Reset the permission in the site settings.                  |
+| `Failed to upload subscription: 401.`                           | The session expired between page load and the click.         | Re-authenticate, then call `syncWithServer()`.              |
+| `TypeError: decodeVapidKey: base64 must be a non-empty string.` | The VAPID key is `undefined`.                                | Check your environment variable at build time.              |
+| `InvalidCharacterError` from `atob`.                            | You passed the **private** key, or a PEM file.               | Use the Base64 URL-safe **public** key.                     |
+| `AbortError: Registration failed - permission denied`.          | `subscribe()` was called without a user gesture.             | Wrap it in a `click` handler.                               |
+| The state is stuck on `'pending'`.                              | `#upload()` threw.                                           | See [gotchas](#-known-gotchas).                             |
+| The notification never appears.                                 | The service worker does not call `showNotification()`.       | See [the service worker recipe](#recipe-3--service-worker). |
 
 ---
 
@@ -753,9 +753,7 @@ import TinyPushManager from 'tiny-essentials/libs/sw/browser/TinyPushManager';
 
 describe('TinyPushManager', () => {
   it('throws when the VAPID key is missing', () => {
-    expect(
-      () => new TinyPushManager({ registration: {}, vapidPublicKey: '' }),
-    ).toThrow(TypeError);
+    expect(() => new TinyPushManager({ registration: {}, vapidPublicKey: '' })).toThrow(TypeError);
   });
 
   it('uploads the subscription on subscribe()', async () => {

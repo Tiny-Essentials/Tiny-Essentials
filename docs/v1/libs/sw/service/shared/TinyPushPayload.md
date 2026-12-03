@@ -24,8 +24,8 @@
    - [`isExpired(message, now)`](#-isexpiredmessage-now)
    - [`toNotification(message, defaults)`](#-tonotificationmessage-defaults)
 6. [Type definitions](#-type-definitions)
-8. [Error handling](#-error-handling)
-9. [Best practices](#-best-practices)
+7. [Error handling](#-error-handling)
+8. [Best practices](#-best-practices)
 
 ---
 
@@ -36,9 +36,9 @@ converts Web Push payloads.
 
 It is **isomorphic on purpose**:
 
-| Environment       | What it does                                                       |
-| ----------------- | ------------------------------------------------------------------ |
-| 🧑‍💻 **Page**        | Builds and validates the payload *before* it reaches the backend.  |
+| Environment           | What it does                                                       |
+| --------------------- | ------------------------------------------------------------------ |
+| 🧑‍💻 **Page**           | Builds and validates the payload _before_ it reaches the backend.  |
 | ⚙️ **Service Worker** | Parses the incoming `push` event and turns it into a notification. |
 
 Because both sides import the **same file**, the message contract can never
@@ -157,16 +157,16 @@ Object.isFrozen(message); // true 🧊
 
 **Normalization rules:**
 
-| Field          | Rule                                                       |
-| -------------- | ---------------------------------------------------------- |
-| `v`            | Kept if `number`, else `VERSION`.                          |
-| `type`         | Kept if non-empty string, else `PUSH_TYPE.UNKNOWN`.        |
-| `id`           | Kept only if `string`.                                     |
-| `topic`        | Kept only if `string`.                                     |
-| `expiresAt`    | Kept only if `number`.                                     |
-| `ttl`          | Clamped to `[0, MAX_TTL]` and truncated.                   |
-| `data`         | Kept only if a non-null, non-array object.                 |
-| `notification` | Normalized via the private `#normalizeNotification`.       |
+| Field          | Rule                                                 |
+| -------------- | ---------------------------------------------------- |
+| `v`            | Kept if `number`, else `VERSION`.                    |
+| `type`         | Kept if non-empty string, else `PUSH_TYPE.UNKNOWN`.  |
+| `id`           | Kept only if `string`.                               |
+| `topic`        | Kept only if `string`.                               |
+| `expiresAt`    | Kept only if `number`.                               |
+| `ttl`          | Clamped to `[0, MAX_TTL]` and truncated.             |
+| `data`         | Kept only if a non-null, non-array object.           |
+| `notification` | Normalized via the private `#normalizeNotification`. |
 
 ---
 
@@ -179,9 +179,9 @@ Reads the payload of a `push` event **exactly once**.
 > throws a `TypeError`. This method reads the body once and parses it manually,
 > so you never have to think about it.
 
-| Parameter | Type       | Description             |
-| --------- | ---------- | ----------------------- |
-| `event`   | `PushEvent`| The native push event.  |
+| Parameter | Type        | Description            |
+| --------- | ----------- | ---------------------- |
+| `event`   | `PushEvent` | The native push event. |
 
 **Returns:** `Promise<TinyPushMessage>` — never `null`.
 
@@ -196,13 +196,13 @@ self.addEventListener('push', async (event) => {
 
 **Fallback behavior:**
 
-| Situation                        | Result                                             |
-| -------------------------------- | -------------------------------------------------- |
-| `event.data` is `null`           | `{ v, type: UNKNOWN }`                             |
-| `text()` throws                  | `{ v, type: UNKNOWN }`                             |
-| Body is an empty string          | `{ v, type: UNKNOWN }`                             |
-| Body is not valid JSON           | `{ v, type: UNKNOWN, notification: { title, body } }` |
-| Body is valid JSON               | Parsed via [`from()`](#-fromraw).                  |
+| Situation               | Result                                                |
+| ----------------------- | ----------------------------------------------------- |
+| `event.data` is `null`  | `{ v, type: UNKNOWN }`                                |
+| `text()` throws         | `{ v, type: UNKNOWN }`                                |
+| Body is an empty string | `{ v, type: UNKNOWN }`                                |
+| Body is not valid JSON  | `{ v, type: UNKNOWN, notification: { title, body } }` |
+| Body is valid JSON      | Parsed via [`from()`](#-fromraw).                     |
 
 ---
 
@@ -210,10 +210,10 @@ self.addEventListener('push', async (event) => {
 
 Checks whether a message is past its expiration time.
 
-| Parameter | Type             | Default      | Description                    |
-| --------- | ---------------- | ------------ | ------------------------------ |
-| `message` | `TinyPushMessage`| —            | The message to inspect.        |
-| `now`     | `number`         | `Date.now()` | Reference time in milliseconds.|
+| Parameter | Type              | Default      | Description                     |
+| --------- | ----------------- | ------------ | ------------------------------- |
+| `message` | `TinyPushMessage` | —            | The message to inspect.         |
+| `now`     | `number`          | `Date.now()` | Reference time in milliseconds. |
 
 **Returns:** `boolean` — `true` when the message must be discarded.
 
@@ -235,10 +235,10 @@ if (TinyPushPayload.isExpired(message)) {
 Converts a message into the `{ title, options }` object expected by
 `showNotification`.
 
-| Parameter  | Type                            | Default | Description             |
-| ---------- | ------------------------------- | ------- | ----------------------- |
-| `message`  | `TinyPushMessage`               | —       | The normalized message. |
-| `defaults` | `TinyPushNotificationDefaults`  | `{}`    | Fallback values.        |
+| Parameter  | Type                           | Default | Description             |
+| ---------- | ------------------------------ | ------- | ----------------------- |
+| `message`  | `TinyPushMessage`              | —       | The normalized message. |
+| `defaults` | `TinyPushNotificationDefaults` | `{}`    | Fallback values.        |
 
 **Returns:** `{ title: string, options: NotificationOptions & { data: object } }`
 
@@ -255,12 +255,12 @@ await self.registration.showNotification(title, options);
 
 **What lands inside `options.data`:**
 
-| Key        | Source                                             |
-| ---------- | -------------------------------------------------- |
-| `url`      | `notification.url` → `defaults.defaultUrl` → `'/'` |
+| Key        | Source                                                   |
+| ---------- | -------------------------------------------------------- |
+| `url`      | `notification.url` → `defaults.defaultUrl` → `'/'`       |
 | `actions`  | Map of `action → url` built from `notification.actions`. |
-| `pushId`   | `message.id`                                       |
-| `pushType` | `message.type`                                     |
+| `pushId`   | `message.id`                                             |
+| `pushType` | `message.type`                                           |
 
 ---
 
@@ -268,24 +268,24 @@ await self.registration.showNotification(title, options);
 
 ### `TinyPushMessage`
 
-| Property       | Type                     | Required | Description                        |
-| -------------- | ------------------------ | -------- | ---------------------------------- |
-| `v`            | `number`                 | ✅       | Schema version.                    |
-| `type`         | `string`                 | ✅       | Message type.                      |
-| `id`           | `string`                 | ❌       | Unique id.                         |
-| `topic`        | `string`                 | ❌       | Grouping topic.                    |
-| `expiresAt`    | `number`                 | ❌       | Expiration timestamp (ms).         |
-| `ttl`          | `number`                 | ❌       | Time-to-live in seconds.           |
-| `data`         | `Record<string, unknown>`| ❌       | Custom data.                       |
-| `notification` | `TinyPushNotification`   | ❌       | Notification descriptor.           |
+| Property       | Type                      | Required | Description                |
+| -------------- | ------------------------- | -------- | -------------------------- |
+| `v`            | `number`                  | ✅       | Schema version.            |
+| `type`         | `string`                  | ✅       | Message type.              |
+| `id`           | `string`                  | ❌       | Unique id.                 |
+| `topic`        | `string`                  | ❌       | Grouping topic.            |
+| `expiresAt`    | `number`                  | ❌       | Expiration timestamp (ms). |
+| `ttl`          | `number`                  | ❌       | Time-to-live in seconds.   |
+| `data`         | `Record<string, unknown>` | ❌       | Custom data.               |
+| `notification` | `TinyPushNotification`    | ❌       | Notification descriptor.   |
 
 ### `TinyPushNotificationDefaults`
 
-| Property        | Type     | Description          |
-| --------------- | -------- | -------------------- |
-| `defaultIcon`   | `string` | Fallback icon.       |
-| `defaultBadge`  | `string` | Fallback badge.      |
-| `defaultUrl`    | `string` | Fallback click URL.  |
+| Property       | Type     | Description         |
+| -------------- | -------- | ------------------- |
+| `defaultIcon`  | `string` | Fallback icon.      |
+| `defaultBadge` | `string` | Fallback badge.     |
+| `defaultUrl`   | `string` | Fallback click URL. |
 
 ---
 
@@ -293,13 +293,13 @@ await self.registration.showNotification(title, options);
 
 Every method validates its arguments and throws a **specific** error type:
 
-| Method             | Throws      | When                                          |
-| ------------------ | ----------- | --------------------------------------------- |
-| `from`             | `TypeError` | `raw` is not a non-null object / is an array. |
-| `fromEvent`        | `TypeError` | `event` is not a valid `PushEvent`.          |
-| `isExpired`        | `TypeError` | `message` invalid or `now` not finite.        |
-| `toNotification`   | `TypeError` | `message` is not a non-null object.           |
-| `#normalizeNotification` | `TypeError` | `notification.title` is missing/empty.  |
+| Method                   | Throws      | When                                          |
+| ------------------------ | ----------- | --------------------------------------------- |
+| `from`                   | `TypeError` | `raw` is not a non-null object / is an array. |
+| `fromEvent`              | `TypeError` | `event` is not a valid `PushEvent`.           |
+| `isExpired`              | `TypeError` | `message` invalid or `now` not finite.        |
+| `toNotification`         | `TypeError` | `message` is not a non-null object.           |
+| `#normalizeNotification` | `TypeError` | `notification.title` is missing/empty.        |
 
 > 💡 `fromEvent` is the **only** method that never throws for bad payloads — it
 > always resolves to a safe `UNKNOWN` message. This is intentional: a malformed
@@ -310,7 +310,7 @@ Every method validates its arguments and throws a **specific** error type:
 ## ✅ Best practices
 
 - 🧊 **Never mutate** a returned message. It is frozen — use `from()` again.
-- 🛡️ **Always validate** on the page *and* on the Service Worker.
+- 🛡️ **Always validate** on the page _and_ on the Service Worker.
 - ⏰ **Always check** `isExpired()` before showing a notification.
 - 🏷️ **Always handle** `PUSH_TYPE.UNKNOWN` in your `switch` statements.
 - 🔢 **Never hardcode** the TTL limit — use `TinyPushPayload.MAX_TTL`.

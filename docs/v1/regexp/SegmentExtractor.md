@@ -24,13 +24,14 @@ If you are building a custom router or a URL parser, this tool is your best frie
 
 ## 📖 Overview
 
-The core logic relies on a **Factory Pattern**. Instead of creating a regex manually every time, you use `makeSegmentExtractor` to define *how* a dynamic segment looks (e.g., is it prefixed with a colon `:` or wrapped in curly braces `{}`?). Once defined, you can generate multiple "extractors" for different route patterns.
+The core logic relies on a **Factory Pattern**. Instead of creating a regex manually every time, you use `makeSegmentExtractor` to define _how_ a dynamic segment looks (e.g., is it prefixed with a colon `:` or wrapped in curly braces `{}`?). Once defined, you can generate multiple "extractors" for different route patterns.
 
 ### 🌟 Key Features
-* ✅ **Highly Customizable**: Define your own syntax for dynamic segments.
-* ✅ **Type Safe**: Strict runtime validation ensures you don't pass incorrect data types.
-* ✅ **Performant**: Compiles patterns into optimized `RegExp` objects.
-* ✅ **URL Decoded**: Automatically handles `decodeURIComponent` for extracted parameters.
+
+- ✅ **Highly Customizable**: Define your own syntax for dynamic segments.
+- ✅ **Type Safe**: Strict runtime validation ensures you don't pass incorrect data types.
+- ✅ **Performant**: Compiles patterns into optimized `RegExp` objects.
+- ✅ **URL Decoded**: Automatically handles `decodeURIComponent` for extracted parameters.
 
 ---
 
@@ -49,8 +50,8 @@ const result = userRoute.exec('/user/yasmin/posts/42');
 
 if (result.match) {
   console.log('✅ Match found!');
-  console.log('User ID:', result.params.id);       // "yasmin"
-  console.log('Post ID:', result.params.postId);   // "42"
+  console.log('User ID:', result.params.id); // "yasmin"
+  console.log('Post ID:', result.params.postId); // "42"
 } else {
   console.log('❌ No match.');
 }
@@ -64,16 +65,17 @@ if (result.match) {
 
 This is the main factory function.
 
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
-| `searchValue` | `string \| RegExp` | The pattern used to find dynamic segments in your string. |
-| `replaceValue` | `Function` | A callback that transforms the found segment into a Regex capture group. |
-| `errorConfig` | `Object` | Configuration for custom error messages. |
+| Parameter      | Type               | Description                                                              |
+| :------------- | :----------------- | :----------------------------------------------------------------------- |
+| `searchValue`  | `string \| RegExp` | The pattern used to find dynamic segments in your string.                |
+| `replaceValue` | `Function`         | A callback that transforms the found segment into a Regex capture group. |
+| `errorConfig`  | `Object`           | Configuration for custom error messages.                                 |
 
 #### ⚠️ Errors Thrown
-* `TypeError`: If `searchValue` is not a string/RegExp.
-* `TypeError`: If `replaceValue` is not a function.
-* `TypeError`: If `errorConfig` is missing or invalid.
+
+- `TypeError`: If `searchValue` is not a string/RegExp.
+- `TypeError`: If `replaceValue` is not a function.
+- `TypeError`: If `errorConfig` is missing or invalid.
 
 ---
 
@@ -95,11 +97,12 @@ import { makeSegmentExtractor } from 'tiny-essentials/regexp/SegmentExtractor';
 // Define an extractor for {bracket} syntax
 const bracketExtractor = makeSegmentExtractor(
   /\{([^}]+)\}/g, // 1. Look for anything inside { }
-  (paramNames, _, paramName) => { // 2. Transform it
-    paramNames.push(paramName);    // Store the name (e.g., "id")
-    return '([^}]+)';              // Return regex group (match everything inside)
+  (paramNames, _, paramName) => {
+    // 2. Transform it
+    paramNames.push(paramName); // Store the name (e.g., "id")
+    return '([^}]+)'; // Return regex group (match everything inside)
   },
-  { pathPatternErrorMsg: 'Pattern must be a string!' }
+  { pathPatternErrorMsg: 'Pattern must be a string!' },
 );
 
 const route = bracketExtractor('/files/{fileId}');
@@ -115,17 +118,19 @@ console.log(data.params.fileId); // "document_01.pdf"
 Understanding the returned objects is crucial for implementing the logic in your application.
 
 ### `SegExResult` (The Object returned by the extractor)
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `regex` | `RegExp` | The compiled regular expression. |
+
+| Property     | Type       | Description                                               |
+| :----------- | :--------- | :-------------------------------------------------------- |
+| `regex`      | `RegExp`   | The compiled regular expression.                          |
 | `paramNames` | `string[]` | An array of the names of the parameters found (in order). |
-| `exec` | `Function` | The function used to perform the actual matching. |
+| `exec`       | `Function` | The function used to perform the actual matching.         |
 
 ### `SegExData` (The Object returned by `.exec()`)
-| Property | Type | Description |
-| :--- | :--- | :--- |
+
+| Property | Type                     | Description                                                                |
+| :------- | :----------------------- | :------------------------------------------------------------------------- |
 | `params` | `Record<string, string>` | A map where keys are parameter names and values are the extracted strings. |
-| `match` | `boolean` | `true` if the path matched the pattern, `false` otherwise. |
+| `match`  | `boolean`                | `true` if the path matched the pattern, `false` otherwise.                 |
 
 ---
 

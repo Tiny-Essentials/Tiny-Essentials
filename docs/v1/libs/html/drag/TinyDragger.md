@@ -70,15 +70,15 @@ It supports visual proxies, jail boundaries, collision detection, vibration feed
 
 ## ✨ Features
 
-- 🖱️ Mouse & touch drag support  
-- 🔒 Jail constraints to restrict dragging area  
-- 💥 Collision detection with other elements  
-- 🔄 Auto-revert to original position  
-- 🎮 Vibration feedback via `navigator.vibrate()`  
-- 👻 Visual clone during drag (proxy)  
-- 🎨 Fully configurable class names  
-- 📦 Clean destroy method with memory-safe teardown  
-- 🔔 Custom drag and drop events  
+- 🖱️ Mouse & touch drag support
+- 🔒 Jail constraints to restrict dragging area
+- 💥 Collision detection with other elements
+- 🔄 Auto-revert to original position
+- 🎮 Vibration feedback via `navigator.vibrate()`
+- 👻 Visual clone during drag (proxy)
+- 🎨 Fully configurable class names
+- 📦 Clean destroy method with memory-safe teardown
+- 🔔 Custom drag and drop events
 
 ---
 
@@ -129,11 +129,11 @@ new TinyDragger(targetElement, options?)
 
 ```ts
 type VibrationPatterns = {
-  start: number[] | false,
-  end: number[] | false,
-  collide: number[] | false,
-  move: number[] | false
-}
+  start: number[] | false;
+  end: number[] | false;
+  collide: number[] | false;
+  move: number[] | false;
+};
 ```
 
 ---
@@ -449,9 +449,9 @@ targetEl.addEventListener('drop', (e) => {
 
 ## 🛡️ Error Handling
 
-* Throws errors if the constructor options are of invalid types.
-* Throws if using destroyed instances (`destroy()` has been called).
-* Throws on invalid usage of methods like `addCollidable` or `getOffset`.
+- Throws errors if the constructor options are of invalid types.
+- Throws if using destroyed instances (`destroy()` has been called).
+- Throws on invalid usage of methods like `addCollidable` or `getOffset`.
 
 ---
 
@@ -462,16 +462,16 @@ const box = document.getElementById('draggableBox');
 const jail = document.getElementById('jailContainer');
 
 const dragger = new TinyDragger(box, {
-    jail,
-    lockInsideJail: false,
-    collisionByMouse: false,
-    revertOnDrop: false,
-    vibration: {
-      start: [30],
-      move: [5],
-      collide: [80],
-      end: [20, 10, 20],
-    },
+  jail,
+  lockInsideJail: false,
+  collisionByMouse: false,
+  revertOnDrop: false,
+  vibration: {
+    start: [30],
+    move: [5],
+    collide: [80],
+    end: [20, 10, 20],
+  },
 });
 
 const dropTarget = document.getElementById('dropArea');
@@ -498,7 +498,7 @@ dragger.destroy();
 
 ## 🧪 Testing & Styling
 
-* 🎨 **Example Stylesheets:**
+- 🎨 **Example Stylesheets:**
   You can find optional example styles to get started or test layout integration in:
 
   ```
@@ -506,7 +506,7 @@ dragger.destroy();
   dist/v1/css/TinyDraggerExample.min.css
   ```
 
-* 🧱 **Test Environment:**
+- 🧱 **Test Environment:**
   A ready-to-use HTML test page is available at:
 
   ```
@@ -519,5 +519,5 @@ dragger.destroy();
 
 ## 🧠 Notes
 
-* Touch support uses the first touch point only.
-* Make sure your draggable element has `position: relative` or `absolute` if it’s meant to be positioned manually after drop.
+- Touch support uses the first touch point only.
+- Make sure your draggable element has `position: relative` or `absolute` if it’s meant to be positioned manually after drop.

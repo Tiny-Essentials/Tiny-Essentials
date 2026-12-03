@@ -46,13 +46,13 @@ It is a pure function with a class wrapper. That makes it safe to use in build s
 
 ## 💡 Why Would I Use This?
 
-| Use case | How this helps |
-| --- | --- |
-| 🗄️ **Content-addressable cache** | Use the CID as a cache key. Identical bytes always produce an identical key. |
-| 📦 **Build artifact verification** | Hash a build output and compare it against a published manifest. |
-| 🔍 **Duplicate detection** | Two files with the same CID have identical content. Guaranteed. |
-| 🌐 **Pre-upload preparation** | Compute the CID before uploading so you can store the reference in a database first. |
-| 🧪 **Testing IPFS integrations** | Assert that your upload code produces the expected CID, without a network. |
+| Use case                           | How this helps                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| 🗄️ **Content-addressable cache**   | Use the CID as a cache key. Identical bytes always produce an identical key.         |
+| 📦 **Build artifact verification** | Hash a build output and compare it against a published manifest.                     |
+| 🔍 **Duplicate detection**         | Two files with the same CID have identical content. Guaranteed.                      |
+| 🌐 **Pre-upload preparation**      | Compute the CID before uploading so you can store the reference in a database first. |
+| 🧪 **Testing IPFS integrations**   | Assert that your upload code produces the expected CID, without a network.           |
 
 ---
 
@@ -72,15 +72,15 @@ A **CID (Content Identifier)** is a self-describing hash. It contains:
   └────────── The version + encoding prefix
 ```
 
-Because the metadata is *inside* the string, a CID is portable. Anyone can look at it and know how to verify it.
+Because the metadata is _inside_ the string, a CID is portable. Anyone can look at it and know how to verify it.
 
 ### The three pieces
 
-| Piece | Meaning | Values used here |
-| --- | --- | --- |
-| **Version** | The CID format version. | `v0` or `v1` |
-| **Codec** | How to interpret the bytes. | `dag-pb` (`0x70`) or `raw` (`0x55`) |
-| **Hash** | The digest algorithm. | `sha2-256` |
+| Piece       | Meaning                     | Values used here                    |
+| ----------- | --------------------------- | ----------------------------------- |
+| **Version** | The CID format version.     | `v0` or `v1`                        |
+| **Codec**   | How to interpret the bytes. | `dag-pb` (`0x70`) or `raw` (`0x55`) |
+| **Hash**    | The digest algorithm.       | `sha2-256`                          |
 
 ### The critical rule
 
@@ -106,8 +106,8 @@ const hasher = new IPFSHasher('v1');
 const result = await hasher.generate(bytes);
 
 console.log(result.cidString); // "bafkreifz..."
-console.log(result.version);   // "v1"
-console.log(result.codec);     // 85
+console.log(result.version); // "v1"
+console.log(result.codec); // 85
 ```
 
 **Expected output:**
@@ -135,15 +135,15 @@ A stateless CID generator. Create one instance per version and reuse it.
 
 Creates a new hasher.
 
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `version` | `'v0' \| 'v1'` | `'v1'` | The CID version to generate. |
+| Parameter | Type           | Default | Description                  |
+| --------- | -------------- | ------- | ---------------------------- |
+| `version` | `'v0' \| 'v1'` | `'v1'`  | The CID version to generate. |
 
 **Throws:** `TypeError` if `version` is not `'v0'` or `'v1'`.
 
 ```javascript
-const v1 = new IPFSHasher();       // Defaults to 'v1'
-const v0 = new IPFSHasher('v0');   // Explicit
+const v1 = new IPFSHasher(); // Defaults to 'v1'
+const v0 = new IPFSHasher('v0'); // Explicit
 
 new IPFSHasher('v2');
 // TypeError: Invalid CID version. Use "v0" or "v1".
@@ -155,9 +155,9 @@ new IPFSHasher('v2');
 
 Generates a CID from raw bytes.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `data` | `Uint8Array` | The raw bytes to hash. |
+| Parameter | Type         | Description            |
+| --------- | ------------ | ---------------------- |
+| `data`    | `Uint8Array` | The raw bytes to hash. |
 
 **Returns:** `Promise<CIDGenerationResult>`
 
@@ -181,31 +181,31 @@ const result = await hasher.generate(new Uint8Array([1, 2, 3]));
 
 The object resolved by `generate()`.
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `cidString` | `string` | The string representation of the CID. |
-| `version` | `'v0' \| 'v1'` | The CID version that was generated. |
-| `hashAlgorithm` | `'sha256'` | The algorithm used for hashing. |
-| `codec` | `number` | The multicodec code of the content. |
+| Property        | Type           | Description                           |
+| --------------- | -------------- | ------------------------------------- |
+| `cidString`     | `string`       | The string representation of the CID. |
+| `version`       | `'v0' \| 'v1'` | The CID version that was generated.   |
+| `hashAlgorithm` | `'sha256'`     | The algorithm used for hashing.       |
+| `codec`         | `number`       | The multicodec code of the content.   |
 
 **Codec reference:**
 
-| Constant | Value | Used by |
-| --- | --- | --- |
-| `CODEC_DAG_PB` | `0x70` (`112`) | Always used by v0. |
-| `CODEC_RAW` | `0x55` (`85`) | Used by v1 in this project. |
+| Constant       | Value          | Used by                     |
+| -------------- | -------------- | --------------------------- |
+| `CODEC_DAG_PB` | `0x70` (`112`) | Always used by v0.          |
+| `CODEC_RAW`    | `0x55` (`85`)  | Used by v1 in this project. |
 
 ---
 
 ## ⚖️ Choosing Between v0 and v1
 
-| | **CIDv0** | **CIDv1** |
-| --- | --- | --- |
-| **Prefix** | `Qm...` | `bafkrei...` |
-| **Encoding** | base58btc | base32 (lowercase) |
-| **Codec** | `dag-pb` (locked) | `raw` |
-| **Case sensitive** | Yes | No |
-| **Recommended for new projects** | ❌ No | ✅ **Yes** |
+|                                  | **CIDv0**         | **CIDv1**          |
+| -------------------------------- | ----------------- | ------------------ |
+| **Prefix**                       | `Qm...`           | `bafkrei...`       |
+| **Encoding**                     | base58btc         | base32 (lowercase) |
+| **Codec**                        | `dag-pb` (locked) | `raw`              |
+| **Case sensitive**               | Yes               | No                 |
+| **Recommended for new projects** | ❌ No             | ✅ **Yes**         |
 
 ### 👉 Recommendation
 
@@ -227,9 +227,9 @@ Reasons to use `v0`:
 
 The class throws exactly one error type. Catch it explicitly.
 
-| Condition | Error | Message |
-| --- | --- | --- |
-| Invalid version in constructor | `TypeError` | `Invalid CID version. Use "v0" or "v1".` |
+| Condition                        | Error       | Message                                     |
+| -------------------------------- | ----------- | ------------------------------------------- |
+| Invalid version in constructor   | `TypeError` | `Invalid CID version. Use "v0" or "v1".`    |
 | Non-`Uint8Array` in `generate()` | `TypeError` | `Expected Uint8Array, but received <type>.` |
 
 ### ✅ Correct pattern
@@ -267,14 +267,14 @@ try {
 
 Be aware of these before you file a bug report.
 
-| # | Limitation | Impact |
-| --- | --- | --- |
-| 1 | Empty input is allowed. | `new Uint8Array(0)` produces a valid CID. Validate upstream if you need to reject empty files. |
-| 2 | The error message uses `typeof data`. | When `data` is `null`, the message reads `received object`. Cosmetic only. |
-| 3 | Only `sha2-256` is supported. | Hardcoded. Adding `sha2-512` requires a code change. |
-| 4 | `ArrayBuffer` is rejected. | Wrap it: `new Uint8Array(buffer)`. |
-| 5 | No streaming. | The entire file must fit in memory. For files over ~500 MB, use a chunker. |
-| 6 | No network access. | This is intentional. Use `kubo-rpc-client` or `helia` to publish. |
+| #   | Limitation                            | Impact                                                                                         |
+| --- | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1   | Empty input is allowed.               | `new Uint8Array(0)` produces a valid CID. Validate upstream if you need to reject empty files. |
+| 2   | The error message uses `typeof data`. | When `data` is `null`, the message reads `received object`. Cosmetic only.                     |
+| 3   | Only `sha2-256` is supported.         | Hardcoded. Adding `sha2-512` requires a code change.                                           |
+| 4   | `ArrayBuffer` is rejected.            | Wrap it: `new Uint8Array(buffer)`.                                                             |
+| 5   | No streaming.                         | The entire file must fit in memory. For files over ~500 MB, use a chunker.                     |
+| 6   | No network access.                    | This is intentional. Use `kubo-rpc-client` or `helia` to publish.                              |
 
 ---
 

@@ -22,12 +22,12 @@ A lightweight JavaScript utility to manage fullscreen behavior easily with cross
 
 ## 🧠 Features
 
-* ✅ Check if fullscreen is active
-* ✅ Check if the screen is completely filled
-* ✅ Enter fullscreen mode (with legacy browser support)
-* ✅ Exit fullscreen mode (with legacy browser support)
-* ✅ Listen to fullscreen change events
-* ✅ Remove fullscreen change listeners
+- ✅ Check if fullscreen is active
+- ✅ Check if the screen is completely filled
+- ✅ Enter fullscreen mode (with legacy browser support)
+- ✅ Exit fullscreen mode (with legacy browser support)
+- ✅ Listen to fullscreen change events
+- ✅ Remove fullscreen change listeners
 
 ---
 
@@ -45,7 +45,7 @@ documentIsFullScreen();
 
 #### ✅ Returns
 
-* `boolean` → `true` if the document is in fullscreen, `false` otherwise.
+- `boolean` → `true` if the document is in fullscreen, `false` otherwise.
 
 ---
 
@@ -59,7 +59,7 @@ isScreenFilled();
 
 #### ✅ Returns
 
-* `boolean` → `true` if the window occupies the full screen (matching `screen.width` and `screen.height`), otherwise `false`.
+- `boolean` → `true` if the window occupies the full screen (matching `screen.width` and `screen.height`), otherwise `false`.
 
 ---
 
@@ -73,7 +73,7 @@ isFullScreenMode();
 
 #### ✅ Returns
 
-* `boolean` → `true` if fullscreen mode is detected by either method.
+- `boolean` → `true` if fullscreen mode is detected by either method.
 
 ---
 
@@ -93,11 +93,11 @@ await requestFullScreen();
 
 #### ✅ Returns
 
-* `Promise<void>` → Resolves when fullscreen mode is successfully entered.
+- `Promise<void>` → Resolves when fullscreen mode is successfully entered.
 
 #### ⚠️ Notes
 
-* Fully supports modern and legacy browsers (`moz`, `webkit`, `ms` prefixes).
+- Fully supports modern and legacy browsers (`moz`, `webkit`, `ms` prefixes).
 
 ---
 
@@ -111,11 +111,11 @@ await exitFullScreen();
 
 #### ✅ Returns
 
-* `Promise<void>` → Resolves when fullscreen mode is successfully exited.
+- `Promise<void>` → Resolves when fullscreen mode is successfully exited.
 
 #### ⚠️ Notes
 
-* Fully supports modern and legacy browsers (`moz`, `webkit`, `ms` prefixes).
+- Fully supports modern and legacy browsers (`moz`, `webkit`, `ms` prefixes).
 
 ---
 
@@ -138,7 +138,7 @@ onFullScreenChange((event) => {
 
 #### ✅ Returns
 
-* `void`
+- `void`
 
 ---
 
@@ -159,7 +159,7 @@ offFullScreenChange(myListener);
 
 #### ✅ Returns
 
-* `void`
+- `void`
 
 ---
 
@@ -167,10 +167,10 @@ offFullScreenChange(myListener);
 
 The following events are internally used for compatibility:
 
-* `'fullscreenchange'`
-* `'webkitfullscreenchange'`
-* `'mozfullscreenchange'`
-* `'MSFullscreenChange'`
+- `'fullscreenchange'`
+- `'webkitfullscreenchange'`
+- `'mozfullscreenchange'`
+- `'MSFullscreenChange'`
 
 ---
 

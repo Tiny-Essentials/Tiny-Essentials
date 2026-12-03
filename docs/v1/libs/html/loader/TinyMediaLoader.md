@@ -34,13 +34,13 @@
 
 ## ✨ Highlights
 
-* **Full state machine** — `idle` → `loading` → `loaded` / `error` → `destroyed`.
-* **Streaming with progress** — every chunk is measured, so you get speed, ETA and byte counts for free.
-* **Shared cache** — plug a [`TinyMediaCache`](./TinyMediaCache.md) and the same URL is never downloaded twice.
-* **Mirror registry** — concurrent loads of the same URL share a single network request.
-* **Progressive rendering** — the element is updated while the bytes are still arriving.
-* **Optional `HEAD` pre-flight** — read the response headers before downloading the body.
-* **Typed events** — the entire event surface is described by `MediaLoaderEvents`.
+- **Full state machine** — `idle` → `loading` → `loaded` / `error` → `destroyed`.
+- **Streaming with progress** — every chunk is measured, so you get speed, ETA and byte counts for free.
+- **Shared cache** — plug a [`TinyMediaCache`](./TinyMediaCache.md) and the same URL is never downloaded twice.
+- **Mirror registry** — concurrent loads of the same URL share a single network request.
+- **Progressive rendering** — the element is updated while the bytes are still arriving.
+- **Optional `HEAD` pre-flight** — read the response headers before downloading the body.
+- **Typed events** — the entire event surface is described by `MediaLoaderEvents`.
 
 ---
 
@@ -71,19 +71,19 @@ loader.mount(document.body);
 
 Every option is optional.
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `src` | `string` | `''` | The media source URL. |
-| `timeout` | `number` | `Infinity` | Maximum time in milliseconds before the load is aborted. |
-| `element` | `HTMLElement \| null` | `null` | An existing DOM element to adopt instead of creating a new one. |
-| `autoReload` | `boolean` | `false` | Reloads automatically when the `src` attribute changes externally. |
-| `originalSrc` | `boolean` | `false` | Mirrors the original URL into the `original-src` attribute. |
-| `earlyDecode` | `boolean` | `true` | Decodes dimensions from the response headers using WebCodecs. |
-| `progressive` | `boolean` | `true` | Renders the media while it is still downloading. |
-| `useHeadRequest` | `boolean` | `false` | Performs a `HEAD` request to read the headers before downloading. |
-| `mirror` | `boolean` | `true` | Shares a single download between loaders that request the same URL. |
-| `cache` | `TinyMediaCache \| null` | `null` | A shared memory cache. |
-| `body` | `BodyInit \| undefined` | `undefined` | The request body forwarded to the transport. Ignored by `GET`/`HEAD`, which the Fetch spec forbids from carrying a body. |
+| Option           | Type                     | Default     | Description                                                                                                              |
+| :--------------- | :----------------------- | :---------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `src`            | `string`                 | `''`        | The media source URL.                                                                                                    |
+| `timeout`        | `number`                 | `Infinity`  | Maximum time in milliseconds before the load is aborted.                                                                 |
+| `element`        | `HTMLElement \| null`    | `null`      | An existing DOM element to adopt instead of creating a new one.                                                          |
+| `autoReload`     | `boolean`                | `false`     | Reloads automatically when the `src` attribute changes externally.                                                       |
+| `originalSrc`    | `boolean`                | `false`     | Mirrors the original URL into the `original-src` attribute.                                                              |
+| `earlyDecode`    | `boolean`                | `true`      | Decodes dimensions from the response headers using WebCodecs.                                                            |
+| `progressive`    | `boolean`                | `true`      | Renders the media while it is still downloading.                                                                         |
+| `useHeadRequest` | `boolean`                | `false`     | Performs a `HEAD` request to read the headers before downloading.                                                        |
+| `mirror`         | `boolean`                | `true`      | Shares a single download between loaders that request the same URL.                                                      |
+| `cache`          | `TinyMediaCache \| null` | `null`      | A shared memory cache.                                                                                                   |
+| `body`           | `BodyInit \| undefined`  | `undefined` | The request body forwarded to the transport. Ignored by `GET`/`HEAD`, which the Fetch spec forbids from carrying a body. |
 
 > **Note:** `body` is only sent when the request is not a `GET`/`HEAD` (for example when a subclass sets `_requestInit.method` to `'POST'`). When `_requestInit.body` is already set, it takes precedence over the `body` option.
 
@@ -93,49 +93,49 @@ Every option is optional.
 
 ### State
 
-| Getter | Type | Description |
-| :--- | :--- | :--- |
-| `state` | `string` | The current state machine value. |
-| `isLoading` | `boolean` | `true` while a load is in flight. |
-| `isLoaded` | `boolean` | `true` after a successful load. |
-| `hasError` | `boolean` | `true` when the last load failed. |
-| `aborted` | `boolean` | `true` when the last load was aborted. |
+| Getter      | Type      | Description                            |
+| :---------- | :-------- | :------------------------------------- |
+| `state`     | `string`  | The current state machine value.       |
+| `isLoading` | `boolean` | `true` while a load is in flight.      |
+| `isLoaded`  | `boolean` | `true` after a successful load.        |
+| `hasError`  | `boolean` | `true` when the last load failed.      |
+| `aborted`   | `boolean` | `true` when the last load was aborted. |
 
 ### Source & element
 
-| Getter | Type | Description |
-| :--- | :--- | :--- |
-| `src` | `string` | The current source URL (settable). |
-| `internalSrc` | `string` | The URL currently assigned to the element (may be an object URL). |
-| `objectUrl` | `string \| null` | The object URL created for a streamed blob. |
-| `element` | `HTMLElement \| null` | The managed DOM element. |
+| Getter        | Type                  | Description                                                       |
+| :------------ | :-------------------- | :---------------------------------------------------------------- |
+| `src`         | `string`              | The current source URL (settable).                                |
+| `internalSrc` | `string`              | The URL currently assigned to the element (may be an object URL). |
+| `objectUrl`   | `string \| null`      | The object URL created for a streamed blob.                       |
+| `element`     | `HTMLElement \| null` | The managed DOM element.                                          |
 
 ### Network
 
-| Getter | Type | Description |
-| :--- | :--- | :--- |
-| `response` | `Response \| null` | The `GET` response, when one was received. |
-| `headResponse` | `Response \| null` | The `HEAD` response, when `useHeadRequest` is enabled. |
-| `useHeadRequest` | `boolean` | Whether the `HEAD` pre-flight is enabled. |
-| `progressive` | `boolean` | Whether progressive rendering is enabled. |
-| `mirror` | `boolean` | Whether download mirroring is enabled. |
-| `mirrored` | `boolean` | `true` when the payload was shared by another loader. |
-| `signal` | `AbortSignal` | The signal of the current request. |
-| `body` | `BodyInit \| undefined` | The request body forwarded to the transport (settable). |
-| `pending` | `boolean` | `true` while another loader is downloading the same source (mirror registry). |
-| `cached` | `boolean` | `true` when the current source is already available in the shared cache. |
+| Getter           | Type                    | Description                                                                   |
+| :--------------- | :---------------------- | :---------------------------------------------------------------------------- |
+| `response`       | `Response \| null`      | The `GET` response, when one was received.                                    |
+| `headResponse`   | `Response \| null`      | The `HEAD` response, when `useHeadRequest` is enabled.                        |
+| `useHeadRequest` | `boolean`               | Whether the `HEAD` pre-flight is enabled.                                     |
+| `progressive`    | `boolean`               | Whether progressive rendering is enabled.                                     |
+| `mirror`         | `boolean`               | Whether download mirroring is enabled.                                        |
+| `mirrored`       | `boolean`               | `true` when the payload was shared by another loader.                         |
+| `signal`         | `AbortSignal`           | The signal of the current request.                                            |
+| `body`           | `BodyInit \| undefined` | The request body forwarded to the transport (settable).                       |
+| `pending`        | `boolean`               | `true` while another loader is downloading the same source (mirror registry). |
+| `cached`         | `boolean`               | `true` when the current source is already available in the shared cache.      |
 
 ### Metrics
 
-| Getter | Type | Description |
-| :--- | :--- | :--- |
-| `progress` | `MediaProgressSnapshot \| null` | The latest progress snapshot. |
-| `metadata` | `MediaMetadata` | The metadata of the last successful load. |
-| `resourceSize` | `number` | The resource size in bytes. |
-| `startTime` | `number` | Timestamp of when the load started. |
-| `endTime` | `number` | Timestamp of when the load finished. |
-| `cacheHint` | `boolean` | Whether the resource is expected to come from the cache. |
-| `cacheAcquired` | `boolean` | Whether the cache entry is currently acquired. |
+| Getter          | Type                            | Description                                              |
+| :-------------- | :------------------------------ | :------------------------------------------------------- |
+| `progress`      | `MediaProgressSnapshot \| null` | The latest progress snapshot.                            |
+| `metadata`      | `MediaMetadata`                 | The metadata of the last successful load.                |
+| `resourceSize`  | `number`                        | The resource size in bytes.                              |
+| `startTime`     | `number`                        | Timestamp of when the load started.                      |
+| `endTime`       | `number`                        | Timestamp of when the load finished.                     |
+| `cacheHint`     | `boolean`                       | Whether the resource is expected to come from the cache. |
+| `cacheAcquired` | `boolean`                       | Whether the cache entry is currently acquired.           |
 
 ---
 
@@ -150,7 +150,7 @@ const metadata = await loader.load();
 console.log(metadata.width, metadata.height, metadata.size);
 ```
 
-* **Throws:** `Error` when the loader was destroyed, is already loading, or has no source.
+- **Throws:** `Error` when the loader was destroyed, is already loading, or has no source.
 
 ### `reload()`
 
@@ -160,7 +160,7 @@ Resets the state machine and loads the current source again.
 
 Cancels the in-flight load.
 
-* **Returns:** `boolean` — `true` when a load was cancelled.
+- **Returns:** `boolean` — `true` when a load was cancelled.
 
 ### `mount(container)`
 
@@ -184,8 +184,8 @@ if (loader.isCached('https://cdn/a.png')) {
 }
 ```
 
-* **Returns:** `boolean` — `true` when the cache holds a live entry.
-* **Throws:** `TypeError` when `src` is not a string; `Error` when the cache was destroyed.
+- **Returns:** `boolean` — `true` when the cache holds a live entry.
+- **Throws:** `TypeError` when `src` is not a string; `Error` when the cache was destroyed.
 
 ### `peekCache(src = this.src)`
 
@@ -196,33 +196,33 @@ const entry = loader.peekCache('https://cdn/a.png');
 if (entry) console.log(entry.size, entry.type, entry.metadata);
 ```
 
-* **Returns:** `MediaCacheEntry | null` — the cached entry, or `null`.
-* **Throws:** `TypeError` when `src` is not a string; `Error` when the cache was destroyed.
+- **Returns:** `MediaCacheEntry | null` — the cached entry, or `null`.
+- **Throws:** `TypeError` when `src` is not a string; `Error` when the cache was destroyed.
 
 ---
 
 ## 📡 Events
 
-| Event | Payload | Description |
-| :--- | :--- | :--- |
-| `loadstart` | `{ src }` | A load just started. |
-| `progress` | `MediaProgressSnapshot` | Download progress. |
-| `chunk` | `{ chunk, loaded, total }` | A binary chunk was received. |
-| `metadata` | `(metadata, type)` | Partial or full metadata was resolved. |
-| `response` | `Response` | The `GET` response was received. |
-| `headResponse` | `Response` | The `HEAD` response was received. |
-| `cachemiss` | `MediaCacheEntry` | The resource was not in the cache. |
-| `cachehit` | `MediaCacheEntry` | The resource was served from the cache. |
-| `mirror` | `MediaMirrorPayload` | The download is being shared with another loader. |
-| `statechange` | `{ state, previous, src }` | The state machine transitioned. |
-| `srcchange` | `{ src, previousSrc }` | The source URL changed. |
-| `srctransition` | `{ src, internalSrc }` | The element swapped between a network and an object URL. |
-| `timeout` | `{ src, timeout }` | The configured timeout was reached. |
-| `abort` | `{ src }` | The load was aborted. |
-| `loaded` | `MediaMetadata` | The media was fully loaded. |
-| `loadend` | `{ src, state }` | The load finished, successfully or not. |
-| `error` | `Error` | An unrecoverable error occurred. |
-| `destroy` | — | The loader was destroyed. |
+| Event           | Payload                    | Description                                              |
+| :-------------- | :------------------------- | :------------------------------------------------------- |
+| `loadstart`     | `{ src }`                  | A load just started.                                     |
+| `progress`      | `MediaProgressSnapshot`    | Download progress.                                       |
+| `chunk`         | `{ chunk, loaded, total }` | A binary chunk was received.                             |
+| `metadata`      | `(metadata, type)`         | Partial or full metadata was resolved.                   |
+| `response`      | `Response`                 | The `GET` response was received.                         |
+| `headResponse`  | `Response`                 | The `HEAD` response was received.                        |
+| `cachemiss`     | `MediaCacheEntry`          | The resource was not in the cache.                       |
+| `cachehit`      | `MediaCacheEntry`          | The resource was served from the cache.                  |
+| `mirror`        | `MediaMirrorPayload`       | The download is being shared with another loader.        |
+| `statechange`   | `{ state, previous, src }` | The state machine transitioned.                          |
+| `srcchange`     | `{ src, previousSrc }`     | The source URL changed.                                  |
+| `srctransition` | `{ src, internalSrc }`     | The element swapped between a network and an object URL. |
+| `timeout`       | `{ src, timeout }`         | The configured timeout was reached.                      |
+| `abort`         | `{ src }`                  | The load was aborted.                                    |
+| `loaded`        | `MediaMetadata`            | The media was fully loaded.                              |
+| `loadend`       | `{ src, state }`           | The load finished, successfully or not.                  |
+| `error`         | `Error`                    | An unrecoverable error occurred.                         |
+| `destroy`       | —                          | The loader was destroyed.                                |
 
 ---
 
@@ -261,8 +261,8 @@ const loader = new TinyFetchLoader({
 await loader.load();
 ```
 
-* When `init.body` is already set, it takes precedence over the `body` option.
-* The value is exposed through the `body` getter/setter, so it can be replaced between loads:
+- When `init.body` is already set, it takes precedence over the `body` option.
+- The value is exposed through the `body` getter/setter, so it can be replaced between loads:
 
 ```js
 loader.body = JSON.stringify({ width: 1920, height: 1080 });
@@ -293,14 +293,14 @@ Set `mirror: false` to always open a dedicated request.
 
 Subclasses must implement the protected hooks below.
 
-| Hook | Description |
-| :--- | :--- |
-| `static get tagName` | The uppercase tag name of the managed element. |
-| `_createElement()` | Creates the DOM element. |
-| `_startLoad()` | Performs the download and resolves when the media is ready. |
-| `_getMetadataDetails()` | Returns the media specific metadata fields. |
-| `_abort()` | Cancels the underlying operation. |
-| `_cleanup()` | Releases the subclass resources. |
+| Hook                    | Description                                                 |
+| :---------------------- | :---------------------------------------------------------- |
+| `static get tagName`    | The uppercase tag name of the managed element.              |
+| `_createElement()`      | Creates the DOM element.                                    |
+| `_startLoad()`          | Performs the download and resolves when the media is ready. |
+| `_getMetadataDetails()` | Returns the media specific metadata fields.                 |
+| `_abort()`              | Cancels the underlying operation.                           |
+| `_cleanup()`            | Releases the subclass resources.                            |
 
 ```js
 import TinyMediaLoader from 'tiny-essentials/libs/html/loader/TinyMediaLoader';

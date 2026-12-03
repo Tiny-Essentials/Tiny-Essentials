@@ -40,8 +40,8 @@ Manages item transfers between two `TinyInventory` instances.
 
 ### 🔑 Private Fields
 
-* `#sender` → `TinyInventory|null`
-* `#receiver` → `TinyInventory|null`
+- `#sender` → `TinyInventory|null`
+- `#receiver` → `TinyInventory|null`
 
 ---
 
@@ -51,20 +51,21 @@ Manages item transfers between two `TinyInventory` instances.
 new TinyInventoryTrader(sender?, receiver?)
 ```
 
-* **Parameters:**
+- **Parameters:**
 
-  * `sender` (`TinyInventory`) → Inventory to remove items from.
-  * `receiver` (`TinyInventory`) → Inventory to add items to.
-* **Throws:** If either argument is not a valid `TinyInventory`.
+  - `sender` (`TinyInventory`) → Inventory to remove items from.
+  - `receiver` (`TinyInventory`) → Inventory to add items to.
+
+- **Throws:** If either argument is not a valid `TinyInventory`.
 
 ---
 
 ### 📌 Properties
 
-* `sender` → `TinyInventory|null`
+- `sender` → `TinyInventory|null`
   Current sender inventory. Setting it requires the receiver to also be a valid `TinyInventory`.
 
-* `receiver` → `TinyInventory|null`
+- `receiver` → `TinyInventory|null`
   Current receiver inventory. Setting it requires the sender to also be a valid `TinyInventory`.
 
 ---
@@ -75,11 +76,12 @@ new TinyInventoryTrader(sender?, receiver?)
 
 Connects the sender and receiver inventories.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `sender` (`TinyInventory`) → Inventory to remove items from.
-  * `receiver` (`TinyInventory`) → Inventory to add items to.
-* **Throws:** If arguments are not `TinyInventory`.
+  - `sender` (`TinyInventory`) → Inventory to remove items from.
+  - `receiver` (`TinyInventory`) → Inventory to add items to.
+
+- **Throws:** If arguments are not `TinyInventory`.
 
 ---
 
@@ -100,15 +102,16 @@ Useful for bidirectional trading.
 
 Transfers an item from sender to receiver.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `options` (`TransferItemCfg`) → Transfer configuration.
-* **Returns:** `Partial<AddItemResult>` → Remaining quantity that could not be transferred.
-* **Throws:**
+  - `options` (`TransferItemCfg`) → Transfer configuration.
 
-  * If sender or receiver is not connected.
-  * If item does not exist in sender.
-  * If `strict` is `true` and the receiver cannot fully fit the item.
+- **Returns:** `Partial<AddItemResult>` → Remaining quantity that could not be transferred.
+- **Throws:**
+
+  - If sender or receiver is not connected.
+  - If item does not exist in sender.
+  - If `strict` is `true` and the receiver cannot fully fit the item.
 
 ---
 
@@ -116,10 +119,11 @@ Transfers an item from sender to receiver.
 
 Transfers multiple items at once.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `items` (`TransferItemCfg[]`) → Array of transfer configurations.
-* **Returns:** `Partial<AddItemResult>[]` → Array of remaining quantities per transfer.
+  - `items` (`TransferItemCfg[]`) → Array of transfer configurations.
+
+- **Returns:** `Partial<AddItemResult>[]` → Array of remaining quantities per transfer.
 
 ---
 

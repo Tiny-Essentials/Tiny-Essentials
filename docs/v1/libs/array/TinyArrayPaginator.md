@@ -40,29 +40,30 @@ Works similarly to the callback function of `Array.prototype.filter`.
 
 ### ✨ Features
 
-* **Immutable source safety** — The original array/set is never modified.
-* **Flexible filtering** — Supports:
+- **Immutable source safety** — The original array/set is never modified.
+- **Flexible filtering** — Supports:
 
-  * Object key-value filters
-  * Custom filter functions
-  * RegExp matching
-* **Pagination metadata** — Returns total items, total pages, and navigation info.
+  - Object key-value filters
+  - Custom filter functions
+  - RegExp matching
+
+- **Pagination metadata** — Returns total items, total pages, and navigation info.
 
 ---
 
 ### 🏗 Constructor
 
 ```js
-new TinyArrayPaginator(data)
+new TinyArrayPaginator(data);
 ```
 
 **Parameters:**
 
-* `data` (`any[] | Set<any>`) — The data source to paginate.
+- `data` (`any[] | Set<any>`) — The data source to paginate.
 
 **Throws:**
 
-* `TypeError` if `data` is not an array or set.
+- `TypeError` if `data` is not an array or set.
 
 ---
 
@@ -81,11 +82,11 @@ Replaces the current data source.
 
 **Parameters:**
 
-* `value` (`any[] | Set<any>`) — The new data source.
+- `value` (`any[] | Set<any>`) — The new data source.
 
 **Throws:**
 
-* `TypeError` if the value is not an array or set.
+- `TypeError` if the value is not an array or set.
 
 ---
 
@@ -104,12 +105,12 @@ Filters and paginates the stored data.
 
 **Parameters:**
 
-* `page` (`number`) — The page number (1-based).
-* `perPage` (`number`) — Number of items per page.
-* `filter` (`Record<string, any> | GetFilter`, optional) — Filtering criteria:
+- `page` (`number`) — The page number (1-based).
+- `perPage` (`number`) — Number of items per page.
+- `filter` (`Record<string, any> | GetFilter`, optional) — Filtering criteria:
 
-  * **Object** — Key-value pairs for exact match, substring match, or RegExp.
-  * **RegExp** values in the object are matched using `.test()`.
+  - **Object** — Key-value pairs for exact match, substring match, or RegExp.
+  - **RegExp** values in the object are matched using `.test()`.
 
 **Returns:**
 
@@ -127,8 +128,8 @@ Filters and paginates the stored data.
 
 **Throws:**
 
-* `RangeError` if `page` or `perPage` is not a positive integer.
-* `TypeError` if `filter` is neither an object nor a function.
+- `RangeError` if `page` or `perPage` is not a positive integer.
+- `TypeError` if `filter` is neither an object nor a function.
 
 ---
 
@@ -141,14 +142,14 @@ const paginator = new TinyArrayPaginator([
   { id: 1, category: 'fruit' },
   { id: 2, category: 'vegetable' },
   { id: 3, category: 'fruit' },
-  { id: 4, category: 'grain' }
+  { id: 4, category: 'grain' },
 ]);
 
 // Example: Filter only fruits and get the first page
 const result = paginator.get({
   page: 1,
   perPage: 2,
-  filter: { category: 'fruit' }
+  filter: { category: 'fruit' },
 });
 
 console.log(result);

@@ -130,16 +130,16 @@ It always runs against the **current working directory**, so `cd` into the proje
 first (or pass `--cwd`). The exit code is `0` when everything is tagged, `1` when
 something is missing and `2` when the command could not run.
 
-| Option         | Meaning                                                              |
-| :------------- | :------------------------------------------------------------------- |
-| `--cwd <dir>`  | Folder to scan. Default: `process.cwd()`.                            |
-| `--src <dir>`  | Source folder inside `--cwd`. Default: the whole `--cwd` folder.     |
-| `--ext <list>` | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.          |
-| `--members`    | Also check the functions declared inside classes.                     |
-| `--fix`        | Insert the missing tags using the git history.                       |
-| `--dry-run`    | With `--fix`, report without writing.                                |
-| `--json`       | Print the report as JSON.                                            |
-| `--quiet`      | Only print errors.                                                   |
+| Option         | Meaning                                                          |
+| :------------- | :--------------------------------------------------------------- |
+| `--cwd <dir>`  | Folder to scan. Default: `process.cwd()`.                        |
+| `--src <dir>`  | Source folder inside `--cwd`. Default: the whole `--cwd` folder. |
+| `--ext <list>` | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.      |
+| `--members`    | Also check the functions declared inside classes.                |
+| `--fix`        | Insert the missing tags using the git history.                   |
+| `--dry-run`    | With `--fix`, report without writing.                            |
+| `--json`       | Print the report as JSON.                                        |
+| `--quiet`      | Only print errors.                                               |
 
 ### 3.4.1. Class members
 
@@ -154,13 +154,13 @@ no behaviour of its own. The `constructor` is ignored as well.
 
 A declaration only needs `@since` when it is reachable from an export:
 
-| Situation | Needs `@since`? |
-| :--- | :--- |
-| `export class A {}` | ✅ yes |
-| `class A {}` + `export { A }` | ✅ yes |
-| `class A {}` that is never exported | ❌ no |
-| `class A extends B {}` where `B` is public | ✅ yes |
-| `class A extends B {}` where neither is exported | ❌ no |
+| Situation                                        | Needs `@since`? |
+| :----------------------------------------------- | :-------------- |
+| `export class A {}`                              | ✅ yes          |
+| `class A {}` + `export { A }`                    | ✅ yes          |
+| `class A {}` that is never exported              | ❌ no           |
+| `class A extends B {}` where `B` is public       | ✅ yes          |
+| `class A extends B {}` where neither is exported | ❌ no           |
 
 The `extends` chain is followed in both directions, so a long hierarchy is covered:
 

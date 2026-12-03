@@ -5,7 +5,7 @@
 
 This module contains **no logic**. It is a frozen, plain-object registry. All the
 intelligence lives in the engine (`regexp/Username`); this file only declares
-*what* a BlueSky artifact looks like.
+_what_ a BlueSky artifact looks like.
 
 ---
 
@@ -44,19 +44,19 @@ translates into a `RegExp`. Nothing is compiled until you call the engine.
 - ✅ Detect AT URIs and `bsky.app` permalinks in user content.
 - ✅ Build a syntax highlighter for BlueSky-flavoured text.
 
-**Do not use it for:** authentication or authorization. A regex proves *shape*,
-never *identity* — always resolve a DID through the AT Protocol.
+**Do not use it for:** authentication or authorization. A regex proves _shape_,
+never _identity_ — always resolve a DID through the AT Protocol.
 
 ---
 
 ## 📚 Template Catalog
 
-| Key | Matches | Example |
-| --- | --- | --- |
-| `handle` | User handle | `@alice.bsky.social` |
-| `did` | Decentralized Identifier | `did:plc:1234567890abcdefghi` |
-| `atUri` | AT URI pointing to a record | `at://did:plc:abc/app.bsky.feed.post/3jkl` |
-| `hashtag` | Hashtag | `#javascript` |
+| Key       | Matches                     | Example                                    |
+| --------- | --------------------------- | ------------------------------------------ |
+| `handle`  | User handle                 | `@alice.bsky.social`                       |
+| `did`     | Decentralized Identifier    | `did:plc:1234567890abcdefghi`              |
+| `atUri`   | AT URI pointing to a record | `at://did:plc:abc/app.bsky.feed.post/3jkl` |
+| `hashtag` | Hashtag                     | `#javascript`                              |
 
 ### `handle`
 
@@ -95,12 +95,12 @@ handle.test('alice'); // false
 
 ## 🧪 Testing Cheatsheet
 
-| Input | `handle` | `did` | `atUri` | `hashtag` |
-| --- | :---: | :---: | :---: | :---: |
-| `@alice.bsky.social` | ✅ | ❌ | ❌ | ❌ |
-| `did:plc:abc123` | ❌ | ✅ | ❌ | ❌ |
-| `at://did:plc:abc/app.bsky.feed.post/1` | ❌ | ❌ | ✅ | ❌ |
-| `#javascript` | ❌ | ❌ | ❌ | ✅ |
+| Input                                   | `handle` | `did` | `atUri` | `hashtag` |
+| --------------------------------------- | :------: | :---: | :-----: | :-------: |
+| `@alice.bsky.social`                    |    ✅    |  ❌   |   ❌    |    ❌     |
+| `did:plc:abc123`                        |    ❌    |  ✅   |   ❌    |    ❌     |
+| `at://did:plc:abc/app.bsky.feed.post/1` |    ❌    |  ❌   |   ✅    |    ❌     |
+| `#javascript`                           |    ❌    |  ❌   |   ❌    |    ✅     |
 
 ---
 

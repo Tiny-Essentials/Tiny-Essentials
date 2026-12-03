@@ -45,14 +45,14 @@ import {
 
 ## 3. API reference
 
-| Helper | Signature | Returns `true` when… |
-| --- | --- | --- |
-| `countObj` | `(obj: Array<*> \| Record<PropertyKey, any>) => number` | Always returns a count. Throws `TypeError` if not an array/pure object. |
-| `isJsonObject` | `(value: unknown) => value is Record<PropertyKey, unknown>` | Value is a **plain** object (`{}`, `new Object()`, `JSON.parse` output). |
-| `isValidObj` | `(value: unknown) => value is Object<PropertyKey, unknown>` | Value is a non-null object that is **not** an array (looser than `isJsonObject`). |
-| `isClass` | `(target: unknown) => boolean` | Value is a `class` constructor. Throws `TypeError` if not a function. |
-| `isClassInstance` | `(value: unknown) => boolean` | Value is an instance of a **custom ES6 class** (not plain objects, not `Map`/`Date`/etc.). |
-| `isAnyClassInstance` | `(value: unknown) => boolean` | Value is an instance of **any** class, custom or native (`Map`, `Set`, `URL`, `Date`, …). |
+| Helper               | Signature                                                   | Returns `true` when…                                                                       |
+| -------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `countObj`           | `(obj: Array<*> \| Record<PropertyKey, any>) => number`     | Always returns a count. Throws `TypeError` if not an array/pure object.                    |
+| `isJsonObject`       | `(value: unknown) => value is Record<PropertyKey, unknown>` | Value is a **plain** object (`{}`, `new Object()`, `JSON.parse` output).                   |
+| `isValidObj`         | `(value: unknown) => value is Object<PropertyKey, unknown>` | Value is a non-null object that is **not** an array (looser than `isJsonObject`).          |
+| `isClass`            | `(target: unknown) => boolean`                              | Value is a `class` constructor. Throws `TypeError` if not a function.                      |
+| `isClassInstance`    | `(value: unknown) => boolean`                               | Value is an instance of a **custom ES6 class** (not plain objects, not `Map`/`Date`/etc.). |
+| `isAnyClassInstance` | `(value: unknown) => boolean`                               | Value is an instance of **any** class, custom or native (`Map`, `Set`, `URL`, `Date`, …).  |
 
 ---
 
@@ -153,14 +153,14 @@ countObj('nope'); // throws TypeError
 
 ## 7. Common mistakes
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `null` passes the check | Used `typeof x === 'object'` | Use `isJsonObject(x)` or `isValidObj(x)`. |
-| Arrays pass the check | Used `typeof x === 'object'` | Use `isJsonObject(x)` (rejects arrays) or add `!Array.isArray(x)`. |
-| `Date`/`Map` treated as plain objects | Used a loose object check | Use `isJsonObject(x)`. |
-| Custom class instance not detected | Used `isJsonObject` | Use `isClassInstance(x)` or `isAnyClassInstance(x)`. |
-| `isClass` throws unexpectedly | Passed a non-function | Guard with `typeof target === 'function'` first. |
-| Duplicated helper logic across files | Reimplemented the check locally | Import from `objChecker.mjs` instead. |
+| Symptom                               | Likely cause                    | Fix                                                                |
+| ------------------------------------- | ------------------------------- | ------------------------------------------------------------------ |
+| `null` passes the check               | Used `typeof x === 'object'`    | Use `isJsonObject(x)` or `isValidObj(x)`.                          |
+| Arrays pass the check                 | Used `typeof x === 'object'`    | Use `isJsonObject(x)` (rejects arrays) or add `!Array.isArray(x)`. |
+| `Date`/`Map` treated as plain objects | Used a loose object check       | Use `isJsonObject(x)`.                                             |
+| Custom class instance not detected    | Used `isJsonObject`             | Use `isClassInstance(x)` or `isAnyClassInstance(x)`.               |
+| `isClass` throws unexpectedly         | Passed a non-function           | Guard with `typeof target === 'function'` first.                   |
+| Duplicated helper logic across files  | Reimplemented the check locally | Import from `objChecker.mjs` instead.                              |
 
 ---
 

@@ -1,8 +1,8 @@
 # 🛡️ MediaShield: Robust Media Validation Library
 
-Welcome to **MediaShield**! This library is designed to provide security, multi-layered validation for media files (Images, Audio, and Video). 
+Welcome to **MediaShield**! This library is designed to provide security, multi-layered validation for media files (Images, Audio, and Video).
 
-When building modern web applications, users often upload files. A common security risk is "File Spoofing," where a malicious actor renames a dangerous script (like `.exe` or `.js`) to a harmless extension (like `.jpg`). **MediaShield** prevents this by looking *inside* the file, not just at the filename.
+When building modern web applications, users often upload files. A common security risk is "File Spoofing," where a malicious actor renames a dangerous script (like `.exe` or `.js`) to a harmless extension (like `.jpg`). **MediaShield** prevents this by looking _inside_ the file, not just at the filename.
 
 ---
 
@@ -25,7 +25,7 @@ When building modern web applications, users often upload files. A common securi
 MediaShield operates on a "Defense in Depth" principle. We don't just trust the file extension; we verify the actual data.
 
 1.  **Layer 1: Magic Number Validation (The Identity Check) 🔍**
-    We inspect the "Magic Numbers" (the first few bytes of a file). This tells us what the file *actually* is, regardless of its name.
+    We inspect the "Magic Numbers" (the first few bytes of a file). This tells us what the file _actually_ is, regardless of its name.
 2.  **Layer 2: Structural Validation (The Integrity Check) 🏗️**
     Once we know the identity, we ask the browser to attempt to decode the file. If the browser cannot read the internal structure (like height/width for images or duration for video), the file is considered corrupted or malicious.
 
@@ -34,13 +34,14 @@ MediaShield operates on a "Defense in Depth" principle. We don't just trust the 
 ## 📖 API Reference
 
 ### 1. `validateMagicNumbers`
+
 The first line of defense. It checks the binary signature of the file.
 
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
-| `inputData` | `Buffer \| Uint8Array \| Blob` | The raw binary data of the file. |
-| `expectedType` | `'image' \| 'audio' \| 'video'` | The category you are expecting. |
-| `fileTypeFromBuffer` | `Function` | A callback function that identifies MIME types from buffers. |
+| Parameter            | Type                            | Description                                                  |
+| :------------------- | :------------------------------ | :----------------------------------------------------------- |
+| `inputData`          | `Buffer \| Uint8Array \| Blob`  | The raw binary data of the file.                             |
+| `expectedType`       | `'image' \| 'audio' \| 'video'` | The category you are expecting.                              |
+| `fileTypeFromBuffer` | `Function`                      | A callback function that identifies MIME types from buffers. |
 
 **Returns:** `Promise<string>` (The confirmed MIME type).
 **Throws:** `Error` if the signature doesn't match the expected category.
@@ -48,29 +49,33 @@ The first line of defense. It checks the binary signature of the file.
 ---
 
 ### 2. `validateImage`
+
 Deep structural validation specifically for images.
 
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
+| Parameter   | Type   | Description               |
+| :---------- | :----- | :------------------------ |
 | `inputData` | `Blob` | The image file as a Blob. |
 
 **Returns:** `Promise<ValidationResult>`
-*   **On Success:** `{ mimeType, error: null, data: { width, height, format } }`
-*   **On Failure:** `{ mimeType: null, error: "Error message" }`
+
+- **On Success:** `{ mimeType, error: null, data: { width, height, format } }`
+- **On Failure:** `{ mimeType: null, error: "Error message" }`
 
 ---
 
 ### 3. `validateAudioVideo`
+
 Deep structural validation for multimedia containers.
 
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
-| `inputData` | `Blob` | The media file as a Blob. |
-| `mimeType` | `string` | The MIME type obtained from `validateMagicNumbers`. |
+| Parameter   | Type     | Description                                         |
+| :---------- | :------- | :-------------------------------------------------- |
+| `inputData` | `Blob`   | The media file as a Blob.                           |
+| `mimeType`  | `string` | The MIME type obtained from `validateMagicNumbers`. |
 
 **Returns:** `Promise<ValidationResult>`
-*   **On Success:** `{ mimeType, error: null, data: { duration } }`
-*   **On Failure:** `{ mimeType: null, error: "Error message" }`
+
+- **On Success:** `{ mimeType, error: null, data: { duration } }`
+- **On Failure:** `{ mimeType: null, error: "Error message" }`
 
 ---
 
@@ -94,7 +99,11 @@ To use MediaShield in your project, you should follow this logical sequence to e
 Here is how you would implement the full pipeline in a real-world scenario:
 
 ```javascript
-import { validateMagicNumbers, validateImage, validateAudioVideo } from 'tiny-essentials/webTemplates/media/MediaValidator/v1/Browser';
+import {
+  validateMagicNumbers,
+  validateImage,
+  validateAudioVideo,
+} from 'tiny-essentials/webTemplates/media/MediaValidator/v1/Browser';
 
 async function handleFileUpload(fileBlob) {
   try {
@@ -104,13 +113,13 @@ async function handleFileUpload(fileBlob) {
     const confirmedMime = await validateMagicNumbers({
       inputData: fileBlob,
       expectedType: 'image',
-      fileTypeFromBuffer: fileDetector
+      fileTypeFromBuffer: fileDetector,
     });
     console.log(`✅ Identity confirmed: ${confirmedMime}`);
 
     // --- LAYER 2: Structural Check ---
     const validation = await validateImage({
-      inputData: fileBlob
+      inputData: fileBlob,
     });
 
     if (validation.error) {
@@ -119,7 +128,6 @@ async function handleFileUpload(fileBlob) {
 
     console.log(`🎉 File is safe! Dimensions: ${validation.data.width}x${validation.data.height}`);
     return validation.data;
-
   } catch (error) {
     console.error(`🚨 Security/Validation Error: ${error.message}`);
   }
@@ -127,11 +135,12 @@ async function handleFileUpload(fileBlob) {
 
 // Usage
 const fileInput = document.querySelector('input[type="file"]');
- fileInput.addEventListener('change', (e) => handleFileUpload(e.target.files[0]));
+fileInput.addEventListener('change', (e) => handleFileUpload(e.target.files[0]));
 ```
 
 ---
 
 ## ⚠️ Security Notes
-*   **Always** perform Layer 1 validation on the client side for immediate user feedback.
-*   **Crucial:** Client-side validation is for UX and basic security. Always perform a second round of validation on your **Server/Backend** before saving files to permanent storage.
+
+- **Always** perform Layer 1 validation on the client side for immediate user feedback.
+- **Crucial:** Client-side validation is for UX and basic security. Always perform a second round of validation on your **Server/Backend** before saving files to permanent storage.

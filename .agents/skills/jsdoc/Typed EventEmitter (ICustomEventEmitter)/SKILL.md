@@ -33,7 +33,6 @@ The cleanest approach for modern environments.
 
 ```javascript
 /** @import { ICustomEventEmitter } from '../jsdoc/EventEmitter.mjs' */
-
 ```
 
 > **Note:** adjust the relative path so it points to `src/v1/jsdoc/EventEmitter.mjs`.
@@ -44,7 +43,6 @@ If you don't want to declare a type alias, you can type it inline when needed:
 
 ```javascript
 /** @type {new () => import('../jsdoc/EventEmitter.mjs').ICustomEventEmitter<DownloaderEvents>} */
-
 ```
 
 ### 2.3. `@typedef` with `@template` (Traditional)
@@ -56,7 +54,6 @@ If you use `@typedef`, you **must** include `@template T` so the generic paramet
  * @template T
  * @typedef {import('../jsdoc/EventEmitter.mjs').ICustomEventEmitter<T>} ICustomEventEmitter
  */
-
 ```
 
 ---
@@ -150,7 +147,6 @@ export class Downloader extends TypedEmitter {
     this.emit('progress', url, 0, 100);
   }
 }
-
 ```
 
 ### 5.2. On a standalone `EventEmitter`
@@ -176,20 +172,20 @@ Both forms give you the same autocomplete and type checking.
 
 ## 6. API reference
 
-| Method | Signature | Description |
-| --- | --- | --- |
-| `on` | `(event, listener) => this` | Registers a listener. |
-| `once` | `(event, listener) => this` | Registers a listener that runs only once. |
-| `off` | `(event, listener) => this` | Alias of `removeListener`. |
-| `addListener` | `(event, listener) => this` | Alias of `on`. |
-| `removeListener` | `(event, listener) => this` | Removes a listener. |
-| `removeAllListeners` | `(event?: string | symbol) => this` |
-| `prependListener` | `(event, listener) => this` | Adds the listener to the front of the queue. |
-| `prependOnceListener` | `(event, listener) => this` | Adds a one-shot listener to the front of the queue. |
-| `emit` | `(event, ...args) => boolean` | Emits the event. `args` are typed by `Parameters<MyEvents[K]>`. |
-| `listeners` | `(event) => Function[]` | Returns a copy of the listeners. |
-| `rawListeners` | `(event) => Function[]` | Returns a copy including wrappers. |
-| `listenerCount` | `(event, listener) => number` | Counts how many identical listeners exist. |
+| Method                | Signature                     | Description                                                     |
+| --------------------- | ----------------------------- | --------------------------------------------------------------- |
+| `on`                  | `(event, listener) => this`   | Registers a listener.                                           |
+| `once`                | `(event, listener) => this`   | Registers a listener that runs only once.                       |
+| `off`                 | `(event, listener) => this`   | Alias of `removeListener`.                                      |
+| `addListener`         | `(event, listener) => this`   | Alias of `on`.                                                  |
+| `removeListener`      | `(event, listener) => this`   | Removes a listener.                                             |
+| `removeAllListeners`  | `(event?: string              | symbol) => this`                                                |
+| `prependListener`     | `(event, listener) => this`   | Adds the listener to the front of the queue.                    |
+| `prependOnceListener` | `(event, listener) => this`   | Adds a one-shot listener to the front of the queue.             |
+| `emit`                | `(event, ...args) => boolean` | Emits the event. `args` are typed by `Parameters<MyEvents[K]>`. |
+| `listeners`           | `(event) => Function[]`       | Returns a copy of the listeners.                                |
+| `rawListeners`        | `(event) => Function[]`       | Returns a copy including wrappers.                              |
+| `listenerCount`       | `(event, listener) => number` | Counts how many identical listeners exist.                      |
 
 ---
 
@@ -202,20 +198,20 @@ Both forms give you the same autocomplete and type checking.
 5. **Keep the event typedef close** to the class that uses it.
 6. **Prefer the object typedef** when events have distinct signatures. **Prefer `Record<string, ...>`** when the shape repeats.
 7. **Preserve generic arguments.** If you alias `ICustomEventEmitter` with `@typedef`, always use `@template T` so the generic argument evaluates correctly.
-7. **Never use `@implements`.** Always use the typed base class trick `const TypedEmitter = EventEmitter` to inherit method signatures properly.
+8. **Never use `@implements`.** Always use the typed base class trick `const TypedEmitter = EventEmitter` to inherit method signatures properly.
 
 ---
 
 ## 8. Common errors
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `A class can only implement an object type...` | You tried to use `@implements` with a generic type alias containing mapped types. | Remove `@implements` and use the typed base class trick (`extends TypedEmitter`). |
-| `emit` accepts any argument | You extended `EventEmitter` directly instead of your `TypedEmitter` reference. | Create `const TypedEmitter` casted to your custom type, and `extend` it. |
-| `Type 'ICustomEventEmitter' is not generic` | The type was aliased with `@typedef` without declaring `@template T`. | Use `@import`, inline `import()`, or add `@template T` to the typedef. |
-| No autocomplete on `on` | The event typedef is out of scope. | Move the typedef to the same file or import it with `@import`. |
-| `listenerCount` complains about `undefined` | The second parameter is required by the typedef. | Pass `undefined` explicitly: `emitter.listenerCount('x', undefined)`. |
-| `Record<string, ...>` erases autocomplete for known events | The index signature accepts any string. | Use the object typedef when you need a closed set of names. |
+| Symptom                                                    | Likely cause                                                                      | Fix                                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `A class can only implement an object type...`             | You tried to use `@implements` with a generic type alias containing mapped types. | Remove `@implements` and use the typed base class trick (`extends TypedEmitter`). |
+| `emit` accepts any argument                                | You extended `EventEmitter` directly instead of your `TypedEmitter` reference.    | Create `const TypedEmitter` casted to your custom type, and `extend` it.          |
+| `Type 'ICustomEventEmitter' is not generic`                | The type was aliased with `@typedef` without declaring `@template T`.             | Use `@import`, inline `import()`, or add `@template T` to the typedef.            |
+| No autocomplete on `on`                                    | The event typedef is out of scope.                                                | Move the typedef to the same file or import it with `@import`.                    |
+| `listenerCount` complains about `undefined`                | The second parameter is required by the typedef.                                  | Pass `undefined` explicitly: `emitter.listenerCount('x', undefined)`.             |
+| `Record<string, ...>` erases autocomplete for known events | The index signature accepts any string.                                           | Use the object typedef when you need a closed set of names.                       |
 
 ---
 

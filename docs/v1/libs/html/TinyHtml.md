@@ -8,10 +8,7 @@ Most instance methods that do not return a specific value are designed to return
 This allows you to write fluent and expressive code like:
 
 ```js
-TinyHtml.createElement('div')
-  .addClass('box')
-  .setAttr('role', 'dialog')
-  .appendTo(document.body);
+TinyHtml.createElement('div').addClass('box').setAttr('role', 'dialog').appendTo(document.body);
 ```
 
 This design keeps your code concise while maintaining clarity and control over the DOM structure.
@@ -75,11 +72,12 @@ This section documents the internal types, helpers, and data structures used by 
 
 ### 🧱 Basic Types
 
-#### `TinyNode`  
+#### `TinyNode`
+
 Represents a raw `Node`, a `TinyHtml` instance, or `null`.
 
 ```ts
-Node | TinyHtml | null
+Node | TinyHtml | null;
 ```
 
 ---
@@ -89,7 +87,7 @@ Node | TinyHtml | null
 Represents either a raw `Element` or a `TinyHtml` instance.
 
 ```ts
-Element | TinyHtml
+Element | TinyHtml;
 ```
 
 ---
@@ -105,7 +103,7 @@ Alias for `HTMLElement | TinyHtml`.
 Represents any event target element or a `TinyHtml` instance.
 
 ```ts
-EventTarget | TinyHtml
+EventTarget | TinyHtml;
 ```
 
 ---
@@ -115,7 +113,7 @@ EventTarget | TinyHtml
 Used for form elements that can hold values (e.g., input, select).
 
 ```ts
-InputElement | TinyHtml
+InputElement | TinyHtml;
 ```
 
 ---
@@ -125,7 +123,7 @@ InputElement | TinyHtml
 Accepts both raw DOM elements and the `window` object.
 
 ```ts
-ElementAndWindow | TinyHtml
+ElementAndWindow | TinyHtml;
 ```
 
 ---
@@ -135,7 +133,7 @@ ElementAndWindow | TinyHtml
 Accepts both raw DOM elements, `document`, and the `window` object.
 
 ```ts
-ElementAndWinAndDoc | TinyHtml
+ElementAndWinAndDoc | TinyHtml;
 ```
 
 ---
@@ -145,7 +143,7 @@ ElementAndWinAndDoc | TinyHtml
 Accepts both raw DOM elements, the `document` object, or a `TinyHtml` wrapper.
 
 ```ts
-ElementWithDoc | TinyHtml
+ElementWithDoc | TinyHtml;
 ```
 
 Used to abstract interactions with either native elements or enhanced wrappers.
@@ -159,7 +157,7 @@ Used to abstract interactions with either native elements or enhanced wrappers.
 A raw DOM `Element` or the `document` object.
 
 ```ts
-Element | Document
+Element | Document;
 ```
 
 Commonly used when the target might be either a single HTML element or the whole document, particularly in layout and measurement utilities.
@@ -171,7 +169,7 @@ Commonly used when the target might be either a single HTML element or the whole
 Used for scrollable or measurable targets.
 
 ```ts
-Element | Window | Document
+Element | Window | Document;
 ```
 
 ---
@@ -181,7 +179,7 @@ Element | Window | Document
 Used for scrollable or measurable targets.
 
 ```ts
-Element | Window
+Element | Window;
 ```
 
 ---
@@ -190,10 +188,10 @@ Element | Window
 
 Flexible type for querying or filtering elements:
 
-* `string` (CSS selector)
-* `Element`
-* `Element[]`
-* `(index: number, el: Element) => boolean`
+- `string` (CSS selector)
+- `Element`
+- `Element[]`
+- `(index: number, el: Element) => boolean`
 
 ---
 
@@ -202,7 +200,7 @@ Flexible type for querying or filtering elements:
 Values accepted by the TinyHtml constructor:
 
 ```ts
-Window | Element | Document | Text
+Window | Element | Document | Text;
 ```
 
 ---
@@ -212,7 +210,7 @@ Window | Element | Document | Text
 Options for `addEventListener` and `removeEventListener`.
 
 ```ts
-boolean | AddEventListenerOptions
+boolean | AddEventListenerOptions;
 ```
 
 ---
@@ -235,7 +233,7 @@ Describes an individual event registration.
 Maps event names (like `"click"`) to lists of `EventRegistryItem`.
 
 ```ts
-Record<string, EventRegistryItem[]>
+Record<string, EventRegistryItem[]>;
 ```
 
 ---
@@ -245,7 +243,7 @@ Record<string, EventRegistryItem[]>
 A `WeakMap` that stores event listeners by element.
 
 ```ts
-WeakMap<ConstructorElValues|EventTarget, EventRegistryList>
+WeakMap<ConstructorElValues | EventTarget, EventRegistryList>;
 ```
 
 ---
@@ -257,7 +255,7 @@ WeakMap<ConstructorElValues|EventTarget, EventRegistryList>
 A key-value storage associated with an element.
 
 ```ts
-Record<string, *>
+Record<string, *>;
 ```
 
 ---
@@ -267,7 +265,7 @@ Record<string, *>
 A `WeakMap` to hold internal data for DOM elements.
 
 ```ts
-WeakMap<ConstructorElValues, ElementDataStore>
+WeakMap<ConstructorElValues, ElementDataStore>;
 ```
 
 ---
@@ -279,7 +277,7 @@ WeakMap<ConstructorElValues, ElementDataStore>
 Directions supported for collision lock:
 
 ```ts
-'top' | 'bottom' | 'left' | 'right'
+'top' | 'bottom' | 'left' | 'right';
 ```
 
 ---
@@ -325,7 +323,7 @@ Describes an element’s box sizes.
 Primitive types accepted for form inputs.
 
 ```ts
-string | number | Date | boolean | null
+string | number | Date | boolean | null;
 ```
 
 ---
@@ -345,7 +343,7 @@ SetValueBase | SetValueBase[]
 Supported return types for `.val()` operations:
 
 ```ts
-'string' | 'date' | 'number'
+'string' | 'date' | 'number';
 ```
 
 ---
@@ -355,7 +353,7 @@ Supported return types for `.val()` operations:
 Supported form controls used by TinyHtml.
 
 ```ts
-HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLOptionElement
+HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLOptionElement;
 ```
 
 ---
@@ -377,9 +375,9 @@ HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLOptionElement
 const __elementAnimateData = new WeakMap();
 ```
 
-* **Purpose:** Tracks original dimensions and properties of elements for smooth animations.
-* **Type:** `WeakMap<HTMLElement, Record<string, string | number>>`
-* **Notes:** Uses a `WeakMap` so that memory is automatically freed when elements are removed from the DOM.
+- **Purpose:** Tracks original dimensions and properties of elements for smooth animations.
+- **Type:** `WeakMap<HTMLElement, Record<string, string | number>>`
+- **Notes:** Uses a `WeakMap` so that memory is automatically freed when elements are removed from the DOM.
 
 ---
 
@@ -395,9 +393,9 @@ const __elementAnimateData = new WeakMap();
 const __elementCurrentAnimation = new WeakMap();
 ```
 
-* **Purpose:** Keeps track of the active animation per element.
-* **Type:** `WeakMap<HTMLElement, { animation: Animation, id: string }>`
-* **Notes:** Useful for stopping or replacing animations mid-flight.
+- **Purpose:** Keeps track of the active animation per element.
+- **Type:** `WeakMap<HTMLElement, { animation: Animation, id: string }>`
+- **Notes:** Useful for stopping or replacing animations mid-flight.
 
 ---
 
@@ -412,8 +410,8 @@ const __elementCurrentAnimation = new WeakMap();
  */
 ```
 
-* **Purpose:** Defines reusable animation shortcuts.
-* **Example:** `"fadeIn": ["opacity", 0, 1]`
+- **Purpose:** Defines reusable animation shortcuts.
+- **Example:** `"fadeIn": ["opacity", 0, 1]`
 
 ---
 
@@ -428,9 +426,9 @@ const __elementCurrentAnimation = new WeakMap();
  */
 ```
 
-* **Purpose:** Defines the expected signature for hover event callbacks.
-* **Parameters:** `MouseEvent ev`
-* **Returns:** `void`
+- **Purpose:** Defines the expected signature for hover event callbacks.
+- **Parameters:** `MouseEvent ev`
+- **Returns:** `void`
 
 ---
 
@@ -447,8 +445,8 @@ const __elementCurrentAnimation = new WeakMap();
  */
 ```
 
-* **Purpose:** Tracks currently running Web Animations per element.
-* **Type:** `Map<HTMLElement, Animation|null>`
+- **Purpose:** Tracks currently running Web Animations per element.
+- **Type:** `Map<HTMLElement, Animation|null>`
 
 ---
 
@@ -466,8 +464,8 @@ const __elementCurrentAnimation = new WeakMap();
  */
 ```
 
-* **Purpose:** Stores start and end states of CSS properties for animations.
-* **Type:** `Record<string, (string|number)[]>`
+- **Purpose:** Stores start and end states of CSS properties for animations.
+- **Type:** `Record<string, (string|number)[]>`
 
 ---
 
@@ -481,8 +479,8 @@ const __elementCurrentAnimation = new WeakMap();
  */
 ```
 
-* **Purpose:** Determines if a style effect should repeat.
-* **Type:** `(effects: AnimationSfxData) => boolean`
+- **Purpose:** Determines if a style effect should repeat.
+- **Type:** `(effects: AnimationSfxData) => boolean`
 
 ---
 
@@ -501,13 +499,13 @@ const __elementCurrentAnimation = new WeakMap();
  */
 ```
 
-* **Purpose:** Handles applying keyframe data to a specific CSS property on an element.
-* **Parameters:**
+- **Purpose:** Handles applying keyframe data to a specific CSS property on an element.
+- **Parameters:**
 
-  * `el: HTMLElement` – target element
-  * `keyframes: AnimationSfxData` – property keyframes
-  * `prop: string` – CSS property
-  * `style: CSSStyleDeclaration` – inline style object
+  - `el: HTMLElement` – target element
+  - `keyframes: AnimationSfxData` – property keyframes
+  - `prop: string` – CSS property
+  - `style: CSSStyleDeclaration` – inline style object
 
 ---
 
@@ -521,8 +519,8 @@ const __elementCurrentAnimation = new WeakMap();
  */
 ```
 
-* **Purpose:** Groups multiple property handlers for different CSS properties.
-* **Type:** `Record<string, StyleEffectsFn>`
+- **Purpose:** Groups multiple property handlers for different CSS properties.
+- **Type:** `Record<string, StyleEffectsFn>`
 
 ---
 
@@ -537,25 +535,25 @@ This feature is **disabled by default** and can be toggled on or off.
 ### ⚙️ Enabling Debug Mode
 
 ```js
-TinyHtml.elemDebug = true;  // Enable
+TinyHtml.elemDebug = true; // Enable
 TinyHtml.elemDebug = false; // Disable
 ```
 
 #### API
 
-* **`TinyHtml.elemDebug` (boolean)**
+- **`TinyHtml.elemDebug` (boolean)**
   Controls whether TinyHtml emits detailed debug output to the console.
 
-* **Getter**
+- **Getter**
 
   ```js
   TinyHtml.elemDebug; // Returns true or false
   ```
 
-* **Setter**
+- **Setter**
 
   ```js
-  TinyHtml.elemDebug = true;  // Enable debug logs
+  TinyHtml.elemDebug = true; // Enable debug logs
   TinyHtml.elemDebug = false; // Disable debug logs
   ```
 
@@ -575,21 +573,22 @@ TinyHtml._debugElemError(elems, elem);
 
 #### Parameters
 
-* **`elems`** → An array of elements (`ConstructorElValues | EventTarget | TinyElement | null`) involved in the operation.
-* **`elem`** *(optional)* → The specific element that triggered the error.
+- **`elems`** → An array of elements (`ConstructorElValues | EventTarget | TinyElement | null`) involved in the operation.
+- **`elem`** _(optional)_ → The specific element that triggered the error.
 
 #### Output Includes
 
-* ❌ **Error header** in the console
-* 🧭 **Stack trace** (with `console.trace` or captured stack)
-* 📊 **`console.table`** showing:
+- ❌ **Error header** in the console
+- 🧭 **Stack trace** (with `console.trace` or captured stack)
+- 📊 **`console.table`** showing:
 
-  * Index
-  * `typeof`
-  * Constructor name
-  * Summary (DOM tag, ID, class, or nodeType)
-  * The raw value
-* 🎯 **Problematic element** highlighted separately via `console.dir`
+  - Index
+  - `typeof`
+  - Constructor name
+  - Summary (DOM tag, ID, class, or nodeType)
+  - The raw value
+
+- 🎯 **Problematic element** highlighted separately via `console.dir`
 
 ---
 
@@ -623,10 +622,10 @@ And a detailed log of the problematic element:
 
 ### ✅ Summary
 
-* 🔧 Enable debug with `TinyHtml.elemDebug = true;`
-* 🐞 Detailed errors are shown only when debug mode is on
-* 📊 Uses `console.table`, `console.error`, and `console.dir` for clarity
-* 🚀 Zero runtime overhead when disabled
+- 🔧 Enable debug with `TinyHtml.elemDebug = true;`
+- 🐞 Detailed errors are shown only when debug mode is on
+- 📊 Uses `console.table`, `console.error`, and `console.dir` for clarity
+- 🚀 Zero runtime overhead when disabled
 
 ---
 
@@ -636,17 +635,17 @@ And a detailed log of the problematic element:
 
 Creates a new `TinyHtml` element from a given tag name and optional attributes.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `tagName` *(string)* — The HTML tag name (e.g., `'div'`, `'span'`, `'button'`).
-  * `attrs` *(object)* — *(optional)* Key-value pairs representing HTML attributes.
+  - `tagName` _(string)_ — The HTML tag name (e.g., `'div'`, `'span'`, `'button'`).
+  - `attrs` _(object)_ — _(optional)_ Key-value pairs representing HTML attributes.
 
-* **Returns**: `TinyHtml` — A new `TinyHtml` instance representing the created element.
+- **Returns**: `TinyHtml` — A new `TinyHtml` instance representing the created element.
 
-* **Throws**:
+- **Throws**:
 
-  * `TypeError` — If `tagName` is not a string.
-  * `TypeError` — If `attrs` is defined but not a plain object.
+  - `TypeError` — If `tagName` is not a string.
+  - `TypeError` — If `attrs` is defined but not a plain object.
 
 ### 💡 Example
 
@@ -672,15 +671,16 @@ These methods wrap native DOM query methods and return results as `TinyHtml` ins
 
 Creates a new DOM element with the given tag name and optional creation options.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `tagName` *(string)* — The tag name of the element to create (e.g., `'div'`, `'span'`).
-  * `ops` *(ElementCreationOptions)* — *(optional)* Options for advanced element creation.
-* **Returns**: `TinyHtml` — A `TinyHtml` instance wrapping the newly created element.
-* **Throws**:
+  - `tagName` _(string)_ — The tag name of the element to create (e.g., `'div'`, `'span'`).
+  - `ops` _(ElementCreationOptions)_ — _(optional)_ Options for advanced element creation.
 
-  * `TypeError` — If `tagName` is not a string.
-  * `TypeError` — If `ops` is defined but not an object.
+- **Returns**: `TinyHtml` — A `TinyHtml` instance wrapping the newly created element.
+- **Throws**:
+
+  - `TypeError` — If `tagName` is not a string.
+  - `TypeError` — If `ops` is defined but not an object.
 
 ---
 
@@ -690,15 +690,15 @@ Creates a new `TinyHtml` instance that wraps a DOM `TextNode`.
 
 This method is useful when you want to insert raw text content into the DOM without it being interpreted as HTML. The returned instance behaves like any other `TinyHtml` element and can be appended or manipulated as needed.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `value` *(string)* — The plain text content to be wrapped in a `TextNode`.
+  - `value` _(string)_ — The plain text content to be wrapped in a `TextNode`.
 
-* **Returns**: `TinyHtml` — A `TinyHtml` instance wrapping the newly created DOM `TextNode`.
+- **Returns**: `TinyHtml` — A `TinyHtml` instance wrapping the newly created DOM `TextNode`.
 
-* **Throws**:
+- **Throws**:
 
-  * `TypeError` — If the provided `value` is not a string.
+  - `TypeError` — If the provided `value` is not a string.
 
 ---
 
@@ -707,28 +707,30 @@ This method is useful when you want to insert raw text content into the DOM with
 Creates an `HTMLElement` from an HTML string.
 Supports both elements and plain text.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `htmlString` *(string)* — The HTML string to convert.
+  - `htmlString` _(string)_ — The HTML string to convert.
 
-* **Returns**: `TinyHtml` — A `TinyHtml` instance wrapping the resulting `HTMLElement`.
+- **Returns**: `TinyHtml` — A `TinyHtml` instance wrapping the resulting `HTMLElement`.
 
-* **Throws**:
+- **Throws**:
 
-  * `Error` — If the parsed content does not produce a valid `Element` when expecting an HTML structure.
+  - `Error` — If the parsed content does not produce a valid `Element` when expecting an HTML structure.
 
 ---
 
 ### `TinyHtml.query(selector)`
+
 Finds the first element by CSS selector.
 
 - **Parameters**:
-  - `selector` *(string)* — CSS selector
+  - `selector` _(string)_ — CSS selector
 - **Returns**: `TinyHtml` or `null`
 
 ---
 
 ### `TinyHtml.queryAll(selector)`
+
 Finds all elements by CSS selector.
 
 - **Returns**: `TinyHtml`
@@ -736,15 +738,17 @@ Finds all elements by CSS selector.
 ---
 
 ### `TinyHtml.getById(selector)`
+
 Selects an element by ID.
 
 - **Parameters**:
-  - `selector` *(string)* — Id selector
+  - `selector` _(string)_ — Id selector
 - **Returns**: `TinyHtml` or `null`
 
 ---
 
 ### `TinyHtml.getByClassName(selector)`
+
 Finds elements by class name.
 
 - **Returns**: `TinyHtml`
@@ -752,6 +756,7 @@ Finds elements by class name.
 ---
 
 ### `TinyHtml.getByName(selector)`
+
 Finds elements by `name` attribute.
 
 - **Returns**: `TinyHtml`
@@ -759,6 +764,7 @@ Finds elements by `name` attribute.
 ---
 
 ### `TinyHtml.getByTagNameNS(localName, namespaceURI?)`
+
 Finds elements by tag name in a namespace (defaults to XHTML).
 
 - **Returns**: `TinyHtml`
@@ -772,32 +778,34 @@ Finds elements by tag name in a namespace (defaults to XHTML).
 The internal **[`TinyElementObserver`](./TinyElementObserver.md)** instance used by TinyHtml to track DOM changes.
 It is configured to observe the **document root element** (`document.documentElement`) and comes with **built-in detectors** for **style** and **class** attribute changes.
 
-* **Type** 📦 — `TinyElementObserver`
+- **Type** 📦 — `TinyElementObserver`
 
 #### 🔧 Configuration
 
-* **Target element**: `document.documentElement` (if available).
-* **Detectors**:
+- **Target element**: `document.documentElement` (if available).
+- **Detectors**:
 
-  * 🎨 **Style Detector (`tinyStyleEvent`)**
+  - 🎨 **Style Detector (`tinyStyleEvent`)**
     Detects changes to inline styles (`style` attribute).
 
-    * Compares old vs new styles using `diffObjList`.
-    * Dispatches:
+    - Compares old vs new styles using `diffObjList`.
+    - Dispatches:
 
       ```js
-      new CustomEvent('tinyhtml.stylechanged', { detail: changes })
+      new CustomEvent('tinyhtml.stylechanged', { detail: changes });
       ```
-  * 🏷️ **Class Detector (`tinyClassEvent`)**
+
+  - 🏷️ **Class Detector (`tinyClassEvent`)**
     Detects changes to the `class` attribute.
 
-    * Compares old vs new classes using `diffArrayList`.
-    * Dispatches:
+    - Compares old vs new classes using `diffArrayList`.
+    - Dispatches:
 
       ```js
-      new CustomEvent('tinyhtml.classchanged', { detail: changes })
+      new CustomEvent('tinyhtml.classchanged', { detail: changes });
       ```
-* **Observer config** ⚙️:
+
+- **Observer config** ⚙️:
 
   ```js
   {
@@ -845,9 +853,9 @@ A parsed HTML element represented as an array:
 
 ```ts
 type HtmlParsed = [
-  tagName: string,                 // e.g., 'div', 'span', 'img'
+  tagName: string, // e.g., 'div', 'span', 'img'
   attributes: Record<string, string>, // Key-value map of all element attributes
-  ...children: (string | HtmlParsed)[] // Nested elements or text content
+  ...children: (string | HtmlParsed)[], // Nested elements or text content
 ];
 ```
 
@@ -861,10 +869,10 @@ Fetches an HTML file from a URL and parses it into a JSON-like structure.
 static async fetchHtmlFile(url: string | URL | Request, ops?: RequestInit): Promise<HtmlParsed[]>
 ```
 
-* **url**: The URL of the HTML file.
-* **ops**: (Optional) `fetch()` options (method, headers, etc).
-* **Returns**: Promise of parsed JSON structure (`HtmlParsed[]`).
-* Throws if content-type is not `text/html`.
+- **url**: The URL of the HTML file.
+- **ops**: (Optional) `fetch()` options (method, headers, etc).
+- **Returns**: Promise of parsed JSON structure (`HtmlParsed[]`).
+- Throws if content-type is not `text/html`.
 
 ---
 
@@ -876,7 +884,7 @@ Fetches an HTML file and returns it as DOM nodes.
 static async fetchHtmlNodes(url: string, ops?: RequestInit): Promise<(HTMLElement | Text)[]>
 ```
 
-* **Returns**: Array of real DOM nodes (`HTMLElement | Text`).
+- **Returns**: Array of real DOM nodes (`HTMLElement | Text`).
 
 ---
 
@@ -888,7 +896,7 @@ Fetches HTML and converts it into an array of `TinyHtml` instances.
 static async fetchHtmlTinyElems(url: string, ops?: RequestInit): Promise<TinyHtml[]>
 ```
 
-* **Returns**: `TinyHtml[]` (custom wrapper elements).
+- **Returns**: `TinyHtml[]` (custom wrapper elements).
 
 ---
 
@@ -900,7 +908,7 @@ Converts the contents of a `<template>` to JSON format.
 static templateToJson(template: HTMLTemplateElement): HtmlParsed[]
 ```
 
-* **Returns**: Structured JSON representation (`HtmlParsed[]`).
+- **Returns**: Structured JSON representation (`HtmlParsed[]`).
 
 ---
 
@@ -912,8 +920,8 @@ Converts `<template>` content into real DOM nodes.
 static templateToNodes(template: HTMLTemplateElement): (Element | Text)[]
 ```
 
-* **Returns**: Cloned nodes excluding comments.
-* Throws error if unexpected node types are encountered.
+- **Returns**: Cloned nodes excluding comments.
+- Throws error if unexpected node types are encountered.
 
 ---
 
@@ -925,7 +933,7 @@ Converts a `<template>` into `TinyHtml` instances.
 static templateToTinyElems(template: HTMLTemplateElement): TinyHtml[]
 ```
 
-* **Returns**: Array of `TinyHtml` objects.
+- **Returns**: Array of `TinyHtml` objects.
 
 ---
 
@@ -937,7 +945,7 @@ Parses an HTML string into structured JSON (`HtmlParsed[]`).
 static htmlToJson(htmlString: string): HtmlParsed[]
 ```
 
-* **Returns**: Parsed representation as an array of `[tag, attributes, ...children]`.
+- **Returns**: Parsed representation as an array of `[tag, attributes, ...children]`.
 
 ---
 
@@ -949,8 +957,8 @@ Converts parsed JSON back into actual DOM nodes.
 static jsonToNodes(jsonArray: HtmlParsed[]): (HTMLElement | Text)[]
 ```
 
-* **Returns**: Array of DOM elements/text nodes.
-* Skips comments.
+- **Returns**: Array of DOM elements/text nodes.
+- Skips comments.
 
 ---
 
@@ -962,7 +970,7 @@ Converts parsed JSON back into `TinyHtml` instances.
 static jsonToTinyElems(jsonArray: HtmlParsed[]): TinyHtml[]
 ```
 
-* **Returns**: TinyHtml-wrapped elements.
+- **Returns**: TinyHtml-wrapped elements.
 
 ---
 
@@ -976,13 +984,15 @@ static jsonToTinyElems(jsonArray: HtmlParsed[]): TinyHtml[]
 
 Validates if all provided items are acceptable constructor values.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `els` (`ConstructorElValues[]`) — The elements to validate.
-* **Throws**:
+  - `els` (`ConstructorElValues[]`) — The elements to validate.
 
-  * `Error` — If any element is not a valid target.
-* **Returns**: `void`
+- **Throws**:
+
+  - `Error` — If any element is not a valid target.
+
+- **Returns**: `void`
 
 ---
 
@@ -990,14 +1000,16 @@ Validates if all provided items are acceptable constructor values.
 
 Adds elements to the end of the internal collection.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `...el` (`ConstructorElValues`) — The elements to add.
-* **Returns**: `TinyHtml` — A new TinyHtml object containing the combined elements.
+  - `...el` (`ConstructorElValues`) — The elements to add.
+
+- **Returns**: `TinyHtml` — A new TinyHtml object containing the combined elements.
 
 ---
 
 ### `exists(index)`
+
 Checks whether the element exists at the given index.
 
 - **Returns**: `boolean`
@@ -1008,14 +1020,15 @@ Checks whether the element exists at the given index.
 
 Iterates over all elements in the current instance, executing the provided callback on each one.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `callback`: `(element: TinyHtml, index: number, items: TinyHtml[]) => void`
+  - `callback`: `(element: TinyHtml, index: number, items: TinyHtml[]) => void`
     Function invoked for each element. Receives the current `TinyHtml`, its index, and the full list.
 
 ---
 
 ### `get(index)`
+
 Returns the raw DOM element associated with this instance.
 
 - **Returns**: `ConstructorElValues`
@@ -1023,6 +1036,7 @@ Returns the raw DOM element associated with this instance.
 ---
 
 ### `size`
+
 Returns the number of elements currently stored in the internal element list.
 
 - **Returns**: `number`
@@ -1030,6 +1044,7 @@ Returns the number of elements currently stored in the internal element list.
 ---
 
 ### `extract(index)`
+
 Extracts a single DOM element from the internal list at the specified index.
 
 - **Returns**: `TinyHtml`
@@ -1037,6 +1052,7 @@ Extracts a single DOM element from the internal list at the specified index.
 ---
 
 ### `get elements`
+
 Returns the current targets held by this instance.
 
 - **Returns**: `ConstructorElValues[]`
@@ -1044,11 +1060,13 @@ Returns the current targets held by this instance.
 ---
 
 ### `_getElement(where, index)`
+
 Safely returns the element with error checking.
 
 ---
 
 ### `_getElements(where)`
+
 Returns the current Elements held by this instance.
 
 ---
@@ -1060,9 +1078,11 @@ These methods normalize, validate, and prepare elements/nodes before operations.
 ### General Templates
 
 #### `_preElemsTemplate(...)`
+
 Validates an array of elements against allowed constructors.
 
 #### `_preElemTemplate(...)`
+
 Validates a single element, optionally allowing `null`.
 
 ---
@@ -1071,25 +1091,25 @@ Validates a single element, optionally allowing `null`.
 
 Each method below ensures type and returns raw DOM objects:
 
-| Method                         | Target Type      | Return         |
-|-------------------------------|------------------|----------------|
-| `_preElems(...)`              | `Element[]`      | `Element[]`    |
-| `_preElem(...)`               | `Element`        | `Element`      |
-| `_preNodeElems(...)`          | `Node[]`         | `Node[]`       |
-| `_preNodeElem(...)`           | `Node`           | `Node`         |
-| `_preNodeElemWithNull(...)`   | `Node\|null`      | `Node\|null`    |
-| `_preHtmlElems(...)`          | `HTMLElement[]`  | `HTMLElement[]`|
-| `_preHtmlElem(...)`           | `HTMLElement`    | `HTMLElement`  |
-| `_preInputElems(...)`         | `InputElement[]` | `InputElement[]` |
-| `_preInputElem(...)`          | `InputElement`   | `InputElement` |
-| `_preEventTargetElems(...)`   | `EventTarget[]`  | `EventTarget[]`|
-| `_preEventTargetElem(...)`    | `EventTarget`    | `EventTarget`  |
-| `_preElemsAndWindow(...)`     | `Element\|Window` | `ElementAndWindow[]` |
-| `_preElemAndWindow(...)`      | `Element\|Window` | `ElementAndWindow` |
-| `_preElemsAndWinAndDoc(...)`  | `Element\|Window\|Document` | `ElementAndWindow[]` |
-| `_preElemAndWinAndDoc(...)`   | `Element\|Window\|Document` | `ElementAndWindow` |
-| `_preElemsWithDoc(...)`       | `Element\|Document` | `ElementWithDoc[]` |
-| `_preElemWithDoc(...)`        | `Element\|Document` | `ElementWithDoc` |
+| Method                       | Target Type                 | Return               |
+| ---------------------------- | --------------------------- | -------------------- |
+| `_preElems(...)`             | `Element[]`                 | `Element[]`          |
+| `_preElem(...)`              | `Element`                   | `Element`            |
+| `_preNodeElems(...)`         | `Node[]`                    | `Node[]`             |
+| `_preNodeElem(...)`          | `Node`                      | `Node`               |
+| `_preNodeElemWithNull(...)`  | `Node\|null`                | `Node\|null`         |
+| `_preHtmlElems(...)`         | `HTMLElement[]`             | `HTMLElement[]`      |
+| `_preHtmlElem(...)`          | `HTMLElement`               | `HTMLElement`        |
+| `_preInputElems(...)`        | `InputElement[]`            | `InputElement[]`     |
+| `_preInputElem(...)`         | `InputElement`              | `InputElement`       |
+| `_preEventTargetElems(...)`  | `EventTarget[]`             | `EventTarget[]`      |
+| `_preEventTargetElem(...)`   | `EventTarget`               | `EventTarget`        |
+| `_preElemsAndWindow(...)`    | `Element\|Window`           | `ElementAndWindow[]` |
+| `_preElemAndWindow(...)`     | `Element\|Window`           | `ElementAndWindow`   |
+| `_preElemsAndWinAndDoc(...)` | `Element\|Window\|Document` | `ElementAndWindow[]` |
+| `_preElemAndWinAndDoc(...)`  | `Element\|Window\|Document` | `ElementAndWindow`   |
+| `_preElemsWithDoc(...)`      | `Element\|Document`         | `ElementWithDoc[]`   |
+| `_preElemWithDoc(...)`       | `Element\|Document`         | `ElementWithDoc`     |
 
 ---
 
@@ -1098,6 +1118,7 @@ Each method below ensures type and returns raw DOM objects:
 These methods convert between raw DOM and `TinyHtml` instances.
 
 ### `TinyHtml.toTinyElm(elems)`
+
 Converts one or more raw elements or `TinyHtml` instances into `TinyHtml[]`.
 
 ```ts
@@ -1107,6 +1128,7 @@ TinyHtml.toTinyElm(Element | TinyHtml | Array<Element | TinyHtml>) => TinyHtml[]
 ---
 
 ### `TinyHtml.fromTinyElm(elems)`
+
 Extracts native `Element`s from `TinyHtml` instances.
 
 ```ts
@@ -1137,6 +1159,7 @@ Advanced filtering engine used internally by many other methods.
 ### 🔍 Static Filter Utilities
 
 #### `TinyHtml.filter(elems, qualifier, not?)`
+
 Reduces a set of elements to the ones matching `qualifier`. This is the `TinyHtml` replica of
 jQuery's `filter()`: the qualifier may be a CSS selector, a DOM element, a list of elements or a
 predicate function (`(index, element) => boolean`). Pass `not = true` to invert the match.
@@ -1147,18 +1170,23 @@ TinyHtml.filter(items, (i, el) => el.dataset.keep === '1');
 ```
 
 #### `TinyHtml.filterOnly(...)`
+
 Same as `.filter()`, but calls `winnow()` directly without the `not` flag.
 
 #### `TinyHtml.not(...)`
+
 Excludes elements matching the qualifier.
 
 #### `TinyHtml.is(...)`
+
 Returns `true` if at least one element matches the qualifier.
 
 #### `TinyHtml.has(...)`
+
 Returns elements that contain a given child (selector or element).
 
 #### `TinyHtml.closest(...)`
+
 Finds the nearest ancestor matching a selector, optionally stopping at a context.
 
 ---
@@ -1166,34 +1194,42 @@ Finds the nearest ancestor matching a selector, optionally stopping at a context
 ### 📦 Instance Filter Methods
 
 #### `.filter(qualifier)`
+
 Returns the current elements that match the qualifier (selector, element, element list or predicate).
 
 #### `.filterOnly(selector)`
+
 Instance version of `TinyHtml.filterOnly()`.
 
 #### `.not(selector)`
+
 Returns all current elements excluding the ones that match.
 
 #### `.is(selector)`
+
 Checks if the current element matches the selector or qualifier.
 
 #### `.has(target)`
+
 Returns `true` if the current element contains the given target.
 
 #### `.find(selector)`
+
 Finds matching elements inside the current element.
 
 #### `.closest(selector, context?)`
+
 Finds the closest ancestor (including self) matching a selector or specific element.
 
 #### `.isSameDom(elem)`
+
 Checks if the given element is exactly the same DOM node (`===`).
 
 ---
 
 ## 💾 Element Data Store
 
-TinyHtml supports storing arbitrary data on elements, either *publicly* or *privately*.
+TinyHtml supports storing arbitrary data on elements, either _publicly_ or _privately_.
 
 ---
 
@@ -1206,8 +1242,8 @@ static _dataSelector = {
 };
 ```
 
-* `public`: Data stored in a `WeakMap` attached to DOM nodes.
-* `private`: Data stored in an internal property of the `TinyHtml` instance.
+- `public`: Data stored in a `WeakMap` attached to DOM nodes.
+- `private`: Data stored in an internal property of the `TinyHtml` instance.
 
 ---
 
@@ -1217,7 +1253,7 @@ static _dataSelector = {
 
 Gets data from the element.
 
-* **Returns**: Entire data object (if `key` omitted) or a single value.
+- **Returns**: Entire data object (if `key` omitted) or a single value.
 
 #### `TinyHtml.setData(el, key, value, isPrivate?)`
 
@@ -1260,11 +1296,13 @@ Navigate through the DOM tree easily: siblings, parents, children, and more.
 ---
 
 ### 🌱 `.parent()` / `TinyHtml.parent(...)`
+
 Gets the **direct parent** of the element (ignores fragments).
 
 ---
 
 ### 🌳 `.parents(until?)` / `TinyHtml.parents(...)`
+
 Collects all ancestor elements (like `.closest()`, but goes all the way up).  
 Stops before `until`, if provided.
 
@@ -1273,37 +1311,47 @@ Stops before `until`, if provided.
 ### ↕️ Sibling Navigation
 
 #### `.next()` / `TinyHtml.next(...)`
+
 Returns the next sibling (ignoring non-element nodes).
 
 #### `.prev()` / `TinyHtml.prev(...)`
+
 Returns the previous sibling (ignoring non-element nodes).
 
 #### `.nextAll()` / `TinyHtml.nextAll(...)`
+
 All siblings after the current element.
 
 #### `.prevAll()` / `TinyHtml.prevAll(...)`
+
 All siblings before the current element.
 
 #### `.nextUntil(until)` / `TinyHtml.nextUntil(...)`
+
 All next siblings **up to (not including)** a matching selector or element.
 
 #### `.prevUntil(until)` / `TinyHtml.prevUntil(...)`
+
 All previous siblings **up to (not including)** a matching selector or element.
 
 ---
 
 ### 🧍 `.siblings()` / `TinyHtml.siblings(...)`
+
 All siblings of the element **excluding itself**.
 
 ---
 
 ### 👶 `.children()` / `TinyHtml.children(...)`
+
 All child nodes (elements only) of the element.
 
 ---
 
 ### 🧩 `.contents()` / `TinyHtml.contents(...)`
+
 Returns the contents of the element:
+
 - For `<template>`, returns its content.
 - For `<iframe>`, returns the `contentDocument`.
 - Otherwise, returns its child nodes.
@@ -1311,6 +1359,7 @@ Returns the contents of the element:
 ---
 
 ### 📋 `.clone(deep = true)` / `TinyHtml.clone(...)`
+
 Clones the current element (or a list of elements).
 
 - If `deep` is `true` (default), clones all children too.
@@ -1338,6 +1387,7 @@ Methods to insert, move, or replace nodes in the DOM — just like jQuery, but t
 ---
 
 ### `.append(...children)` / `TinyHtml.append(el, ...children)`
+
 Appends one or more nodes or strings to the end of the selected element.
 
 ```js
@@ -1374,8 +1424,8 @@ Replaces the element with one or more new nodes or strings.
 
 Appends the element to one or more target containers.
 
-* If multiple targets are provided, the element is cloned.
-* Think: `$(el).appendTo(targets)` from jQuery.
+- If multiple targets are provided, the element is cloned.
+- Think: `$(el).appendTo(targets)` from jQuery.
 
 ---
 
@@ -1389,8 +1439,8 @@ Prepends the element to each of the target containers (cloning when needed).
 
 Inserts the element **before** a target element or its specific child.
 
-* If `child` is provided, it is inserted before the child.
-* Otherwise, it goes before the target.
+- If `child` is provided, it is inserted before the child.
+- Otherwise, it goes before the target.
 
 ---
 
@@ -1404,7 +1454,7 @@ Inserts the element **after** a target element or its specific child.
 
 Replaces all target elements with the current element(s).
 
-* When multiple targets are passed, clones the source accordingly.
+- When multiple targets are passed, clones the source accordingly.
 
 ---
 
@@ -1477,15 +1527,15 @@ TinyHtml.scrollToXY(el, {
 });
 ```
 
-| Parameter            | Type                                             | Description                                                                                                                                        |
-| -------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `el`                 | `TinyElementAndWindow \| TinyElementAndWindow[]` | One or more elements or the `window` to scroll.                                                                                                    |
-| `settings`           | `Object`                                         | Scroll configuration.                                                                                                                              |
-| `targetX`            | `number` *(optional)*                            | Final horizontal scroll position.                                                                                                                  |
-| `targetY`            | `number` *(optional)*                            | Final vertical scroll position.                                                                                                                    |
-| `duration`           | `number` *(optional)*                            | Duration of the scroll animation in milliseconds.                                                                                                  |
-| `easing`             | `Easings` *(optional)*                           | Name of easing function to control animation curve.                                                                                                |
-| `onAnimation`        | `OnScrollAnimation` *(optional)*                 | Optional callback invoked on each animation frame with the current scroll position, normalized animation time (`0` to `1`), and a completion flag. |
+| Parameter     | Type                                             | Description                                                                                                                                        |
+| ------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `el`          | `TinyElementAndWindow \| TinyElementAndWindow[]` | One or more elements or the `window` to scroll.                                                                                                    |
+| `settings`    | `Object`                                         | Scroll configuration.                                                                                                                              |
+| `targetX`     | `number` _(optional)_                            | Final horizontal scroll position.                                                                                                                  |
+| `targetY`     | `number` _(optional)_                            | Final vertical scroll position.                                                                                                                    |
+| `duration`    | `number` _(optional)_                            | Duration of the scroll animation in milliseconds.                                                                                                  |
+| `easing`      | `Easings` _(optional)_                           | Name of easing function to control animation curve.                                                                                                |
+| `onAnimation` | `OnScrollAnimation` _(optional)_                 | Optional callback invoked on each animation frame with the current scroll position, normalized animation time (`0` to `1`), and a completion flag. |
 
 ---
 
@@ -1523,30 +1573,37 @@ TinyHtml provides methods to **read** and **set** an element's dimensions, simil
 ### 🔍 Reading Dimensions
 
 #### `.width` / `TinyHtml.width(el)`
+
 Returns the **content box width** (excluding padding, border, and margin).
 
 #### `.height` / `TinyHtml.height(el)`
+
 Returns the **content box height**.
 
 ---
 
 #### `.innerWidth()` / `TinyHtml.innerWidth(el)`
+
 Returns the **padding box width** (content + padding).
 
 #### `.innerHeight()` / `TinyHtml.innerHeight(el)`
+
 Returns the **padding box height**.
 
 ---
 
 #### `.outerWidth(includeMargin = false)` / `TinyHtml.outerWidth(el, includeMargin)`
+
 Returns the **border box width**, and optionally includes margin.
 
 #### `.outerHeight(includeMargin = false)` / `TinyHtml.outerHeight(el, includeMargin)`
+
 Returns the **border box height**, and optionally includes margin.
 
 ---
 
 #### `.getDimension(type, extra)` / `TinyHtml.getDimension(el, type, extra)`
+
 The underlying function used for all size getters.
 
 ```js
@@ -1554,8 +1611,8 @@ The underlying function used for all size getters.
 element.getDimension('width', 'margin'); // Full box including margin
 ```
 
-* `type`: `"width"` or `"height"`
-* `extra`: `"content"`, `"padding"`, `"border"`, `"margin"`
+- `type`: `"width"` or `"height"`
+- `extra`: `"content"`, `"padding"`, `"border"`, `"margin"`
 
 ---
 
@@ -1566,8 +1623,8 @@ element.getDimension('width', 'margin'); // Full box including margin
 Sets the `width` of the element.
 
 ```js
-el.setWidth(100);        // Sets width to 100px
-el.setWidth("50%");      // Sets width to 50%
+el.setWidth(100); // Sets width to 100px
+el.setWidth('50%'); // Sets width to 50%
 ```
 
 ---
@@ -1577,7 +1634,7 @@ el.setWidth("50%");      // Sets width to 50%
 Sets the `height` of the element.
 
 ```js
-el.setHeight("10rem");
+el.setHeight('10rem');
 ```
 
 ---
@@ -1591,12 +1648,15 @@ This API set focuses on **measuring element offsets**, **scroll positions**, and
 ### 📍 Element Positioning
 
 #### `.offset()` / `TinyHtml.offset(el)`
+
 Returns the coordinates `{ top, left }` of the element **relative to the document**.
 
 #### `.position()` / `TinyHtml.position(el)`
+
 Returns the position **relative to the offset parent**, excluding margins.
 
 #### `.offsetParent()` / `TinyHtml.offsetParent(el)`
+
 Returns the nearest ancestor that has a position other than `static`. Useful for relative positioning logic.
 
 ---
@@ -1604,20 +1664,24 @@ Returns the nearest ancestor that has a position other than `static`. Useful for
 ### 🔃 Scroll Position
 
 #### `.scrollTop()` / `TinyHtml.scrollTop(el)`
+
 Returns the vertical scroll position of the element or window.
 
 #### `.scrollLeft()` / `TinyHtml.scrollLeft(el)`
+
 Returns the horizontal scroll position of the element or window.
 
 #### `.setScrollTop(value)` / `TinyHtml.setScrollTop(el, value)`
+
 Sets the vertical scroll position.
 
 #### `.setScrollLeft(value)` / `TinyHtml.setScrollLeft(el, value)`
+
 Sets the horizontal scroll position.
 
 ```js
 element.setScrollTop(100); // Scrolls down 100px
-window.setScrollLeft(50);  // Scrolls the window horizontally
+window.setScrollLeft(50); // Scrolls the window horizontally
 ```
 
 ---
@@ -1662,10 +1726,11 @@ These methods help you add, remove, toggle, and inspect class names applied to e
 ---
 
 ### ➕ `.addClass(...classNames)` / `TinyHtml.addClass(el, ...classNames)`
+
 Adds one or more class names to the element.
 
 ```js
-element.addClass("highlight", "bold");
+element.addClass('highlight', 'bold');
 ```
 
 ---
@@ -1675,7 +1740,7 @@ element.addClass("highlight", "bold");
 Removes one or more class names from the element.
 
 ```js
-element.removeClass("highlight");
+element.removeClass('highlight');
 ```
 
 ---
@@ -1685,7 +1750,7 @@ element.removeClass("highlight");
 Replaces one class with another. Returns `true` if the replacement occurred.
 
 ```js
-element.replaceClass("old", "new");
+element.replaceClass('old', 'new');
 ```
 
 ---
@@ -1695,7 +1760,7 @@ element.replaceClass("old", "new");
 Checks if the element has a specific class.
 
 ```js
-element.hasClass("active"); // → true / false
+element.hasClass('active'); // → true / false
 ```
 
 ---
@@ -1704,14 +1769,14 @@ element.hasClass("active"); // → true / false
 
 Toggles a class on or off. If `force` is given:
 
-* `true`: ensures the class is added.
-* `false`: ensures the class is removed.
+- `true`: ensures the class is added.
+- `false`: ensures the class is removed.
 
 Returns whether the class is present **after** the toggle.
 
 ```js
-element.toggleClass("visible");
-element.toggleClass("enabled", true); // Force add
+element.toggleClass('visible');
+element.toggleClass('enabled', true); // Force add
 ```
 
 ---
@@ -1753,6 +1818,7 @@ These methods let you get or set basic element info like tag name, ID, text cont
 ---
 
 ### 🏷 `.tagName()` / `TinyHtml.tagName(el)`
+
 Returns the uppercase tag name of the element.
 
 ```js
@@ -1806,7 +1872,7 @@ element.toDate(); // → 2025-08-31T00:00:00.000Z
 Sets the **Date** content of one or more elements. Throws if `value` is not a valid `Date`.
 
 ```js
-element.setDate(new Date("2025-08-31T00:00:00Z"));
+element.setDate(new Date('2025-08-31T00:00:00Z'));
 ```
 
 ---
@@ -1826,8 +1892,8 @@ element.toJson(); // → { a: 1, b: 2 }
 Sets the **JSON** content of one or more elements.
 
 ```js
-element.setJson({ a: 1, b: 2 });          // minified
-element.setJson({ a: 1, b: 2 }, null, 2);       // 2-space indentation
+element.setJson({ a: 1, b: 2 }); // minified
+element.setJson({ a: 1, b: 2 }, null, 2); // 2-space indentation
 ```
 
 ---
@@ -1869,7 +1935,7 @@ Sets the **boolean** content of one or more elements.
 Throws if `value` is not a boolean.
 
 ```js
-element.setBoolean(true);  // sets content to "true"
+element.setBoolean(true); // sets content to "true"
 element.setBoolean(false); // sets content to "false"
 ```
 
@@ -1891,7 +1957,7 @@ Sets the **string** content of one or more elements.
 Throws if `value` is not a string.
 
 ```js
-element.setString("New text content");
+element.setString('New text content');
 ```
 
 ---
@@ -1911,7 +1977,7 @@ element.text(); // → "Hello world"
 Sets the text content of one or more elements. Throws if `value` is not a string.
 
 ```js
-element.setText("New text content");
+element.setText('New text content');
 ```
 
 ---
@@ -1930,7 +1996,7 @@ element.empty();
 
 Gets the `innerHTML` string of the element.
 
-* `ops?`: GetHTMLOptions from native DOM.
+- `ops?`: GetHTMLOptions from native DOM.
 
 ```js
 element.html(); // → "<p>Some HTML content</p>"
@@ -1943,7 +2009,7 @@ element.html(); // → "<p>Some HTML content</p>"
 Sets the `innerHTML` of one or more elements. Throws if `value` is not a string.
 
 ```js
-element.setHtml("<strong>Bold text</strong>");
+element.setHtml('<strong>Bold text</strong>');
 ```
 
 ---
@@ -1975,9 +2041,9 @@ Supports strings, numbers, booleans, arrays, or a callback returning these.
 Throws if value is invalid or unsupported.
 
 ```js
-element.setVal("hello");
-element.setVal(["option1", "option2"]);
-element.setVal((el, currentVal) => currentVal + " updated");
+element.setVal('hello');
+element.setVal(['option1', 'option2']);
+element.setVal((el, currentVal) => currentVal + ' updated');
 ```
 
 ---
@@ -2015,10 +2081,10 @@ Returns boolean state for checkboxes/radios based on value `"on"` or `"off"`.
 
 ### 🧩 Internal helpers:
 
-* `_valTypes`: Map of functions to get typed values (string, date, number).
-* `_getValByType`: Get typed value from element with validation.
-* `_val`: Core value getter that uses hooks or falls back to `_valTypes`.
-* `_valArr`: Ensures the returned value is an array (for multi-selects).
+- `_valTypes`: Map of functions to get typed values (string, date, number).
+- `_getValByType`: Get typed value from element with validation.
+- `_val`: Core value getter that uses hooks or falls back to `_valTypes`.
+- `_valArr`: Ensures the returned value is an array (for multi-selects).
 
 ---
 
@@ -2036,18 +2102,18 @@ Handling Pasted Files and Text
 ```js
 element.listenForPaste({
   onFilePaste(item, file) {
-    console.log("Pasted file:", file.name);
+    console.log('Pasted file:', file.name);
   },
   onTextPaste(item, text) {
-    console.log("Pasted text:", text);
+    console.log('Pasted text:', text);
   },
 });
 ```
 
 Registers a listener for the `"paste"` event to extract files or plain text directly from the clipboard.
 
-* `onFilePaste(item, file)` – Triggered once for each file pasted (e.g., images or documents).
-* `onTextPaste(item, text)` – Triggered when plain text is pasted.
+- `onFilePaste(item, file)` – Triggered once for each file pasted (e.g., images or documents).
+- `onTextPaste(item, text)` – Triggered when plain text is pasted.
 
 Use this to build file dropzones, rich editors, or custom paste behavior.
 You can also use the static version for multiple elements:
@@ -2055,8 +2121,8 @@ You can also use the static version for multiple elements:
 ```js
 TinyHtml.listenForPaste([el1, el2], {
   onFilePaste(item, file) {
-    console.log("Pasted a file into multiple elements!");
-  }
+    console.log('Pasted a file into multiple elements!');
+  },
 });
 ```
 
@@ -2069,19 +2135,19 @@ Returns the internal paste handler function.
 Checking for Event Presence
 
 ```js
-if (element.hasEventListener("click")) {
-  console.log("Click handler already registered.");
+if (element.hasEventListener('click')) {
+  console.log('Click handler already registered.');
 }
 ```
 
 Checks whether any handler is currently registered on `__eventRegistry` for the given event name on an element.
 
-* Returns `true` if any listener exists for the event, otherwise `false`.
+- Returns `true` if any listener exists for the event, otherwise `false`.
 
 Also available as a static version:
 
 ```js
-TinyHtml.hasEventListener(el, "paste");
+TinyHtml.hasEventListener(el, 'paste');
 ```
 
 ---
@@ -2092,22 +2158,22 @@ Checking for a Specific Handler
 
 ```js
 function onClick() {}
-element.on("click", onClick);
+element.on('click', onClick);
 
-if (element.hasExactEventListener("click", onClick)) {
-  console.log("The exact click handler is registered.");
+if (element.hasExactEventListener('click', onClick)) {
+  console.log('The exact click handler is registered.');
 }
 ```
 
 Checks whether an element has **that exact function** registered on `__eventRegistry` for the given event.
 
-* Returns `true` only if the same reference to the function is found.
-* Helps prevent duplicate listeners or for conditional removal logic.
+- Returns `true` only if the same reference to the function is found.
+- Helps prevent duplicate listeners or for conditional removal logic.
 
 Also available as a static version:
 
 ```js
-TinyHtml.hasExactEventListener(el, "click", onClick);
+TinyHtml.hasExactEventListener(el, 'click', onClick);
 ```
 
 ---
@@ -2118,23 +2184,24 @@ Hover Event Shortcut
 
 ```js
 element.hover(
-  (e) => console.log("Mouse entered!"),
-  (e) => console.log("Mouse left!")
+  (e) => console.log('Mouse entered!'),
+  (e) => console.log('Mouse left!'),
 );
 ```
 
-* `hover(fnOver, fnOut)`: Attaches a pair of event listeners for `mouseenter` and `mouseleave`.
+- `hover(fnOver, fnOut)`: Attaches a pair of event listeners for `mouseenter` and `mouseleave`.
 
-  * `fnOver`: Runs when the mouse enters the element.
-  * `fnOut`: Runs when the mouse leaves. If omitted, `fnOver` is used for both.
-  * `options`: Optional event listener options.
+  - `fnOver`: Runs when the mouse enters the element.
+  - `fnOut`: Runs when the mouse leaves. If omitted, `fnOver` is used for both.
+  - `options`: Optional event listener options.
 
 You can also use the static version:
 
 ```js
-TinyHtml.hover([el1, el2], 
-  () => console.log("Hovered in!"), 
-  () => console.log("Hovered out!")
+TinyHtml.hover(
+  [el1, el2],
+  () => console.log('Hovered in!'),
+  () => console.log('Hovered out!'),
 );
 ```
 
@@ -2145,12 +2212,12 @@ TinyHtml.hover([el1, el2],
 Registering Events
 
 ```js
-element.on("click", (e) => console.log("Clicked!"));
-element.once("mouseenter", () => console.log("Hovered just once!"));
+element.on('click', (e) => console.log('Clicked!'));
+element.once('mouseenter', () => console.log('Hovered just once!'));
 ```
 
-* `on`: Attaches a persistent event listener.
-* `once`: Attaches a listener that auto-removes after its first trigger.
+- `on`: Attaches a persistent event listener.
+- `once`: Attaches a listener that auto-removes after its first trigger.
 
 You can also use the static versions for multiple elements.
 
@@ -2161,14 +2228,14 @@ You can also use the static versions for multiple elements.
 Removing Events
 
 ```js
-element.off("click", myHandler);
-element.offAll("mouseover");
-element.offAllTypes((handler, event) => event.startsWith("key"));
+element.off('click', myHandler);
+element.offAll('mouseover');
+element.offAllTypes((handler, event) => event.startsWith('key'));
 ```
 
-* `off`: Removes a specific listener.
-* `offAll`: Removes all listeners of a given type.
-* `offAllTypes`: Removes all listeners of all types, optionally filtered.
+- `off`: Removes a specific listener.
+- `offAll`: Removes all listeners of a given type.
+- `offAllTypes`: Removes all listeners of all types, optionally filtered.
 
 These methods ensure clean teardown of events and prevent memory leaks.
 
@@ -2179,8 +2246,8 @@ These methods ensure clean teardown of events and prevent memory leaks.
 Triggering Events
 
 ```js
-element.trigger("click");
-element.trigger("customEvent", { detail: "🔥 data!" });
+element.trigger('click');
+element.trigger('customEvent', { detail: '🔥 data!' });
 ```
 
 Simulates a user-triggered event.
@@ -2199,47 +2266,47 @@ Use these helpers to interact with standard DOM attributes or element properties
 Attributes
 
 ```js
-element.attr("href");                  // Get
-element.setAttr("title", "Cool!");     // Set
-element.setAttr({ "title": "Cool!" }); // Set
-element.removeAttr("data-test");       // Remove
-element.hasAttr("id");                 // Check
+element.attr('href'); // Get
+element.setAttr('title', 'Cool!'); // Set
+element.setAttr({ title: 'Cool!' }); // Set
+element.removeAttr('data-test'); // Remove
+element.hasAttr('id'); // Check
 ```
 
 ```js
-element.attrBigInt("example");             // Get
-element.setAttrBigInt("example", 10n);     // Set
-element.setAttrBigInt({ "example": 10n }); // Set
+element.attrBigInt('example'); // Get
+element.setAttrBigInt('example', 10n); // Set
+element.setAttrBigInt({ example: 10n }); // Set
 ```
 
 ```js
-element.attrDate("example");                    // Get
-element.setAttrDate("example", new Date());     // Set
-element.setAttrDate({ "example": new Date() }); // Set
+element.attrDate('example'); // Get
+element.setAttrDate('example', new Date()); // Set
+element.setAttrDate({ example: new Date() }); // Set
 ```
 
 ```js
-element.attrJson("example");                           // Get
-element.setAttrJson("example", { pudding: true });     // Set
-element.setAttrJson({ "example": { pudding: true } }); // Set
+element.attrJson('example'); // Get
+element.setAttrJson('example', { pudding: true }); // Set
+element.setAttrJson({ example: { pudding: true } }); // Set
 ```
 
 ```js
-element.attrNumber("example");           // Get
-element.setAttrNumber("example", 1);     // Set
-element.setAttrNumber({ "example": 1 }); // Set
+element.attrNumber('example'); // Get
+element.setAttrNumber('example', 1); // Set
+element.setAttrNumber({ example: 1 }); // Set
 ```
 
 ```js
-element.attrBoolean("example");              // Get
-element.setAttrBoolean("example", true);     // Set
-element.setAttrBoolean({ "example": true }); // Set
+element.attrBoolean('example'); // Get
+element.setAttrBoolean('example', true); // Set
+element.setAttrBoolean({ example: true }); // Set
 ```
 
 ```js
-element.attrString("example");                   // Get
-element.setAttrString("example", "pudding");     // Set
-element.setAttrString({ "example": "pudding" }); // Set
+element.attrString('example'); // Get
+element.setAttrString('example', 'pudding'); // Set
+element.setAttrString({ example: 'pudding' }); // Set
 ```
 
 Works on both single and multiple elements (static or instance).
@@ -2252,13 +2319,13 @@ Safe and type-checked — throws if misuse is detected.
 Properties
 
 ```js
-element.prop('scrollHeight');           // get scrollHeight value
-element.setProp('disabled', true);      // set true
-element.hasProp("disabled");            // true/false
-element.addProp("checked");             // set true
-element.removeProp("checked");          // set false
-element.toggleProp("disabled");         // flip
-element.toggleProp(["readonly"], true); // force enable
+element.prop('scrollHeight'); // get scrollHeight value
+element.setProp('disabled', true); // set true
+element.hasProp('disabled'); // true/false
+element.addProp('checked'); // set true
+element.removeProp('checked'); // set false
+element.toggleProp('disabled'); // flip
+element.toggleProp(['readonly'], true); // force enable
 ```
 
 These methods interact with real DOM properties (not just attributes).
@@ -2288,14 +2355,14 @@ Also available in static form: `TinyHtml.remove(el)`.
 Element Index
 
 ```js
-element.index();              // Get index among siblings
-element.index(".some-class"); // Get index relative to a selector
+element.index(); // Get index among siblings
+element.index('.some-class'); // Get index relative to a selector
 ```
 
 Returns the index of the current element:
 
-* Among its siblings (default)
-* Or relative to a given selector or list of elements.
+- Among its siblings (default)
+- Or relative to a given selector or list of elements.
 
 ---
 
@@ -2329,9 +2396,9 @@ element1.isCollPerfWith(element2);
 
 Uses a higher-precision algorithm (like real pixel collision), ideal for:
 
-* Tight hitboxes
-* Game-like interactions
-* Avoiding false positives near edges
+- Tight hitboxes
+- Game-like interactions
+- Avoiding false positives near edges
 
 ---
 
@@ -2346,12 +2413,12 @@ Maintains a collision "state lock" until the element exits the target from a spe
 Lock Until Exit (Bounding Box)
 
 ```js
-element1.isCollWithLock(element2, "top");
+element1.isCollWithLock(element2, 'top');
 ```
 
 Locks the collision detection to a **direction**:
 
-* `top`, `bottom`, `left`, `right`
+- `top`, `bottom`, `left`, `right`
 
 🔄 It keeps the state `true` until the element exits through the same side it entered.
 
@@ -2362,7 +2429,7 @@ Locks the collision detection to a **direction**:
 Lock Until Exit (Pixel-Precise)
 
 ```js
-element1.isCollPerfWithLock(element2, "left", { left: 10 });
+element1.isCollPerfWithLock(element2, 'left', { left: 10 });
 ```
 
 Just like `.isCollWithLock()`, but with pixel-precision.
@@ -2392,7 +2459,7 @@ Clears **all directional locks** for the element.
 Reset One Direction
 
 ```js
-element.resetCollLockDir("right");
+element.resetCollLockDir('right');
 ```
 
 Resets a **specific direction** lock.
@@ -2417,13 +2484,13 @@ Checks if the element is **at least partially** visible in the current viewport.
 
 #### ✅ Use when:
 
-* You want to trigger animations when an element **starts entering** the screen.
-* Detect lazy loading or partial exposure of banners, sections, etc.
+- You want to trigger animations when an element **starts entering** the screen.
+- Detect lazy loading or partial exposure of banners, sections, etc.
 
 #### 🔍 Logic:
 
-* Compares the element’s **top and bottom** against the **viewport’s top and bottom**.
-* Returns `true` if **any portion** of the element is inside the viewport.
+- Compares the element’s **top and bottom** against the **viewport’s top and bottom**.
+- Returns `true` if **any portion** of the element is inside the viewport.
 
 #### 🔁 Static version:
 
@@ -2433,7 +2500,7 @@ TinyHtml.isInViewport(element);
 
 ---
 
-### 📏 `.isScrolledIntoView()` 
+### 📏 `.isScrolledIntoView()`
 
 Fully Visible
 
@@ -2443,17 +2510,17 @@ element.isScrolledIntoView();
 
 Checks if the element is **fully inside** the viewport — meaning:
 
-* Its **top is not above** the screen
-* Its **bottom is not below** the screen
+- Its **top is not above** the screen
+- Its **bottom is not below** the screen
 
 #### ✅ Use when:
 
-* You want to detect **full visibility** before triggering something (e.g., playing a video).
-* Ensuring an element is **100% onscreen** before acting on it.
+- You want to detect **full visibility** before triggering something (e.g., playing a video).
+- Ensuring an element is **100% onscreen** before acting on it.
 
 #### 🔍 Logic:
 
-* Measures if the element's **entire height** fits between `scrollTop` and `scrollTop + window height`.
+- Measures if the element's **entire height** fits between `scrollTop` and `scrollTop + window height`.
 
 #### 🔁 Static version:
 
@@ -2473,18 +2540,18 @@ element.isInContainer(container);
 
 Checks if **any part** of the element is visible **inside the scrollable container** — meaning:
 
-* It **overlaps** the visible area of the container.
-* At least part of it is within the container’s viewport.
+- It **overlaps** the visible area of the container.
+- At least part of it is within the container’s viewport.
 
 #### ✅ Use when:
 
-* You want to detect if an element is **partially scrolled into view**.
-* Useful for triggering **lazy loading**, **animations**, or **UI changes** when something starts to appear.
+- You want to detect if an element is **partially scrolled into view**.
+- Useful for triggering **lazy loading**, **animations**, or **UI changes** when something starts to appear.
 
 #### 🔍 Logic:
 
-* It compares the element's `getBoundingClientRect()` with the container’s.
-* Ensures there's **some overlap**, vertically or horizontally.
+- It compares the element's `getBoundingClientRect()` with the container’s.
+- Ensures there's **some overlap**, vertically or horizontally.
 
 #### 🔁 Static version:
 
@@ -2504,18 +2571,18 @@ element.isFullyInContainer(container);
 
 Checks if the element is **completely visible** inside the scrollable container — meaning:
 
-* **Top and bottom** of the element are within the container.
-* **Left and right** are also inside the container’s boundaries.
+- **Top and bottom** of the element are within the container.
+- **Left and right** are also inside the container’s boundaries.
 
 #### ✅ Use when:
 
-* You want to detect if an element is **entirely inside** its scrollable container.
-* Useful for triggering **lazy loading**, **animations**, or **UI changes** when something starts to appear.
+- You want to detect if an element is **entirely inside** its scrollable container.
+- Useful for triggering **lazy loading**, **animations**, or **UI changes** when something starts to appear.
 
 #### 🔍 Logic:
 
-* It compares the full bounding box of the element to the container's.
-* All four edges must be within bounds to return `true`.
+- It compares the full bounding box of the element to the container's.
+- All four edges must be within bounds to return `true`.
 
 #### 🔁 Static version:
 
@@ -2543,19 +2610,19 @@ Returns:
 
 Where:
 
-* `v` = vertical scroll present
-* `h` = horizontal scroll present
+- `v` = vertical scroll present
+- `h` = horizontal scroll present
 
 #### ✅ Use when:
 
-* You want to detect **whether an element needs scrollbars**.
-* Useful for adjusting layout, showing scroll indicators, or enabling custom scrolling behaviors.
+- You want to detect **whether an element needs scrollbars**.
+- Useful for adjusting layout, showing scroll indicators, or enabling custom scrolling behaviors.
 
 #### 🔍 Logic:
 
-* It compares the element's `scrollHeight` with `clientHeight` for vertical,
-* And `scrollWidth` with `clientWidth` for horizontal.
-* If content overflows in either direction, it returns `true` for that axis.
+- It compares the element's `scrollHeight` with `clientHeight` for vertical,
+- And `scrollWidth` with `clientWidth` for horizontal.
+- If content overflows in either direction, it returns `true` for that axis.
 
 #### 🔁 Static version:
 
@@ -2570,7 +2637,7 @@ TinyHtml.hasScroll(element);
 The object `TinyHtml.propFix` maps HTML attribute names (as strings) to their corresponding JavaScript DOM property names. This works similarly to jQuery’s `propFix`.
 
 ```js
-TinyHtml.propFix['for'];   // "htmlFor"
+TinyHtml.propFix['for']; // "htmlFor"
 TinyHtml.propFix['class']; // "className"
 ```
 
@@ -2599,7 +2666,7 @@ TinyHtml.attrFix['readOnly']; // "readonly"
 Normalizes an HTML attribute name to its corresponding DOM property name.
 
 ```js
-TinyHtml.getPropName('for');   // "htmlFor"
+TinyHtml.getPropName('for'); // "htmlFor"
 TinyHtml.getPropName('class'); // "className"
 TinyHtml.getPropName('title'); // "title" (not mapped, returns input)
 ```
@@ -2611,17 +2678,17 @@ Useful when setting DOM properties programmatically.
 Converts a DOM property name back to its equivalent HTML attribute name.
 
 ```js
-TinyHtml.getAttrName('htmlFor');   // "for"
+TinyHtml.getAttrName('htmlFor'); // "for"
 TinyHtml.getAttrName('className'); // "class"
-TinyHtml.getAttrName('title');     // "title" (not mapped, returns input)
+TinyHtml.getAttrName('title'); // "title" (not mapped, returns input)
 ```
 
 Useful when serializing an element back to HTML or attributes.
 
 ### 🔄 Behind the Scenes
 
-* `TinyHtml.propFix` (public) is a proxy of the internal `#propFix` object.
-* `TinyHtml.attrFix` is auto-generated from `#propFix`, mapping values back in reverse.
+- `TinyHtml.propFix` (public) is a proxy of the internal `#propFix` object.
+- `TinyHtml.attrFix` is auto-generated from `#propFix`, mapping values back in reverse.
 
 These mappings are kept **in sync automatically** whenever you assign a new property to `TinyHtml.propFix`.
 
@@ -2712,8 +2779,8 @@ Returns all inline styles defined directly on the element (`style` attribute), a
 
 You can customize the output by passing an optional settings object:
 
-* `camelCase` (`boolean`, default `false`) – If `true`, property names will be returned in camelCase format.
-* `rawAttr` (`boolean`, default `false`) – If `true`, the raw `style` attribute string will be parsed manually instead of using the element's `style` object.
+- `camelCase` (`boolean`, default `false`) – If `true`, property names will be returned in camelCase format.
+- `rawAttr` (`boolean`, default `false`) – If `true`, the raw `style` attribute string will be parsed manually instead of using the element's `style` object.
 
 #### ✅ Examples
 
@@ -2788,8 +2855,8 @@ TinyHtml provides multiple utilities for reading CSS styles from elements, both 
 
 Parses an inline CSS style string into an **object** representation.
 
-* **`styleText`** 📝 — CSS inline style string (e.g., `"color: red; font-size: 12px;"`).
-* **Returns** 📦 — An object mapping CSS properties to their values.
+- **`styleText`** 📝 — CSS inline style string (e.g., `"color: red; font-size: 12px;"`).
+- **Returns** 📦 — An object mapping CSS properties to their values.
 
 **Example:**
 
@@ -2821,7 +2888,7 @@ const style = myTinyElem.css();
 Returns a specific **computed CSS value as a string**.
 
 ```js
-myTinyElem.cssString('marginTop');        // "10px"
+myTinyElem.cssString('marginTop'); // "10px"
 ```
 
 **Returns:**
@@ -2848,7 +2915,7 @@ TinyHtml.cssList(element, ['width', 'height']);
 Returns the **computed value parsed as a float number**.
 
 ```js
-myTinyElem.cssFloat('width');  // 120
+myTinyElem.cssFloat('width'); // 120
 ```
 
 This is useful when working with dimensions or numeric spacing.
@@ -2874,59 +2941,65 @@ myTinyElem.cssFloats(['paddingTop', 'paddingBottom']);
 
 ## 🎬 Animate DOM (Data)
 
-### `getAnimateData(el, where)`  
-🔍 Retrieves stored animation data for a given element and key.  
-If no data exists yet, it initializes storage for that element.  
+### `getAnimateData(el, where)`
 
-- **Parameters**:  
-  - `el` 👉 `HTMLElement` — The element whose data should be retrieved.  
-  - `where` 👉 `string` — The key to read (e.g., `"origHeight"`).  
-- **Returns**: `string | number | undefined` — The stored value, or `undefined`.  
+🔍 Retrieves stored animation data for a given element and key.  
+If no data exists yet, it initializes storage for that element.
+
+- **Parameters**:
+  - `el` 👉 `HTMLElement` — The element whose data should be retrieved.
+  - `where` 👉 `string` — The key to read (e.g., `"origHeight"`).
+- **Returns**: `string | number | undefined` — The stored value, or `undefined`.
 
 ---
 
-### `setAnimateData(el, where, value)`  
-💾 Stores animation data for a given element and key.  
-Used to cache original size/values for animations.  
+### `setAnimateData(el, where, value)`
 
-- **Parameters**:  
-  - `el` 👉 `HTMLElement` — The element whose data should be set.  
-  - `where` 👉 `string` — The key to store under (e.g., `"origHeight"`).  
-  - `value` 👉 `string | number` — The value to store.  
-- **Throws**: `TypeError` if the arguments are invalid.  
+💾 Stores animation data for a given element and key.  
+Used to cache original size/values for animations.
+
+- **Parameters**:
+  - `el` 👉 `HTMLElement` — The element whose data should be set.
+  - `where` 👉 `string` — The key to store under (e.g., `"origHeight"`).
+  - `value` 👉 `string | number` — The value to store.
+- **Throws**: `TypeError` if the arguments are invalid.
 
 ---
 
 ## ⏹ Animate DOM (cancelOldStyleFx)
 
-### `#cancelOldStyleFx`  
-⚙️ Global configuration flag controlling whether old style-based animations  
-are cancelled before a new one starts. Defaults to **true**.  
+### `#cancelOldStyleFx`
 
-- **Type**: `boolean`  
+⚙️ Global configuration flag controlling whether old style-based animations  
+are cancelled before a new one starts. Defaults to **true**.
+
+- **Type**: `boolean`
 
 ---
 
-### `cancelOldStyleFx` (getter / setter)  
-🛠 Controls whether old animations are automatically cancelled before new ones begin.  
+### `cancelOldStyleFx` (getter / setter)
 
-- **Getter**: Returns a `boolean`.  
-- **Setter**: Accepts a `boolean`. Throws `TypeError` otherwise.  
+🛠 Controls whether old animations are automatically cancelled before new ones begin.
+
+- **Getter**: Returns a `boolean`.
+- **Setter**: Accepts a `boolean`. Throws `TypeError` otherwise.
 
 ---
 
 ## ⏱ Animate DOM (styleFxSpeeds)
 
-### `#styleFxSpeeds`  
-⚡ Predefined animation speed options, inspired by `jQuery.fx.speeds`.  
+### `#styleFxSpeeds`
 
-- **Example**:  
+⚡ Predefined animation speed options, inspired by `jQuery.fx.speeds`.
+
+- **Example**:
+
 ```js
-  TinyHtml.animate(el, keyframes, 'fast');
-  TinyHtml.slideDown(el, 'slow');
+TinyHtml.animate(el, keyframes, 'fast');
+TinyHtml.slideDown(el, 'slow');
 ```
 
-* **Type**: `Record<string, number | KeyframeAnimationOptions>`
+- **Type**: `Record<string, number | KeyframeAnimationOptions>`
 
 ---
 
@@ -2934,8 +3007,8 @@ are cancelled before a new one starts. Defaults to **true**.
 
 🔄 Access or replace the full speed definitions.
 
-* **Getter**: Returns a cloned copy of speeds.
-* **Setter**: Accepts a valid object. Throws `TypeError` otherwise.
+- **Getter**: Returns a cloned copy of speeds.
+- **Setter**: Accepts a valid object. Throws `TypeError` otherwise.
 
 ---
 
@@ -2943,10 +3016,11 @@ are cancelled before a new one starts. Defaults to **true**.
 
 📥 Get a predefined speed by name.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `name` 👉 `string` — The name of the speed entry.
-* **Returns**: `number | KeyframeAnimationOptions | undefined`
+  - `name` 👉 `string` — The name of the speed entry.
+
+- **Returns**: `number | KeyframeAnimationOptions | undefined`
 
 ---
 
@@ -2954,10 +3028,10 @@ are cancelled before a new one starts. Defaults to **true**.
 
 📤 Add or overwrite a speed entry.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `name` 👉 `string`
-  * `value` 👉 `number | KeyframeAnimationOptions`
+  - `name` 👉 `string`
+  - `value` 👉 `number | KeyframeAnimationOptions`
 
 ---
 
@@ -2965,7 +3039,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 🗑 Delete a predefined speed by name.
 
-* **Returns**: `boolean`
+- **Returns**: `boolean`
 
 ---
 
@@ -2973,7 +3047,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 ❓ Check if a predefined speed exists.
 
-* **Returns**: `boolean`
+- **Returns**: `boolean`
 
 ---
 
@@ -2983,12 +3057,12 @@ are cancelled before a new one starts. Defaults to **true**.
 
 🎭 Predefined style-based animation effects.
 
-* **Default values**:
+- **Default values**:
 
-  * `slideDown`
-  * `slideUp`
-  * `fadeIn`
-  * `fadeOut`
+  - `slideDown`
+  - `slideUp`
+  - `fadeIn`
+  - `fadeOut`
 
 ---
 
@@ -2996,8 +3070,8 @@ are cancelled before a new one starts. Defaults to **true**.
 
 📦 Manage the collection of style effects.
 
-* **Getter**: Returns a deep-cloned copy.
-* **Setter**: Replaces all effects with validation.
+- **Getter**: Returns a deep-cloned copy.
+- **Setter**: Replaces all effects with validation.
 
 ---
 
@@ -3005,7 +3079,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 📥 Retrieve a style effect by name.
 
-* **Returns**: `StyleEffects | undefined`
+- **Returns**: `StyleEffects | undefined`
 
 ---
 
@@ -3013,7 +3087,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 📝 Register or overwrite a style effect.
 
-* **Throws**: `TypeError` if invalid.
+- **Throws**: `TypeError` if invalid.
 
 ---
 
@@ -3021,7 +3095,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 🗑 Delete a style effect by name.
 
-* **Returns**: `boolean`
+- **Returns**: `boolean`
 
 ---
 
@@ -3029,7 +3103,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 ❓ Check if a style effect exists.
 
-* **Returns**: `boolean`
+- **Returns**: `boolean`
 
 ---
 
@@ -3039,10 +3113,10 @@ are cancelled before a new one starts. Defaults to **true**.
 
 ↔️ Maps effects to their inverse.
 
-* **Default values**:
+- **Default values**:
 
-  * `slideDown ↔ slideUp`
-  * `fadeIn ↔ fadeOut`
+  - `slideDown ↔ slideUp`
+  - `fadeIn ↔ fadeOut`
 
 ---
 
@@ -3050,8 +3124,8 @@ are cancelled before a new one starts. Defaults to **true**.
 
 🔀 Manage inverse mappings.
 
-* **Getter**: Returns a cloned copy.
-* **Setter**: Replaces all inverse mappings.
+- **Getter**: Returns a cloned copy.
+- **Setter**: Replaces all inverse mappings.
 
 ---
 
@@ -3059,7 +3133,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 📥 Retrieve inverse effect by name.
 
-* **Returns**: `string | null`
+- **Returns**: `string | null`
 
 ---
 
@@ -3073,7 +3147,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 🗑 Delete an inverse mapping.
 
-* **Returns**: `boolean`
+- **Returns**: `boolean`
 
 ---
 
@@ -3081,7 +3155,7 @@ are cancelled before a new one starts. Defaults to **true**.
 
 ❓ Check if an inverse mapping exists.
 
-* **Returns**: `boolean`
+- **Returns**: `boolean`
 
 ---
 
@@ -3104,7 +3178,7 @@ Used to check if animations would produce no visible change.
 
 📥 Retrieve a repeat detector.
 
-* **Returns**: `StyleEffectsRdFn | null`
+- **Returns**: `StyleEffectsRdFn | null`
 
 ---
 
@@ -3124,7 +3198,7 @@ Used to check if animations would produce no visible change.
 
 ❓ Check if a repeat detector exists.
 
-* **Returns**: `boolean`
+- **Returns**: `boolean`
 
 ---
 
@@ -3135,14 +3209,14 @@ Used to check if animations would produce no visible change.
 🛠 Effect property handlers for **show** and **hide**.
 Each function generates appropriate keyframes depending on the property.
 
-* **Supported props**:
+- **Supported props**:
 
-  * `height` / `width`
-  * `margin*` / `padding*`
-  * `opacity`
-  * Any other style property
+  - `height` / `width`
+  - `margin*` / `padding*`
+  - `opacity`
+  - Any other style property
 
-* **Type**: `StyleEffectsProps`
+- **Type**: `StyleEffectsProps`
 
 ---
 
@@ -3192,8 +3266,8 @@ Check if a style effect property handler exists.
 
 Generates effect parameters to create standard animations.
 
-* `type`: Effect type (e.g. `"show"`, `"hide"`).
-* `includeWidth`: Whether to also include `width` and `opacity`.
+- `type`: Effect type (e.g. `"show"`, `"hide"`).
+- `includeWidth`: Whether to also include `width` and `opacity`.
 
 ---
 
@@ -3315,13 +3389,13 @@ Animate the opacity of elements to a target value.
 If the element is hidden (`display: none`), it will first be made visible before applying the fade animation.
 
 ```js
-TinyHtml.fadeTo(el, 0.5, 400);     // Fade element to 50% opacity in 400ms
-TinyHtml.fadeTo(el, 1, "fast");    // Fade element to full opacity using predefined speed
+TinyHtml.fadeTo(el, 0.5, 400); // Fade element to 50% opacity in 400ms
+TinyHtml.fadeTo(el, 1, 'fast'); // Fade element to full opacity using predefined speed
 ```
 
-* `el`: The target element(s) to animate.
-* `opacity`: The final opacity value (between `0` and `1`).
-* `ops`: Optional duration, animation options, or a predefined speed name.
+- `el`: The target element(s) to animate.
+- `opacity`: The final opacity value (between `0` and `1`).
+- `ops`: Optional duration, animation options, or a predefined speed name.
 
 Returns a `StyleFxResult` mapping each element to its animation instance.
 
@@ -3330,7 +3404,7 @@ Returns a `StyleFxResult` mapping each element to its animation instance.
 Instance method version.
 
 ```js
-element.fadeTo(0.3, { duration: 800, easing: "ease-in" });
+element.fadeTo(0.3, { duration: 800, easing: 'ease-in' });
 ```
 
 ---

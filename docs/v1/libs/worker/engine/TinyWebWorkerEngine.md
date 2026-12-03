@@ -25,9 +25,10 @@ Welcome to the official documentation for the **TinyWebWorkerEngine**. This engi
 
 ## 📖 Overview
 
-In a standard Web Worker environment, `postMessage` is "fire and forget." This makes it difficult to know when a specific request has been processed or to handle errors returned from the other side. 
+In a standard Web Worker environment, `postMessage` is "fire and forget." This makes it difficult to know when a specific request has been processed or to handle errors returned from the other side.
 
 **TinyWebWorkerEngine** solves this by implementing:
+
 1.  **Unidirectional Messaging:** Simple "fire and forget" signals. 📢
 2.  **Bidirectional API Calls:** A request-response pattern using `correlationId` to track specific requests. 🔄
 3.  **Strict Validation:** Ensures data integrity by validating types and structures before processing. 🛡️
@@ -40,14 +41,18 @@ In a standard Web Worker environment, `postMessage` is "fire and forget." This m
 To use this engine effectively, you must understand the two primary communication patterns it supports.
 
 ### 📢 1. Unidirectional Messages (Fire and Forget)
+
 This is used when you want to send information without expecting a reply.
-*   **From Worker to Main:** Use `engine.emit('type', data)`.
-*   **From Main to Worker:** Use `engine.addMessageListener('type', callback)`.
+
+- **From Worker to Main:** Use `engine.emit('type', data)`.
+- **From Main to Worker:** Use `engine.addMessageListener('type', callback)`.
 
 ### 🔄 2. The API Pattern (Request-Response)
+
 This is used when the Worker needs to ask the Main Thread for something (like a database value or a UI state) and **must wait** for the answer.
-*   **The Mechanism:** The engine generates a unique `correlationId` (using `crypto.randomUUID()`). This ID travels with the request and returns with the response, allowing the engine to resolve the correct `Promise`.
-*   **Timeout Protection:** Every API request has a default timeout (10,000ms) to prevent the Worker from waiting indefinitely if the Main Thread fails to respond.
+
+- **The Mechanism:** The engine generates a unique `correlationId` (using `crypto.randomUUID()`). This ID travels with the request and returns with the response, allowing the engine to resolve the correct `Promise`.
+- **Timeout Protection:** Every API request has a default timeout (10,000ms) to prevent the Worker from waiting indefinitely if the Main Thread fails to respond.
 
 ---
 
@@ -56,62 +61,79 @@ This is used when the Worker needs to ask the Main Thread for something (like a 
 ### 🛠 Class: `TinyWebWorkerEngine`
 
 #### `constructor(lgConfig)`
+
 Initializes the engine instance.
-*   **Parameters:**
-    *   `lgConfig` `{Object}`: Configuration object.
-    *   `lgConfig.debugMode` `{boolean}`: Enables detailed internal logging.
-    *   `lgConfig.useLogColors` `{boolean}`: Enables ANSI colors in the logs.
-    *   `lgConfig.logger` `{Console}`: Custom logger (defaults to `console`).
+
+- **Parameters:**
+  - `lgConfig` `{Object}`: Configuration object.
+  - `lgConfig.debugMode` `{boolean}`: Enables detailed internal logging.
+  - `lgConfig.useLogColors` `{boolean}`: Enables ANSI colors in the logs.
+  - `lgConfig.logger` `{Console}`: Custom logger (defaults to `console`).
 
 #### `init()`
-Starts the engine and begins listening for messages. 
-*   **Note:** This must be called **once**. Calling it twice will throw an `Error`.
-*   **Internal Signal:** Once initialized, the engine automatically sends a `ww:EngineReady` signal to the main thread.
+
+Starts the engine and begins listening for messages.
+
+- **Note:** This must be called **once**. Calling it twice will throw an `Error`.
+- **Internal Signal:** Once initialized, the engine automatically sends a `ww:EngineReady` signal to the main thread.
 
 #### `onApi(type, callback)`
+
 Registers a handler for requests coming **from the Main Thread**.
-*   **Parameters:**
-    *   `type` `{string}`: The unique identifier for the API call.
-    *   `callback` `{ApiHandlerCallback}`: The function to execute. It can be synchronous or return a `Promise`.
-*   **Throws:** `TypeError` if the callback is not a function.
+
+- **Parameters:**
+  - `type` `{string}`: The unique identifier for the API call.
+  - `callback` `{ApiHandlerCallback}`: The function to execute. It can be synchronous or return a `Promise`.
+- **Throws:** `TypeError` if the callback is not a function.
 
 > The handler receives `{ data, correlationId }` and nothing else — there are no `reply`/`replyTo` helpers on this side. Its return value (or resolved value) is posted back automatically as `ww:ApiResponse`.
 
 #### `offApi(type)`
+
 Removes a previously registered API handler.
-*   **Returns:** `boolean` — `true` if a handler was removed.
+
+- **Returns:** `boolean` — `true` if a handler was removed.
 
 #### `addMessageListener(type, callback)`
+
 Registers a listener for simple, unidirectional messages.
-*   **Parameters:**
-    *   `type` `{string}`: The message type.
-    *   `callback` `{MessageCallback}`: The function to execute when the message arrives.
-*   **Throws:** `TypeError` if the callback is not a function.
+
+- **Parameters:**
+  - `type` `{string}`: The message type.
+  - `callback` `{MessageCallback}`: The function to execute when the message arrives.
+- **Throws:** `TypeError` if the callback is not a function.
 
 #### `removeMessageListener(type)`
+
 Removes a message listener.
-*   **Returns:** `boolean` — `true` if a listener was removed.
+
+- **Returns:** `boolean` — `true` if a listener was removed.
 
 #### `emit(type, data)`
+
 Sends a unidirectional message to the Main Thread.
-*   **Parameters:**
-    *   `type` `{string}`: The identifier. **Cannot start with `ww:`**.
-    *   `data` `{Object|undefined}`: The payload. Must be a non-null object.
-*   **Returns:** `boolean` — always `true` once the message is dispatched.
-*   **Throws:** `TypeError` if `type` is not a string, if `data` is not a non-null object, or if `type` starts with the reserved `ww:` prefix.
+
+- **Parameters:**
+  - `type` `{string}`: The identifier. **Cannot start with `ww:`**.
+  - `data` `{Object|undefined}`: The payload. Must be a non-null object.
+- **Returns:** `boolean` — always `true` once the message is dispatched.
+- **Throws:** `TypeError` if `type` is not a string, if `data` is not a non-null object, or if `type` starts with the reserved `ww:` prefix.
 
 > Only the **first** extra argument is used as `data`; the rest are ignored.
 
 #### `emitApi(type, data, timeout)`
+
 Sends a request to the Main Thread and returns a `Promise` that resolves when the reply arrives.
-*   **Parameters:**
-    *   `type` `{string}`: The identifier for the request.
-    *   `data` `{Object|undefined}`: The request payload.
-    *   `timeout` `{number}`: Max wait time in ms (default `10000`).
-*   **Returns:** `Promise<any>`
-*   **Throws:** `Error` with the message `API timeout: <type>` if the timeout is reached.
+
+- **Parameters:**
+  - `type` `{string}`: The identifier for the request.
+  - `data` `{Object|undefined}`: The request payload.
+  - `timeout` `{number}`: Max wait time in ms (default `10000`).
+- **Returns:** `Promise<any>`
+- **Throws:** `Error` with the message `API timeout: <type>` if the timeout is reached.
 
 #### `started` (getter)
+
 `true` once `init()` has run.
 
 ---
@@ -119,6 +141,7 @@ Sends a request to the Main Thread and returns a `Promise` that resolves when th
 ## 📝 Practical Examples
 
 ### 🏗 Example 1: Setting up the Worker
+
 This is how you would implement the engine inside your `worker.js` file.
 
 ```javascript
@@ -134,8 +157,8 @@ engine.addMessageListener('GREETING', (msg) => {
 // 2. Handle API requests (Request-Response)
 engine.onApi('GET_USER_DATA', async ({ data, correlationId }) => {
   // Simulate an async database fetch
-  const user = await fetchUserData(data.userId); 
-  
+  const user = await fetchUserData(data.userId);
+
   // Return the result to the main thread
   return user;
 });
@@ -174,11 +197,11 @@ worker.onApi('GET_USER_DATA', async ({ data }) => {
 
 Subscribe with `engine.on(eventName, handler)`.
 
-| Event | Payload | Fired when |
-| :--- | :--- | :--- |
-| `beforeMessage` | `MessageObj` | Before a registered message listener runs. |
-| `afterMessage` | `MessageObj` | After a message listener runs (or when no listener is registered). |
-| `messageError` | `{ type, error, data }` | A message listener threw. |
+| Event           | Payload                 | Fired when                                                         |
+| :-------------- | :---------------------- | :----------------------------------------------------------------- |
+| `beforeMessage` | `MessageObj`            | Before a registered message listener runs.                         |
+| `afterMessage`  | `MessageObj`            | After a message listener runs (or when no listener is registered). |
+| `messageError`  | `{ type, error, data }` | A message listener threw.                                          |
 
 `MessageObj` is `{ type, event, data }`.
 

@@ -21,12 +21,12 @@ It displays a consent bar, lets users manage categories, and stores preferences 
 
 ## ✨ Features
 
-* 📊 Displays a **consent bar** with customizable text and buttons
-* 🗂️ Supports **multiple categories** (required, analytics, ads, etc.)
-* 💾 Stores preferences in **localStorage**
-* 🔔 Provides **callbacks** when preferences are saved
-* 🎨 Fully customizable with **custom renderers**
-* 🎬 Smooth **animations** for showing/hiding elements
+- 📊 Displays a **consent bar** with customizable text and buttons
+- 🗂️ Supports **multiple categories** (required, analytics, ads, etc.)
+- 💾 Stores preferences in **localStorage**
+- 🔔 Provides **callbacks** when preferences are saved
+- 🎨 Fully customizable with **custom renderers**
+- 🎬 Smooth **animations** for showing/hiding elements
 
 ---
 
@@ -67,12 +67,12 @@ It displays a consent bar, lets users manage categories, and stores preferences 
 new TinyCookieConsent(config: Config)
 ```
 
-* Creates a new cookie consent manager instance.
-* Automatically loads stored preferences, or shows the consent bar if none are saved.
+- Creates a new cookie consent manager instance.
+- Automatically loads stored preferences, or shows the consent bar if none are saved.
 
 Throws:
 
-* `TypeError` if `config` is not a valid object.
+- `TypeError` if `config` is not a valid object.
 
 ---
 
@@ -126,9 +126,9 @@ Saves preferences to `localStorage` and fires the `onSave` callback.
 Displays the initial **consent bar**.
 Includes buttons:
 
-* ✅ Accept All
-* ❌ Reject All
-* ⚙️ Manage Settings
+- ✅ Accept All
+- ❌ Reject All
+- ⚙️ Manage Settings
 
 ---
 
@@ -152,15 +152,15 @@ Returns `false` if preferences are missing or category is not allowed.
 import TinyCookieConsent from 'tiny-essentials/libs/html/templates/TinyCookieConsent';
 
 const consent = new TinyCookieConsent({
-  message: "We use cookies to personalize your experience.",
-  acceptText: "Accept All",
-  rejectText: "Reject All",
-  settingsText: "Cookie Settings",
+  message: 'We use cookies to personalize your experience.',
+  acceptText: 'Accept All',
+  rejectText: 'Reject All',
+  settingsText: 'Cookie Settings',
   categories: [
-    { label: "Essential", required: true, default: true },
-    { label: "Analytics", required: false, default: false },
-    { label: "Ads", required: false, default: false }
+    { label: 'Essential', required: true, default: true },
+    { label: 'Analytics', required: false, default: false },
+    { label: 'Ads', required: false, default: false },
   ],
-  onSave: (prefs) => console.log("Saved preferences:", prefs),
+  onSave: (prefs) => console.log('Saved preferences:', prefs),
 });
 ```

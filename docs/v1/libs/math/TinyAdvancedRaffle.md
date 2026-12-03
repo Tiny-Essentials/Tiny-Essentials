@@ -7,15 +7,15 @@ With **import/export in JSON format**, **group-based filtering**, and **exclusio
 
 ✨ **Key Features**
 
-* 📊 **Weighted items** — Assign different probabilities to each item.
-* 🧮 **Normalization modes** — Choose between *relative* and *softmax*.
-* 🎯 **Pity system** — Guarantee fairness over multiple draws.
-* 🔄 **Temporary modifiers** — Adjust weights dynamically for limited draws.
-* 🗂️ **Group filtering** — Include or exclude items by groups.
-* 🔐 **Item exclusions** — Prevent specific items from being drawn.
-* 📦 **Import/export in JSON** — Save and restore raffle states easily.
-* ⏳ **Seedable RNG** — Ensure deterministic and repeatable results.
-* 📡 **Event-driven** — Hook into lifecycle events for customization.
+- 📊 **Weighted items** — Assign different probabilities to each item.
+- 🧮 **Normalization modes** — Choose between _relative_ and _softmax_.
+- 🎯 **Pity system** — Guarantee fairness over multiple draws.
+- 🔄 **Temporary modifiers** — Adjust weights dynamically for limited draws.
+- 🗂️ **Group filtering** — Include or exclude items by groups.
+- 🔐 **Item exclusions** — Prevent specific items from being drawn.
+- 📦 **Import/export in JSON** — Save and restore raffle states easily.
+- ⏳ **Seedable RNG** — Ensure deterministic and repeatable results.
+- 📡 **Event-driven** — Hook into lifecycle events for customization.
 
 ---
 
@@ -70,8 +70,8 @@ type Normalization = 'relative' | 'softmax';
 
 Defines the available normalization strategies for **probability weight calculations**:
 
-* **`relative`** – Direct proportion based on item weights.
-* **`softmax`** – Applies a softmax transformation for a probability distribution with exponential scaling.
+- **`relative`** – Direct proportion based on item weights.
+- **`softmax`** – Applies a softmax transformation for a probability distribution with exponential scaling.
 
 ---
 
@@ -96,8 +96,8 @@ type TempModifier = {
 
 Represents a **temporary weight modifier** that is applied for a **limited number of draws**.
 
-* **`fn`** – Function that modifies the item weights.
-* **`uses`** – Number of draws before the modifier is removed.
+- **`fn`** – Function that modifies the item weights.
+- **`uses`** – Number of draws before the modifier is removed.
 
 ---
 
@@ -145,8 +145,8 @@ Represents the **serialized state** of the raffle system for export or persisten
 
 ### 🏷 Specialized Item Types
 
-* **`ItemData`** – Item where `groups` is a `Set<string>`.
-* **`ItemDataGetter`** – Item where `groups` is a `string[]`.
+- **`ItemData`** – Item where `groups` is a `Set<string>`.
+- **`ItemDataGetter`** – Item where `groups` is a `string[]`.
 
 ---
 
@@ -204,7 +204,7 @@ Defines **pity mechanics** for guaranteeing item selection after repeated failur
 ```ts
 type WeightsCallback = (
   weights: Weights,
-  context: ComputeEffectiveWeightsContext
+  context: ComputeEffectiveWeightsContext,
 ) => Weights | null;
 ```
 
@@ -245,29 +245,29 @@ This section covers the **private fields**, **public getters/setters**, and **co
 
 ### 🔒 Private Fields
 
-* **`#normalization`**: *(Normalization)* — Defines the strategy for scaling probabilities before a draw.
+- **`#normalization`**: _(Normalization)_ — Defines the strategy for scaling probabilities before a draw.
 
-  * Options: `'relative'` or `'softmax'`.
+  - Options: `'relative'` or `'softmax'`.
 
-* **`#seed`**: *(number | null)* — RNG seed for deterministic results. If `null`, draws are fully random.
+- **`#seed`**: _(number | null)_ — RNG seed for deterministic results. If `null`, draws are fully random.
 
-* **`#globalModifiers`**: *(WeightsCallback\[])* — Persistent weight-modifying functions applied to **every** draw.
+- **`#globalModifiers`**: _(WeightsCallback\[])_ — Persistent weight-modifying functions applied to **every** draw.
 
-* **`#temporaryModifiers`**: *(TempModifier\[])* — Temporary weight modifiers that expire after a set number of draws.
+- **`#temporaryModifiers`**: _(TempModifier\[])_ — Temporary weight modifiers that expire after a set number of draws.
 
-* **`#conditionalRules`**: *(WeightsCallback\[])* — Dynamic rules adjusting weights based on the raffle state.
+- **`#conditionalRules`**: _(WeightsCallback\[])_ — Dynamic rules adjusting weights based on the raffle state.
 
-* **`#pitySystems`**: *(Map\<string, Pity>)* — "Pity" mechanisms to increase chances after repeated failures.
+- **`#pitySystems`**: _(Map\<string, Pity>)_ — "Pity" mechanisms to increase chances after repeated failures.
 
-* **`#exclusions`**: *(Set\<string>)* — Item IDs that cannot be drawn.
+- **`#exclusions`**: _(Set\<string>)_ — Item IDs that cannot be drawn.
 
-* **`#groups`**: *(Map\<string, Set\<string>>)* — Named groups containing sets of item IDs.
+- **`#groups`**: _(Map\<string, Set\<string>>)_ — Named groups containing sets of item IDs.
 
-* **`#rng`**: *(RngGenerator)* — The random number generator used in draws.
+- **`#rng`**: _(RngGenerator)_ — The random number generator used in draws.
 
-* **`#items`**: *(Map\<string, ItemData>)* — All raffle items and their associated data.
+- **`#items`**: _(Map\<string, ItemData>)_ — All raffle items and their associated data.
 
-* **`#freq`**: *(Map\<string, number>)* — Tracks how many times each item has been drawn.
+- **`#freq`**: _(Map\<string, number>)_ — Tracks how many times each item has been drawn.
 
 ---
 
@@ -294,16 +294,16 @@ This section covers the **private fields**, **public getters/setters**, and **co
 
 Each setter **validates input types** and throws `TypeError` for invalid data.
 
-* **`normalization`** — Must be a non-empty string: `'relative'` or `'softmax'`.
-* **`seed`** — Must be a finite number or `null`; reseeds RNG when changed.
-* **`globalModifiers`** — Must be an array of functions.
-* **`temporaryModifiers`** — Must be an array of `{ fn: function, uses: positive integer }`.
-* **`conditionalRules`** — Must be an array of functions.
-* **`pitySystems`** — Must be a `Map<string, Pity>` with all numeric fields.
-* **`exclusions`** — Must be a `Set<string>`.
-* **`groups`** — Must be a `Map<string, Set<string>>` where all values are strings.
-* **`rng`** — Must be a function returning a number in `[0, 1)`.
-* **`items`** — Must be a `Map<string, ItemData>`; **clears old list before setting**.
+- **`normalization`** — Must be a non-empty string: `'relative'` or `'softmax'`.
+- **`seed`** — Must be a finite number or `null`; reseeds RNG when changed.
+- **`globalModifiers`** — Must be an array of functions.
+- **`temporaryModifiers`** — Must be an array of `{ fn: function, uses: positive integer }`.
+- **`conditionalRules`** — Must be an array of functions.
+- **`pitySystems`** — Must be a `Map<string, Pity>` with all numeric fields.
+- **`exclusions`** — Must be a `Set<string>`.
+- **`groups`** — Must be a `Map<string, Set<string>>` where all values are strings.
+- **`rng`** — Must be a function returning a number in `[0, 1)`.
+- **`items`** — Must be a `Map<string, ItemData>`; **clears old list before setting**.
 
 ---
 
@@ -313,9 +313,9 @@ This section sets up all **core data structures** and provides strict **input va
 
 **Parameters**:
 
-* `opts.rng` *(RngGenerator | null)* — Custom RNG function. Defaults to `Math.random` if no seed is provided.
-* `opts.seed` *(number | null)* — RNG seed for reproducible results.
-* `opts.normalization` *(Normalization)* — Probability scaling mode (`'relative'` by default).
+- `opts.rng` _(RngGenerator | null)_ — Custom RNG function. Defaults to `Math.random` if no seed is provided.
+- `opts.seed` _(number | null)_ — RNG seed for reproducible results.
+- `opts.normalization` _(Normalization)_ — Probability scaling mode (`'relative'` by default).
 
 ---
 
@@ -327,11 +327,12 @@ This section sets up all **core data structures** and provides strict **input va
 
 Check if an item exists in the system.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `itemId` *(string)* — The ID of the item to check.
-* **Returns:** `boolean` — `true` if the item exists, otherwise `false`.
-* **Throws:** `TypeError` if `itemId` is not a string.
+  - `itemId` _(string)_ — The ID of the item to check.
+
+- **Returns:** `boolean` — `true` if the item exists, otherwise `false`.
+- **Throws:** `TypeError` if `itemId` is not a string.
 
 ---
 
@@ -339,17 +340,18 @@ Check if an item exists in the system.
 
 Add or update an item in the raffle.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `id` *(string)* — Unique item identifier.
-  * `opts` *(object, optional)* — Item configuration:
+  - `id` _(string)_ — Unique item identifier.
+  - `opts` _(object, optional)_ — Item configuration:
 
-    * `weight` *(number, default=1)* — Base relative weight (≥ 0).
-    * `label` *(string)* — Human-readable label.
-    * `meta` *(object)* — Arbitrary metadata.
-    * `groups` *(string\[] | Set<string>)* — Groups this item belongs to.
-* **Returns:** `ItemData` — The created or updated item.
-* **Throws:** `TypeError` for invalid types.
+    - `weight` _(number, default=1)_ — Base relative weight (≥ 0).
+    - `label` _(string)_ — Human-readable label.
+    - `meta` _(object)_ — Arbitrary metadata.
+    - `groups` _(string\[] | Set<string>)_ — Groups this item belongs to.
+
+- **Returns:** `ItemData` — The created or updated item.
+- **Throws:** `TypeError` for invalid types.
 
 ---
 
@@ -357,11 +359,12 @@ Add or update an item in the raffle.
 
 Remove an item from the system.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `id` *(string)* — Item ID to remove.
-* **Returns:** `boolean` — `true` if removed, `false` if it didn’t exist.
-* **Throws:** `TypeError` if `id` is not a string.
+  - `id` _(string)_ — Item ID to remove.
+
+- **Returns:** `boolean` — `true` if removed, `false` if it didn’t exist.
+- **Throws:** `TypeError` if `id` is not a string.
 
 ---
 
@@ -369,14 +372,15 @@ Remove an item from the system.
 
 Update the base weight of an existing item.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `id` *(string)* — Item ID.
-  * `weight` *(number)* — New base weight (≥ 0).
-* **Throws:**
+  - `id` _(string)_ — Item ID.
+  - `weight` _(number)_ — New base weight (≥ 0).
 
-  * `Error` if the item is not found.
-  * `TypeError` for invalid parameters.
+- **Throws:**
+
+  - `Error` if the item is not found.
+  - `TypeError` for invalid parameters.
 
 ---
 
@@ -384,11 +388,12 @@ Update the base weight of an existing item.
 
 Retrieve an item by ID.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `id` *(string)* — Item ID.
-* **Returns:** `ItemData | null` — Item data or `null` if not found.
-* **Throws:** `TypeError` if `id` is not a string.
+  - `id` _(string)_ — Item ID.
+
+- **Returns:** `ItemData | null` — Item data or `null` if not found.
+- **Throws:** `TypeError` if `id` is not a string.
 
 ---
 
@@ -396,7 +401,7 @@ Retrieve an item by ID.
 
 List all items in the system.
 
-* **Returns:** `ItemData[]` — Array of cloned item objects.
+- **Returns:** `ItemData[]` — Array of cloned item objects.
 
 ---
 
@@ -412,9 +417,9 @@ Remove all items, frequencies, and pity systems.
 
 Modifiers applied **persistently** to all draws.
 
-* **`hasGlobalModifier(fn)`** — Check if a global modifier exists.
-* **`addGlobalModifier(fn)`** — Add a persistent modifier.
-* **`removeGlobalModifier(fn)`** — Remove a specific global modifier.
+- **`hasGlobalModifier(fn)`** — Check if a global modifier exists.
+- **`addGlobalModifier(fn)`** — Add a persistent modifier.
+- **`removeGlobalModifier(fn)`** — Remove a specific global modifier.
 
 ---
 
@@ -422,9 +427,9 @@ Modifiers applied **persistently** to all draws.
 
 Modifiers applied only for a **limited number of draws**.
 
-* **`hasTemporaryModifier(fn)`** — Check if it exists.
-* **`addTemporaryModifier(fn, uses = 1)`** — Add a modifier for `uses` draws.
-* **`removeTemporaryModifier(fn)`** — Remove it.
+- **`hasTemporaryModifier(fn)`** — Check if it exists.
+- **`addTemporaryModifier(fn, uses = 1)`** — Add a modifier for `uses` draws.
+- **`removeTemporaryModifier(fn)`** — Remove it.
 
 ---
 
@@ -432,9 +437,9 @@ Modifiers applied only for a **limited number of draws**.
 
 Rules applied dynamically during each draw.
 
-* **`hasConditionalRule(ruleFn)`** — Check if it exists.
-* **`addConditionalRule(ruleFn)`** — Add a conditional rule.
-* **`removeConditionalRule(ruleFn)`** — Remove a conditional rule.
+- **`hasConditionalRule(ruleFn)`** — Check if it exists.
+- **`addConditionalRule(ruleFn)`** — Add a conditional rule.
+- **`removeConditionalRule(ruleFn)`** — Remove a conditional rule.
 
 ---
 
@@ -442,14 +447,15 @@ Rules applied dynamically during each draw.
 
 The **pity system** increases the chance of an item appearing if it hasn’t been drawn after a certain number of tries.
 
-* **`hasPity(itemId)`** — Check if pity exists for an item.
-* **`configurePity(itemId, cfg)`** — Configure pity with:
+- **`hasPity(itemId)`** — Check if pity exists for an item.
+- **`configurePity(itemId, cfg)`** — Configure pity with:
 
-  * `threshold` *(number)* — Number of failed draws before increasing weight.
-  * `increment` *(number)* — Weight added each draw after threshold.
-  * `cap` *(number, default=Infinity)* — Max extra weight.
-* **`resetPity(itemId)`** — Reset pity counters.
-* **`clearPities()`** — Remove all pity configurations.
+  - `threshold` _(number)_ — Number of failed draws before increasing weight.
+  - `increment` _(number)_ — Weight added each draw after threshold.
+  - `cap` _(number, default=Infinity)_ — Max extra weight.
+
+- **`resetPity(itemId)`** — Reset pity counters.
+- **`clearPities()`** — Remove all pity configurations.
 
 ---
 
@@ -457,16 +463,16 @@ The **pity system** increases the chance of an item appearing if it hasn’t bee
 
 #### Exclusions
 
-* **`hasExclusion(itemId)`** — Check if excluded.
-* **`excludeItem(itemId)`** — Exclude from raffle.
-* **`includeItem(itemId)`** — Re-include in raffle.
+- **`hasExclusion(itemId)`** — Check if excluded.
+- **`excludeItem(itemId)`** — Exclude from raffle.
+- **`includeItem(itemId)`** — Re-include in raffle.
 
 #### Groups
 
-* **`_ensureGroup(name)`** *(private)* — Create or get a group.
-* **`hasInGroup(itemId, groupName)`** — Check group membership.
-* **`addToGroup(itemId, groupName)`** — Add item to a group.
-* **`removeFromGroup(itemId, groupName)`** — Remove item from a group.
+- **`_ensureGroup(name)`** _(private)_ — Create or get a group.
+- **`hasInGroup(itemId, groupName)`** — Check group membership.
+- **`addToGroup(itemId, groupName)`** — Add item to a group.
+- **`removeFromGroup(itemId, groupName)`** — Remove item from a group.
 
 ---
 
@@ -485,12 +491,13 @@ Effectively resets the internal frequency tracking map to an empty state.
 
 Reset the draw frequency for a **specific item**.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `itemId` *(string)* — Unique identifier of the item.
-* **Throws:**
+  - `itemId` _(string)_ — Unique identifier of the item.
 
-  * `TypeError` if `itemId` is not a string.
+- **Throws:**
+
+  - `TypeError` if `itemId` is not a string.
 
 ---
 
@@ -508,16 +515,17 @@ Compute the **effective weights** of all items after applying:
 6. Exclusions
 7. Removal of zero or negative weights
 
-* **Parameters:**
+- **Parameters:**
 
-  * `context` *(object, optional)* — Includes:
+  - `context` _(object, optional)_ — Includes:
 
-    * `previousDraws` *(array)* — List of past draws.
-    * `metadata` *(object)* — Arbitrary metadata for rules.
-* **Returns:** `Map<string, number>` — Map of item ID → effective weight.
-* **Throws:**
+    - `previousDraws` _(array)_ — List of past draws.
+    - `metadata` _(object)_ — Arbitrary metadata for rules.
 
-  * `TypeError` for invalid `context` format or property types.
+- **Returns:** `Map<string, number>` — Map of item ID → effective weight.
+- **Throws:**
+
+  - `TypeError` for invalid `context` format or property types.
 
 ---
 
@@ -525,10 +533,11 @@ Compute the **effective weights** of all items after applying:
 
 Convert a **weights map** into a normalized **probability distribution array**.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `weights` *(Map\<string, number>)* — Item IDs and their weights.
-* **Returns:**
+  - `weights` _(Map\<string, number>)_ — Item IDs and their weights.
+
+- **Returns:**
   An array of objects:
 
   ```ts
@@ -539,13 +548,15 @@ Convert a **weights map** into a normalized **probability distribution array**.
     cumulative: number   // cumulative probability for sampling
   }
   ```
-* **Throws:**
 
-  * `TypeError` if `weights` is not a Map.
-  * `TypeError` for invalid key or value types.
-* **Notes:**
+- **Throws:**
 
-  * Supports **`softmax`** or **relative normalization**.
+  - `TypeError` if `weights` is not a Map.
+  - `TypeError` for invalid key or value types.
+
+- **Notes:**
+
+  - Supports **`softmax`** or **relative normalization**.
 
 ---
 
@@ -555,13 +566,14 @@ Convert a **weights map** into a normalized **probability distribution array**.
 
 Draw **one item** from the raffle considering all configurations, rules, and pity effects.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `opts` *(object, optional)*:
+  - `opts` _(object, optional)_:
 
-    * `previousDraws` *(array)* — Draw history for context.
-    * `metadata` *(object)* — Metadata for conditional rules.
-* **Returns:**
+    - `previousDraws` _(array)_ — Draw history for context.
+    - `metadata` _(object)_ — Metadata for conditional rules.
+
+- **Returns:**
   An object:
 
   ```ts
@@ -574,17 +586,18 @@ Draw **one item** from the raffle considering all configurations, rules, and pit
   ```
 
   Or `null` if no items are available.
-* **Throws:** `TypeError` for invalid option types.
-* **Effects:**
 
-  * Updates **pity counters**.
-  * Consumes **temporary modifiers**.
-  * Increments **frequency counts**.
-  * Emits a **`draw`** event.
+- **Throws:** `TypeError` for invalid option types.
+- **Effects:**
+
+  - Updates **pity counters**.
+  - Consumes **temporary modifiers**.
+  - Increments **frequency counts**.
+  - Emits a **`draw`** event.
 
 ---
 
-#### `_consumeTemporaryModifiers()` *(private)*
+#### `_consumeTemporaryModifiers()` _(private)_
 
 Decrements usage counts of **temporary modifiers** and removes them when their uses reach zero.
 
@@ -594,23 +607,25 @@ Decrements usage counts of **temporary modifiers** and removes them when their u
 
 Draw multiple items in one operation.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `count` *(integer > 0)* — Number of items to draw.
-  * `opts` *(object, optional)*:
+  - `count` _(integer > 0)_ — Number of items to draw.
+  - `opts` _(object, optional)_:
 
-    * `metadata` *(object)* — Metadata for rules.
-    * `withReplacement` *(boolean, default = true)* — Allow duplicates.
-    * `ensureUnique` *(boolean, default = false)* — Attempt to ensure unique results.
-    * `previousDraws` *(array)* — History for context.
-* **Returns:** `DrawOne[]` — List of drawn items.
-* **Throws:**
+    - `metadata` _(object)_ — Metadata for rules.
+    - `withReplacement` _(boolean, default = true)_ — Allow duplicates.
+    - `ensureUnique` _(boolean, default = false)_ — Attempt to ensure unique results.
+    - `previousDraws` _(array)_ — History for context.
 
-  * `TypeError` for invalid `count` or option types.
-* **Behavior Notes:**
+- **Returns:** `DrawOne[]` — List of drawn items.
+- **Throws:**
 
-  * **`withReplacement = false` & `ensureUnique = true`** → Items are temporarily excluded during the draw session.
-  * **`withReplacement = false`** (without `ensureUnique`) → Items are excluded only for the session, then re-included.
+  - `TypeError` for invalid `count` or option types.
+
+- **Behavior Notes:**
+
+  - **`withReplacement = false` & `ensureUnique = true`** → Items are temporarily excluded during the draw session.
+  - **`withReplacement = false`** (without `ensureUnique`) → Items are excluded only for the session, then re-included.
 
 ---
 
@@ -620,17 +635,17 @@ Draw multiple items in one operation.
 
 Exports the current configuration into a **JSON-serializable object**, capturing:
 
-* **Items** (ID, label, base weight, metadata, groups)
-* **Pity systems**
-* **Exclusions**
-* **Normalization mode**
-* **Seed value**
+- **Items** (ID, label, base weight, metadata, groups)
+- **Pity systems**
+- **Exclusions**
+- **Normalization mode**
+- **Seed value**
 
 This method is ideal for saving and restoring the raffle configuration between sessions.
 
 **Returns**
 
-* `ExportedJson` — An object containing the complete configuration.
+- `ExportedJson` — An object containing the complete configuration.
 
 ---
 
@@ -640,18 +655,18 @@ Loads configuration data previously generated by [`exportToJson()`](#-exporttojs
 
 **Behavior**
 
-* Clears all existing items and state.
-* Validates all input fields for type safety and constraints.
-* Reconstructs items, pity systems, exclusions, and normalization settings.
-* Restores the seed value if provided.
+- Clears all existing items and state.
+- Validates all input fields for type safety and constraints.
+- Reconstructs items, pity systems, exclusions, and normalization settings.
+- Restores the seed value if provided.
 
 **Parameters**
 
-* `data` (`ExportedJson`) — The configuration to load.
+- `data` (`ExportedJson`) — The configuration to load.
 
 **Throws**
 
-* `TypeError` if `data` is missing required properties or contains invalid values.
+- `TypeError` if `data` is missing required properties or contains invalid values.
 
 ---
 
@@ -661,13 +676,13 @@ Creates a **deep clone** of the current raffle instance.
 
 **Features**
 
-* Fully duplicates all internal **Maps**, **Sets**, and **Arrays** to prevent shared references.
-* Functions (e.g., callbacks) are **copied by reference** since they are immutable.
-* The clone is entirely **independent** from the original instance.
+- Fully duplicates all internal **Maps**, **Sets**, and **Arrays** to prevent shared references.
+- Functions (e.g., callbacks) are **copied by reference** since they are immutable.
+- The clone is entirely **independent** from the original instance.
 
 **Returns**
 
-* `TinyAdvancedRaffle` — A new cloned instance with identical state.
+- `TinyAdvancedRaffle` — A new cloned instance with identical state.
 
 ---
 
@@ -679,15 +694,15 @@ Creates a **deterministic pseudo-random number generator (PRNG)** using the **mu
 
 **Parameters**
 
-* `seed` (`number`) — An integer used to seed the PRNG.
+- `seed` (`number`) — An integer used to seed the PRNG.
 
 **Returns**
 
-* `RngGenerator` — A function that returns a pseudo-random number in the range `[0, 1)`.
+- `RngGenerator` — A function that returns a pseudo-random number in the range `[0, 1)`.
 
 **Throws**
 
-* `TypeError` if `seed` is not a finite number.
+- `TypeError` if `seed` is not a finite number.
 
 ---
 
@@ -698,9 +713,9 @@ After calling this method, **any further calls** to its functions will throw an 
 
 **Use Cases**
 
-* Freeing memory in long-running applications.
-* Preventing accidental reuse after the raffle is no longer needed.
-* Security-sensitive scenarios where sensitive item data must be fully erased.
+- Freeing memory in long-running applications.
+- Preventing accidental reuse after the raffle is no longer needed.
+- Security-sensitive scenarios where sensitive item data must be fully erased.
 
 **Example**
 

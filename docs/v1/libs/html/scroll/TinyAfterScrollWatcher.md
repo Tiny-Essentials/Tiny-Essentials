@@ -26,12 +26,12 @@ Perfect for optimizing logic that should only run **after** the user has finishe
 
 ## 🚀 Features
 
-* ✅ Works on any scrollable element or the window
-* ⏱️ Customizable "inactivity timeout" (default: `100ms`)
-* 🧠 Executes queued callbacks after scroll ends
-* 🧷 Add/remove scroll listeners easily (`onScroll` / `offScroll`)
-* 🛑 Execute logic right before after-scroll queue (`onStop`)
-* 🧹 Cleanly destroy the instance when no longer needed
+- ✅ Works on any scrollable element or the window
+- ⏱️ Customizable "inactivity timeout" (default: `100ms`)
+- 🧠 Executes queued callbacks after scroll ends
+- 🧷 Add/remove scroll listeners easily (`onScroll` / `offScroll`)
+- 🛑 Execute logic right before after-scroll queue (`onStop`)
+- 🧹 Cleanly destroy the instance when no longer needed
 
 ---
 
@@ -96,8 +96,8 @@ new TinyAfterScrollWatcher(scrollTarget?: Element | Window, inactivityTime?: num
 
 ### ⏲️ Property: `inactivityTime`
 
-* **Type:** `number`
-* **Getter/Setter**
+- **Type:** `number`
+- **Getter/Setter**
 
 Defines how many milliseconds to wait after scroll stops before executing the queue.
 
@@ -110,7 +110,7 @@ console.log(watcher.inactivityTime); // 500
 
 #### Throws:
 
-* `TypeError` if the value is not a finite positive number.
+- `TypeError` if the value is not a finite positive number.
 
 ---
 
@@ -130,7 +130,7 @@ doAfterScroll(fn: FnData): void
 
 #### Throws:
 
-* `TypeError` if the argument is not a function.
+- `TypeError` if the argument is not a function.
 
 ---
 
@@ -150,7 +150,7 @@ onStop(fn: FnData): void
 
 #### Throws:
 
-* `TypeError` if the argument is not a function.
+- `TypeError` if the argument is not a function.
 
 ---
 
@@ -170,7 +170,7 @@ offStop(fn: FnData): void
 
 #### Throws:
 
-* `TypeError` if the argument is not a function.
+- `TypeError` if the argument is not a function.
 
 ---
 
@@ -190,7 +190,7 @@ onScroll(fn: OnScrollFunc): void
 
 #### Throws:
 
-* `TypeError` if the argument is not a function.
+- `TypeError` if the argument is not a function.
 
 ---
 
@@ -210,7 +210,7 @@ offScroll(fn: OnScrollFunc): void
 
 #### Throws:
 
-* `TypeError` if the argument is not a function.
+- `TypeError` if the argument is not a function.
 
 ---
 
@@ -244,7 +244,7 @@ type OnScrollFunc = (ev: Event) => void;
 
 ## 📝 Notes
 
-* `onStop` functions are called **before** the `doAfterScroll` queue.
-* The `doAfterScroll` queue runs in **LIFO** order (last-in, first-out).
-* `requestAnimationFrame` is used for efficient polling.
-* Lower `inactivityTime` makes scroll-stop detection more responsive.
+- `onStop` functions are called **before** the `doAfterScroll` queue.
+- The `doAfterScroll` queue runs in **LIFO** order (last-in, first-out).
+- `requestAnimationFrame` is used for efficient polling.
+- Lower `inactivityTime` makes scroll-stop detection more responsive.

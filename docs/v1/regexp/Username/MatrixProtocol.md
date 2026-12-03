@@ -20,7 +20,7 @@
 
 `MatrixProtocol` is a **pure data module**. It does not export functions.
 It exports a single frozen object where every key is a **template** that
-describes *one* Matrix identifier shape.
+describes _one_ Matrix identifier shape.
 
 The heavy lifting (turning a template into a `RegExp`) is done by the
 sibling module. Think of it like this:
@@ -38,17 +38,17 @@ snapshotted, diffed in code review, and reused across runtimes. A raw
 
 ## 📚 Template Catalog
 
-| Key | Matches | Example |
-| --- | --- | --- |
-| `userName` | User ID | `@alice:matrix.org` |
-| `roomName` | Room alias | `#general:matrix.org` |
-| `roomId` | Room ID | `!AbCdEf:matrix.org` |
-| `eventId` | Event ID (v1–v3+) | `$abc123:matrix.org` |
-| `groupId` | Legacy group / space | `+mygroup:matrix.org` |
-| `matrixToLink` | `matrix.to` permalink | `https://matrix.to/#/@alice:matrix.org` |
-| `matrixUri` | RFC 8922 URI | `matrix:u/alice:matrix.org` |
-| `htmlMention` | HTML anchor mention | `<a href="https://matrix.to/#/@alice:matrix.org">Alice</a>` |
-| `mxcUri` | Media content URI | `mxc://matrix.org/AbC123` |
+| Key            | Matches               | Example                                                     |
+| -------------- | --------------------- | ----------------------------------------------------------- |
+| `userName`     | User ID               | `@alice:matrix.org`                                         |
+| `roomName`     | Room alias            | `#general:matrix.org`                                       |
+| `roomId`       | Room ID               | `!AbCdEf:matrix.org`                                        |
+| `eventId`      | Event ID (v1–v3+)     | `$abc123:matrix.org`                                        |
+| `groupId`      | Legacy group / space  | `+mygroup:matrix.org`                                       |
+| `matrixToLink` | `matrix.to` permalink | `https://matrix.to/#/@alice:matrix.org`                     |
+| `matrixUri`    | RFC 8922 URI          | `matrix:u/alice:matrix.org`                                 |
+| `htmlMention`  | HTML anchor mention   | `<a href="https://matrix.to/#/@alice:matrix.org">Alice</a>` |
+| `mxcUri`       | Media content URI     | `mxc://matrix.org/AbC123`                                   |
 
 ---
 
@@ -58,7 +58,12 @@ snapshotted, diffed in code review, and reused across runtimes. A raw
 
 ```javascript
 import MatrixProtocolRegex from 'tiny-essentials/regexp/Username/templates/MatrixProtocol';
-import { isValidUsername, usernameRegex, findUsernameRegex, extractUsernames } from 'tiny-essentials/regexp/Username';
+import {
+  isValidUsername,
+  usernameRegex,
+  findUsernameRegex,
+  extractUsernames,
+} from 'tiny-essentials/regexp/Username';
 ```
 
 ### 2. Validate a single identifier
@@ -104,22 +109,22 @@ extractUsernames(message, [
 A quick table of inputs and their expected results, ready to be turned
 into a test suite.
 
-| Template | Input | Valid? |
-| --- | --- | --- |
-| `userName` | `@alice:matrix.org` | ✅ |
-| `userName` | `@Alice:matrix.org` | ❌ uppercase |
-| `userName` | `@alice:localhost` | ❌ no TLD |
-| `roomName` | `#General:matrix.org` | ✅ |
-| `roomId` | `!AbC-123:matrix.org` | ✅ |
-| `eventId` | `$AbC123` | ✅ |
-| `eventId` | `$AbC123:matrix.org` | ✅ |
-| `groupId` | `+mygroup:matrix.org` | ✅ |
-| `matrixToLink` | `https://matrix.to/#/@a:b.org` | ✅ |
-| `matrixToLink` | `matrix.to/#/@a:b.org` | ✅ |
-| `matrixUri` | `matrix:u/alice:matrix.org` | ✅ |
-| `matrixUri` | `matrix:roomid/abc:matrix.org` | ✅ |
-| `mxcUri` | `mxc://matrix.org/AbC123` | ✅ |
-| `mxcUri` | `mxc://matrix.org/` | ❌ empty media ID |
+| Template       | Input                          | Valid?            |
+| -------------- | ------------------------------ | ----------------- |
+| `userName`     | `@alice:matrix.org`            | ✅                |
+| `userName`     | `@Alice:matrix.org`            | ❌ uppercase      |
+| `userName`     | `@alice:localhost`             | ❌ no TLD         |
+| `roomName`     | `#General:matrix.org`          | ✅                |
+| `roomId`       | `!AbC-123:matrix.org`          | ✅                |
+| `eventId`      | `$AbC123`                      | ✅                |
+| `eventId`      | `$AbC123:matrix.org`           | ✅                |
+| `groupId`      | `+mygroup:matrix.org`          | ✅                |
+| `matrixToLink` | `https://matrix.to/#/@a:b.org` | ✅                |
+| `matrixToLink` | `matrix.to/#/@a:b.org`         | ✅                |
+| `matrixUri`    | `matrix:u/alice:matrix.org`    | ✅                |
+| `matrixUri`    | `matrix:roomid/abc:matrix.org` | ✅                |
+| `mxcUri`       | `mxc://matrix.org/AbC123`      | ✅                |
+| `mxcUri`       | `mxc://matrix.org/`            | ❌ empty media ID |
 
 ---
 

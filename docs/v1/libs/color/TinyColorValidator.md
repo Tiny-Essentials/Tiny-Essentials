@@ -91,16 +91,16 @@ It supports **hex, RGB/RGBA, HSL/HSLA, HWB, LAB, LCH, HTML named colors, and spe
 
 ### ✨ Features
 
-* Validate (`isHex`, `isRgb`, `isHsl`, etc.) color formats.
-* Parse (`parseRgb`, `parseHsl`, etc.) into numeric components.
-* Manage and extend HTML color names and special keywords dynamically.
+- Validate (`isHex`, `isRgb`, `isHsl`, etc.) color formats.
+- Parse (`parseRgb`, `parseHsl`, etc.) into numeric components.
+- Manage and extend HTML color names and special keywords dynamically.
 
 ### 🧩 Example
 
 ```js
-const validator = new TinyColorValidator("rgb(255, 0, 0)");
+const validator = new TinyColorValidator('rgb(255, 0, 0)');
 
-console.log(validator.isRgb());    // true ✅
+console.log(validator.isRgb()); // true ✅
 console.log(validator.parseRgb()); // [255, 0, 0]
 ```
 
@@ -108,14 +108,14 @@ console.log(validator.parseRgb()); // [255, 0, 0]
 
 ## 🎨 Supported Formats
 
-* **Hexadecimal** → `#RGB`, `#RRGGBB`, `#RRGGBBAA`
-* **RGB / RGBA** → `rgb(r, g, b)`, `rgba(r, g, b, a)`
-* **HSL / HSLA** → `hsl(h, s%, l%)`, `hsla(h, s%, l%, a)`
-* **HWB** → `hwb(hue whiteness% blackness%)`
-* **LAB** → `lab(L a b)`
-* **LCH** → `lch(L C H)`
-* **HTML Named Colors** → e.g. `red`, `blue`, `rebeccapurple`
-* **Special Keywords** → `transparent`, `currentColor`
+- **Hexadecimal** → `#RGB`, `#RRGGBB`, `#RRGGBBAA`
+- **RGB / RGBA** → `rgb(r, g, b)`, `rgba(r, g, b, a)`
+- **HSL / HSLA** → `hsl(h, s%, l%)`, `hsla(h, s%, l%, a)`
+- **HWB** → `hwb(hue whiteness% blackness%)`
+- **LAB** → `lab(L a b)`
+- **LCH** → `lch(L C H)`
+- **HTML Named Colors** → e.g. `red`, `blue`, `rebeccapurple`
+- **Special Keywords** → `transparent`, `currentColor`
 
 ---
 
@@ -128,10 +128,10 @@ TinyColorValidator.removeName(name: string): boolean
 TinyColorValidator.hasName(name: string): boolean
 ```
 
-* **`getNames()`** → Returns all HTML color names as an array.
-* **`addName(name)`** → Adds a new HTML color name (case-insensitive).
-* **`removeName(name)`** → Removes an existing HTML color name.
-* **`hasName(name)`** → Checks if a given name exists.
+- **`getNames()`** → Returns all HTML color names as an array.
+- **`addName(name)`** → Adds a new HTML color name (case-insensitive).
+- **`removeName(name)`** → Removes an existing HTML color name.
+- **`hasName(name)`** → Checks if a given name exists.
 
 ---
 
@@ -144,10 +144,10 @@ TinyColorValidator.removeSpecialName(name: string): boolean
 TinyColorValidator.hasSpecialName(name: string): boolean
 ```
 
-* **`getSpecialNames()`** → Returns all special keywords.
-* **`addSpecialName(name)`** → Adds a new special keyword.
-* **`removeSpecialName(name)`** → Removes an existing keyword.
-* **`hasSpecialName(name)`** → Checks if the keyword exists.
+- **`getSpecialNames()`** → Returns all special keywords.
+- **`addSpecialName(name)`** → Adds a new special keyword.
+- **`removeSpecialName(name)`** → Removes an existing keyword.
+- **`hasSpecialName(name)`** → Checks if the keyword exists.
 
 ---
 
@@ -162,15 +162,15 @@ class TinyColorValidator {
 }
 ```
 
-* **`#code`** → Internal storage for the provided color string.
-* **`get code()`** → Retrieves the original input string.
-* **`constructor(code)`** → Creates a new validator instance with the given color string.
+- **`#code`** → Internal storage for the provided color string.
+- **`get code()`** → Retrieves the original input string.
+- **`constructor(code)`** → Creates a new validator instance with the given color string.
 
 ### 🏷️ Color Type Storage
 
-* **Private property:** `#type`
-* **Type:** `ColorTypes | null`
-* **Description:** Internal storage for the detected type of the CSS color.
+- **Private property:** `#type`
+- **Type:** `ColorTypes | null`
+- **Description:** Internal storage for the detected type of the CSS color.
 
 ```ts
 /**
@@ -180,9 +180,9 @@ class TinyColorValidator {
 #type;
 ```
 
-* **Getter:** `type`
-* **Returns:** `ColorTypes | null`
-* **Description:** Returns the currently stored color type.
+- **Getter:** `type`
+- **Returns:** `ColorTypes | null`
+- **Description:** Returns the currently stored color type.
 
 ```ts
 /**
@@ -202,8 +202,8 @@ get type() {
 
 Validates whether a string is a valid HEX color (`#RGB` or `#RRGGBB`).
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -211,8 +211,8 @@ Validates whether a string is a valid HEX color (`#RGB` or `#RRGGBB`).
 
 Instance method that validates the stored color code as a HEX color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -220,8 +220,8 @@ Instance method that validates the stored color code as a HEX color.
 
 Validates whether a string is a valid HEXA color (`#RRGGBBAA`).
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -229,8 +229,8 @@ Validates whether a string is a valid HEXA color (`#RRGGBBAA`).
 
 Instance method that validates the stored color code as a HEXA color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -240,8 +240,8 @@ Instance method that validates the stored color code as a HEXA color.
 
 Validates whether a string is a valid RGB color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -249,7 +249,7 @@ Validates whether a string is a valid RGB color.
 
 Instance method that validates the stored color code as an RGB color.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -257,8 +257,8 @@ Instance method that validates the stored color code as an RGB color.
 
 Validates whether a string is a valid RGBA color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -266,7 +266,7 @@ Validates whether a string is a valid RGBA color.
 
 Instance method that validates the stored color code as an RGBA color.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -276,8 +276,8 @@ Instance method that validates the stored color code as an RGBA color.
 
 Validates whether a string is a valid HSL color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -285,7 +285,7 @@ Validates whether a string is a valid HSL color.
 
 Instance method that validates the stored color code as an HSL color.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -293,8 +293,8 @@ Instance method that validates the stored color code as an HSL color.
 
 Validates whether a string is a valid HSLA color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -302,7 +302,7 @@ Validates whether a string is a valid HSLA color.
 
 Instance method that validates the stored color code as an HSLA color.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -312,8 +312,8 @@ Instance method that validates the stored color code as an HSLA color.
 
 Validates whether a string is a valid HWB color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -321,7 +321,7 @@ Validates whether a string is a valid HWB color.
 
 Instance method that validates the stored color code as an HWB color.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -329,8 +329,8 @@ Instance method that validates the stored color code as an HWB color.
 
 Validates whether a string is a valid CIELAB (Lab) color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -338,7 +338,7 @@ Validates whether a string is a valid CIELAB (Lab) color.
 
 Instance method that validates the stored color code as a Lab color.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -346,8 +346,8 @@ Instance method that validates the stored color code as a Lab color.
 
 Validates whether a string is a valid LCH color.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -355,7 +355,7 @@ Validates whether a string is a valid LCH color.
 
 Instance method that validates the stored color code as an LCH color.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -365,8 +365,8 @@ Instance method that validates the stored color code as an LCH color.
 
 Validates whether a string matches a **standard HTML color name**.
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -374,7 +374,7 @@ Validates whether a string matches a **standard HTML color name**.
 
 Instance method that validates the stored color code as a **standard HTML color name**.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -382,8 +382,8 @@ Instance method that validates the stored color code as a **standard HTML color 
 
 Validates whether a string matches a **special CSS color keyword** (e.g., `currentColor`, `transparent`).
 
-* ✅ Returns `true` if valid.
-* ⚠️ Throws `TypeError` if input is not a string.
+- ✅ Returns `true` if valid.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -391,7 +391,7 @@ Validates whether a string matches a **special CSS color keyword** (e.g., `curre
 
 Instance method that validates the stored color code as a **special CSS color keyword**.
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
 ---
 
@@ -401,25 +401,25 @@ Instance method that validates the stored color code as a **special CSS color ke
 
 Checks whether a string is **any valid CSS color**, including:
 
-* HEX / HEXA
+- HEX / HEXA
 
-* RGB / RGBA
+- RGB / RGBA
 
-* HSL / HSLA
+- HSL / HSLA
 
-* HWB
+- HWB
 
-* Lab
+- Lab
 
-* LCH
+- LCH
 
-* HTML color names
+- HTML color names
 
-* Special CSS keywords
+- Special CSS keywords
 
-* ✅ Returns `true` if valid.
+- ✅ Returns `true` if valid.
 
-* ⚠️ Throws `TypeError` if input is not a string.
+- ⚠️ Throws `TypeError` if input is not a string.
 
 ---
 
@@ -427,9 +427,9 @@ Checks whether a string is **any valid CSS color**, including:
 
 ### 🔍 `parse(): any[] | string | null`
 
-Automatically parses the stored color code based on its detected type (`#type`). 
+Automatically parses the stored color code based on its detected type (`#type`).
 
-* 📤 Returns numeric components for functional colors (RGB, HSL, Lab, etc.) or the lowercase string for named/special colors. Returns `null` if the code is invalid.
+- 📤 Returns numeric components for functional colors (RGB, HSL, Lab, etc.) or the lowercase string for named/special colors. Returns `null` if the code is invalid.
 
 ---
 
@@ -437,8 +437,8 @@ Automatically parses the stored color code based on its detected type (`#type`).
 
 Parses a HEX color (`#RGB` or `#RRGGBB`).
 
-* 📥 Input: HEX string.
-* 📤 Output: Regex match group or `null` if invalid.
+- 📥 Input: HEX string.
+- 📤 Output: Regex match group or `null` if invalid.
 
 ---
 
@@ -446,7 +446,7 @@ Parses a HEX color (`#RGB` or `#RRGGBB`).
 
 Parses the stored color code as a HEX color.
 
-* 📤 Returns match result or `null` if invalid.
+- 📤 Returns match result or `null` if invalid.
 
 ---
 
@@ -454,8 +454,8 @@ Parses the stored color code as a HEX color.
 
 Parses a HEXA color (`#RRGGBBAA`).
 
-* 📥 Input: HEXA string.
-* 📤 Output: Regex match group or `null` if invalid.
+- 📥 Input: HEXA string.
+- 📤 Output: Regex match group or `null` if invalid.
 
 ---
 
@@ -463,7 +463,7 @@ Parses a HEXA color (`#RRGGBBAA`).
 
 Parses the stored color code as a HEXA color.
 
-* 📤 Returns match result or `null` if invalid.
+- 📤 Returns match result or `null` if invalid.
 
 ---
 
@@ -473,8 +473,8 @@ Parses the stored color code as a HEXA color.
 
 Parses an RGB color (`rgb(r, g, b)`).
 
-* 📥 Input: RGB string.
-* 📤 Output: `[r, g, b]` as numbers, or `null` if invalid.
+- 📥 Input: RGB string.
+- 📤 Output: `[r, g, b]` as numbers, or `null` if invalid.
 
 ---
 
@@ -482,7 +482,7 @@ Parses an RGB color (`rgb(r, g, b)`).
 
 Parses the stored color code as an RGB color.
 
-* 📤 Returns `[r, g, b]` or `null`.
+- 📤 Returns `[r, g, b]` or `null`.
 
 ---
 
@@ -490,8 +490,8 @@ Parses the stored color code as an RGB color.
 
 Parses an RGBA color (`rgba(r, g, b, a)`).
 
-* 📥 Input: RGBA string.
-* 📤 Output: `[r, g, b, a]` as numbers, or `null` if invalid.
+- 📥 Input: RGBA string.
+- 📤 Output: `[r, g, b, a]` as numbers, or `null` if invalid.
 
 ---
 
@@ -499,7 +499,7 @@ Parses an RGBA color (`rgba(r, g, b, a)`).
 
 Parses the stored color code as an RGBA color.
 
-* 📤 Returns `[r, g, b, a]` or `null`.
+- 📤 Returns `[r, g, b, a]` or `null`.
 
 ---
 
@@ -509,9 +509,9 @@ Parses the stored color code as an RGBA color.
 
 Parses an HSL color string (`hsl(h, s%, l%)`).
 
-* 📥 Input: HSL string
-* 📤 Output: `[h, s, l]` as numbers, or `null` if invalid
-* ⚠️ Throws `TypeError` if input is not a string
+- 📥 Input: HSL string
+- 📤 Output: `[h, s, l]` as numbers, or `null` if invalid
+- ⚠️ Throws `TypeError` if input is not a string
 
 ---
 
@@ -519,7 +519,7 @@ Parses an HSL color string (`hsl(h, s%, l%)`).
 
 Parses the stored color code as an HSL color.
 
-* 📤 Returns `[h, s, l]` or `null`
+- 📤 Returns `[h, s, l]` or `null`
 
 ---
 
@@ -527,9 +527,9 @@ Parses the stored color code as an HSL color.
 
 Parses an HSLA color string (`hsla(h, s%, l%, a)`).
 
-* 📥 Input: HSLA string
-* 📤 Output: `[h, s, l, a]` as numbers, or `null` if invalid
-* ⚠️ Throws `TypeError` if input is not a string
+- 📥 Input: HSLA string
+- 📤 Output: `[h, s, l, a]` as numbers, or `null` if invalid
+- ⚠️ Throws `TypeError` if input is not a string
 
 ---
 
@@ -537,7 +537,7 @@ Parses an HSLA color string (`hsla(h, s%, l%, a)`).
 
 Parses the stored color code as an HSLA color.
 
-* 📤 Returns `[h, s, l, a]` or `null`
+- 📤 Returns `[h, s, l, a]` or `null`
 
 ---
 
@@ -547,9 +547,9 @@ Parses the stored color code as an HSLA color.
 
 Parses an HWB color string (`hwb(hue, whiteness%, blackness%[, alpha])`).
 
-* 📥 Input: HWB string
-* 📤 Output: `[hue, angleUnit, whiteness, blackness]` or `null`
-* ⚠️ Throws `TypeError` if input is not a string
+- 📥 Input: HWB string
+- 📤 Output: `[hue, angleUnit, whiteness, blackness]` or `null`
+- ⚠️ Throws `TypeError` if input is not a string
 
 ---
 
@@ -557,7 +557,7 @@ Parses an HWB color string (`hwb(hue, whiteness%, blackness%[, alpha])`).
 
 Parses the stored color code as an HWB color.
 
-* 📤 Returns `[hue, angleUnit, whiteness, blackness]` or `null`
+- 📤 Returns `[hue, angleUnit, whiteness, blackness]` or `null`
 
 ---
 
@@ -567,9 +567,9 @@ Parses the stored color code as an HWB color.
 
 Parses a Lab color string (`lab(L a b[/alpha])`).
 
-* 📥 Input: Lab string
-* 📤 Output: `[L, a, b]` as numbers, or `null` if invalid
-* ⚠️ Throws `TypeError` if input is not a string
+- 📥 Input: Lab string
+- 📤 Output: `[L, a, b]` as numbers, or `null` if invalid
+- ⚠️ Throws `TypeError` if input is not a string
 
 ---
 
@@ -577,7 +577,7 @@ Parses a Lab color string (`lab(L a b[/alpha])`).
 
 Parses the stored color code as a Lab color.
 
-* 📤 Returns `[L, a, b]` or `null`
+- 📤 Returns `[L, a, b]` or `null`
 
 ---
 
@@ -587,9 +587,9 @@ Parses the stored color code as a Lab color.
 
 Parses an LCH color string (`lch(L C H[/alpha])`).
 
-* 📥 Input: LCH string
-* 📤 Output: `[L, C, H, angleUnit]` or `null`
-* ⚠️ Throws `TypeError` if input is not a string
+- 📥 Input: LCH string
+- 📤 Output: `[L, C, H, angleUnit]` or `null`
+- ⚠️ Throws `TypeError` if input is not a string
 
 ---
 
@@ -597,4 +597,4 @@ Parses an LCH color string (`lch(L C H[/alpha])`).
 
 Parses the stored color code as an LCH color.
 
-* 📤 Returns `[L, C, H, angleUnit]` or `null`
+- 📤 Returns `[L, C, H, angleUnit]` or `null`

@@ -41,34 +41,34 @@ A lightweight notification system designed to display timed messages inside a co
 
 ## 🔧 Features
 
-* 📍 **Positioning**:
+- 📍 **Positioning**:
   Customize horizontal (`x`: `left`, `center`, `right`) and vertical (`y`: `top`, `bottom`) alignment.
 
-* ⏳ **Dynamic display time**:
+- ⏳ **Dynamic display time**:
   Automatically adjusts based on message length.
 
-* 📝 **Flexible content**:
+- 📝 **Flexible content**:
 
-  * Optional `title` 🏷️
-  * Optional `avatar` 🖼️
-  * Optional `onClick` handler 🖱️
-  * Optional raw HTML rendering 💡
+  - Optional `title` 🏷️
+  - Optional `avatar` 🖼️
+  - Optional `onClick` handler 🖱️
+  - Optional raw HTML rendering 💡
 
-* 🌙 **Fade-out animation**:
+- 🌙 **Fade-out animation**:
   With customizable duration.
 
-* 🛡️ **Robust validation**:
+- 🛡️ **Robust validation**:
   Ensures safe and predictable behavior.
 
 ---
 
 ## ⚙️ Customization Setters
 
-* `setX(position: 'left' | 'center' | 'right')` — Sets horizontal alignment.
-* `setY(position: 'top' | 'bottom')` — Sets vertical alignment.
-* `setBaseDuration(ms: number)` — Base visible time in milliseconds.
-* `setExtraPerChar(ms: number)` — Additional duration per character.
-* `setFadeOutDuration(ms: number)` — Duration of fade-out animation.
+- `setX(position: 'left' | 'center' | 'right')` — Sets horizontal alignment.
+- `setY(position: 'top' | 'bottom')` — Sets vertical alignment.
+- `setBaseDuration(ms: number)` — Base visible time in milliseconds.
+- `setExtraPerChar(ms: number)` — Additional duration per character.
+- `setFadeOutDuration(ms: number)` — Duration of fade-out animation.
 
 ---
 
@@ -92,9 +92,9 @@ type NotifyData =
   | string
   | {
       message: string; // The main message to display
-      title?: string;  // Optional title above the message
+      title?: string; // Optional title above the message
       onClick?: (event: MouseEvent, close: CloseToastFunc) => void; // Optional click handler
-      html?: boolean;  // If true, message will be rendered as raw HTML
+      html?: boolean; // If true, message will be rendered as raw HTML
       avatar?: string; // Optional avatar image URL
     };
 ```
@@ -132,9 +132,9 @@ new TinyToastNotify(
 
 ### 🧠 Behavior
 
-* Validates all input values strictly to prevent misconfigurations.
-* Attempts to locate an existing container via the selector and alignment classes.
-* If not found, it creates a new container and appends it to `document.body`.
+- Validates all input values strictly to prevent misconfigurations.
+- Attempts to locate an existing container via the selector and alignment classes.
+- If not found, it creates a new container and appends it to `document.body`.
 
 ---
 
@@ -148,11 +148,11 @@ getContainer(): HTMLElement
 
 ### 🔁 Returns
 
-* The current notification container element.
+- The current notification container element.
 
 ### ⚠️ Throws
 
-* Throws an error if the container is not a valid `HTMLElement`.
+- Throws an error if the container is not a valid `HTMLElement`.
 
 ---
 
@@ -162,7 +162,7 @@ getContainer(): HTMLElement
 
 Returns the current vertical position.
 
-* **Returns:**
+- **Returns:**
   `'top' | 'bottom'` — The vertical alignment of the notification container.
 
 ---
@@ -171,13 +171,13 @@ Returns the current vertical position.
 
 Sets the vertical position of the notification container and updates its CSS classes.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `value: 'top' | 'bottom'` — The new vertical position to set.
+  - `value: 'top' | 'bottom'` — The new vertical position to set.
 
-* **Throws:**
+- **Throws:**
 
-  * `Error` if the value is invalid.
+  - `Error` if the value is invalid.
 
 ---
 
@@ -185,7 +185,7 @@ Sets the vertical position of the notification container and updates its CSS cla
 
 Returns the current horizontal position.
 
-* **Returns:**
+- **Returns:**
   `'left' | 'center' | 'right'` — The horizontal alignment of the notification container.
 
 ---
@@ -194,13 +194,13 @@ Returns the current horizontal position.
 
 Sets the horizontal position of the notification container and updates its CSS classes.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `value: 'left' | 'center' | 'right'` — The new horizontal position to set.
+  - `value: 'left' | 'center' | 'right'` — The new horizontal position to set.
 
-* **Throws:**
+- **Throws:**
 
-  * `Error` if the value is invalid.
+  - `Error` if the value is invalid.
 
 ---
 
@@ -208,7 +208,7 @@ Sets the horizontal position of the notification container and updates its CSS c
 
 Returns the base display duration for notifications.
 
-* **Returns:**
+- **Returns:**
   `number` — Base time in milliseconds that a notification stays visible.
 
 ---
@@ -217,13 +217,13 @@ Returns the base display duration for notifications.
 
 Sets the base display duration for notifications.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `value: number` — Base display time in milliseconds.
+  - `value: number` — Base display time in milliseconds.
 
-* **Throws:**
+- **Throws:**
 
-  * `Error` if `value` is not a valid non-negative finite number.
+  - `Error` if `value` is not a valid non-negative finite number.
 
 ---
 
@@ -231,7 +231,7 @@ Sets the base display duration for notifications.
 
 Returns extra display time added per character.
 
-* **Returns:**
+- **Returns:**
   `number` — Extra milliseconds added per character in the notification.
 
 ---
@@ -240,13 +240,13 @@ Returns extra display time added per character.
 
 Sets the extra display time added per character.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `value: number` — Extra milliseconds per character.
+  - `value: number` — Extra milliseconds per character.
 
-* **Throws:**
+- **Throws:**
 
-  * `Error` if `value` is not a valid non-negative finite number.
+  - `Error` if `value` is not a valid non-negative finite number.
 
 ---
 
@@ -254,7 +254,7 @@ Sets the extra display time added per character.
 
 Returns the fade-out animation duration.
 
-* **Returns:**
+- **Returns:**
   `number` — Duration in milliseconds of the fade-out effect.
 
 ---
@@ -263,13 +263,13 @@ Returns the fade-out animation duration.
 
 Sets the fade-out animation duration.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `value: number` — Fade-out time in milliseconds.
+  - `value: number` — Fade-out time in milliseconds.
 
-* **Throws:**
+- **Throws:**
 
-  * `Error` if `value` is not a valid non-negative finite number.
+  - `Error` if `value` is not a valid non-negative finite number.
 
 ---
 
@@ -279,32 +279,32 @@ Displays a notification with customizable content and duration based on message 
 
 ### 📝 Parameters
 
-* `data: NotifyData` — The notification data, which can be either:
+- `data: NotifyData` — The notification data, which can be either:
 
-  * A **string** — Used as the message text directly.
-  * An **object** with the following optional properties:
+  - A **string** — Used as the message text directly.
+  - An **object** with the following optional properties:
 
-    * `message: string` — The main message text (required in object form).
-    * `title?: string` — Optional title shown above the message.
-    * `onClick?: function(MouseEvent, CloseToastFunc): void` — Optional click handler, receives the click event and a function to programmatically close the toast.
-    * `html?: boolean` — Whether the message should be interpreted as raw HTML (default is plain text).
-    * `avatar?: string` — Optional URL for an avatar image shown to the left of the notification.
+    - `message: string` — The main message text (required in object form).
+    - `title?: string` — Optional title shown above the message.
+    - `onClick?: function(MouseEvent, CloseToastFunc): void` — Optional click handler, receives the click event and a function to programmatically close the toast.
+    - `html?: boolean` — Whether the message should be interpreted as raw HTML (default is plain text).
+    - `avatar?: string` — Optional URL for an avatar image shown to the left of the notification.
 
 ### 🛠️ Behavior
 
-* Creates a notification `<div>` element with class `notify` and adds entrance animation.
-* Supports optional avatar image, title, and click handler.
-* Shows a close button (`×`) with hover effect.
-* Calculates display duration as:
+- Creates a notification `<div>` element with class `notify` and adds entrance animation.
+- Supports optional avatar image, title, and click handler.
+- Shows a close button (`×`) with hover effect.
+- Calculates display duration as:
   `baseDuration + (message length × extraPerChar) + fadeOutDuration` milliseconds.
-* Automatically fades out and removes the notification after the calculated total time.
-* Clicking the close button or calling the programmatic `close` function dismisses the notification.
-* If an `onClick` handler is provided, clicking the notification (except on the close button) triggers it.
+- Automatically fades out and removes the notification after the calculated total time.
+- Clicking the close button or calling the programmatic `close` function dismisses the notification.
+- If an `onClick` handler is provided, clicking the notification (except on the close button) triggers it.
 
 ### ⚠️ Errors
 
-* Throws an error if `data` is neither a string nor a valid object with a string `message` property.
-* Throws an error if `onClick` is defined but is not a function.
+- Throws an error if `data` is neither a string nor a valid object with a string `message` property.
+- Throws an error if `onClick` is defined but is not a function.
 
 ---
 
@@ -321,9 +321,9 @@ tinyToastNotify.destroy();
 
 ### Behavior
 
-* Removes the entire container (`.notify-container`) from the DOM.
-* Automatically cancels any pending or visible toasts.
-* Cleans up internal references.
+- Removes the entire container (`.notify-container`) from the DOM.
+- Automatically cancels any pending or visible toasts.
+- Cleans up internal references.
 
 ---
 

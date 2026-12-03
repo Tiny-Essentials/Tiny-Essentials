@@ -41,15 +41,15 @@ Think of it as a **paint-by-numbers engine**:
 
 ## ✨ Features
 
-| Feature | Description |
-| --- | --- |
-| 🌍 **Universal** | One core, three runtimes: Node.js, Browser (URL/Blob), Browser (File Input). |
-| 🎨 **Solid Color Extraction** | Every matched layer is flattened into a single solid color. |
-| 🧮 **Pixel Statistics** | Know exactly how many pixels each filter claimed. |
-| 📐 **Vector Metadata** | Get the bounding box, opacity, and name of every layer. |
-| 🧩 **Composable Filters** | Combine `startsWith`, `endsWith`, `contains`, `equals`, `matches`, and custom `test`. |
-| 📂 **Folder-Aware Matching** | Claim a whole folder at once, with per-subfolder strategies. |
-| 🛡️ **Strict Validation** | Every public function throws `TypeError` or `Error` on invalid input. |
+| Feature                       | Description                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| 🌍 **Universal**              | One core, three runtimes: Node.js, Browser (URL/Blob), Browser (File Input).          |
+| 🎨 **Solid Color Extraction** | Every matched layer is flattened into a single solid color.                           |
+| 🧮 **Pixel Statistics**       | Know exactly how many pixels each filter claimed.                                     |
+| 📐 **Vector Metadata**        | Get the bounding box, opacity, and name of every layer.                               |
+| 🧩 **Composable Filters**     | Combine `startsWith`, `endsWith`, `contains`, `equals`, `matches`, and custom `test`. |
+| 📂 **Folder-Aware Matching**  | Claim a whole folder at once, with per-subfolder strategies.                          |
+| 🛡️ **Strict Validation**      | Every public function throws `TypeError` or `Error` on invalid input.                 |
 
 ---
 
@@ -170,17 +170,17 @@ input.addEventListener('change', async () => {
 
 Every filter can combine **multiple criteria**. All criteria inside a single filter are combined with **AND**. Values inside a single criterion are combined with **OR**.
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `id` | `string` | **Required.** Unique identifier for the filter. |
-| `color` | `string` | **Required.** HEX color (e.g., `#FF0000`). |
-| `startsWith` | `string \| string[]` | Layer name must start with the value(s). |
-| `endsWith` | `string \| string[]` | Layer name must end with the value(s). |
-| `contains` | `string \| string[]` | Layer name must contain the value(s). |
-| `equals` | `string \| string[]` | Layer name must be exactly equal to the value(s). |
-| `matches` | `RegExp \| RegExp[]` | Layer name must match the RegExp(s). |
-| `test` | `(name: string) => boolean` | Custom predicate for advanced matching. |
-| `folder` | `boolean \| FolderOptions` | When enabled, the filter also claims folders. See [Folder Matching](#-folder-matching). |
+| Property     | Type                        | Description                                                                             |
+| ------------ | --------------------------- | --------------------------------------------------------------------------------------- |
+| `id`         | `string`                    | **Required.** Unique identifier for the filter.                                         |
+| `color`      | `string`                    | **Required.** HEX color (e.g., `#FF0000`).                                              |
+| `startsWith` | `string \| string[]`        | Layer name must start with the value(s).                                                |
+| `endsWith`   | `string \| string[]`        | Layer name must end with the value(s).                                                  |
+| `contains`   | `string \| string[]`        | Layer name must contain the value(s).                                                   |
+| `equals`     | `string \| string[]`        | Layer name must be exactly equal to the value(s).                                       |
+| `matches`    | `RegExp \| RegExp[]`        | Layer name must match the RegExp(s).                                                    |
+| `test`       | `(name: string) => boolean` | Custom predicate for advanced matching.                                                 |
+| `folder`     | `boolean \| FolderOptions`  | When enabled, the filter also claims folders. See [Folder Matching](#-folder-matching). |
 
 ### 🧪 Example: Combining criteria
 
@@ -216,11 +216,11 @@ By default, filters only match **leaf layers**. Enable the `folder` option to le
 
 The `folder` option accepts a `FolderOptions` object to control what happens with **nested folders**:
 
-| `subfolders` | Behavior |
-| --- | --- |
-| `'inherit'` *(default)* | Every subfolder inherits the parent filter. The whole tree gets the same color. |
-| `'exclude'` | Only the layers **directly** inside the folder are claimed. Subfolders fall back to the outer scope. |
-| `'custom'` | Subfolders are matched against `childFilter` instead. |
+| `subfolders`            | Behavior                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `'inherit'` _(default)_ | Every subfolder inherits the parent filter. The whole tree gets the same color.                      |
+| `'exclude'`             | Only the layers **directly** inside the folder are claimed. Subfolders fall back to the outer scope. |
+| `'custom'`              | Subfolders are matched against `childFilter` instead.                                                |
 
 ### Example: three strategies
 
@@ -268,12 +268,12 @@ const filters = [
 
 The factory. It returns the actual `processPsdSolidFilters` function, wired to a specific environment.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `validator` | `(input) => Promise<Buffer \| ArrayBuffer>` | Converts the input into a raw buffer. |
-| `createCanvas` | `(w, h) => Canvas` | Creates a canvas in the target environment. |
-| `readPsd` | `typeof import('ag-psd').readPsd` | The `readPsd` function from `ag-psd`. |
-| `exportCanvas` | `(canvas) => Promise<Blob \| Buffer>` | Serializes a canvas to PNG. |
+| Parameter      | Type                                        | Description                                 |
+| -------------- | ------------------------------------------- | ------------------------------------------- |
+| `validator`    | `(input) => Promise<Buffer \| ArrayBuffer>` | Converts the input into a raw buffer.       |
+| `createCanvas` | `(w, h) => Canvas`                          | Creates a canvas in the target environment. |
+| `readPsd`      | `typeof import('ag-psd').readPsd`           | The `readPsd` function from `ag-psd`.       |
+| `exportCanvas` | `(canvas) => Promise<Blob \| Buffer>`       | Serializes a canvas to PNG.                 |
 
 **Returns:** `processPsdSolidFilters(psdInput, filters, defaultConfig)`
 
@@ -281,11 +281,11 @@ The factory. It returns the actual `processPsdSolidFilters` function, wired to a
 
 ### 🎛️ `processPsdSolidFilters(psdInput, filters, defaultConfig)`
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `psdInput` | `string \| Blob \| HTMLInputElement` | The PSD source (environment-dependent). |
-| `filters` | `FilterConfig[]` | The list of filters to apply. |
-| `defaultConfig` | `DefaultConfig` | Fallback color for unmatched layers. |
+| Parameter       | Type                                 | Description                             |
+| --------------- | ------------------------------------ | --------------------------------------- |
+| `psdInput`      | `string \| Blob \| HTMLInputElement` | The PSD source (environment-dependent). |
+| `filters`       | `FilterConfig[]`                     | The list of filters to apply.           |
+| `defaultConfig` | `DefaultConfig`                      | Fallback color for unmatched layers.    |
 
 **Returns:** `Promise<ProcessedPsdResult<Data>>`
 
@@ -368,9 +368,11 @@ interface VectorBounds {
 Given this input:
 
 ```javascript
-const result = await processPsdSolidFilters('file.psd', [
-  { id: 'a', color: '#FF0000', startsWith: 'A_' },
-], { color: '#0000FF' });
+const result = await processPsdSolidFilters(
+  'file.psd',
+  [{ id: 'a', color: '#FF0000', startsWith: 'A_' }],
+  { color: '#0000FF' },
+);
 ```
 
 You get:
@@ -463,16 +465,16 @@ const dataURL = await toDataURL(result.fullImageBuffer);
 
 The library is **defensive by design**. Every public entry point validates its arguments and throws a **specific** error.
 
-| Scenario | Error Type |
-| --- | --- |
-| `filters` is not an array | `TypeError` |
-| `defaultConfig.color` is missing | `Error` |
-| A filter has no `id` | `TypeError` |
-| A filter has no matching criteria | `TypeError` |
+| Scenario                                                        | Error Type  |
+| --------------------------------------------------------------- | ----------- |
+| `filters` is not an array                                       | `TypeError` |
+| `defaultConfig.color` is missing                                | `Error`     |
+| A filter has no `id`                                            | `TypeError` |
+| A filter has no matching criteria                               | `TypeError` |
 | `folder.subfolders` is not `'inherit' \| 'exclude' \| 'custom'` | `TypeError` |
-| Invalid HEX color | `Error` |
-| File not found (Node.js) | `Error` |
-| Wrong input type for the environment | `TypeError` |
+| Invalid HEX color                                               | `Error`     |
+| File not found (Node.js)                                        | `Error`     |
+| Wrong input type for the environment                            | `TypeError` |
 
 **Always wrap calls in `try/catch`:**
 
@@ -505,6 +507,7 @@ try {
   return false;
 }}
 ```
+
 </details>
 
 <details>
@@ -514,6 +517,7 @@ try {
 - Confirm the folder name matches your criterion (e.g., `equals: 'Character'`).
 - Check the `subfolders` strategy. With `'exclude'`, nested folders are **not** claimed.
 - Verify the folder is **visible**. Hidden folders (`layer.hidden === true`) are skipped entirely.
+
 </details>
 
 <details>
@@ -522,6 +526,7 @@ try {
 - The PSD might have all layers hidden (`layer.hidden === true`).
 - The document dimensions might be `0 × 0`.
 - Check `result.stats.unclaimed` — if it equals `W * H`, no layer painted anything.
+
 </details>
 
 <details>
@@ -532,6 +537,7 @@ Install the peer dependency:
 ```bash
 npm install canvas
 ```
+
 </details>
 
 <details>

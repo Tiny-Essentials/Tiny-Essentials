@@ -20,13 +20,13 @@ A tiny but good JavaScript utility that lets you bind any clickable element (but
 
 ## 🚀 Features
 
-* 🎯 **Use any HTML element** as a file input trigger
-* 🎨 **Custom attributes and styles** for the input element
-* 🔁 **Multiple file selection** support
-* 🧠 **Strong runtime validations** with helpful errors
-* 🪝 **Lifecycle hooks** for click and file selection
-* 🧹 **Clean `destroy()` method** to remove everything
-* 🔐 **No dependencies**, pure JS
+- 🎯 **Use any HTML element** as a file input trigger
+- 🎨 **Custom attributes and styles** for the input element
+- 🔁 **Multiple file selection** support
+- 🧠 **Strong runtime validations** with helpful errors
+- 🪝 **Lifecycle hooks** for click and file selection
+- 🧹 **Clean `destroy()` method** to remove everything
+- 🔐 **No dependencies**, pure JS
 
 ---
 
@@ -40,7 +40,7 @@ const uploader = new TinyUploadClicker({
   inputAttributes: { 'data-role': 'upload' },
   inputStyles: { display: 'none' },
   onClick: (el) => console.log('Trigger clicked:', el),
-  onFileLoad: (files, el) => console.log('Files selected:', files)
+  onFileLoad: (files, el) => console.log('Files selected:', files),
 });
 
 // Later, cleanup:
@@ -57,14 +57,14 @@ Creates a new instance of the upload click manager.
 
 #### 🔐 Throws
 
-* `TypeError` if any part of the config is invalid
-* `Error` if a trigger selector resolves to no element
+- `TypeError` if any part of the config is invalid
+- `Error` if a trigger selector resolves to no element
 
 #### 💡 Parameters
 
 | Name      | Type                                      | Required | Description                                 |
 | --------- | ----------------------------------------- | -------- | ------------------------------------------- |
-| `options` | [`UploaderConfig`](#-uploaderconfig-type) | ✅ Yes    | Configuration object for the upload clicker |
+| `options` | [`UploaderConfig`](#-uploaderconfig-type) | ✅ Yes   | Configuration object for the upload clicker |
 
 ---
 
@@ -72,14 +72,14 @@ Creates a new instance of the upload click manager.
 
 ```ts
 type UploaderConfig = {
-  triggers: string | HTMLElement | Array<string | HTMLElement>,
-  multiple?: boolean,
-  accept?: string | string[],
-  inputAttributes?: Record<string, string>,
-  inputStyles?: Partial<CSSStyleDeclaration>,
-  onClick?: ((triggerElement: HTMLElement) => void) | null,
-  onFileLoad?: ((files: FileList, triggerElement: HTMLElement) => void) | null
-}
+  triggers: string | HTMLElement | Array<string | HTMLElement>;
+  multiple?: boolean;
+  accept?: string | string[];
+  inputAttributes?: Record<string, string>;
+  inputStyles?: Partial<CSSStyleDeclaration>;
+  onClick?: ((triggerElement: HTMLElement) => void) | null;
+  onFileLoad?: ((files: FileList, triggerElement: HTMLElement) => void) | null;
+};
 ```
 
 | Property          | Type                                                    | Default               | Description                                                           |
@@ -107,16 +107,16 @@ Cleans up memory and detaches everything from the DOM.
 
 The constructor performs strict type validation and helpful error reporting:
 
-* ❌ Missing or invalid `triggers` throws immediately.
-* ❌ Selectors that resolve to `null` will throw.
-* ❌ Invalid types for `accept`, `onClick`, `onFileLoad`, `inputStyles`, and `inputAttributes` are rejected.
-* ✅ Supports string or array for `accept`.
+- ❌ Missing or invalid `triggers` throws immediately.
+- ❌ Selectors that resolve to `null` will throw.
+- ❌ Invalid types for `accept`, `onClick`, `onFileLoad`, `inputStyles`, and `inputAttributes` are rejected.
+- ✅ Supports string or array for `accept`.
 
 ---
 
 ## 🛠️ Internal Design
 
-* Each trigger gets its own file input.
-* Inputs are stored in a `WeakMap<HTMLElement, HTMLInputElement>`.
-* After a file is selected, the input is reset so the same file can be selected again.
-* All inputs are appended to `document.body` and styled invisibly by default.
+- Each trigger gets its own file input.
+- Inputs are stored in a `WeakMap<HTMLElement, HTMLInputElement>`.
+- After a file is selected, the input is reset so the same file can be selected again.
+- All inputs are appended to `document.body` and styled invisibly by default.

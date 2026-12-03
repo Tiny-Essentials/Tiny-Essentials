@@ -27,7 +27,7 @@ If you’re a fan of jQuery’s `$` syntax, you can directly alias TinyHtml meth
 const $ = TinyHtml.queryAll;
 
 // Usage
-$('.my-class').forEach(el => console.log(el));
+$('.my-class').forEach((el) => console.log(el));
 ```
 
 ---
@@ -89,10 +89,10 @@ This allows you to decide whether **class names with whitespace** should be cons
 
 ```js
 // Enable or disable whitespace in class names
-TinyHtml.classCanWhitespace = true;   // ✅ allows whitespace
+TinyHtml.classCanWhitespace = true; // ✅ allows whitespace
 console.log(TinyHtml.classCanWhitespace); // true
 
-TinyHtml.classCanWhitespace = false;  // 🚫 disallows whitespace
+TinyHtml.classCanWhitespace = false; // 🚫 disallows whitespace
 console.log(TinyHtml.classCanWhitespace); // false
 ```
 
@@ -100,7 +100,7 @@ console.log(TinyHtml.classCanWhitespace); // false
 
 ```js
 // ❌ Throws TypeError
-TinyHtml.classCanWhitespace = "yes"; 
+TinyHtml.classCanWhitespace = 'yes';
 // -> Uncaught TypeError: classCanWhitespace must be a boolean
 ```
 
@@ -110,9 +110,9 @@ TinyHtml.classCanWhitespace = "yes";
 
 Aliases are especially handy when:
 
-* You want **shorter code** ✨
-* You’re working on **personal projects** with a custom coding style
-* You want to **simulate familiar APIs** like jQuery or browser query functions
+- You want **shorter code** ✨
+- You’re working on **personal projects** with a custom coding style
+- You want to **simulate familiar APIs** like jQuery or browser query functions
 
 ---
 
@@ -176,7 +176,7 @@ $('body').append(newBox);
 
 // Control class whitespace support
 console.log(TinyHtml.classCanWhitespace); // true
-TinyHtml.classCanWhitespace = false;      // disable whitespace
+TinyHtml.classCanWhitespace = false; // disable whitespace
 ```
 
 ---

@@ -2,11 +2,11 @@
 
 **TinyInventory** is a lightweight yet powerful inventory management system designed for games, simulations, and applications that require structured item handling. It provides:
 
-* **Stack management** (items merge up to configurable stack limits).
-* **Slot management** (fixed, dynamic, and special equipment slots).
-* **Weight and size constraints** for advanced gameplay mechanics.
-* **Serialization & cloning** (save, load, and duplicate inventories safely).
-* **Flexible item registry support** to integrate with custom game logic.
+- **Stack management** (items merge up to configurable stack limits).
+- **Slot management** (fixed, dynamic, and special equipment slots).
+- **Weight and size constraints** for advanced gameplay mechanics.
+- **Serialization & cloning** (save, load, and duplicate inventories safely).
+- **Flexible item registry support** to integrate with custom game logic.
 
 With a clean API and robust safeguards, TinyInventory ensures that every item transaction — whether adding, removing, moving, or trading — follows consistent rules and prevents invalid states.
 
@@ -138,7 +138,7 @@ An array of item stacks in the inventory.
 Metadata object for **arbitrary key-value pairs**.
 
 ```ts
-Record<string | number | symbol, any>
+Record<string | number | symbol, any>;
 ```
 
 ---
@@ -156,11 +156,11 @@ Represents a **special slot** (e.g., equipment).
 
 ### 🔔 Event System
 
-* `OnEvent` → `(payload: EventPayload) => void`
-* **AddItemEvent** → triggered when an item is added
-* **SetItemEvent** → triggered when an item is set/overwritten
-* **RemoveItemEvent** → triggered when an item is removed
-* **UseItemEvent** → triggered when an item is used
+- `OnEvent` → `(payload: EventPayload) => void`
+- **AddItemEvent** → triggered when an item is added
+- **SetItemEvent** → triggered when an item is set/overwritten
+- **RemoveItemEvent** → triggered when an item is removed
+- **UseItemEvent** → triggered when an item is used
 
 ---
 
@@ -183,8 +183,8 @@ Supported event strings:
 
 ### 🔍 Callbacks
 
-* **GetItemsByMetadataCallback** → Filters items by metadata.
-* **FindItemCallback** → Works like `Array.prototype.find()` to locate items.
+- **GetItemsByMetadataCallback** → Filters items by metadata.
+- **FindItemCallback** → Works like `Array.prototype.find()` to locate items.
 
 ---
 
@@ -210,7 +210,7 @@ Full JSON structure for saving/loading inventories.
 Tuple representing an inventory entry:
 
 ```ts
-[InventoryItem, number] // [item, index]
+[InventoryItem, number]; // [item, index]
 ```
 
 ---
@@ -244,12 +244,12 @@ Result object returned after adding an item.
 
 A **flexible inventory management system** providing:
 
-* 📦 Standard slots with configurable **limits** (weight, size, stack).
-* 🛡️ Special slots for **equipment & unique items**.
-* ✏️ Full **CRUD** operations (add, remove, move, use, equip, unequip).
-* 🧠 **Metadata-aware** handling (durability, enchantments, etc.).
-* 💾 **Serialization/Deserialization** to JSON.
-* 🔔 **Event triggers** for `"add"`, `"remove"`, `"use"`, `"set"`.
+- 📦 Standard slots with configurable **limits** (weight, size, stack).
+- 🛡️ Special slots for **equipment & unique items**.
+- ✏️ Full **CRUD** operations (add, remove, move, use, equip, unequip).
+- 🧠 **Metadata-aware** handling (durability, enchantments, etc.).
+- 💾 **Serialization/Deserialization** to JSON.
+- 🔔 **Event triggers** for `"add"`, `"remove"`, `"use"`, `"set"`.
 
 ---
 
@@ -262,13 +262,13 @@ This ensures consistency in rules such as stack limits, metadata defaults, weigh
 
 Returns a deep-cloned snapshot of the registered item definitions.
 
-* ✅ Prevents accidental mutations of the internal registry.
-* 📑 Each entry includes `id`, `weight`, `maxStack`, `metadata`, `type`, and `onUse`.
+- ✅ Prevents accidental mutations of the internal registry.
+- 📑 Each entry includes `id`, `weight`, `maxStack`, `metadata`, `type`, and `onUse`.
 
 **Returns:**
 
 ```ts
-Record<string, ItemDef>
+Record<string, ItemDef>;
 ```
 
 ---
@@ -279,12 +279,12 @@ Removes an item type from the registry.
 
 **Parameters:**
 
-* `itemId` *(string)* → The unique identifier.
+- `itemId` _(string)_ → The unique identifier.
 
 **Returns:**
 
-* `true` if the item existed and was removed.
-* `false` if the item was not found.
+- `true` if the item existed and was removed.
+- `false` if the item was not found.
 
 ---
 
@@ -294,12 +294,12 @@ Checks if an item type exists in the registry.
 
 **Parameters:**
 
-* `itemId` *(string)* → The unique identifier.
+- `itemId` _(string)_ → The unique identifier.
 
 **Returns:**
 
-* `true` if the item exists.
-* `false` otherwise.
+- `true` if the item exists.
+- `false` otherwise.
 
 ---
 
@@ -309,11 +309,11 @@ Retrieves the definition of a registered item.
 
 **Parameters:**
 
-* `itemId` *(string)* → The unique identifier.
+- `itemId` _(string)_ → The unique identifier.
 
 **Returns:**
 
-* `ItemDef` → The item definition.
+- `ItemDef` → The item definition.
 
 ⚠️ Throws `Error` if the item is not defined.
 
@@ -325,12 +325,12 @@ Registers or updates an item in the global registry.
 
 ```ts
 TinyInventory.defineItem({
-  id: "apple",
+  id: 'apple',
   weight: 0.2,
   maxStack: 10,
   metadata: { edible: true },
-  type: "food",
-  onUse: (payload) => console.log("Apple eaten!", payload),
+  type: 'food',
+  onUse: (payload) => console.log('Apple eaten!', payload),
 });
 ```
 
@@ -348,7 +348,7 @@ new TinyInventory({
   maxSlots: 20,
   maxSize: 200,
   maxStack: 99,
-  specialSlots: { helmet: { type: "armor" }, weapon: { type: "sword" } }
+  specialSlots: { helmet: { type: 'armor' }, weapon: { type: 'sword' } },
 });
 ```
 
@@ -356,21 +356,21 @@ new TinyInventory({
 
 ### 📊 Properties (Getters & Setters)
 
-* `maxStack` → Maximum stack size per slot.
-* `maxSize` → Maximum total quantity of items.
-* `maxSlots` → Maximum number of slots.
-* `maxWeight` → Maximum total weight allowed.
-* `events` → Returns registered event listeners.
-* `items` → Returns cloned item list.
-* `specialSlots` → Returns cloned special slots.
+- `maxStack` → Maximum stack size per slot.
+- `maxSize` → Maximum total quantity of items.
+- `maxSlots` → Maximum number of slots.
+- `maxWeight` → Maximum total weight allowed.
+- `events` → Returns registered event listeners.
+- `items` → Returns cloned item list.
+- `specialSlots` → Returns cloned special slots.
 
 ---
 
 ### 📏 Calculated Properties
 
-* `size` → Total quantity of items.
-* `slotsSize` → Number of occupied slots.
-* `weight` → Total carried weight.
+- `size` → Total quantity of items.
+- `slotsSize` → Number of occupied slots.
+- `weight` → Total carried weight.
 
 ---
 
@@ -402,8 +402,8 @@ hasSpace({
 
 Checks if the **total weight** exceeds the max allowed.
 
-* `true` → Overweight
-* `false` → Within limits
+- `true` → Overweight
+- `false` → Within limits
 
 ---
 
@@ -411,7 +411,7 @@ Checks if the **total weight** exceeds the max allowed.
 
 Checks if the **item count** exceeds `maxSize`.
 
-* Uses `>` check (strictly over the limit).
+- Uses `>` check (strictly over the limit).
 
 ---
 
@@ -419,7 +419,7 @@ Checks if the **item count** exceeds `maxSize`.
 
 Checks if the **item count** has **reached** `maxSize`.
 
-* Uses `>=` check (at limit or over).
+- Uses `>=` check (at limit or over).
 
 ---
 
@@ -427,7 +427,7 @@ Checks if the **item count** has **reached** `maxSize`.
 
 Checks if the **slot count** exceeds `maxSlots`.
 
-* Uses `>` check.
+- Uses `>` check.
 
 ---
 
@@ -435,7 +435,7 @@ Checks if the **slot count** exceeds `maxSlots`.
 
 Checks if the **slot count** has **reached** `maxSlots`.
 
-* Uses `>=` check.
+- Uses `>=` check.
 
 ---
 
@@ -445,8 +445,8 @@ Checks if the **slot count** has **reached** `maxSlots`.
 
 Internal method to dispatch inventory events.
 
-* `type` → `"add" | "remove" | "use" | "set"`
-* `payload` → `EventPayload`
+- `type` → `"add" | "remove" | "use" | "set"`
+- `payload` → `EventPayload`
 
 ---
 
@@ -470,10 +470,10 @@ Returns a **shallow copy** of all listeners for an event type.
 
 ### 🎉 Event Registration Helpers
 
-* `onAddItem(callback)` → Listen to item additions.
-* `onSetItem(callback)` → Listen to item sets/replacements.
-* `onRemoveItem(callback)` → Listen to removals.
-* `onUseItem(callback)` → Listen to item usage.
+- `onAddItem(callback)` → Listen to item additions.
+- `onSetItem(callback)` → Listen to item sets/replacements.
+- `onRemoveItem(callback)` → Listen to removals.
+- `onUseItem(callback)` → Listen to item usage.
 
 ---
 
@@ -483,8 +483,8 @@ Returns a **shallow copy** of all listeners for an event type.
 
 Removes unnecessary `null` values, **compacting slots**.
 
-* Preserves item order.
-* Triggers `"remove"` event for cleared slots.
+- Preserves item order.
+- Triggers `"remove"` event for cleared slots.
 
 ---
 
@@ -494,9 +494,9 @@ Removes unnecessary `null` values, **compacting slots**.
 
 Clears **all items** and **event listeners** from the inventory.
 
-* Resets normal and special slots.
-* Clears all registered event listeners (`add`, `remove`, `use`, `set`).
-* Preserves max limits and slot definitions.
+- Resets normal and special slots.
+- Clears all registered event listeners (`add`, `remove`, `use`, `set`).
+- Preserves max limits and slot definitions.
 
 ---
 
@@ -504,8 +504,8 @@ Clears **all items** and **event listeners** from the inventory.
 
 Removes **all registered event listeners** from the inventory.
 
-* Event types affected: `"add"`, `"remove"`, `"use"`, `"set"`.
-* Does not affect any items in inventory.
+- Event types affected: `"add"`, `"remove"`, `"use"`, `"set"`.
+- Does not affect any items in inventory.
 
 ---
 
@@ -513,8 +513,8 @@ Removes **all registered event listeners** from the inventory.
 
 Removes **all items** from the inventory, including normal and special slots.
 
-* Calls `clearItems()` and `clearSpecialItems()` internally.
-* Does not remove slots or event listeners.
+- Calls `clearItems()` and `clearSpecialItems()` internally.
+- Does not remove slots or event listeners.
 
 ---
 
@@ -522,8 +522,8 @@ Removes **all items** from the inventory, including normal and special slots.
 
 Clears all items in **normal inventory slots**.
 
-* Resets the `#items` array to empty.
-* Does not affect special slots or event listeners.
+- Resets the `#items` array to empty.
+- Does not affect special slots or event listeners.
 
 ---
 
@@ -531,8 +531,8 @@ Clears all items in **normal inventory slots**.
 
 Clears all items in **special slots**, without removing the slots themselves.
 
-* Each slot remains defined, but its `item` property is set to `null`.
-* Does not affect normal slots or event listeners.
+- Each slot remains defined, but its `item` property is set to `null`.
+- Does not affect normal slots or event listeners.
 
 ---
 
@@ -542,9 +542,9 @@ Clears all items in **special slots**, without removing the slots themselves.
 
 Adds an item to the inventory, respecting:
 
-* ✅ Stack limits
-* ✅ Metadata equality
-* ✅ Capacity (size, slots, weight)
+- ✅ Stack limits
+- ✅ Metadata equality
+- ✅ Capacity (size, slots, weight)
 
 ```ts
 addItem({
@@ -570,8 +570,8 @@ addItem({
 
 Retrieves item from a slot.
 
-* Returns a **clone** (safe copy).
-* Throws if index is out of bounds.
+- Returns a **clone** (safe copy).
+- Throws if index is out of bounds.
 
 ---
 
@@ -579,10 +579,10 @@ Retrieves item from a slot.
 
 Directly sets or clears an item at a specific slot.
 
-* Validates stack size & registry.
-* Supports `null` for deletion.
-* Triggers `"set"` event.
-* Throws if invalid index or type.
+- Validates stack size & registry.
+- Supports `null` for deletion.
+- Triggers `"set"` event.
+- Throws if invalid index or type.
 
 ---
 
@@ -596,8 +596,8 @@ Shortcut for clearing a slot (`setItem({ item: null })`).
 
 Moves an item from one slot to another.
 
-* Throws if source is empty.
-* Replaces destination if valid.
+- Throws if source is empty.
+- Replaces destination if valid.
 
 ---
 
@@ -613,10 +613,10 @@ removeItem({
 }): boolean
 ```
 
-* ✅ Matches by `id` and optional `metadata`.
-* ✅ Works across both normal slots and special slots.
-* ✅ Triggers `"remove"` events.
-* Returns `true` if fully removed, `false` if not enough items.
+- ✅ Matches by `id` and optional `metadata`.
+- ✅ Works across both normal slots and special slots.
+- ✅ Triggers `"remove"` events.
+- Returns `true` if fully removed, `false` if not enough items.
 
 ---
 
@@ -636,9 +636,9 @@ Creates a **removal callback** for normal or special slots.
 }): (forceSpace?: boolean) => void
 ```
 
-* Decrements item quantity.
-* Clears slot if quantity reaches `0`.
-* Returns a function that executes the removal.
+- Decrements item quantity.
+- Clears slot if quantity reaches `0`.
+- Returns a function that executes the removal.
 
 ---
 
@@ -648,9 +648,9 @@ Uses an item from either a **normal slot** or a **special slot**.
 
 ✨ Behavior:
 
-* Calls the item’s `onUse` callback if defined.
-* Provides a `remove()` function inside the `onUse` context.
-* Triggers the `"use"` event.
+- Calls the item’s `onUse` callback if defined.
+- Provides a `remove()` function inside the `onUse` context.
+- Triggers the `"use"` event.
 
 ⚠️ Throws if the item doesn’t exist.
 
@@ -668,8 +668,8 @@ Checks if a special slot exists.
 
 Gets the item from a special slot.
 
-* Returns `null` if empty.
-* Throws if slot doesn’t exist.
+- Returns `null` if empty.
+- Throws if slot doesn’t exist.
 
 ---
 
@@ -677,7 +677,7 @@ Gets the item from a special slot.
 
 Gets the type/category of a special slot.
 
-* Returns `null` if unrestricted.
+- Returns `null` if unrestricted.
 
 ---
 
@@ -685,9 +685,9 @@ Gets the type/category of a special slot.
 
 Sets or clears an item in a special slot.
 
-* Validates item structure.
-* Ensures registry + weight/space limits.
-* Triggers `"set"` event.
+- Validates item structure.
+- Ensures registry + weight/space limits.
+- Triggers `"set"` event.
 
 ---
 
@@ -715,9 +715,9 @@ Equips an item from the inventory into a special slot.
 
 Unequips an item from a special slot back to the inventory.
 
-* If `quantity` is omitted → unequips the whole stack.
-* Returns `true` if successful, `false` if empty.
-* Throws if invalid quantity.
+- If `quantity` is omitted → unequips the whole stack.
+- Returns `true` if successful, `false` if empty.
+- Throws if invalid quantity.
 
 ---
 
@@ -750,7 +750,7 @@ including **special slots**, excluding `null`s.
 
 Finds items by metadata.
 
-* `filterFn(itemTypeMetadata, itemInstance)` must return `true` to include item.
+- `filterFn(itemTypeMetadata, itemInstance)` must return `true` to include item.
 
 ---
 
@@ -792,12 +792,12 @@ Creates a **deep copy** of the entire inventory.
 
 ✨ Behavior:
 
-* Copies all items, slots, and metadata.
-* The clone is fully independent (changes won’t affect the original).
+- Copies all items, slots, and metadata.
+- The clone is fully independent (changes won’t affect the original).
 
 🔄 Returns:
 
-* A new `TinyInventory` instance.
+- A new `TinyInventory` instance.
 
 ---
 
@@ -807,12 +807,12 @@ Creates a **plain JSON-safe object** representing the current inventory state.
 
 ✨ Behavior:
 
-* Functions (like `onUse`) are **not serialized**.
-* Only item data, slots, and metadata are saved.
+- Functions (like `onUse`) are **not serialized**.
+- Only item data, slots, and metadata are saved.
 
 🔄 Returns:
 
-* A `SerializedInventory` object (safe to `JSON.stringify`).
+- A `SerializedInventory` object (safe to `JSON.stringify`).
 
 ---
 
@@ -820,11 +820,11 @@ Creates a **plain JSON-safe object** representing the current inventory state.
 
 Serializes the inventory into a **JSON string**.
 
-* `space` controls pretty-print indentation (e.g., `2`).
+- `space` controls pretty-print indentation (e.g., `2`).
 
 🔄 Returns:
 
-* A JSON string representing the inventory.
+- A JSON string representing the inventory.
 
 ---
 
@@ -836,15 +836,15 @@ Rebuilds a `TinyInventory` instance from a plain object produced by `toObject()`
 
 ✨ Behavior:
 
-* Requires **item definitions** to already exist in the external registry.
-* Validates schema (`__schema: "TinyInventory"`, `version: 1`).
-* Restores normal slots and special slots.
+- Requires **item definitions** to already exist in the external registry.
+- Validates schema (`__schema: "TinyInventory"`, `version: 1`).
+- Restores normal slots and special slots.
 
 ⚠️ Throws if validation fails or schema is invalid.
 
 🔄 Returns:
 
-* A populated `TinyInventory` instance.
+- A populated `TinyInventory` instance.
 
 ---
 
@@ -854,4 +854,4 @@ Rebuilds a `TinyInventory` from a JSON string produced by `toJSON()`.
 
 🔄 Returns:
 
-* A populated `TinyInventory` instance.
+- A populated `TinyInventory` instance.

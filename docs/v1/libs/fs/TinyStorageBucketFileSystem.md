@@ -44,7 +44,7 @@ The OPFS root is a single, shared namespace. That is fine until you need two of 
 - A **document editor** where each document owns a scratch directory.
 - A **plugin host** where a misbehaving plugin must not read the host's files.
 
-You *could* prefix every path with a directory name. Buckets are better: the browser
+You _could_ prefix every path with a directory name. Buckets are better: the browser
 enforces the boundary, `listBuckets()` enumerates them, and `deleteBucket()` removes one
 atomically.
 
@@ -52,18 +52,18 @@ atomically.
 
 ## ✨ Features
 
-| Feature | Status |
-| --- | --- |
-| 🗂️ Multiple isolated file systems per origin | ✅ |
-| 🔒 Browser-enforced isolation | ✅ |
-| 🧬 Inherits every OPFS primitive | ✅ |
-| 📦 Zero runtime dependencies | ✅ |
-| 🎛️ Per-bucket quota and durability | ✅ |
-| ⏳ Per-bucket expiration | ✅ |
-| 🧪 Trivially mockable | ✅ |
-| 🔐 POSIX permissions | 🧠 Emulated in memory |
-| 🕐 Timestamps | 🧠 Emulated in memory |
-| 🌐 Browser support | ⚠️ Chromium 122+ only |
+| Feature                                      | Status                |
+| -------------------------------------------- | --------------------- |
+| 🗂️ Multiple isolated file systems per origin | ✅                    |
+| 🔒 Browser-enforced isolation                | ✅                    |
+| 🧬 Inherits every OPFS primitive             | ✅                    |
+| 📦 Zero runtime dependencies                 | ✅                    |
+| 🎛️ Per-bucket quota and durability           | ✅                    |
+| ⏳ Per-bucket expiration                     | ✅                    |
+| 🧪 Trivially mockable                        | ✅                    |
+| 🔐 POSIX permissions                         | 🧠 Emulated in memory |
+| 🕐 Timestamps                                | 🧠 Emulated in memory |
+| 🌐 Browser support                           | ⚠️ Chromium 122+ only |
 
 ---
 
@@ -176,22 +176,22 @@ file operation.
 new TinyStorageBucketFileSystem(options?)
 ```
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options.bucket` | `StorageBucketDescriptor` | `{ name: 'tiny-fs' }` | Bucket configuration. |
-| `options.cwd` | `string` | `ROOT_PATH` | Forwarded to `TinyFSCore`. |
-| `options.umask` | `number` | `DEFAULT_UMASK` | Forwarded to `TinyFSCore`. |
-| `options.identity` | `FSIdentity` | `{ uid: 0, gid: 0, groups: [] }` | Forwarded to `TinyFSCore`. |
+| Option             | Type                      | Default                          | Description                |
+| ------------------ | ------------------------- | -------------------------------- | -------------------------- |
+| `options.bucket`   | `StorageBucketDescriptor` | `{ name: 'tiny-fs' }`            | Bucket configuration.      |
+| `options.cwd`      | `string`                  | `ROOT_PATH`                      | Forwarded to `TinyFSCore`. |
+| `options.umask`    | `number`                  | `DEFAULT_UMASK`                  | Forwarded to `TinyFSCore`. |
+| `options.identity` | `FSIdentity`              | `{ uid: 0, gid: 0, groups: [] }` | Forwarded to `TinyFSCore`. |
 
 #### `StorageBucketDescriptor`
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `name` | `string` | Bucket name. Must be a non-empty string. Defaults to `'tiny-fs'`. |
-| `durability` | `'strict' \| 'relaxed'` | Persistence guarantee requested from the browser. |
-| `persisted` | `boolean` | Whether the bucket should survive eviction. |
-| `quota` | `number` | Maximum number of bytes the bucket may use. Must be a non-negative integer. |
-| `expires` | `number` | Unix timestamp, in milliseconds, after which the bucket may be cleared. Must be a non-negative integer. |
+| Property     | Type                    | Description                                                                                             |
+| ------------ | ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `name`       | `string`                | Bucket name. Must be a non-empty string. Defaults to `'tiny-fs'`.                                       |
+| `durability` | `'strict' \| 'relaxed'` | Persistence guarantee requested from the browser.                                                       |
+| `persisted`  | `boolean`               | Whether the bucket should survive eviction.                                                             |
+| `quota`      | `number`                | Maximum number of bytes the bucket may use. Must be a non-negative integer.                             |
+| `expires`    | `number`                | Unix timestamp, in milliseconds, after which the bucket may be cleared. Must be a non-negative integer. |
 
 ```javascript
 const fs = new TinyStorageBucketFileSystem({
@@ -231,8 +231,8 @@ Returns `true` when `navigator.storageBuckets` is a non-null object.
 
 Lists the names of every storage bucket owned by the origin.
 
-| Returns | Description |
-| --- | --- |
+| Returns             | Description       |
+| ------------------- | ----------------- |
 | `Promise<string[]>` | The bucket names. |
 
 **Throws:** `Error` with `code: 'ENOSYS'` when the API is unavailable.
@@ -248,12 +248,12 @@ console.log(names); // ["tiny-fs", "workspace-42"]
 
 Deletes a storage bucket owned by the origin.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `name` | `string` | Name of the bucket to delete. |
+| Parameter | Type     | Description                   |
+| --------- | -------- | ----------------------------- |
+| `name`    | `string` | Name of the bucket to delete. |
 
-| Returns | Description |
-| --- | --- |
+| Returns            | Description                     |
+| ------------------ | ------------------------------- |
 | `Promise<boolean>` | `true` when the bucket existed. |
 
 **Throws:**
@@ -299,32 +299,32 @@ See the [OPFS documentation](./TinyOPFSFileSystem.md) for the full reference.
 
 ## 📊 Compatibility Matrix
 
-| `node:fs/promises` method | Status | Notes |
-| --- | --- | --- |
-| `readFile` | ✅ Native | Scoped to the bucket. |
-| `writeFile` | ✅ Native | Scoped to the bucket. |
-| `readdir` | ✅ Native | Sorted by name. |
-| `mkdir` | ✅ Native | |
-| `rm` / `rmdir` / `unlink` | ✅ Native | |
-| `copyFile` | ✅ Native | Buffered in memory. |
-| `stat` / `lstat` | ✅ Native | Directory mtime is not stable. |
-| `rename` | ⚠️ Emulated | Copy + delete, not atomic. |
-| `truncate` | ⚠️ Emulated | Read + write. |
-| `access` | ⚠️ Emulated | Uses the in-memory identity. |
-| `realpath` | ⚠️ Emulated | String normalisation only. |
-| `open` | ⚠️ Emulated | Returns a `FileHandle`. |
-| `chmod` / `chown` / `utimes` | 🧠 In-memory | Lost on reload. |
-| `symlink` / `readlink` | ❌ Unsupported | OPFS has no symlinks. |
+| `node:fs/promises` method    | Status         | Notes                          |
+| ---------------------------- | -------------- | ------------------------------ |
+| `readFile`                   | ✅ Native      | Scoped to the bucket.          |
+| `writeFile`                  | ✅ Native      | Scoped to the bucket.          |
+| `readdir`                    | ✅ Native      | Sorted by name.                |
+| `mkdir`                      | ✅ Native      |                                |
+| `rm` / `rmdir` / `unlink`    | ✅ Native      |                                |
+| `copyFile`                   | ✅ Native      | Buffered in memory.            |
+| `stat` / `lstat`             | ✅ Native      | Directory mtime is not stable. |
+| `rename`                     | ⚠️ Emulated    | Copy + delete, not atomic.     |
+| `truncate`                   | ⚠️ Emulated    | Read + write.                  |
+| `access`                     | ⚠️ Emulated    | Uses the in-memory identity.   |
+| `realpath`                   | ⚠️ Emulated    | String normalisation only.     |
+| `open`                       | ⚠️ Emulated    | Returns a `FileHandle`.        |
+| `chmod` / `chown` / `utimes` | 🧠 In-memory   | Lost on reload.                |
+| `symlink` / `readlink`       | ❌ Unsupported | OPFS has no symlinks.          |
 
 ---
 
 ## 🚨 Error Codes
 
-| Code | Thrown by | Meaning |
-| --- | --- | --- |
-| `ENOSYS` | `_resolveRoot`, `listBuckets`, `deleteBucket` | The Storage Buckets API is unavailable. |
-| `TypeError` | Constructor, `deleteBucket` | A member has the wrong type. |
-| `RangeError` | Constructor | `quota` or `expires` is negative. |
+| Code         | Thrown by                                     | Meaning                                 |
+| ------------ | --------------------------------------------- | --------------------------------------- |
+| `ENOSYS`     | `_resolveRoot`, `listBuckets`, `deleteBucket` | The Storage Buckets API is unavailable. |
+| `TypeError`  | Constructor, `deleteBucket`                   | A member has the wrong type.            |
+| `RangeError` | Constructor                                   | `quota` or `expires` is negative.       |
 
 Every other error code is inherited from `TinyOPFSFileSystem`. See the
 [OPFS error reference](./TinyOPFSFileSystem.md#-error-codes).
@@ -337,36 +337,36 @@ Read this section before you file a bug.
 
 ### 🔴 Data integrity
 
-| # | Location | Behaviour |
-| --- | --- | --- |
-| 1 | `deleteBucket` | **No guard against deleting the bucket in use.** The cached `#bucketRoot` becomes a stale handle. Subsequent reads throw a `DOMException`, not a `FileSystemError`. |
-| 2 | `_resolveRoot` | **The bucket is opened once and cached.** Calling `deleteBucket(name)` and then reusing the instance does **not** recreate the bucket. |
-| 3 | `_resolveRoot` | **The `root` option is silently ignored.** `TinyOPFSFileSystem` accepts `options.root`, but this class overrides `_resolveRoot` without calling `super._resolveRoot()`. Passing both `root` and `bucket` discards `root`. |
+| #   | Location       | Behaviour                                                                                                                                                                                                                 |
+| --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `deleteBucket` | **No guard against deleting the bucket in use.** The cached `#bucketRoot` becomes a stale handle. Subsequent reads throw a `DOMException`, not a `FileSystemError`.                                                       |
+| 2   | `_resolveRoot` | **The bucket is opened once and cached.** Calling `deleteBucket(name)` and then reusing the instance does **not** recreate the bucket.                                                                                    |
+| 3   | `_resolveRoot` | **The `root` option is silently ignored.** `TinyOPFSFileSystem` accepts `options.root`, but this class overrides `_resolveRoot` without calling `super._resolveRoot()`. Passing both `root` and `bucket` discards `root`. |
 
 ### 🟡 API surface
 
-| # | Location | Behaviour |
-| --- | --- | --- |
-| 4 | `deleteBucket` | **The `name` check runs before the support check.** On an unsupported browser, `deleteBucket('')` throws `TypeError` instead of `ENOSYS`. |
-| 5 | `listBuckets` | **The syscall name is `'keys'`**, not `'listBuckets'`. The error message reads `keys() is not implemented`. |
-| 6 | `isSupported` | **Only checks for the object**, not its methods. A partial polyfill passes and fails later. |
-| 7 | `bucketName` | **Read-only.** No setter. Construct a new instance to change buckets. |
-| 8 | `assertBucketDescriptor` | **Not exported.** It cannot be unit-tested in isolation. |
+| #   | Location                 | Behaviour                                                                                                                                 |
+| --- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 4   | `deleteBucket`           | **The `name` check runs before the support check.** On an unsupported browser, `deleteBucket('')` throws `TypeError` instead of `ENOSYS`. |
+| 5   | `listBuckets`            | **The syscall name is `'keys'`**, not `'listBuckets'`. The error message reads `keys() is not implemented`.                               |
+| 6   | `isSupported`            | **Only checks for the object**, not its methods. A partial polyfill passes and fails later.                                               |
+| 7   | `bucketName`             | **Read-only.** No setter. Construct a new instance to change buckets.                                                                     |
+| 8   | `assertBucketDescriptor` | **Not exported.** It cannot be unit-tested in isolation.                                                                                  |
 
 ### 🟠 Validation
 
-| # | Location | Behaviour |
-| --- | --- | --- |
-| 9 | `assertBucketDescriptor` | **The bucket name is not sanitised.** `'../etc'` and `'a/b'` are accepted. The browser may reject them later. |
-| 10 | `assertBucketDescriptor` | **`quota` and `expires` have no upper bound.** `Number.MAX_SAFE_INTEGER` is accepted. |
-| 11 | `assertBucketDescriptor` | **`expires: 0` is accepted.** A timestamp of `0` is in the past, so the bucket may be cleared immediately. |
-| 12 | `assertBucketDescriptor` | **`undefined` members are forwarded** to `navigator.storageBuckets.open()`. Harmless today, but it relies on the browser ignoring them. |
+| #   | Location                 | Behaviour                                                                                                                               |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 9   | `assertBucketDescriptor` | **The bucket name is not sanitised.** `'../etc'` and `'a/b'` are accepted. The browser may reject them later.                           |
+| 10  | `assertBucketDescriptor` | **`quota` and `expires` have no upper bound.** `Number.MAX_SAFE_INTEGER` is accepted.                                                   |
+| 11  | `assertBucketDescriptor` | **`expires: 0` is accepted.** A timestamp of `0` is in the past, so the bucket may be cleared immediately.                              |
+| 12  | `assertBucketDescriptor` | **`undefined` members are forwarded** to `navigator.storageBuckets.open()`. Harmless today, but it relies on the browser ignoring them. |
 
 ### 🔵 Inherited
 
-| # | Location | Behaviour |
-| --- | --- | --- |
-| 13 | Every hook | **All 18 divergences from `TinyOPFSFileSystem` apply.** See the [OPFS documentation](./TinyOPFSFileSystem.md#-known-divergences-and-gotchas). |
+| #   | Location   | Behaviour                                                                                                                                     |
+| --- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 13  | Every hook | **All 18 divergences from `TinyOPFSFileSystem` apply.** See the [OPFS documentation](./TinyOPFSFileSystem.md#-known-divergences-and-gotchas). |
 
 ---
 
@@ -399,7 +399,7 @@ const names = await fs.readdir('/projects');
 await fs.rm('/projects', { recursive: true, force: true });
 
 // ─── Bucket management ────────────────────────────────────────────────
-fs.bucketName;                                          // "workspace-42"
-await TinyStorageBucketFileSystem.listBuckets();        // ["workspace-42"]
-await TinyStorageBucketFileSystem.deleteBucket('old');  // true
+fs.bucketName; // "workspace-42"
+await TinyStorageBucketFileSystem.listBuckets(); // ["workspace-42"]
+await TinyStorageBucketFileSystem.deleteBucket('old'); // true
 ```

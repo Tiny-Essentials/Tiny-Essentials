@@ -9,5 +9,4 @@ These illustrations were created by providing prompts to the AI, which then gene
 
 ---
 
-> *“Illustrations generated with ❤️ by AI.”*
-
+> _“Illustrations generated with ❤️ by AI.”_

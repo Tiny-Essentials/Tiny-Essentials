@@ -40,12 +40,12 @@
 
 Professional and flexible i18n manager with dual mode (local/file), regex-based keys, and function-based entries for advanced rendering.
 
-* **Mode `"local"`**: in-memory resources (Node + Browser).
-* **Mode `"file"`**: JSON files on disk via fs/path (Node only).
-* Keeps only default + selected locale in memory.
-* Selected locale overrides default; fallback resolves to default.
-* Supports string entries, regex pattern entries, and function-backed entries.
-* Safe: no dynamic code eval from files; functions in file mode are referenced by name (`$fn`).
+- **Mode `"local"`**: in-memory resources (Node + Browser).
+- **Mode `"file"`**: JSON files on disk via fs/path (Node only).
+- Keeps only default + selected locale in memory.
+- Selected locale overrides default; fallback resolves to default.
+- Supports string entries, regex pattern entries, and function-backed entries.
+- Safe: no dynamic code eval from files; functions in file mode are referenced by name (`$fn`).
 
 ---
 
@@ -65,8 +65,8 @@ Merges multiple JSON locale files into a single file for TinyI18 usage (file mod
 
 **Throws:**
 
-* `TypeError` → if arguments are invalid.
-* `Error` → if file reading or writing fails.
+- `TypeError` → if arguments are invalid.
+- `Error` → if file reading or writing fails.
 
 **Example Usage:**
 
@@ -86,7 +86,7 @@ await TinyI18.mergeLocaleFiles({
 
 Indicates whether the instance has been destroyed.
 
-* **Type:** `boolean`
+- **Type:** `boolean`
 
 ---
 
@@ -94,7 +94,7 @@ Indicates whether the instance has been destroyed.
 
 The currently selected locale, or `null` if only the default locale is active.
 
-* **Type:** `LocaleCode | null`
+- **Type:** `LocaleCode | null`
 
 ---
 
@@ -102,7 +102,7 @@ The currently selected locale, or `null` if only the default locale is active.
 
 The default locale code chosen at construction. Always kept in memory as a fallback.
 
-* **Type:** `LocaleCode`
+- **Type:** `LocaleCode`
 
 ---
 
@@ -110,11 +110,11 @@ The default locale code chosen at construction. Always kept in memory as a fallb
 
 The current operating mode of this instance:
 
-* `"local"` → all translations managed in memory.
+- `"local"` → all translations managed in memory.
 
-* `"file"` → translations loaded from JSON files.
+- `"file"` → translations loaded from JSON files.
 
-* **Type:** `ModeTypes`
+- **Type:** `ModeTypes`
 
 ---
 
@@ -122,11 +122,11 @@ The current operating mode of this instance:
 
 Whether strict mode is enabled.
 
-* `true` → Missing keys, invalid regex, or helper errors throw exceptions.
+- `true` → Missing keys, invalid regex, or helper errors throw exceptions.
 
-* `false` → Failures are ignored silently, returning fallback values.
+- `false` → Failures are ignored silently, returning fallback values.
 
-* **Type:** `boolean`
+- **Type:** `boolean`
 
 ---
 
@@ -134,7 +134,7 @@ Whether strict mode is enabled.
 
 Whether null results are accepted when a translation is missing.
 
-* **Type:** `boolean`
+- **Type:** `boolean`
 
 ---
 
@@ -142,11 +142,11 @@ Whether null results are accepted when a translation is missing.
 
 Base directory path used in `"file"` mode to locate locale JSON files.
 
-* `"local"` mode → always `null`
+- `"local"` mode → always `null`
 
-* `"file"` mode → root folder passed to the constructor
+- `"file"` mode → root folder passed to the constructor
 
-* **Type:** `string | null`
+- **Type:** `string | null`
 
 ---
 
@@ -154,8 +154,8 @@ Base directory path used in `"file"` mode to locate locale JSON files.
 
 Returns basic stats for debugging/memory insights.
 
-* **Type:** `StatLocale[]`
-* **Example:**
+- **Type:** `StatLocale[]`
+- **Example:**
 
 ```js
 console.log(i18.stats);
@@ -171,7 +171,7 @@ console.log(i18.stats);
 
 Deep-cloned view of string tables (Map → Object). Preserves strings, `$fn` objects, and functions.
 
-* **Type:** `Record<string, Dict>`
+- **Type:** `Record<string, Dict>`
 
 ---
 
@@ -179,7 +179,7 @@ Deep-cloned view of string tables (Map → Object). Preserves strings, `$fn` obj
 
 Deep-cloned view of regex pattern tables (Map → Object). Recreates `RegExp` objects to avoid mutation.
 
-* **Type:** `Record<string, PatternEntry[]>`
+- **Type:** `Record<string, PatternEntry[]>`
 
 ---
 
@@ -187,7 +187,7 @@ Deep-cloned view of regex pattern tables (Map → Object). Recreates `RegExp` ob
 
 Deep-cloned view of registered helper functions (Map → Object). Functions are referenced (cannot deep-clone functions).
 
-* **Type:** `Record<string, HelperCallback>`
+- **Type:** `Record<string, HelperCallback>`
 
 ---
 
@@ -195,7 +195,7 @@ Deep-cloned view of registered helper functions (Map → Object). Functions are 
 
 Deep-cloned view of compiled regex cache (Map → Object). Recreates `RegExp` objects to avoid mutation.
 
-* **Type:** `Record<string, RegExp>`
+- **Type:** `Record<string, RegExp>`
 
 ---
 
@@ -209,9 +209,9 @@ Deep-cloned view of compiled regex cache (Map → Object). Recreates `RegExp` ob
 
 Deep clones a value for internal use.
 
-* Strings, numbers, and functions → returned as-is
-* Objects/arrays → recursively cloned
-* `RegExp` → cloned
+- Strings, numbers, and functions → returned as-is
+- Objects/arrays → recursively cloned
+- `RegExp` → cloned
 
 **Parameters:**
 
@@ -243,8 +243,8 @@ Resolves a key exactly in the provided locale order.
 
 **Parameters:**
 
-| Name   | Type     | Description                               |
-| ------- | -------- | ----------------------------------------- |
+| Name    | Type       | Description                    |
+| ------- | ---------- | ------------------------------ |
 | `order` | `string[]` | Array of locale codes to check |
 | `key`   | `string`   | Exact key to look up           |
 
@@ -258,10 +258,10 @@ Resolves a key by matching regex patterns in locale tables.
 
 **Parameters:**
 
-| Name               | Type     | Description                               |
-| ------------------ | -------- | ----------------------------------------- |
-| `order`            | `string[]` | Array of locale codes to check |
-| `key`              | `string`   | Input string to test against regex patterns |
+| Name    | Type       | Description                                 |
+| ------- | ---------- | ------------------------------------------- |
+| `order` | `string[]` | Array of locale codes to check              |
+| `key`   | `string`   | Input string to test against regex patterns |
 
 **Returns:** `any` – Value associated with matched pattern, or `undefined`
 
@@ -273,16 +273,16 @@ Converts a raw translation entry into a final string for display.
 
 **Value can be:**
 
-* String
-* Function `(params, helpers) => any`
-* `{ $fn: string, args?: any }` (file mode placeholder)
+- String
+- Function `(params, helpers) => any`
+- `{ $fn: string, args?: any }` (file mode placeholder)
 
 **Parameters:**
 
-| Name     | Type                                                  | Description                           |
-| -------- | ----------------------------------------------------- | ------------------------------------- |
-| `value`  | `string \| HelperCallback \| { $fn: string; args?: any }` | Raw translation entry.            |
-| `params` | `Dict`                                                | Optional parameters for interpolation. |
+| Name     | Type                                                      | Description                            |
+| -------- | --------------------------------------------------------- | -------------------------------------- |
+| `value`  | `string \| HelperCallback \| { $fn: string; args?: any }` | Raw translation entry.                 |
+| `params` | `Dict`                                                    | Optional parameters for interpolation. |
 
 **Returns:** `string` – Materialized result
 
@@ -294,10 +294,10 @@ Interpolates `{named}` placeholders in a string using given parameters.
 
 **Parameters:**
 
-| Name       | Type         | Description                                |
-| ---------- | ------------ | ------------------------------------------ |
-| `template` | `string`     | Template string with placeholders |
-| `params`   | `Dict`       | Values to interpolate             |
+| Name       | Type     | Description                       |
+| ---------- | -------- | --------------------------------- |
+| `template` | `string` | Template string with placeholders |
+| `params`   | `Dict`   | Values to interpolate             |
 
 **Returns:** `string` – Interpolated string
 
@@ -309,9 +309,9 @@ Safely retrieves a nested property using dot notation.
 
 **Parameters:**
 
-| Name   | Type  | Description                               |
-| ------ | ----- | ----------------------------------------- |
-| `obj`  | `Dict` | Object to retrieve from              |
+| Name   | Type     | Description                          |
+| ------ | -------- | ------------------------------------ |
+| `obj`  | `Dict`   | Object to retrieve from              |
 | `path` | `string` | Dot-separated path (e.g., `"a.b.c"`) |
 
 **Returns:** `any` – Value at path or `undefined`
@@ -324,8 +324,8 @@ Provides a read-only facade for safely accessing registered helpers.
 
 **Returns:** `HelpersReadonly<any, any>` – Safe helper access with:
 
-* `has(name)` → check if helper exists
-* `call(name, arg, extras)` → invoke helper safely
+- `has(name)` → check if helper exists
+- `call(name, arg, extras)` → invoke helper safely
 
 ---
 
@@ -350,9 +350,9 @@ Removes a previously loaded locale from memory (except default).
 
 **Parameters:**
 
-| Name     | Type     | Description                 |
-| -------- | -------- | --------------------------- |
-| `locale` | `string` | Locale code                 |
+| Name     | Type     | Description |
+| -------- | -------- | ----------- |
+| `locale` | `string` | Locale code |
 
 ---
 
@@ -364,13 +364,13 @@ Loads a locale JSON file and flattens it into internal maps (file mode only).
 
 **Behavior:**
 
-* Dot-flattens nested keys
-* Compiles `$pattern` entries into RegExp
-* Preserves `$fn` references for later resolution via helpers
+- Dot-flattens nested keys
+- Compiles `$pattern` entries into RegExp
+- Preserves `$fn` references for later resolution via helpers
 
 **Parameters:**
 
-| Name     | Type         | Description |
+| Name     | Type         | Description         |
 | -------- | ------------ | ------------------- |
 | `locale` | `LocaleCode` | Locale code to load |
 
@@ -385,7 +385,7 @@ Strict mode → throws on invalid regex; otherwise returns a never-matching rege
 
 **Parameters:**
 
-| Name  | Type     | Description |
+| Name  | Type     | Description                    |
 | ----- | -------- | ------------------------------ |
 | `src` | `string` | Regex source string (no flags) |
 
@@ -397,14 +397,14 @@ Strict mode → throws on invalid regex; otherwise returns a never-matching rege
 
 Normalizes a JSON value from file mode into internal representation.
 
-* `string` → returned as-is
-* `{ $fn: string, args?: any }` → preserved for helper resolution
+- `string` → returned as-is
+- `{ $fn: string, args?: any }` → preserved for helper resolution
 
 **Parameters:**
 
-| Name | Type | Description |                |
-| ---- | ---- | -------------- | -------------- |
-| `v`  | `string | FileValue` | Raw JSON value |
+| Name | Type    | Description |                |
+| ---- | ------- | ----------- | -------------- |
+| `v`  | `string | FileValue`  | Raw JSON value |
 
 **Returns:** `string | { $fn: string; args?: any }`
 
@@ -418,17 +418,17 @@ Creates a new TinyI18 instance for managing localized strings and patterns.
 
 **Modes Supported:**
 
-* `"local"` → loads translations from provided objects
-* `"file"` → loads translations from JSON files on demand
+- `"local"` → loads translations from provided objects
+- `"file"` → loads translations from JSON files on demand
 
 **Notes:**
 
-* Ensures default locale is always initialized
-* `basePath` is required in `"file"` mode
+- Ensures default locale is always initialized
+- `basePath` is required in `"file"` mode
 
 **Parameters:**
 
-| Name      | Type             | Description             |
+| Name      | Type             | Description          |
 | --------- | ---------------- | -------------------- |
 | `options` | `TinyI18Options` | Configuration object |
 
@@ -438,8 +438,8 @@ Creates a new TinyI18 instance for managing localized strings and patterns.
 
 Clears the internal regex cache.
 
-* Avoids recompiling frequently used patterns
-* Always managed via API, not direct access
+- Avoids recompiling frequently used patterns
+- Always managed via API, not direct access
 
 **Returns:** `void`
 
@@ -451,10 +451,10 @@ Registers a helper function for function-based entries or `$fn` references.
 
 **Parameters:**
 
-| Name   | Type     | Description         |
-| ------ | -------- | -------------------- |
-| `name` | `string` | Helper function name |
-| `fn` | `HelperCallback` | Callback function    |
+| Name   | Type             | Description          |
+| ------ | ---------------- | -------------------- |
+| `name` | `string`         | Helper function name |
+| `fn`   | `HelperCallback` | Callback function    |
 
 ---
 
@@ -464,8 +464,8 @@ Removes a previously registered helper function.
 
 **Parameters:**
 
-| Name     | Type     | Description |
-| -------- | -------- | ------------------------ |
+| Name   | Type     | Description                  |
+| ------ | -------- | ---------------------------- |
 | `name` | `string` | Name of the helper to remove |
 
 **Returns:** `boolean` – `true` if the helper was removed, `false` if it was not found
@@ -478,9 +478,9 @@ Loads or updates a locale data in-memory (local mode only).
 
 **Parameters:**
 
-| Name     | Type     | Description |
-| -------- | -------- | ---------------- |
-| `locale` | `LocaleCode` | Locale code |
+| Name     | Type         | Description      |
+| -------- | ------------ | ---------------- |
+| `locale` | `LocaleCode` | Locale code      |
 | `data`   | `Dict`       | Translation data |
 
 ---
@@ -489,8 +489,8 @@ Loads or updates a locale data in-memory (local mode only).
 
 Sets the currently selected locale. In file mode, loads from disk.
 
-* Keeps only the default + selected locale in memory
-* Unloads previous selected locale
+- Keeps only the default + selected locale in memory
+- Unloads previous selected locale
 
 **Parameters:**
 
@@ -512,9 +512,9 @@ Resolves a translation by **exact key**.
 
 | Name      | Type             | Description                                      |
 | --------- | ---------------- | ------------------------------------------------ |
-| `key`     | `string`         | Translation key (dot.notation) |
+| `key`     | `string`         | Translation key (dot.notation)                   |
 | `params`  | `Dict`           | Optional parameters for interpolation or helpers |
-| `options` | `ResolveOptions` | Optional resolution overrides |
+| `options` | `ResolveOptions` | Optional resolution overrides                    |
 
 **Returns:** `any` – Usually `string`, but may be HTMLElement, DocumentFragment, or helper return type
 
@@ -526,14 +526,14 @@ Resolves a translation by **exact key**.
 
 Resolves a translation by **regex pattern match**.
 
-* Returns first matching entry if multiple patterns exist
+- Returns first matching entry if multiple patterns exist
 
 **Parameters:**
 
-| Name     | Type     | Description                                      |
-| -------- | -------- | ------------------------------------------------ |
-| `key`     | `string` | Input string to match against regex patterns |
-| `options` | `ResolveOptions` | Optional resolution overrides |
+| Name      | Type             | Description                                  |
+| --------- | ---------------- | -------------------------------------------- |
+| `key`     | `string`         | Input string to match against regex patterns |
+| `options` | `ResolveOptions` | Optional resolution overrides                |
 
 **Returns:** `any` – Translation value
 
@@ -545,8 +545,8 @@ Resolves a translation by **regex pattern match**.
 
 Clears all loaded locales except the default.
 
-* Selected locale becomes `null`
-* In file mode, non-default locales are unloaded
+- Selected locale becomes `null`
+- In file mode, non-default locales are unloaded
 
 ---
 
@@ -556,7 +556,7 @@ Returns statistics for a specific locale.
 
 **Parameters:**
 
-| Name     | Type     | Description |
+| Name     | Type     | Description            |
 | -------- | -------- | ---------------------- |
 | `locale` | `string` | Locale code to inspect |
 

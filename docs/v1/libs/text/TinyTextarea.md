@@ -22,11 +22,11 @@ A lightweight JavaScript utility for automatically resizing `<textarea>` element
 
 ## 📦 Features
 
-* 🔁 **Auto-resizing**: Grows or shrinks with the content
-* 🚫 **No scrollbars** (until limit): Prevents `overflow-y` unless needed
-* 🔧 **Configurable**: Set `maxRows`, `extraHeight`, and hooks
-* 📡 **Live events**: Hooks for `onInput` and `onResize`
-* 🧼 **Clean lifecycle**: Includes `.refresh()` and `.destroy()`
+- 🔁 **Auto-resizing**: Grows or shrinks with the content
+- 🚫 **No scrollbars** (until limit): Prevents `overflow-y` unless needed
+- 🔧 **Configurable**: Set `maxRows`, `extraHeight`, and hooks
+- 📡 **Live events**: Hooks for `onInput` and `onResize`
+- 🧼 **Clean lifecycle**: Includes `.refresh()` and `.destroy()`
 
 ---
 
@@ -64,7 +64,7 @@ new TinyTextarea(textarea, options?);
 | Name                  | Type                          | Description                                           |
 | --------------------- | ----------------------------- | ----------------------------------------------------- |
 | `textarea`            | `HTMLTextAreaElement`         | The `<textarea>` element to be managed.               |
-| `options`             | `Object` *(optional)*         | Configuration options.                                |
+| `options`             | `Object` _(optional)_         | Configuration options.                                |
 | `options.maxRows`     | `number`                      | Max number of visible rows before scrollbars appear.  |
 | `options.extraHeight` | `number`                      | Extra height (in px) to add on top of computed value. |
 | `options.onResize`    | `(info: OnInputInfo) => void` | Called when number of visible rows changes.           |
@@ -155,13 +155,13 @@ Whenever `onResize` or `onInput` is triggered, the following object is passed:
 
 ```ts
 {
-  breakLines: number;    // Total number of '\n' in the textarea
-  height: number;        // Final computed height (px)
-  scrollHeight: number;  // Natural scrollHeight of textarea
-  maxHeight: number;     // Max height before scrollbars show
-  lineHeight: number;    // Height of one line of text
-  maxRows: number;       // Maximum number of visible rows allowed
-  rows: number;          // Final calculated number of rows used
+  breakLines: number; // Total number of '\n' in the textarea
+  height: number; // Final computed height (px)
+  scrollHeight: number; // Natural scrollHeight of textarea
+  maxHeight: number; // Max height before scrollbars show
+  lineHeight: number; // Height of one line of text
+  maxRows: number; // Maximum number of visible rows allowed
+  rows: number; // Final calculated number of rows used
 }
 ```
 

@@ -68,24 +68,24 @@ Can be used to export/import or clone bars.
 
 ### Overview
 
-* The bar decreases over time according to **defined factors**.
-* Each factor has an `amount` and a `multiplier`.
-* Tracks two values:
+- The bar decreases over time according to **defined factors**.
+- Each factor has an `amount` and a `multiplier`.
+- Tracks two values:
 
-  * `currentValue` → cannot go below zero.
-  * `infiniteValue` → can decrease infinitely into negative numbers.
+  - `currentValue` → cannot go below zero.
+  - `infiniteValue` → can decrease infinitely into negative numbers.
 
 ---
 
 ### Constructor
 
 ```ts
-constructor(maxValue = 100, baseDecay = 1, baseDecayMulti = 1)
+constructor((maxValue = 100), (baseDecay = 1), (baseDecayMulti = 1));
 ```
 
-* `maxValue` – Maximum bar value (default `100`)
-* `baseDecay` – Base decay per tick (default `1`)
-* `baseDecayMulti` – Multiplier for base decay (default `1`)
+- `maxValue` – Maximum bar value (default `100`)
+- `baseDecay` – Base decay per tick (default `1`)
+- `baseDecayMulti` – Multiplier for base decay (default `1`)
 
 **Example:**
 
@@ -124,7 +124,7 @@ Get a specific factor by key.
 Throws an error if the factor does not exist.
 
 ```js
-bar.getFactor("main");
+bar.getFactor('main');
 ```
 
 ---
@@ -134,7 +134,7 @@ bar.getFactor("main");
 Check if a factor exists by key.
 
 ```js
-bar.hasFactor("main"); // true or false
+bar.hasFactor('main'); // true or false
 ```
 
 ---
@@ -144,7 +144,7 @@ bar.hasFactor("main"); // true or false
 Add or update a decay factor.
 
 ```js
-bar.setFactor("hunger", 2, 1.2);
+bar.setFactor('hunger', 2, 1.2);
 ```
 
 ---
@@ -154,7 +154,7 @@ bar.setFactor("hunger", 2, 1.2);
 Remove a factor by key.
 
 ```js
-bar.removeFactor("hunger");
+bar.removeFactor('hunger');
 ```
 
 ---
@@ -167,6 +167,7 @@ Execute one tick of decay using all active factors.
 const result = bar.tick();
 console.log(result.remainingValue);
 ```
+
 ---
 
 #### ⏱️ `tickWithTempFactor(tempFactor): TickResult`
@@ -231,8 +232,8 @@ bar.clearFactors();
 const bar = new TinyNeedBar(100, 2, 1.5);
 
 // Add extra factors
-bar.setFactor("energy", 1, 1.2);
-bar.setFactor("fun", 0.5, 1);
+bar.setFactor('energy', 1, 1.2);
+bar.setFactor('fun', 0.5, 1);
 
 // Tick simulation
 setInterval(() => {
@@ -252,7 +253,7 @@ const clone = bar.clone();
 
 ### 🎨 Notes
 
-* Designed for simulation & testing.
-* Can handle multiple independent decay factors.
-* `infiniteValue` is useful for simulations that allow negative overflow.
-* Fully serializable for state saving/loading.
+- Designed for simulation & testing.
+- Can handle multiple independent decay factors.
+- `infiniteValue` is useful for simulations that allow negative overflow.
+- Fully serializable for state saving/loading.

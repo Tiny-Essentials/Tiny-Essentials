@@ -38,9 +38,9 @@ Represents the structure of a user object used in the leveling system.
 
 ```ts
 {
-  exp: number;       // Current experience points of the user
-  level: number;     // Current level of the user
-  totalExp: number;  // Total accumulated experience
+  exp: number; // Current experience points of the user
+  level: number; // Current level of the user
+  totalExp: number; // Total accumulated experience
 }
 ```
 
@@ -56,8 +56,8 @@ Handles experience logic, leveling up/down, validation, and XP generation.
 new TinyLevelUp(giveExp: number, expLevel: number)
 ```
 
-* `giveExp`: Base XP value for random XP generation 🎲
-* `expLevel`: Base XP required per level up 🔺
+- `giveExp`: Base XP value for random XP generation 🎲
+- `expLevel`: Base XP required per level up 🔺
 
 ---
 
@@ -83,7 +83,7 @@ validateUser(user: UserEditor): void
 
 🚨 Throws if:
 
-* `exp`, `level`, or `totalExp` are not valid numbers.
+- `exp`, `level`, or `totalExp` are not valid numbers.
 
 ---
 
@@ -125,8 +125,8 @@ Validates and adjusts user level based on current XP.
 expValidator(user: UserEditor): UserEditor
 ```
 
-* Levels up/down the user if needed.
-* Applies "extra" XP appropriately.
+- Levels up/down the user if needed.
+- Applies "extra" XP appropriately.
 
 ---
 
@@ -193,8 +193,8 @@ give(
 ): UserEditor
 ```
 
-* `type = 'add'`: Adds generated XP + extra
-* `type = 'extra'`: Adds only extra
+- `type = 'add'`: Adds generated XP + extra
+- `type = 'extra'`: Adds only extra
 
 ---
 
@@ -211,8 +211,8 @@ remove(
 ): UserEditor
 ```
 
-* `type = 'add'`: Removes generated XP + extra
-* `type = 'extra'`: Removes only extra
+- `type = 'add'`: Removes generated XP + extra
+- `type = 'extra'`: Removes only extra
 
 ---
 
@@ -225,19 +225,19 @@ Calculates how much experience is missing for the user to reach the next level.
 
 **Parameters:**
 
-* `user` (UserEditor) — The user object containing experience and level properties.
+- `user` (UserEditor) — The user object containing experience and level properties.
 
 ---
 
 **Returns:**
 
-* `number` — The amount of experience points still needed to level up.
+- `number` — The amount of experience points still needed to level up.
 
 ---
 
 **Throws:**
 
-* `Error` — If any property (`exp`, `level`, or `totalExp`) in the `user` object is not a valid number. ⚠️
+- `Error` — If any property (`exp`, `level`, or `totalExp`) in the `user` object is not a valid number. ⚠️
 
 ---
 
@@ -269,6 +269,6 @@ console.log(user.level);
 
 ## 💬 Notes
 
-* All methods throw if invalid values are passed ❗
-* You can use `isValidUser()` for safe checks without exceptions 🛡️
-* This system is deterministic and extendable!
+- All methods throw if invalid values are passed ❗
+- You can use `isValidUser()` for safe checks without exceptions 🛡️
+- This system is deterministic and extendable!

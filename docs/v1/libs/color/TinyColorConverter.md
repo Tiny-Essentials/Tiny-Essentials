@@ -49,11 +49,11 @@ A JavaScript class for **color conversion and manipulation** between Hex, RGB(A)
 
 ## 📦 Features
 
-* Convert between Hex, RGB, RGBA, HSL, HSLA, and integers
-* Parse various color input formats
-* Generate pastel or full-spectrum rainbow gradients 🌈
-* Return colors in multiple formats (strings, arrays, objects)
-* Get random colors easily!
+- Convert between Hex, RGB, RGBA, HSL, HSLA, and integers
+- Parse various color input formats
+- Generate pastel or full-spectrum rainbow gradients 🌈
+- Return colors in multiple formats (strings, arrays, objects)
+- Get random colors easily!
 
 ---
 
@@ -62,47 +62,47 @@ A JavaScript class for **color conversion and manipulation** between Hex, RGB(A)
 ### `RgbColor`
 
 ```ts
-[number, number, number]
+[number, number, number];
 ```
 
-* Red, Green, Blue — integers from `0` to `255`
+- Red, Green, Blue — integers from `0` to `255`
 
 ### `RgbaColor`
 
 ```ts
-[number, number, number, number]
+[number, number, number, number];
 ```
 
-* Red, Green, Blue, Alpha — all from `0` to `255`
+- Red, Green, Blue, Alpha — all from `0` to `255`
 
 ### `HslColor`
 
 ```ts
-[number, number, number]
+[number, number, number];
 ```
 
-* Hue `0–360`, Saturation and Lightness `0–100`
+- Hue `0–360`, Saturation and Lightness `0–100`
 
 ### `HslaColor`
 
 ```ts
-[number, number, number, number]
+[number, number, number, number];
 ```
 
-* Like `HslColor`, but with alpha (0–255)
+- Like `HslColor`, but with alpha (0–255)
 
 ### `HexColor`
 
 ```ts
-string
+string;
 ```
 
-* Hex string, like `#ff33aa`
+- Hex string, like `#ff33aa`
 
 ### `ColorTypes`
 
 ```ts
-HexColor | number | RgbColor | RgbaColor
+HexColor | number | RgbColor | RgbaColor;
 ```
 
 ---
@@ -124,7 +124,9 @@ HexColor | number | RgbColor | RgbaColor
 ### `HexResult`
 
 ```ts
-{ hex: string }
+{
+  hex: string;
+}
 ```
 
 ### `HslResult`
@@ -171,40 +173,40 @@ Returns an array of `HslResult` colors.
 
 ### Hex <=> Int
 
-* `hexToInt(hex): number`
-* `intToHex(int): HexColor`
+- `hexToInt(hex): number`
+- `intToHex(int): HexColor`
 
 ### Hex <=> RGBA
 
-* `hexToRgba(hex): RgbaColor`
-* `hexToRgb(hex): RgbColor`
-* `rgbToHex(r, g, b): HexColor`
+- `hexToRgba(hex): RgbaColor`
+- `hexToRgb(hex): RgbColor`
+- `rgbToHex(r, g, b): HexColor`
 
 ### Hex <=> HSL(A)
 
-* `hexToHsl(hex): HslColor`
-* `hexToHsla(hex): HslaColor`
-* `hslToHex(h, s, l): HexColor`
+- `hexToHsl(hex): HslColor`
+- `hexToHsla(hex): HslaColor`
+- `hslToHex(h, s, l): HexColor`
 
 ### HSL <=> RGB(A)
 
-* `hslToRgba(h, s, l, a?): RgbaColor`
-* `hslToRgb(h, s, l, a?): RgbColor`
-* `rgbaToHsl(r, g, b, a?): HslColor`
-* `rgbaToHsla(r, g, b, a?): HslaColor`
+- `hslToRgba(h, s, l, a?): RgbaColor`
+- `hslToRgb(h, s, l, a?): RgbColor`
+- `rgbaToHsl(r, g, b, a?): HslColor`
+- `rgbaToHsla(r, g, b, a?): HslaColor`
 
 ### Int <=> RGBA
 
-* `intToRgba(int): RgbaColor`
-* `rgbToInt(r, g, b): number`
+- `intToRgba(int): RgbaColor`
+- `rgbToInt(r, g, b): number`
 
 ---
 
 ## 🔄 Parsing & String Formats
 
-* `parseInput(input: ColorTypes, isHsl: boolean): RgbaColor`
-* `rgbStringToRgbaArray("rgba(...)"): RgbaColor`
-* `hslStringToRgbaArray("hsl(...)"): RgbaColor`
+- `parseInput(input: ColorTypes, isHsl: boolean): RgbaColor`
+- `rgbStringToRgbaArray("rgba(...)"): RgbaColor`
+- `hslStringToRgbaArray("hsl(...)"): RgbaColor`
 
 ---
 
@@ -258,6 +260,6 @@ Returns an array: `[h, s, l, a]`
 
 ## 🔒 Internal State (Private)
 
-* `#original` → stores the input color
-* `#rgba` → RGBA representation
-* `#checkIsHsl` → checks if array input should be interpreted as HSL
+- `#original` → stores the input color
+- `#rgba` → RGBA representation
+- `#checkIsHsl` → checks if array input should be interpreted as HSL

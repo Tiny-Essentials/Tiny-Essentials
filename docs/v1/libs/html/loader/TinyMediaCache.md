@@ -28,12 +28,12 @@
 
 ## ✨ Highlights
 
-* **Shared registry** — the same URL is downloaded once, no matter how many loaders ask for it.
-* **Reference counting** — an object URL is only revoked when the last consumer releases it.
-* **Three cleanup strategies** — `auto`, `manual` and `ttl`.
-* **Budgets** — limit the cache by number of entries (`maxItems`) and by total size (`maxBytes`).
-* **Parent/child links** — derived entries (e.g. animation frames) can be attached to the entry that owns them.
-* **Statistics** — hits, misses, evictions, bytes and links.
+- **Shared registry** — the same URL is downloaded once, no matter how many loaders ask for it.
+- **Reference counting** — an object URL is only revoked when the last consumer releases it.
+- **Three cleanup strategies** — `auto`, `manual` and `ttl`.
+- **Budgets** — limit the cache by number of entries (`maxItems`) and by total size (`maxBytes`).
+- **Parent/child links** — derived entries (e.g. animation frames) can be attached to the entry that owns them.
+- **Statistics** — hits, misses, evictions, bytes and links.
 
 ---
 
@@ -54,30 +54,30 @@ const cache = new TinyMediaCache({
 
 ## ⚙️ Options
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `maxItems` | `number` | `Infinity` | Maximum number of entries. |
-| `maxBytes` | `number` | `Infinity` | Maximum cache size in bytes. |
-| `ttl` | `number` | `0` | Entry lifetime in milliseconds (`0` = never expires). |
-| `strategy` | `'auto' \| 'manual' \| 'ttl'` | `'manual'` | Cleanup strategy applied when an entry reaches zero references. |
-| `ignoreSearch` | `boolean` | `false` | Ignores the query string when building keys. |
-| `sweepInterval` | `number` | `0` | Interval in milliseconds for active TTL sweeping (`0` = disabled). |
+| Option          | Type                          | Default    | Description                                                        |
+| :-------------- | :---------------------------- | :--------- | :----------------------------------------------------------------- |
+| `maxItems`      | `number`                      | `Infinity` | Maximum number of entries.                                         |
+| `maxBytes`      | `number`                      | `Infinity` | Maximum cache size in bytes.                                       |
+| `ttl`           | `number`                      | `0`        | Entry lifetime in milliseconds (`0` = never expires).              |
+| `strategy`      | `'auto' \| 'manual' \| 'ttl'` | `'manual'` | Cleanup strategy applied when an entry reaches zero references.    |
+| `ignoreSearch`  | `boolean`                     | `false`    | Ignores the query string when building keys.                       |
+| `sweepInterval` | `number`                      | `0`        | Interval in milliseconds for active TTL sweeping (`0` = disabled). |
 
 ---
 
 ## 🧩 Properties
 
-| Getter | Type | Description |
-| :--- | :--- | :--- |
-| `size` | `number` | Number of entries in this cache. |
-| `bytes` | `number` | Total size in bytes held by this cache. |
-| `links` | `number` | Number of entries that own at least one child. |
-| `maxItems` | `number` | The configured item budget. |
-| `maxBytes` | `number` | The configured byte budget. |
-| `strategy` | `string` | The active cleanup strategy. |
-| `evictions` | `number` | Number of evicted entries. |
-| `destroyed` | `boolean` | `true` after `destroy()` ran. |
-| `stats` | `MediaCacheStats` | A snapshot of every counter. |
+| Getter      | Type              | Description                                    |
+| :---------- | :---------------- | :--------------------------------------------- |
+| `size`      | `number`          | Number of entries in this cache.               |
+| `bytes`     | `number`          | Total size in bytes held by this cache.        |
+| `links`     | `number`          | Number of entries that own at least one child. |
+| `maxItems`  | `number`          | The configured item budget.                    |
+| `maxBytes`  | `number`          | The configured byte budget.                    |
+| `strategy`  | `string`          | The active cleanup strategy.                   |
+| `evictions` | `number`          | Number of evicted entries.                     |
+| `destroyed` | `boolean`         | `true` after `destroy()` ran.                  |
+| `stats`     | `MediaCacheStats` | A snapshot of every counter.                   |
 
 ---
 
@@ -91,7 +91,7 @@ Stores a blob and returns the created entry.
 cache.set('https://cdn/a.png', blob, true, { width: 100 }, null);
 ```
 
-* **Throws:** `TypeError` when `blob` is not a `Blob`, when `pinned` is not a boolean, when `metadata` is not a plain object, or when `parent` is neither a string nor `null`.
+- **Throws:** `TypeError` when `blob` is not a `Blob`, when `pinned` is not a boolean, when `metadata` is not a plain object, or when `parent` is neither a string nor `null`.
 
 ### `get(url)` / `has(url)`
 
@@ -106,10 +106,10 @@ const entry = cache.peek('https://cdn/a.png');
 if (entry) console.log(entry.size, entry.type);
 ```
 
-* **Returns:** `MediaCacheEntry | null` — the live entry, or `null` when absent or expired.
-* **Throws:** `TypeError` when `url` is not a string; `Error` when the cache was destroyed.
+- **Returns:** `MediaCacheEntry | null` — the live entry, or `null` when absent or expired.
+- **Throws:** `TypeError` when `url` is not a string; `Error` when the cache was destroyed.
 
-> Use `peek()` to decide *whether* to load a resource. Never use it as a replacement for `get()`/`acquire()`, which are the methods that keep the reference count correct.
+> Use `peek()` to decide _whether_ to load a resource. Never use it as a replacement for `get()`/`acquire()`, which are the methods that keep the reference count correct.
 
 ### `acquire(url)` / `release(url)`
 
@@ -144,11 +144,11 @@ Removes expired entries, empties the cache, or tears the instance down and relea
 
 ## 🧠 Strategies
 
-| Strategy | Behavior |
-| :--- | :--- |
-| `auto` | The entry is deleted as soon as its reference count reaches zero. |
-| `manual` | The entry stays until `delete`, `clear` or eviction. |
-| `ttl` | The entry expires after `ttl` milliseconds. |
+| Strategy | Behavior                                                          |
+| :------- | :---------------------------------------------------------------- |
+| `auto`   | The entry is deleted as soon as its reference count reaches zero. |
+| `manual` | The entry stays until `delete`, `clear` or eviction.              |
+| `ttl`    | The entry expires after `ttl` milliseconds.                       |
 
 ---
 
@@ -158,16 +158,16 @@ Removes expired entries, empties the cache, or tears the instance down and relea
 const { size, bytes, hits, misses, evictions, links, instances, blobs } = cache.stats;
 ```
 
-| Field | Description |
-| :--- | :--- |
-| `size` | Entries in this cache. |
-| `bytes` | Total size in bytes held by this cache. |
-| `refs` | Total number of active references. |
-| `hits` / `misses` | Lookup counters. |
-| `evictions` | Entries evicted by the limits. |
-| `links` | Entries that own at least one child. |
-| `instances` | Live cache instances. |
-| `blobs` | Blobs in the shared registry. |
+| Field             | Description                             |
+| :---------------- | :-------------------------------------- |
+| `size`            | Entries in this cache.                  |
+| `bytes`           | Total size in bytes held by this cache. |
+| `refs`            | Total number of active references.      |
+| `hits` / `misses` | Lookup counters.                        |
+| `evictions`       | Entries evicted by the limits.          |
+| `links`           | Entries that own at least one child.    |
+| `instances`       | Live cache instances.                   |
+| `blobs`           | Blobs in the shared registry.           |
 
 ---
 
@@ -185,4 +185,5 @@ frames.forEach((frame, index) => {
 console.log(cache.links); // 1
 console.log(cache.children(originalUrl).length); // frames.length
 ```
+
 Deleting the last child also deletes the parent, which keeps the cache consistent without any manual bookkeeping.

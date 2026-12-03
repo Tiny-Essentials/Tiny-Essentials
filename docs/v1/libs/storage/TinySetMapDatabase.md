@@ -80,14 +80,14 @@ console.log(await settings.get('theme')); // 'dark'
 
 ## 🧠 Core Concepts
 
-| Concept | What it means |
-| --- | --- |
-| **Table** | A single IndexedDB object store. It is either a `Set` or a `Map`. |
-| **Migration** | One entry in the migrations array. Its position defines its version (1-based). |
-| **Hydration** | The one-time process of loading every persisted record into memory. |
-| **Cache** | An in-memory `Set` or `Map` that mirrors the store for fast reads. |
-| **Write queue** | A `TinyPromiseQueue` that serializes all writes to the object store. |
-| **Action queue** | A `TinyPromiseQueue` that serializes all cache mutations. |
+| Concept          | What it means                                                                  |
+| ---------------- | ------------------------------------------------------------------------------ |
+| **Table**        | A single IndexedDB object store. It is either a `Set` or a `Map`.              |
+| **Migration**    | One entry in the migrations array. Its position defines its version (1-based). |
+| **Hydration**    | The one-time process of loading every persisted record into memory.            |
+| **Cache**        | An in-memory `Set` or `Map` that mirrors the store for fast reads.             |
+| **Write queue**  | A `TinyPromiseQueue` that serializes all writes to the object store.           |
+| **Action queue** | A `TinyPromiseQueue` that serializes all cache mutations.                      |
 
 > 💡 **Rule of thumb:** reads hit the cache, writes go through the queue and reach IndexedDB.
 
@@ -101,9 +101,9 @@ The entry point. It owns the IndexedDB connection and every table.
 
 #### `new TinySetMapDatabase(name, migrations)`
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `name` | `string` | Name of the IndexedDB database. |
+| Parameter    | Type                      | Description                                        |
+| ------------ | ------------------------- | -------------------------------------------------- |
+| `name`       | `string`                  | Name of the IndexedDB database.                    |
 | `migrations` | `TinyDatabaseMigration[]` | Ordered schema history. Length = database version. |
 
 **Throws**
@@ -167,11 +167,11 @@ A persistent `Set<Value>`. Every value must be a non-empty string (an `IDBValidK
 
 #### `new TinySetDb({ storeName, openDatabase, validate? })`
 
-| Option | Type | Description |
-| --- | --- | --- |
-| `storeName` | `string` | Name of the object store. |
-| `openDatabase` | `() => Promise<IDBDatabase>` | Resolves with the shared connection. |
-| `validate` | `(value) => boolean \| null` | Optional predicate. Return `false` to reject. |
+| Option         | Type                         | Description                                   |
+| -------------- | ---------------------------- | --------------------------------------------- |
+| `storeName`    | `string`                     | Name of the object store.                     |
+| `openDatabase` | `() => Promise<IDBDatabase>` | Resolves with the shared connection.          |
+| `validate`     | `(value) => boolean \| null` | Optional predicate. Return `false` to reject. |
 
 #### `set.size` → `number`
 
@@ -221,26 +221,26 @@ Runs `callbackFn(value, value, set)` for every value.
 
 All of these return a **new native `Set`** and accept a `TinySetDb`, a native `Set`, or an array.
 
-| Method | Description |
-| --- | --- |
-| `union(...sources)` | Values in this set **or** in any source. |
-| `intersection(other)` | Values in both. |
-| `difference(other)` | Values in this set but not in `other`. |
-| `symmetricDifference(other)` | Values in exactly one of the two. |
-| `isSubsetOf(other)` | `true` when every value here exists in `other`. |
-| `isSupersetOf(other)` | `true` when every value of `other` exists here. |
-| `isDisjointFrom(other)` | `true` when they share no values. |
+| Method                       | Description                                     |
+| ---------------------------- | ----------------------------------------------- |
+| `union(...sources)`          | Values in this set **or** in any source.        |
+| `intersection(other)`        | Values in both.                                 |
+| `difference(other)`          | Values in this set but not in `other`.          |
+| `symmetricDifference(other)` | Values in exactly one of the two.               |
+| `isSubsetOf(other)`          | `true` when every value here exists in `other`. |
+| `isSupersetOf(other)`        | `true` when every value of `other` exists here. |
+| `isDisjointFrom(other)`      | `true` when they share no values.               |
 
 ```js
 const a = new Set(['apple', 'banana']);
 const b = new Set(['banana', 'cherry']);
 
-await set.union(a, b);              // Set { 'apple', 'banana', 'cherry' }
-await set.intersection(a);          // Set { 'banana' }
-await set.difference(a);            // Set { 'cherry' }
-await set.symmetricDifference(a);   // Set { 'apple', 'cherry' }
-await set.isSubsetOf(a);            // false
-await set.isDisjointFrom(a);        // false
+await set.union(a, b); // Set { 'apple', 'banana', 'cherry' }
+await set.intersection(a); // Set { 'banana' }
+await set.difference(a); // Set { 'cherry' }
+await set.symmetricDifference(a); // Set { 'apple', 'cherry' }
+await set.isSubsetOf(a); // false
+await set.isDisjointFrom(a); // false
 ```
 
 ---
@@ -293,17 +293,17 @@ You normally do **not** instantiate this class directly. It is the shared plumbi
 
 If you want to build your own table type, extend it and implement `_load(records)`.
 
-| Member | Description |
-| --- | --- |
-| `get storeName()` | Name of the object store. |
-| `get isReady()` | `true` after hydration. |
-| `hydrate()` | Loads the cache once. Safe to call many times. |
+| Member               | Description                                           |
+| -------------------- | ----------------------------------------------------- |
+| `get storeName()`    | Name of the object store.                             |
+| `get isReady()`      | `true` after hydration.                               |
+| `hydrate()`          | Loads the cache once. Safe to call many times.        |
 | `_action(operation)` | Runs an operation with exclusive access to the cache. |
-| `_write(operation)` | Runs an operation with exclusive access to the store. |
-| `_persist(record)` | Persists a single record. |
-| `_remove(key)` | Deletes a single record. |
-| `_clear()` | Deletes every record. |
-| `_load(records)` | **Abstract.** Must be implemented by subclasses. |
+| `_write(operation)`  | Runs an operation with exclusive access to the store. |
+| `_persist(record)`   | Persists a single record.                             |
+| `_remove(key)`       | Deletes a single record.                              |
+| `_clear()`           | Deletes every record.                                 |
+| `_load(records)`     | **Abstract.** Must be implemented by subclasses.      |
 
 ---
 
@@ -313,11 +313,14 @@ A migration is a plain object:
 
 ```ts
 type TinyDatabaseMigration = {
-  create?: (string | {
-    name: string;
-    type: 'set' | 'map';
-    validate?: (key: any, value?: any) => boolean;
-  })[];
+  create?: (
+    | string
+    | {
+        name: string;
+        type: 'set' | 'map';
+        validate?: (key: any, value?: any) => boolean;
+      }
+  )[];
   delete?: string[];
 };
 ```
@@ -346,7 +349,7 @@ const migrations = [
 ];
 ```
 
-> ⚠️ **Never reorder or remove migrations.** Their position *is* the version number. Appending is the only safe operation.
+> ⚠️ **Never reorder or remove migrations.** Their position _is_ the version number. Appending is the only safe operation.
 
 ---
 
@@ -450,12 +453,12 @@ self.addEventListener('activate', (event) => {
 
 ## 🐛 Error Reference
 
-| Error | When it happens |
-| --- | --- |
-| `TypeError` | A string argument is empty, a validator rejects a value, or an option has the wrong type. |
-| `RangeError` | You asked for a table that was never declared. |
-| `ReferenceError` | `indexedDB` is not available in the current environment. |
-| `Error` | A table is created twice, or a table has the wrong type. |
+| Error            | When it happens                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| `TypeError`      | A string argument is empty, a validator rejects a value, or an option has the wrong type. |
+| `RangeError`     | You asked for a table that was never declared.                                            |
+| `ReferenceError` | `indexedDB` is not available in the current environment.                                  |
+| `Error`          | A table is created twice, or a table has the wrong type.                                  |
 
 ---
 
@@ -475,4 +478,3 @@ Every method calls `hydrate()` internally, so it is safe — but awaiting `db.re
 
 **Can I have two databases with the same name?**
 Yes, but they will share the same IndexedDB database. Use different names for isolation.
-

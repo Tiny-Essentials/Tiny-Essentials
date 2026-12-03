@@ -83,9 +83,9 @@ addAiMarkerShortcut({ key, className }) : function
 
 ### ⚙️ Behavior
 
-* ⌨️ When the user presses `Ctrl + Alt + [key]`, the function toggles the CSS class `detect-made-by-ai` on the `<body>` element.
-* 🧠 The shortcut only works in environments where the DOM is available (e.g., browsers).
-* 🚫 If `document.body` is not available when the shortcut is used (e.g., if the DOM hasn't finished loading), a warning is logged and nothing happens.
+- ⌨️ When the user presses `Ctrl + Alt + [key]`, the function toggles the CSS class `detect-made-by-ai` on the `<body>` element.
+- 🧠 The shortcut only works in environments where the DOM is available (e.g., browsers).
+- 🚫 If `document.body` is not available when the shortcut is used (e.g., if the DOM hasn't finished loading), a warning is logged and nothing happens.
 
 ### ❗ Error Handling
 
@@ -135,8 +135,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 You can use a pre-built CSS template for the `detect-made-by-ai` class, available in the following files:
 
-* `/dist/v1/css/aiMarker.min.css` – A minified version of the CSS for production use.
-* `/dist/v1/css/aiMarker.css` – The non-minified version for easier readability and customization.
+- `/dist/v1/css/aiMarker.min.css` – A minified version of the CSS for production use.
+- `/dist/v1/css/aiMarker.css` – The non-minified version for easier readability and customization.
 
 Simply include the appropriate file in your project to style the elements marked with the `detect-made-by-ai` class.
 
@@ -149,7 +149,7 @@ Trims a text string to a specified character limit, attempting to avoid cutting 
 ### 🔤 Syntax
 
 ```js
-safeTextTrim(text, limit, safeCutZone = 0.6)
+safeTextTrim(text, limit, (safeCutZone = 0.6));
 ```
 
 ### 🧾 Parameters
@@ -162,24 +162,24 @@ safeTextTrim(text, limit, safeCutZone = 0.6)
 
 ### ⚙️ Behavior
 
-* If `text` length is less than or equal to `limit`, returns `text` unchanged.
-* Attempts to cut at the last space character before `limit` but only if it’s within the `safeCutZone` (e.g., at least 60% of the `limit`).
-* If no suitable space is found within the zone, the text is cut strictly at the `limit`.
-* The resulting trimmed text ends with an ellipsis (`"..."`) if it was cut.
-* Leading and trailing whitespace on input is trimmed before processing.
+- If `text` length is less than or equal to `limit`, returns `text` unchanged.
+- Attempts to cut at the last space character before `limit` but only if it’s within the `safeCutZone` (e.g., at least 60% of the `limit`).
+- If no suitable space is found within the zone, the text is cut strictly at the `limit`.
+- The resulting trimmed text ends with an ellipsis (`"..."`) if it was cut.
+- Leading and trailing whitespace on input is trimmed before processing.
 
 ### ❗ Error Handling
 
 Throws a `TypeError` in these cases:
 
-* If `text` is not a string.
-* If `limit` is not a positive integer.
-* If `safeCutZone` is not a number between 0 and 1 (inclusive).
+- If `text` is not a string.
+- If `limit` is not a positive integer.
+- If `safeCutZone` is not a number between 0 and 1 (inclusive).
 
 ### 🧪 Example
 
 ```js
-const longText = "This is a sample sentence that will be trimmed properly.";
+const longText = 'This is a sample sentence that will be trimmed properly.';
 console.log(safeTextTrim(longText, 30));
 // Output: "This is a sample sentence that..."
 ```
@@ -190,21 +190,18 @@ console.log(safeTextTrim(longText, 30));
 
 Compares two **style objects** and identifies which properties were **added**, **removed**, or **modified**.
 
-* **`oldStrings`** 🎨 — Record of string values (original state).
-* **`newStrings`** 🎨 — Record of string values (new state).
-* **Returns** 📦 — An object with three sub-objects:
+- **`oldStrings`** 🎨 — Record of string values (original state).
+- **`newStrings`** 🎨 — Record of string values (new state).
+- **Returns** 📦 — An object with three sub-objects:
 
-  * `added` → new properties not present before.
-  * `removed` → properties that no longer exist.
-  * `modified` → properties whose values have changed (with `old` and `new`).
+  - `added` → new properties not present before.
+  - `removed` → properties that no longer exist.
+  - `modified` → properties whose values have changed (with `old` and `new`).
 
 **Example:**
 
 ```js
-diffObjList(
-  { color: 'red', display: 'block' },
-  { color: 'blue', visibility: 'hidden' }
-);
+diffObjList({ color: 'red', display: 'block' }, { color: 'blue', visibility: 'hidden' });
 
 // ➡ {
 //   added: { visibility: 'hidden' },

@@ -29,12 +29,12 @@ It is built on top of `TinyUriParser` to ensure a consistent "Parse $\rightarrow
 
 The module identifies and handles four distinct types of Matrix identifiers:
 
-| Format Type | Example Input | Description |
-| :--- | :--- | :--- |
-| **MXC URI** | `mxc://matrix.org/abc123def` | Used for Matrix Content (media, files). |
-| **Matrix Scheme** | `matrix:r/!room:server.com` | The formal protocol for Matrix resources. |
-| **Shorthand** | `#room:server.com` or `@user:server.com` | The common human-readable format. |
-| **Web URL** | `https://matrix.to/#/!room:server.com` | Full URLs used in web browsers. |
+| Format Type       | Example Input                            | Description                               |
+| :---------------- | :--------------------------------------- | :---------------------------------------- |
+| **MXC URI**       | `mxc://matrix.org/abc123def`             | Used for Matrix Content (media, files).   |
+| **Matrix Scheme** | `matrix:r/!room:server.com`              | The formal protocol for Matrix resources. |
+| **Shorthand**     | `#room:server.com` or `@user:server.com` | The common human-readable format.         |
+| **Web URL**       | `https://matrix.to/#/!room:server.com`   | Full URLs used in web browsers.           |
 
 ---
 
@@ -43,13 +43,17 @@ The module identifies and handles four distinct types of Matrix identifiers:
 When you parse a URI, the module returns a specific object structure. Understanding these "shapes" is crucial for your logic.
 
 ### 📦 1. `MXCData`
+
 Used when parsing `mxc://` links.
+
 - `dataType`: Always `'mxc'`.
 - `server`: The domain (e.g., `'matrix.org'`).
 - `dataId`: The unique content identifier.
 
 ### 🗺️ 2. `MatrixSchemeData`
+
 The most complex and versatile structure.
+
 - `dataType`: Always `'matrix_scheme'`.
 - `type`: The resource type (`'roomId'`, `'room'`, `'user'`, or `'event'`).
 - `subType`: The specific sub-category (used when the type is an `event`).
@@ -59,7 +63,9 @@ The most complex and versatile structure.
 - `eventId`: Present only if the type is `'event'`.
 
 ### 🌐 3. `MatrixWebData`
+
 Used when parsing full browser URLs.
+
 - `dataType`: Always `'matrix_web_url'`.
 - `decodedFragment`: The part of the URL after the `#`.
 - `parsed`: A nested `MatrixSchemeData` object containing the actual resource info.

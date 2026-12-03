@@ -26,7 +26,6 @@ A minimal and handy module offering a couple of focused utilities for working wi
 - **items** — An array to shuffle.
 - **Returns** — The same array instance, but now shuffled.
 
-
 ### 🚀 Usage
 
 ```js
@@ -67,7 +66,7 @@ arraySortPositions(item?: string, isReverse?: boolean): (a: Object<string|number
 🧩 A **comparator function** compatible with `Array.prototype.sort()`:
 
 ```js
-(a, b) => number
+(a, b) => number;
 ```
 
 It compares two objects based on the specified `item` key.
@@ -90,9 +89,9 @@ arr.sort(arraySortPositions('pos', true));
 
 Great for situations where you need to **dynamically sort objects** by one of their keys, such as:
 
-* Sorting users by age
-* Ordering tasks by priority
-* Displaying leaderboard scores
+- Sorting users by age
+- Ordering tasks by priority
+- Displaying leaderboard scores
 
 ---
 
@@ -100,9 +99,9 @@ Great for situations where you need to **dynamically sort objects** by one of th
 
 Generates a flattened array with phases repeated according to the specified counts.
 
-* **`phases`** 📝 — Array of phase names (e.g., `['Full', 'Half1', 'Half2', 'New']`).
-* **`counts`** 🔢 — Array of integers specifying how many times each phase should be repeated (e.g., `[4, 5, 5, 4]`).
-* **Returns** 📦 — A single array where each phase appears the given number of times, in order.
+- **`phases`** 📝 — Array of phase names (e.g., `['Full', 'Half1', 'Half2', 'New']`).
+- **`counts`** 🔢 — Array of integers specifying how many times each phase should be repeated (e.g., `[4, 5, 5, 4]`).
+- **Returns** 📦 — A single array where each phase appears the given number of times, in order.
 
 **Example:**
 
@@ -117,12 +116,12 @@ multiplyArrayBlocks(['Full', 'Half1', 'Half2', 'New'], [4, 5, 5, 4]);
 
 Compares two arrays and determines which items were **added** and which were **removed**.
 
-* **`oldItems`** 📜 — Array of original class names.
-* **`newItems`** 📜 — Array of updated class names.
-* **Returns** 📦 — An object with two arrays:
+- **`oldItems`** 📜 — Array of original class names.
+- **`newItems`** 📜 — Array of updated class names.
+- **Returns** 📦 — An object with two arrays:
 
-  * `added` → classes that exist in `newItems` but not in `oldItems`.
-  * `removed` → classes that exist in `oldItems` but not in `newItems`.
+  - `added` → classes that exist in `newItems` but not in `oldItems`.
+  - `removed` → classes that exist in `oldItems` but not in `newItems`.
 
 **Example:**
 

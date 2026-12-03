@@ -45,8 +45,8 @@ new TinySimpleDice({ maxValue, allowZero = true });
 
 **Throws**
 
-* `TypeError` if `maxValue` is not a non-negative integer.
-* `TypeError` if `allowZero` is not a boolean.
+- `TypeError` if `maxValue` is not a non-negative integer.
+- `TypeError` if `allowZero` is not a boolean.
 
 **Example**
 
@@ -60,24 +60,24 @@ const dice = new TinySimpleDice({ maxValue: 6, allowZero: false });
 
 #### `maxValue`
 
-* **Getter**: Returns the maximum value of the dice.
-* **Setter**: Sets a new maximum value (must be a non-negative integer).
-* **Throws**: `TypeError` if invalid.
+- **Getter**: Returns the maximum value of the dice.
+- **Setter**: Sets a new maximum value (must be a non-negative integer).
+- **Throws**: `TypeError` if invalid.
 
 ```js
 console.log(dice.maxValue); // 6
-dice.maxValue = 10;          // Update maximum value
+dice.maxValue = 10; // Update maximum value
 ```
 
 #### `allowZero`
 
-* **Getter**: Returns whether 0 is allowed.
-* **Setter**: Sets whether 0 is allowed.
-* **Throws**: `TypeError` if not a boolean.
+- **Getter**: Returns whether 0 is allowed.
+- **Setter**: Sets whether 0 is allowed.
+- **Throws**: `TypeError` if not a boolean.
 
 ```js
 console.log(dice.allowZero); // false
-dice.allowZero = true;       // Allow zero
+dice.allowZero = true; // Allow zero
 ```
 
 ---
@@ -123,10 +123,10 @@ console.log(fruits[index]); // Random fruit
 
 A strict mathematical parser supporting:
 
-* `+ - * / %`
-* Parentheses
-* Decimals & fractions
-* Exponentiation (`^` or `**`)
+- `+ - * / %`
+- Parentheses
+- Decimals & fractions
+- Exponentiation (`^` or `**`)
 
 Validates every character before evaluating.
 
@@ -138,8 +138,8 @@ Validates every character before evaluating.
 
 ##### Throws
 
-* `Error` on invalid characters
-* `Error` on malformed math expressions
+- `Error` on invalid characters
+- `Error` on malformed math expressions
 
 ---
 
@@ -163,12 +163,12 @@ Useful internally when rebuilding or evaluating expressions, since dice rolls ar
 
 Parses comma-separated dice expressions such as:
 
-* `"d6"`
-* `"3d12"`
-* `"8d100"`
-* `"d6 + 3"` (modifier support)
-* `"2d6 * (1 + d4)"`
-* `(0 | 1 | d4)` → randomly selects one option
+- `"d6"`
+- `"3d12"`
+- `"8d100"`
+- `"d6 + 3"` (modifier support)
+- `"2d6 * (1 + d4)"`
+- `(0 | 1 | d4)` → randomly selects one option
 
 ##### Returns:
 
@@ -181,9 +181,9 @@ Parses comma-separated dice expressions such as:
 
 ##### Features:
 
-* Supports multi-dice groups
-* Recognizes and resolves random-choice groups like `(1 | d6 | 3)`
-* Preserves original and final expression
+- Supports multi-dice groups
+- Recognizes and resolves random-choice groups like `(1 | d6 | 3)`
+- Preserves original and final expression
 
 ---
 
@@ -199,21 +199,21 @@ Applies modifier expressions to a sequence of dice results.
 
 You can provide:
 
-* Raw numbers
-* Structured dice results for validation
+- Raw numbers
+- Structured dice results for validation
 
 ##### Returns
 
 A full `ApplyDiceModifiersResult` with:
 
-* `final`
-* `steps[]`
+- `final`
+- `steps[]`
 
 ##### Validates:
 
-* Dice values cannot exceed their maximum sides
-* Modifier expressions must be math-safe
-* Dice tokens are mapped correctly to their evaluated slots
+- Dice values cannot exceed their maximum sides
+- Modifier expressions must be math-safe
+- Dice tokens are mapped correctly to their evaluated slots
 
 ---
 
@@ -253,7 +253,7 @@ console.log(TinySimpleDice.rollArrayIndex(mySet)); // 0–2 index
 // Parsing Dice Strings
 // -----------------------------------------------------------
 
-const parsed = TinySimpleDice.parseString("3d6, d8, (0 | 1 | d4)");
+const parsed = TinySimpleDice.parseString('3d6, d8, (0 | 1 | d4)');
 
 console.log(parsed.sides);
 // [
@@ -269,14 +269,12 @@ console.log(parsed.modifiers);
 //   { index: 2, original: "(0 | 1 | d4)", expression: "1" } // example chosen value
 // ]
 
-
 // -----------------------------------------------------------
 // Using replaceValues
 // -----------------------------------------------------------
 
-const replaced = TinySimpleDice.replaceValues("d6 + d6 + d6", [4, 2, 1]);
+const replaced = TinySimpleDice.replaceValues('d6 + d6 + d6', [4, 2, 1]);
 console.log(replaced); // "4 + 2 + 1"
-
 
 // -----------------------------------------------------------
 // Applying Modifiers (Simple Example)
@@ -285,10 +283,10 @@ console.log(replaced); // "4 + 2 + 1"
 const bases = [4]; // example: rolled a d6 and got 4
 
 const modifiersSimple = [
-  { expression: "x + 2", original: "x + 2" } // demonstration of using constants
+  { expression: 'x + 2', original: 'x + 2' }, // demonstration of using constants
 ];
 
-modifiersSimple[0].expression = "4 + 2"; // normally you'd build dynamically
+modifiersSimple[0].expression = '4 + 2'; // normally you'd build dynamically
 
 const resultSimple = TinySimpleDice.applyModifiers(bases, modifiersSimple);
 
@@ -300,13 +298,12 @@ console.log(resultSimple);
 //   ]
 // }
 
-
 // -----------------------------------------------------------
 // Applying Modifiers (Full Dice Expressions)
 // -----------------------------------------------------------
 
 // Step 1: Parse user input
-const parsed2 = TinySimpleDice.parseString("2d6, d8 + 2, (1 | d4) * 3");
+const parsed2 = TinySimpleDice.parseString('2d6, d8 + 2, (1 | d4) * 3');
 
 // Step 2: Roll all dice
 // Assume the parsed result gave us: 2d6, 1d8, 1d4
@@ -314,17 +311,13 @@ const allValues = [
   { value: 5, sides: 6 }, // first d6
   { value: 2, sides: 6 }, // second d6
   { value: 7, sides: 8 }, // d8
-  { value: 3, sides: 4 }  // d4 chosen in (1 | d4)
+  { value: 3, sides: 4 }, // d4 chosen in (1 | d4)
 ];
 
 // Step 3: Apply modifiers
-const resultAdv = TinySimpleDice.applyModifiers(
-  allValues,
-  parsed2.modifiers
-);
+const resultAdv = TinySimpleDice.applyModifiers(allValues, parsed2.modifiers);
 
 console.log(resultAdv.final); // e.g., 5+2 + (7+2) + (3*3) = 5+2 + 9 + 9 = 25
-
 
 // -----------------------------------------------------------
 // Inspecting Modifier Steps (Debugging)
@@ -332,20 +325,19 @@ console.log(resultAdv.final); // e.g., 5+2 + (7+2) + (3*3) = 5+2 + 9 + 9 = 25
 
 resultAdv.steps.forEach((step, i) => {
   console.log(`--- Step #${i + 1} ---`);
-  console.log("Tokens:", step.tokens);
-  console.log("Raw tokens:", step.rawTokens);
-  console.log("Raw dice slots:", step.rawDiceTokenSlots);
-  console.log("Normalized dice slots:", step.diceTokenSlots);
-  console.log("Dice results:", step.dicesResult);
-  console.log("Subtotal:", step.total);
+  console.log('Tokens:', step.tokens);
+  console.log('Raw tokens:', step.rawTokens);
+  console.log('Raw dice slots:', step.rawDiceTokenSlots);
+  console.log('Normalized dice slots:', step.diceTokenSlots);
+  console.log('Dice results:', step.dicesResult);
+  console.log('Subtotal:', step.total);
 });
-
 
 // -----------------------------------------------------------
 // Example: Evaluating a Complex RPG-Style Expression
 // -----------------------------------------------------------
 
-const parsed3 = TinySimpleDice.parseString("3d6 + (d4 * 2), d20, 2d8 + (0 | 1 | d6)");
+const parsed3 = TinySimpleDice.parseString('3d6 + (d4 * 2), d20, 2d8 + (0 | 1 | d6)');
 
 const allValues3 = [
   { value: 6, sides: 6 }, // 3d6
@@ -359,28 +351,25 @@ const allValues3 = [
   { value: 7, sides: 8 }, // 2d8
   { value: 5, sides: 8 },
 
-  { value: 4, sides: 6 } // chosen from (0 | 1 | d6)
+  { value: 4, sides: 6 }, // chosen from (0 | 1 | d6)
 ];
 
 const resultRPG = TinySimpleDice.applyModifiers(allValues3, parsed3.modifiers);
 
-console.log("Final total:", resultRPG.final);
+console.log('Final total:', resultRPG.final);
 
-console.log("Detailed steps:");
+console.log('Detailed steps:');
 console.log(JSON.stringify(resultRPG.steps, null, 2));
-
 
 // -----------------------------------------------------------
 // Example: Building a Log String for UI / Chat
 // -----------------------------------------------------------
 
 function buildDiceLog(result) {
-  let out = "Dice Roll Summary:\n";
+  let out = 'Dice Roll Summary:\n';
 
   result.steps.forEach((s, i) => {
-    const rolled = s.dicesResult
-      .map((arr) => `[${arr.join(", ")}]`)
-      .join(", ");
+    const rolled = s.dicesResult.map((arr) => `[${arr.join(', ')}]`).join(', ');
 
     out += `Step ${i + 1}: rolled ${rolled}, subtotal = ${s.total}\n`;
   });
@@ -391,7 +380,6 @@ function buildDiceLog(result) {
 
 console.log(buildDiceLog(resultRPG));
 
-
 // -----------------------------------------------------------
 // Example: Validating Dice Before Use
 // -----------------------------------------------------------
@@ -399,12 +387,12 @@ console.log(buildDiceLog(resultRPG));
 try {
   TinySimpleDice.applyModifiers(
     [
-      { value: 12, sides: 6 } // invalid: value 12 cannot be from a d6
+      { value: 12, sides: 6 }, // invalid: value 12 cannot be from a d6
     ],
-    [{ expression: "d6", original: "d6" }]
+    [{ expression: 'd6', original: 'd6' }],
   );
 } catch (err) {
-  console.error("Validation error:", err.message);
+  console.error('Validation error:', err.message);
 }
 ```
 
@@ -412,10 +400,10 @@ try {
 
 ## 🎯 Features
 
-* ✅ Configurable maximum value
-* ✅ Option to allow or disallow zero
-* ✅ Static helper to roll indices for arrays or Sets
-* ✅ Lightweight and easy to use
+- ✅ Configurable maximum value
+- ✅ Option to allow or disallow zero
+- ✅ Static helper to roll indices for arrays or Sets
+- ✅ Lightweight and easy to use
 
 ---
 
@@ -427,12 +415,12 @@ try {
 
 3. **applyModifiers** uses the rolled values and processes each modifier:
 
-   * Finds dice tokens (`d6`, `3d8`, etc.)
-   * Replaces them with corresponding rolled numbers
-   * Tokenizes the expression
-   * Tracks dice slot positions
-   * Evaluates math
-   * Collects totals and metadata into a step object
+   - Finds dice tokens (`d6`, `3d8`, etc.)
+   - Replaces them with corresponding rolled numbers
+   - Tokenizes the expression
+   - Tracks dice slot positions
+   - Evaluates math
+   - Collects totals and metadata into a step object
 
 4. All step totals are summed into `final`.
 
@@ -442,6 +430,6 @@ This enables a robust system capable of advanced RPG-style calculations.
 
 ## 💡 Notes
 
-* The `rollArrayIndex` method always returns a **valid index**, regardless of the collection type.
-* Set results are converted to an array internally when accessing values.
-* Getters and setters validate values to ensure safe usage.
+- The `rollArrayIndex` method always returns a **valid index**, regardless of the collection type.
+- Set results are converted to an array internally when accessing values.
+- Getters and setters validate values to ensure safe usage.

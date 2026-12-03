@@ -25,6 +25,7 @@ This plugin solves that by automatically creating a `404.html` file that is an e
 Follow these steps to integrate the plugin into your Vite project.
 
 ### ⚙️ 1. Register the Plugin in Vite
+
 Open your `vite.config.js` file and import the function you just created. Add it to the `plugins` array.
 
 ```javascript
@@ -34,7 +35,7 @@ import { CopyIndexToGithub404 } from 'tiny-essentials/webTemplates/vite/7.3/plug
 export default defineConfig({
   plugins: [
     // ... your other plugins (e.g., react(), vue())
-    CopyIndexToGithub404()
+    CopyIndexToGithub404(),
   ],
   // Your other Vite configurations
 });
@@ -48,13 +49,13 @@ Once this is set up, your workflow remains exactly the same:
 
 1.  **Develop:** Work on your application as usual.
 2.  **Build:** Run your build command (usually `npm run build`).
-3.  **Deploy:** Push your code to GitHub. 
-    *   The plugin will have automatically generated the `404.html` inside your `dist` (or configured output) folder.
-    *   GitHub Pages will now handle your routes correctly! ✅
+3.  **Deploy:** Push your code to GitHub.
+    - The plugin will have automatically generated the `404.html` inside your `dist` (or configured output) folder.
+    - GitHub Pages will now handle your routes correctly! ✅
 
 ---
 
 ## ⚠️ Troubleshooting
 
-*   **Check your `outDir`:** If you have customized your build output directory in `vite.config.js`, the plugin will automatically detect it, but ensure you haven't disabled the build process.
-*   **Manual Check:** After running `npm run build`, check your `dist` folder. You should see both `index.html` and `404.html` side-by-side.
+- **Check your `outDir`:** If you have customized your build output directory in `vite.config.js`, the plugin will automatically detect it, but ensure you haven't disabled the build process.
+- **Manual Check:** After running `npm run build`, check your `dist` folder. You should see both `index.html` and `404.html` side-by-side.

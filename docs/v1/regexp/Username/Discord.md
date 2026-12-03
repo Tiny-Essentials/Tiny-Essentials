@@ -4,7 +4,7 @@
 > markup, mentions, links and CDN assets.
 
 This module contains **no logic**. It is a frozen, plain-object registry. All the
-intelligence lives in the engine; this file only declares *what* a
+intelligence lives in the engine; this file only declares _what_ a
 Discord artifact looks like.
 
 ---
@@ -46,7 +46,7 @@ translates into a `RegExp`. Nothing is compiled until you call the engine.
 - ✅ Build a syntax highlighter for Discord-flavoured markdown.
 
 **Do not use it for:** authentication, permission checks, or anything where a
-regex is the only line of defence. A regex proves *shape*, never *authorization*.
+regex is the only line of defence. A regex proves _shape_, never _authorization_.
 
 ---
 
@@ -59,11 +59,11 @@ Every template is expanded by the engine in this exact order:
    └ raw ─┘ └escaped┘ └──── the "core" ────────┘  └ suffix ──┘
 ```
 
-| Step | Function | Reads |
-| :--- | :--- | :--- |
-| 1 | `getPrefix()` | `start`, `prefix` |
-| 2 | `usernameStringRegexBuilder()` | `validValues`, `length` |
-| 3 | `getDomainPart()` | `domainPattern` **or** `domain`, plus `end` |
+| Step | Function                       | Reads                                       |
+| :--- | :----------------------------- | :------------------------------------------ |
+| 1    | `getPrefix()`                  | `start`, `prefix`                           |
+| 2    | `usernameStringRegexBuilder()` | `validValues`, `length`                     |
+| 3    | `getDomainPart()`              | `domainPattern` **or** `domain`, plus `end` |
 
 The result is a **single-line, fully anchored** pattern. There is no `m` flag
 and no `s` flag, so `.` never matches a newline.
@@ -74,20 +74,20 @@ and no `s` flag, so `.` never matches a newline.
 
 ### 🏷️ Markup & mentions
 
-| Key | Example match | Notes |
-| :--- | :--- | :--- |
-| `spoiler` | `\|\|hidden text\|\|` | 1–2000 chars. Content excludes a lone `\|`. |
-| `mediaSpoiler` | `SPOILER_cat.png` | Discord's attachment spoiler prefix. |
-| `userMention` | `<@123456789012345678>` | Snowflake = 17–22 digits. |
-| `nicknameMention` | `<@!123456789012345678>` | Mention with server nickname. |
-| `roleMention` | `<@&123456789012345678>` | Role ping. |
-| `channelMention` | `<#123456789012345678>` | Text, voice, forum, stage — all types. |
-| `customEmoji` | `<:party_parrot:123456789012345678>` | Name: 2–32 chars. |
-| `animatedEmoji` | `<a:party_parrot:123456789012345678>` | Same, with the `a:` marker. |
-| `timestamp` | `<t:1700000000:R>` | Style is optional. |
-| `slashCommand` | `</ping:123456789012345678>` | Also matches subcommands. |
-| `gameProfile` | `<@$123456789012345678>` | Game profile mention. |
-| `guildNavigation` | `<id:customize>` | Also `<id:linked-roles:ID>`. |
+| Key               | Example match                         | Notes                                       |
+| :---------------- | :------------------------------------ | :------------------------------------------ |
+| `spoiler`         | `\|\|hidden text\|\|`                 | 1–2000 chars. Content excludes a lone `\|`. |
+| `mediaSpoiler`    | `SPOILER_cat.png`                     | Discord's attachment spoiler prefix.        |
+| `userMention`     | `<@123456789012345678>`               | Snowflake = 17–22 digits.                   |
+| `nicknameMention` | `<@!123456789012345678>`              | Mention with server nickname.               |
+| `roleMention`     | `<@&123456789012345678>`              | Role ping.                                  |
+| `channelMention`  | `<#123456789012345678>`               | Text, voice, forum, stage — all types.      |
+| `customEmoji`     | `<:party_parrot:123456789012345678>`  | Name: 2–32 chars.                           |
+| `animatedEmoji`   | `<a:party_parrot:123456789012345678>` | Same, with the `a:` marker.                 |
+| `timestamp`       | `<t:1700000000:R>`                    | Style is optional.                          |
+| `slashCommand`    | `</ping:123456789012345678>`          | Also matches subcommands.                   |
+| `gameProfile`     | `<@$123456789012345678>`              | Game profile mention.                       |
+| `guildNavigation` | `<id:customize>`                      | Also `<id:linked-roles:ID>`.                |
 
 **Why `spoiler` is ReDoS-safe** — the content class is
 `[^|]|\|(?!\|)`. The two alternatives are mutually exclusive on the first
@@ -98,10 +98,10 @@ character, so the engine never has to backtrack. It stays linear even at
 
 ### 🔗 Links & invites
 
-| Key | Example match | Notes |
-| :--- | :--- | :--- |
-| `messageLink` | `https://discord.com/channels/111…/222…/333…` | Accepts `@me` for DMs. |
-| `inviteLink` | `https://discord.gg/abc123` | Also `discord.com/invite/…`. |
+| Key           | Example match                                 | Notes                        |
+| :------------ | :-------------------------------------------- | :--------------------------- |
+| `messageLink` | `https://discord.com/channels/111…/222…/333…` | Accepts `@me` for DMs.       |
+| `inviteLink`  | `https://discord.gg/abc123`                   | Also `discord.com/invite/…`. |
 
 Both keep the query string attached via `end: OPTIONAL_QUERY_STRING`, so
 `?utm_source=discord` stays inside the match instead of being silently dropped.
@@ -116,29 +116,29 @@ Every CDN template shares the same skeleton:
 https?://(?:cdn\.discordapp\.com|media\.discordapp\.net)/<path>/<SNOWFLAKE>/<HASH>.<ext>
 ```
 
-| Key | Path segment |
-| :--- | :--- |
-| `cdnAttachment` | `/attachments/CHANNEL/ATTACHMENT/FILENAME` |
-| `cdnEmoji` | `/emojis/EMOJI_ID.ext` |
-| `cdnGuildIcon` | `/icons/GUILD/HASH.ext` |
-| `cdnGuildSplash` | `/splashes/GUILD/HASH.ext` |
-| `cdnGuildDiscoverySplash` | `/discovery-splashes/GUILD/HASH.ext` |
-| `cdnBanner` | `/banners/ID/HASH.ext` |
-| `cdnDefaultUserAvatar` | `/embed/avatars/0.ext` |
-| `cdnUserAvatar` | `/avatars/USER/HASH.ext` |
-| `cdnGuildMemberAvatar` | `/guilds/GUILD/users/USER/avatars/HASH.ext` |
-| `cdnGuildMemberBanner` | `/guilds/GUILD/users/USER/banners/HASH.ext` |
-| `cdnAvatarDecoration` | `/avatar-decoration-presets/HASH.ext` |
-| `cdnApplicationIcon` | `/app-icons/APP/HASH.ext` |
-| `cdnApplicationAsset` | `/app-assets/APP/HASH.ext` |
-| `cdnAchievementIcon` | `/app-assets/APP/achievements/ID/icons/HASH.ext` |
-| `cdnStorePageAsset` | `/app-assets/APP/store/HASH` |
-| `cdnStickerPackBanner` | `/app-assets/APP/store/HASH.ext` |
-| `cdnTeamIcon` | `/team-icons/TEAM/HASH.ext` |
-| `cdnSticker` | `/stickers/STICKER.ext` |
-| `cdnRoleIcon` | `/role-icons/ROLE/HASH.ext` |
-| `cdnGuildScheduledEventCover` | `/guild-events/EVENT/HASH.ext` |
-| `cdnGuildTagBadge` | `/guild-tag-badges/GUILD/HASH.ext` |
+| Key                           | Path segment                                     |
+| :---------------------------- | :----------------------------------------------- |
+| `cdnAttachment`               | `/attachments/CHANNEL/ATTACHMENT/FILENAME`       |
+| `cdnEmoji`                    | `/emojis/EMOJI_ID.ext`                           |
+| `cdnGuildIcon`                | `/icons/GUILD/HASH.ext`                          |
+| `cdnGuildSplash`              | `/splashes/GUILD/HASH.ext`                       |
+| `cdnGuildDiscoverySplash`     | `/discovery-splashes/GUILD/HASH.ext`             |
+| `cdnBanner`                   | `/banners/ID/HASH.ext`                           |
+| `cdnDefaultUserAvatar`        | `/embed/avatars/0.ext`                           |
+| `cdnUserAvatar`               | `/avatars/USER/HASH.ext`                         |
+| `cdnGuildMemberAvatar`        | `/guilds/GUILD/users/USER/avatars/HASH.ext`      |
+| `cdnGuildMemberBanner`        | `/guilds/GUILD/users/USER/banners/HASH.ext`      |
+| `cdnAvatarDecoration`         | `/avatar-decoration-presets/HASH.ext`            |
+| `cdnApplicationIcon`          | `/app-icons/APP/HASH.ext`                        |
+| `cdnApplicationAsset`         | `/app-assets/APP/HASH.ext`                       |
+| `cdnAchievementIcon`          | `/app-assets/APP/achievements/ID/icons/HASH.ext` |
+| `cdnStorePageAsset`           | `/app-assets/APP/store/HASH`                     |
+| `cdnStickerPackBanner`        | `/app-assets/APP/store/HASH.ext`                 |
+| `cdnTeamIcon`                 | `/team-icons/TEAM/HASH.ext`                      |
+| `cdnSticker`                  | `/stickers/STICKER.ext`                          |
+| `cdnRoleIcon`                 | `/role-icons/ROLE/HASH.ext`                      |
+| `cdnGuildScheduledEventCover` | `/guild-events/EVENT/HASH.ext`                   |
+| `cdnGuildTagBadge`            | `/guild-tag-badges/GUILD/HASH.ext`               |
 
 **Accepted extensions:** `jpg`, `jpeg`, `png`, `webp`, `gif`, `avif`.
 
@@ -162,10 +162,10 @@ isValidUsername('<@123456789012345678>', DiscordRegex.userMention);
 import { extractUsernames } from 'tiny-essentials/regexp/Username';
 import DiscordRegex from 'tiny-essentials/regexp/Username/templates/Discord';
 
-const mentions = extractUsernames(
-  'hey <@123456789012345678> and <@987654321098765432>',
-  [DiscordRegex.userMention, DiscordRegex.nicknameMention],
-);
+const mentions = extractUsernames('hey <@123456789012345678> and <@987654321098765432>', [
+  DiscordRegex.userMention,
+  DiscordRegex.nicknameMention,
+]);
 // ['<@123456789012345678>', '<@987654321098765432>']
 ```
 
@@ -210,7 +210,8 @@ describe('Discord', () => {
   });
 
   it('keeps the query string on a CDN attachment', () => {
-    const url = 'https://cdn.discordapp.com/attachments/111111111111111111/222222222222222222/a.png?ex=1';
+    const url =
+      'https://cdn.discordapp.com/attachments/111111111111111111/222222222222222222/a.png?ex=1';
     expect(usernameRegex(DiscordRegex.cdnAttachment).test(url)).toBe(true);
   });
 });
@@ -260,8 +261,8 @@ Object.keys(DiscordRegex).length; // 35
 // { start?, prefix?, validValues, length, domain?, domainPattern?, end? }
 ```
 
-| Group | Count | Keys |
-| :--- | :--: | :--- |
-| Markup & mentions | 12 | `spoiler`, `mediaSpoiler`, `userMention`, `nicknameMention`, `roleMention`, `channelMention`, `customEmoji`, `animatedEmoji`, `timestamp`, `slashCommand`, `gameProfile`, `guildNavigation` |
-| Links & invites | 2 | `messageLink`, `inviteLink` |
-| CDN assets | 21 | `cdn*` |
+| Group             | Count | Keys                                                                                                                                                                                        |
+| :---------------- | :---: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Markup & mentions |  12   | `spoiler`, `mediaSpoiler`, `userMention`, `nicknameMention`, `roleMention`, `channelMention`, `customEmoji`, `animatedEmoji`, `timestamp`, `slashCommand`, `gameProfile`, `guildNavigation` |
+| Links & invites   |   2   | `messageLink`, `inviteLink`                                                                                                                                                                 |
+| CDN assets        |  21   | `cdn*`                                                                                                                                                                                      |

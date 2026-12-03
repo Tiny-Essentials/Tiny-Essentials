@@ -39,15 +39,15 @@ Asynchronously generates a cryptographic hash of the provided text and returns t
 
 #### **Parameters**
 
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
-| `text` | `string` | The input string you want to hash. |
+| Parameter   | Type                  | Description                                             |
+| :---------- | :-------------------- | :------------------------------------------------------ |
+| `text`      | `string`              | The input string you want to hash.                      |
 | `algorithm` | `AlgorithmIdentifier` | The cryptographic algorithm to use (e.g., `'SHA-256'`). |
 
 #### **Return Value**
 
-* **Type:** `Promise<string>`
-* **Description:** A promise that resolves to a string representing the hash in **hexadecimal** format (e.g., `"e3b0c442..."`).
+- **Type:** `Promise<string>`
+- **Description:** A promise that resolves to a string representing the hash in **hexadecimal** format (e.g., `"e3b0c442..."`).
 
 #### **Type Definitions**
 
@@ -62,13 +62,14 @@ To ensure type safety, use the following definition for the algorithm parameter:
 
 #### **Errors Thrown**
 
-* `TypeError`: Thrown if the `text` parameter is not a string.
+- `TypeError`: Thrown if the `text` parameter is not a string.
 
 ---
 
 ## 💻 Practical Examples
 
 ### ✅ 1. Basic Usage (SHA-256)
+
 This is the most common way to use the function. SHA-256 is widely used for data integrity checks.
 
 ```javascript
@@ -76,9 +77,9 @@ import { hashText } from 'tiny-essentials/basics/crypto';
 
 async function performHashing() {
   try {
-    const myText = "Hello, Yasmin!";
+    const myText = 'Hello, Yasmin!';
     const hash = await hashText(myText, 'SHA-256');
-    
+
     console.log(`Original Text: ${myText}`);
     console.log(`SHA-256 Hash: ${hash}`);
   } catch (error) {
@@ -93,6 +94,6 @@ performHashing();
 
 ## 💡 Developer Tips for Daily Use
 
-* **Always use `await`:** Since `hashText` is an `async` function, it returns a `Promise`. If you forget to use `await` or `.then()`, you will receive a `Promise` object instead of the actual hash string. ⏳
-* **Algorithm Support:** Most modern browsers and Node.js environments support `SHA-256`, `SHA-384`, and `SHA-512`. Always check the [Web Crypto API documentation](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) if you are unsure. 🔍
-* **Hexadecimal Output:** The output is a "hex string" (numbers 0-9 and letters a-f). This is perfect for storing in databases or comparing file integrity. 💾
+- **Always use `await`:** Since `hashText` is an `async` function, it returns a `Promise`. If you forget to use `await` or `.then()`, you will receive a `Promise` object instead of the actual hash string. ⏳
+- **Algorithm Support:** Most modern browsers and Node.js environments support `SHA-256`, `SHA-384`, and `SHA-512`. Always check the [Web Crypto API documentation](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) if you are unsure. 🔍
+- **Hexadecimal Output:** The output is a "hex string" (numbers 0-9 and letters a-f). This is perfect for storing in databases or comparing file integrity. 💾

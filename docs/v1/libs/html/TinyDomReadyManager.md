@@ -77,7 +77,7 @@ init(): void
 Initializes the manager and waits for the `DOMContentLoaded` event.
 If the DOM is already ready, it triggers immediately.
 
-* ⚠️ Throws an `Error` if called more than once.
+- ⚠️ Throws an `Error` if called more than once.
 
 ---
 
@@ -90,7 +90,7 @@ addPromise(promise: Promise<any>): void
 Adds a custom `Promise` that delays full readiness.
 This allows tasks like `fetch()` or image preloading to block late-stage handlers.
 
-* ⚠️ Throws a `TypeError` if `promise` is not a real `Promise`.
+- ⚠️ Throws a `TypeError` if `promise` is not a real `Promise`.
 
 ---
 
@@ -114,7 +114,7 @@ Registers a function to run at the right moment:
 | `filter`   | `FnFilter \| null` | `null`  | Optional condition before executing                                      |
 | `domOnly`  | `boolean`          | `false` | 🚀 If `true`, runs immediately after **DOM is ready**, skipping promises |
 
-* ⚠️ Throws a `TypeError` if `fn` is not a function.
+- ⚠️ Throws a `TypeError` if `fn` is not a function.
 
 ---
 
@@ -137,7 +137,7 @@ isDomReady(): boolean
 Returns `true` if the DOM is already ready (i.e., `DOMContentLoaded` has fired).
 Returns `false` if the DOM is still loading.
 
-> ✅ Useful when you want to know *just* when the document is interactive, regardless of async operations.
+> ✅ Useful when you want to know _just_ when the document is interactive, regardless of async operations.
 
 ---
 
@@ -172,9 +172,12 @@ manager.init();
 ### DOM-Only Handler (Faster)
 
 ```js
-manager.onReady(() => {
-  console.log('DOM is ready, skipping Promises!');
-}, { domOnly: true, priority: 100 });
+manager.onReady(
+  () => {
+    console.log('DOM is ready, skipping Promises!');
+  },
+  { domOnly: true, priority: 100 },
+);
 ```
 
 ---
@@ -182,12 +185,15 @@ manager.onReady(() => {
 ### Conditional + Prioritized
 
 ```js
-manager.onReady(() => {
-  console.log('Only runs if in dark mode');
-}, {
-  priority: 5,
-  filter: () => document.documentElement.classList.contains('dark')
-});
+manager.onReady(
+  () => {
+    console.log('Only runs if in dark mode');
+  },
+  {
+    priority: 5,
+    filter: () => document.documentElement.classList.contains('dark'),
+  },
+);
 ```
 
 ---
@@ -195,13 +201,19 @@ manager.onReady(() => {
 ### Mixing Both Types
 
 ```js
-manager.onReady(() => {
-  console.log('DOM-only logic A');
-}, { domOnly: true, priority: 10 });
+manager.onReady(
+  () => {
+    console.log('DOM-only logic A');
+  },
+  { domOnly: true, priority: 10 },
+);
 
-manager.onReady(() => {
-  console.log('DOM-only logic B');
-}, { domOnly: true, priority: 5 });
+manager.onReady(
+  () => {
+    console.log('DOM-only logic B');
+  },
+  { domOnly: true, priority: 5 },
+);
 
 manager.onReady(() => {
   console.log('Waits for API call');
@@ -215,6 +227,6 @@ manager.init();
 
 ## 📌 Notes
 
-* `domOnly` handlers are ideal for UI setup or event binding.
-* Regular handlers are best for things that depend on data loading or external states.
-* All handlers are executed safely, and exceptions are caught with warning logs.
+- `domOnly` handlers are ideal for UI setup or event binding.
+- Regular handlers are best for things that depend on data loading or external states.
+- All handlers are executed safely, and exceptions are caught with warning logs.

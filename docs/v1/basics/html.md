@@ -54,28 +54,30 @@ Reads a file and returns its Base64 content using the FileReader API, with optio
 
 #### 📥 Parameters
 
-* `file` *(File)*: The file object selected by the user (e.g., from an `<input type="file">` element).
-* `isDataUrl` *(boolean | string, optional)*:
+- `file` _(File)_: The file object selected by the user (e.g., from an `<input type="file">` element).
+- `isDataUrl` _(boolean | string, optional)_:
 
-  * If `false` *(default)*: returns only the Base64 portion.
-  * If `true`: returns the original Data URL string from `FileReader`.
-  * If a string: treated as a custom MIME type for building a new Data URL.
+  - If `false` _(default)_: returns only the Base64 portion.
+  - If `true`: returns the original Data URL string from `FileReader`.
+  - If a string: treated as a custom MIME type for building a new Data URL.
 
 #### 📤 Returns
 
-* `Promise<string>`: Resolves with either the Base64 string or a complete Data URL, depending on `isDataUrl`.
+- `Promise<string>`: Resolves with either the Base64 string or a complete Data URL, depending on `isDataUrl`.
 
 #### ⚠️ Throws
 
-* `TypeError` if:
+- `TypeError` if:
 
-  * The result is not a string.
-  * The `isDataUrl` argument is not a boolean or a string.
-* `Error` if:
+  - The result is not a string.
+  - The `isDataUrl` argument is not a boolean or a string.
 
-  * The string is not a valid Base64 or Data URL format.
-  * The MIME string format is invalid.
-* `DOMException` if the file cannot be read by `FileReader`.
+- `Error` if:
+
+  - The string is not a valid Base64 or Data URL format.
+  - The MIME string format is invalid.
+
+- `DOMException` if the file cannot be read by `FileReader`.
 
 #### 🧪 Example
 
@@ -99,22 +101,22 @@ Reads the contents of a file using a specified FileReader method.
 
 #### 📥 Parameters
 
-* `file` *(File)*: The file object selected by the user (e.g., from an `<input type="file">` element).
-* `method` *(string)*: The FileReader method to use:
+- `file` _(File)_: The file object selected by the user (e.g., from an `<input type="file">` element).
+- `method` _(string)_: The FileReader method to use:
 
-  * `'readAsArrayBuffer'` — for binary buffers
-  * `'readAsDataURL'` — for Base64 encoded data URLs
-  * `'readAsText'` — for plain text
-  * `'readAsBinaryString'` — for legacy binary string output
+  - `'readAsArrayBuffer'` — for binary buffers
+  - `'readAsDataURL'` — for Base64 encoded data URLs
+  - `'readAsText'` — for plain text
+  - `'readAsBinaryString'` — for legacy binary string output
 
 #### 📤 Returns
 
-* `Promise<any>`: Resolves with the file content, depending on the method used.
+- `Promise<any>`: Resolves with the file content, depending on the method used.
 
 #### ⚠️ Throws
 
-* `Error` if an unexpected error occurs while resolving the result.
-* `DOMException` if `FileReader` encounters a failure during the read process.
+- `Error` if an unexpected error occurs while resolving the result.
+- `DOMException` if `FileReader` encounters a failure during the read process.
 
 #### 🧪 Example
 
@@ -138,16 +140,16 @@ Reads and parses a JSON file using the FileReader API.
 
 #### 📥 Parameters
 
-* `file` *(File)*: The file object selected by the user (e.g., from an `<input type="file">` element).
+- `file` _(File)_: The file object selected by the user (e.g., from an `<input type="file">` element).
 
 #### 📤 Returns
 
-* `Promise<any>`: Resolves with the parsed JSON object, or rejects with an error if the content is invalid.
+- `Promise<any>`: Resolves with the parsed JSON object, or rejects with an error if the content is invalid.
 
 #### ⚠️ Throws
 
-* An error if the content is not valid JSON.
-* An error if the file can't be read.
+- An error if the content is not valid JSON.
+- An error if the file can't be read.
 
 #### 🧪 Example
 
@@ -171,13 +173,13 @@ Converts a JavaScript object to JSON and triggers a download in the browser.
 
 #### 📥 Parameters
 
-* `filename` *(string)*: The name of the file to save (e.g., `"data.json"`).
-* `data` *(any)*: The JavaScript object to convert to JSON.
-* `spaces` *(number)* *(optional)*: Indentation level for formatting the JSON string. Default is `2`.
+- `filename` _(string)_: The name of the file to save (e.g., `"data.json"`).
+- `data` _(any)_: The JavaScript object to convert to JSON.
+- `spaces` _(number)_ _(optional)_: Indentation level for formatting the JSON string. Default is `2`.
 
 #### 📤 Returns
 
-* `void`
+- `void`
 
 #### 📂 Behavior
 
@@ -194,12 +196,12 @@ saveJsonFile('yasmin.json', data);
 
 Intercepts a standard Fetch API Response to track the download progress of its body stream.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `response` *(Response)*: The original response object to be tracked.
-  * `options` *(FetchOnProgressResult)*: The callback function to handle progress events (loaded and total numbers).
+  - `response` _(Response)_: The original response object to be tracked.
+  - `options` _(FetchOnProgressResult)_: The callback function to handle progress events (loaded and total numbers).
 
-* **Returns**:
+- **Returns**:
   `Response` — A new Response object with the tracked stream.
 
 ---
@@ -208,19 +210,19 @@ Intercepts a standard Fetch API Response to track the download progress of its b
 
 Loads and parses a remote JSON file.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `url` *(string)*: URL to fetch the JSON from.
-  * `options` *(object)* *(optional)*: Same structure as `fetch`.
-  * `onProgress` *(callback)* *(optional)*: Same structure as `FetchOnProgressResult`.
+  - `url` _(string)_: URL to fetch the JSON from.
+  - `options` _(object)_ _(optional)_: Same structure as `fetch`.
+  - `onProgress` _(callback)_ _(optional)_: Same structure as `FetchOnProgressResult`.
 
-* **Returns**:
+- **Returns**:
   `Promise<any[] | Record<string | number | symbol, unknown>>` — The parsed JSON data.
 
-* **Throws**:
+- **Throws**:
 
-  * `Error` if the fetch fails, times out, or returns invalid JSON.
-  * `Error` if the `Content-Type` is not `application/json`.
+  - `Error` if the fetch fails, times out, or returns invalid JSON.
+  - `Error` if the `Content-Type` is not `application/json`.
 
 ---
 
@@ -228,20 +230,20 @@ Loads and parses a remote JSON file.
 
 Loads a remote file as a Blob object.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `url` *(string)*: URL of the remote file.
-  * `allowedMimeTypes` *(string\[])* *(optional)*: List of accepted MIME types.
-  * `options` *(object)* *(optional)*: Same structure as `fetch`.
-  * `onProgress` *(callback)* *(optional)*: Same structure as `FetchOnProgressResult`.
+  - `url` _(string)_: URL of the remote file.
+  - `allowedMimeTypes` _(string\[])_ _(optional)_: List of accepted MIME types.
+  - `options` _(object)_ _(optional)_: Same structure as `fetch`.
+  - `onProgress` _(callback)_ _(optional)_: Same structure as `FetchOnProgressResult`.
 
-* **Returns**:
+- **Returns**:
   `Promise<Blob>`
 
-* **Throws**:
+- **Throws**:
 
-  * `Error` if fetch fails or the MIME type is not allowed.
-  * `Error` if the response is not OK.
+  - `Error` if fetch fails or the MIME type is not allowed.
+  - `Error` if the response is not OK.
 
 ---
 
@@ -249,30 +251,30 @@ Loads a remote file as a Blob object.
 
 Loads a remote file as **plain text** using the Fetch API.
 
-* **Parameters**:
+- **Parameters**:
 
-  * `url` *(string)*: Full URL of the file to fetch.
-  * `allowedMimeTypes` *(string\[])* *(optional)*: List of accepted MIME types (e.g., `['text/plain']`).
-  * `options` *(object)* *(optional)*: Same structure as `fetch`.
-  * `onProgress` *(callback)* *(optional)*: Same structure as `FetchOnProgressResult`.
+  - `url` _(string)_: Full URL of the file to fetch.
+  - `allowedMimeTypes` _(string\[])_ _(optional)_: List of accepted MIME types (e.g., `['text/plain']`).
+  - `options` _(object)_ _(optional)_: Same structure as `fetch`.
+  - `onProgress` _(callback)_ _(optional)_: Same structure as `FetchOnProgressResult`.
 
-* **Returns**:
+- **Returns**:
   `Promise<string>` — The content of the file as a text string.
 
-* **Throws**:
+- **Throws**:
 
-  * `Error` if the fetch fails or the response is not OK.
-  * `Error` if the MIME type is not in the allowed list (when provided).
+  - `Error` if the fetch fails or the response is not OK.
+  - `Error` if the MIME type is not in the allowed list (when provided).
 
 ---
 
 #### 📤 Returns (for all helpers)
 
-* `Promise<any>` — Depends on the function:
+- `Promise<any>` — Depends on the function:
 
-  * `fetchJson`: Parsed JSON
-  * `fetchBlob`: File as a Blob
-  * `fetchText`: File as plain text
+  - `fetchJson`: Parsed JSON
+  - `fetchBlob`: File as a Blob
+  - `fetchText`: File as plain text
 
 ---
 
@@ -280,9 +282,9 @@ Loads a remote file as **plain text** using the Fetch API.
 
 All functions may throw the following:
 
-* `Error` if the request fails or the response times out.
-* `Error` if `Content-Type` does not match expected type (JSON, Blob, Text, etc).
-* `Error` if response is malformed or rejected by MIME type filter.
+- `Error` if the request fails or the response times out.
+- `Error` if `Content-Type` does not match expected type (JSON, Blob, Text, etc).
+- `Error` if response is malformed or rejected by MIME type filter.
 
 ---
 
@@ -299,7 +301,7 @@ const data = await fetchJson('https://api.example.com/data', {
   method: 'POST',
   body: { name: 'Yasmin' },
   headers: {
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
   },
   timeout: 5000,
   retries: 2,
@@ -323,13 +325,13 @@ const blob = await fetchBlob('/image.jpg', ['image/jpeg']);
 
 ```ts
 type HtmlElBoxSides = {
-  x: number;      // Total horizontal size (left + right)
-  y: number;      // Total vertical size (top + bottom)
+  x: number; // Total horizontal size (left + right)
+  y: number; // Total vertical size (top + bottom)
   left: number;
   right: number;
   top: number;
   bottom: number;
-}
+};
 ```
 
 A common return format used to describe the box model dimensions (borders, padding, margin) of an HTML element.
@@ -344,11 +346,11 @@ Perfect for UI states like dimming, pausing animations, or showing "away" status
 
 #### 🧠 Features
 
-* ✅ Adds or removes custom CSS classes depending on page visibility or focus
-* ✅ Supports modern and legacy browsers (including IE9)
-* ✅ Automatically dispatches an initial state check on load
-* ✅ Allows custom **callbacks** for visibility changes (`onVisible`, `onHidden`)
-* ✅ Returns a cleanup function to remove all listeners
+- ✅ Adds or removes custom CSS classes depending on page visibility or focus
+- ✅ Supports modern and legacy browsers (including IE9)
+- ✅ Automatically dispatches an initial state check on load
+- ✅ Allows custom **callbacks** for visibility changes (`onVisible`, `onHidden`)
+- ✅ Returns a cleanup function to remove all listeners
 
 #### 🧪 Usage
 
@@ -385,17 +387,17 @@ uninstall();
 
 Returns a function that, when called, will:
 
-* 🧹 Remove all attached event listeners
-* ❌ Remove both visibility classes from the target element
+- 🧹 Remove all attached event listeners
+- ❌ Remove both visibility classes from the target element
 
 #### 🚦 Events Supported
 
 The script handles multiple events depending on browser support:
 
-* `visibilitychange`, `webkitvisibilitychange`, `mozvisibilitychange`, `msvisibilitychange`
-* `focus`, `blur`, `focusin`, `focusout`
-* `pageshow`, `pagehide`
-* IE fallback: `onfocusin`, `onfocusout`
+- `visibilitychange`, `webkitvisibilitychange`, `mozvisibilitychange`, `msvisibilitychange`
+- `focus`, `blur`, `focusin`, `focusout`
+- `pageshow`, `pagehide`
+- IE fallback: `onfocusin`, `onfocusout`
 
 #### 🔍 Initial Trigger
 
@@ -434,29 +436,29 @@ A robust, asynchronous utility for loading images in the browser. It captures cr
 
 #### ✨ Features
 
-* **Asynchronous:** Returns a clean `Promise`.
-* **Performance Tracking:** Automatically calculates the time taken to load the image.
-* **Memory Safe:** Includes a cleanup mechanism for event listeners.
-* **Normalized Output:** Returns consistent data structures for both success and edge cases.
+- **Asynchronous:** Returns a clean `Promise`.
+- **Performance Tracking:** Automatically calculates the time taken to load the image.
+- **Memory Safe:** Includes a cleanup mechanism for event listeners.
+- **Normalized Output:** Returns consistent data structures for both success and edge cases.
 
 #### 📥 Parameters
 
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `url` | `string` | **Required** | The source URL of the image. |
-| `crossOrigin` | `string` | `'anonymous'` | The CORS policy for the request. |
-| `onLoading` | `function` | `undefined` | Callback fired when the browser starts the network request. |
+| Parameter     | Type       | Default       | Description                                                 |
+| ------------- | ---------- | ------------- | ----------------------------------------------------------- |
+| `url`         | `string`   | **Required**  | The source URL of the image.                                |
+| `crossOrigin` | `string`   | `'anonymous'` | The CORS policy for the request.                            |
+| `onLoading`   | `function` | `undefined`   | Callback fired when the browser starts the network request. |
 
 #### 📤 Returns
 
 The promise resolves to an object containing:
 
-* **`element`**: `HTMLImageElement` - The actual image object.
-* **`isSuccess`**: `boolean` - True if the image loaded correctly.
-* **`event`**: `Event` - The raw event captured from the browser.
-* **`status`**: `string` - `'loaded'` or `'aborted'`.
-* **`loadTimeMs`**: `number` - Total duration of the request in milliseconds.
-* **`dimensions`**: `Object` - Contains `width`, `height`, `naturalWidth`, and `naturalHeight`.
+- **`element`**: `HTMLImageElement` - The actual image object.
+- **`isSuccess`**: `boolean` - True if the image loaded correctly.
+- **`event`**: `Event` - The raw event captured from the browser.
+- **`status`**: `string` - `'loaded'` or `'aborted'`.
+- **`loadTimeMs`**: `number` - Total duration of the request in milliseconds.
+- **`dimensions`**: `Object` - Contains `width`, `height`, `naturalWidth`, and `naturalHeight`.
 
 #### 🧪 Example
 
@@ -470,7 +472,7 @@ const handleLoading = (event, startTime) => {
 const result = await loadImage({
   url: 'https://example.com/image.png',
   onLoading: handleLoading,
-  crossOrigin: 'anonymous'
+  crossOrigin: 'anonymous',
 });
 
 if (result.isSuccess) {
@@ -478,4 +480,5 @@ if (result.isSuccess) {
   document.body.appendChild(result.element);
 }
 ```
+
 > **Note:** The utility uses `performance.now()` for high-resolution timestamps, ensuring accurate performance monitoring of your assets.

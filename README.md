@@ -19,12 +19,12 @@
 
 # 🧩 Tiny Essentials
 
-**Tiny Essentials** is a collection of small, essential scripts designed to be used across various projects. These simple utilities are crafted for speed, ease of use, and versatility.  
+**Tiny Essentials** is a collection of small, essential scripts designed to be used across various projects. These simple utilities are crafted for speed, ease of use, and versatility.
 
-## ✨ Features  
+## ✨ Features
 
 Tiny Essentials provides a wide range of utilities — from array manipulations and time calculations to object helpers and custom tools.  
-For the **full list of features and usage examples**, please check the [documentation](./docs).  
+For the **full list of features and usage examples**, please check the [documentation](./docs).
 
 ## 📦 Installation
 
@@ -38,15 +38,17 @@ npm install tiny-essentials
 
 ### 💡 Best Practices
 
-* **For Package Developers:** If you are using `tiny-essentials` as a dependency to build another package, we recommend installing it as a development dependency:
+- **For Package Developers:** If you are using `tiny-essentials` as a dependency to build another package, we recommend installing it as a development dependency:
+
   ```bash
   npm install --save-dev tiny-essentials
   ```
+
   Additionally, utilize the **TinyFork** tool to inject the specific modules you require into your package development.
 
-* **For Application Developers:** If you are integrating `tiny-essentials` into a website or a standalone application, a standard installation is recommended.
+- **For Application Developers:** If you are integrating `tiny-essentials` into a website or a standalone application, a standard installation is recommended.
 
-* **Optimization:** To ensure the smallest possible bundle size and optimal performance, avoid importing from the root package. Instead, use specific sub-module imports to allow for efficient tree-shaking:
+- **Optimization:** To ensure the smallest possible bundle size and optimal performance, avoid importing from the root package. Instead, use specific sub-module imports to allow for efficient tree-shaking:
   ```javascript
   // ❌ Avoid this (imports the entire library)
   import { someFunction } from 'tiny-essentials';
@@ -94,12 +96,12 @@ one. Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
 
 ### 🧰 Other commands
 
-| Command | What it does |
-| :------ | :----------- |
+| Command                                           | What it does                                                    |
+| :------------------------------------------------ | :-------------------------------------------------------------- |
 | `npx tiny-verify-hash <referenceDir> <targetDir>` | Compares two folders file by file and shows where they diverge. |
-| `npx tiny-check-exports [dir]` | Fails when a path in `package.json#exports` does not exist. |
-| `npx tiny-check-since [dir]` | Reports (or backfills) the `@since` tag of every public symbol. |
-| `npx tiny-remove-since [dir]` | Strips every `@since` tag, so the pipeline can be replayed. |
+| `npx tiny-check-exports [dir]`                    | Fails when a path in `package.json#exports` does not exist.     |
+| `npx tiny-check-since [dir]`                      | Reports (or backfills) the `@since` tag of every public symbol. |
+| `npx tiny-remove-since [dir]`                     | Strips every `@since` tag, so the pipeline can be replayed.     |
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-check-since` and
 `tiny-remove-since` default to the current directory, so they work with no argument at all.
@@ -113,7 +115,7 @@ npx tiny-remove-since --dry-run
 
 ## 🧪 Module Versions
 
-The core version of Tiny Essentials (version 1) is located in the folder [`/src/v1`](./src/v1).  
+The core version of Tiny Essentials (version 1) is located in the folder [`/src/v1`](./src/v1).
 
 A detailed README is available inside the [`v1`](./src/v1) folder, which contains a full description of all utility modules and their functionalities.  
 We recommend checking it out if you want to see all available tools in this version and how to use them individually or collectively via the `index.mjs` global module.
@@ -132,14 +134,14 @@ Check out the full documentation here:
 This package is designed to be explored by coding agents (Roo Code, Cline, Copilot,
 Cursor, Codex, …). Point your agent at the right file and it will not need to guess:
 
-| File | What it is |
-| :--- | :--- |
-| [`llms.txt`](./llms.txt) | [llms.txt](https://llmstxt.org/) index of the repository. |
-| [`AGENTS.md`](./AGENTS.md) | How the repository is organized and how to change it. |
-| `dist/llms.txt` | Index of **every** published entrypoint, with a one line summary. |
-| `dist/llms-full.txt` | Every documentation page in a single file. |
-| `dist/AGENTS.md` | Usage guide generated for the installed version. |
-| `dist/api.json` | Machine readable index: subpaths, symbols, types and docs. |
+| File                       | What it is                                                        |
+| :------------------------- | :---------------------------------------------------------------- |
+| [`llms.txt`](./llms.txt)   | [llms.txt](https://llmstxt.org/) index of the repository.         |
+| [`AGENTS.md`](./AGENTS.md) | How the repository is organized and how to change it.             |
+| `dist/llms.txt`            | Index of **every** published entrypoint, with a one line summary. |
+| `dist/llms-full.txt`       | Every documentation page in a single file.                        |
+| `dist/AGENTS.md`           | Usage guide generated for the installed version.                  |
+| `dist/api.json`            | Machine readable index: subpaths, symbols, types and docs.        |
 
 All of them are generated by the build (`npm run docs:llm`) from `package.json#exports`
 and the `docs/` folder, so they never drift from the code. Inside an installed package
@@ -164,7 +166,7 @@ link to.
 
 Although not part of Tiny Essentials, we recommend using [**JsStore**](https://www.npmjs.com/package/jsstore) if you're looking for a well-maintained and developer-friendly solution to interact with **IndexedDB** using SQL-like syntax.
 
-> 💬 *This is a personal recommendation. This project is not sponsored or affiliated with JsStore.*
+> 💬 _This is a personal recommendation. This project is not sponsored or affiliated with JsStore._
 
 ---
 

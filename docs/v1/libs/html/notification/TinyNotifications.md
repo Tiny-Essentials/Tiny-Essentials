@@ -28,12 +28,12 @@
 
 ## 🚀 Features
 
-* ✅ Request and manage user permission for notifications
-* 🔔 Play a sound when a notification is shown
-* 🖼️ Support for default avatar/icon
-* ✂️ Automatic body text truncation
-* 💥 Strong validation with `TypeError` and runtime checks
-* ❗ Prevents use of `send()` before permission request
+- ✅ Request and manage user permission for notifications
+- 🔔 Play a sound when a notification is shown
+- 🖼️ Support for default avatar/icon
+- ✂️ Automatic body text truncation
+- 💥 Strong validation with `TypeError` and runtime checks
+- ❗ Prevents use of `send()` before permission request
 
 ---
 
@@ -54,7 +54,7 @@ new TinyNotifications(options?)
 
 ### Throws
 
-* `TypeError` if any parameter is of invalid type.
+- `TypeError` if any parameter is of invalid type.
 
 ---
 
@@ -68,8 +68,8 @@ requestPerm(): Promise<boolean>
 
 Requests permission from the browser to send notifications.
 
-* Sets internal `#allowed` and `#permissionRequested` flags.
-* Must be called before using `send()`.
+- Sets internal `#allowed` and `#permissionRequested` flags.
+- Must be called before using `send()`.
 
 **Returns:** `Promise<boolean>` — `true` if permission was granted.
 
@@ -98,18 +98,18 @@ Truncates long body texts and plays a sound if set.
 
 #### Parameters
 
-* `title`: *(string)* — Title of the notification
-* `config`: *(object)* — Optional notification settings (`body`, `icon`, `vibrate`, etc.)
+- `title`: _(string)_ — Title of the notification
+- `config`: _(object)_ — Optional notification settings (`body`, `icon`, `vibrate`, etc.)
 
 #### Throws
 
-* `Error` if `requestPerm()` was never called
-* `TypeError` if `title` is not a string or `config` is not an object
+- `Error` if `requestPerm()` was never called
+- `TypeError` if `title` is not a string or `config` is not an object
 
 #### Returns
 
-* `Notification` instance if allowed
-* `null` if permission was denied
+- `Notification` instance if allowed
+- `null` if permission was denied
 
 ---
 
@@ -191,14 +191,14 @@ import TinyNotifications from 'tiny-essentials/libs/html/notification/TinyNotifi
 const notify = new TinyNotifications({
   audio: '/sounds/ping.mp3',
   defaultIcon: '/img/icon.png',
-  bodyLimit: 80
+  bodyLimit: 80,
 });
 
 await notify.requestPerm();
 
 notify.send('Hello World!', {
   body: 'This message will be truncated if too long.',
-  vibrate: [100, 50, 100]
+  vibrate: [100, 50, 100],
 });
 ```
 
@@ -206,6 +206,6 @@ notify.send('Hello World!', {
 
 ## 🧪 Safety Notes
 
-* Always call `requestPerm()` **before** using `send()`
-* Invalid or unsafe inputs throw strong errors
-* Compatible with all modern browsers that support `Notification` API
+- Always call `requestPerm()` **before** using `send()`
+- Invalid or unsafe inputs throw strong errors
+- Compatible with all modern browsers that support `Notification` API

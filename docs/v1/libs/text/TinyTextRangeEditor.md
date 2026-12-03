@@ -54,11 +54,11 @@ new TinyTextRangeEditor(element, options?)
 
 ### Parameters:
 
-* `element` **(HTMLInputElement | HTMLTextAreaElement)** – Target editable element.
-* `options` **(Object)** *(optional)* – Customize tag delimiters.
+- `element` **(HTMLInputElement | HTMLTextAreaElement)** – Target editable element.
+- `options` **(Object)** _(optional)_ – Customize tag delimiters.
 
-  * `openTag` **(string)** – Default: `'['`
-  * `closeTag` **(string)** – Default: `']'`
+  - `openTag` **(string)** – Default: `'['`
+  - `closeTag` **(string)** – Default: `']'`
 
 ---
 
@@ -126,9 +126,9 @@ Inserts (and replaces) text at selection.
 
 #### Options:
 
-* `newCursor`: `"start" | "end" | "preserve"` *(default: `'end'`)*
-* `autoSpacing`: *(boolean)* Add space if needed on both sides.
-* `autoSpaceLeft` / `autoSpaceRight`: *(boolean)* Fine-grained spacing control.
+- `newCursor`: `"start" | "end" | "preserve"` _(default: `'end'`)_
+- `autoSpacing`: _(boolean)_ Add space if needed on both sides.
+- `autoSpaceLeft` / `autoSpaceRight`: _(boolean)_ Fine-grained spacing control.
 
 ---
 
@@ -153,8 +153,8 @@ Wraps selected text with custom strings.
 Wraps the selection in a custom tag.
 
 ```js
-editor.wrapWithTag("b");
-editor.wrapWithTag("color", { value: "red" });
+editor.wrapWithTag('b');
+editor.wrapWithTag('color', { value: 'red' });
 ```
 
 ### `insertTag(tagName, content?, attributes?)` → `this`
@@ -162,7 +162,7 @@ editor.wrapWithTag("color", { value: "red" });
 Inserts an opening and closing tag with optional content.
 
 ```js
-editor.insertTag("quote", "Hello!", { user: "Yasmin" });
+editor.insertTag('quote', 'Hello!', { user: 'Yasmin' });
 ```
 
 ### `insertSelfClosingTag(tagName, attributes?)` → `this`
@@ -170,8 +170,8 @@ editor.insertTag("quote", "Hello!", { user: "Yasmin" });
 Inserts a self-closing tag.
 
 ```js
-editor.insertSelfClosingTag("br");
-editor.insertSelfClosingTag("img", { src: "link.jpg", alt: "image" });
+editor.insertSelfClosingTag('br');
+editor.insertSelfClosingTag('img', { src: 'link.jpg', alt: 'image' });
 ```
 
 ### `toggleTag(tagName, attributes?)` → `this`
@@ -179,7 +179,7 @@ editor.insertSelfClosingTag("img", { src: "link.jpg", alt: "image" });
 Wraps or **unwraps** the selection with a tag.
 
 ```js
-editor.toggleTag("b");
+editor.toggleTag('b');
 ```
 
 ### `toggleCode(codeName)` → `this`
@@ -187,7 +187,7 @@ editor.toggleTag("b");
 Wraps or **unwraps** the selection with a code.
 
 ```js
-editor.toggleTag("**");
+editor.toggleTag('**');
 ```
 
 ---
@@ -224,8 +224,8 @@ Replaces all matches of a regular expression **only within the currently selecte
 
 Serializes tag attributes to string format. Supports:
 
-* ✅ Object: `{ color: "red" } → color="red"`
-* ✅ Array: `["checked", "readonly"] → checked readonly`
+- ✅ Object: `{ color: "red" } → color="red"`
+- ✅ Array: `["checked", "readonly"] → checked readonly`
 
 ---
 
@@ -235,16 +235,16 @@ Serializes tag attributes to string format. Supports:
 const textarea = document.querySelector('textarea');
 const editor = new TinyTextRangeEditor(textarea);
 
-editor.wrapWithTag("b");
-editor.insertTag("color", "red text", { color: "red" });
-editor.insertSelfClosingTag("br");
+editor.wrapWithTag('b');
+editor.insertTag('color', 'red text', { color: 'red' });
+editor.insertSelfClosingTag('br');
 ```
 
 ---
 
 ## 📝 Notes
 
-* All methods are **chainable** (`return this`)
-* Throws detailed **TypeErrors** if used incorrectly
-* Does **not** depend on any external library
-* Useful for BBCode editors, markdown-like syntax, or custom in-text macros
+- All methods are **chainable** (`return this`)
+- Throws detailed **TypeErrors** if used incorrectly
+- Does **not** depend on any external library
+- Useful for BBCode editors, markdown-like syntax, or custom in-text macros

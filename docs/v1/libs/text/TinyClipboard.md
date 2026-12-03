@@ -34,11 +34,11 @@ A lightweight utility class for clipboard interactions with support for modern C
 
 ## 🚀 Features
 
-* ✅ Supports copying and reading **plain text**
-* ✅ Supports copying and reading **binary data (Blob)**
-* ✅ Automatically detects support for modern Clipboard API
-* ✅ Fallback for legacy `document.execCommand()`
-* ✅ Allows **custom clipboard handler overrides** for Electron, Capacitor, etc.
+- ✅ Supports copying and reading **plain text**
+- ✅ Supports copying and reading **binary data (Blob)**
+- ✅ Automatically detects support for modern Clipboard API
+- ✅ Fallback for legacy `document.execCommand()`
+- ✅ Allows **custom clipboard handler overrides** for Electron, Capacitor, etc.
 
 ---
 
@@ -47,7 +47,7 @@ A lightweight utility class for clipboard interactions with support for modern C
 ### 🔧 Constructor
 
 ```ts
-new TinyClipboard()
+new TinyClipboard();
 ```
 
 Initializes the clipboard utility and detects available clipboard APIs.
@@ -62,12 +62,12 @@ Copies a plain text string to the clipboard.
 
 #### Parameters:
 
-* `text` – The string to copy.
+- `text` – The string to copy.
 
 #### Throws:
 
-* `TypeError` if the input is not a string.
-* `Error` if no clipboard method is available.
+- `TypeError` if the input is not a string.
+- `Error` if no clipboard method is available.
 
 ---
 
@@ -77,12 +77,12 @@ Copies binary data (e.g., images, files) to the clipboard.
 
 #### Parameters:
 
-* `blob` – The Blob object to copy.
+- `blob` – The Blob object to copy.
 
 #### Throws:
 
-* `TypeError` if the input is not a Blob.
-* `Error` if clipboard API is unavailable.
+- `TypeError` if the input is not a Blob.
+- `Error` if clipboard API is unavailable.
 
 ---
 
@@ -94,7 +94,7 @@ Overrides the default text copy handler (e.g., for Electron or Capacitor).
 
 #### Throws:
 
-* `TypeError` if the callback is not a function.
+- `TypeError` if the callback is not a function.
 
 ---
 
@@ -104,7 +104,7 @@ Overrides the default Blob copy handler.
 
 #### Throws:
 
-* `TypeError` if the callback is not a function.
+- `TypeError` if the callback is not a function.
 
 ---
 
@@ -116,7 +116,7 @@ Reads plain text from a specific clipboard index.
 
 #### Throws:
 
-* `Error` if the result is not a string.
+- `Error` if the result is not a string.
 
 ---
 
@@ -126,13 +126,13 @@ Reads a custom MIME-type item from the clipboard.
 
 #### Parameters:
 
-* `mimeFormat` – MIME type or prefix (e.g., `"image/"`)
-* `fixValue` – Whether to match the MIME type exactly
-* `index` – The clipboard item index
+- `mimeFormat` – MIME type or prefix (e.g., `"image/"`)
+- `fixValue` – Whether to match the MIME type exactly
+- `index` – The clipboard item index
 
 #### Throws:
 
-* `Error` if the result is not a Blob.
+- `Error` if the result is not a Blob.
 
 ---
 
@@ -142,7 +142,7 @@ Reads all plain text entries from the clipboard.
 
 #### Throws:
 
-* `Error` if any entry is not a string.
+- `Error` if any entry is not a string.
 
 ---
 
@@ -152,7 +152,7 @@ Reads all custom MIME-type items from the clipboard.
 
 #### Throws:
 
-* `Error` if any entry is not a Blob.
+- `Error` if any entry is not a Blob.
 
 ---
 
@@ -162,7 +162,7 @@ Reads all clipboard content filtered by type or MIME.
 
 #### Returns:
 
-* An array of strings or Blobs.
+- An array of strings or Blobs.
 
 ---
 
@@ -178,7 +178,7 @@ Reads all clipboard items.
 
 #### Throws:
 
-* `Error` if the returned items are not all valid `ClipboardItem` instances.
+- `Error` if the returned items are not all valid `ClipboardItem` instances.
 
 ---
 
@@ -186,10 +186,10 @@ Reads all clipboard items.
 
 > These methods are not intended for external use.
 
-* `_handleBlob(type: string, item: ClipboardItem): Promise<Blob>`
-* `_handleText(type: string, item: ClipboardItem): Promise<string>`
-* `_read(index: number|null): Promise<ClipboardItem|ClipboardItem[]>`
-* `_readData(...)`: Internal filter mechanism used by public `read*` methods.
+- `_handleBlob(type: string, item: ClipboardItem): Promise<Blob>`
+- `_handleText(type: string, item: ClipboardItem): Promise<string>`
+- `_read(index: number|null): Promise<ClipboardItem|ClipboardItem[]>`
+- `_readData(...)`: Internal filter mechanism used by public `read*` methods.
 
 ---
 
@@ -227,7 +227,7 @@ import TinyClipboard from 'tiny-essentials/libs/text/TinyClipboard';
 const clipboard = new TinyClipboard();
 
 // Copy text
-await clipboard.copyText("Hello world!");
+await clipboard.copyText('Hello world!');
 
 // Read text
 const value = await clipboard.readText();
@@ -238,6 +238,6 @@ console.log(value);
 
 ## 🔒 Notes
 
-* Browser permission is required to access the clipboard.
-* Clipboard access may be restricted to user interactions (e.g., click events).
-* This utility is designed for use in environments with **Clipboard API** support or suitable **fallbacks**.
+- Browser permission is required to access the clipboard.
+- Clipboard access may be restricted to user interactions (e.g., click events).
+- This utility is designed for use in environments with **Clipboard API** support or suitable **fallbacks**.

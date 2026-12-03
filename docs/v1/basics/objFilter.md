@@ -53,6 +53,7 @@ checkObj(undefined);
 ```
 
 **Returns:**
+
 - `{ valid: any, type: string }` if a match is found (`valid` contains the truthy result of the validator).
 - `{ valid: null, type: null }` if no match is found.
 
@@ -71,6 +72,7 @@ objTypeName(Symbol('foo')); // "symbol"
 ```
 
 **Returns:**
+
 - A string representing the type name (e.g., `"array"`, `"date"`, `"map"`).
 - `"unknown"` if no match is found.
 
@@ -87,7 +89,7 @@ isObjType('hello', 'string'); // true
 isObjType(123, 'boolean'); // false
 ```
 
-*Note: Throws a `TypeError` if the `type` argument is not a string.*
+_Note: Throws a `TypeError` if the `type` argument is not a string._
 
 ---
 
@@ -96,26 +98,29 @@ isObjType(123, 'boolean'); // false
 Add your own custom types to the registry. You can provide types as an object, an array of tuples, or a single tuple.
 
 **Using an Object:**
+
 ```javascript
 extendObjType({
-  customType: val => typeof val === 'symbol'
+  customType: (val) => typeof val === 'symbol',
 });
 ```
 
 **Using an Array of Tuples:**
+
 ```javascript
 extendObjType([
-  ['alpha', val => typeof val === 'string'],
-  ['beta', val => Array.isArray(val), (val) => [...val]] // [key, validator, cloner]
+  ['alpha', (val) => typeof val === 'string'],
+  ['beta', (val) => Array.isArray(val), (val) => [...val]], // [key, validator, cloner]
 ]);
 ```
 
 **Using a Single Tuple:**
+
 ```javascript
-extendObjType(['gamma', val => typeof val === 'number']);
+extendObjType(['gamma', (val) => typeof val === 'number']);
 ```
 
-*Note: If no `index` is provided, the type is inserted before the 'object' type or at the end of the registry.*
+_Note: If no `index` is provided, the type is inserted before the 'object' type or at the end of the registry._
 
 ---
 
@@ -142,13 +147,13 @@ By default, the following types are supported (order may vary if customized):
 
 ## API Reference
 
-| Function | Description |
-| :--- | :--- |
-| `checkObj(obj)` | Returns the first matching type and its validation result. |
-| `objTypeName(val)` | Returns the type name as a string. |
-| `isObjType(obj, type)` | Returns `true` if the value matches the type. |
-| `extendObjType(ni, index)` | Adds new types to the registry. |
-| `reorderObjTypeOrder(newOrder)` | Changes the priority of type checking. |
-| `cloneObjTypeOrder()` | Returns a copy of the current evaluation order. |
-| `getObjTypeOrder()` | Returns a copy of the current evaluation order. |
-| `getObjTypeRegistry()` | Returns a clone of the entire type registry. |
+| Function                        | Description                                                |
+| :------------------------------ | :--------------------------------------------------------- |
+| `checkObj(obj)`                 | Returns the first matching type and its validation result. |
+| `objTypeName(val)`              | Returns the type name as a string.                         |
+| `isObjType(obj, type)`          | Returns `true` if the value matches the type.              |
+| `extendObjType(ni, index)`      | Adds new types to the registry.                            |
+| `reorderObjTypeOrder(newOrder)` | Changes the priority of type checking.                     |
+| `cloneObjTypeOrder()`           | Returns a copy of the current evaluation order.            |
+| `getObjTypeOrder()`             | Returns a copy of the current evaluation order.            |
+| `getObjTypeRegistry()`          | Returns a clone of the entire type registry.               |

@@ -1,6 +1,6 @@
 # 📦 TinyPkgExportValidator
 
-`TinyPkgExportValidator` is a specialized utility designed to ensure that the paths defined in the `"exports"` field of your `package.json` file actually exist on your file system. 
+`TinyPkgExportValidator` is a specialized utility designed to ensure that the paths defined in the `"exports"` field of your `package.json` file actually exist on your file system.
 
 When developing Node.js packages, it is easy to misspell a path or forget to include a file in your repository. This tool automates the validation process, preventing "Module not found" errors for your end-users. 🚀
 
@@ -35,14 +35,15 @@ When developing Node.js packages, it is easy to misspell a path or forget to inc
 
 ## ✨ Key Features
 
-* **🔍 Automatic Traversal:** Recursively checks all nested paths in the `exports` object.
-* **🎨 Custom Reporting:** Completely redefine the terminal output using custom message templates.
-* **🤫 Silent Mode:** Suppress all console logs for clean integration into build scripts.
-* **🛠 Strict Validation:** High reliability through rigorous type checking and error handling.
+- **🔍 Automatic Traversal:** Recursively checks all nested paths in the `exports` object.
+- **🎨 Custom Reporting:** Completely redefine the terminal output using custom message templates.
+- **🤫 Silent Mode:** Suppress all console logs for clean integration into build scripts.
+- **🛠 Strict Validation:** High reliability through rigorous type checking and error handling.
 
 ## 🔍 How it Works
 
-The validator performs a **recursive traversal** of the `exports` object in your `package.json`. 
+The validator performs a **recursive traversal** of the `exports` object in your `package.json`.
+
 1. It identifies the keys (e.g., `import`, `require`, or sub-paths).
 2. It follows the nested structure.
 3. It resolves the final string paths relative to your project's root directory.
@@ -79,7 +80,7 @@ async function main() {
   // 1. Initialize the validator
   const validator = new TinyPkgExportValidator(
     resolve(__dirname, 'package.json'), // Path to your package.json
-    __dirname,                         // Your project root directory
+    __dirname, // Your project root directory
   );
 
   try {
@@ -123,8 +124,8 @@ async function main() {
       messages: {
         header: `\n🚀 STARTING VALIDATION FOR: {projectName} 🚀\n`,
         successHeader: `✨ Perfect! Everything is in place. ✨`,
-      }
-    }
+      },
+    },
   );
 
   await validator.start();
@@ -142,19 +143,19 @@ main();
 
 **Constructor**
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `packageJsonPath` | `string` | Yes | Absolute path to your `package.json`. |
-| `rootDir` | `string` | Yes | The project root directory. |
-| `options` | `Object` | No | Configuration for customization. |
+| Parameter         | Type     | Required | Description                           |
+| :---------------- | :------- | :------- | :------------------------------------ |
+| `packageJsonPath` | `string` | Yes      | Absolute path to your `package.json`. |
+| `rootDir`         | `string` | Yes      | The project root directory.           |
+| `options`         | `Object` | No       | Configuration for customization.      |
 
 #### `options` Object Properties
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `projectName` | `string` | `'Tiny-Essentials Export Validation'` | The name displayed in the report header. |
-| `silent` | `boolean` | `false` | If `true`, no console output is generated. |
-| `messages` | `Object` | `DEFAULT_MESSAGES` | Custom template strings for the report. |
+| Property      | Type      | Default                               | Description                                |
+| :------------ | :-------- | :------------------------------------ | :----------------------------------------- |
+| `projectName` | `string`  | `'Tiny-Essentials Export Validation'` | The name displayed in the report header.   |
+| `silent`      | `boolean` | `false`                               | If `true`, no console output is generated. |
+| `messages`    | `Object`  | `DEFAULT_MESSAGES`                    | Custom template strings for the report.    |
 
 ---
 
@@ -164,8 +165,8 @@ main();
 
 Loads and parses the `package.json` file. This must be called before calling `validate()`.
 
-* **Returns:** `Promise<void>`
-* **Throws:** `TypeError` if the JSON is not an object; `Error` if the file cannot be read.
+- **Returns:** `Promise<void>`
+- **Throws:** `TypeError` if the JSON is not an object; `Error` if the file cannot be read.
 
 ---
 
@@ -175,7 +176,7 @@ Loads and parses the `package.json` file. This must be called before calling `va
 
 The core logic. It traverses the `exports` field and checks the filesystem.
 
-* **Returns:** `Promise<boolean>` — Returns `true` if all exported paths exist; `false` if any are missing.
+- **Returns:** `Promise<boolean>` — Returns `true` if all exported paths exist; `false` if any are missing.
 
 ---
 
@@ -185,8 +186,8 @@ The core logic. It traverses the `exports` field and checks the filesystem.
 
 Provides a CLI-based testing interface to execute specific methods or tasks defined in the `actions` object via command-line arguments.
 
-* **Returns:** `Promise<void>`
-* **Throws:** `TypeError` if `actions` is not a non-null object.
+- **Returns:** `Promise<void>`
+- **Throws:** `TypeError` if `actions` is not a non-null object.
 
 ---
 
@@ -196,10 +197,10 @@ Provides a CLI-based testing interface to execute specific methods or tasks defi
 
 Returns a detailed list of the validation results.
 
-* **Returns:** `Array<{path: string, valid: boolean, errorPath?: string}>`
-    * `path`: The key context (e.g., `import -> ./dist/index.js`).
-    * `valid`: `true` if the file exists, `false` otherwise.
-    * `errorPath`: (Optional) The actual path that was missing.
+- **Returns:** `Array<{path: string, valid: boolean, errorPath?: string}>`
+  - `path`: The key context (e.g., `import -> ./dist/index.js`).
+  - `valid`: `true` if the file exists, `false` otherwise.
+  - `errorPath`: (Optional) The actual path that was missing.
 
 ---
 
@@ -222,7 +223,7 @@ await validator.execCommandTester({
   info: async () => {
     console.log('Validator Version: 1.0.0');
     console.log('Status: Ready');
-  }
+  },
 });
 ```
 
@@ -241,33 +242,34 @@ await validator.execCommandTester({
 The `messages` option allows you to override the default output. You can use **placeholders** within your strings to inject dynamic data at runtime.
 
 #### Available Placeholders:
-* `{projectName}`: The name provided in `options.projectName`.
-* `{path}`: The key path being validated (e.g., `import -> ./dist/index.js`).
-* `{errorPath}`: The actual missing file path.
-* `{errorCount}`: The total number of failed exports.
-* `{message}`: The specific error message (used in unexpected errors).
+
+- `{projectName}`: The name provided in `options.projectName`.
+- `{path}`: The key path being validated (e.g., `import -> ./dist/index.js`).
+- `{errorPath}`: The actual missing file path.
+- `{errorCount}`: The total number of failed exports.
+- `{message}`: The specific error message (used in unexpected errors).
 
 #### Message Keys to Override:
+
 To ensure a valid custom message object, you must provide all the following keys:
 
-| Key | Description |
-| :--- | :--- |
-| `header` | The top of the report. |
-| `divider` | The line separating the report parts. |
-| `itemValid` | Message for a successful check. |
-| `itemInvalid` | Message for a failed check. |
-| `itemMissing` | Message showing the missing path. |
-| `itemSkipped` | Message for a `null` target (excluded subpath). |
-| `itemPattern` | Message for a successful wildcard match. |
+| Key                 | Description                                          |
+| :------------------ | :--------------------------------------------------- |
+| `header`            | The top of the report.                               |
+| `divider`           | The line separating the report parts.                |
+| `itemValid`         | Message for a successful check.                      |
+| `itemInvalid`       | Message for a failed check.                          |
+| `itemMissing`       | Message showing the missing path.                    |
+| `itemSkipped`       | Message for a `null` target (excluded subpath).      |
+| `itemPattern`       | Message for a successful wildcard match.             |
 | `itemInvalidTarget` | Message for an invalid target, with the reason code. |
-| `successHeader` | Final message on total success. |
-| `failureHeader` | Final message on failure. |
-| `errorLoad` | Error if `package.json` isn't loaded. |
-| `noExports` | Warning if `"exports"` field is missing. |
-| `errorNotFound` | Error if `package.json` file is missing. |
-| `errorParse` | Error if `package.json` is invalid JSON. |
-| `errorUnexpected`| Error for any other runtime exception. |
-
+| `successHeader`     | Final message on total success.                      |
+| `failureHeader`     | Final message on failure.                            |
+| `errorLoad`         | Error if `package.json` isn't loaded.                |
+| `noExports`         | Warning if `"exports"` field is missing.             |
+| `errorNotFound`     | Error if `package.json` file is missing.             |
+| `errorParse`        | Error if `package.json` is invalid JSON.             |
+| `errorUnexpected`   | Error for any other runtime exception.               |
 
 ---
 
@@ -276,7 +278,9 @@ To ensure a valid custom message object, you must provide all the following keys
 The validator provides high-visibility feedback in your terminal using ANSI colors.
 
 ### ✅ Successful Validation
+
 If everything is correct, you will see:
+
 ```text
 === Tiny-Essentials Export Validation ===
 
@@ -288,7 +292,9 @@ SUCCESS: All exports are correctly mapped.
 ```
 
 ### ❌ Failed Validation
+
 If a file is missing, the output will clearly identify the failure:
+
 ```text
 === Tiny-Essentials Export Validation ===
 
@@ -346,17 +352,17 @@ An array is treated as an ordered list of fallbacks. Every entry is validated, a
 
 ### Rejected targets
 
-| Reason | Description |
-| :--- | :--- |
-| `EMPTY_TARGET` | The target is an empty string. |
-| `INVALID_SEGMENT` | The target contains `\`, `.` or `..` segments. |
-| `INVALID_CHARACTER` | The target contains `?` or `#`. |
+| Reason                   | Description                                           |
+| :----------------------- | :---------------------------------------------------- |
+| `EMPTY_TARGET`           | The target is an empty string.                        |
+| `INVALID_SEGMENT`        | The target contains `\`, `.` or `..` segments.        |
+| `INVALID_CHARACTER`      | The target contains `?` or `#`.                       |
 | `URL_SCHEME_NOT_ALLOWED` | The target looks like a URL (`node:fs`, `https://…`). |
-| `TARGET_NOT_RELATIVE` | The target does not start with `./`. |
-| `INVALID_PATTERN` | The target contains `**`. |
-| `PATTERN_NO_MATCH` | The wildcard pattern matched no file. |
-| `DIRECTORY_NOT_FOUND` | The directory that holds the pattern does not exist. |
-| `NESTED_SUBPATH_KEY` | A subpath key was declared inside another subpath. |
-| `INVALID_SUBPATH_KEY` | A key starts with `.` but is not `.` or `./…`. |
-| `INVALID_CONDITION` | A condition key contains `,`, `/` or `\`. |
-| `EMPTY_KEY` | A key is an empty string. |
+| `TARGET_NOT_RELATIVE`    | The target does not start with `./`.                  |
+| `INVALID_PATTERN`        | The target contains `**`.                             |
+| `PATTERN_NO_MATCH`       | The wildcard pattern matched no file.                 |
+| `DIRECTORY_NOT_FOUND`    | The directory that holds the pattern does not exist.  |
+| `NESTED_SUBPATH_KEY`     | A subpath key was declared inside another subpath.    |
+| `INVALID_SUBPATH_KEY`    | A key starts with `.` but is not `.` or `./…`.        |
+| `INVALID_CONDITION`      | A condition key contains `,`, `/` or `\`.             |
+| `EMPTY_KEY`              | A key is an empty string.                             |

@@ -71,8 +71,9 @@ With easy-to-use methods and configurable settings, TinyDayNightCycle provides y
 #### `SelectedWeather`
 
 Represents a mapping of weather type names to their selected values.  
-Each key is a weather type name, and the value is either:  
-- A string containing the selected weather configuration name, or  
+Each key is a weather type name, and the value is either:
+
+- A string containing the selected weather configuration name, or
 - `null` if no selection has been made.
 
 ```js
@@ -87,18 +88,18 @@ A callback used to dynamically calculate weather probabilities.
 
 **Parameters:**
 
-* `configs` (Object): Contextual info about the current time and weather state
+- `configs` (Object): Contextual info about the current time and weather state
 
-  * `hour` (number): Current in-game hour (0–23)
-  * `minute` (number): Current in-game minute (0–59)
-  * `currentMinutes` (number): Minutes since midnight (0–1439)
-  * `isDay` (boolean): Whether it's currently daytime
-  * `season` (string): Current season
-  * `weather` (SelectedWeather): Current active weather types or null if none
+  - `hour` (number): Current in-game hour (0–23)
+  - `minute` (number): Current in-game minute (0–59)
+  - `currentMinutes` (number): Minutes since midnight (0–1439)
+  - `isDay` (boolean): Whether it's currently daytime
+  - `season` (string): Current season
+  - `weather` (SelectedWeather): Current active weather types or null if none
 
 **Returns:**
 
-* (number): Probability weight for the weather type
+- (number): Probability weight for the weather type
 
 ```js
 @callback WeatherCallback
@@ -128,8 +129,8 @@ typedef {Object} WeatherCfgs
 
 A weather configuration object mapping weather types to either:
 
-* Numeric probability weights, or
-* Dynamic `WeatherCallback` functions.
+- Numeric probability weights, or
+- Dynamic `WeatherCallback` functions.
 
 ```js
 typedef {Record<string, number | WeatherCallback>} WeatherCfg
@@ -185,10 +186,10 @@ typedef {Object} MoonRaw
 
 `TinyDayNightCycle` is a simulation system that handles:
 
-* Customizable day/night cycle with variable sunrise and sunset
-* Calendar system with adjustable month lengths
-* Dynamic weather with multiple configurable probability layers
-* Multi-moon phase tracking
+- Customizable day/night cycle with variable sunrise and sunset
+- Calendar system with adjustable month lengths
+- Dynamic weather with multiple configurable probability layers
+- Multi-moon phase tracking
 
 All time and date calculations are independent from real-world time and can run at any speed.
 
@@ -206,25 +207,25 @@ class TinyDayNightCycle {
 
 #### 🗂️ Private Fields
 
-| Property           | Type                | Description                                                                                   |
-|--------------------|---------------------|-----------------------------------------------------------------------------------------------|
-| `#seasons`         | `Map<string, number[]>` | Season configurations mapping each season name to an array of months.                         |
-| `#moons`           | `MoonRaw[]`         | Array of tracked moons with independent phases.                                               |
-| `#dayStart`        | `number`            | Hour at which the day starts (0–23).                                                         |
-| `#nightStart`      | `number`            | Hour at which the night starts (0–23).                                                       |
-| `#weather`         | `SelectedWeather`   | Currently active weather types (strings or nulls).                                           |
-| `#currentSeconds`  | `number`            | Current time in seconds since midnight (0–86399).                                            |
-| `#currentMinutes`  | `number`            | Current time in minutes since midnight (0–1439).                                             |
-| `#currentHours`    | `number`            | Current time in hours since midnight (0–24).                                                 |
-| `#currentSeason`   | `string`            | Current season name.                                                                          |
-| `#currentDay`      | `number`            | Current day of the month.                                                                     |
-| `#currentMonth`    | `number`            | Current month number.                                                                  |
-| `#currentYear`     | `number`            | Current year count.                                                                           |
-| `#isDestroyed`     | `boolean`           | Flag indicating whether the instance has been destroyed.                                     |
-| `#monthDays`       | `number[]`          | Number of days in each month (default all 31).                                               |
-| `#weatherConfig`   | `WeatherCfgs`       | Weather configuration layers, including defaults, day/night, hours, and seasons.              |
-| `#weatherDuration` | `{min: number, max: number}` | Range for duration of weather types in minutes.                                              |
-| `#weatherTimeLeft` | `number`            | Minutes remaining until current weather expires.                                             |
+| Property           | Type                         | Description                                                                      |
+| ------------------ | ---------------------------- | -------------------------------------------------------------------------------- |
+| `#seasons`         | `Map<string, number[]>`      | Season configurations mapping each season name to an array of months.            |
+| `#moons`           | `MoonRaw[]`                  | Array of tracked moons with independent phases.                                  |
+| `#dayStart`        | `number`                     | Hour at which the day starts (0–23).                                             |
+| `#nightStart`      | `number`                     | Hour at which the night starts (0–23).                                           |
+| `#weather`         | `SelectedWeather`            | Currently active weather types (strings or nulls).                               |
+| `#currentSeconds`  | `number`                     | Current time in seconds since midnight (0–86399).                                |
+| `#currentMinutes`  | `number`                     | Current time in minutes since midnight (0–1439).                                 |
+| `#currentHours`    | `number`                     | Current time in hours since midnight (0–24).                                     |
+| `#currentSeason`   | `string`                     | Current season name.                                                             |
+| `#currentDay`      | `number`                     | Current day of the month.                                                        |
+| `#currentMonth`    | `number`                     | Current month number.                                                            |
+| `#currentYear`     | `number`                     | Current year count.                                                              |
+| `#isDestroyed`     | `boolean`                    | Flag indicating whether the instance has been destroyed.                         |
+| `#monthDays`       | `number[]`                   | Number of days in each month (default all 31).                                   |
+| `#weatherConfig`   | `WeatherCfgs`                | Weather configuration layers, including defaults, day/night, hours, and seasons. |
+| `#weatherDuration` | `{min: number, max: number}` | Range for duration of weather types in minutes.                                  |
+| `#weatherTimeLeft` | `number`                     | Minutes remaining until current weather expires.                                 |
 
 ---
 
@@ -337,7 +338,7 @@ class TinyDayNightCycle {
  * @param {number} [dayStart=6] - Hour when the day starts (default 6).
  * @param {number} [nightStart=18] - Hour when the night starts (default 18).
  */
-constructor(dayStart = 6, nightStart = 18)
+constructor((dayStart = 6), (nightStart = 18));
 ```
 
 Initializes the cycle with provided start times for day and night.
@@ -350,13 +351,14 @@ Initializes the cycle with provided start times for day and night.
 
 ➕ Adds or updates a season with the given name and associated months.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `name` (string) — Name of the season.
-  * `values` (number\[]) — Array of month numbers linked to this season.
-* **Throws:**
+  - `name` (string) — Name of the season.
+  - `values` (number\[]) — Array of month numbers linked to this season.
 
-  * `TypeError` if `name` is not a string or `values` is not an array of numbers.
+- **Throws:**
+
+  - `TypeError` if `name` is not a string or `values` is not an array of numbers.
 
 ---
 
@@ -364,12 +366,13 @@ Initializes the cycle with provided start times for day and night.
 
 ❌ Removes a season by name. If the removed season is the current season, resets current season to empty.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `name` (string) — Name of the season to remove.
-* **Throws:**
+  - `name` (string) — Name of the season to remove.
 
-  * `TypeError` if `name` is not a string.
+- **Throws:**
+
+  - `TypeError` if `name` is not a string.
 
 ---
 
@@ -377,15 +380,17 @@ Initializes the cycle with provided start times for day and night.
 
 🔍 Checks if a season exists.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `name` (string) — Season name to check.
-* **Returns:**
+  - `name` (string) — Season name to check.
 
-  * `boolean` — `true` if the season exists, otherwise `false`.
-* **Throws:**
+- **Returns:**
 
-  * `TypeError` if `name` is not a string.
+  - `boolean` — `true` if the season exists, otherwise `false`.
+
+- **Throws:**
+
+  - `TypeError` if `name` is not a string.
 
 ---
 
@@ -393,16 +398,18 @@ Initializes the cycle with provided start times for day and night.
 
 📅 Retrieves the months linked to a given season.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `name` (string) — Season name.
-* **Returns:**
+  - `name` (string) — Season name.
 
-  * `number[]` — Array of month numbers for the season.
-* **Throws:**
+- **Returns:**
 
-  * `TypeError` if `name` is not a string.
-  * `Error` if the season does not exist.
+  - `number[]` — Array of month numbers for the season.
+
+- **Throws:**
+
+  - `TypeError` if `name` is not a string.
+  - `Error` if the season does not exist.
 
 ---
 
@@ -412,11 +419,11 @@ Initializes the cycle with provided start times for day and night.
 
 🕰️ Sets the internal time directly.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `hour` (number, 0–23) — Hour to set.
-  * `minute` (number, 0–59) — Minute to set.
-  * `second` (number, 0–59) — Second to set.
+  - `hour` (number, 0–23) — Hour to set.
+  - `minute` (number, 0–59) — Minute to set.
+  - `second` (number, 0–59) — Second to set.
 
 ---
 
@@ -424,11 +431,11 @@ Initializes the cycle with provided start times for day and night.
 
 ➕ Adds time to the current clock, automatically rolling days if needed.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `hours` (number) — Hours to add.
-  * `minutes` (number) — Minutes to add.
-  * `seconds` (number) — Seconds to add.
+  - `hours` (number) — Hours to add.
+  - `minutes` (number) — Minutes to add.
+  - `seconds` (number) — Seconds to add.
 
 ---
 
@@ -436,23 +443,23 @@ Initializes the cycle with provided start times for day and night.
 
 ⏳ Gets the current time as an object and formatted string, using the in-game time scale.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `settings` (object, optional) — Configuration object with the following optional properties:
+  - `settings` (object, optional) — Configuration object with the following optional properties:
 
-    * `hourSize` (`number`) — Number of in-game seconds representing an hour. Default: current internal `hourSize`.
-    * `minuteSize` (`number`) — Number of in-game seconds representing a minute. Default: current internal `minuteSize`.
-    * `withSeconds` (`boolean`) — Whether to include seconds in the formatted string. Default: `false`.
+    - `hourSize` (`number`) — Number of in-game seconds representing an hour. Default: current internal `hourSize`.
+    - `minuteSize` (`number`) — Number of in-game seconds representing a minute. Default: current internal `minuteSize`.
+    - `withSeconds` (`boolean`) — Whether to include seconds in the formatted string. Default: `false`.
 
-* **Returns:**
+- **Returns:**
   An object with the following properties:
 
   ```ts
   {
-    hour: number;       // current hour (integer)
-    minute: number;     // current minute (integer)
-    second: number;     // current second (integer)
-    formatted: string;  // formatted time string, e.g. "14:05" or "14:05:30"
+    hour: number; // current hour (integer)
+    minute: number; // current minute (integer)
+    second: number; // current second (integer)
+    formatted: string; // formatted time string, e.g. "14:05" or "14:05:30"
   }
   ```
 
@@ -462,9 +469,9 @@ Initializes the cycle with provided start times for day and night.
 
 ☀️ Determines if current time is considered day based on configured day/night start hours.
 
-* **Returns:**
+- **Returns:**
 
-  * `boolean` — `true` if it is day, `false` if night.
+  - `boolean` — `true` if it is day, `false` if night.
 
 ---
 
@@ -472,12 +479,12 @@ Initializes the cycle with provided start times for day and night.
 
 Calculates time left until the next day or night period starts.
 
-* `minutesUntilDay()` — Minutes until day start.
-* `secondsUntilDay()` — Seconds until day start.
-* `hoursUntilDay()` — Hours until day start.
-* `minutesUntilNight()` — Minutes until night start.
-* `secondsUntilNight()` — Seconds until night start.
-* `hoursUntilNight()` — Hours until night start.
+- `minutesUntilDay()` — Minutes until day start.
+- `secondsUntilDay()` — Seconds until day start.
+- `hoursUntilDay()` — Hours until day start.
+- `minutesUntilNight()` — Minutes until night start.
+- `secondsUntilNight()` — Seconds until night start.
+- `hoursUntilNight()` — Hours until night start.
 
 ---
 
@@ -485,13 +492,14 @@ Calculates time left until the next day or night period starts.
 
 ⌛ Helper calculating time difference until a specific hour.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `targetHour` (number) — Target hour (0–23).
-  * `unit` ('minutes' | 'seconds' | 'hours') — Unit of returned value.
-* **Returns:**
+  - `targetHour` (number) — Target hour (0–23).
+  - `unit` ('minutes' | 'seconds' | 'hours') — Unit of returned value.
 
-  * Number of units until target hour.
+- **Returns:**
+
+  - Number of units until target hour.
 
 ---
 
@@ -499,9 +507,9 @@ Calculates time left until the next day or night period starts.
 
 ⚡ Instantly sets time to start of a phase ("day" or "night").
 
-* **Parameters:**
+- **Parameters:**
 
-  * `phase` ("day" | "night") — Phase to jump to.
+  - `phase` ("day" | "night") — Phase to jump to.
 
 ---
 
@@ -511,9 +519,9 @@ Calculates time left until the next day or night period starts.
 
 ▶️ Advances the current date by given days, wraps months and years, updates season and moons.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `amount` (number) — Number of days to advance.
+  - `amount` (number) — Number of days to advance.
 
 ---
 
@@ -521,9 +529,9 @@ Calculates time left until the next day or night period starts.
 
 ◀️ Moves the current date backward by given days, wraps months and years, updates season and moons.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `amount` (number) — Number of days to rewind.
+  - `amount` (number) — Number of days to rewind.
 
 ---
 
@@ -539,9 +547,9 @@ Calculates time left until the next day or night period starts.
 
 ⚙️ Sets the weather configuration object.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `config` (WeatherCfgs) — Object containing default, time-based, day/night, and seasonal weather probabilities.
+  - `config` (WeatherCfgs) — Object containing default, time-based, day/night, and seasonal weather probabilities.
 
 ---
 
@@ -549,10 +557,10 @@ Calculates time left until the next day or night period starts.
 
 ⏲️ Sets minimum and maximum duration for weather in minutes.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `minMinutes` (number) — Minimum duration in minutes.
-  * `maxMinutes` (number) — Maximum duration in minutes.
+  - `minMinutes` (number) — Minimum duration in minutes.
+  - `maxMinutes` (number) — Maximum duration in minutes.
 
 ---
 
@@ -560,9 +568,9 @@ Calculates time left until the next day or night period starts.
 
 ⏳ Updates the weather timer and triggers new weather if time expires.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `minutesPassed` (number) — Minutes passed since last update.
+  - `minutesPassed` (number) — Minutes passed since last update.
 
 ---
 
@@ -570,11 +578,11 @@ Calculates time left until the next day or night period starts.
 
 🎯 Forces weather to a specific type optionally for a given duration.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `where` (string) — Weather zone key (default `"main"`).
-  * `type` (string | null) — Weather type to force.
-  * `duration` (number | null) — Duration in minutes; if `null`, random duration is used.
+  - `where` (string) — Weather zone key (default `"main"`).
+  - `type` (string | null) — Weather type to force.
+  - `duration` (number | null) — Duration in minutes; if `null`, random duration is used.
 
 ---
 
@@ -582,13 +590,14 @@ Calculates time left until the next day or night period starts.
 
 🎲 Chooses new weather based on weighted probabilities from config, current time, season, and custom overrides.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `customWeather` (WeatherCfg) — Optional overrides for probabilities.
-  * `where` (string) — Weather zone key (default `"main"`).
-* **Returns:**
+  - `customWeather` (WeatherCfg) — Optional overrides for probabilities.
+  - `where` (string) — Weather zone key (default `"main"`).
 
-  * `string | null` — Selected weather type or null if none chosen.
+- **Returns:**
+
+  - `string | null` — Selected weather type or null if none chosen.
 
 ---
 
@@ -596,13 +605,14 @@ Calculates time left until the next day or night period starts.
 
 🎲 Returns a random integer between min and max inclusive.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `min` (number) — Minimum integer.
-  * `max` (number) — Maximum integer.
-* **Returns:**
+  - `min` (number) — Minimum integer.
+  - `max` (number) — Maximum integer.
 
-  * Random integer in the range \[min, max].
+- **Returns:**
+
+  - Random integer in the range \[min, max].
 
 ---
 
@@ -612,15 +622,16 @@ Calculates time left until the next day or night period starts.
 
 🌕 Adds a new moon to the system with cycle length and optional phase names.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `name` (string) — Moon name.
-  * `cycleLength` (number) — Number of days in the moon cycle (minimum 1).
-  * `phaseNames` (string\[]) — Optional array of phase names.
-  * `startingPhase` (number, optional) — Initial phase index (default is 0).
-* **Returns:**
+  - `name` (string) — Moon name.
+  - `cycleLength` (number) — Number of days in the moon cycle (minimum 1).
+  - `phaseNames` (string\[]) — Optional array of phase names.
+  - `startingPhase` (number, optional) — Initial phase index (default is 0).
 
-  * `number` — Index of the newly added moon.
+- **Returns:**
+
+  - `number` — Index of the newly added moon.
 
 ---
 
@@ -628,9 +639,9 @@ Calculates time left until the next day or night period starts.
 
 🌓 Removes a moon by its name.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `name` (string) — Name of the moon to remove.
+  - `name` (string) — Name of the moon to remove.
 
 ---
 
@@ -638,9 +649,9 @@ Calculates time left until the next day or night period starts.
 
 ➡️ Advances all moons forward by the specified number of days.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `days` (number) — Days to advance (default 1).
+  - `days` (number) — Days to advance (default 1).
 
 ---
 
@@ -648,9 +659,9 @@ Calculates time left until the next day or night period starts.
 
 ⬅️ Moves all moons backward by the specified number of days.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `days` (number) — Days to rewind (default 1).
+  - `days` (number) — Days to rewind (default 1).
 
 ---
 
@@ -658,13 +669,14 @@ Calculates time left until the next day or night period starts.
 
 ⏩ Advances a single moon’s phase by given days.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `moonIndex` (number) — Index of the moon to advance.
-  * `days` (number) — Number of days to advance (default 1).
-* **Throws:**
+  - `moonIndex` (number) — Index of the moon to advance.
+  - `days` (number) — Number of days to advance (default 1).
 
-  * `RangeError` if moonIndex is invalid.
+- **Throws:**
+
+  - `RangeError` if moonIndex is invalid.
 
 ---
 
@@ -672,13 +684,14 @@ Calculates time left until the next day or night period starts.
 
 ⏪ Rewinds a single moon’s phase by given days.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `moonIndex` (number) — Index of the moon to rewind.
-  * `days` (number) — Number of days to rewind (default 1).
-* **Throws:**
+  - `moonIndex` (number) — Index of the moon to rewind.
+  - `days` (number) — Number of days to rewind (default 1).
 
-  * `RangeError` if moonIndex is invalid.
+- **Throws:**
+
+  - `RangeError` if moonIndex is invalid.
 
 ---
 
@@ -686,12 +699,13 @@ Calculates time left until the next day or night period starts.
 
 🔎 Checks if a moon exists at the given index.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `index` (number) — Moon index to check.
-* **Returns:**
+  - `index` (number) — Moon index to check.
 
-  * `boolean` — `true` if moon exists, else `false`.
+- **Returns:**
+
+  - `boolean` — `true` if moon exists, else `false`.
 
 ---
 
@@ -699,49 +713,51 @@ Calculates time left until the next day or night period starts.
 
 🌗 Retrieves moon data including name, current phase, phase name, and cycle length.
 
-* **Parameters:**
+- **Parameters:**
 
-  * `index` (number | MoonRaw) — Moon index or a MoonRaw object.
-* **Returns:**
+  - `index` (number | MoonRaw) — Moon index or a MoonRaw object.
 
-  * `MoonData` — Object with moon details:
+- **Returns:**
 
-    * `name` (string)
-    * `phaseIndex` (number)
-    * `phaseName` (string)
-    * `cycleLength` (number)
-* **Throws:**
+  - `MoonData` — Object with moon details:
 
-  * `TypeError` if argument is not a valid index or MoonRaw object.
-  * `RangeError` if index is invalid.
-  * `Error` if MoonRaw is missing required properties.
+    - `name` (string)
+    - `phaseIndex` (number)
+    - `phaseName` (string)
+    - `cycleLength` (number)
+
+- **Throws:**
+
+  - `TypeError` if argument is not a valid index or MoonRaw object.
+  - `RangeError` if index is invalid.
+  - `Error` if MoonRaw is missing required properties.
 
 ---
 
 ### ⏳ Day, Hour & Minute Sizes
 
-* **`autoSizeAdjuste`** — Stores whether proportional recalculation of `daySize`, `hourSize`, and `minuteSize` should occur automatically when one of them is updated.
+- **`autoSizeAdjuste`** — Stores whether proportional recalculation of `daySize`, `hourSize`, and `minuteSize` should occur automatically when one of them is updated.
 
-  * **Getter:** Returns whether automatic proportional size adjustment is enabled.
-  * **Setter:** Sets whether automatic proportional size adjustment is enabled.
+  - **Getter:** Returns whether automatic proportional size adjustment is enabled.
+  - **Setter:** Sets whether automatic proportional size adjustment is enabled.
 
-* **`daySize`** — Gets or sets the number of in-game seconds representing a full day.
-Keeps the proportion for `hourSize` and `minuteSize` if `autoSizeAdjuste` is enabled.
+- **`daySize`** — Gets or sets the number of in-game seconds representing a full day.
+  Keeps the proportion for `hourSize` and `minuteSize` if `autoSizeAdjuste` is enabled.
 
-  * **Getter:** Returns the current value.
-  * **Setter:** Accepts a positive finite number; throws an error otherwise.
+  - **Getter:** Returns the current value.
+  - **Setter:** Accepts a positive finite number; throws an error otherwise.
 
-* **`hourSize`** — Gets or sets the number of in-game seconds representing a full hour.
-Keeps the proportion for `daySize` and `minuteSize` if `autoSizeAdjuste` is enabled.
+- **`hourSize`** — Gets or sets the number of in-game seconds representing a full hour.
+  Keeps the proportion for `daySize` and `minuteSize` if `autoSizeAdjuste` is enabled.
 
-  * **Getter:** Returns the current value.
-  * **Setter:** Accepts a positive finite number; throws an error otherwise.
+  - **Getter:** Returns the current value.
+  - **Setter:** Accepts a positive finite number; throws an error otherwise.
 
-* **`minuteSize`** — Gets or sets the number of in-game seconds representing a full minute.
-Keeps the proportion for `hourSize` and `daySize` if `autoSizeAdjuste` is enabled.
+- **`minuteSize`** — Gets or sets the number of in-game seconds representing a full minute.
+  Keeps the proportion for `hourSize` and `daySize` if `autoSizeAdjuste` is enabled.
 
-  * **Getter:** Returns the current value.
-  * **Setter:** Accepts a positive finite number; throws an error otherwise.
+  - **Getter:** Returns the current value.
+  - **Setter:** Accepts a positive finite number; throws an error otherwise.
 
 > ⚠️ Changing these values dynamically will affect how in-game time progresses.
 
@@ -753,9 +769,9 @@ Keeps the proportion for `hourSize` and `daySize` if `autoSizeAdjuste` is enable
 
 🔒 Checks if the instance has been destroyed and throws if so.
 
-* **Throws:**
+- **Throws:**
 
-  * `Error` if instance is already destroyed.
+  - `Error` if instance is already destroyed.
 
 ---
 
@@ -763,5 +779,5 @@ Keeps the proportion for `hourSize` and `daySize` if `autoSizeAdjuste` is enable
 
 💥 Destroys the instance, clearing all data and marking it unusable.
 
-* Clears all internal collections and resets primitive values.
-* After calling, any further method calls should throw or be ignored.
+- Clears all internal collections and resets primitive values.
+- After calling, any further method calls should throw or be ignored.

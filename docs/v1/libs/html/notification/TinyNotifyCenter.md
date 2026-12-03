@@ -38,24 +38,26 @@ This class renders a notification overlay on the page, allowing dynamic manageme
 A notification entry (`NotifyData`) can be either a simple string or an object with extra data:
 
 ```ts
-type NotifyData = string | {
-  title?: string;                   // Optional title shown above the message
-  message: string;                  // Required message content (plain text or HTML)
-  avatar?: string;                  // Optional avatar image URL (displayed on the left)
-  onClick?: (e: MouseEvent) => void; // Optional click handler for the entire notification
-}
+type NotifyData =
+  | string
+  | {
+      title?: string; // Optional title shown above the message
+      message: string; // Required message content (plain text or HTML)
+      avatar?: string; // Optional avatar image URL (displayed on the left)
+      onClick?: (e: MouseEvent) => void; // Optional click handler for the entire notification
+    };
 ```
 
 ---
 
 ## ✨ Features
 
-* Dynamic rendering of notification UI via the `insertTemplate()` method
-* Supports both plain text and HTML content in notifications
-* Optional avatars shown alongside notifications
-* Supports callback functions on notification click events
-* Each notification includes a close button for dismissal
-* Displays a badge with the count of active notifications
+- Dynamic rendering of notification UI via the `insertTemplate()` method
+- Supports both plain text and HTML content in notifications
+- Optional avatars shown alongside notifications
+- Supports callback functions on notification click events
+- Each notification includes a close button for dismissal
+- Displays a badge with the count of active notifications
 
 ---
 
@@ -86,13 +88,13 @@ Injects the full notification center HTML template into the `document.body`.
 
 - Uses `insertAdjacentHTML()` to insert the markup.
 - The `where` parameter controls the insertion point relative to the `<body>` element.
-  
+
 Possible values for `where`:
 
-| Value         | Description                              |
-|---------------|------------------------------------------|
-| `'afterbegin'` (default) | Insert right after the opening `<body>` tag |
-| `'beforeend'`             | Insert right before the closing `</body>` tag |
+| Value                           | Description                                             |
+| ------------------------------- | ------------------------------------------------------- |
+| `'afterbegin'` (default)        | Insert right after the opening `<body>` tag             |
+| `'beforeend'`                   | Insert right before the closing `</body>` tag           |
 | `'beforebegin'` or `'afterend'` | Other valid positions supported by `insertAdjacentHTML` |
 
 ---
@@ -138,12 +140,12 @@ TinyNotifyCenter.insertTemplate('beforeend');
 
 Creates a new instance of the Notification Center with configurable main elements.
 
-| Option          | Default Selector                         | Description                                  |
-|-----------------|----------------------------------------|----------------------------------------------|
-| `center`        | `document.getElementById('notifCenter')` | Container element holding notification list |
-| `badge`         | `document.getElementById('notifBadge')`  | Badge element showing the notification count |
-| `button`        | `document.querySelector('.notify-bell')` | Button toggling the notification center     |
-| `overlay`       | `document.querySelector('.notify-overlay')` | Overlay element shown when center is visible |
+| Option    | Default Selector                            | Description                                  |
+| --------- | ------------------------------------------- | -------------------------------------------- |
+| `center`  | `document.getElementById('notifCenter')`    | Container element holding notification list  |
+| `badge`   | `document.getElementById('notifBadge')`     | Badge element showing the notification count |
+| `button`  | `document.querySelector('.notify-bell')`    | Button toggling the notification center      |
+| `overlay` | `document.querySelector('.notify-overlay')` | Overlay element shown when center is visible |
 
 ⚠️ Throws an error if any of the elements are not valid HTMLElements.
 
@@ -258,15 +260,15 @@ Adds a new notification to the notification center. 🎉
 
 **Parameters:**
 
-* `message` (`NotifyData`):
+- `message` (`NotifyData`):
   Can be either a simple string or an object containing:
 
-  * `title` (optional): notification title 📝
-  * `message`: main notification text or HTML content
-  * `avatar` (optional): URL for an avatar image 🖼️
-  * `onClick` (optional): callback function triggered when the notification is clicked 🎯
+  - `title` (optional): notification title 📝
+  - `message`: main notification text or HTML content
+  - `avatar` (optional): URL for an avatar image 🖼️
+  - `onClick` (optional): callback function triggered when the notification is clicked 🎯
 
-* `mode` (`'text' | 'html'`, default `'text'`):
+- `mode` (`'text' | 'html'`, default `'text'`):
   Determines if the message content should be treated as plain text or HTML.
 
 ---
@@ -282,8 +284,8 @@ Adds a new notification to the notification center. 🎉
 
 4. Creates a `.content` wrapper containing:
 
-   * An optional `.title` element if a title exists
-   * A `.message` element containing the message, rendered as text or HTML depending on `mode`
+   - An optional `.title` element if a title exists
+   - A `.message` element containing the message, rendered as text or HTML depending on `mode`
 
 5. If `onClick` callback is provided, marks the item `.clickable` and adds a click event listener that triggers the callback — but **prevents clicks on the close button** from triggering it.
 
@@ -312,10 +314,10 @@ tinyNotifyCenter.destroy();
 
 ### Behavior
 
-* Removes all event listeners (`click`, `close`, `clear all`, overlay clicks).
-* Clears all notifications from the list.
-* Removes the UI (`.notify-overlay`, `.notify-bell`, etc.) from the DOM.
-* Cleans internal references (`center`, `list`, `button`, `overlay`, `badge`, `modes`).
+- Removes all event listeners (`click`, `close`, `clear all`, overlay clicks).
+- Clears all notifications from the list.
+- Removes the UI (`.notify-overlay`, `.notify-bell`, etc.) from the DOM.
+- Cleans internal references (`center`, `list`, `button`, `overlay`, `badge`, `modes`).
 
 ---
 

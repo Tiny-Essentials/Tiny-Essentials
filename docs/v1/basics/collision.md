@@ -35,7 +35,7 @@ This module provides a complete and flexible system for detecting collisions bet
 ### `Dirs`
 
 ```ts
-'top' | 'bottom' | 'left' | 'right'
+'top' | 'bottom' | 'left' | 'right';
 ```
 
 🔁 A direction relative to a rectangle. Represents one of the four cardinal sides.
@@ -54,9 +54,9 @@ This module provides a complete and flexible system for detecting collisions bet
 
 🚦 Represents all directional aspects of a collision:
 
-* `in`: Dominant entry direction (`null` if no collision, `'center'` if perfectly aligned).
-* `x`: Collision bias on X axis.
-* `y`: Collision bias on Y axis.
+- `in`: Dominant entry direction (`null` if no collision, `'center'` if perfectly aligned).
+- `x`: Collision bias on X axis.
+- `y`: Collision bias on Y axis.
 
 ---
 
@@ -86,8 +86,8 @@ This module provides a complete and flexible system for detecting collisions bet
 
 📏 Collision depth (in pixels) from each side of `rect2` into `rect1`.
 
-* Positive values = overlap
-* Negative values = no collision (gap)
+- Positive values = overlap
+- Negative values = no collision (gap)
 
 ---
 
@@ -164,10 +164,7 @@ This module provides a complete and flexible system for detecting collisions bet
 
 ```js
 {
-  overlapLeft,
-  overlapRight,
-  overlapTop,
-  overlapBottom
+  (overlapLeft, overlapRight, overlapTop, overlapBottom);
 }
 ```
 
@@ -215,8 +212,8 @@ Returns the distance from `rect1`'s center to `rect2`'s center:
 
 Detects:
 
-* Which axis has the dominant collision
-* Overlap depths
+- Which axis has the dominant collision
+- Overlap depths
 
 ```js
 {
@@ -234,10 +231,10 @@ Detects:
 
 🔍 Full analysis of the collision:
 
-* Depth of overlap
-* Direction of entry
-* Negative axis gaps
-* Center hit detection
+- Depth of overlap
+- Direction of entry
+- Negative axis gaps
+- Center hit detection
 
 ```js
 {

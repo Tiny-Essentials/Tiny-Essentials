@@ -22,10 +22,10 @@ Because it reuses the whole media pipeline, it inherits progress tracking, cachi
 
 ## ✨ Highlights
 
-* **Any payload type** — `blob`, `arraybuffer`, `text` or `json`.
-* **`fetch` compatible** — `exportFetch()` returns a drop-in replacement for `globalThis.fetch`.
-* **Cloneable** — `clone(overrides)` creates an independent loader that reuses the shared cache.
-* **No DOM required** — works in workers and in Node.js (with a `fetch` implementation).
+- **Any payload type** — `blob`, `arraybuffer`, `text` or `json`.
+- **`fetch` compatible** — `exportFetch()` returns a drop-in replacement for `globalThis.fetch`.
+- **Cloneable** — `clone(overrides)` creates an independent loader that reuses the shared cache.
+- **No DOM required** — works in workers and in Node.js (with a `fetch` implementation).
 
 ---
 
@@ -53,13 +53,13 @@ console.log(loader.data);
 
 Inherits every [`TinyMediaLoader`](./TinyMediaLoader.md) option, plus:
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `src` | `string` | `''` | The file URL. |
-| `init` | `RequestInit` | `{}` | Options forwarded to `fetch` (method, headers, body, credentials, mode, cache, redirect, referrer, referrerPolicy, integrity, keepalive). |
-| `fetch` | `typeof fetch` | `globalThis.fetch` | A custom fetch implementation. |
-| `responseType` | `'blob' \| 'arraybuffer' \| 'text' \| 'json'` | `'blob'` | How the payload is parsed. |
-| `body` | `BodyInit \| undefined` | `undefined` | The request body forwarded to the transport. Ignored by `GET`/`HEAD`; `init.body` wins when both are set. |
+| Option         | Type                                          | Default            | Description                                                                                                                               |
+| :------------- | :-------------------------------------------- | :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`          | `string`                                      | `''`               | The file URL.                                                                                                                             |
+| `init`         | `RequestInit`                                 | `{}`               | Options forwarded to `fetch` (method, headers, body, credentials, mode, cache, redirect, referrer, referrerPolicy, integrity, keepalive). |
+| `fetch`        | `typeof fetch`                                | `globalThis.fetch` | A custom fetch implementation.                                                                                                            |
+| `responseType` | `'blob' \| 'arraybuffer' \| 'text' \| 'json'` | `'blob'`           | How the payload is parsed.                                                                                                                |
+| `body`         | `BodyInit \| undefined`                       | `undefined`        | The request body forwarded to the transport. Ignored by `GET`/`HEAD`; `init.body` wins when both are set.                                 |
 
 > **Note:** `body` is inherited from [`TinyMediaLoader`](./TinyMediaLoader.md#-request-body) and is only sent when the request method is not `GET`/`HEAD`.
 
@@ -67,12 +67,12 @@ Inherits every [`TinyMediaLoader`](./TinyMediaLoader.md) option, plus:
 
 ## 🧩 Properties
 
-| Getter | Type | Description |
-| :--- | :--- | :--- |
-| `blob` | `Blob \| null` | The raw payload, or `null` before the load finishes. |
-| `data` | `Blob \| ArrayBuffer \| string \| unknown \| null` | The parsed payload. |
-| `responseType` | `string` | The requested response type. |
-| `init` | `RequestInit` | A defensive copy of the fetch options. |
+| Getter         | Type                                               | Description                                          |
+| :------------- | :------------------------------------------------- | :--------------------------------------------------- |
+| `blob`         | `Blob \| null`                                     | The raw payload, or `null` before the load finishes. |
+| `data`         | `Blob \| ArrayBuffer \| string \| unknown \| null` | The parsed payload.                                  |
+| `responseType` | `string`                                           | The requested response type.                         |
+| `init`         | `RequestInit`                                      | A defensive copy of the fetch options.               |
 
 ---
 
@@ -100,12 +100,12 @@ const response = await tinyFetch('https://api.example.com/ping');
 
 ## 📦 Response types
 
-| `responseType` | `loader.data` |
-| :--- | :--- |
-| `'blob'` *(default)* | `Blob` |
-| `'arraybuffer'` | `ArrayBuffer` |
-| `'text'` | `string` |
-| `'json'` | `unknown` |
+| `responseType`       | `loader.data` |
+| :------------------- | :------------ |
+| `'blob'` _(default)_ | `Blob`        |
+| `'arraybuffer'`      | `ArrayBuffer` |
+| `'text'`             | `string`      |
+| `'json'`             | `unknown`     |
 
 ---
 
@@ -120,7 +120,9 @@ const loader = new TinyFetchLoader({
 });
 
 loader.on('progress', ({ percent, rate, eta }) => {
-  console.log(`${percent.toFixed(1)}% — ${(rate / 1024).toFixed(0)} KB/s — ETA ${(eta / 1000).toFixed(1)}s`);
+  console.log(
+    `${percent.toFixed(1)}% — ${(rate / 1024).toFixed(0)} KB/s — ETA ${(eta / 1000).toFixed(1)}s`,
+  );
 });
 
 await loader.load();

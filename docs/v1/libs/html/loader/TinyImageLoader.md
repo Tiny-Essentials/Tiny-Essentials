@@ -25,11 +25,11 @@
 
 ## ✨ Highlights
 
-* **Everything from `TinyMediaLoader`** — cache, progress, mirror, timeout, events.
-* **Intrinsic metrics** — `naturalWidth`, `naturalHeight` and `aspectRatio` without touching the DOM.
-* **Four animation modes** — from fully native to a manual frame clock.
-* **Frame extraction** — every frame becomes an independent blob stored in a dedicated `TinyMediaCache`.
-* **Playback API** — `play`, `pause`, `freeze`, `unfreeze` and `playbackRate`.
+- **Everything from `TinyMediaLoader`** — cache, progress, mirror, timeout, events.
+- **Intrinsic metrics** — `naturalWidth`, `naturalHeight` and `aspectRatio` without touching the DOM.
+- **Four animation modes** — from fully native to a manual frame clock.
+- **Frame extraction** — every frame becomes an independent blob stored in a dedicated `TinyMediaCache`.
+- **Playback API** — `play`, `pause`, `freeze`, `unfreeze` and `playbackRate`.
 
 ---
 
@@ -60,30 +60,30 @@ await loader.load();
 
 Inherits every [`TinyMediaLoader`](./TinyMediaLoader.md) option, plus:
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `crossOrigin` | `'anonymous' \| 'use-credentials' \| null` | `null` | The `crossorigin` attribute applied to the image. |
-| `decoding` | `'sync' \| 'async' \| 'auto'` | `'async'` | The `decoding` hint passed to the browser. |
-| `stream` | `boolean` | `false` | Downloads the image through `fetch` to expose byte level progress. |
-| `animationControl` | `'none' \| 'native' \| 'script-only' \| 'controlled'` | `'none'` | How animated images are handled. |
+| Option             | Type                                                  | Default   | Description                                                        |
+| :----------------- | :---------------------------------------------------- | :-------- | :----------------------------------------------------------------- |
+| `crossOrigin`      | `'anonymous' \| 'use-credentials' \| null`            | `null`    | The `crossorigin` attribute applied to the image.                  |
+| `decoding`         | `'sync' \| 'async' \| 'auto'`                         | `'async'` | The `decoding` hint passed to the browser.                         |
+| `stream`           | `boolean`                                             | `false`   | Downloads the image through `fetch` to expose byte level progress. |
+| `animationControl` | `'none' \| 'native' \| 'script-only' \| 'controlled'` | `'none'`  | How animated images are handled.                                   |
 
 ### Animation modes
 
-| Mode | Description |
-| :--- | :--- |
-| `none` | The browser renders the image as-is. No frame extraction. |
-| `native` | Frames are extracted, but the browser still plays the animation. `freeze()` falls back to the first frame. |
-| `script-only` | Frames are extracted and available, but the loader never touches playback. |
-| `controlled` | The loader owns a frame clock. Use `play`, `pause`, `freeze`, `unfreeze` and `playbackRate`. **Stable on `WebP`, 95% on `PNG` (APNG), unstable on other formats — see the compatibility status below.** |
+| Mode          | Description                                                                                                                                                                                             |
+| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `none`        | The browser renders the image as-is. No frame extraction.                                                                                                                                               |
+| `native`      | Frames are extracted, but the browser still plays the animation. `freeze()` falls back to the first frame.                                                                                              |
+| `script-only` | Frames are extracted and available, but the loader never touches playback.                                                                                                                              |
+| `controlled`  | The loader owns a frame clock. Use `play`, `pause`, `freeze`, `unfreeze` and `playbackRate`. **Stable on `WebP`, 95% on `PNG` (APNG), unstable on other formats — see the compatibility status below.** |
 
 ### ⚠️ Compatibility status (`controlled` mode)
 
 Frame extraction and the manual frame clock are **not equally stable across every container**. Check the table below before relying on `controlled` in production:
 
-| Format | Status | Notes |
-| :--- | :--- | :--- |
-| `WebP` | ✅ Stable | Fully working. This is the recommended format. |
-| `PNG` (APNG) | 🟡 95% | Works in almost every case. Rare edge cases may show a wrong frame delay or drop a frame. |
+| Format         | Status      | Notes                                                                                        |
+| :------------- | :---------- | :------------------------------------------------------------------------------------------- |
+| `WebP`         | ✅ Stable   | Fully working. This is the recommended format.                                               |
+| `PNG` (APNG)   | 🟡 95%      | Works in almost every case. Rare edge cases may show a wrong frame delay or drop a frame.    |
 | `GIF` / `AVIF` | ⚠️ Unstable | Frame extraction may fail, desynchronize or return incomplete data depending on the encoder. |
 
 **Recommendation:** if you need `controlled` mode, convert the asset to `WebP` first. If you cannot convert it, use `animationControl: 'native'` instead — it is 100% tested and stable on every animated format listed above.
@@ -92,15 +92,15 @@ Frame extraction and the manual frame clock are **not equally stable across ever
 
 ## 🧩 Properties
 
-| Getter | Type | Description |
-| :--- | :--- | :--- |
-| `image` | `HTMLImageElement \| null` | The managed `<img>` element. |
-| `stream` | `boolean` | Whether the image is downloaded through `fetch`. |
-| `naturalWidth` | `number` | The intrinsic width in pixels. |
-| `naturalHeight` | `number` | The intrinsic height in pixels. |
-| `aspectRatio` | `number` | `naturalWidth / naturalHeight`, or `0` when unknown. |
-| `playbackRate` | `number` | Playback speed modifier (controlled mode). |
-| `animationScript` | `AnimationScriptStep[]` | A deep copy of the per-frame delays. |
+| Getter            | Type                       | Description                                          |
+| :---------------- | :------------------------- | :--------------------------------------------------- |
+| `image`           | `HTMLImageElement \| null` | The managed `<img>` element.                         |
+| `stream`          | `boolean`                  | Whether the image is downloaded through `fetch`.     |
+| `naturalWidth`    | `number`                   | The intrinsic width in pixels.                       |
+| `naturalHeight`   | `number`                   | The intrinsic height in pixels.                      |
+| `aspectRatio`     | `number`                   | `naturalWidth / naturalHeight`, or `0` when unknown. |
+| `playbackRate`    | `number`                   | Playback speed modifier (controlled mode).           |
+| `animationScript` | `AnimationScriptStep[]`    | A deep copy of the per-frame delays.                 |
 
 ---
 
@@ -110,8 +110,8 @@ Frame extraction and the manual frame clock are **not equally stable across ever
 
 Freezes the animation.
 
-* In `native` mode the first frame is displayed.
-* In `controlled` mode the clock stops at `frameIndex` (or at the current frame when omitted).
+- In `native` mode the first frame is displayed.
+- In `controlled` mode the clock stops at `frameIndex` (or at the current frame when omitted).
 
 ```js
 loader.freeze(0); // back to the first frame

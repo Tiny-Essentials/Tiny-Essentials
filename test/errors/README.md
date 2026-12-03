@@ -8,9 +8,9 @@ The artwork shown on these pages was specially created for my projects.
 
 ## 🎨 Credits
 
-- **Character:** Annie Vorechine  
-- **Character belongs to:** *Yasmin Seidel (JasminDreasond)*  
-- **Artwork by:** *Doh Azerta*  
+- **Character:** Annie Vorechine
+- **Character belongs to:** _Yasmin Seidel (JasminDreasond)_
+- **Artwork by:** _Doh Azerta_
 
 ---
 
@@ -18,6 +18,6 @@ The artwork shown on these pages was specially created for my projects.
 
 The artwork of Annie Vorechine is **not open for public use**.  
 It was created exclusively for my projects and belongs to its respective author.  
-The character **Annie Vorechine** belongs to *JasminDreasond*.  
+The character **Annie Vorechine** belongs to _JasminDreasond_.
 
 Please do not reuse, edit, or redistribute without permission.

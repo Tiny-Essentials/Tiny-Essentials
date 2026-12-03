@@ -9,13 +9,13 @@ request/response (RPC) layer, lifecycle management, and a plugin system.
 
 1. [Overview](#-overview)
 2. [Features](#-features)
-4. [Quick Start](#-quick-start)
-5. [Core Concepts](#-core-concepts)
-6. [API Reference](#-api-reference)
-8. [Message Protocol](#-message-protocol)
-9. [Error Handling](#-error-handling)
-10. [Best Practices](#-best-practices)
-11. [Troubleshooting](#-troubleshooting)
+3. [Quick Start](#-quick-start)
+4. [Core Concepts](#-core-concepts)
+5. [API Reference](#-api-reference)
+6. [Message Protocol](#-message-protocol)
+7. [Error Handling](#-error-handling)
+8. [Best Practices](#-best-practices)
+9. [Troubleshooting](#-troubleshooting)
 
 ---
 
@@ -24,10 +24,10 @@ request/response (RPC) layer, lifecycle management, and a plugin system.
 `TinyWebWorker` turns the low-level, string-based `postMessage` API into a
 predictable, promise-based experience. It handles three things for you:
 
-| Responsibility | What it means |
-| --- | --- |
-| 🔄 **Lifecycle** | Start, wait for readiness, terminate, and destroy safely. |
-| 📨 **Events** | Fire-and-forget messages from the main thread to the worker. |
+| Responsibility   | What it means                                                 |
+| ---------------- | ------------------------------------------------------------- |
+| 🔄 **Lifecycle** | Start, wait for readiness, terminate, and destroy safely.     |
+| 📨 **Events**    | Fire-and-forget messages from the main thread to the worker.  |
 | 🔌 **RPC / API** | Request/response calls in **both directions**, with timeouts. |
 
 It extends `TinyPluginCore`, so every instance is also a plugin host with an
@@ -119,11 +119,11 @@ code from accidentally colliding with lifecycle events like `ww:Started`.
 
 ### 🔁 Two Communication Styles
 
-| Style | Method | Direction | Returns | Use when... |
-| --- | --- | --- | --- | --- |
-| **Event** | `emitMessage()` | Main ➡️ Worker | `void` | You don't need an answer. |
-| **API** | `emitApi()` | Main ➡️ Worker | `Promise` | You need a response. |
-| **API (reverse)** | `onApi()` | Worker ➡️ Main | — | The worker needs data from the main thread. |
+| Style             | Method          | Direction      | Returns   | Use when...                                 |
+| ----------------- | --------------- | -------------- | --------- | ------------------------------------------- |
+| **Event**         | `emitMessage()` | Main ➡️ Worker | `void`    | You don't need an answer.                   |
+| **API**           | `emitApi()`     | Main ➡️ Worker | `Promise` | You need a response.                        |
+| **API (reverse)** | `onApi()`       | Worker ➡️ Main | —         | The worker needs data from the main thread. |
 
 ### 🧬 Lifecycle
 
@@ -141,14 +141,14 @@ new TinyWebWorker()  ──▶  init()  ──▶  [ ww:EngineReady ]  ──▶
 
 Creates a new manager instance.
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | — | **Required.** Unique identifier for this instance. |
-| `workerUrl` | `string \| URL` | — | **Required.** Path to the worker file. |
-| `workerOptions` | `WorkerOptions` | `{}` | Native worker options (`type`, `name`, etc.). |
-| `debugMode` | `boolean` | `false` | Enables verbose internal logging. |
-| `useLogColors` | `boolean` | `false` | Enables ANSI colors in logs. |
-| `logger` | `Partial<Console>` | `console` | A custom logger. |
+| Option          | Type               | Default   | Description                                        |
+| --------------- | ------------------ | --------- | -------------------------------------------------- |
+| `id`            | `string`           | —         | **Required.** Unique identifier for this instance. |
+| `workerUrl`     | `string \| URL`    | —         | **Required.** Path to the worker file.             |
+| `workerOptions` | `WorkerOptions`    | `{}`      | Native worker options (`type`, `name`, etc.).      |
+| `debugMode`     | `boolean`          | `false`   | Enables verbose internal logging.                  |
+| `useLogColors`  | `boolean`          | `false`   | Enables ANSI colors in logs.                       |
+| `logger`        | `Partial<Console>` | `console` | A custom logger.                                   |
 
 **Throws:** `TypeError` if `id` is not a non-empty string, or if `workerUrl`
 is neither a `string` nor a `URL`.
@@ -179,6 +179,7 @@ worker.emitMessage('resize', { width: 800, height: 600 });
 ```
 
 **Throws:**
+
 - `TypeError` — if `type` is not a string.
 - `TypeError` — if `data` is not a non-null object (arrays are rejected).
 - `TypeError` — if `type` starts with the reserved `ww:` prefix.
@@ -189,11 +190,11 @@ worker.emitMessage('resize', { width: 800, height: 600 });
 
 Sends a request and resolves with the worker's response.
 
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `type` | `string` | — | The API call identifier. |
-| `data` | `object` | `undefined` | The request payload. |
-| `timeout` | `number` | `10000` | Max wait time in milliseconds. |
+| Parameter | Type     | Default     | Description                    |
+| --------- | -------- | ----------- | ------------------------------ |
+| `type`    | `string` | —           | The API call identifier.       |
+| `data`    | `object` | `undefined` | The request payload.           |
+| `timeout` | `number` | `10000`     | Max wait time in milliseconds. |
 
 ```javascript
 const result = await worker.emitApi('math:sum', { a: 2, b: 3 });
@@ -257,11 +258,11 @@ worker.destroy();
 
 ### 🎛️ Getters
 
-| Getter | Type | Description |
-| --- | --- | --- |
-| `isReady` | `boolean` | `true` once the worker signals readiness. |
-| `isDestroyed` | `boolean` | `true` after `destroy()` is called. |
-| `worker` | `Worker \| null` | The native worker. **Throws if destroyed.** |
+| Getter        | Type             | Description                                 |
+| ------------- | ---------------- | ------------------------------------------- |
+| `isReady`     | `boolean`        | `true` once the worker signals readiness.   |
+| `isDestroyed` | `boolean`        | `true` after `destroy()` is called.         |
+| `worker`      | `Worker \| null` | The native worker. **Throws if destroyed.** |
 
 ---
 
@@ -269,12 +270,12 @@ worker.destroy();
 
 Subscribe with `worker.on(eventName, handler)`.
 
-| Event | Payload | Fired when... |
-| --- | --- | --- |
-| `ww:Started` | — | The worker is ready. |
-| `ww:Error` | `{ error: ErrorEvent }` | The worker throws an uncaught error. |
-| `ww:Terminated` | — | `terminate()` completes. |
-| *custom* | `{ data, event }` | Any event sent by the worker. |
+| Event           | Payload                 | Fired when...                        |
+| --------------- | ----------------------- | ------------------------------------ |
+| `ww:Started`    | —                       | The worker is ready.                 |
+| `ww:Error`      | `{ error: ErrorEvent }` | The worker throws an uncaught error. |
+| `ww:Terminated` | —                       | `terminate()` completes.             |
+| _custom_        | `{ data, event }`       | Any event sent by the worker.        |
 
 ```javascript
 worker.on('ww:Error', ({ error }) => {
@@ -345,9 +346,9 @@ try {
 
 ## 🩺 Troubleshooting
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `init()` never resolves | Worker never posts `ww:EngineReady`. | Add the ready signal at the end of your worker. |
-| `API request timeout` | The worker never responded. | Check the `correlationId` handling in the worker. |
-| `The event type "..." is reserved` | You used the `ww:` prefix. | Rename your event. |
-| `Worker is not initialized` | You called a method before `init()`. | `await worker.init()` first. |
+| Symptom                            | Likely cause                         | Fix                                               |
+| ---------------------------------- | ------------------------------------ | ------------------------------------------------- |
+| `init()` never resolves            | Worker never posts `ww:EngineReady`. | Add the ready signal at the end of your worker.   |
+| `API request timeout`              | The worker never responded.          | Check the `correlationId` handling in the worker. |
+| `The event type "..." is reserved` | You used the `ww:` prefix.           | Rename your event.                                |
+| `Worker is not initialized`        | You called a method before `init()`. | `await worker.init()` first.                      |

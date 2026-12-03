@@ -23,11 +23,11 @@ It uses the **Longest Common Subsequence (LCS)** algorithm to ensure that change
 
 ## ✨ Features
 
-* 📜 **Version History**: Store and manage multiple versions of a string.
-* 🔍 **Granular Diff**: Detects specific changes (additions, removals, or unchanged text).
-* 🛡️ **Type Safety**: Robust internal validations for indices and data types.
-* 🧹 **Memory Management**: Includes `clear()` and `destroy()` methods to prevent memory leaks.
-* 📦 **ESM Ready**: Built with modern JavaScript using `import/export`.
+- 📜 **Version History**: Store and manage multiple versions of a string.
+- 🔍 **Granular Diff**: Detects specific changes (additions, removals, or unchanged text).
+- 🛡️ **Type Safety**: Robust internal validations for indices and data types.
+- 🧹 **Memory Management**: Includes `clear()` and `destroy()` methods to prevent memory leaks.
+- 📦 **ESM Ready**: Built with modern JavaScript using `import/export`.
 
 ---
 
@@ -38,8 +38,7 @@ Since this is an ES Module, you can simply import it into your project:
 ```javascript
 import TinyTextDiffer from 'tiny-essentials/libs/text/TinyTextDiffer';
 
-const differ = new TinyTextDiffer(["Initial text", "Updated text!"]);
-
+const differ = new TinyTextDiffer(['Initial text', 'Updated text!']);
 ```
 
 ---
@@ -50,23 +49,23 @@ const differ = new TinyTextDiffer(["Initial text", "Updated text!"]);
 
 `new TinyTextDiffer(history)`
 
-* **history** (`string[]`): Optional. Initial array of text versions.
+- **history** (`string[]`): Optional. Initial array of text versions.
 
 ---
 
 ### 🛠️ Methods
 
-| Method | Parameters | Returns | Description |
-| --- | --- | --- | --- |
-| `add` | `text: string` | `void` | Appends a new version to the end of the history. |
-| `addAt` | `index: number, text: string` | `void` | Inserts a version at a specific position. |
-| `compare` | `...indexes: number` | `DiffResult[][]` | Compares pairs of indices and returns the differences. |
-| `get` | `index: number` | `string` | Retrieves the text at the specified index. |
-| `has` | `index: number` | `boolean` | Checks if a version exists at the specified index. |
-| `remove` | `none` | `string` | Removes and returns the last version in history. |
-| `removeAt` | `index: number` | `boolean` | Removes a specific version and returns `true` if successful. |
-| `clear` | `none` | `void` | Wipes the entire history. |
-| `destroy` | `none` | `void` | Marks the instance as destroyed and frees memory. |
+| Method     | Parameters                    | Returns          | Description                                                  |
+| ---------- | ----------------------------- | ---------------- | ------------------------------------------------------------ |
+| `add`      | `text: string`                | `void`           | Appends a new version to the end of the history.             |
+| `addAt`    | `index: number, text: string` | `void`           | Inserts a version at a specific position.                    |
+| `compare`  | `...indexes: number`          | `DiffResult[][]` | Compares pairs of indices and returns the differences.       |
+| `get`      | `index: number`               | `string`         | Retrieves the text at the specified index.                   |
+| `has`      | `index: number`               | `boolean`        | Checks if a version exists at the specified index.           |
+| `remove`   | `none`                        | `string`         | Removes and returns the last version in history.             |
+| `removeAt` | `index: number`               | `boolean`        | Removes a specific version and returns `true` if successful. |
+| `clear`    | `none`                        | `void`           | Wipes the entire history.                                    |
+| `destroy`  | `none`                        | `void`           | Marks the instance as destroyed and frees memory.            |
 
 ---
 
@@ -91,7 +90,7 @@ The `compare` method returns an array of these objects:
 Comparing two versions to see what changed:
 
 ```javascript
-const differ = new TinyTextDiffer(["Hello World", "Hello World!"]);
+const differ = new TinyTextDiffer(['Hello World', 'Hello World!']);
 
 // Comparing index 0 with index 1
 const [result] = differ.compare(0, 1);
@@ -124,6 +123,6 @@ The core of this tool is the `_computeDiff` private method. It implements a dyna
 
 This class is designed to be "loud" about misuse to help you debug faster:
 
-* Throws `TypeError` if you try to add non-string values.
-* Throws `Error` if you try to access indices out of bounds.
-* Throws `Error` if you attempt to use the instance after calling `destroy()`.
+- Throws `TypeError` if you try to add non-string values.
+- Throws `Error` if you try to access indices out of bounds.
+- Throws `Error` if you attempt to use the instance after calling `destroy()`.

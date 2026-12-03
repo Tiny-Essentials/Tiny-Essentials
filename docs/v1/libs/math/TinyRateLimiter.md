@@ -47,7 +47,7 @@ The `TinyRateLimiter` is a flexible and lightweight JavaScript class designed to
 ## 📦 Constructor
 
 ```js
-new TinyRateLimiter(options)
+new TinyRateLimiter(options);
 ```
 
 ### 🔧 Options
@@ -71,10 +71,11 @@ new TinyRateLimiter(options)
 Registers a hit for the given `userId`.
 
 ⚠️ **Important usage notice**
-  * This method **must be called before** `isRateLimited(userId)` in order for rate limit checks to work correctly.
+
+- This method **must be called before** `isRateLimited(userId)` in order for rate limit checks to work correctly.
 
 ```js
-rateLimiter.hit("user123");
+rateLimiter.hit('user123');
 ```
 
 Tracks timestamps internally and automatically removes old entries based on `interval` and `maxHits`.
@@ -86,8 +87,8 @@ Tracks timestamps internally and automatically removes old entries based on `int
 Checks if the given `userId` is currently rate limited.
 
 ```js
-if (rateLimiter.isRateLimited("user123")) {
-  console.log("Too many actions! Please slow down.");
+if (rateLimiter.isRateLimited('user123')) {
+  console.log('Too many actions! Please slow down.');
 }
 ```
 
@@ -110,7 +111,7 @@ if (rateLimiter.isGroupId('group-xyz')) {
 Sets the hit timestamps for a specific user. Useful for restoring or mocking state.
 
 ```js
-rateLimiter.setData("user123", [Date.now() - 1000, Date.now()]);
+rateLimiter.setData('user123', [Date.now() - 1000, Date.now()]);
 ```
 
 ---
@@ -120,7 +121,7 @@ rateLimiter.setData("user123", [Date.now() - 1000, Date.now()]);
 Returns all hit timestamps for a given user.
 
 ```js
-const hits = rateLimiter.getData("user123");
+const hits = rateLimiter.getData('user123');
 console.log(hits); // [timestamp1, timestamp2, ...]
 ```
 
@@ -215,7 +216,7 @@ Sets a callback to be called when memory usage (based on internal data size) exc
 
 ```js
 rateLimiter.setOnMemoryExceeded(() => {
-  console.warn("Rate limiter memory usage is high!");
+  console.warn('Rate limiter memory usage is high!');
 });
 ```
 
@@ -250,7 +251,7 @@ Removes the group expiration callback.
 Removes any custom TTL (idle timeout) for a specific group.
 
 ```js
-rateLimiter.deleteGroupTTL("admins");
+rateLimiter.deleteGroupTTL('admins');
 ```
 
 ---
@@ -296,7 +297,7 @@ Sets the global `maxIdle` value (in ms), which applies to all groups without a c
 Returns the total number of hits recorded for a given group.
 
 ```js
-const total = rateLimiter.getTotalHits("group42");
+const total = rateLimiter.getTotalHits('group42');
 console.log(`Group total hits: ${total}`);
 ```
 
@@ -314,8 +315,8 @@ This helps reduce memory usage and keeps your limiter lean and clean! 🪶
 
 The constructor will throw if:
 
-* Neither `maxHits` nor `interval` are provided.
-* Any of the values are not positive integers.
+- Neither `maxHits` nor `interval` are provided.
+- Any of the values are not positive integers.
 
 ---
 
@@ -330,12 +331,12 @@ const limiter = new TinyRateLimiter({
   maxMemory: 100000,
 });
 
-limiter.hit("user42");
+limiter.hit('user42');
 
-if (limiter.isRateLimited("user42")) {
-  console.log("Rate limited! 🛑");
+if (limiter.isRateLimited('user42')) {
+  console.log('Rate limited! 🛑');
 } else {
-  console.log("Action allowed ✅");
+  console.log('Action allowed ✅');
 }
 ```
 
@@ -345,12 +346,11 @@ if (limiter.isRateLimited("user42")) {
 
 | Feature                    | Support |
 | -------------------------- | ------- |
-| Per-user tracking          | ✅       |
-| Max hits                   | ✅       |
-| Time window interval       | ✅       |
-| Automatic cleanup          | ✅       |
-| Manual data control        | ✅       |
-| Lightweight + fast         | ✅       |
-| Group-based rate limiting  | ✅       |
-| Activity metrics per group | ✅       |
-
+| Per-user tracking          | ✅      |
+| Max hits                   | ✅      |
+| Time window interval       | ✅      |
+| Automatic cleanup          | ✅      |
+| Manual data control        | ✅      |
+| Lightweight + fast         | ✅      |
+| Group-based rate limiting  | ✅      |
+| Activity metrics per group | ✅      |

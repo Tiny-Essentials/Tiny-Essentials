@@ -74,7 +74,7 @@ Instead of writing hundreds of lines of repetitive `addEventListener` logic, thi
 
 To use this engine effectively, you must understand its three primary "layers":
 
-1.  **The Interception Layer (Fetch):** The engine sits between the browser and the network. It can watch every request, match it against patterns (URLs or Regex), and decide: *"Should I let this go to the internet, or should I provide a custom response (like a cached file or an error page)?"*
+1.  **The Interception Layer (Fetch):** The engine sits between the browser and the network. It can watch every request, match it against patterns (URLs or Regex), and decide: _"Should I let this go to the internet, or should I provide a custom response (like a cached file or an error page)?"_
 2.  **The Communication Layer (Messaging):** The Service Worker lives in a separate thread from your web page. This engine provides a "bridge" to send structured messages back and forth using `postMessage`, including helper methods to reply specifically to the sender.
 3.  **The Routing Layer (Router):** When a fetch fails (e.g., a 404 or 500 error), the engine can automatically route the user to a specific "Error Page" (like `404.html`) without you writing manual logic every time.
 
@@ -92,34 +92,36 @@ When you instantiate the engine, you can provide two configuration objects.
 
 **Parameter: `config` (Object) — `ServiceWorkerSettings`**
 Defines the operational behavior of the engine.
-* `spaMode` (boolean): If `true`, the engine uses the `spaPath` (default: `/index.html`) when handling routing errors. If `false`, it uses the original requested path.
-* `lifecycle` (Object) — `LifecycleOptions`: Controls how the `install` and `activate` phases are resolved.
-  * `installStrategy` (`'immediate' | 'wait' | 'manual'`): How the `install` phase is resolved. Default: `'immediate'`.
-  * `activateStrategy` (`'immediate' | 'wait' | 'manual'`): How the `activate` phase is resolved. Default: `'immediate'`.
-  * `installOrder` (`'before' | 'after'`): Whether the install strategy runs before or after the install listeners. Default: `'after'`.
-  * `activateOrder` (`'before' | 'after'`): Whether the activate strategy runs before or after the activate listeners. Default: `'after'`.
-* `fetch` (Object):
-  * `enabled` (boolean): Activates/deactivates fetch interception.
-  * `router` (Object):
-      * `enabled` (boolean): Activates/deactivates the automatic error routing.
-      * `codes` (Map<number, RouterCodeConfig>): A Map where keys are HTTP status codes and values are custom response handlers.
-* `push` (Object) — `PushOptions`: Configuration for push notification interception.
-  * `enabled` (boolean): Activates/deactivates push event interception.
-  * `vapidPublicKey` (string): Base64 URL-safe VAPID public key.
-  * `subscribeEndpoint` (string): Backend route that persists subscriptions.
-  * `defaultIcon` (string): Fallback notification icon.
-  * `defaultBadge` (string): Fallback notification badge.
-  * `defaultUrl` (string): Fallback click URL.
-* `sync` (Object) — `SyncOptions`: Configuration for background sync event interception.
-  * `enabled` (boolean): Activates/deactivates sync event interception.
-* `messaging` (Object):
-  * `enabled` (boolean): Activates/deactivates the `message` event listener.
+
+- `spaMode` (boolean): If `true`, the engine uses the `spaPath` (default: `/index.html`) when handling routing errors. If `false`, it uses the original requested path.
+- `lifecycle` (Object) — `LifecycleOptions`: Controls how the `install` and `activate` phases are resolved.
+  - `installStrategy` (`'immediate' | 'wait' | 'manual'`): How the `install` phase is resolved. Default: `'immediate'`.
+  - `activateStrategy` (`'immediate' | 'wait' | 'manual'`): How the `activate` phase is resolved. Default: `'immediate'`.
+  - `installOrder` (`'before' | 'after'`): Whether the install strategy runs before or after the install listeners. Default: `'after'`.
+  - `activateOrder` (`'before' | 'after'`): Whether the activate strategy runs before or after the activate listeners. Default: `'after'`.
+- `fetch` (Object):
+  - `enabled` (boolean): Activates/deactivates fetch interception.
+  - `router` (Object):
+    - `enabled` (boolean): Activates/deactivates the automatic error routing.
+    - `codes` (Map<number, RouterCodeConfig>): A Map where keys are HTTP status codes and values are custom response handlers.
+- `push` (Object) — `PushOptions`: Configuration for push notification interception.
+  - `enabled` (boolean): Activates/deactivates push event interception.
+  - `vapidPublicKey` (string): Base64 URL-safe VAPID public key.
+  - `subscribeEndpoint` (string): Backend route that persists subscriptions.
+  - `defaultIcon` (string): Fallback notification icon.
+  - `defaultBadge` (string): Fallback notification badge.
+  - `defaultUrl` (string): Fallback click URL.
+- `sync` (Object) — `SyncOptions`: Configuration for background sync event interception.
+  - `enabled` (boolean): Activates/deactivates sync event interception.
+- `messaging` (Object):
+  - `enabled` (boolean): Activates/deactivates the `message` event listener.
 
 **Parameter: `lgConfig` (Object) — `LoggerOptions`**
 Defines how the engine logs its internal operations.
-*   `debugMode` (boolean): If `true`, enables verbose internal logging.
-*   `useLogColors` (boolean): If `true`, adds terminal/console colors to logs.
-*   `logger` (Object): A custom logger (defaults to `console`).
+
+- `debugMode` (boolean): If `true`, enables verbose internal logging.
+- `useLogColors` (boolean): If `true`, adds terminal/console colors to logs.
+- `logger` (Object): A custom logger (defaults to `console`).
 
 **Why this structure?**
 By separating `config` from `lgConfig`, we separate **business logic** (how the SW behaves) from **developer tools** (how the SW reports its status).
@@ -177,19 +179,20 @@ The engine allows you to intercept requests using three different levels of gran
 `async (fetchObj: FetchObj, result: FetchCheckerResult) => Promise<void> | void`
 
 ### 📦 The `fetchObj` Argument Reference
+
 When a match is found, the callback is executed with this object:
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `event` | `FetchEvent` | The original browser FetchEvent. |
-| `request` | `Request` | The original Request object being intercepted. |
-| `url` | `URL` | The parsed URL object of the request. |
-| `params` | `Record<string, string>` | Key-value pairs extracted from dynamic paths (e.g., `/:id`). |
-| `isSameOrigin` | `boolean` | `true` if the request is from the same origin as the SW. |
-| `replyTo` | `Function` | Helper to reply to the specific client that triggered the fetch. |
-| `replyToAll` | `Function` | Helper to broadcast a message to all open browser tabs. |
-| `replyTemplate` | `Function` | Utility to format a message object before sending. |
-| `error` | `Error` (Optional) | Contains error details if the plugin execution failed. |
+| Property        | Type                     | Description                                                      |
+| :-------------- | :----------------------- | :--------------------------------------------------------------- |
+| `event`         | `FetchEvent`             | The original browser FetchEvent.                                 |
+| `request`       | `Request`                | The original Request object being intercepted.                   |
+| `url`           | `URL`                    | The parsed URL object of the request.                            |
+| `params`        | `Record<string, string>` | Key-value pairs extracted from dynamic paths (e.g., `/:id`).     |
+| `isSameOrigin`  | `boolean`                | `true` if the request is from the same origin as the SW.         |
+| `replyTo`       | `Function`               | Helper to reply to the specific client that triggered the fetch. |
+| `replyToAll`    | `Function`               | Helper to broadcast a message to all open browser tabs.          |
+| `replyTemplate` | `Function`               | Utility to format a message object before sending.               |
+| `error`         | `Error` (Optional)       | Contains error details if the plugin execution failed.           |
 
 ### ⚙️ The Interception Flow Control (`result` object)
 
@@ -197,14 +200,14 @@ When you intercept a request, the engine provides a `result` object as the **sec
 
 #### `FetchCheckerResult` Property Reference
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `code` | `number` | The HTTP status code associated with the fetch result. Defaults to `404`. This can be used to trigger the Router. |
-| `needValidation` | `boolean` | **The Router Trigger.** If `true`, the engine checks the `code` against the Router configuration. If the code is an error (like 404), the engine will serve the configured error page. Defaults to `true` for same-origin requests. |
-| `continueCheck` | `boolean` | **The Flow Controller.** If set to `false`, the engine immediately stops searching for other matching plugins. If a `customResponse` was set, it is returned; otherwise the request goes to the network. Defaults to `true`. |
-| `customPath` | `string` (optional) | Overrides the path resolved by the Router for this specific request. |
-| `customMsg` | `string` (optional) | Overrides the message sent to the Router for this specific request. |
-| `customResponse` | `Response` (optional) | **The Direct Reply.** If set to a `Response` instance, the engine returns it immediately, bypassing the Router and the network. |
+| Property         | Type                  | Description                                                                                                                                                                                                                         |
+| :--------------- | :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `code`           | `number`              | The HTTP status code associated with the fetch result. Defaults to `404`. This can be used to trigger the Router.                                                                                                                   |
+| `needValidation` | `boolean`             | **The Router Trigger.** If `true`, the engine checks the `code` against the Router configuration. If the code is an error (like 404), the engine will serve the configured error page. Defaults to `true` for same-origin requests. |
+| `continueCheck`  | `boolean`             | **The Flow Controller.** If set to `false`, the engine immediately stops searching for other matching plugins. If a `customResponse` was set, it is returned; otherwise the request goes to the network. Defaults to `true`.        |
+| `customPath`     | `string` (optional)   | Overrides the path resolved by the Router for this specific request.                                                                                                                                                                |
+| `customMsg`      | `string` (optional)   | Overrides the message sent to the Router for this specific request.                                                                                                                                                                 |
+| `customResponse` | `Response` (optional) | **The Direct Reply.** If set to a `Response` instance, the engine returns it immediately, bypassing the Router and the network.                                                                                                     |
 
 > ⚠️ **Important — Priority Order:** The engine evaluates `customResponse` **before** `continueCheck`. If a `Response` is assigned to `customResponse`, it is returned immediately, even when `continueCheck` is `false`. Setting `continueCheck = false` without a `customResponse` sends the request straight to the network.
 
@@ -319,22 +322,23 @@ This is the only hook that runs before the engine commits to handling a request,
 The messaging system enables bidirectional communication. Listeners receive a `msg` object as their first argument.
 
 ### 📦 The `msg` Argument Reference
+
 When a message is received, the callback is executed with this object:
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `event` | `ExtendableMessageEvent` | The original message event. |
-| `clientId` | `string` | The unique ID of the client (tab) that sent the message. |
-| `data` | `Object` | The payload sent by the client (`event.data.data`). |
-| `reply` | `Function` | A convenience method to reply directly to the sender. |
-| `replyTo` | `Function` | Sends a message to a specific `Client`. |
-| `replyToAll` | `Function` | Broadcasts a message to all available clients. |
-| `replyTemplate` | `Function` | Formats the reply into the required `MessagingData` structure. |
+| Property        | Type                     | Description                                                    |
+| :-------------- | :----------------------- | :------------------------------------------------------------- |
+| `event`         | `ExtendableMessageEvent` | The original message event.                                    |
+| `clientId`      | `string`                 | The unique ID of the client (tab) that sent the message.       |
+| `data`          | `Object`                 | The payload sent by the client (`event.data.data`).            |
+| `reply`         | `Function`               | A convenience method to reply directly to the sender.          |
+| `replyTo`       | `Function`               | Sends a message to a specific `Client`.                        |
+| `replyToAll`    | `Function`               | Broadcasts a message to all available clients.                 |
+| `replyTemplate` | `Function`               | Formats the reply into the required `MessagingData` structure. |
 
 ```javascript
 engine.addMessageListener('GET_USER_DATA', async ({ data, reply }) => {
   const userId = data.id;
-  
+
   // Perform some logic
   const userData = { id: userId, name: 'Yasmin' };
 
@@ -349,7 +353,7 @@ engine.addMessageListener('GET_USER_DATA', async ({ data, reply }) => {
 // In your main app.js
 navigator.serviceWorker.controller.postMessage({
   type: 'GET_USER_DATA',
-  data: { id: 123 }
+  data: { id: 123 },
 });
 
 // Listening for the reply
@@ -449,7 +453,9 @@ Both accessors validate their input: unknown keys, empty strings and a missing `
 The engine provides built-in support for the Web Push API and user interaction with browser notifications.
 
 ### 📡 Push Events
+
 When a push event is received from the server, the engine runs the following workflow:
+
 1.  **Parsing:** The payload is read **once** through [`TinyPushPayload.fromEvent()`](./shared/TinyPushPayload.md), which tolerates empty bodies, non-JSON bodies and malformed JSON (falling back to `{ type: 'unknown' }`).
 2.  **Expiration:** Messages whose `expiresAt` is in the past are discarded and never reach a handler.
 3.  **Routing:** The normalized message is dispatched to the `pushRouter` (see below). If no route claims it **and** the message carries a `notification` descriptor, the engine shows the notification automatically.
@@ -491,13 +497,16 @@ TinyServiceWorkerEngine.PUSH_TYPE;
 ```
 
 ### 🖱️ Notification Interaction
+
 The engine listens for `notificationclick` events. When a user interacts with a notification:
+
 1.  **Event Emission:** The engine emits `notificationclick` with `{ event, action, data }`.
 2.  **Target Resolution:** The target URL is `data.actions[action]` when an action button was clicked, otherwise `data.url`.
 3.  **Focus or Open:** An existing client on that URL is focused; otherwise a new window is opened.
 4.  **Automatic Cleanup:** The notification is closed in every branch.
 
 ### 🔕 Notification Close
+
 When a notification is dismissed by the user (either by clicking the close button or by the system), the engine emits a `notificationclose` event. The same event is emitted when the browser forwards a `sw:NotificationClosed` message to the Service Worker.
 
 ```javascript
@@ -507,7 +516,9 @@ engine.on('notificationclose', ({ event }) => {
 ```
 
 ### 🔁 Subscription Change
+
 The browser fires a `pushsubscriptionchange` event when the push service rotates the subscription endpoint. Without a handler, the user would silently stop receiving pushes. The engine:
+
 1.  **Emits the event:** `pushsubscriptionchange` is emitted so your code can persist the new subscription.
 2.  **Broadcasts a message:** A `sw:PushSubscriptionChange` message is sent to every open client, allowing the main thread to re-sync the subscription with your backend.
 
@@ -518,16 +529,18 @@ engine.on('pushsubscriptionchange', ({ event }) => {
 ```
 
 ### 🛠️ Manual Notifications
+
 You can trigger a native browser notification directly from the Service Worker using the `showNotification` method.
 
 ```javascript
 // Triggering a manual notification
 await engine.showNotification('New Message', 'You have received a new notification!', {
   icon: '/icons/icon-192x192.png',
-  badge: '/icons/badge-72x72.png'
+  badge: '/icons/badge-72x72.png',
 });
 ```
-*Note: This method will throw an error if `push.enabled` is set to `false` in the configuration.*
+
+_Note: This method will throw an error if `push.enabled` is set to `false` in the configuration._
 
 ---
 
@@ -536,6 +549,7 @@ await engine.showNotification('New Message', 'You have received a new notificati
 The engine provides built-in support for the **Background Sync API**. This allows your application to defer tasks (like sending analytics or syncing data) until the user has a stable internet connection.
 
 When a `sync` event is triggered by the browser, the engine:
+
 1. **Identifies the Task:** It uses the `tag` from the `SyncEvent` to find the specific callback registered for that tag.
 2. **Lifecycle Emission:** It emits `beforeSync` and `afterSync` events.
 3. **Error Handling:** If the callback fails, it emits a `syncError` event.
@@ -561,16 +575,16 @@ While the **Messaging System** is fire-and-forget, the **API System** implements
 
 The handler receives an `ApiHandlerOptions` object and its **return value** (or the resolved value of the returned Promise) is automatically sent back to the caller.
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `data` | `any` | The payload sent by the browser. |
-| `clientId` | `string` | The ID of the client that sent the message. |
-| `correlationId` | `string` | The request ID used to match the response. |
-| `reply` | `Function` | Replies to the message source. |
-| `replyTo` | `Function` | Sends a message to a specific `Client`. |
-| `replyToAll` | `Function` | Broadcasts a message to every client. |
-| `replyTemplate` | `Function` | Formats a message into the `MessagingData` shape. |
-| `replyApi` | `Function` | Calls back into the browser and awaits a response. |
+| Property        | Type       | Description                                        |
+| :-------------- | :--------- | :------------------------------------------------- |
+| `data`          | `any`      | The payload sent by the browser.                   |
+| `clientId`      | `string`   | The ID of the client that sent the message.        |
+| `correlationId` | `string`   | The request ID used to match the response.         |
+| `reply`         | `Function` | Replies to the message source.                     |
+| `replyTo`       | `Function` | Sends a message to a specific `Client`.            |
+| `replyToAll`    | `Function` | Broadcasts a message to every client.              |
+| `replyTemplate` | `Function` | Formats a message into the `MessagingData` shape.  |
+| `replyApi`      | `Function` | Calls back into the browser and awaits a response. |
 
 ```javascript
 engine.onApi('GET_CACHED_USER', async ({ data, clientId, correlationId, replyApi }) => {
@@ -608,23 +622,23 @@ If the client does not respond within the timeout window (default: `10000` ms), 
 
 The engine exposes the `install` and `activate` phases through a configurable strategy system. Each phase has two independent settings:
 
-- **Strategy** (`installStrategy` / `activateStrategy`): *what* the engine does with the phase.
-- **Order** (`installOrder` / `activateOrder`): *when* the strategy runs relative to your registered listeners.
+- **Strategy** (`installStrategy` / `activateStrategy`): _what_ the engine does with the phase.
+- **Order** (`installOrder` / `activateOrder`): _when_ the strategy runs relative to your registered listeners.
 
 ### 🎯 Strategies
 
-| Value | `install` phase | `activate` phase |
-| :--- | :--- | :--- |
-| `'immediate'` *(default)* | Calls `skipWaiting()` right away. | Calls `clients.claim()` right away. |
-| `'wait'` | Never calls `skipWaiting()`. The new worker stays in the `waiting` state until every tab is closed. | Never calls `clients.claim()`. Only future navigations are controlled. |
-| `'manual'` | Does not call `skipWaiting()`. Emits `waitingForActivation` and lets the app decide. | Does not call `clients.claim()`. Emits `waitingForClaim` and lets the app decide. |
+| Value                     | `install` phase                                                                                     | `activate` phase                                                                  |
+| :------------------------ | :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
+| `'immediate'` _(default)_ | Calls `skipWaiting()` right away.                                                                   | Calls `clients.claim()` right away.                                               |
+| `'wait'`                  | Never calls `skipWaiting()`. The new worker stays in the `waiting` state until every tab is closed. | Never calls `clients.claim()`. Only future navigations are controlled.            |
+| `'manual'`                | Does not call `skipWaiting()`. Emits `waitingForActivation` and lets the app decide.                | Does not call `clients.claim()`. Emits `waitingForClaim` and lets the app decide. |
 
 ### 🔀 Order
 
-| Value | Behavior |
-| :--- | :--- |
-| `'after'` *(default)* | Listeners run first, then the strategy is resolved. |
-| `'before'` | The strategy is resolved first, then the listeners run. |
+| Value                 | Behavior                                                |
+| :-------------------- | :------------------------------------------------------ |
+| `'after'` _(default)_ | Listeners run first, then the strategy is resolved.     |
+| `'before'`            | The strategy is resolved first, then the listeners run. |
 
 The `'before'` order is useful when a migration routine must run **before** the new worker takes control of the open tabs. The `'after'` order is the safe default: your listeners always run against a fully initialized worker.
 
@@ -706,7 +720,7 @@ await engine.reloadClients('/'); // Or navigate them all to a specific URL
 
 ## 🧩 Feature 8: The Plugin System
 
-The engine core only knows how to *route* requests. Everything that actually *answers* a request is a **plugin**. A plugin is a class that receives the engine instance and an options object, and registers its own listeners.
+The engine core only knows how to _route_ requests. Everything that actually _answers_ a request is a **plugin**. A plugin is a class that receives the engine instance and an options object, and registers its own listeners.
 
 ### 🛠️ Registering a Plugin (`installPlugin`)
 
@@ -717,9 +731,9 @@ engine.installPlugin(RegisterGlobCachePlugin, {
 });
 ```
 
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
-| `plugin` | `Function` | The plugin class. |
+| Parameter | Type                | Description                                |
+| :-------- | :------------------ | :----------------------------------------- |
+| `plugin`  | `Function`          | The plugin class.                          |
 | `options` | `Object` (optional) | Passed straight to the plugin constructor. |
 
 > ⚠️ `installPlugin()` must be called **before** `init()`. The plugin registers its listeners during construction, so a plugin installed after `init()` will never see the events it was written for.
@@ -738,45 +752,45 @@ Returns the logger instance the engine is using internally, so your own `console
 
 These static methods are exposed on the class itself and can be used without instantiating the engine.
 
-| Method | Description |
-| :--- | :--- |
-| `TinyServiceWorkerEngine.isNavigate(req)` | Returns `true` if the request mode is `'navigate'`. |
-| `TinyServiceWorkerEngine.isSameOrigin(data)` | Returns `true` if the given `Request` or `URL` shares the Service Worker's origin. |
-| `TinyServiceWorkerEngine.replyTemplate(type, payload)` | Formats a message into the standard `MessagingData` shape. Throws if `type` starts with `sw:`. |
-| `TinyServiceWorkerEngine.replyTo(client, type, payload)` | Sends a message to a single `Client`. |
-| `TinyServiceWorkerEngine.replyToAll({ type, data, options })` | Broadcasts a message to all matching clients. Resolves once every `postMessage` was queued. |
-| `TinyServiceWorkerEngine.PUSH_TYPE` | Frozen enum of push discriminators: `NOTIFICATION`, `DATA`, `SYNC`, `COMMAND`, `UNKNOWN`. |
+| Method                                                        | Description                                                                                    |
+| :------------------------------------------------------------ | :--------------------------------------------------------------------------------------------- |
+| `TinyServiceWorkerEngine.isNavigate(req)`                     | Returns `true` if the request mode is `'navigate'`.                                            |
+| `TinyServiceWorkerEngine.isSameOrigin(data)`                  | Returns `true` if the given `Request` or `URL` shares the Service Worker's origin.             |
+| `TinyServiceWorkerEngine.replyTemplate(type, payload)`        | Formats a message into the standard `MessagingData` shape. Throws if `type` starts with `sw:`. |
+| `TinyServiceWorkerEngine.replyTo(client, type, payload)`      | Sends a message to a single `Client`.                                                          |
+| `TinyServiceWorkerEngine.replyToAll({ type, data, options })` | Broadcasts a message to all matching clients. Resolves once every `postMessage` was queued.    |
+| `TinyServiceWorkerEngine.PUSH_TYPE`                           | Frozen enum of push discriminators: `NOTIFICATION`, `DATA`, `SYNC`, `COMMAND`, `UNKNOWN`.      |
 
 ## 🔔 Events Reference
 
 All events are emitted through the `TinyPluginCore` event emitter and can be observed with `engine.on(name, listener)`.
 
-| Event | Payload | When |
-| :--- | :--- | :--- |
-| `fetchRequested` | `{ event, request, url, result }` | Before a fetch is intercepted. Set `result.canStart = false` to skip. |
-| `beforeFetchPlugin` / `afterFetchPlugin` | `FetchObj` | Around each matching fetch plugin. |
-| `fetchPluginError` | `FetchObj` | A fetch plugin threw. |
-| `fetchGlobalError` | `{ error, fetchObj }` | A global fetch listener threw. |
-| `fetchError` | `{ event, request, error, url, resType }` | An error response is being built. |
-| `beforeMessage` / `afterMessage` | `{ event, type, data }` | Around each message listener. |
-| `messageError` | `{ event, type, error, data }` | A message listener threw. |
-| `beforeActivated` / `afterActivated` | `{ event }` | Around the `activate` phase. |
-| `installError` / `activateError` | `{ event, error }` | A lifecycle phase failed. |
-| `installListenerError` / `activateListenerError` | `{ event, tag, error }` | A lifecycle listener threw. |
-| `beforeSkipWaiting` / `afterSkipWaiting` | `{ event }` | Around `skipWaiting()`. |
-| `skipWaitingError` | `{ event, error }` | `skipWaiting()` failed. |
-| `beforeClaim` / `afterClaim` | `{ query, clients? }` | Around `clients.claim()`. |
-| `waitingForActivation` | `{ event }` | Install strategy is `'manual'`. |
-| `waitingForClaim` | `{ event }` | Activate strategy is `'manual'`. |
-| `beforeSync` / `afterSync` | `{ event, tag }` | Around a sync handler. |
-| `syncError` | `{ event, tag, error }` | A sync handler threw. |
-| `beforeUpdated` / `afterUpdated` | `{ event }` | Around a `sw:PrepareUpdate` update check. |
-| `updateError` | `{ event, error }` | The update check failed. |
-| `push` | `TinyPushContext` | A push message was received, before routing. |
-| `pushError` | `{ event, error }` | A push handler failed. |
-| `notificationclick` | `{ event, action, data }` | A notification (or one of its actions) was clicked. |
-| `notificationclose` | `{ event, data? }` | A notification was closed. |
-| `pushsubscriptionchange` | `{ event }` | The push subscription rotated. |
+| Event                                            | Payload                                   | When                                                                  |
+| :----------------------------------------------- | :---------------------------------------- | :-------------------------------------------------------------------- |
+| `fetchRequested`                                 | `{ event, request, url, result }`         | Before a fetch is intercepted. Set `result.canStart = false` to skip. |
+| `beforeFetchPlugin` / `afterFetchPlugin`         | `FetchObj`                                | Around each matching fetch plugin.                                    |
+| `fetchPluginError`                               | `FetchObj`                                | A fetch plugin threw.                                                 |
+| `fetchGlobalError`                               | `{ error, fetchObj }`                     | A global fetch listener threw.                                        |
+| `fetchError`                                     | `{ event, request, error, url, resType }` | An error response is being built.                                     |
+| `beforeMessage` / `afterMessage`                 | `{ event, type, data }`                   | Around each message listener.                                         |
+| `messageError`                                   | `{ event, type, error, data }`            | A message listener threw.                                             |
+| `beforeActivated` / `afterActivated`             | `{ event }`                               | Around the `activate` phase.                                          |
+| `installError` / `activateError`                 | `{ event, error }`                        | A lifecycle phase failed.                                             |
+| `installListenerError` / `activateListenerError` | `{ event, tag, error }`                   | A lifecycle listener threw.                                           |
+| `beforeSkipWaiting` / `afterSkipWaiting`         | `{ event }`                               | Around `skipWaiting()`.                                               |
+| `skipWaitingError`                               | `{ event, error }`                        | `skipWaiting()` failed.                                               |
+| `beforeClaim` / `afterClaim`                     | `{ query, clients? }`                     | Around `clients.claim()`.                                             |
+| `waitingForActivation`                           | `{ event }`                               | Install strategy is `'manual'`.                                       |
+| `waitingForClaim`                                | `{ event }`                               | Activate strategy is `'manual'`.                                      |
+| `beforeSync` / `afterSync`                       | `{ event, tag }`                          | Around a sync handler.                                                |
+| `syncError`                                      | `{ event, tag, error }`                   | A sync handler threw.                                                 |
+| `beforeUpdated` / `afterUpdated`                 | `{ event }`                               | Around a `sw:PrepareUpdate` update check.                             |
+| `updateError`                                    | `{ event, error }`                        | The update check failed.                                              |
+| `push`                                           | `TinyPushContext`                         | A push message was received, before routing.                          |
+| `pushError`                                      | `{ event, error }`                        | A push handler failed.                                                |
+| `notificationclick`                              | `{ event, action, data }`                 | A notification (or one of its actions) was clicked.                   |
+| `notificationclose`                              | `{ event, data? }`                        | A notification was closed.                                            |
+| `pushsubscriptionchange`                         | `{ event }`                               | The push subscription rotated.                                        |
 
 ### Reserved Event Types
 
@@ -784,16 +798,16 @@ Any message type that starts with the `sw:` prefix is **reserved** for internal 
 
 The engine uses the following internal types:
 
-| Type | Direction | Description |
-| :--- | :--- | :--- |
-| `sw:ApiResponse` | Browser → SW | Carries the response of an `emitApi` call. |
-| `sw:NotificationClicked` | Browser → SW | Forwards a notification click to the engine. |
-| `sw:NotificationClosed` | Browser → SW | Forwards a notification close to the engine. |
-| `sw:PrepareUpdate` | Browser → SW | Asks the engine to fetch and install a new version. |
-| `sw:Updated` | SW → Browser | The update finished and the new worker is waiting. |
-| `sw:UpdateError` | SW → Browser | The update failed. |
-| `sw:SkipWaiting` | Browser → SW | Promotes the waiting worker to active. |
-| `sw:PushReceived` | SW → Browser | A push event was received. |
+| Type                        | Direction    | Description                                          |
+| :-------------------------- | :----------- | :--------------------------------------------------- |
+| `sw:ApiResponse`            | Browser → SW | Carries the response of an `emitApi` call.           |
+| `sw:NotificationClicked`    | Browser → SW | Forwards a notification click to the engine.         |
+| `sw:NotificationClosed`     | Browser → SW | Forwards a notification close to the engine.         |
+| `sw:PrepareUpdate`          | Browser → SW | Asks the engine to fetch and install a new version.  |
+| `sw:Updated`                | SW → Browser | The update finished and the new worker is waiting.   |
+| `sw:UpdateError`            | SW → Browser | The update failed.                                   |
+| `sw:SkipWaiting`            | Browser → SW | Promotes the waiting worker to active.               |
+| `sw:PushReceived`           | SW → Browser | A push event was received.                           |
 | `sw:PushSubscriptionChange` | SW → Browser | The push subscription changed and must be re-synced. |
 
 ---
@@ -801,12 +815,14 @@ The engine uses the following internal types:
 ## ⚙️ Configuration & Security
 
 ### Strict Validation
+
 The engine is designed with "Fail Fast" principles. If you pass an incorrect type (e.g., passing a `string` where a `boolean` is expected in the config), the engine will throw a `TypeError` immediately.
 
 **Why?**
 In Service Workers, debugging is notoriously difficult because they run in the background. By throwing errors during initialization, we catch configuration mistakes immediately during development.
 
 ### SPA Mode
+
 If `spaMode` is set to `true`, the engine adjusts how paths are calculated. This is essential for frameworks like React, Vue, or Angular where the routing is handled on the client side.
 
 ---
@@ -817,120 +833,120 @@ To make navigation easier, the API is divided into functional modules: **Fetch M
 
 ### 🌐 1. Fetch Management
 
-| Method | Purpose | Arguments | Returns |
-| :--- | :--- | :--- | :--- |
-| **Registration** | | | |
-| `addFetchUrlListener` | Registers an exact or parameterized URL match. | `type (string)`, `callback` | `void` |
-| `addFetchRegExpListener` | Registers a pattern match via Regex. | `type (string)`, `callback` | `void` |
-| `addFetchGlobalListener` | Registers a listener for every request. | `type (string)`, `callback` | `void` |
-| **Retrieval & Check** | | | |
-| `getFetchUrlListener` | Retrieves a specific URL listener. | `type (string)` | `callback \| undefined` |
-| `getFetchRegExpListener` | Retrieves a specific RegExp listener. | `type (string)` | `callback \| undefined` |
-| `getFetchGlobalListener` | Retrieves a specific global listener. | `type (string)` | `callback \| undefined` |
-| `hasFetchUrl` | Checks if a URL listener exists. | `type (string)` | `boolean` |
-| `hasFetchRegExp` | Checks if a RegExp listener exists. | `type (string)` | `boolean` |
-| `hasFetchGlobal` | Checks if a global listener exists. | `type (string)` | `boolean` |
-| **Removal & Cleanup** | | | |
-| `removeFetchUrlListener` | Removes a specific URL listener. | `type (string)` | `boolean` |
-| `removeFetchRegExpListener` | Removes a specific RegExp listener. | `type (string)` | `boolean` |
-| `removeFetchGlobalListener` | Removes a specific global listener. | `type (string)` | `boolean` |
-| `clearFetchUrls` | Wipes all registered URL listeners. | None | `void` |
-| `clearFetchRegExps` | Wipes all registered RegExp listeners. | None | `void` |
-| `clearFetchGlobals` | Wipes all registered global listeners. | None | `void` |
-| **Metadata** | | | |
-| `fetchUrlSize` | Returns the count of URL listeners. | None | `number` |
-| `fetchRegExpSize` | Returns the count of RegExp listeners. | None | `number` |
-| `fetchGlobalSize` | Returns the count of global listeners. | None | `number` |
+| Method                      | Purpose                                        | Arguments                   | Returns                 |
+| :-------------------------- | :--------------------------------------------- | :-------------------------- | :---------------------- |
+| **Registration**            |                                                |                             |                         |
+| `addFetchUrlListener`       | Registers an exact or parameterized URL match. | `type (string)`, `callback` | `void`                  |
+| `addFetchRegExpListener`    | Registers a pattern match via Regex.           | `type (string)`, `callback` | `void`                  |
+| `addFetchGlobalListener`    | Registers a listener for every request.        | `type (string)`, `callback` | `void`                  |
+| **Retrieval & Check**       |                                                |                             |                         |
+| `getFetchUrlListener`       | Retrieves a specific URL listener.             | `type (string)`             | `callback \| undefined` |
+| `getFetchRegExpListener`    | Retrieves a specific RegExp listener.          | `type (string)`             | `callback \| undefined` |
+| `getFetchGlobalListener`    | Retrieves a specific global listener.          | `type (string)`             | `callback \| undefined` |
+| `hasFetchUrl`               | Checks if a URL listener exists.               | `type (string)`             | `boolean`               |
+| `hasFetchRegExp`            | Checks if a RegExp listener exists.            | `type (string)`             | `boolean`               |
+| `hasFetchGlobal`            | Checks if a global listener exists.            | `type (string)`             | `boolean`               |
+| **Removal & Cleanup**       |                                                |                             |                         |
+| `removeFetchUrlListener`    | Removes a specific URL listener.               | `type (string)`             | `boolean`               |
+| `removeFetchRegExpListener` | Removes a specific RegExp listener.            | `type (string)`             | `boolean`               |
+| `removeFetchGlobalListener` | Removes a specific global listener.            | `type (string)`             | `boolean`               |
+| `clearFetchUrls`            | Wipes all registered URL listeners.            | None                        | `void`                  |
+| `clearFetchRegExps`         | Wipes all registered RegExp listeners.         | None                        | `void`                  |
+| `clearFetchGlobals`         | Wipes all registered global listeners.         | None                        | `void`                  |
+| **Metadata**                |                                                |                             |                         |
+| `fetchUrlSize`              | Returns the count of URL listeners.            | None                        | `number`                |
+| `fetchRegExpSize`           | Returns the count of RegExp listeners.         | None                        | `number`                |
+| `fetchGlobalSize`           | Returns the count of global listeners.         | None                        | `number`                |
 
 ### 💬 2. Message Management
 
-| Method | Purpose | Arguments | Returns |
-| :--- | :--- | :--- | :--- |
-| **Registration** | | | |
-| `addMessageListener` | Registers a listener for a message type. | `type (string)`, `callback` | `void` |
-| **Retrieval & Check** | | | |
-| `getMessageListener` | Retrieves a specific message listener. | `type (string)` | `callback \| undefined` |
-| `hasMessageListener` | Checks if a message listener exists. | `type (string)` | `boolean` |
-| **Removal & Cleanup** | | | |
-| `removeMessageListener` | Removes a specific message listener. | `type (string)` | `boolean` |
-| `clearMessageListeners` | Wipes all registered message listeners. | None | `void` |
-| **Event Blacklist** | | | |
-| `addToEventBlacklist` | Ignores every incoming event with the given name. | `type (string)` | `void` |
-| `removeFromEventBlacklist` | Removes an event name from the blacklist. | `type (string)` | `boolean` |
-| `hasInEventBlacklist` | Checks whether an event name is blacklisted. | `type (string)` | `boolean` |
-| `clearEventBlacklist` | Wipes the entire blacklist. | None | `void` |
-| `eventBlacklist` | Returns a copy of every blacklisted event name. | None | `string[]` |
-| **Metadata** | | | |
-| `messagesSize` | Returns the count of message listeners. | None | `number` |
+| Method                     | Purpose                                           | Arguments                   | Returns                 |
+| :------------------------- | :------------------------------------------------ | :-------------------------- | :---------------------- |
+| **Registration**           |                                                   |                             |                         |
+| `addMessageListener`       | Registers a listener for a message type.          | `type (string)`, `callback` | `void`                  |
+| **Retrieval & Check**      |                                                   |                             |                         |
+| `getMessageListener`       | Retrieves a specific message listener.            | `type (string)`             | `callback \| undefined` |
+| `hasMessageListener`       | Checks if a message listener exists.              | `type (string)`             | `boolean`               |
+| **Removal & Cleanup**      |                                                   |                             |                         |
+| `removeMessageListener`    | Removes a specific message listener.              | `type (string)`             | `boolean`               |
+| `clearMessageListeners`    | Wipes all registered message listeners.           | None                        | `void`                  |
+| **Event Blacklist**        |                                                   |                             |                         |
+| `addToEventBlacklist`      | Ignores every incoming event with the given name. | `type (string)`             | `void`                  |
+| `removeFromEventBlacklist` | Removes an event name from the blacklist.         | `type (string)`             | `boolean`               |
+| `hasInEventBlacklist`      | Checks whether an event name is blacklisted.      | `type (string)`             | `boolean`               |
+| `clearEventBlacklist`      | Wipes the entire blacklist.                       | None                        | `void`                  |
+| `eventBlacklist`           | Returns a copy of every blacklisted event name.   | None                        | `string[]`              |
+| **Metadata**               |                                                   |                             |                         |
+| `messagesSize`             | Returns the count of message listeners.           | None                        | `number`                |
 
 ### 🔌 3. API (RPC) Management
 
-| Method | Purpose | Arguments | Returns |
-| :--- | :--- | :--- | :--- |
-| `onApi` | Registers a handler for API calls coming from the browser. | `type (string)`, `callback` | `void` |
-| `offApi` | Removes a registered API handler. | `type (string)` | `boolean` |
+| Method    | Purpose                                                        | Arguments                                                            | Returns        |
+| :-------- | :------------------------------------------------------------- | :------------------------------------------------------------------- | :------------- |
+| `onApi`   | Registers a handler for API calls coming from the browser.     | `type (string)`, `callback`                                          | `void`         |
+| `offApi`  | Removes a registered API handler.                              | `type (string)`                                                      | `boolean`      |
 | `emitApi` | Sends a request to a specific client and waits for a response. | `client (Client)`, `type (string)`, `data (any)`, `timeout (number)` | `Promise<any>` |
 
 ### 🚦 4. Router Management
 
-| Method | Purpose | Arguments | Returns |
-| :--- | :--- | :--- | :--- |
-| `addRouterCode` | Adds/updates a custom handler for a code. | `code (number)`, `config (RouterCodeConfig)` | `void` |
-| `removeRouterCode` | Removes a custom code handler. | `code (number)` | `boolean` |
-| `getRouterCode` | Retrieves a deep clone of a code config. | `code (number)` | `RouterCodeConfig \| undefined` |
-| `getCodeCfg` | Resolves the effective config for a code (custom → default → 500). | `code (number)` | `RouterCodeConfig` |
-| `updateGlobalMsgCode` | Merges a partial patch into the global message map. | `patch (Partial<GlobalMsgCode>)` | `void` |
-| `createFetchRes` | Builds a `RouterCodeConfig` from a `pathGetter`. | `{ isError, msg, logMsg, pathGetter }` | `RouterCodeConfig` |
-| `globalPathGetter` | Returns the SPA path or the original path. | `path (string)` | `string` |
+| Method                | Purpose                                                            | Arguments                                    | Returns                         |
+| :-------------------- | :----------------------------------------------------------------- | :------------------------------------------- | :------------------------------ |
+| `addRouterCode`       | Adds/updates a custom handler for a code.                          | `code (number)`, `config (RouterCodeConfig)` | `void`                          |
+| `removeRouterCode`    | Removes a custom code handler.                                     | `code (number)`                              | `boolean`                       |
+| `getRouterCode`       | Retrieves a deep clone of a code config.                           | `code (number)`                              | `RouterCodeConfig \| undefined` |
+| `getCodeCfg`          | Resolves the effective config for a code (custom → default → 500). | `code (number)`                              | `RouterCodeConfig`              |
+| `updateGlobalMsgCode` | Merges a partial patch into the global message map.                | `patch (Partial<GlobalMsgCode>)`             | `void`                          |
+| `createFetchRes`      | Builds a `RouterCodeConfig` from a `pathGetter`.                   | `{ isError, msg, logMsg, pathGetter }`       | `RouterCodeConfig`              |
+| `globalPathGetter`    | Returns the SPA path or the original path.                         | `path (string)`                              | `string`                        |
 
 ### 🔄 5. Sync Management
 
-| Method | Purpose | Arguments | Returns |
-| :--- | :--- | :--- | :--- |
-| **Registration** | | | |
-| `addSyncListener` | Registers a handler for a specific sync tag. | `tag (string)`, `callback` | `void` |
-| **Retrieval & Check** | | | |
-| `syncListenerSize` | Returns the count of registered sync listeners. | None | `number` |
-| **Removal & Cleanup** | | | |
-| `removeSyncListener` | Removes a sync handler. | `tag (string)` | `boolean` |
-| `clearSyncListeners` | Wipes all registered sync listeners. | None | `void` |
+| Method                | Purpose                                         | Arguments                  | Returns   |
+| :-------------------- | :---------------------------------------------- | :------------------------- | :-------- |
+| **Registration**      |                                                 |                            |           |
+| `addSyncListener`     | Registers a handler for a specific sync tag.    | `tag (string)`, `callback` | `void`    |
+| **Retrieval & Check** |                                                 |                            |           |
+| `syncListenerSize`    | Returns the count of registered sync listeners. | None                       | `number`  |
+| **Removal & Cleanup** |                                                 |                            |           |
+| `removeSyncListener`  | Removes a sync handler.                         | `tag (string)`             | `boolean` |
+| `clearSyncListeners`  | Wipes all registered sync listeners.            | None                       | `void`    |
 
 ### ⚙️ 6. Lifecycle, State & Utility
 
-| Method / Property | Purpose | Arguments | Returns |
-| :--- | :--- | :--- | :--- |
-| `init` | Initializes the Service Worker event listeners. | None | `void` |
-| `started` | Whether `init()` has already been called. | None | `boolean` |
-| `spaMode` | Gets/sets SPA mode at runtime. | `boolean` | `boolean` |
-| `config` | Gets a deep clone of the config / applies a partial update. | `Partial<PartialServiceWorkerSettings>` | `ServiceWorkerSettings` |
-| `globalMsgCode` | Gets/sets the global message map. | `Object` | `Object` |
-| `pushRouter` | Gets/sets the active `TinyPushRouter`. Throws a `TypeError` when set to anything else. | `TinyPushRouter` | `TinyPushRouter` |
-| `showNotification` | Displays a native notification to the user. Throws when `push.enabled` is `false`. | `title (string)`, `body (string)`, `options (Object)` | `Promise<void>` |
-| `installPlugin` | Installs a plugin before `init()`. | `plugin (Function)`, `options (Object)` | `void` |
-| `toConsole` | Returns the logger instance used by the engine. | None | `Object` |
+| Method / Property  | Purpose                                                                                | Arguments                                             | Returns                 |
+| :----------------- | :------------------------------------------------------------------------------------- | :---------------------------------------------------- | :---------------------- |
+| `init`             | Initializes the Service Worker event listeners.                                        | None                                                  | `void`                  |
+| `started`          | Whether `init()` has already been called.                                              | None                                                  | `boolean`               |
+| `spaMode`          | Gets/sets SPA mode at runtime.                                                         | `boolean`                                             | `boolean`               |
+| `config`           | Gets a deep clone of the config / applies a partial update.                            | `Partial<PartialServiceWorkerSettings>`               | `ServiceWorkerSettings` |
+| `globalMsgCode`    | Gets/sets the global message map.                                                      | `Object`                                              | `Object`                |
+| `pushRouter`       | Gets/sets the active `TinyPushRouter`. Throws a `TypeError` when set to anything else. | `TinyPushRouter`                                      | `TinyPushRouter`        |
+| `showNotification` | Displays a native notification to the user. Throws when `push.enabled` is `false`.     | `title (string)`, `body (string)`, `options (Object)` | `Promise<void>`         |
+| `installPlugin`    | Installs a plugin before `init()`.                                                     | `plugin (Function)`, `options (Object)`               | `void`                  |
+| `toConsole`        | Returns the logger instance used by the engine.                                        | None                                                  | `Object`                |
 
 ### ♻️ 7. Lifecycle Management
 
-| Method / Property | Purpose | Arguments | Returns |
-| :--- | :--- | :--- | :--- |
-| `lifecycle` | Gets a deep clone / merges a partial lifecycle config. | `Partial<LifecycleOptions>` | `LifecycleOptions` |
-| `skipWaiting` | Promotes the waiting worker to active. Throws a `TypeError` when `event` is not an `ExtendableEvent`. | `event (ExtendableEvent)` | `Promise<boolean>` |
-| `claimClients` | Makes the active worker control the open clients. | `query? (ClientQueryOptions)` | `Promise<readonly Client[]>` |
-| `reloadClients` | Navigates every controlled client to a URL. | `url? (string)` | `Promise<number>` |
-| **Install Listeners** | | | |
-| `addInstallListener` | Registers an `install` listener. | `tag (string)`, `callback` | `void` |
-| `removeInstallListener` | Removes an `install` listener. | `tag (string)` | `boolean` |
-| `getInstallListener` | Retrieves an `install` listener. | `tag (string)` | `callback \| undefined` |
-| `hasInstallListener` | Checks if an `install` listener exists. | `tag (string)` | `boolean` |
-| `clearInstallListeners` | Wipes all `install` listeners. | None | `void` |
-| `installListenerSize` | Returns the count of `install` listeners. | None | `number` |
-| **Activate Listeners** | | | |
-| `addActivateListener` | Registers an `activate` listener. | `tag (string)`, `callback` | `void` |
-| `removeActivateListener` | Removes an `activate` listener. | `tag (string)` | `boolean` |
-| `getActivateListener` | Retrieves an `activate` listener. | `tag (string)` | `callback \| undefined` |
-| `hasActivateListener` | Checks if an `activate` listener exists. | `tag (string)` | `boolean` |
-| `clearActivateListeners` | Wipes all `activate` listeners. | None | `void` |
-| `activateListenerSize` | Returns the count of `activate` listeners. | None | `number` |
+| Method / Property        | Purpose                                                                                               | Arguments                     | Returns                      |
+| :----------------------- | :---------------------------------------------------------------------------------------------------- | :---------------------------- | :--------------------------- |
+| `lifecycle`              | Gets a deep clone / merges a partial lifecycle config.                                                | `Partial<LifecycleOptions>`   | `LifecycleOptions`           |
+| `skipWaiting`            | Promotes the waiting worker to active. Throws a `TypeError` when `event` is not an `ExtendableEvent`. | `event (ExtendableEvent)`     | `Promise<boolean>`           |
+| `claimClients`           | Makes the active worker control the open clients.                                                     | `query? (ClientQueryOptions)` | `Promise<readonly Client[]>` |
+| `reloadClients`          | Navigates every controlled client to a URL.                                                           | `url? (string)`               | `Promise<number>`            |
+| **Install Listeners**    |                                                                                                       |                               |                              |
+| `addInstallListener`     | Registers an `install` listener.                                                                      | `tag (string)`, `callback`    | `void`                       |
+| `removeInstallListener`  | Removes an `install` listener.                                                                        | `tag (string)`                | `boolean`                    |
+| `getInstallListener`     | Retrieves an `install` listener.                                                                      | `tag (string)`                | `callback \| undefined`      |
+| `hasInstallListener`     | Checks if an `install` listener exists.                                                               | `tag (string)`                | `boolean`                    |
+| `clearInstallListeners`  | Wipes all `install` listeners.                                                                        | None                          | `void`                       |
+| `installListenerSize`    | Returns the count of `install` listeners.                                                             | None                          | `number`                     |
+| **Activate Listeners**   |                                                                                                       |                               |                              |
+| `addActivateListener`    | Registers an `activate` listener.                                                                     | `tag (string)`, `callback`    | `void`                       |
+| `removeActivateListener` | Removes an `activate` listener.                                                                       | `tag (string)`                | `boolean`                    |
+| `getActivateListener`    | Retrieves an `activate` listener.                                                                     | `tag (string)`                | `callback \| undefined`      |
+| `hasActivateListener`    | Checks if an `activate` listener exists.                                                              | `tag (string)`                | `boolean`                    |
+| `clearActivateListeners` | Wipes all `activate` listeners.                                                                       | None                          | `void`                       |
+| `activateListenerSize`   | Returns the count of `activate` listeners.                                                            | None                          | `number`                     |
 
 ---
 
@@ -1129,11 +1145,13 @@ To achieve a complete and seamless Progressive Web App (PWA) experience, it is h
 While the `TinyServiceWorkerEngine` manages the background logic and network interception within the **Service Worker context**, the **`TinyServiceWorker`** module provides the necessary interface to interact with the engine from your **Main Thread (the browser window)**.
 
 ### 📍 Recommended Next Step
+
 To learn how to communicate with the engine from your web application, please refer to the integration guide here:
 👉 [TinyServiceWorker](../browser/TinyServiceWorker.md)
 
 **Why integrate both?**
 Using both modules allows you to fully leverage the **Messaging System**. This enables your website to:
+
 1.  **Listen** to events triggered by the Service Worker.
 2.  **Trigger** updates and lifecycle events.
 3.  **Exchange data** between the background process and the user interface in real-time.

@@ -32,12 +32,12 @@ Ideal for secure, bidirectional messaging with route-based logic.
 
 ## ✨ Features
 
-* 🔁 Bidirectional communication (`main window` ⇄ `popup`)
-* 📬 Named message routes with flexible payloads
-* 🕓 Queues messages before handshake is ready
-* 🧠 Connection and lifecycle status tracking
-* 🔒 Origin and window reference validation
-* 🧹 Full cleanup support with `.destroy()`
+- 🔁 Bidirectional communication (`main window` ⇄ `popup`)
+- 📬 Named message routes with flexible payloads
+- 🕓 Queues messages before handshake is ready
+- 🧠 Connection and lifecycle status tracking
+- 🔒 Origin and window reference validation
+- 🧹 Full cleanup support with `.destroy()`
 
 ---
 
@@ -52,7 +52,7 @@ const events = new TinyNewWinEvents({
   url: '/popup.html',
   name: 'MyPopupWindow',
   features: 'width=400,height=400',
-  targetOrigin: window.location.origin
+  targetOrigin: window.location.origin,
 });
 
 events.on('win:user:reply', (payload) => {
@@ -88,12 +88,12 @@ Creates a new communication instance.
 
 #### Parameters:
 
-| Name           | Type                     | Description                                        |
-| -------------- | ------------------------ | -------------------------------------------------- |
-| `url`          | `string?`                | URL to open in popup.                              |
-| `name`         | `string?`                | Name of the popup window .                         |
-| `features`     | `string?`                | `window.open` features string.                     |
-| `targetOrigin` | `string?`                | Expected origin (defaults to current origin)       |
+| Name           | Type      | Description                                  |
+| -------------- | --------- | -------------------------------------------- |
+| `url`          | `string?` | URL to open in popup.                        |
+| `name`         | `string?` | Name of the popup window .                   |
+| `features`     | `string?` | `window.open` features string.               |
+| `targetOrigin` | `string?` | Expected origin (defaults to current origin) |
 
 ❗ `name: '_blank'` is **not allowed** for popup tracking.
 
@@ -158,8 +158,8 @@ Returns the current window reference (host or popup).
 
 Returns `true` if both:
 
-* Handshake is complete
-* Window is still open
+- Handshake is complete
+- Window is still open
 
 ---
 
@@ -173,19 +173,19 @@ Returns `true` if the instance has been destroyed.
 
 Destroys the instance, cleans up all resources:
 
-* Stops polling
-* Removes all listeners
-* Clears queue
+- Stops polling
+- Removes all listeners
+- Clears queue
 
 ---
 
 ## 📦 Internals (for advanced use)
 
-| Concept         | Purpose                                     |
-| --------------- | ------------------------------------------- |
-| `postMessage`   | Core transport for messaging                |
-| `__TNE_READY__` | Handshake trigger message type              |
-| `__TNE_ROUTE__` | Route-based message delivery type           |
+| Concept         | Purpose                           |
+| --------------- | --------------------------------- |
+| `postMessage`   | Core transport for messaging      |
+| `__TNE_READY__` | Handshake trigger message type    |
+| `__TNE_ROUTE__` | Route-based message delivery type |
 
 ---
 
@@ -194,17 +194,14 @@ Destroys the instance, cleans up all resources:
 ### `@callback handler`
 
 ```ts
-type handler = (
-  payload: any,
-  event: MessageEvent<any>
-) => void;
+type handler = (payload: any, event: MessageEvent<any>) => void;
 ```
 
 ---
 
 ## 🛡️ Safety and Validation
 
-* 💥 Throws if `winEmit()` is called after `.destroy()`
-* 💣 Throws if the popup was opened with `_blank` name
-* ✅ Only communicates with expected `targetOrigin`
-* 🧼 Automatically detects closed windows and emits `WINDOW_REF_CLOSED`
+- 💥 Throws if `winEmit()` is called after `.destroy()`
+- 💣 Throws if the popup was opened with `_blank` name
+- ✅ Only communicates with expected `targetOrigin`
+- 🧼 Automatically detects closed windows and emits `WINDOW_REF_CLOSED`

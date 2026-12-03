@@ -22,12 +22,12 @@ A lightweight JavaScript utility for detecting drag-and-drop file operations on 
 
 ## 📦 Features
 
-* Simple and lightweight.
-* Full drag event lifecycle handling.
-* CSS hover class management.
-* Works on any DOM element or the entire page.
-* Fully typed with JSDoc.
-* Safe with robust error handling.
+- Simple and lightweight.
+- Full drag event lifecycle handling.
+- CSS hover class management.
+- Works on any DOM element or the entire page.
+- Fully typed with JSDoc.
+- Safe with robust error handling.
 
 ---
 
@@ -65,23 +65,23 @@ A drag-and-drop detector instance.
 ### Constructor
 
 ```javascript
-new TinyDragDropDetector(target, options)
+new TinyDragDropDetector(target, options);
 ```
 
 #### Parameters:
 
-| Name      | Type                                        | Description           |
-| --------- | ------------------------------------------- | ------------------------------------------------------- |
-| `target`  | `HTMLElement`                               | The DOM element where drag listeners will be attached.  |
-| `options` | [`DragAndDropOptions`](#draganddropoptions) | Configuration object.                                   |
+| Name      | Type                                        | Description                                            |
+| --------- | ------------------------------------------- | ------------------------------------------------------ |
+| `target`  | `HTMLElement`                               | The DOM element where drag listeners will be attached. |
+| `options` | [`DragAndDropOptions`](#draganddropoptions) | Configuration object.                                  |
 
 #### Throws:
 
-* `TypeError` if `target` is not an `HTMLElement`.
-* `TypeError` if `hoverClass` is not a string.
-* `TypeError` if `onDrop` is not a function.
-* `TypeError` if `onEnter` is defined but not a function.
-* `TypeError` if `onLeave` is defined but not a function.
+- `TypeError` if `target` is not an `HTMLElement`.
+- `TypeError` if `hoverClass` is not a string.
+- `TypeError` if `onDrop` is not a function.
+- `TypeError` if `onEnter` is defined but not a function.
+- `TypeError` if `onLeave` is defined but not a function.
 
 ---
 
@@ -123,10 +123,10 @@ new TinyDragDropDetector(target, options)
 
 ## ⚠️ Warnings
 
-* If `dataTransfer` is missing in a `dragover` or `drop` event, a console warning will be shown:
+- If `dataTransfer` is missing in a `dragover` or `drop` event, a console warning will be shown:
 
-  * `[TinyDragDropDetector] [handleDragOver] DragOver event missing dataTransfer.`
-  * `[TinyDragDropDetector] [handleDrop] Drop event missing dataTransfer.`
+  - `[TinyDragDropDetector] [handleDragOver] DragOver event missing dataTransfer.`
+  - `[TinyDragDropDetector] [handleDrop] Drop event missing dataTransfer.`
 
 This is a safe check to prevent runtime errors in malformed events.
 

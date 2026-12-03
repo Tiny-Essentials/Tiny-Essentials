@@ -28,6 +28,7 @@ Whether you are building a progressive web app (PWA) that needs to react to offl
 ## 🌟 Overview
 
 `TinyBrowserMonitor` is an event-driven monitor that tracks several critical pillars of environment health:
+
 1.  **Connectivity Status:** Are we online or offline? 📶
 2.  **Connection Quality:** Bandwidth, Latency, Connection Type, and API availability. ⚡
 3.  **Battery Status:** Charge level and charging state. 🔋
@@ -40,6 +41,7 @@ Whether you are building a progressive web app (PWA) that needs to react to offl
 ## 📦 Getting Started
 
 ### Installation & Import
+
 Since this module uses ES6 syntax, ensure your environment supports `import`.
 
 ```javascript
@@ -47,6 +49,7 @@ import TinyBrowserMonitor from 'tiny-essentials/libs/tools/TinyBrowserMonitor';
 ```
 
 ### Initialization
+
 ```javascript
 /**
  * @param {MonitorOptions} [options={}] - Configuration options.
@@ -63,37 +66,46 @@ const monitor = new TinyBrowserMonitor(options);
 ## 🛠️ Core Features
 
 ### 1. Real-time Connectivity Tracking
+
 Automatically detects when a user loses or regains internet access.
 
 ### 2. Network Quality Metrics
+
 Leverages the **Network Information API** to provide:
-* `downlink`: Effective bandwidth in Mbps.
-* `rtt`: Estimated round-trip time (latency).
-* `effectiveType`: The connection type (e.g., '4g', '3g').
-* `saveData`: Detects if the user has "Data Saver" mode enabled.
-* `enabled`: Indicates if the Network Information API is supported.
+
+- `downlink`: Effective bandwidth in Mbps.
+- `rtt`: Estimated round-trip time (latency).
+- `effectiveType`: The connection type (e.g., '4g', '3g').
+- `saveData`: Detects if the user has "Data Saver" mode enabled.
+- `enabled`: Indicates if the Network Information API is supported.
 
 ### 3. Battery & Device Monitoring
-* **Battery:** Tracks `level`, `charging` state, and time to full/empty.
-* **Device:** Provides approximate `memory` (GB) via the Device Memory API.
+
+- **Battery:** Tracks `level`, `charging` state, and time to full/empty.
+- **Device:** Provides approximate `memory` (GB) via the Device Memory API.
 
 ### 4. Comprehensive Performance & Web Vitals
+
 Uses the `PerformanceObserver` API to track:
-* **Resource Loading:** Detailed metrics for every fetched asset.
-* **Paint Timing:** `first-paint` and `first-contentful-paint`.
-* **Navigation Timing:** `ttfb`, `domContentLoaded`, and `loadEvent`.
-* **Core Web Vitals:** `layoutShift` (CLS) and `lcp` (Largest Contentful Paint).
-* **Responsiveness:** Tracks `longTasks` to monitor main thread blockage.
+
+- **Resource Loading:** Detailed metrics for every fetched asset.
+- **Paint Timing:** `first-paint` and `first-contentful-paint`.
+- **Navigation Timing:** `ttfb`, `domContentLoaded`, and `loadEvent`.
+- **Core Web Vitals:** `layoutShift` (CLS) and `lcp` (Largest Contentful Paint).
+- **Responsiveness:** Tracks `longTasks` to monitor main thread blockage.
 
 ---
 
 ## 📖 Usage Guide
 
 ### 📡 Method 1: The Event-Driven Approach (Recommended)
+
 Since `TinyBrowserMonitor` extends `EventEmitter`, you can listen for specific events.
 
 #### Global Updates
+
 Listen for any change in the monitored systems. The payload contains a comprehensive `NetworkEvent` report.
+
 ```javascript
 monitor.on('NetworkUpdated', (data) => {
   console.log('📊 Full Report:', data);
@@ -102,38 +114,46 @@ monitor.on('NetworkUpdated', (data) => {
 ```
 
 #### Specific System Events
+
 You can listen to granular updates to optimize performance:
 
-* **Connectivity:** `monitor.on('ConnectivityUpdated', (status) => ...)`
-* **Battery:** `monitor.on('BatteryUpdated', (battery) => ...)`
-* **Memory:** `monitor.on('MemoryUsage', (memory) => ...)`
-* **FPS:** `monitor.on('FPS', (fps) => ...)`
-* **Window Resize:** `monitor.on('WindowResize', (metrics) => ...)`
+- **Connectivity:** `monitor.on('ConnectivityUpdated', (status) => ...)`
+- **Battery:** `monitor.on('BatteryUpdated', (battery) => ...)`
+- **Memory:** `monitor.on('MemoryUsage', (memory) => ...)`
+- **FPS:** `monitor.on('FPS', (fps) => ...)`
+- **Window Resize:** `monitor.on('WindowResize', (metrics) => ...)`
 
 #### Performance & Web Vitals Events
-* **Paint:** `monitor.on('PaintUpdated', (paint) => ...)`
-* **Navigation:** `monitor.on('NavigationUpdated', (nav) => ...)`
-* **Layout Shift:** `monitor.on('LayoutShiftUpdated', ({ layoutShift }) => ...)`
-* **LCP:** `monitor.on('LcpUpdated', ({ lcp }) => ...)`
-* **Long Tasks:** `monitor.on('LongTaskUpdated', ({ lcp }) => ...)` 
-  > *Note: The payload contains an array of task durations under the `lcp` key.*
+
+- **Paint:** `monitor.on('PaintUpdated', (paint) => ...)`
+- **Navigation:** `monitor.on('NavigationUpdated', (nav) => ...)`
+- **Layout Shift:** `monitor.on('LayoutShiftUpdated', ({ layoutShift }) => ...)`
+- **LCP:** `monitor.on('LcpUpdated', ({ lcp }) => ...)`
+- **Long Tasks:** `monitor.on('LongTaskUpdated', ({ lcp }) => ...)`
+  > _Note: The payload contains an array of task durations under the `lcp` key._
 
 #### Resource Lifecycle Events
+
 Emitted when the resource history changes:
-* `ResourceAdded`: Emitted when a new resource is tracked. `(oldItem, newItem)`
-* `ResourceDeleted`: Emitted when an old resource is removed (FIFO). `(oldItem, newItem)`
-* `ResourceEdited`: Emitted if resource data is updated. `(oldItem, newItem)`
+
+- `ResourceAdded`: Emitted when a new resource is tracked. `(oldItem, newItem)`
+- `ResourceDeleted`: Emitted when an old resource is removed (FIFO). `(oldItem, newItem)`
+- `ResourceEdited`: Emitted if resource data is updated. `(oldItem, newItem)`
 
 #### Lifecycle
-* **Destroyed:** Emitted when the monitor is cleaned up. `monitor.on('Destroyed', () => ...)`
+
+- **Destroyed:** Emitted when the monitor is cleaned up. `monitor.on('Destroyed', () => ...)`
 
 ---
 
 ### 📸 Method 2: Snapshot Access & Helpers
+
 Check metrics at any specific moment without waiting for an event.
 
 #### Snapshot Getters
+
 All getters return **read-only (frozen)** objects to ensure data integrity.
+
 ```javascript
 const connectivity = monitor.connectivity;
 const quality = monitor.quality;
@@ -148,15 +168,16 @@ const fps = monitor.fps;
 ```
 
 #### Utility Methods
+
 ```javascript
 // Check how many systems are currently active
-console.log(monitor.size); 
+console.log(monitor.size);
 
 // Check if a specific system is enabled
 if (monitor.has('battery')) { ... }
 
 // Get human-readable memory (e.g., '1.5 GB')
-const memory = monitor.getFormattedMemoryUsage('GB'); 
+const memory = monitor.getFormattedMemoryUsage('GB');
 // Returns: { used: 1.5, total: 8, limit: 16 }
 ```
 
@@ -175,15 +196,16 @@ monitor.on('Destroyed', () => console.log('Monitor cleaned up.'));
 ```
 
 **What `destroy()` does:**
-* ✅ Removes `online`/`offline` window listeners.
-* ✅ Removes `connection` change listeners.
-* ✅ Disconnects all `PerformanceObserver` instances.
-* ✅ Clears all internal event emitters.
-* ✅ Sets `isDestroyed` to `true`.
+
+- ✅ Removes `online`/`offline` window listeners.
+- ✅ Removes `connection` change listeners.
+- ✅ Disconnects all `PerformanceObserver` instances.
+- ✅ Clears all internal event emitters.
+- ✅ Sets `isDestroyed` to `true`.
 
 ---
 
 ## ⚠️ Important Notes
 
-* **Immutability:** All returned reports are read-only. Attempting to change properties directly will fail.
-* **Resource Limit:** If a `resourceLimit` is set, the monitor uses FIFO (First-In, First-Out) logic to remove the oldest entries.
+- **Immutability:** All returned reports are read-only. Attempting to change properties directly will fail.
+- **Resource Limit:** If a `resourceLimit` is set, the monitor uses FIFO (First-In, First-Out) logic to remove the oldest entries.
