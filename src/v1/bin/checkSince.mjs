@@ -59,6 +59,17 @@ import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.2.1';
 
+/**
+ * Shared state used to resolve the release that introduced a symbol.
+ *
+ * @typedef {object} SinceContext
+ * @property {(args: string[]) => string} git Runs `git` with the given arguments.
+ * @property {string} root Repository root.
+ * @property {string} fallbackVersion Version used when git has no answer.
+ * @property {Map<string, string|null>} tagCache Cache of `commit -> first tag`.
+ * @property {Map<string, string|null>} commitCache Cache of `file::needle -> commit`.
+ */
+
 const SINCE = '@since';
 
 /**
@@ -130,7 +141,10 @@ const IGNORED_DECLARATIONS = [
   /^export\s+const\s+\w+\s*=\s*(self|globalThis|window)\s*;?\s*$/m,
 ];
 
-/** @param {string} value */
+/**
+ * @param {string} a
+ * @param {string} b
+ */
 const cmpVersion = (a, b) => {
   const pa = a.split('.').map(Number);
   const pb = b.split('.').map(Number);
@@ -140,7 +154,7 @@ const cmpVersion = (a, b) => {
 
 /** @param {string} message */
 function fail(message) {
-  const error = new Error(message);
+  const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
   error.code = 'ESINCECHECK';
   throw error;
 }
@@ -590,6 +604,19 @@ function memberNeedle(kind, name) {
 }
 
 /**
+ * A public declaration found by {@link inspectFile}.
+ *
+ * @typedef {object} SymbolInfo
+ * @property {string} name Name of the declaration.
+ * @property {string} kind `class`, `function`, `const`, `method`, `get`, `set`...
+ * @property {number} line 1-based line of the declaration.
+ * @property {boolean} hasSince `true` when the block above already has `@since`.
+ * @property {string|null} parent Name of the class that owns the member.
+ * @property {string} needle Text used to find the commit that introduced it.
+ * @property {boolean} [forced] `true` when `@force-tiny-check-since` opted in.
+ */
+
+/**
  * Collects the members declared directly inside a class body.
  *
  * @param {object} options
@@ -598,7 +625,7 @@ function memberNeedle(kind, name) {
  * @param {{ open: number, close: number }} options.body
  * @param {string} options.className
  * @param {(offset: number) => number} options.lineOf
- * @returns {Array<object>}
+ * @returns {SymbolInfo[]}
  */
 function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
   const members = [];
@@ -691,7 +718,7 @@ function reachableNames(exported, parents, classes) {
  *
  * @param {string} file Absolute path.
  * @param {{ members?: boolean }} [options]
- * @returns {Array<{ name: string, kind: string, line: number, hasSince: boolean, parent: string|null, needle: string }>}
+ * @returns {SymbolInfo[]}
  */
 function inspectFile(file, options = {}) {
   const source = readFileSync(file, 'utf8');
@@ -781,7 +808,7 @@ function createGit(cwd) {
 /**
  * First release tag that contains `commit`, cached per commit.
  *
- * @param {object} context
+ * @param {SinceContext} context
  * @param {string} commit
  * @returns {string|null}
  */
@@ -842,12 +869,7 @@ function pickaxeCommits(git, rel, needle) {
 /**
  * Resolves the release that introduced a declaration.
  *
- * @param {object} context
- * @param {(args: string[]) => string} context.git
- * @param {string} context.root
- * @param {string} context.fallbackVersion
- * @param {Map<string, string|null>} context.tagCache
- * @param {Map<string, string|null>} context.commitCache
+ * @param {SinceContext} context
  * @param {string} file Absolute path.
  * @param {string} kind
  * @param {string} name
@@ -885,7 +907,7 @@ function resolveVersion(context, file, kind, name) {
  * not tagged) is part of the version being prepared, so it receives the fallback
  * version — the same rule applied to top-level symbols.
  *
- * @param {object} context
+ * @param {SinceContext} context
  * @param {string} file Absolute path.
  * @param {{ name: string, parent: string, needle: string }} entry
  * @param {string|null} classVersion

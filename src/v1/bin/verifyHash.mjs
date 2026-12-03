@@ -241,7 +241,7 @@ function globToRegExp(glob) {
 }
 
 /**
- * @param {string} value
+ * @param {number} value
  * @returns {string}
  */
 function formatBytes(value) {
@@ -797,7 +797,7 @@ async function findFirstDifference(firstPath, secondPath) {
  * @param {string} absolutePath
  * @param {number} offset
  * @param {number} length
- * @returns {Promise<Buffer>
+ * @returns {Promise<Buffer>}
  */
 async function readWindow(absolutePath, offset, length) {
   if (length <= 0) return Buffer.alloc(0);

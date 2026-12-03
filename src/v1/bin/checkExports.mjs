@@ -55,7 +55,7 @@ const NO_COLORS = {
  * @returns {never}
  */
 function fail(message) {
-  const error = new Error(message);
+  const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
   error.code = 'ECHECKEXPORTS';
   throw error;
 }

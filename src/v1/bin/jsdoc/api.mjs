@@ -165,7 +165,7 @@ export class JsdocManager {
    */
   coverage(options = {}) {
     const { members = true } = options;
-    /** @type {Array<object>} */
+    /** @type {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} */
     const all = [];
 
     for (const [file, parsed] of this.files) {
@@ -220,7 +220,7 @@ export class JsdocManager {
    * Applies a list of tag operations to every block that matches `query`.
    *
    * @param {Query} query
-   * @param {Array<object>} operations
+   * @param {import('./writer.mjs').TagOperation[]} operations
    * @param {{ sort?: boolean }} [options]
    * @returns {number} Number of blocks changed.
    * @since — v1.30.2
@@ -268,7 +268,7 @@ export class JsdocManager {
    * @param {string} options.file Absolute path.
    * @param {number} options.line 1-based line of the declaration.
    * @param {string} [options.description]
-   * @param {Array<object>} [options.tags]
+   * @param {import('./parser.mjs').JsdocTag[]} [options.tags]
    * @returns {boolean} `true` when the block was added.
    * @since — v1.30.2
    */
@@ -304,7 +304,7 @@ export class JsdocManager {
    * Writes the changed files.
    *
    * @param {{ dryRun?: boolean }} [options]
-   * @returns {string[]} The files that were written.
+   * @returns {Promise<string[]>} The files that were written.
    * @since — v1.30.2
    */
   async save(options = {}) {

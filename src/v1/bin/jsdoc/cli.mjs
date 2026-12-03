@@ -29,6 +29,16 @@ import {
 } from './report.mjs';
 import { applyTagOperations, removeBlock, renderBlock, replaceBlock, sortTags } from './writer.mjs';
 
+/**
+ * @typedef {object} CommandContext
+ * @property {import('./args.mjs').ParsedArgs} args
+ * @property {string} cwd
+ * @property {import('./parser.mjs').ParsedFile[]} [parsed]
+ * @property {string[]} [files]
+ * @property {import('./filter.mjs').Query} [query]
+ * @property {Record<string, (value: string) => string>} colors
+ */
+
 /** Commands understood by the CLI. */
 const COMMANDS = new Set([
   'list',
@@ -232,7 +242,7 @@ function buildQuery(args, positionalText) {
 }
 
 /**
- * @param {object} context
+ * @param {CommandContext} context
  * @returns {number}
  */
 function commandList({ args, cwd, parsed, query, colors }) {
@@ -279,7 +289,7 @@ function commandList({ args, cwd, parsed, query, colors }) {
 }
 
 /**
- * @param {object} context
+ * @param {CommandContext} context
  * @returns {number}
  */
 function commandCoverage({ args, cwd, files, colors }) {
@@ -336,7 +346,7 @@ function commandCoverage({ args, cwd, files, colors }) {
 }
 
 /**
- * @param {object} context
+ * @param {CommandContext} context
  * @returns {number}
  */
 function commandTags({ args, cwd, parsed, query, colors }) {
@@ -365,7 +375,7 @@ function commandTags({ args, cwd, parsed, query, colors }) {
 }
 
 /**
- * @param {object} context
+ * @param {CommandContext} context
  * @returns {number}
  */
 function commandTemplates({ args, cwd, parsed, colors }) {
@@ -421,7 +431,7 @@ function commandTemplates({ args, cwd, parsed, colors }) {
 }
 
 /**
- * @param {object} context
+ * @param {CommandContext} context
  * @returns {number}
  */
 function commandAdd({ args, cwd, parsed, query, colors }) {
@@ -466,7 +476,7 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
 }
 
 /**
- * @param {object} context
+ * @param {CommandContext} context
  * @returns {number}
  */
 function commandEdit({ args, cwd, parsed, query, colors }) {
@@ -507,7 +517,7 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
 }
 
 /**
- * @param {object} context
+ * @param {CommandContext} context
  * @returns {number}
  */
 function commandRemove({ args, cwd, parsed, query, colors }) {

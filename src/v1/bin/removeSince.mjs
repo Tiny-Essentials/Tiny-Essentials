@@ -64,7 +64,7 @@ const SINCE_LINE = /^[ \t]*\*?[ \t]*@since\b.*$/;
 
 /** @param {string} message */
 function fail(message) {
-  const error = new Error(message);
+  const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
   error.code = 'ESINCEREMOVE';
   throw error;
 }

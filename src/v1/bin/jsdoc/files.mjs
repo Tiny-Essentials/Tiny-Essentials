@@ -21,7 +21,7 @@ import { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from './constants.mjs';
 /**
  * @typedef {object} DiscoveryOptions
  * @property {string} cwd Base folder used to resolve relative paths.
- * @property {string[]} [extensions] Extensions to keep, dot included.
+ * @property {Set<string>} [extensions] Extensions to keep, dot included.
  * @property {boolean} [respectGitignore] Skip folders listed in `.gitignore`.
  */
 

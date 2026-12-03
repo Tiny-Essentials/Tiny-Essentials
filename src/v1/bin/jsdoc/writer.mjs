@@ -13,9 +13,20 @@
 import { DEFAULT_TAG_ORDER } from './constants.mjs';
 
 /**
+ * A single tag operation accepted by {@link applyTagOperations}.
+ *
+ * @typedef {object} TagOperation
+ * @property {string} [op] `set`, `add` or `remove`.
+ * @property {string} [tag] Tag name, without the `@`.
+ * @property {string} [type] Type expression, without the braces.
+ * @property {string} [name] Name of the tag, when the tag takes one.
+ * @property {string} [description] Free text that follows the tag.
+ */
+
+/**
  * Renders a tag object back into a `@tag {type} name - description` line.
  *
- * @param {import('./parser.mjs').JsdocTag} tag
+ * @param {Partial<import('./parser.mjs').JsdocTag>} tag
  * @returns {string}
  * @since — v1.30.2
  */
@@ -33,7 +44,7 @@ export function renderTag(tag) {
  * @param {object} options
  * @param {string} [options.indent]
  * @param {string} [options.description]
- * @param {Array<import('./parser.mjs').JsdocTag>} [options.tags]
+ * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} [options.tags]
  * @returns {string}
  * @since — v1.30.2
  */
@@ -133,7 +144,7 @@ export function insertBefore(source, line, text) {
  * - `{ op: 'remove', tag }` — remove every tag with this name.
  *
  * @param {import('./parser.mjs').JsdocBlock} block
- * @param {Array<object>} operations
+ * @param {TagOperation[]} operations
  * @param {{ sort?: boolean }} [options]
  * @returns {string}
  * @since — v1.30.2
