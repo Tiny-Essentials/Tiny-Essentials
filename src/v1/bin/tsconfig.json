@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "rootDir": "../../../src",
+    "types": ["node"],
+    "outDir": "../../../dist",
+    "allowJs": true,
+    "checkJs": false,
+    "removeComments": false,
+    "declaration": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "allowSyntheticDefaultImports": true,
+    "target": "ESNext",
+    "strict": false,
+    "moduleResolution": "NodeNext",
+    "module": "NodeNext"
+  },
+  "include": ["./**/*"]
+}

@@ -8,6 +8,11 @@ import path from 'path';
 
 const pkg = JSON.parse(fs.readFileSync('./package.json'));
 
+// `src/v1/bin` holds the CLI entry points. They are compiled by `tsc` (see
+// `src/v1/bin/tsconfig.json`) and use top-level await, which the CJS output of
+// this config cannot represent, so they are never bundled here.
+const BIN_DIR = path.join('v1', 'bin');
+
 // Function to get all .mjs files from src/, skipping every node_modules folder.
 // The webTemplates folder holds third-party projects with their own installed
 // dependencies, and those files must never be used as Rollup entry points.
@@ -17,6 +22,7 @@ function getAllInputFiles(dir = 'src') {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === 'node_modules') return [];
+      if (fullPath.endsWith(BIN_DIR)) return [];
       return getAllInputFiles(fullPath);
     }
     if (entry.isFile() && entry.name.endsWith('.mjs')) return fullPath;

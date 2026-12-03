@@ -9,6 +9,7 @@ import { buildLlmDocs } from './build/llms.mjs';
  * @property {string} workerTsConfig - Path to the Web Worker TypeScript configuration file.
  * @property {string} swTsConfig - Path to the Service Worker TypeScript configuration file.
  * @property {string} mainTsConfig - Path to the main TypeScript configuration file.
+ * @property {string} binTsConfig - Path to the CLI binaries TypeScript configuration file.
  * @property {string} cssSassCommand - The command to execute the Sass compilation script.
  * @property {string} cssScssCommand - The command to execute the Scss compilation script.
  * @property {string} rollupCommand - The command to run Rollup.
@@ -59,6 +60,7 @@ class BuildManager {
       'swTsConfig',
       'workerTsConfig',
       'mainTsConfig',
+      'binTsConfig',
       'cssSassCommand',
       'cssScssCommand',
       'rollupCommand',
@@ -216,6 +218,9 @@ class BuildManager {
       // 2. Compile Main TypeScript files
       this.#runCommand(`npx tsc -p ${this.#config.mainTsConfig}`);
 
+      // 2.1 Compile the CLI binaries (they are excluded from the main config)
+      this.#runCommand(`npx tsc -p ${this.#config.binTsConfig}`);
+
       // 3. Compile CSS Styles (Sass/Scss)
       this.#compileStyles();
 
@@ -246,6 +251,7 @@ const buildConfig = {
   swTsConfig: resolve('src/v1/libs/sw/service/tsconfig.json'),
   workerTsConfig: resolve('src/v1/libs/worker/engine/tsconfig.json'),
   mainTsConfig: resolve('tsconfig.json'),
+  binTsConfig: resolve('src/v1/bin/tsconfig.json'),
   cssSassCommand: 'node build/sass.mjs',
   cssScssCommand: 'node build/scss.mjs',
   rollupCommand: 'npx rollup -c',
