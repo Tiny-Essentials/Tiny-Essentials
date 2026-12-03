@@ -3,7 +3,7 @@
  * @fileoverview Public entry point of the JSDoc manager.
  *
  * ```js
- * import { JsdocManager, load, parseSource } from 'tiny-essentials/build/jsdoc';
+ * import { JsdocManager, load, parseSource } from 'tiny-essentials/jsdoc';
  *
  * const manager = await load(['src']);
  * console.log(manager.query({ tag: ['param'] }).length);
@@ -13,7 +13,7 @@
  * it needs:
  *
  * ```js
- * import { parseFile, matches, renderBlock } from 'tiny-essentials/build/jsdoc';
+ * import { parseFile, matches, renderBlock } from 'tiny-essentials/jsdoc';
  * ```
  *
  * @version 1.0.0

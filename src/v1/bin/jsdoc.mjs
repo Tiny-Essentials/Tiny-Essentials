@@ -2,7 +2,7 @@
 /**
  * @fileoverview Entry point of the JSDoc manager.
  *
- * The implementation lives in `build/jsdoc/`, one file per responsibility:
+ * The implementation lives in `src/v1/bin/jsdoc/`, one file per responsibility:
  *
  * - `constants.mjs` — tags, extensions and folders that are never scanned.
  * - `parser.mjs` — turns a file into a list of JSDoc blocks.
