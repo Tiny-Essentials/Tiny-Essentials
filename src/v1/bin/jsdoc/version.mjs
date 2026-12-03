@@ -14,6 +14,7 @@
  *
  * @param {string} value
  * @returns {{ major: number, minor: number, patch: number, pre: string } | null}
+ * @since — v1.30.2
  */
 export function parseVersion(value) {
   if (typeof value !== 'string') return null;
@@ -36,6 +37,7 @@ export function parseVersion(value) {
  * @param {string} a
  * @param {string} b
  * @returns {number}
+ * @since — v1.30.2
  */
 export function compareVersions(a, b) {
   const left = parseVersion(a);
@@ -70,6 +72,7 @@ export function compareVersions(a, b) {
  * @param {string} version
  * @param {string} range
  * @returns {boolean}
+ * @since — v1.30.2
  */
 export function satisfies(version, range) {
   if (!range || range.trim() === '*' || range.trim() === '') return true;

@@ -49,6 +49,7 @@ import { satisfies } from './version.mjs';
  *
  * @param {Query} query
  * @returns {boolean}
+ * @since — v1.30.2
  */
 export function isEmptyQuery(query) {
   return Object.values(query).every(
@@ -61,6 +62,7 @@ export function isEmptyQuery(query) {
  *
  * @param {string[]} values
  * @returns {Array<{ tag: string, value: string | null }>}
+ * @since — v1.30.2
  */
 export function parseTagFilters(values) {
   return values.map((entry) => {
@@ -80,6 +82,7 @@ export function parseTagFilters(values) {
  * @param {Query} query
  * @param {{ file?: string }} [context]
  * @returns {boolean}
+ * @since — v1.30.2
  */
 export function matches(block, query, context = {}) {
   const file = context.file || '';
@@ -157,6 +160,7 @@ export function matches(block, query, context = {}) {
  * @param {import('./parser.mjs').ParsedFile[]} files
  * @param {Query} query
  * @returns {Array<{ file: import('./parser.mjs').ParsedFile, block: import('./parser.mjs').JsdocBlock }>}
+ * @since — v1.30.2
  */
 export function filterFiles(files, query) {
   /** @type {Array<{ file: import('./parser.mjs').ParsedFile, block: import('./parser.mjs').JsdocBlock }>} */

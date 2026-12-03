@@ -17,6 +17,7 @@ import { DEFAULT_TAG_ORDER } from './constants.mjs';
  *
  * @param {import('./parser.mjs').JsdocTag} tag
  * @returns {string}
+ * @since — v1.30.2
  */
 export function renderTag(tag) {
   let line = `@${tag.tag}`;
@@ -34,6 +35,7 @@ export function renderTag(tag) {
  * @param {string} [options.description]
  * @param {Array<import('./parser.mjs').JsdocTag>} [options.tags]
  * @returns {string}
+ * @since — v1.30.2
  */
 export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
   const lines = [`${indent}/**`];
@@ -58,6 +60,7 @@ export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
  * @param {import('./parser.mjs').JsdocTag[]} tags
  * @param {string[]} [order]
  * @returns {import('./parser.mjs').JsdocTag[]}
+ * @since — v1.30.2
  */
 export function sortTags(tags, order = DEFAULT_TAG_ORDER) {
   const rank = new Map(order.map((name, index) => [name, index]));
@@ -74,6 +77,7 @@ export function sortTags(tags, order = DEFAULT_TAG_ORDER) {
  * @param {string} source
  * @param {import('./parser.mjs').JsdocBlock} block
  * @returns {string}
+ * @since — v1.30.2
  */
 export function removeBlock(source, block) {
   let { start, end } = block;
@@ -95,6 +99,7 @@ export function removeBlock(source, block) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} text
  * @returns {string}
+ * @since — v1.30.2
  */
 export function replaceBlock(source, block, text) {
   return source.slice(0, block.start) + text + source.slice(block.end);
@@ -108,6 +113,7 @@ export function replaceBlock(source, block, text) {
  * @param {number} line
  * @param {string} text
  * @returns {string}
+ * @since — v1.30.2
  */
 export function insertBefore(source, line, text) {
   const lines = source.split('\n');
@@ -130,6 +136,7 @@ export function insertBefore(source, line, text) {
  * @param {Array<object>} operations
  * @param {{ sort?: boolean }} [options]
  * @returns {string}
+ * @since — v1.30.2
  */
 export function applyTagOperations(block, operations, options = {}) {
   /** @type {import('./parser.mjs').JsdocTag[]} */
@@ -181,6 +188,7 @@ export function applyTagOperations(block, operations, options = {}) {
  * @param {string} text
  * @param {Map<string, string>} renames
  * @returns {string}
+ * @since — v1.30.2
  */
 export function renameTemplates(text, renames) {
   let result = text;
@@ -194,6 +202,7 @@ export function renameTemplates(text, renames) {
 /**
  * @param {string} value
  * @returns {string}
+ * @since — v1.30.2
  */
 export function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -206,6 +215,7 @@ export function escapeRegExp(value) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block
  * @returns {string[]}
+ * @since — v1.30.2
  */
 export function templateNames(block) {
   /** @type {string[]} */
@@ -229,6 +239,7 @@ export function templateNames(block) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block
  * @returns {string[]}
+ * @since — v1.30.2
  */
 export function typeExpressions(block) {
   return block.tags.filter((tag) => tag.type).map((tag) => tag.type);
@@ -240,6 +251,7 @@ export function typeExpressions(block) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} name
  * @returns {boolean}
+ * @since — v1.30.2
  */
 export function isTemplateUsed(block, name) {
   const regex = new RegExp(`\\b${escapeRegExp(name)}\\b`);
@@ -252,6 +264,7 @@ export function isTemplateUsed(block, name) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} name
  * @returns {boolean}
+ * @since — v1.30.2
  */
 
 export function hasTemplate(block, name) {
@@ -264,6 +277,7 @@ export function hasTemplate(block, name) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} name
  * @returns {string}
+ * @since — v1.30.2
  */
 export function addTemplate(block, name) {
   if (hasTemplate(block, name)) return block.raw;
@@ -276,6 +290,7 @@ export function addTemplate(block, name) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} name
  * @returns {string}
+ * @since — v1.30.2
  */
 export function removeTemplate(block, name) {
   const kept = block.tags.filter(

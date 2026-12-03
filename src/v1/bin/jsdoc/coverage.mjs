@@ -85,6 +85,7 @@ function hasDocAbove(lines, index) {
  * @param {string} source
  * @param {{ members?: boolean }} [options]
  * @returns {Declaration[]}
+ * @since — v1.30.2
  */
 export function collectDeclarations(source, options = {}) {
   const { members = true } = options;
@@ -175,6 +176,7 @@ function count(value, char) {
  *
  * @param {Declaration[]} declarations
  * @returns {{ total: number, documented: number, missing: number, percent: number }}
+ * @since — v1.30.2
  */
 export function summarize(declarations) {
   const total = declarations.length;

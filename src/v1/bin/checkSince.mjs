@@ -484,6 +484,7 @@ function findClassBody(stripped, from) {
  * @param {string[]} lines
  * @param {number} index
  * @returns {boolean}
+ * @since — v1.30.2
  */
 function isForced(lines, index) {
   let cursor = index - 1;
@@ -536,6 +537,7 @@ function isForced(lines, index) {
  * @param {string[]} lines
  * @param {number} index
  * @returns {{ start: number, end: number } | null}
+ * @since — v1.30.2
  */
 function findJsdocAbove(lines, index) {
   let cursor = index - 1;

@@ -32,6 +32,7 @@ import { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from './constants.mjs';
  *
  * @param {string} pattern
  * @returns {RegExp}
+ * @since — v1.30.2
  */
 export function globToRegExp(pattern) {
   let source = '';
@@ -66,6 +67,7 @@ export function globToRegExp(pattern) {
  *
  * @param {string} value
  * @returns {boolean}
+ * @since — v1.30.2
  */
 export function isGlob(value) {
   return /[*?]/.test(value);
@@ -78,6 +80,7 @@ export function isGlob(value) {
  * @param {Set<string>} extensions
  * @param {string[]} [out]
  * @returns {string[]}
+ * @since — v1.30.2
  */
 export function walk(dir, extensions, out = []) {
   let entries;
@@ -105,6 +108,7 @@ export function walk(dir, extensions, out = []) {
  *
  * @param {string|undefined} value
  * @returns {Set<string>}
+ * @since — v1.30.2
  */
 export function parseExtensions(value) {
   if (!value) return new Set(DEFAULT_EXTENSIONS);
@@ -124,6 +128,7 @@ export function parseExtensions(value) {
  * @param {string[]} targets Files, folders or globs. Defaults to the cwd.
  * @param {DiscoveryOptions} options
  * @returns {string[]} Absolute paths, sorted.
+ * @since — v1.30.2
  */
 export function resolveFiles(targets, options) {
   const { cwd, extensions = new Set(DEFAULT_EXTENSIONS) } = options;
@@ -160,6 +165,7 @@ export function resolveFiles(targets, options) {
  * @param {string} cwd
  * @param {string} file
  * @returns {string}
+ * @since — v1.30.2
  */
 export function display(cwd, file) {
   return relative(cwd, file).split(sep).join('/') || '.';

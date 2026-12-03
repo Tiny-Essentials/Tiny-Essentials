@@ -98,6 +98,7 @@ Other:
 /**
  * @param {string[]} argv
  * @returns {number}
+ * @since — v1.30.2
  */
 export function run(argv) {
   const args = parseArgs(argv);
@@ -168,6 +169,7 @@ export function run(argv) {
  *
  * @param {string[]} positional
  * @returns {{ command: string, targets: string[], text?: string }}
+ * @since — v1.30.2
  */
 export function parseCommand(positional) {
   const index = positional.findIndex((entry) => COMMANDS.has(entry));

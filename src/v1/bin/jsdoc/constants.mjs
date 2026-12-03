@@ -9,7 +9,10 @@
  * @version 1.0.0
  */
 
-/** Version of the command, printed by `--version`. */
+/**
+ * Version of the command, printed by `--version`.
+ * @since — v1.30.2
+ */
 export const VERSION = '1.0.0';
 
 /**
@@ -18,16 +21,26 @@ export const VERSION = '1.0.0';
  * A beta build prints a warning on every run and exposes `--beta`, so a script
  * can detect it, but it never changes the exit code: the tool is safe to use,
  * the flag only tells the user that the interface may still change.
+ * @since — v1.30.2
  */
 export const BETA = true;
 
-/** Suffix appended to the version, e.g. `1.0.0-beta`. */
+/**
+ * Suffix appended to the version, e.g. `1.0.0-beta`.
+ * @since — v1.30.2
+ */
 export const VERSION_SUFFIX = BETA ? '-beta' : '';
 
-/** Extensions scanned when `--ext` is not given. */
+/**
+ * Extensions scanned when `--ext` is not given.
+ * @since — v1.30.2
+ */
 export const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts', '.jsx', '.tsx'];
 
-/** Folders that are never scanned, even when they are not ignored by git. */
+/**
+ * Folders that are never scanned, even when they are not ignored by git.
+ * @since — v1.30.2
+ */
 export const SKIP_DIRECTORIES = new Set([
   '.git',
   '.hg',
@@ -43,7 +56,10 @@ export const SKIP_DIRECTORIES = new Set([
   'vendor',
 ]);
 
-/** Matches a top-level declaration we care about. */
+/**
+ * Matches a top-level declaration we care about.
+ * @since — v1.30.2
+ */
 export const DECL =
   /^(export\s+)?(default\s+)?(async\s+)?(class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/;
 
@@ -57,6 +73,7 @@ export const DECL =
  * 5. `*` (generator)
  * 6. member name
  * 7. terminator: `(`, `=` or `;`
+ * @since — v1.30.2
  */
 export const MEMBER =
   /^([ \t]+)(?:(static)\s+)?(?:(async)\s+)?(?:(get|set)\s+)?(\*)?\s*(#?[A-Za-z_$][\w$]*)\s*(\(|=|;)/;
@@ -67,6 +84,7 @@ export const MEMBER =
  * Used by the parser to split `@param {string} value - description` into
  * `{ type: 'string', name: 'value', description: 'description' }` instead of
  * treating the name as part of the description.
+ * @since — v1.30.2
  */
 export const NAMED_TAGS = new Set([
   'param',
@@ -146,10 +164,16 @@ export const NAMED_TAGS = new Set([
   'example',
 ]);
 
-/** Tags that carry a version, in the order they are read. */
+/**
+ * Tags that carry a version, in the order they are read.
+ * @since — v1.30.2
+ */
 export const VERSION_TAGS = ['since', 'version'];
 
-/** Default tag order used when a block is created from scratch. */
+/**
+ * Default tag order used when a block is created from scratch.
+ * @since — v1.30.2
+ */
 export const DEFAULT_TAG_ORDER = [
   'template',
   'typedef',
