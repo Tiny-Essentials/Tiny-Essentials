@@ -474,7 +474,7 @@ function findClassBody(stripped, from) {
 }
 
 /**
- * `true` when the declaration at `index` is preceded by a `@force-tiny-check-since`
+ * `true` when the declaration at `index` is preceded by a `force check`
  * marker.
  *
  * The whole comment region above the declaration is inspected, so the marker can
@@ -484,7 +484,6 @@ function findClassBody(stripped, from) {
  * @param {string[]} lines
  * @param {number} index
  * @returns {boolean}
- * @since — v1.30.2
  */
 function isForced(lines, index) {
   let cursor = index - 1;
@@ -531,13 +530,12 @@ function isForced(lines, index) {
  * Finds the JSDoc block that documents the declaration at `index`.
  *
  * Blank lines and `//` comments between the block and the declaration are
- * skipped, so a `// @force-tiny-check-since` placed below the JSDoc does not
+ * skipped, so a `force check` placed below the JSDoc does not
  * hide it (and does not make `--fix` create a second block either).
  *
  * @param {string[]} lines
  * @param {number} index
  * @returns {{ start: number, end: number } | null}
- * @since — v1.30.2
  */
 function findJsdocAbove(lines, index) {
   let cursor = index - 1;
