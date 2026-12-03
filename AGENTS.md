@@ -177,7 +177,7 @@ Reusable procedures live in [`.agents/skills`](./.agents/skills):
 
 ## 8. Managing the JSDoc of the project
 
-`build/jsdoc.mjs` (installed as **`tiny-jsdoc`**) is the tool that keeps the JSDoc of the
+`src/v1/bin/jsdoc.mjs` (installed as **`tiny-jsdoc`**) is the tool that keeps the JSDoc of the
 repository healthy. It parses every `/** ... */` block, lets you query them like a database
 and writes the result back without touching the code around the block.
 
@@ -198,7 +198,7 @@ manager.edit({ missingTag: ['since'] }, [{ op: 'set', tag: 'since', description:
 await manager.save();
 ```
 
-The implementation lives in [`build/jsdoc/`](./build/jsdoc): `parser.mjs`, `filter.mjs`,
+The implementation lives in [`src/v1/bin/jsdoc/`](./src/v1/bin/jsdoc): `parser.mjs`, `filter.mjs`,
 `writer.mjs`, `coverage.mjs`, `report.mjs`, `files.mjs`, `version.mjs`, `args.mjs`,
 `api.mjs` (the programmatic API) and `cli.mjs` (the commands). Full guide in
 [`docs/v1/jsdoc-manager.md`](./docs/v1/jsdoc-manager.md).

@@ -7,7 +7,7 @@ import {
   validateMagicNumbers,
   validateImage,
   validateAudioVideo,
-} from '../../src/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs';
+} from '../../dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs';
 
 /**
  * Executes the test suite for a specific file.

@@ -13,7 +13,7 @@
  *
  * Which is the same as:
  *
- *   node build/verifyHash.mjs ../Tiny-Essentials-clone/dist dist
+ *   node src/v1/bin/verifyHash.mjs ../Tiny-Essentials-clone/dist dist
  *
  * @version 1.0.0
  */
@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 /** The folder that is always verified by the `verify:hash` script. */
 const TARGET = 'dist';
 
-const cli = fileURLToPath(new URL('./verifyHash.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../dist/v1/bin/verifyHash.mjs', import.meta.url));
 const result = spawnSync(process.execPath, [cli, ...process.argv.slice(2), TARGET], {
   stdio: 'inherit',
 });

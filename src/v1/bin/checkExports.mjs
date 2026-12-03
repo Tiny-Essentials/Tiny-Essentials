@@ -35,20 +35,10 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import TinyPkgExportValidator from '../libs/tools/TinyPkgExportValidator.mjs';
 
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.0.0';
-
-/**
- * Where the validator can be imported from, in order of preference.
- *
- * The repository keeps the sources in `src/`, the published package only ships
- * `dist/`, so both are tried before giving up.
- */
-const VALIDATOR_CANDIDATES = [
-  '../src/v1/libs/tools/TinyPkgExportValidator.mjs',
-  '../dist/v1/libs/tools/TinyPkgExportValidator.mjs',
-];
 
 /** ANSI codes that are replaced when `--no-color` is used. */
 const NO_COLORS = {
@@ -138,22 +128,6 @@ function resolvePackageJson(root, explicit) {
 }
 
 /**
- * Imports `TinyPkgExportValidator` from the first location that exists.
- *
- * @returns {Promise<new (packageJsonPath: string, rootDir: string, options?: object) => any>}
- */
-async function loadValidator() {
-  for (const candidate of VALIDATOR_CANDIDATES) {
-    const url = new URL(candidate, import.meta.url);
-    if (!existsSync(fileURLToPath(url))) continue;
-    const module = await import(url.href);
-    if (module && module.default) return module.default;
-  }
-
-  return fail('Could not locate TinyPkgExportValidator. Run `npm run build` first.');
-}
-
-/**
  * Reads the package name, used as the report title.
  *
  * @param {string} packageJsonPath
@@ -200,7 +174,6 @@ async function main() {
   const packageJsonPath = resolvePackageJson(root, args.values.get('--package'));
   const projectName = readProjectName(packageJsonPath);
 
-  const TinyPkgExportValidator = await loadValidator();
   const validator = new TinyPkgExportValidator(packageJsonPath, dirname(packageJsonPath), {
     projectName: projectName ? `${projectName} export validation` : undefined,
     silent: quiet || asJson,

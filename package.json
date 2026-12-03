@@ -4,10 +4,11 @@
   "description": "Collection of small, essential scripts designed to be used across various projects. These simple utilities are crafted for speed, ease of use, and versatility.",
   "bin": {
     "tiny-essentials-fork": "TinyFork.mjs",
-    "tiny-verify-hash": "build/verifyHash.mjs",
-    "tiny-check-exports": "build/checkExports.mjs",
-    "tiny-check-since": "build/checkSince.mjs",
-    "tiny-remove-since": "build/removeSince.mjs"
+    "tiny-verify-hash": "dist/v1/bin/verifyHash.mjs",
+    "tiny-check-exports": "dist/v1/bin/checkExports.mjs",
+    "tiny-check-since": "dist/v1/bin/checkSince.mjs",
+    "tiny-remove-since": "dist/v1/bin/removeSince.mjs",
+    "tiny-jsdoc": "dist/v1/bin/jsdoc.mjs"
   },
   "scripts": {
     "dev": "node test/dev-server.mjs",
@@ -74,6 +75,7 @@
     "test:mjs:llmdocs": "node test/index.mjs llmDocs",
     "test:mjs:checkexports": "node test/index.mjs checkExports",
     "test:mjs:debugger": "node test/index.mjs tinyDebugger",
+    "test:mjs:jsdocManager": "node test/index.mjs jsdocManager",
     "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:tiny_fork && npm run prettier:check_exports && npm run check-since:fix",
     "prettier:src": "prettier --write ./src/*",
     "prettier:build": "prettier --write ./build/*",
@@ -82,12 +84,13 @@
     "prettier:builder": "prettier --write ./build.mjs",
     "prettier:webpack.config": "prettier --write ./webpack.config.mjs",
     "prettier:tiny_fork": "prettier --write ./TinyFork.mjs",
-    "prettier:check_exports": "prettier --write ./build/checkExports.mjs",
+    "prettier:check_exports": "prettier --write ./src/v1/bin/checkExports.mjs",
     "auto-build": "npm run build",
-    "check-exports": "node build/checkExports.mjs",
-    "check-since": "node build/checkSince.mjs src --members",
-    "check-since:fix": "node build/checkSince.mjs src --fix --members",
-    "remove-since": "node build/removeSince.mjs src",
+    "check-exports": "node src/v1/bin/checkExports.mjs",
+    "jsdoc": "node src/v1/bin/jsdoc.mjs",
+    "check-since": "node src/v1/bin/checkSince.mjs src --members",
+    "check-since:fix": "node src/v1/bin/checkSince.mjs src --fix --members",
+    "remove-since": "node src/v1/bin/removeSince.mjs src",
     "build": "node build.mjs",
     "build:sw": "tsc -p src/v1/libs/sw/service/tsconfig.json",
     "build:ts": "tsc -p tsconfig.json",
@@ -127,6 +130,9 @@
       "types": "./dist/v1/index.d.mts",
       "require": "./dist/v1/index.cjs",
       "import": "./dist/v1/index.mjs"
+    },
+    "./jsdoc": {
+      "import": "./dist/v1/bin/jsdoc/index.mjs"
     },
     "./webTemplates/bootstrap/5.3/html/BootstrapDialogs": {
       "types": "./dist/v1/webTemplates/bootstrap/5.3/html/BootstrapDialogs.d.mts",

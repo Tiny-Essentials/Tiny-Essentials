@@ -1,5 +1,5 @@
 /*
- * Covers `build/checkExports.mjs`, the `tiny-check-exports` binary.
+ * Covers `src/v1/bin/checkExports.mjs`, the `tiny-check-exports` binary.
  *
  * The command is spawned as a child process because the exit code is part of the
  * contract: `0` when every export exists, `1` when one is missing and `2` when
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { TestRunner, section } from './_helpers.mjs';
 
-const BIN = resolve(import.meta.dirname, '../../build/checkExports.mjs');
+const BIN = resolve(import.meta.dirname, '../../dist/v1/bin/checkExports.mjs');
 
 /**
  * Runs the binary and resolves with the exit code and the captured output.

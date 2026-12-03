@@ -58,6 +58,7 @@ import testTinySocketStream from './libs/TinySocketStream.mjs';
 import testLlmDocs from './libs/LlmDocs.mjs';
 import testCheckExports from './libs/CheckExports.mjs';
 import testTinyDebugger from './libs/TinyDebugger.mjs';
+import testJsdocManager from './libs/JsdocManager.mjs';
 
 new TinyPkgExportValidator('../package.json', '../')
   .execCommandTester(
@@ -120,6 +121,7 @@ new TinyPkgExportValidator('../package.json', '../')
       llmDocs: testLlmDocs,
       checkExports: testCheckExports,
       tinyDebugger: testTinyDebugger,
+      jsdocManager: testJsdocManager,
     },
     process.argv,
   )
