@@ -48,7 +48,7 @@ import { applyTagOperations, removeBlock, renderBlock } from './writer.mjs';
  * @typedef {Object} JsdocManagerOptions
  * @property {string} [cwd] Base folder. Default: `process.cwd()`.
  * @property {string[]} [extensions] Extensions to keep. Default: the parser list.
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 
 export class JsdocManager {
@@ -71,7 +71,7 @@ export class JsdocManager {
    *
    * @param {string|string[]} [targets] Files, folders or globs. Default: the cwd.
    * @returns {Promise<JsdocManager>}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   async load(targets = []) {
     const list = Array.isArray(targets) ? targets : [targets];
@@ -91,7 +91,7 @@ export class JsdocManager {
    *
    * @param {string} file Absolute path.
    * @returns {JsdocManager}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   reload(file) {
     const source = readFileSync(file, 'utf8');
@@ -104,7 +104,7 @@ export class JsdocManager {
    * Returns every parsed file.
    *
    * @returns<ParsedFile[]>
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   get parsed() {
     return [...this.files.values()];
@@ -115,7 +115,7 @@ export class JsdocManager {
    *
    * @param {Query} [query]
    * @returns {Array<{ file: ParsedFile, block: JsdocBlock }>}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   query(query = {}) {
     return filterFiles(this.parsed, query);
@@ -128,7 +128,7 @@ export class JsdocManager {
    * @param {Query} query
    * @param {{ file?: string }} [context]
    * @returns {boolean}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   matches(block, query, context) {
     return matchesQuery(block, query, context);
@@ -139,7 +139,7 @@ export class JsdocManager {
    *
    * @param {Query} [query]
    * @returns {Array<{ tag: string, count: number }>}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   tags(query = {}) {
     /** @type {Map<string, number>} */
@@ -161,7 +161,7 @@ export class JsdocManager {
    *
    * @param {{ members?: boolean }} [options]
    * @returns {{ summary: ReturnType<typeof summarize>, missing: Array<object> }}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   coverage(options = {}) {
     const { members = true } = options;
@@ -184,7 +184,7 @@ export class JsdocManager {
    * Reports the `@template` parameters that no type of the block uses.
    *
    * @returns {Array<{ file: string, line: number, name: string }>}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   templates() {
     /** @type {Array<{ file: string, line: number, name: string }>} */
@@ -223,7 +223,7 @@ export class JsdocManager {
    * @param {import('./writer.mjs').TagOperation[]} operations
    * @param {{ sort?: boolean }} [options]
    * @returns {number} Number of blocks changed.
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   edit(query, operations, options = {}) {
     const matches = this.query(query);
@@ -245,7 +245,7 @@ export class JsdocManager {
    *
    * @param {Query} query
    * @returns {number} Number of blocks removed.
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   remove(query) {
     const matches = this.query(query);
@@ -270,7 +270,7 @@ export class JsdocManager {
    * @param {string} [options.description]
    * @param {import('./parser.mjs').JsdocTag[]} [options.tags]
    * @returns {boolean} `true` when the block was added.
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   add({ file, line, description = '', tags = [] }) {
     const parsed = this.files.get(file);
@@ -292,7 +292,7 @@ export class JsdocManager {
    * Returns the files whose source changed since `load()`.
    *
    * @returns {string[]}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   changed() {
     return [...this.files.entries()]
@@ -305,7 +305,7 @@ export class JsdocManager {
    *
    * @param {{ dryRun?: boolean }} [options]
    * @returns {Promise<string[]>} The files that were written.
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   async save(options = {}) {
     const { dryRun = false } = options;
@@ -327,7 +327,7 @@ export class JsdocManager {
    *
    * @param {string} file
    * @returns {string|undefined}
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   source(file) {
     return this.files.get(file)?.source;
@@ -337,7 +337,7 @@ export class JsdocManager {
    * @param {string} file
    * @param {Array<{ start: number, end: number, text: string }>} edits
    * @param {{ remove?: boolean }} [options]
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   #applyEdits(file, edits, options = {}) {
     const parsed = this.files.get(file);
@@ -361,7 +361,7 @@ export class JsdocManager {
   /**
    * @param {string} file
    * @param {string} source
-   * @since — v1.30.2
+   * @since — v1.30.3
    */
   #setSource(file, source) {
     this.files.set(file, parseFile(file, source));
@@ -374,7 +374,7 @@ export class JsdocManager {
  * @param {string} source
  * @param {string} [file]
  * @returns {ParsedFile}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function parseSource(source, file = '<source>') {
   return parseFile(file, source);
@@ -386,7 +386,7 @@ export function parseSource(source, file = '<source>') {
  * @param {string|string[]} [targets]
  * @param {JsdocManagerOptions} [options]
  * @returns {Promise<JsdocManager>}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export async function load(targets = [], options = {}) {
   const manager = new JsdocManager(options);

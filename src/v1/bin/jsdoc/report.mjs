@@ -29,7 +29,7 @@ const COLORS = {
  *
  * @param {boolean} enabled
  * @returns {Record<keyof typeof COLORS, (value: string) => string>}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function createColors(enabled) {
   /** @type {Record<string, (value: string) => string>} */
@@ -47,7 +47,7 @@ export function createColors(enabled) {
  * @param {string} file
  * @param {number} line
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function location(cwd, file, line) {
   const path = relative(cwd, file) || file;
@@ -60,7 +60,7 @@ export function location(cwd, file, line) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {number} [indent]
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function blockSnippet(block, indent = 2) {
   const padding = ' '.repeat(indent);
@@ -76,7 +76,7 @@ export function blockSnippet(block, indent = 2) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function lineRange(block) {
   return block.endLine && block.endLine !== block.startLine
@@ -91,7 +91,7 @@ export function lineRange(block) {
  * @param {string} file
  * @param {import('./parser.mjs').JsdocBlock} block
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function blockLocation(cwd, file, block) {
   return `${relative(cwd, file) || file}:${lineRange(block)}`;
@@ -106,7 +106,7 @@ export function blockLocation(cwd, file, block) {
  * @param {ReturnType<typeof createColors>} options.colors
  * @param {boolean} [options.showSource]
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function formatMatches({ cwd, matches, colors, showSource = true }) {
   const lines = [];
@@ -133,7 +133,7 @@ export function formatMatches({ cwd, matches, colors, showSource = true }) {
  * @param {Record<string, string|number>} data
  * @param {ReturnType<typeof createColors>} colors
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function formatSummary(data, colors) {
   const width = Math.max(...Object.keys(data).map((key) => key.length));
@@ -148,7 +148,7 @@ export function formatSummary(data, colors) {
  * @param {number} percent 0-100
  * @param {number} [size]
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function progressBar(percent, size = 24) {
   const filled = Math.round((Math.max(0, Math.min(100, percent)) / 100) * size);
@@ -160,7 +160,7 @@ export function progressBar(percent, size = 24) {
  *
  * @param {unknown} value
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function toJson(value) {
   return JSON.stringify(value, null, 2);

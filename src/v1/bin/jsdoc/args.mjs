@@ -43,7 +43,7 @@ const BOOLEAN_FLAGS = new Set([
 /**
  * @param {string[]} argv
  * @returns {ParsedArgs}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function parseArgs(argv) {
   /** @type {Set<string>} */
@@ -104,7 +104,7 @@ export function parseArgs(argv) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {string|undefined}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function value(args, name) {
   const list = args.values.get(name);
@@ -117,7 +117,7 @@ export function value(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {string[]}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function values(args, name) {
   return args.values.get(name) || [];
@@ -129,7 +129,7 @@ export function values(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {boolean}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function has(args, name) {
   return args.flags.has(name);

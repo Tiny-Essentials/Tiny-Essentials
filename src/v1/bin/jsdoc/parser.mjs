@@ -55,7 +55,7 @@ import { NAMED_TAGS } from './constants.mjs';
  *
  * @param {string} source
  * @returns {Array<{ start: number, end: number }>}
- * @since — v1.30.2
+  * @since — v1.30.3
  */
 export function findBlocks(source) {
   /** @type {Array<{ start: number, end: number }>} */
@@ -146,7 +146,7 @@ function readType(text) {
  * @param {string} text Line without the leading `* `.
  * @param {number} line 1-based line of the tag.
  * @returns {JsdocTag}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function parseTag(text, line) {
   const raw = text.trim();
@@ -193,7 +193,7 @@ export function parseTag(text, line) {
  * @param {number} startLine 1-based line of the opening `/**`.
  * @param {string} indent Whitespace before the opening `/**`.
  * @returns {JsdocBlock}
- * @since — v1.30.2
+  * @since — v1.30.3
  */
 export function parseBlock(raw, start, startLine, indent) {
   const lines = blockLines(raw);
@@ -241,7 +241,7 @@ export function parseBlock(raw, start, startLine, indent) {
  * @param {string} file Absolute path.
  * @param {string} source File contents.
  * @returns {ParsedFile}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function parseFile(file, source) {
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
@@ -263,7 +263,7 @@ export function parseFile(file, source) {
  * @param {JsdocBlock} block
  * @param {string} name
  * @returns {JsdocTag[]}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function tagsOf(block, name) {
   const wanted = name.toLowerCase();
@@ -276,7 +276,7 @@ export function tagsOf(block, name) {
  * @param {JsdocBlock} block
  * @param {string} name
  * @returns {string}
- * @since — v1.30.2
+ * @since — v1.30.3
  */
 export function tagValue(block, name) {
   const [tag] = tagsOf(block, name);

@@ -79,6 +79,30 @@ const SINCE = '@since';
  */
 const FORCE = '@force-tiny-check-since';
 
+/**
+ * `true` when `text` contains a real `@force-tiny-check-since` directive.
+ *
+ * The marker has to be the first thing in the comment line (`// @force-...`,
+ * `* @force-...`, `/* @force-... *\/`), so a mention in the middle of a
+ * sentence — like the one in the `SymbolInfo` typedef — is not mistaken for a
+ * real opt in.
+ *
+ * @param {string} text
+ * @returns {boolean}
+ */
+function hasForceDirective(text) {
+  return text.split('\n').some((line) => {
+    const body = line
+      .trim()
+      .replace(/^\/\*+/, '')
+      .replace(/^\/\//, '')
+      .replace(/^\*+/, '')
+      .trim();
+
+    return body === FORCE || body.startsWith(`${FORCE} `) || body.startsWith(`${FORCE}\t`);
+  });
+}
+
 const EOL = '\n';
 const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts'];
 
@@ -512,7 +536,7 @@ function isForced(lines, index) {
 
     // `// @force-tiny-check-since`, possibly above the JSDoc block.
     if (trimmed.startsWith('//')) {
-      if (trimmed.includes(FORCE)) return true;
+      if (hasForceDirective(trimmed)) return true;
       cursor -= 1;
       continue;
     }
@@ -523,13 +547,7 @@ function isForced(lines, index) {
       let start = cursor;
       while (start >= 0 && !lines[start].includes('/*')) start -= 1;
       if (start < 0) return false;
-      if (
-        lines
-          .slice(start, cursor + 1)
-          .join('\n')
-          .includes(FORCE)
-      )
-        return true;
+      if (hasForceDirective(lines.slice(start, cursor + 1).join('\n'))) return true;
       cursor = start - 1;
       continue;
     }
