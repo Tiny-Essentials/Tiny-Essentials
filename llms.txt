@@ -1,9 +1,9 @@
 # tiny-essentials
 
 > Zero-dependency collection of small, focused JavaScript utilities (200+ entrypoints):
-arrays, colors, clocks, storage, HTML/DOM helpers, file system, service workers, web
-workers, games, media, routers, plugins and more. Ships ESM, CommonJS and TypeScript
-declarations.
+> arrays, colors, clocks, storage, HTML/DOM helpers, file system, service workers, web
+> workers, games, media, routers, plugins and more. Ships ESM, CommonJS and TypeScript
+> declarations.
 
 ## Start here
 
@@ -13,33 +13,49 @@ declarations.
 
 ## Command line
 
-The package ships executable commands. They run through `npx`, no global install needed.
+The package ships executable commands. From a consumer project they run through `npx`, no
+global install needed. Inside this repository every one of them also has an `npm run`
+script (see [`package.json`](./package.json)) that points at the same entry point, so the
+same checks run the same way locally and in CI.
 
 - [`tiny-essentials-fork`](./docs/TinyFork.md): copies only the modules, functions or
   static methods you use into your project, tracing every internal dependency. **Only for
   people publishing a module or library** — an application should import the package
-  normally.
+  normally. In this repository: `node TinyFork.mjs <target>`.
 - [`tiny-verify-hash`](./docs/v1/bin/VerifyHash.md) `<referenceDir> <targetDir>`: compares
-  two folders file by file.
+  two folders file by file. In this repository: `npm run verify:hash -- <referenceDir>`
+  (the target is always `dist`).
 - [`tiny-check-exports`](./docs/v1/bin/CheckExports.md) `[dir]`: fails when a path in
-  `package.json#exports` does not exist.
+  `package.json#exports` does not exist. In this repository: `npm run check-exports`.
 - [`tiny-check-since`](./docs/v1/bin/CheckSince.md) `[dir]`: reports or backfills the
-  `@since` tag of every public symbol.
+  `@since` tag of every public symbol. In this repository: `npm run check-since` (report)
+  or `npm run check-since:fix` (backfill).
 - [`tiny-remove-since`](./docs/v1/bin/RemoveSince.md) `[dir]`: strips every `@since` tag,
-  so the pipeline can be replayed.
+  so the pipeline can be replayed. In this repository: `npm run remove-since`.
 - [`tiny-jsdoc`](./docs/v1/bin/JsDoc-Manager.md) `[path...] <command>`: queries, edits and
-  reports the JSDoc blocks of a tree.
+  reports the JSDoc blocks of a tree. In this repository: `npm run jsdoc -- <command>`.
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-check-since`,
 `tiny-remove-since` and `tiny-jsdoc` default to the current directory.
 
 ```bash
+# Consumer project
 npx tiny-essentials-fork basics/array
 npx tiny-verify-hash ../clone/dist ./dist
 npx tiny-check-exports
 npx tiny-check-since --members
 npx tiny-jsdoc src coverage --check
+
+# Same commands inside this repository
+node TinyFork.mjs basics/array
+npm run verify:hash -- ../clone/dist
+npm run check-exports
+npm run check-since
+npm run jsdoc -- src coverage --check
 ```
+
+`npm test` runs `check-exports` and `check-since` for you, so a green suite means both
+are satisfied.
 
 ## Generated for consumers
 

@@ -64,17 +64,17 @@ ESM + CJS + `.d.mts` by `tsc` and bundled by Rollup/Webpack.
 
 `npm run build` runs [`build.mjs`](./build.mjs), which executes, in order:
 
-| #   | Step                 | Command                                                      |
-| :-- | :------------------- | :----------------------------------------------------------- |
-| 1   | Service worker types | `tsc -p src/v1/libs/sw/service/tsconfig.json`                |
-| 2   | Web worker types     | `tsc -p src/v1/libs/worker/engine/tsconfig.json`             |
-| 3   | Main types + emit    | `tsc -p tsconfig.json`                                       |
-| 4   | **CLI binaries**     | `tsc -p src/v1/bin/tsconfig.json` → `dist/v1/bin/**`         |
-| 5   | Styles               | `node build/sass.mjs && node build/scss.mjs`                 |
-| 6   | Bundles              | `rollup -c` then `webpack --mode production`                 |
-| 7   | PWA assets           | copies the service worker / worker output into `dist/`       |
-| 8   | Cleanup              | removes every `node_modules` copied from `webTemplates`      |
-| 9   | **LLM docs**         | `node build/llms.mjs` → `dist/llms.txt`, `dist/AGENTS.md`, … |
+| #   | Step                 | Command                                                   |
+| :-- | :------------------- | :-------------------------------------------------------- |
+| 1   | Service worker types | `tsc -p src/v1/libs/sw/service/tsconfig.json`             |
+| 2   | Web worker types     | `tsc -p src/v1/libs/worker/engine/tsconfig.json`          |
+| 3   | Main types + emit    | `tsc -p tsconfig.json`                                    |
+| 4   | **CLI binaries**     | `tsc -p src/v1/bin/tsconfig.json` → `dist/v1/bin/**`      |
+| 5   | Styles               | `node build/sass.mjs && node build/scss.mjs`              |
+| 6   | Bundles              | `rollup -c` then `webpack --mode production`              |
+| 7   | PWA assets           | copies the service worker / worker output into `dist/`    |
+| 8   | Cleanup              | removes every `node_modules` copied from `webTemplates`   |
+| 9   | **LLM docs**         | `npm run docs:llm` → `dist/llms.txt`, `dist/AGENTS.md`, … |
 
 `dist/` is generated. Never edit it by hand and never commit it.
 
@@ -86,13 +86,18 @@ compiled by their own project ([`src/v1/bin/tsconfig.json`](./src/v1/bin/tsconfi
 package. They are **excluded** from the root `tsconfig.json` and from the Rollup input
 (they use top-level `await`, which the CJS bundle cannot represent).
 
-| Binary               | Source                            | Published as                   | Docs                                                             |
-| :------------------- | :-------------------------------- | :----------------------------- | :--------------------------------------------------------------- |
-| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md)   |
-| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)       |
-| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md) |
-| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md)     |
-| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)       |
+| Binary               | Source                            | Published as                   | In this repository       | Docs                                                             |
+| :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :--------------------------------------------------------------- |
+| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md)   |
+| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)       |
+| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md) |
+| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md)     |
+| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)       |
+
+Every binary has a matching entry in `package.json#scripts`, so nothing has to be run through
+`npx` while developing: `npm run <script> -- <args>` reaches the same entry point the published
+command uses. `tiny-essentials-fork` is the exception — it is not compiled, so it runs with
+`node TinyFork.mjs`.
 
 The consumer facing page of every command lives in [`docs/v1/bin/`](./docs/v1/bin) and is
 indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). `TinyFork.mjs` is
@@ -171,14 +176,17 @@ Full procedure: [`.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`](<.
 ## 6. Tests
 
 ```bash
-npm run build          # required first: the suite imports from dist/
-npm test               # mjs + cjs + js + check-exports
-npm run test:mjs       # Node ESM suite only
-npm run test:mjs:color # a single module
-npm run dev            # browser playground on test/html
-npm run check-since    # every public symbol has @since
+npm run build           # required first: the suite imports from dist/
+npm test                # mjs + cjs + js + check-exports + check-since
+npm run test:mjs        # Node ESM suite only
+npm run test:mjs:color  # a single module
+npm run dev             # browser playground on test/html
+npm run check-exports   # every path in package.json#exports exists
+npm run check-since     # every public symbol has @since
 npm run check-since:fix # backfill @since from git history
-npm run jsdoc --help   # the JSDoc manager (see section 8)
+npm run remove-since    # strip every @since (inverse of the two above)
+npm run verify:hash -- <referenceDir> # diff a reference build against dist/
+npm run jsdoc -- --help # the JSDoc manager (see section 8)
 ```
 
 ---
@@ -203,10 +211,10 @@ repository healthy. It parses every `/** ... */` block, lets you query them like
 and writes the result back without touching the code around the block.
 
 ```bash
-npx tiny-jsdoc src list                    # every block
-npx tiny-jsdoc src coverage --check        # fail when a declaration is undocumented
-npx tiny-jsdoc src list --since ">=1.30.0" # filter by @since
-npx tiny-jsdoc src edit --missing-tag since --set since=1.31.0 --fix
+npm run jsdoc -- src list                    # every block
+npm run jsdoc -- src coverage --check        # fail when a declaration is undocumented
+npm run jsdoc -- src list --since ">=1.30.0" # filter by @since
+npm run jsdoc -- src edit --missing-tag since --set since=1.31.0 --fix
 ```
 
 The same engine is available from JavaScript:
