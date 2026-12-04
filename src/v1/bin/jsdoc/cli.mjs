@@ -9,17 +9,15 @@
  * @version 1.0.0
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 import { has, parseArgs, value, values } from './args.mjs';
-import { BETA, DEFAULT_EXTENSIONS, VERSION, VERSION_SUFFIX } from './constants.mjs';
+import { BETA, VERSION, VERSION_SUFFIX } from './constants.mjs';
 import { collectDeclarations, summarize } from './coverage.mjs';
 import { display, parseExtensions, resolveFiles } from './files.mjs';
 import { filterFiles } from './filter.mjs';
 import { parseFile } from './parser.mjs';
 import {
-  blockSnippet,
   createColors,
   formatMatches,
   formatSummary,
@@ -27,7 +25,7 @@ import {
   progressBar,
   toJson,
 } from './report.mjs';
-import { applyTagOperations, removeBlock, renderBlock, replaceBlock, sortTags } from './writer.mjs';
+import { applyTagOperations, removeBlock, renderBlock } from './writer.mjs';
 
 /**
  * @typedef {Object} CommandContext
@@ -85,6 +83,7 @@ Selection:
   --tag-value <tag=value>    The tag must contain the value (repeatable).
   --regex <pattern>          Regular expression over the raw block.
   --file <substring>         Only files whose path contains the substring.
+  --ext <list>               Comma separated extensions to scan (e.g. ".mjs,.ts").
 
 Output:
   --json                     Machine readable output.
@@ -99,6 +98,7 @@ Mutation:
   --remove-tag <name>        Remove a tag (repeatable).
   --sort                     Sort the tags using the canonical order.
   --line <number>            Target a single block by its line.
+  --description <text>       Description used by \`add\` for the new block.
 
 Other:
   --help, -h                 Show this message.

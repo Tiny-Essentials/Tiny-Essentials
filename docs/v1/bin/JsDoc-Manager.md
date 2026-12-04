@@ -49,7 +49,8 @@ tiny-jsdoc src                 # no command: `list` is used
 | `tags`          | Counts how many times each tag is used.            |
 | `templates`     | Reports `@template` parameters that no type uses.  |
 
-Every command accepts the same selection flags, so a query can be built once and reused.
+`list`, `search`, `edit`, `remove` and `tags` accept the same selection flags, so a query can be
+built once and reused. `coverage` and `templates` inspect the whole tree instead.
 
 ## Selecting blocks
 
@@ -69,6 +70,9 @@ npx tiny-jsdoc src list --no-tags
 # Blocks without a description and without tags
 npx tiny-jsdoc src list --empty
 
+# Blocks that have at least one of these tags
+npx tiny-jsdoc src list --any-tag deprecated --any-tag internal
+
 # A single tag value
 npx tiny-jsdoc src list --tag-value 'param=callback'
 
@@ -77,6 +81,9 @@ npx tiny-jsdoc src list --regex 'TODO|FIXME'
 
 # Only files whose path contains a substring
 npx tiny-jsdoc src list --file libs/math
+
+# Only files with these extensions (default: mjs, js, cjs, mts, ts, cts, jsx, tsx)
+npx tiny-jsdoc src list --ext .mjs,.ts
 ```
 
 ### Filtering by version
@@ -151,7 +158,7 @@ Each result is printed as `file:start-end`, where `start` is the line of the ope
 src/v1/libs/math/TinyRateLimiter.mjs:12-28 — A token bucket rate limiter.
 ```
 
-Every command speaks three formats:
+`list` and `search` speak three formats:
 
 ```bash
 npx tiny-jsdoc src list              # text, colored when stdout is a TTY
@@ -159,27 +166,31 @@ npx tiny-jsdoc src list --json       # JSON
 npx tiny-jsdoc src list --markdown   # Markdown, one fenced block per match
 ```
 
+`coverage`, `tags` and `templates` support `--json`; `--markdown` is only
+implemented by `list` and `search`.
+
 ## Exit codes
 
-| Code | Meaning                                                          |
-| :--: | :--------------------------------------------------------------- |
-| `0`  | Success.                                                         |
-| `1`  | `--check` found something, or no file matched.                   |
-| `2`  | The command could not run (bad arguments, unreadable file, ...). |
+| Code | Meaning                                                                           |
+| :--: | :-------------------------------------------------------------------------------- |
+| `0`  | Success.                                                                          |
+| `1`  | `--check`/`templates` found something, or a block could not be added.             |
+| `2`  | The command could not run (bad arguments, no file matched, unreadable file, ...). |
 
 ## Programmatic API
 
-The command is a thin layer on top of a small, dependency-free API. Import it from
-`tiny-essentials/jsdoc` (or from `src/v1/bin/jsdoc/index.mjs` inside this repository):
+The command is a thin layer on top of a small, dependency-free API. The package exposes it as
+`tiny-essentials/bin/jsdoc` (see `package.json#exports`); inside this repository the same module
+is `src/v1/bin/jsdoc/index.mjs`:
 
 ```js
-import { JsdocManager, load, parseSource } from 'tiny-essentials/jsdoc';
+import { JsdocManager, load, parseSource } from 'tiny-essentials/bin/jsdoc';
 ```
 
 ### Quick start
 
 ```js
-import { load } from 'tiny-essentials/jsdoc';
+import { load } from 'tiny-essentials/bin/jsdoc';
 
 const manager = await load(['src']);
 
@@ -203,10 +214,9 @@ Parses a string without touching the file system. Useful for tests and for a lan
 server.
 
 ```js
-import { parseSource } from 'tiny-essentials/jsdoc';
+import { parseSource } from 'tiny-essentials/bin/jsdoc';
 
-const parsed = parseSource('/** Hi. */
-export function a() {}');
+const parsed = parseSource('/** Hi. */\nexport function a() {}');
 console.log(parsed.blocks[0].description); // "Hi."
 ```
 
@@ -227,6 +237,7 @@ console.log(parsed.blocks[0].description); // "Hi."
 | `add({ file, line, description, tags })` | Inserts a block above `line`.                               |
 | `changed()`                              | Files whose source changed since `load()`.                  |
 | `save({ dryRun })`                       | Writes the changed files. Returns the paths.                |
+| `source(file)`                           | Current source of a file, or `undefined`.                   |
 | `source(file)`                           | Current source of a file.                                   |
 
 ### Editing
@@ -268,7 +279,7 @@ import {
   collectDeclarations,
   satisfies, // (version, range) => boolean
   resolveFiles,
-} from 'tiny-essentials/jsdoc';
+} from 'tiny-essentials/bin/jsdoc';
 ```
 
 ### Query object
@@ -305,6 +316,10 @@ The command is a thin dispatcher; each responsibility lives in its own file unde
 | `writer.mjs`    | Safe rewriting of a block.                           |
 | `coverage.mjs`  | Finds the declarations without a block.              |
 | `report.mjs`    | Text, JSON and Markdown output.                      |
+| `version.mjs`   | Semver parsing and the `--since` range matcher.      |
+| `args.mjs`      | The dependency-free command line parser.             |
+| `api.mjs`       | `JsdocManager`, `load()` and `parseSource()`.        |
+| `index.mjs`     | Public entry point that re-exports the API.          |
 | `cli.mjs`       | The commands themselves.                             |
 
 Because the parser keeps the absolute offset of every block, a write is always a `slice` of the

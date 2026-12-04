@@ -7,7 +7,7 @@
  * writing to the file system until `save()` is called.
  *
  * ```js
- * import { JsdocManager } from 'tiny-essentials/jsdoc';
+ * import { JsdocManager } from 'tiny-essentials/bin/jsdoc';
  *
  * const manager = new JsdocManager({ cwd: process.cwd() });
  * await manager.load(['src']);

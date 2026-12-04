@@ -214,7 +214,7 @@ npx tiny-jsdoc src edit --missing-tag since --set since=1.31.0 --fix
 The same engine is available from JavaScript:
 
 ```js
-import { load } from 'tiny-essentials/jsdoc';
+import { load } from 'tiny-essentials/bin/jsdoc';
 
 const manager = await load(['src']);
 manager.edit({ missingTag: ['since'] }, [{ op: 'set', tag: 'since', description: '1.31.0' }]);
