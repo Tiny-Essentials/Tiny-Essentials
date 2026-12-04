@@ -389,6 +389,13 @@ To refresh the artifacts without a full build:
 npm run docs:llm
 ```
 
+> [!IMPORTANT]
+> The **root** `AGENTS.md` and `llms.txt` are maintainer files and are **not published**.
+> They are excluded by `.npmignore` with an anchored pattern (`/AGENTS.md`, `/llms.txt`).
+> Never drop the leading slash: without it npm also removes `dist/AGENTS.md` and
+> `dist/llms.txt`, which are exactly the files a consumer reads. Verify with
+> `npm pack --dry-run 2>&1 | grep -iE 'agents|llms'`.
+
 ### 4.14. Changelog
 
 Create the next `changelog/1/<minor>/<patch>.md` (the highest number + 1) describing the new module, with a usage snippet. Follow the tone of the existing files.

@@ -19,6 +19,12 @@ tsconfig.json
 .github
 .vscode
 
+# Agent instructions for people working on this repository.
+# The leading "/" is required: it anchors the pattern to the package root, so the
+# generated consumer guides (dist/AGENTS.md, dist/llms.txt) keep being published.
+/AGENTS.md
+/llms.txt
+
 # Logs
 logs
 *.log
