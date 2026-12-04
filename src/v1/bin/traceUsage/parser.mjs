@@ -1,0 +1,437 @@
+#!/usr/bin/env node
+/**
+ * @fileoverview Extracts the imports and the top-level declarations of a module.
+ *
+ * The parser is token based (see `lexer.mjs`) and never evaluates the file. It
+ * understands the two things the tracer needs:
+ *
+ * - every `import` / `export ... from` statement, with the specifier and the
+ *   range of lines it occupies;
+ * - every top-level declaration (`function`, `class`, `const`, `let`, `var`),
+ *   with the range of lines it spans and the identifiers it references.
+ *
+ * The range of a declaration is what makes the tracer useful: given a function
+ * name, the tracer knows exactly which lines belong to it and can follow the
+ * identifiers that appear there.
+ *
+ * @version 1.0.0
+ */
+
+import { readFileSync } from 'node:fs';
+
+import { computeLineStarts, lineOfOffset, tokenize } from './lexer.mjs';
+
+/**
+ * @typedef {Object} ImportBinding
+ * @property {string} local Name used inside the module.
+ * @property {string} imported Name exported by the target (`default`, `*`, ...).
+ */
+
+/**
+ * @typedef {Object} ImportRecord
+ * @property {string} specifier Raw specifier, as written in the source.
+ * @property {ImportBinding[]} bindings Local names introduced by the statement.
+ * @property {number} startLine 1-based first line of the statement.
+ * @property {number} endLine 1-based last line of the statement.
+ * @property {boolean} typeOnly `true` for `import type`.
+ */
+
+/**
+ * @typedef {Object} Declaration
+ * @property {string} name
+ * @property {'function' | 'class' | 'const' | 'let' | 'var'} kind
+ * @property {number} startLine 1-based first line of the declaration itself.
+ * @property {number} endLine 1-based last line.
+ * @property {number | null} jsdocStartLine 1-based line of the JSDoc block that
+ *   documents the declaration, or `null` when it has none.
+ * @property {number} startOffset Absolute offset of the first character that
+ *   belongs to the declaration (the JSDoc included, when present).
+ * @property {number} endOffset Absolute offset just past the last character.
+ * @property {string[]} identifiers Every identifier referenced by the body.
+ * @property {boolean} exported
+ */
+
+/**
+ * @typedef {Object} ParsedModule
+ * @property {string} file Absolute path.
+ * @property {string} source
+ * @property {number} lineCount
+ * @property {ImportRecord[]} imports
+ * @property {Declaration[]} declarations
+ */
+
+/** Tokens that may start a top-level declaration. */
+const DECLARATION_KEYWORDS = new Set(['function', 'class', 'const', 'let', 'var']);
+
+/**
+ * `true` when the token is the given punctuator (and not a string that happens
+ * to contain the same character).
+ *
+ * @param {import('./lexer.mjs').Token | undefined} token
+ * @param {string} value
+ * @returns {boolean}
+ */
+const isPunct = (token, value) => Boolean(token) && token.type === 'punct' && token.value === value;
+
+/**
+ * @param {import('./lexer.mjs').Token | undefined} token
+ * @param {string} value
+ * @returns {boolean}
+ */
+const isIdent = (token, value) =>
+  Boolean(token) && token.type === 'ident' && token.value === value;
+
+/**
+ * Parses a `{ a, b as c }` clause, returning the local names it binds.
+ *
+ * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {number} index Index of the opening brace.
+ * @returns {{ bindings: ImportBinding[], next: number }}
+ */
+function parseNamedClause(tokens, index) {
+  /** @type {ImportBinding[]} */
+  const bindings = [];
+  let cursor = index + 1;
+
+  while (cursor < tokens.length && !isPunct(tokens[cursor], '}')) {
+    const token = tokens[cursor];
+
+    if (token.type === 'ident' && token.value !== 'as') {
+      const next = tokens[cursor + 1];
+      if (isIdent(next, 'as') && tokens[cursor + 2]?.type === 'ident') {
+        bindings.push({ imported: token.value, local: tokens[cursor + 2].value });
+        cursor += 3;
+        continue;
+      }
+      bindings.push({ imported: token.value, local: token.value });
+    }
+
+    cursor += 1;
+  }
+
+  return { bindings, next: cursor + 1 };
+}
+
+/**
+ * Parses a single `import` statement.
+ *
+ * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {number} index Index of the `import` keyword.
+ * @returns {{ record: ImportRecord | null, next: number }}
+ */
+function parseImport(tokens, index) {
+  /** @type {ImportBinding[]} */
+  const bindings = [];
+  let cursor = index + 1;
+  let typeOnly = false;
+
+  if (isIdent(tokens[cursor], 'type')) {
+    typeOnly = true;
+    cursor += 1;
+  }
+
+  // `import 'side-effect';`
+  if (tokens[cursor]?.type === 'string') {
+    return {
+      record: {
+        specifier: tokens[cursor].value,
+        bindings,
+        startLine: 0,
+        endLine: 0,
+        typeOnly,
+      },
+      next: cursor + 1,
+    };
+  }
+
+  while (cursor < tokens.length) {
+    const token = tokens[cursor];
+
+    if (isPunct(token, ';')) break;
+
+    if (isIdent(token, 'from')) {
+      const specifier = tokens[cursor + 1];
+      if (!specifier || specifier.type !== 'string') break;
+      return {
+        record: { specifier: specifier.value, bindings, startLine: 0, endLine: 0, typeOnly },
+        next: cursor + 2,
+      };
+    }
+
+    if (isPunct(token, '{')) {
+      const parsed = parseNamedClause(tokens, cursor);
+      bindings.push(...parsed.bindings);
+      cursor = parsed.next;
+      continue;
+    }
+
+    if (isPunct(token, '*')) {
+      const alias = tokens[cursor + 2];
+      if (isIdent(tokens[cursor + 1], 'as') && alias) {
+        bindings.push({ imported: '*', local: alias.value });
+        cursor += 3;
+        continue;
+      }
+    }
+
+    if (token.type === 'ident' && token.value !== 'from') {
+      bindings.push({ imported: 'default', local: token.value });
+    }
+
+    cursor += 1;
+  }
+
+  return { record: null, next: index + 1 };
+}
+
+/**
+ * Finds the index just past the declaration that starts at `index`.
+ *
+ * The declaration ends at a `;` outside of any bracket, or when a `}` closes the
+ * body of a function/class. A new top-level declaration on its own line also
+ * ends the previous one, so semicolon-free code is handled too.
+ *
+ * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {number} index
+ * @returns {number}
+ */
+function findDeclarationEnd(tokens, index) {
+  let round = 0;
+  let square = 0;
+  let curly = 0;
+  let sawBody = false;
+
+  for (let cursor = index; cursor < tokens.length; cursor += 1) {
+    const token = tokens[cursor];
+
+    if (isPunct(token, '(')) round += 1;
+    else if (isPunct(token, ')')) round -= 1;
+    else if (isPunct(token, '[')) square += 1;
+    else if (isPunct(token, ']')) square -= 1;
+    else if (isPunct(token, '{')) {
+      curly += 1;
+      sawBody = true;
+    } else if (isPunct(token, '}')) {
+      curly -= 1;
+      if (curly === 0 && round === 0 && square === 0) {
+        // `};` belongs to the declaration, `}` alone does not.
+        return isPunct(tokens[cursor + 1], ';') ? cursor + 2 : cursor + 1;
+      }
+    } else if (isPunct(token, ';') && round === 0 && square === 0 && curly === 0) {
+      return cursor + 1;
+    }
+
+    if (sawBody && round === 0 && square === 0 && curly === 0 && cursor > index) {
+      const next = tokens[cursor + 1];
+      if (next && next.type === 'ident' && DECLARATION_KEYWORDS.has(next.value)) {
+        return cursor + 1;
+      }
+    }
+  }
+
+  return tokens.length;
+}
+
+/**
+ * Parses a module and returns its imports and top-level declarations.
+ *
+ * @param {string} file Absolute path.
+ * @param {string} [source] Content of the file, read from disk when omitted.
+ * @returns {ParsedModule}
+ */
+export function parseModule(file, source = readFileSync(file, 'utf8')) {
+  const tokens = tokenize(source);
+  const lineStarts = computeLineStarts(source);
+  const lineOf = (offset) => lineOfOffset(lineStarts, offset) + 1;
+
+  /** @type {ImportRecord[]} */
+  const imports = [];
+  /** @type {Declaration[]} */
+  const declarations = [];
+
+  let depth = 0;
+  let index = 0;
+
+  while (index < tokens.length) {
+    const token = tokens[index];
+
+    if (isPunct(token, '{')) {
+      depth += 1;
+      index += 1;
+      continue;
+    }
+
+    if (isPunct(token, '}')) {
+      depth -= 1;
+      index += 1;
+      continue;
+    }
+
+    if (depth !== 0) {
+      index += 1;
+      continue;
+    }
+
+    if (isIdent(token, 'import') && !isPunct(tokens[index + 1], '(') && !isPunct(tokens[index + 1], '.')) {
+      const parsed = parseImport(tokens, index);
+      if (parsed.record) {
+        const last = tokens[Math.max(index, parsed.next - 1)] ?? token;
+        parsed.record.startLine = lineOf(token.start);
+        parsed.record.endLine = lineOf(last.end - 1);
+        imports.push(parsed.record);
+      }
+      index = Math.max(parsed.next, index + 1);
+      continue;
+    }
+
+    if (isIdent(token, 'export')) {
+      index = parseExport(tokens, index, { declarations, lineOf, source });
+      continue;
+    }
+
+    if (token.type === 'ident' && DECLARATION_KEYWORDS.has(token.value)) {
+      const next = parseDeclaration(tokens, index, { declarations, lineOf, source, exported: false });
+      if (next > index) {
+        index = next;
+        continue;
+      }
+    }
+
+    index += 1;
+  }
+
+  return { file, source, lineCount: lineStarts.length, imports, declarations };
+}
+
+/**
+ * Handles `export ...`: either a re-export (which behaves like an import) or a
+ * declaration that happens to be exported.
+ *
+ * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {number} index Index of the `export` keyword.
+ * @param {{
+ *   declarations: Declaration[],
+ *   lineOf: (offset: number) => number,
+ *   source: string,
+ * }} context
+ * @returns {number} Index of the next token to visit.
+ */
+function parseExport(tokens, index, context) {
+  const next = tokens[index + 1];
+
+  if (!next) return index + 1;
+
+  if (isIdent(next, 'default')) return index + 2;
+
+  if (isPunct(next, '*')) {
+    let cursor = index + 2;
+    while (cursor < tokens.length && !isIdent(tokens[cursor], 'from')) cursor += 1;
+    return Math.min(cursor + 2, tokens.length);
+  }
+
+  if (isPunct(next, '{')) {
+    let cursor = index + 1;
+    let depth = 0;
+    for (; cursor < tokens.length; cursor += 1) {
+      if (isPunct(tokens[cursor], '{')) depth += 1;
+      else if (isPunct(tokens[cursor], '}')) {
+        depth -= 1;
+        if (depth === 0) {
+          cursor += 1;
+          break;
+        }
+      }
+    }
+    if (isIdent(tokens[cursor], 'from')) return Math.min(cursor + 2, tokens.length);
+    return cursor;
+  }
+
+  if (next.type === 'ident' && DECLARATION_KEYWORDS.has(next.value)) {
+    return parseDeclaration(tokens, index + 1, {
+      ...context,
+      exported: true,
+      docOffset: tokens[index].start,
+    });
+  }
+
+  return index + 2;
+}
+
+/**
+ * Finds the JSDoc block that documents the declaration starting at `offset`.
+ *
+ * A block only counts when it is separated from the declaration by whitespace
+ * alone, so a license header or a detached comment is not mistaken for the
+ * documentation of the symbol below it.
+ *
+ * @param {string} source
+ * @param {number} offset
+ * @param {(offset: number) => number} lineOf
+ * @returns {{ start: number, startLine: number } | null}
+ */
+function findJsdocAbove(source, offset, lineOf) {
+  let cursor = offset - 1;
+
+  while (cursor >= 0 && /\s/.test(source[cursor])) cursor -= 1;
+
+  if (cursor < 1 || source[cursor] !== '/' || source[cursor - 1] !== '*') return null;
+
+  const end = cursor + 1;
+  const start = source.lastIndexOf('/*', cursor - 1);
+
+  if (start < 0) return null;
+  // `/**/` is an empty comment, not a JSDoc block.
+  if (end - start <= 4) return null;
+  if (source[start + 2] !== '*') return null;
+
+  return { start, startLine: lineOf(start) };
+}
+
+/**
+ * Parses a top-level declaration and pushes it into `context.declarations`.
+ *
+ * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {number} index Index of the `function`/`class`/`const`/... keyword.
+ * @param {{
+ *   declarations: Declaration[],
+ *   lineOf: (offset: number) => number,
+ *   source: string,
+ *   exported: boolean,
+ }} context
+ * @returns {number} Index of the next token to visit.
+ */
+function parseDeclaration(tokens, index, context) {
+  const keyword = tokens[index];
+  const kind = /** @type {Declaration['kind']} */ (keyword.value);
+  let cursor = index + 1;
+
+  if (isPunct(tokens[cursor], '*')) cursor += 1;
+  if (isIdent(tokens[cursor], 'async')) cursor += 1;
+
+  const nameToken = tokens[cursor];
+  if (!nameToken || nameToken.type !== 'ident') return index + 1;
+
+  const end = findDeclarationEnd(tokens, index);
+  const body = tokens.slice(cursor, end);
+  const identifiers = [
+    ...new Set(body.filter((token) => token.type === 'ident').map((token) => token.value)),
+  ];
+
+  const lastToken = tokens[end - 1] ?? keyword;
+  const anchor = context.docOffset ?? keyword.start;
+  const jsdoc = findJsdocAbove(context.source, anchor, context.lineOf);
+
+  context.declarations.push({
+    name: nameToken.value,
+    kind,
+    startLine: context.lineOf(keyword.start),
+    endLine: context.lineOf(lastToken.end - 1),
+    jsdocStartLine: jsdoc ? jsdoc.startLine : null,
+    startOffset: jsdoc ? jsdoc.start : keyword.start,
+    endOffset: lastToken.end,
+    identifiers,
+    exported: context.exported,
+  });
+
+  return end;
+}

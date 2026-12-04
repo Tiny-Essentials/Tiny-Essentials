@@ -8,7 +8,8 @@
     "tiny-check-exports": "dist/v1/bin/checkExports.mjs",
     "tiny-check-since": "dist/v1/bin/checkSince.mjs",
     "tiny-remove-since": "dist/v1/bin/removeSince.mjs",
-    "tiny-jsdoc": "dist/v1/bin/jsdoc.mjs"
+    "tiny-jsdoc": "dist/v1/bin/jsdoc.mjs",
+    "tiny-trace-usage": "dist/v1/bin/traceUsage.mjs"
   },
   "scripts": {
     "dev": "node test/dev-server.mjs",
@@ -76,6 +77,7 @@
     "test:mjs:checkexports": "node test/index.mjs checkExports",
     "test:mjs:debugger": "node test/index.mjs tinyDebugger",
     "test:mjs:jsdocManager": "node test/index.mjs jsdocManager",
+    "test:mjs:traceusage": "node test/index.mjs traceUsage",
     "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:tiny_fork && npm run prettier:check_exports && npm run prettier:markdown && npm run check-since:fix",
     "prettier:src": "prettier --write ./src/*",
     "prettier:build": "prettier --write ./build/*",
@@ -92,6 +94,7 @@
     "check-since": "node src/v1/bin/checkSince.mjs src --members",
     "check-since:fix": "node src/v1/bin/checkSince.mjs src --fix --members",
     "remove-since": "node src/v1/bin/removeSince.mjs src",
+    "trace-usage": "node src/v1/bin/traceUsage.mjs",
     "build": "node build.mjs",
     "build:sw": "tsc -p src/v1/libs/sw/service/tsconfig.json",
     "build:ts": "tsc -p tsconfig.json",

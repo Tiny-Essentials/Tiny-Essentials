@@ -59,6 +59,7 @@ import testLlmDocs from './libs/LlmDocs.mjs';
 import testCheckExports from './libs/CheckExports.mjs';
 import testTinyDebugger from './libs/TinyDebugger.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
+import testTraceUsage from './libs/TraceUsage.mjs';
 
 new TinyPkgExportValidator('../package.json', '../')
   .execCommandTester(
@@ -122,6 +123,7 @@ new TinyPkgExportValidator('../package.json', '../')
       checkExports: testCheckExports,
       tinyDebugger: testTinyDebugger,
       jsdocManager: testJsdocManager,
+      traceUsage: testTraceUsage,
     },
     process.argv,
   )

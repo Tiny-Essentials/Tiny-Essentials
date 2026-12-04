@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+/**
+ * @fileoverview Renders a {@link import('./tracer.mjs').TraceResult} as text or JSON.
+ *
+ * The report is intentionally split in sections that can be toggled from the
+ * command line. Each section is independent, so `--only files` and
+ * `--only imports` can be combined and the summary is always printed.
+ *
+ * @version 1.0.0
+ */
+
+import { relative } from 'node:path';
+
+/** Sections understood by `--only` and `--hide`. */
+export const SECTIONS = ['files', 'counts', 'imports', 'externals', 'builtins', 'source'];
+
+/** @type {Record<string, string>} */
+const COLORS = {
+  reset: '\x1b[0m',
+  bold: '\x1b[1m',
+  dim: '\x1b[2m',
+  red: '\x1b[31m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  blue: '\x1b[34m',
+  magenta: '\x1b[35m',
+  cyan: '\x1b[36m',
+};
+
+/**
+ * @param {boolean} enabled
+ * @returns {(color: keyof typeof COLORS, value: string) => string}
+ */
+export function createPainter(enabled) {
+  return (color, value) => (enabled ? `${COLORS[color]}${value}${COLORS.reset}` : value);
+}
+
+/**
+ * @param {string} file
+ * @param {string} root
+ * @returns {string}
+ */
+function toDisplay(file, root) {
+  const value = relative(root, file) || file;
+  return value.split('\\').join('/');
+}
+
+/**
+ * @param {string[]} sections
+ * @returns {Set<string>}
+ */
+export function resolveSections(sections) {
+  if (sections.length === 0) return new Set(SECTIONS);
+  return new Set(sections);
+}
+
+/**
+ * First line that belongs to a declaration, JSDoc included.
+ *
+ * @param {import('./parser.mjs').Declaration} declaration
+ * @returns {number}
+ */
+function firstLineOf(declaration) {
+  return declaration.jsdocStartLine ?? declaration.startLine;
+}
+
+/**
+ * Renders the source of every declaration that belongs to the trace.
+ *
+ * The JSDoc block is included when the declaration has one, so the snippet is
+ * exactly the range the tracer reports.
+ *
+ * @param {import('./tracer.mjs').TraceNode} node
+ * @param {(color: string, value: string) => string} paint
+ * @returns {string[]}
+ */
+function renderSource(node, paint) {
+  const lines = [];
+
+  for (const declaration of node.declarations) {
+    const snippet = node.source.slice(declaration.startOffset, declaration.endOffset);
+    const range = `L${firstLineOf(declaration)}-${declaration.endLine}`;
+
+    lines.push(
+      `  ${paint('green', declaration.kind)} ${declaration.name} ${paint('dim', range)}`,
+    );
+
+    for (const line of snippet.split('\n')) {
+      lines.push(`    ${paint('dim', '|')} ${line}`);
+    }
+
+    lines.push('');
+  }
+
+  return lines;
+}
+
+/**
+ * @param {import('./tracer.mjs').TraceResult} result
+ * @param {string} root
+ * @param {{
+ *   color?: boolean,
+ *   sections?: Set<string>,
+ *   showRanges?: boolean,
+ * }} [options]
+ * @returns {string}
+ */
+export function renderReport(result, root, options = {}) {
+  const paint = createPainter(Boolean(options.color));
+  const sections = options.sections ?? new Set(SECTIONS);
+  const showRanges = options.showRanges !== false;
+  const lines = [];
+
+  if (sections.has('files')) {
+    lines.push(paint('bold', 'Files'));
+
+    for (const node of result.files) {
+      lines.push(`  ${paint('cyan', toDisplay(node.file, root))}`);
+
+      for (const declaration of node.declarations) {
+        const range = showRanges
+          ? ` ${paint('dim', `L${firstLineOf(declaration)}-${declaration.endLine}`)}` +
+            (declaration.jsdocStartLine ? paint('dim', ' (with JSDoc)') : '')
+          : '';
+        lines.push(`    ${paint('green', declaration.kind)} ${declaration.name}${range}`);
+      }
+    }
+
+    lines.push('');
+  }
+
+  if (sections.has('counts')) {
+    lines.push(paint('bold', 'Summary'));
+    lines.push(`  internal files: ${paint('cyan', String(result.internalCount))}`);
+    lines.push(`  external modules: ${paint('yellow', String(result.externalCount))}`);
+    lines.push(`  node builtins: ${paint('magenta', String(result.builtinCount))}`);
+    lines.push('');
+  }
+
+  if (sections.has('imports')) {
+    lines.push(paint('bold', 'Imports'));
+
+    for (const node of result.files) {
+      if (node.imports.length === 0) continue;
+
+      lines.push(`  ${paint('cyan', toDisplay(node.file, root))}`);
+
+      for (const record of node.imports) {
+        const names = record.bindings.map((binding) => binding.local).join(', ');
+        const suffix = names ? paint('dim', ` (${names})`) : '';
+        lines.push(
+          `    ${paint('green', record.specifier)} ${paint('dim', `L${record.startLine}-${record.endLine}`)}${suffix}`,
+        );
+      }
+    }
+
+    lines.push('');
+  }
+
+  if (sections.has('externals') && result.externals.size > 0) {
+    lines.push(paint('bold', 'External modules'));
+    for (const [display, entry] of result.externals) {
+      lines.push(`  ${paint('yellow', display)} ${paint('dim', `from ${toDisplay(entry.from, root)}`)}`);
+    }
+    lines.push('');
+  }
+
+  if (sections.has('builtins') && result.builtins.size > 0) {
+    lines.push(paint('bold', 'Node builtins'));
+    for (const [display, entry] of result.builtins) {
+      lines.push(`  ${paint('magenta', display)} ${paint('dim', `from ${toDisplay(entry.from, root)}`)}`);
+    }
+    lines.push('');
+  }
+
+  if (sections.has('source')) {
+    lines.push(paint('bold', 'Source'));
+    lines.push('');
+
+    for (const node of result.files) {
+      if (node.declarations.length === 0) continue;
+
+      lines.push(`  ${paint('cyan', toDisplay(node.file, root))}`);
+      lines.push(...renderSource(node, paint));
+    }
+  }
+
+  return lines.join('\n').trimEnd();
+}
+
+/**
+ * @param {import('./tracer.mjs').TraceResult} result
+ * @param {string} root
+ * @returns {unknown}
+ */
+export function toJson(result, root) {
+  return {
+    summary: {
+      internalFiles: result.internalCount,
+      externalModules: result.externalCount,
+      nodeBuiltins: result.builtinCount,
+    },
+    files: result.files.map((node) => ({
+      file: toDisplay(node.file, root),
+      via: node.via.map((entry) => toDisplay(entry, root)),
+      declarations: node.declarations.map((declaration) => ({
+        name: declaration.name,
+        kind: declaration.kind,
+        startLine: declaration.startLine,
+        endLine: declaration.endLine,
+        jsdocStartLine: declaration.jsdocStartLine,
+        source: node.source.slice(declaration.startOffset, declaration.endOffset),
+      })),
+      imports: node.imports.map((record) => ({
+        specifier: record.specifier,
+        startLine: record.startLine,
+        endLine: record.endLine,
+        bindings: record.bindings,
+      })),
+    })),
+    externals: [...result.externals.entries()].map(([display, entry]) => ({
+      display,
+      specifier: entry.specifier,
+      from: toDisplay(entry.from, root),
+    })),
+    builtins: [...result.builtins.entries()].map(([display, entry]) => ({
+      display,
+      specifier: entry.specifier,
+      from: toDisplay(entry.from, root),
+    })),
+  };
+}

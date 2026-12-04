@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+/**
+ * @fileoverview Traces everything a JavaScript function needs to run.
+ *
+ * Given one or more files and, optionally, the name of the functions to start
+ * from, the command walks the dependency graph and reports every file, import
+ * and external module that takes part in the selected code.
+ *
+ * Usage:
+ *   tiny-trace-usage <file...>                       # every function of the files
+ *   tiny-trace-usage <file> --function <name>        # a single function
+ *   tiny-trace-usage <file> --function <a> --function <b>
+ *   tiny-trace-usage <file> --only files,imports     # pick the sections
+ *   tiny-trace-usage <file> --json                   # machine readable report
+ *
+ * Options:
+ *   --function, -f <name>  Function to trace. Repeatable. Default: every
+ *                          top-level declaration of the given files.
+ *   --only <list>          Comma separated sections to print. Default: all.
+ *                          Values: files, counts, imports, externals, builtins.
+ *   --hide <list>          Comma separated sections to hide.
+ *   --ext <list>           Extensions tried when an import has no extension.
+ *                          Comma separated. Default: .mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx
+ *   --source               Also print the source of every detected item.
+ *   --no-ranges            Do not print the line range of each declaration.
+ *   --json                 Print the report as JSON.
+ *   --quiet                Only print errors.
+ *   --no-color             Disable ANSI colors.
+ *   --cwd <dir>            Base folder of the report. Default: current folder.
+ *   --help, -h             Show this message.
+ *   --version, -v          Show the version of this command.
+ *
+ * Exit codes:
+ *   0 - the trace finished
+ *   1 - a requested function was not found
+ *   2 - the command could not run (no file, unreadable file, ...)
+ *
+ * @version 1.0.0
+ */
+
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { BETA, VERSION, VERSION_SUFFIX } from './traceUsage/constants.mjs';
+import { createPainter, renderReport, resolveSections, toJson } from './traceUsage/report.mjs';
+import { normalizeExtensions } from './traceUsage/resolver.mjs';
+import { trace } from './traceUsage/tracer.mjs';
+
+/** @param {string} message */
+function fail(message) {
+  const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
+  error.code = 'ETRACEUSAGE';
+  throw error;
+}
+
+/**
+ * Parses `--flag value` and `--flag=value` into a plain object.
+ *
+ * @param {string[]} argv
+ * @returns {{
+ *   flags: Set<string>,
+ *   values: Map<string, string[]>,
+ *   positional: string[],
+ * }}
+ */
+function parseArgs(argv) {
+  const flags = new Set();
+  const values = new Map();
+  const positional = [];
+  const withValue = new Set(['--function', '-f', '--only', '--hide', '--ext', '--cwd']);
+
+  const push = (name, value) => {
+    if (!values.has(name)) values.set(name, []);
+    values.get(name).push(value);
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+
+    if (!arg.startsWith('-')) {
+      positional.push(arg);
+      continue;
+    }
+
+    const [name, inline] = arg.includes('=') ? arg.split(/=(.*)/s, 2) : [arg, undefined];
+
+    if (withValue.has(name)) {
+      const value = inline ?? argv[++i];
+      if (value === undefined) fail(`Missing value for ${name}.`);
+      push(name, value);
+      continue;
+    }
+
+    flags.add(name);
+  }
+
+  return { flags, values, positional };
+}
+
+/**
+ * @param {Map<string, string[]>} values
+ * @param {string} name
+ * @returns {string[]}
+ */
+function list(values, name) {
+  return (values.get(name) ?? []).flatMap((entry) =>
+    entry
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean),
+  );
+}
+
+function printHelp() {
+  const text = readFileSync(new URL(import.meta.url), 'utf8');
+  const match = text.match(/\/\*\*([\s\S]*?)\*\//);
+  const body = (match ? match[1] : '')
+    .split('\n')
+    .map((line) => line.replace(/^ \* ?/, ''))
+    .join('\n')
+    .trim();
+  console.log(body);
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+
+  if (args.flags.has('--help') || args.flags.has('-h')) {
+    printHelp();
+    return 0;
+  }
+
+  if (args.flags.has('--version') || args.flags.has('-v')) {
+    console.log(`${VERSION}${VERSION_SUFFIX}`);
+    return 0;
+  }
+
+  // The command is published as a beta: say so on every run, but never change
+  // the exit code because of it.
+  if (BETA && !args.flags.has('--quiet')) {
+    const paint = createPainter(!args.flags.has('--no-color') && !process.env.NO_COLOR);
+    console.error(
+      `${paint('yellow', 'beta')} ${paint('dim', `— tiny-trace-usage ${VERSION}${VERSION_SUFFIX}, the interface may change.`)}`,
+    );
+  }
+
+  if (args.positional.length === 0) {
+    fail('You must inform at least one file.\n\n  tiny-trace-usage <file...> [--function <name>]');
+  }
+
+  const cwd = resolve(process.cwd(), args.values.get('--cwd')?.[0] ?? '.');
+  const files = args.positional.map((file) => resolve(process.cwd(), file));
+
+  for (const file of files) {
+    if (!existsSync(file)) fail(`File not found: ${file}`);
+    if (!statSync(file).isFile()) fail(`Not a file: ${file}`);
+  }
+
+  const functions = list(args.values, '--function').concat(list(args.values, '-f'));
+  const only = list(args.values, '--only');
+  const hide = new Set(list(args.values, '--hide'));
+  const sections = resolveSections(only);
+
+  // The source dump is opt-in: it is the only section that is not printed by
+  // default. `--only source` and `--source` both enable it.
+  if (args.flags.has('--source')) sections.add('source');
+  else if (only.length === 0) sections.delete('source');
+
+  for (const section of hide) sections.delete(section);
+
+  const extensions = normalizeExtensions(list(args.values, '--ext'));
+  const result = trace(files, functions, { extensions });
+
+  if (functions.length > 0 && result.files.length === 0) {
+    console.error(`No function matched: ${functions.join(', ')}`);
+    return 1;
+  }
+
+  if (args.flags.has('--json')) {
+    console.log(JSON.stringify(toJson(result, cwd), null, 2));
+    return 0;
+  }
+
+  if (args.flags.has('--quiet')) return 0;
+
+  const paint = createPainter(!args.flags.has('--no-color') && !process.env.NO_COLOR);
+  const output = renderReport(result, cwd, {
+    color: !args.flags.has('--no-color') && !process.env.NO_COLOR,
+    sections,
+    showRanges: !args.flags.has('--no-ranges'),
+  });
+
+  if (output) console.log(output);
+  else console.log(paint('dim', 'Nothing to report.'));
+
+  return 0;
+}
+
+try {
+  process.exit(main());
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(2);
+}
