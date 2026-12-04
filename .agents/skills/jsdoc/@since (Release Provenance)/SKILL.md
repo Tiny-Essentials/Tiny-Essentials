@@ -1,14 +1,15 @@
 ---
 name: '@since (Release Provenance)'
-description: Mandatory rule for the `@since` JSDoc tag. Use it whenever you create a new file, class, function or exported constant under src/, and whenever you notice a symbol that is still missing the tag. Explains how to find the release that introduced a symbol from git history and the changelog.
+description: Mandatory rule for the `@since` JSDoc tag. The tag is NEVER written by hand - it is applied only by `npm run check-since:fix` and verified by `npm run check-since`. Use this skill whenever you create or change a symbol under src/, or notice one that is missing the tag.
 ---
 
 # Skill: `@since` — Release Provenance
 
 ## 1. The rule
 
-> **Every public symbol in `src/` must declare the release that introduced it, using
-> `@since — vX.Y.Z` inside its own JSDoc block.**
+> **Every public symbol in `src/` declares the release that introduced it, using
+> `@since — vX.Y.Z` inside its own JSDoc block — and that tag is written only by
+> `npm run check-since:fix`, never by hand.**
 
 This is not optional and it is not a file header. It is a per-symbol contract:
 
@@ -17,6 +18,7 @@ This is not optional and it is not a file header. It is a per-symbol contract:
 - It goes **inside** the JSDoc block that documents the symbol, as the last tag.
 - It is **never** added to a file-level `@fileoverview` / `@module` block, and never to a
   `@typedef`-only block.
+- It is **never** added, edited or removed manually. See section 2.
 
 ```javascript
 /**
@@ -64,21 +66,26 @@ export const DEFAULT_FILE_MODE = 0o666;
 
 ---
 
-## 2. New file? The version is the current `package.json` version
+## 2. Never write the tag by hand
 
-When you create a file that has never been released, the answer is always the version in
-`package.json` at the moment of the change (the next release). Do **not** invent a version and
-**do not** copy the version from a neighbouring file.
+> **Forbidden.** While generating a response you must **not** add, edit or remove a `@since`
+> tag — not in a new file, not in an existing one, not as a "while I am here" cleanup. The
+> tag is owned exclusively by the two commands below.
+
+| Task                                        | Command                   |
+| :------------------------------------------ | :------------------------ |
+| Check whether any `@since` is missing       | `npm run check-since`     |
+| Write the missing `@since` from git history | `npm run check-since:fix` |
 
 ```bash
-node -p "require('./package.json').version"   # -> 1.30.0
+npm run check-since       # report only, never writes
+npm run check-since:fix   # applies the tags resolved from the git history
 ```
 
-```javascript
-/**
- * @since — v1.30.0
- */
-```
+`check-since:fix` resolves the version of every symbol from the git history (section 3) and is
+idempotent, so a hand-written tag only creates a diff the next run has to undo. When you add a
+symbol, stop after the code and the JSDoc description: run `npm run check-since` to confirm
+nothing is missing and let `npm run check-since:fix` write the tag.
 
 ---
 
@@ -311,8 +318,7 @@ console.log(\`\${file}: \${decl} -> v\${tag}\`);
 
 ## 5. Checklist
 
-- [ ] Every new exported `class` / `function` / `const` has `@since — v<package.json version>`.
-- [ ] The tag is the **last** line of the symbol's JSDoc block, before `*/`.
-- [ ] Single-line JSDoc blocks were expanded.
-- [ ] Symbols without `@since` were traced with `git log -S` and got their real origin version.
+- [ ] No `@since` was added, edited or removed by hand.
+- [ ] `npm run check-since` is clean (it reports every symbol still missing the tag).
+- [ ] `npm run check-since:fix` was the only thing that wrote the tags.
 - [ ] `npx prettier --check 'src/**/*.mjs'` and `npx tsc -p tsconfig.json --noEmit` are clean.

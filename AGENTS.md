@@ -126,45 +126,39 @@ file was not emitted.
 | :----------------------------------------------- | :-------------------------------------------------------- |
 | Never use `@readonly` on a getter                | `tsc` fails with `TS1024`. Use `@returns {T}`.            |
 | Every public symbol needs JSDoc                  | `checkJs` is on and declarations are emitted from JSDoc.  |
-| **Every public symbol needs `@since`**           | See [section 5.1](#51-every-public-symbol-carries-since). |
+| **Never write `@since` by hand**                 | See [section 5.1](#51-never-edit-since-manually).         |
 | Prettier: `printWidth: 100`, `singleQuote: true` | `npm run prettier`                                        |
 | No new runtime dependency                        | The package ships with zero dependencies.                 |
 | `src/v1/basics/` must stay DOM/Node free         | It is imported by browser and Node entrypoints alike.     |
 | Use `src/v1/basics/objChecker.mjs`               | Do not hand-roll `typeof`/`instanceof` checks.            |
 
-### 5.1. Every public symbol carries `@since`
+### 5.1. Never edit `@since` manually
 
-> **Mandatory.** Every exported `class`, `function` and `const` under `src/` documents the
-> release that introduced it, with `@since — vX.Y.Z` as the last tag of **its own** JSDoc
-> block. This is per symbol, never a file header.
+> **Forbidden.** While generating a response you must **not** add, edit or remove a `@since`
+> tag — not in a new file, not in an existing one, not as a "while I am here" cleanup. The tag
+> is owned exclusively by the two commands below.
 
-```javascript
-/**
- * A class that performs deep cloning using a plugin-based architecture.
- *
- * @since — v1.29.0
- */
-class TinyCloner {}
+| Task                                        | Command                   |
+| :------------------------------------------ | :------------------------ |
+| Check whether any `@since` is missing       | `npm run check-since`     |
+| Write the missing `@since` from git history | `npm run check-since:fix` |
+
+```bash
+npm run check-since       # report only, never writes
+npm run check-since:fix   # applies the tags resolved from the git history
 ```
 
-- **New file / new symbol** → use the version currently in `package.json`.
-- **Symbol that already exists without the tag** → recover the real origin, never the current
-  version:
+Why the rule exists:
 
-  ```bash
-  # 1. commit that introduced the declaration
-  git log --follow --reverse --format=%H -S'class TinyRateLimiter' \
-    -- src/v1/libs/math/TinyRateLimiter.mjs | head -1
-  # 2. first release tag that contains it (`-V`, not the default sort)
-  git tag --contains <commit> | sort -V | head -1
-  ```
+- The value is **not** the current version. It is the first release that shipped the symbol,
+  recovered with `git log -S` + `git tag --contains` (see the skill below). A hand-written tag
+  is almost always wrong and silently corrupts the published provenance.
+- `check-since:fix` is idempotent and resolves the whole tree; a manual edit only creates a
+  diff that the next run has to undo.
 
-  Or let the tool do it: `npm run check-since:fix` (see below).
-
-- Cross-check the tag against `changelog/<major>/<minor>/<patch>.md`; add the symbol to the
-  changelog when it is missing there too.
-- Do **not** add the tag to barrels (`index.mjs`), `build/` shims, `@typedef`-only blocks or
-  `libs/tools/examples/**`.
+So when you add or change a symbol, **stop after the code and the JSDoc description**. Do not
+write the tag yourself: run `npm run check-since` to confirm nothing is missing and let
+`npm run check-since:fix` write it.
 
 Full procedure: [`.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`](<./.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
 

@@ -122,7 +122,7 @@ Not everything lives in `libs/`. Check the folder before assuming:
 [ ] 11. docs/v1/README.md (documentation index)
 [ ] 12. docs/v1/Exports.md (exports list)
 [ ] 13. changelog/1/<minor>/<patch>.md (release note)
-[ ] 14. @since — vX.Y.Z in the JSDoc of every new public symbol
+[ ] 14. `npm run check-since` is clean (never write `@since` by hand)
 [ ] 15. npm run build && npm test (must be green)
 ```
 
@@ -152,33 +152,30 @@ Not everything lives in `libs/`. Check the folder before assuming:
   }
 ```
 
-#### 4.1.1. `@since` on every public symbol
+#### 4.1.1. `@since` is never written by hand
 
-Every exported `class`, `function` and `const` documents the release that introduced it, as the
-**last tag of its own JSDoc block**:
+> **Forbidden.** Do **not** add, edit or remove a `@since` tag while generating a response —
+> not in a new file, not in an existing one, not as a "while I am here" cleanup. The tag is
+> owned exclusively by the two commands below.
 
-```javascript
-/**
- * A class that performs deep cloning using a plugin-based architecture.
- *
- * @since — v1.30.0
- */
-class TinyCloner {}
+| Task                                        | Command                   |
+| :------------------------------------------ | :------------------------ |
+| Check whether any `@since` is missing       | `npm run check-since`     |
+| Write the missing `@since` from git history | `npm run check-since:fix` |
+
+```bash
+npm run check-since       # report only, never writes
+npm run check-since:fix   # applies the tags resolved from the git history
 ```
 
-- **New file** → the version currently in `package.json`.
-- **Existing symbol without the tag** → recover the real origin, never the current version:
-
-  ```bash
-  git log --follow --reverse --format=%H -S'class TinyRateLimiter' \
-    -- src/v1/libs/math/TinyRateLimiter.mjs | head -1
-  git tag --contains <commit> | sort -V | head -1
-  ```
-
 - Do **not** add it to barrels (`index.mjs`), `build/` shims, `@typedef` blocks or
-  `libs/tools/examples/**`.
-- `npm run check-since` fails the build when a public symbol is missing the tag, and
-  `npm run check-since:fix` backfills it from git history.
+  `libs/tools/examples/**` — and do not add it to a new symbol either.
+- `check-since:fix` resolves the first release that shipped each symbol from the git history
+  (`git log -S` + `git tag --contains`) and is idempotent, so a manual value only creates a
+  diff the next run has to undo.
+- When you add a symbol, stop after the code and the JSDoc description: run
+  `npm run check-since` to confirm nothing is missing and let `npm run check-since:fix` write
+  the tag.
 
 Full procedure: [`jsdoc/@since (Release Provenance)`](<../../jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
 
@@ -436,7 +433,7 @@ SUCCESS: All exports are correctly mapped.
 
 - [ ] Source file(s) created in the right folder (section 2).
 - [ ] Class file with full JSDoc (no `@readonly` on getters).
-- [ ] `@since — vX.Y.Z` on every new public symbol (`npm run check-since`).
+- [ ] `npm run check-since` is clean — the `@since` tag is never written by hand.
 - [ ] Build shim created — **only if** the module needs a browser global.
 - [ ] `src/v1/index.mjs` imports and exports the class (unless sub-path only).
 - [ ] `package.json` has the `exports` subpath (pointing at the platform file when it has variants).
