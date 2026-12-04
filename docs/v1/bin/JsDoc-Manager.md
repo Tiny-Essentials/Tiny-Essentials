@@ -76,6 +76,11 @@ npx tiny-jsdoc src list --any-tag deprecated --any-tag internal
 # A single tag value
 npx tiny-jsdoc src list --tag-value 'param=callback'
 
+# Only the blocks that document a given kind of declaration
+npx tiny-jsdoc src list --kind function
+npx tiny-jsdoc src list --kind class --kind typedef
+npx tiny-jsdoc src list --kind method,get,set
+
 # A regular expression over the raw block
 npx tiny-jsdoc src list --regex 'TODO|FIXME'
 
@@ -85,6 +90,61 @@ npx tiny-jsdoc src list --file libs/math
 # Only files with these extensions (default: mjs, js, cjs, mts, ts, cts, jsx, tsx)
 npx tiny-jsdoc src list --ext .mjs,.ts
 ```
+
+### Filtering by declaration kind
+
+`--kind` keeps only the blocks that document a given kind of declaration. It is the
+question you actually ask when you want to review every function, every class or every
+getter of the tree:
+
+```bash
+npx tiny-jsdoc src list --kind function          # only functions
+npx tiny-jsdoc src list --kind class             # only classes
+npx tiny-jsdoc src list --kind method,get,set    # comma separated
+npx tiny-jsdoc src list --kind class --kind typedef  # or repeated
+```
+
+The kind is read from the first meaningful line after the block (blank lines, `//`
+comments and decorators are skipped), so it works on the declaration and not on the tag
+list. A block that carries `@typedef`, `@callback` or `@interface` is always `typedef`,
+because it has no declaration to inspect.
+
+A declaration can have **more than one kind**, and `--kind` matches any of them. This is
+what makes `--kind function` find the arrow functions and `--kind const` find every
+constant, including the ones that hold a function:
+
+```js
+/** Arrow. */
+export const arrow = () => 1; // ["function", "const"]
+
+/** Plain. */
+export const plain = 1; // ["const"]
+
+/** Decl. */
+export function fn {} // ["function"]
+```
+
+```bash
+npx tiny-jsdoc src list --kind function   # arrow and fn, but not `plain`
+npx tiny-jsdoc src list --kind const      # arrow and plain, but not `fn`
+```
+
+| Kind       | Matches                                                             |
+| :--------- | :------------------------------------------------------------------ |
+| `class`    | `class A {}`, `const A = class {}`                                  |
+| `function` | `function a() {}`, `const a = () => {}`, `const a = function () {}` |
+| `method`   | `a() {}` inside a class                                             |
+| `get`      | `get a() {}` inside a class                                         |
+| `set`      | `set a(v) {}` inside a class                                        |
+| `field`    | `a = 1;` inside a class                                             |
+| `const`    | `const a = 1;`                                                      |
+| `let`      | `let a = 1;`                                                        |
+| `var`      | `var a = 1;`                                                        |
+| `typedef`  | a block with `@typedef`, `@callback` or `@interface`                |
+| `unknown`  | anything the classifier does not recognise                          |
+
+The same information is available from the API: `kindsOf(block, source)` returns every
+kind (most specific first) and `kindOf(block, source)` returns the first one.
 
 ### Filtering by version
 
@@ -299,6 +359,7 @@ manager.query({
   tagValue: ['param=name'], // tag contains the value
   regex: 'TODO|FIXME', // regular expression over the raw block
   file: 'libs/math', // path filter
+  kind: ['function', 'class'], // declaration the block documents
 });
 ```
 

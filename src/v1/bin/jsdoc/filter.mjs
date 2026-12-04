@@ -15,6 +15,7 @@
  *   tagValue: ['author=Jane'], // tag contains this value
  *   regex: 'foo.*bar',         // regular expression over the raw block
  *   file: 'libs/',             // path filter
+ *   kind: ['function'],        // declaration the block documents
  *   empty: true,               // block has no description and no tags
  *   hasDescription: false,     // block has no description
  * }
@@ -25,6 +26,7 @@
  * @version 1.0.0
  */
 
+import { classifyDeclarationKinds, kindFromTags } from './declaration.mjs';
 import { tagValue, tagsOf } from './parser.mjs';
 import { satisfies } from './version.mjs';
 
@@ -41,6 +43,7 @@ import { satisfies } from './version.mjs';
  * @property {string[]} [tagValue] `tag=value` pairs; the value is a substring.
  * @property {string} [regex] Regular expression over the raw block.
  * @property {string} [file] Substring matched against the file path.
+ * @property {string[]} [kind] Declaration the block documents (see `declaration.mjs`).
  * @property {boolean} [caseSensitive] Free text is case sensitive.
  */
 
@@ -55,6 +58,39 @@ export function isEmptyQuery(query) {
   return Object.values(query).every(
     (value) => value === undefined || (Array.isArray(value) && value.length === 0),
   );
+}
+
+/**
+ * Returns every kind that applies to the declaration a block documents.
+ *
+ * A declaration can have more than one kind: `const foo = () => {}` is both a
+ * `function` and a `const`, so both are returned. The semantic kind comes
+ * first, the storage keyword second.
+ *
+ * A block that documents a type (`@typedef`, `@callback`, `@interface`) has no
+ * declaration to inspect, so the tag wins. Every other block is classified by
+ * the first meaningful line after it, which requires the source of the file.
+ *
+ * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {string} [source] Full source of the file the block belongs to.
+ * @returns {string[]}
+ */
+export function kindsOf(block, source) {
+  const fromTags = kindFromTags(block);
+  if (fromTags) return [fromTags];
+  if (!source) return ['unknown'];
+  return classifyDeclarationKinds(source, block.end);
+}
+
+/**
+ * Returns the most specific kind of the declaration a block documents.
+ *
+ * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {string} [source] Full source of the file the block belongs to.
+ * @returns {string}
+ */
+export function kindOf(block, source) {
+  return kindsOf(block, source)[0];
 }
 
 /**
@@ -80,7 +116,7 @@ export function parseTagFilters(values) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {Query} query
- * @param {{ file?: string }} [context]
+ * @param {{ file?: string, source?: string }} [context]
  * @returns {boolean}
  * @since — v1.30.3
  */
@@ -88,6 +124,11 @@ export function matches(block, query, context = {}) {
   const file = context.file || '';
 
   if (query.file && !file.toLowerCase().includes(query.file.toLowerCase())) return false;
+
+  if (query.kind && query.kind.length > 0) {
+    const kinds = kindsOf(block, context.source).map((entry) => entry.toLowerCase());
+    if (!query.kind.some((entry) => kinds.includes(entry.toLowerCase()))) return false;
+  }
 
   if (query.noTags && block.tags.length > 0) return false;
 
@@ -168,7 +209,9 @@ export function filterFiles(files, query) {
 
   for (const file of files) {
     for (const block of file.blocks) {
-      if (matches(block, query, { file: file.file })) result.push({ file, block });
+      if (matches(block, query, { file: file.file, source: file.source })) {
+        result.push({ file, block });
+      }
     }
   }
 

@@ -40,6 +40,10 @@ import {
   applyTagOperations,
   blockLocation,
   blockSnippet,
+  classifyDeclaration,
+  classifyDeclarationKinds,
+  classifyLine,
+  classifyLineKinds,
   collectDeclarations,
   compareVersions,
   createColors,
@@ -54,6 +58,8 @@ import {
   isGlob,
   isEmptyQuery,
   isTemplateUsed,
+  kindOf,
+  kindsOf,
   lineRange,
   load,
   location,
@@ -431,10 +437,138 @@ export default async function runTests() {
     t.equal(q({ file: 'a.js' }), 3, 'filter by file');
     t.equal(q({ file: 'zzz' }), 0, 'filter by missing file');
     t.equal(q({ text: 'alpha', tag: ['param'] }), 1, 'filter combines constraints');
+    t.equal(q({ kind: ['function'] }), 3, 'filter by kind function');
+    t.equal(q({ kind: ['class'] }), 0, 'filter by kind class');
+    t.equal(q({ kind: ['function', 'class'] }), 3, 'filter by many kinds');
+    t.equal(q({ kind: ['method'] }), 0, 'filter by a kind that is not there');
+    t.equal(
+      filterFiles([filterFile], { kind: ['function'] })[0].block.description,
+      'Alpha beta.',
+      'filter by kind keeps the right block',
+    );
+
+    // A declaration can be matched by more than one kind at the same time.
+    const mixedFile = parseFile(
+      '/p/mixed.js',
+      [
+        '/** Arrow. */',
+        'export const arrow = () => 1;',
+        '',
+        '/** Plain. */',
+        'export const plain = 1;',
+        '',
+        '/** Fn. */',
+        'export function fn() {}',
+        '',
+      ].join('\n'),
+    );
+    const mixed = (query) => filterFiles([mixedFile], query).length;
+    t.equal(mixed({ kind: ['function'] }), 2, 'kind function finds the arrow and the function');
+    t.equal(mixed({ kind: ['const'] }), 2, 'kind const finds the arrow and the plain const');
+    t.deepEqual(
+      kindsOf(mixedFile.blocks[0], mixedFile.source),
+      ['function', 'const'],
+      'kindsOf returns every kind of an arrow const',
+    );
+    t.deepEqual(
+      kindsOf(mixedFile.blocks[1], mixedFile.source),
+      ['const'],
+      'kindsOf returns a single kind for a plain const',
+    );
+    t.equal(
+      kindOf(mixedFile.blocks[0], mixedFile.source),
+      'function',
+      'kindOf keeps the most specific kind',
+    );
     t.equal(
       matches(filterFile.blocks[0], { text: 'alpha' }, { file: '/p/a.js' }),
       true,
       'matches works on a block',
+    );
+
+    // ---------------------------------------------------------------------
+    // declaration.mjs
+    // ---------------------------------------------------------------------
+    section('declaration', '🏷️');
+    t.equal(classifyLine('export function a() {}'), 'function', 'classifyLine reads a function');
+    t.equal(
+      classifyLine('export default async function () {}'),
+      'function',
+      'classifyLine reads an anonymous default function',
+    );
+    t.equal(classifyLine('export class A {}'), 'class', 'classifyLine reads a class');
+    t.equal(classifyLine('export const a = 1;'), 'const', 'classifyLine reads a const');
+    t.equal(classifyLine('let a = 1;'), 'let', 'classifyLine reads a let');
+    t.equal(classifyLine('var a = 1;'), 'var', 'classifyLine reads a var');
+    t.equal(
+      classifyLine('export const a = () => 1;'),
+      'function',
+      'classifyLine reads an arrow function',
+    );
+    t.equal(
+      classifyLine('export const a = async (x) => x;'),
+      'function',
+      'classifyLine reads an async arrow function',
+    );
+    t.equal(
+      classifyLine('export const A = class {};'),
+      'class',
+      'classifyLine reads a class expression',
+    );
+    t.equal(classifyLine('  method() {}'), 'method', 'classifyLine reads a method');
+    t.equal(classifyLine('  async run() {}'), 'method', 'classifyLine reads an async method');
+    t.equal(classifyLine('  static create() {}'), 'method', 'classifyLine reads a static method');
+    t.equal(classifyLine('  get value() {}'), 'get', 'classifyLine reads a getter');
+    t.equal(classifyLine('  set value(v) {}'), 'set', 'classifyLine reads a setter');
+    t.equal(classifyLine('  field = 1;'), 'field', 'classifyLine reads a field');
+    t.equal(classifyLine(''), 'unknown', 'classifyLine handles an empty line');
+    t.equal(classifyLine('}'), 'unknown', 'classifyLine handles a closing brace');
+    t.equal(
+      classifyDeclaration('/** A. */\nexport function a() {}', 10),
+      'function',
+      'classifyDeclaration reads the line after the block',
+    );
+    t.equal(
+      classifyDeclaration('/** A. */\n\n// why\nexport class A {}', 10),
+      'class',
+      'classifyDeclaration skips blank lines and comments',
+    );
+
+    // A declaration can have more than one kind: the semantic one comes first.
+    t.deepEqual(
+      classifyLineKinds('export const a = () => 1;'),
+      ['function', 'const'],
+      'classifyLineKinds keeps the function and the const',
+    );
+    t.deepEqual(
+      classifyLineKinds('export const a = 1;'),
+      ['const'],
+      'classifyLineKinds keeps a plain const',
+    );
+    t.deepEqual(
+      classifyLineKinds('const A = class {};'),
+      ['class', 'const'],
+      'classifyLineKinds keeps the class and the const',
+    );
+    t.deepEqual(
+      classifyLineKinds('let f = async function () {};'),
+      ['function', 'let'],
+      'classifyLineKinds keeps the function and the let',
+    );
+    t.deepEqual(
+      classifyLineKinds('  handler = () => {};'),
+      ['function', 'field'],
+      'classifyLineKinds keeps an arrow field',
+    );
+    t.deepEqual(
+      classifyLineKinds('  get value() {}'),
+      ['get'],
+      'classifyLineKinds keeps a getter single',
+    );
+    t.deepEqual(
+      classifyDeclarationKinds('/** A. */\nexport const a = () => 1;', 10),
+      ['function', 'const'],
+      'classifyDeclarationKinds reads the line after the block',
     );
 
     // ---------------------------------------------------------------------
@@ -846,6 +980,16 @@ export default async function runTests() {
     t.equal(count(['--tag-value', 'param=name']), 1, '--tag-value');
     t.equal(count(['--regex', 'A box']), 1, '--regex');
     t.equal(count(['--file', 'sample.mjs']), 3, '--file');
+    t.equal(count(['--kind', 'function']), 1, '--kind function');
+    t.equal(count(['--kind', 'class']), 1, '--kind class');
+    t.equal(count(['--kind', 'function', '--kind', 'class']), 2, '--kind is repeatable');
+    t.equal(count(['--kind', 'function,class']), 2, '--kind accepts a comma separated list');
+    t.equal(count(['--kind', 'method']), 0, '--kind method');
+    t.equal(
+      JSON.parse(cli([sampleFile, 'list', '--kind', 'class', '--json'], dir).stdout)[0].kind,
+      'class',
+      'list --json reports the kind',
+    );
     const extDir = join(dir, 'ext-only');
     makeFile('ext-only/a.mjs', '/** A. */\nexport const a = 1;\n');
     makeFile('ext-only/b.js', '/** B. */\nexport const b = 1;\n');

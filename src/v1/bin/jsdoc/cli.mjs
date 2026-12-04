@@ -15,7 +15,7 @@ import { has, parseArgs, value, values } from './args.mjs';
 import { BETA, VERSION, VERSION_SUFFIX } from './constants.mjs';
 import { collectDeclarations, summarize } from './coverage.mjs';
 import { display, parseExtensions, resolveFiles } from './files.mjs';
-import { filterFiles } from './filter.mjs';
+import { filterFiles, kindsOf } from './filter.mjs';
 import { parseFile } from './parser.mjs';
 import {
   createColors,
@@ -83,6 +83,9 @@ Selection:
   --tag-value <tag=value>    The tag must contain the value (repeatable).
   --regex <pattern>          Regular expression over the raw block.
   --file <substring>         Only files whose path contains the substring.
+  --kind <kind>              Only blocks that document this kind of declaration
+                             (class, function, method, get, set, field, const,
+                             let, var, typedef, unknown; repeatable).
   --ext <list>               Comma separated extensions to scan (e.g. ".mjs,.ts").
 
 Output:
@@ -238,6 +241,10 @@ function buildQuery(args, positionalText) {
   const file = value(args, '--file');
   if (file) query.file = file;
 
+  const kind = values(args, '--kind').flatMap((entry) => entry.split(','));
+  const kinds = kind.map((entry) => entry.trim()).filter(Boolean);
+  if (kinds.length > 0) query.kind = kinds;
+
   return query;
 }
 
@@ -255,6 +262,8 @@ function commandList({ args, cwd, parsed, query, colors }) {
           file: display(cwd, file.file),
           line: block.startLine,
           endLine: block.endLine,
+          kind: kindsOf(block, file.source)[0],
+          kinds: kindsOf(block, file.source),
           description: block.description,
           tags: block.tags.map((tag) => ({
             tag: tag.tag,

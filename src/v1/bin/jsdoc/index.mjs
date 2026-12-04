@@ -26,7 +26,18 @@ export { default } from './api.mjs';
 export { findBlocks, parseBlock, parseFile, parseTag, tagValue, tagsOf } from './parser.mjs';
 
 // Query engine -------------------------------------------------------------
-export { filterFiles, isEmptyQuery, matches, parseTagFilters } from './filter.mjs';
+export { filterFiles, isEmptyQuery, kindOf, kindsOf, matches, parseTagFilters } from './filter.mjs';
+
+// Declaration classifier ---------------------------------------------------
+export {
+  DECLARATION_KINDS,
+  classifyDeclaration,
+  classifyDeclarationKinds,
+  classifyLine,
+  classifyLineKinds,
+  kindFromTags,
+  nextDeclarationLine,
+} from './declaration.mjs';
 
 // Writer -------------------------------------------------------------------
 export {
