@@ -23,6 +23,8 @@ These tools are built to reduce boilerplate code and prevent common mistakes whe
 
 Returns the number of elements in an array or the number of keys in an object.
 
+> ⚠️ **Only use this helper when the value may be either an array or an object.** If the type is already known at the call site, use `value.length` for arrays or `Object.keys(value).length` for objects instead.
+
 ```js
 countObj([1, 2, 3]); // 3
 countObj({ a: 1, b: 2 }); // 2

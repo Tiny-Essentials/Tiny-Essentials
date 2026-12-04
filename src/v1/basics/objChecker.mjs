@@ -1,6 +1,10 @@
 /**
  * Counts the number of elements in an array or the number of properties in an object.
  *
+ * Use this helper only when the value may be **either** an array **or** an object and that
+ * distinction is not known in advance. When the type is already known at the call site, do not
+ * use this function: read `value.length` for arrays or `Object.keys(value).length` for objects.
+ *
  * @param {Array<*>|Record<string | number | symbol, any>} obj - The array or object to count.
  * @returns {number} - The count of items (array elements or object keys).
  * @throws {TypeError} If the input is neither an array nor a pure object.
