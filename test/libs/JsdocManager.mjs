@@ -638,6 +638,27 @@ export default async function runTests() {
       'applyTagOperations ignores an empty tag',
     );
 
+    // Regression: the replacement is spliced at `block.start`, which is after
+    // the indentation of the line, so rendering it again used to double it.
+    const nestedBlock = parseFile('/x.js', 'class A {\n  /**\n   * M.\n   */\n  m() {}\n}\n')
+      .blocks[0];
+    const nestedRendered = applyTagOperations(nestedBlock, [
+      { op: 'set', tag: 'since', description: '1.0.0' },
+    ]);
+    t.equal(
+      nestedRendered.split('\n')[0],
+      '/**',
+      'applyTagOperations does not repeat the indentation of the first line',
+    );
+    t.ok(
+      nestedRendered
+        .split('\n')
+        .slice(1)
+        .every((line) => line.startsWith('   ')),
+      'applyTagOperations keeps the indentation of the other lines',
+    );
+    t.match(nestedRendered, /@since 1\.0\.0/, 'applyTagOperations keeps the new tag');
+
     const indentedBlock = parseFile('/x.js', 'class A {\n  /**\n   * M.\n   */\n  m() {}\n}\n');
     t.equal(
       removeBlock(indentedBlock.source, indentedBlock.blocks[0]),

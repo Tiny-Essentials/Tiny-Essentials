@@ -42,7 +42,13 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { BETA, VERSION, VERSION_SUFFIX } from './traceUsage/constants.mjs';
-import { createPainter, renderReport, resolveSections, toJson } from './traceUsage/report.mjs';
+import {
+  SECTIONS,
+  createPainter,
+  renderReport,
+  resolveSections,
+  toJson,
+} from './traceUsage/report.mjs';
 import { normalizeExtensions } from './traceUsage/resolver.mjs';
 import { trace } from './traceUsage/tracer.mjs';
 
@@ -159,6 +165,15 @@ function main() {
   const functions = list(args.values, '--function').concat(list(args.values, '-f'));
   const only = list(args.values, '--only');
   const hide = new Set(list(args.values, '--hide'));
+
+  // A typo in `--only`/`--hide` would silently print nothing, so an unknown
+  // section is a usage error instead of an empty report.
+  for (const section of [...only, ...hide]) {
+    if (!SECTIONS.includes(section)) {
+      fail(`Unknown section: ${section}\n\n  Valid sections: ${SECTIONS.join(', ')}`);
+    }
+  }
+
   const sections = resolveSections(only);
 
   // The source dump is opt-in: it is the only section that is not printed by

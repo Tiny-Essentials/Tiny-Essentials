@@ -65,6 +65,25 @@ export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
 }
 
 /**
+ * Renders a block that replaces an existing one.
+ *
+ * `block.start` points at the `/` of the opening delimiter, so the indentation
+ * of the original line is not part of the replaced range. Rendering it again
+ * would double it, so the first line is emitted without it while every other
+ * line keeps the indentation of the block.
+ *
+ * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {string} description
+ * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} tags
+ * @returns {string}
+ * @since — v1.30.3
+ */
+function renderAt(block, description, tags) {
+  const text = renderBlock({ indent: block.indent, description, tags });
+  return block.indent ? text.slice(block.indent.length) : text;
+}
+
+/**
  * Sorts tags using the canonical order, keeping unknown tags at the end in the
  * order they were declared.
  *
@@ -187,7 +206,7 @@ export function applyTagOperations(block, operations, options = {}) {
 
   if (options.sort) tags = sortTags(tags);
 
-  return renderBlock({ indent: block.indent, description: block.description, tags });
+  return renderAt(block, block.description, tags);
 }
 
 /**
@@ -307,5 +326,5 @@ export function removeTemplate(block, name) {
   const kept = block.tags.filter(
     (tag) => !(tag.tag.toLowerCase() === 'template' && tag.name === name),
   );
-  return renderBlock({ indent: block.indent, description: block.description, tags: kept });
+  return renderAt(block, block.description, kept);
 }

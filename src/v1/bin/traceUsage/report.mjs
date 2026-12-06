@@ -11,7 +11,10 @@
 
 import { relative } from 'node:path';
 
-/** Sections understood by `--only` and `--hide`. */
+/**
+ * Sections understood by `--only` and `--hide`.
+ * @since — v1.30.5
+ */
 export const SECTIONS = ['files', 'counts', 'imports', 'externals', 'builtins', 'source'];
 
 /** @type {Record<string, string>} */
@@ -30,6 +33,7 @@ const COLORS = {
 /**
  * @param {boolean} enabled
  * @returns {(color: keyof typeof COLORS, value: string) => string}
+ * @since — v1.30.5
  */
 export function createPainter(enabled) {
   return (color, value) => (enabled ? `${COLORS[color]}${value}${COLORS.reset}` : value);
@@ -48,6 +52,7 @@ function toDisplay(file, root) {
 /**
  * @param {string[]} sections
  * @returns {Set<string>}
+ * @since — v1.30.5
  */
 export function resolveSections(sections) {
   if (sections.length === 0) return new Set(SECTIONS);
@@ -81,9 +86,7 @@ function renderSource(node, paint) {
     const snippet = node.source.slice(declaration.startOffset, declaration.endOffset);
     const range = `L${firstLineOf(declaration)}-${declaration.endLine}`;
 
-    lines.push(
-      `  ${paint('green', declaration.kind)} ${declaration.name} ${paint('dim', range)}`,
-    );
+    lines.push(`  ${paint('green', declaration.kind)} ${declaration.name} ${paint('dim', range)}`);
 
     for (const line of snippet.split('\n')) {
       lines.push(`    ${paint('dim', '|')} ${line}`);
@@ -104,6 +107,7 @@ function renderSource(node, paint) {
  *   showRanges?: boolean,
  * }} [options]
  * @returns {string}
+ * @since — v1.30.5
  */
 export function renderReport(result, root, options = {}) {
   const paint = createPainter(Boolean(options.color));
@@ -160,7 +164,9 @@ export function renderReport(result, root, options = {}) {
   if (sections.has('externals') && result.externals.size > 0) {
     lines.push(paint('bold', 'External modules'));
     for (const [display, entry] of result.externals) {
-      lines.push(`  ${paint('yellow', display)} ${paint('dim', `from ${toDisplay(entry.from, root)}`)}`);
+      lines.push(
+        `  ${paint('yellow', display)} ${paint('dim', `from ${toDisplay(entry.from, root)}`)}`,
+      );
     }
     lines.push('');
   }
@@ -168,7 +174,9 @@ export function renderReport(result, root, options = {}) {
   if (sections.has('builtins') && result.builtins.size > 0) {
     lines.push(paint('bold', 'Node builtins'));
     for (const [display, entry] of result.builtins) {
-      lines.push(`  ${paint('magenta', display)} ${paint('dim', `from ${toDisplay(entry.from, root)}`)}`);
+      lines.push(
+        `  ${paint('magenta', display)} ${paint('dim', `from ${toDisplay(entry.from, root)}`)}`,
+      );
     }
     lines.push('');
   }
@@ -192,6 +200,7 @@ export function renderReport(result, root, options = {}) {
  * @param {import('./tracer.mjs').TraceResult} result
  * @param {string} root
  * @returns {unknown}
+ * @since — v1.30.5
  */
 export function toJson(result, root) {
   return {

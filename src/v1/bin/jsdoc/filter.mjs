@@ -74,6 +74,7 @@ export function isEmptyQuery(query) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source] Full source of the file the block belongs to.
  * @returns {string[]}
+ * @since — v1.30.5
  */
 export function kindsOf(block, source) {
   const fromTags = kindFromTags(block);
@@ -88,6 +89,7 @@ export function kindsOf(block, source) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source] Full source of the file the block belongs to.
  * @returns {string}
+ * @since — v1.30.5
  */
 export function kindOf(block, source) {
   return kindsOf(block, source)[0];

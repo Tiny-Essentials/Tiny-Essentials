@@ -60,10 +60,22 @@ const testTraceUsage = async () => {
     t.equal(help.code, 0, 'Exits with 0 for --help');
     t.ok(help.stdout.includes('tiny-trace-usage'), 'Prints the usage line');
     t.ok(help.stdout.includes('--function'), 'Documents --function');
+    t.ok(help.stdout.includes('--only'), 'Documents --only');
+    t.ok(help.stdout.includes('--ext'), 'Documents --ext');
+    t.ok(help.stdout.includes('Exit codes'), 'Documents the exit codes');
 
     const version = await run(['--version']);
     t.equal(version.code, 0, 'Exits with 0 for --version');
     t.ok(/^\d+\.\d+\.\d+(-beta)?/.test(version.stdout.trim()), 'Prints a semver version');
+
+    section('trace-usage - usage errors', '🚫');
+    const noArgs = await run([]);
+    t.equal(noArgs.code, 2, 'Exits with 2 without a file');
+    t.ok(noArgs.stderr.includes('at least one file'), 'Explains that a file is required');
+
+    const missing = await run(['does-not-exist.mjs']);
+    t.equal(missing.code, 2, 'Exits with 2 for a missing file');
+    t.ok(missing.stderr.includes('File not found'), 'Reports the missing file');
 
     section('trace-usage - graph', '🔎');
     const project = createProject({
@@ -101,30 +113,64 @@ const testTraceUsage = async () => {
     t.ok(all.stdout.includes('@node_modules/chalk'), 'Marks an external module');
     t.ok(all.stdout.includes('@node:fs'), 'Marks a Node builtin');
     t.ok(all.stdout.includes('internal files: 3'), 'Counts the internal files');
+    t.ok(all.stdout.includes('external modules: 1'), 'Counts the external modules');
+    t.ok(all.stdout.includes('node builtins: 1'), 'Counts the Node builtins');
 
     const single = await run([join(project, 'a.mjs'), '--function', 'example1', '--no-color']);
     t.equal(single.code, 0, 'Exits with 0 when the function exists');
     t.ok(single.stdout.includes('example1'), 'Reports the requested function');
     t.ok(!single.stdout.includes('example2'), 'Skips the other functions');
 
+    // Regression: a name that does not exist used to be ignored, so the whole
+    // graph was printed and the exit code stayed 0.
+    const unknown = await run([join(project, 'a.mjs'), '--function', 'nope', '--no-color']);
+    t.equal(unknown.code, 1, 'Exits with 1 when the function does not exist');
+    t.ok(unknown.stderr.includes('No function matched'), 'Names the missing function');
+    t.ok(!unknown.stdout.includes('b.mjs'), 'Does not print the graph for a missing function');
+
     const json = await run([join(project, 'a.mjs'), '--json']);
     t.equal(json.code, 0, 'Exits with 0 for --json');
     const parsed = JSON.parse(json.stdout);
     t.equal(parsed.summary.internalFiles, 3, 'JSON reports the internal files');
     t.equal(parsed.summary.externalModules, 1, 'JSON reports the external modules');
+    t.equal(parsed.summary.nodeBuiltins, 1, 'JSON reports the Node builtins');
+    t.ok(parsed.files[0].file.endsWith('a.mjs'), 'JSON reports the entry file');
+    t.ok(Array.isArray(parsed.files[0].declarations), 'JSON exposes the declarations');
+    t.ok(
+      parsed.files.some((file) => file.via.length > 0),
+      'JSON exposes the import chain',
+    );
 
     const only = await run([join(project, 'a.mjs'), '--only', 'counts', '--no-color']);
     t.ok(!only.stdout.includes('Imports'), '--only hides the other sections');
+    t.ok(only.stdout.includes('Summary'), '--only keeps the requested section');
+
+    const hidden = await run([join(project, 'a.mjs'), '--hide', 'files,imports', '--no-color']);
+    t.ok(!hidden.stdout.includes('Imports'), '--hide drops the section');
+    t.ok(hidden.stdout.includes('Summary'), '--hide keeps the other sections');
+
+    // Regression: an unknown section used to print nothing and exit with 0.
+    const badSection = await run([join(project, 'a.mjs'), '--only', 'nope', '--no-color']);
+    t.equal(badSection.code, 2, 'Exits with 2 for an unknown section');
+    t.ok(badSection.stderr.includes('Unknown section'), 'Names the unknown section');
+
+    const badHide = await run([join(project, 'a.mjs'), '--hide', 'nope', '--no-color']);
+    t.equal(badHide.code, 2, 'Exits with 2 for an unknown hidden section');
 
     section('trace-usage - custom extensions', 'EXT');
     const custom = createProject({
-      'x.mjs': ["import { b } from './b';", 'export function a() {', '  return b();', '}', ''].join('\n'),
+      'x.mjs': ["import { b } from './b';", 'export function a() {', '  return b();', '}', ''].join(
+        '\n',
+      ),
       'b.custom': 'export function b() {\n  return 1;\n}\n',
     });
     dirs.push(custom);
 
     const withoutExt = await run([join(custom, 'x.mjs'), '--no-color']);
-    t.ok(!withoutExt.stdout.includes('b.custom'), 'Does not resolve an unknown extension by default');
+    t.ok(
+      !withoutExt.stdout.includes('b.custom'),
+      'Does not resolve an unknown extension by default',
+    );
 
     const withExt = await run([join(custom, 'x.mjs'), '--ext', '.custom', '--no-color']);
     t.ok(withExt.stdout.includes('b.custom'), '--ext resolves the custom extension');
@@ -132,6 +178,48 @@ const testTraceUsage = async () => {
 
     const extNoDot = await run([join(custom, 'x.mjs'), '--ext', 'custom', '--no-color']);
     t.ok(extNoDot.stdout.includes('b.custom'), '--ext accepts an extension without a dot');
+
+    section('trace-usage - module syntax', '📦');
+    const syntax = createProject({
+      // Regression: a declaration without a semicolon used to swallow the next
+      // one, so `b` and `c` disappeared from the report.
+      'semi.mjs': [
+        'export const a = 1',
+        'export function b() { return 2 }',
+        'export function c() { return 3 }',
+        '',
+      ].join('\n'),
+      // Regression: a re-export used to be dropped, so the trace stopped at the
+      // barrel file.
+      'barrel.mjs': ["export { b } from './target.mjs';", "export * from './star.mjs';", ''].join(
+        '\n',
+      ),
+      'target.mjs': 'export function b() {\n  return 1;\n}\n',
+      'star.mjs': 'export function starred() {\n  return 2;\n}\n',
+      'side-effect.mjs': [
+        "import './target.mjs';",
+        '',
+        'export function boot() {',
+        '  return 1;',
+        '}',
+        '',
+      ].join('\n'),
+    });
+    dirs.push(syntax);
+
+    const semi = await run([join(syntax, 'semi.mjs'), '--only', 'files', '--no-color']);
+    t.ok(semi.stdout.includes('const a'), 'Keeps a semicolon-less const');
+    t.ok(semi.stdout.includes('function b'), 'Keeps the declaration after a semicolon-less const');
+    t.ok(semi.stdout.includes('function c'), 'Keeps the last declaration of the file');
+
+    const barrel = await run([join(syntax, 'barrel.mjs'), '--no-color']);
+    t.equal(barrel.code, 0, 'Exits with 0 for a barrel file');
+    t.ok(barrel.stdout.includes('target.mjs'), 'Follows a named re-export');
+    t.ok(barrel.stdout.includes('star.mjs'), 'Follows a star re-export');
+    t.ok(barrel.stdout.includes('internal files: 3'), 'Counts the re-exported files');
+
+    const sideEffect = await run([join(syntax, 'side-effect.mjs'), '--no-color']);
+    t.ok(sideEffect.stdout.includes('target.mjs'), 'Follows a side-effect import');
 
     section('trace-usage - jsdoc aware ranges', 'JSDoc');
     const documented = createProject({
@@ -156,6 +244,16 @@ const testTraceUsage = async () => {
     t.ok(ranges.stdout.includes('(with JSDoc)'), 'Marks the declaration that has a JSDoc');
     t.ok(ranges.stdout.includes('L8-10'), 'Keeps the plain declaration untouched');
 
+    const noRanges = await run([
+      join(documented, 'd.mjs'),
+      '--only',
+      'files',
+      '--no-ranges',
+      '--no-color',
+    ]);
+    t.ok(!noRanges.stdout.includes('L1-6'), '--no-ranges hides the line range');
+    t.ok(noRanges.stdout.includes('documented'), '--no-ranges keeps the name');
+
     section('trace-usage - source output', 'SRC');
     const noSource = await run([join(documented, 'd.mjs'), '--no-color']);
     t.ok(!noSource.stdout.includes('Source'), 'Hides the source by default');
@@ -174,6 +272,11 @@ const testTraceUsage = async () => {
     const documentedDecl = sourceParsed.files[0].declarations.find((d) => d.name === 'documented');
     t.equal(documentedDecl.jsdocStartLine, 1, 'JSON exposes the JSDoc start line');
     t.ok(documentedDecl.source.startsWith('/**'), 'JSON source starts at the JSDoc');
+
+    section('trace-usage - quiet', '🤫');
+    const quiet = await run([join(documented, 'd.mjs'), '--quiet']);
+    t.equal(quiet.code, 0, '--quiet exits with 0');
+    t.equal(quiet.stdout.trim(), '', '--quiet prints nothing');
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }

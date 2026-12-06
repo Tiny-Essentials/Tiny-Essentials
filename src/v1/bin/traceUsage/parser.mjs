@@ -78,8 +78,7 @@ const isPunct = (token, value) => Boolean(token) && token.type === 'punct' && to
  * @param {string} value
  * @returns {boolean}
  */
-const isIdent = (token, value) =>
-  Boolean(token) && token.type === 'ident' && token.value === value;
+const isIdent = (token, value) => Boolean(token) && token.type === 'ident' && token.value === value;
 
 /**
  * Parses a `{ a, b as c }` clause, returning the local names it binds.
@@ -185,21 +184,27 @@ function parseImport(tokens, index) {
 }
 
 /**
+ * Keywords that can only start a new top-level statement, used to close a
+ * declaration that has no semicolon.
+ */
+const STATEMENT_KEYWORDS = new Set([...DECLARATION_KEYWORDS, 'export', 'import', 'async']);
+
+/**
  * Finds the index just past the declaration that starts at `index`.
  *
  * The declaration ends at a `;` outside of any bracket, or when a `}` closes the
- * body of a function/class. A new top-level declaration on its own line also
- * ends the previous one, so semicolon-free code is handled too.
+ * body of a function/class. A statement keyword that starts a new line also ends
+ * the previous declaration, so semicolon-free code is handled too.
  *
  * @param {import('./lexer.mjs').Token[]} tokens
  * @param {number} index
+ * @param {string} source
  * @returns {number}
  */
-function findDeclarationEnd(tokens, index) {
+function findDeclarationEnd(tokens, index, source) {
   let round = 0;
   let square = 0;
   let curly = 0;
-  let sawBody = false;
 
   for (let cursor = index; cursor < tokens.length; cursor += 1) {
     const token = tokens[cursor];
@@ -210,7 +215,6 @@ function findDeclarationEnd(tokens, index) {
     else if (isPunct(token, ']')) square -= 1;
     else if (isPunct(token, '{')) {
       curly += 1;
-      sawBody = true;
     } else if (isPunct(token, '}')) {
       curly -= 1;
       if (curly === 0 && round === 0 && square === 0) {
@@ -221,9 +225,17 @@ function findDeclarationEnd(tokens, index) {
       return cursor + 1;
     }
 
-    if (sawBody && round === 0 && square === 0 && curly === 0 && cursor > index) {
+    // Automatic semicolon insertion: a statement keyword that starts a new line
+    // closes the declaration, so `const a = 1` does not swallow the `function`
+    // that comes right after it.
+    if (cursor > index && round === 0 && square === 0 && curly === 0) {
       const next = tokens[cursor + 1];
-      if (next && next.type === 'ident' && DECLARATION_KEYWORDS.has(next.value)) {
+      if (
+        next &&
+        next.type === 'ident' &&
+        STATEMENT_KEYWORDS.has(next.value) &&
+        source.slice(token.end, next.start).includes('\n')
+      ) {
         return cursor + 1;
       }
     }
@@ -238,6 +250,7 @@ function findDeclarationEnd(tokens, index) {
  * @param {string} file Absolute path.
  * @param {string} [source] Content of the file, read from disk when omitted.
  * @returns {ParsedModule}
+ * @since — v1.30.5
  */
 export function parseModule(file, source = readFileSync(file, 'utf8')) {
   const tokens = tokenize(source);
@@ -272,7 +285,11 @@ export function parseModule(file, source = readFileSync(file, 'utf8')) {
       continue;
     }
 
-    if (isIdent(token, 'import') && !isPunct(tokens[index + 1], '(') && !isPunct(tokens[index + 1], '.')) {
+    if (
+      isIdent(token, 'import') &&
+      !isPunct(tokens[index + 1], '(') &&
+      !isPunct(tokens[index + 1], '.')
+    ) {
       const parsed = parseImport(tokens, index);
       if (parsed.record) {
         const last = tokens[Math.max(index, parsed.next - 1)] ?? token;
@@ -285,12 +302,17 @@ export function parseModule(file, source = readFileSync(file, 'utf8')) {
     }
 
     if (isIdent(token, 'export')) {
-      index = parseExport(tokens, index, { declarations, lineOf, source });
+      index = parseExport(tokens, index, { declarations, imports, lineOf, source });
       continue;
     }
 
     if (token.type === 'ident' && DECLARATION_KEYWORDS.has(token.value)) {
-      const next = parseDeclaration(tokens, index, { declarations, lineOf, source, exported: false });
+      const next = parseDeclaration(tokens, index, {
+        declarations,
+        lineOf,
+        source,
+        exported: false,
+      });
       if (next > index) {
         index = next;
         continue;
@@ -304,6 +326,20 @@ export function parseModule(file, source = readFileSync(file, 'utf8')) {
 }
 
 /**
+ * Registers a re-export as an import, so the tracer follows the target module.
+ *
+ * @param {{ imports: ImportRecord[], lineOf: (offset: number) => number }} context
+ * @param {string} specifier
+ * @param {ImportBinding[]} bindings
+ * @param {import('./lexer.mjs').Token} token
+ * @returns {void}
+ */
+function pushImport(context, specifier, bindings, token) {
+  const startLine = context.lineOf(token.start);
+  context.imports.push({ specifier, bindings, startLine, endLine: startLine, typeOnly: false });
+}
+
+/**
  * Handles `export ...`: either a re-export (which behaves like an import) or a
  * declaration that happens to be exported.
  *
@@ -311,6 +347,7 @@ export function parseModule(file, source = readFileSync(file, 'utf8')) {
  * @param {number} index Index of the `export` keyword.
  * @param {{
  *   declarations: Declaration[],
+ *   imports: ImportRecord[],
  *   lineOf: (offset: number) => number,
  *   source: string,
  * }} context
@@ -323,12 +360,21 @@ function parseExport(tokens, index, context) {
 
   if (isIdent(next, 'default')) return index + 2;
 
+  // `export * from './x'` re-exports every name of the target module, so the
+  // record has no binding and the tracer follows it unconditionally.
   if (isPunct(next, '*')) {
     let cursor = index + 2;
     while (cursor < tokens.length && !isIdent(tokens[cursor], 'from')) cursor += 1;
+    const specifier = tokens[cursor + 1];
+    if (specifier && specifier.type === 'string') {
+      pushImport(context, specifier.value, [], tokens[index]);
+      return Math.min(cursor + 2, tokens.length);
+    }
     return Math.min(cursor + 2, tokens.length);
   }
 
+  // `export { a, b as c } from './x'` behaves like an import of the names it
+  // re-exports, so a barrel file keeps the trace alive.
   if (isPunct(next, '{')) {
     let cursor = index + 1;
     let depth = 0;
@@ -342,7 +388,14 @@ function parseExport(tokens, index, context) {
         }
       }
     }
-    if (isIdent(tokens[cursor], 'from')) return Math.min(cursor + 2, tokens.length);
+
+    const specifier = tokens[cursor + 1];
+    if (isIdent(tokens[cursor], 'from') && specifier && specifier.type === 'string') {
+      const parsed = parseNamedClause(tokens, index + 1);
+      pushImport(context, specifier.value, parsed.bindings, tokens[index]);
+      return Math.min(cursor + 2, tokens.length);
+    }
+
     return cursor;
   }
 
@@ -397,7 +450,8 @@ function findJsdocAbove(source, offset, lineOf) {
  *   lineOf: (offset: number) => number,
  *   source: string,
  *   exported: boolean,
- }} context
+ *   docOffset?: number,
+ * }} context
  * @returns {number} Index of the next token to visit.
  */
 function parseDeclaration(tokens, index, context) {
@@ -411,7 +465,7 @@ function parseDeclaration(tokens, index, context) {
   const nameToken = tokens[cursor];
   if (!nameToken || nameToken.type !== 'ident') return index + 1;
 
-  const end = findDeclarationEnd(tokens, index);
+  const end = findDeclarationEnd(tokens, index, context.source);
   const body = tokens.slice(cursor, end);
   const identifiers = [
     ...new Set(body.filter((token) => token.type === 'ident').map((token) => token.value)),

@@ -65,6 +65,7 @@ function safeParse(file) {
  *   top-level declaration of the entry files is used.
  * @param {{ maxDepth?: number, extensions?: string[] }} [options]
  * @returns {TraceResult}
+ * @since — v1.30.5
  */
 export function trace(entryFiles, functionNames, options = {}) {
   const maxDepth = options.maxDepth ?? 200;
@@ -114,15 +115,24 @@ export function trace(entryFiles, functionNames, options = {}) {
         ? module.declarations
         : module.declarations.filter((declaration) => wanted.has(declaration.name));
 
+    // A named trace that does not reach this file must not pull its imports in:
+    // otherwise `--function missing` would silently report the whole graph. A
+    // file without any declaration (a barrel or a script) is still followed, so
+    // the trace does not stop at a re-export.
+    if (wanted !== null && module.declarations.length > 0 && declarations.length === 0) return;
+
     // Collect every identifier used by the reached declarations. When the file
-    // has no declaration at all (a barrel or a script) every import is kept, so
-    // the trace does not stop at the entry point.
+    // has no declaration at all (a barrel or a script) every import is kept. A
+    // record without bindings is a side-effect import (`import './x'`) or a
+    // re-export (`export * from './x'`) and is always followed.
     const used = new Set(declarations.flatMap((declaration) => declaration.identifiers));
     const imports =
       declarations.length === 0
         ? module.imports
-        : module.imports.filter((record) =>
-            record.bindings.some((binding) => used.has(binding.local)),
+        : module.imports.filter(
+            (record) =>
+              record.bindings.length === 0 ||
+              record.bindings.some((binding) => used.has(binding.local)),
           );
 
     result.files.push({ file, source: module.source, declarations, imports, via });

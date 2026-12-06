@@ -40,6 +40,7 @@ import { MEMBER } from './constants.mjs';
  * Every kind the classifier can return.
  *
  * @type {readonly string[]}
+ * @since — v1.30.5
  */
 export const DECLARATION_KINDS = Object.freeze([
   'class',
@@ -79,6 +80,7 @@ const ARROW_VALUE = /^(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/;
  * @param {string} source Full source of the file.
  * @param {number} end Offset just past the closing `*\/`.
  * @returns {string} The line with its original indentation, or `''` at the end of the file.
+ * @since — v1.30.5
  */
 export function nextDeclarationLine(source, end) {
   for (const raw of source.slice(end).split('\n')) {
@@ -110,6 +112,7 @@ function assignedValue(text) {
  *
  * @param {string} line
  * @returns {string[]} One or more of {@link DECLARATION_KINDS}, most specific first.
+ * @since — v1.30.5
  */
 export function classifyLineKinds(line) {
   const text = line.trim();
@@ -147,6 +150,7 @@ export function classifyLineKinds(line) {
  *
  * @param {string} line
  * @returns {string} One of {@link DECLARATION_KINDS}.
+ * @since — v1.30.5
  */
 export function classifyLine(line) {
   return classifyLineKinds(line)[0];
@@ -158,6 +162,7 @@ export function classifyLine(line) {
  * @param {string} source Full source of the file.
  * @param {number} end Offset just past the closing `*\/`.
  * @returns {string[]} One or more of {@link DECLARATION_KINDS}, most specific first.
+ * @since — v1.30.5
  */
 export function classifyDeclarationKinds(source, end) {
   return classifyLineKinds(nextDeclarationLine(source, end));
@@ -170,6 +175,7 @@ export function classifyDeclarationKinds(source, end) {
  * @param {string} source Full source of the file.
  * @param {number} end Offset just past the closing `*\/`.
  * @returns {string} One of {@link DECLARATION_KINDS}.
+ * @since — v1.30.5
  */
 export function classifyDeclaration(source, end) {
   return classifyDeclarationKinds(source, end)[0];
@@ -183,6 +189,7 @@ export function classifyDeclaration(source, end) {
  *
  * @param {{ tags: Array<{ tag: string }> }} block
  * @returns {string} `typedef` or an empty string.
+ * @since — v1.30.5
  */
 export function kindFromTags(block) {
   return block.tags.some((tag) => TYPE_TAGS.has(tag.tag.toLowerCase())) ? 'typedef' : '';

@@ -167,7 +167,8 @@ function skipExpression(source, start) {
 
     if (char === '/' && source[cursor + 1] === '*') {
       cursor += 2;
-      while (cursor < length && !(source[cursor] === '*' && source[cursor + 1] === '/')) cursor += 1;
+      while (cursor < length && !(source[cursor] === '*' && source[cursor + 1] === '/'))
+        cursor += 1;
       cursor += 2;
       continue;
     }
@@ -191,6 +192,7 @@ function skipExpression(source, start) {
  *
  * @param {string} source
  * @returns {Token[]}
+ * @since — v1.30.5
  */
 export function tokenize(source) {
   /** @type {Token[]} */
@@ -307,6 +309,7 @@ export function tokenize(source) {
  *
  * @param {string} source
  * @returns {number[]}
+ * @since — v1.30.5
  */
 export function computeLineStarts(source) {
   const starts = [0];
@@ -322,6 +325,7 @@ export function computeLineStarts(source) {
  * @param {number[]} starts
  * @param {number} offset
  * @returns {number}
+ * @since — v1.30.5
  */
 export function lineOfOffset(starts, offset) {
   let low = 0;
