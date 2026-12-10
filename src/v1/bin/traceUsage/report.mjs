@@ -142,23 +142,27 @@ export function renderReport(result, root, options = {}) {
   }
 
   if (sections.has('imports')) {
-    lines.push(paint('bold', 'Imports'));
+    // Only print the header when at least one file has an import, otherwise a
+    // trace with no imports would end with a dangling `Imports` title.
+    const withImports = result.files.filter((node) => node.imports.length > 0);
 
-    for (const node of result.files) {
-      if (node.imports.length === 0) continue;
+    if (withImports.length > 0) {
+      lines.push(paint('bold', 'Imports'));
 
-      lines.push(`  ${paint('cyan', toDisplay(node.file, root))}`);
+      for (const node of withImports) {
+        lines.push(`  ${paint('cyan', toDisplay(node.file, root))}`);
 
-      for (const record of node.imports) {
-        const names = record.bindings.map((binding) => binding.local).join(', ');
-        const suffix = names ? paint('dim', ` (${names})`) : '';
-        lines.push(
-          `    ${paint('green', record.specifier)} ${paint('dim', `L${record.startLine}-${record.endLine}`)}${suffix}`,
-        );
+        for (const record of node.imports) {
+          const names = record.bindings.map((binding) => binding.local).join(', ');
+          const suffix = names ? paint('dim', ` (${names})`) : '';
+          lines.push(
+            `    ${paint('green', record.specifier)} ${paint('dim', `L${record.startLine}-${record.endLine}`)}${suffix}`,
+          );
+        }
       }
-    }
 
-    lines.push('');
+      lines.push('');
+    }
   }
 
   if (sections.has('externals') && result.externals.size > 0) {

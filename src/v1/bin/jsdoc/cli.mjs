@@ -35,6 +35,10 @@ import {
 } from './report.mjs';
 import { applyTagOperations, removeBlock, renderBlock } from './writer.mjs';
 
+// Resolved on every call so a caller that replaces `console.log` (the test
+// suite, a wrapper, ...) still captures the output.
+let log = (...args) => console.log(...args);
+
 /**
  * @typedef {Object} CommandContext
  * @property {import('./args.mjs').ParsedArgs} args
@@ -138,17 +142,17 @@ export function run(argv) {
   const args = parseArgs(argv);
 
   if (has(args, '--help') || has(args, '-h')) {
-    console.log(HELP.trim());
+    log(HELP.trim());
     return 0;
   }
 
   if (has(args, '--version') || has(args, '-v')) {
-    console.log(`${VERSION}${VERSION_SUFFIX}`);
+    log(`${VERSION}${VERSION_SUFFIX}`);
     return 0;
   }
 
   if (has(args, '--list-kinds')) {
-    console.log(DECLARATION_KINDS.join('\n'));
+    log(DECLARATION_KINDS.join('\n'));
     const aliases = Object.keys(KIND_ALIASES);
     if (aliases.length > 0) {
       console.error(`\nAliases: ${aliases.join(', ')}`);
@@ -179,26 +183,40 @@ export function run(argv) {
   const query = buildQuery(args, text);
   const parsed = files.map((file) => parseFile(file, readFileSync(file, 'utf8')));
 
-  switch (command) {
-    case 'list':
-    case 'search':
-      return commandList({ args, cwd, parsed, query, colors });
-    case 'coverage':
-      return commandCoverage({ args, cwd, files, query, colors });
-    case 'tags':
-      return commandTags({ args, cwd, parsed, query, colors });
-    case 'templates':
-      return commandTemplates({ args, cwd, parsed, query, colors });
-    case 'add':
-      return commandAdd({ args, cwd, parsed, query, colors });
-    case 'edit':
-      return commandEdit({ args, cwd, parsed, query, colors });
-    case 'remove':
-      return commandRemove({ args, cwd, parsed, query, colors });
-    default:
-      console.error(`Unknown command: ${command}`);
-      console.error('Run with --help to see the available commands.');
-      return 2;
+  const dispatch = () => {
+    switch (command) {
+      case 'list':
+      case 'search':
+        return commandList({ args, cwd, parsed, query, colors });
+      case 'coverage':
+        return commandCoverage({ args, cwd, files, query, colors });
+      case 'tags':
+        return commandTags({ args, cwd, parsed, query, colors });
+      case 'templates':
+        return commandTemplates({ args, cwd, parsed, query, colors });
+      case 'add':
+        return commandAdd({ args, cwd, parsed, query, colors });
+      case 'edit':
+        return commandEdit({ args, cwd, parsed, query, colors });
+      case 'remove':
+        return commandRemove({ args, cwd, parsed, query, colors });
+      default:
+        console.error(`Unknown command: ${command}`);
+        console.error('Run with --help to see the available commands.');
+        return 2;
+    }
+  };
+
+  // `--quiet` means "only print errors": the report of a read command and the
+  // progress of a mutation are dropped, but the exit code is untouched. An
+  // explicit `--json` still wins, because it is a machine readable request.
+  if (!has(args, '--quiet') || has(args, '--json')) return dispatch();
+
+  log = () => {};
+  try {
+    return dispatch();
+  } finally {
+    log = console.log;
   }
 }
 
@@ -341,7 +359,7 @@ function commandList({ args, cwd, parsed, query, colors }) {
   const matches = filterFiles(parsed, query);
 
   if (has(args, '--json')) {
-    console.log(
+    log(
       toJson(
         matches.map(({ file, block }) => {
           const kinds = kindsOf(block, file.source);
@@ -374,22 +392,22 @@ function commandList({ args, cwd, parsed, query, colors }) {
   }
 
   if (matches.length === 0) {
-    if (!has(args, '--quiet')) console.log('No JSDoc block matched.');
+    if (!has(args, '--quiet')) log('No JSDoc block matched.');
     return 0;
   }
 
   if (has(args, '--markdown')) {
     for (const { file, block } of matches) {
-      console.log(`### ${display(cwd, file.file)}:${block.startLine}-${block.endLine}\n`);
-      console.log('```javascript');
-      console.log(block.raw);
-      console.log('```\n');
+      log(`### ${display(cwd, file.file)}:${block.startLine}-${block.endLine}\n`);
+      log('```javascript');
+      log(block.raw);
+      log('```\n');
     }
     return 0;
   }
 
-  console.log(formatMatches({ cwd, matches, colors }));
-  console.log(colors.dim(`${matches.length} block(s).`));
+  log(formatMatches({ cwd, matches, colors }));
+  log(colors.dim(`${matches.length} block(s).`));
   return 0;
 }
 
@@ -414,7 +432,7 @@ function commandCoverage({ args, cwd, files, query, colors }) {
   const missing = scoped.filter((entry) => !entry.declaration.documented);
 
   if (has(args, '--json')) {
-    console.log(
+    log(
       toJson({
         summary,
         missing: missing.map(({ file, declaration }) => ({
@@ -431,14 +449,14 @@ function commandCoverage({ args, cwd, files, query, colors }) {
 
   for (const { file, declaration } of missing) {
     const parent = declaration.parent ? `${declaration.parent}.` : '';
-    console.log(
+    log(
       `${colors.cyan(location(cwd, file, declaration.line))}  ${colors.yellow(declaration.kind)} ${parent}${declaration.name}`,
     );
   }
 
   const bar = progressBar(summary.percent);
-  console.log('');
-  console.log(
+  log('');
+  log(
     formatSummary(
       {
         Documented: `${summary.documented}/${summary.total} (${summary.percent}%)`,
@@ -470,14 +488,14 @@ function commandTags({ args, cwd, parsed, query, colors }) {
   const sorted = [...counter.entries()].sort((a, b) => b[1] - a[1]);
 
   if (has(args, '--json')) {
-    console.log(toJson(Object.fromEntries(sorted)));
+    log(toJson(Object.fromEntries(sorted)));
     return 0;
   }
 
   for (const [tag, count] of sorted) {
-    console.log(`${colors.cyan(`@${tag}`.padEnd(24))} ${count}`);
+    log(`${colors.cyan(`@${tag}`.padEnd(24))} ${count}`);
   }
-  console.log(colors.dim(`\n${sorted.length} distinct tag(s) in ${matches.length} block(s).`));
+  log(colors.dim(`\n${sorted.length} distinct tag(s) in ${matches.length} block(s).`));
   return 0;
 }
 
@@ -520,7 +538,7 @@ function commandTemplates({ args, cwd, parsed, query, colors }) {
   const unused = report.filter((entry) => !entry.used);
 
   if (has(args, '--json')) {
-    console.log(
+    log(
       toJson(
         unused.map((entry) => ({
           file: display(cwd, entry.file),
@@ -533,12 +551,12 @@ function commandTemplates({ args, cwd, parsed, query, colors }) {
   }
 
   for (const entry of unused) {
-    console.log(
+    log(
       `${colors.cyan(location(cwd, entry.file, entry.line))}  ${colors.yellow('unused')} @template ${entry.name}`,
     );
   }
 
-  console.log(colors.dim(`\n${report.length} template(s), ${unused.length} unused.`));
+  log(colors.dim(`\n${report.length} template(s), ${unused.length} unused.`));
   return unused.length === 0 ? 0 : 1;
 }
 
@@ -603,7 +621,7 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
       rows.splice(line - 1, 0, block);
       source = rows.join('\n');
 
-      console.log(`${dryRun ? 'would add' : 'added'} block at ${display(cwd, file.file)}:${line}`);
+      log(`${dryRun ? 'would add' : 'added'} block at ${display(cwd, file.file)}:${line}`);
       changed += 1;
     }
 
@@ -615,7 +633,7 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
     return 1;
   }
 
-  if (dryRun) console.log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
+  if (dryRun) log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
   return 0;
 }
 
@@ -651,12 +669,12 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
     }
 
     if (!dryRun) writeFileSync(file, output);
-    console.log(
+    log(
       `${dryRun ? 'would update' : 'updated'} ${display(cwd, file)} (${entry.edits.length} block(s))`,
     );
   }
 
-  if (dryRun) console.log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
+  if (dryRun) log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
   return 0;
 }
 
@@ -669,7 +687,7 @@ function commandRemove({ args, cwd, parsed, query, colors }) {
   const dryRun = !has(args, '--fix');
 
   if (matches.length === 0) {
-    console.log('No JSDoc block matched.');
+    log('No JSDoc block matched.');
     return 0;
   }
 
@@ -687,12 +705,12 @@ function commandRemove({ args, cwd, parsed, query, colors }) {
     for (const { block } of ordered) output = removeBlock(output, block);
 
     if (!dryRun) writeFileSync(file, output);
-    console.log(
+    log(
       `${dryRun ? 'would remove' : 'removed'} ${entry.blocks.length} block(s) from ${display(cwd, file)}`,
     );
   }
 
-  if (dryRun) console.log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
+  if (dryRun) log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
   return 0;
 }
 

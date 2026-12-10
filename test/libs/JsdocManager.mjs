@@ -1228,6 +1228,12 @@ export default async function runTests() {
       'the beta banner is printed on stderr',
     );
     t.equal(cli([sampleFile, 'list', '--quiet'], dir).stderr, '', '--quiet hides the beta banner');
+    t.equal(cli([sampleFile, 'list', '--quiet'], dir).stdout, '', '--quiet hides the report');
+    t.match(
+      cli([sampleFile, 'list', '--quiet', '--json'], dir).stdout,
+      /\[/,
+      '--quiet keeps an explicit --json',
+    );
     t.equal(
       cli([sampleFile, 'list', '--text', 'zzz', '--quiet'], dir).stdout,
       '',

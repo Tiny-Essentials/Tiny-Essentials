@@ -49,6 +49,8 @@ import { computeLineStarts, lineOfOffset, tokenize } from './lexer.mjs';
  * @property {number} endOffset Absolute offset just past the last character.
  * @property {string[]} identifiers Every identifier referenced by the body.
  * @property {boolean} exported
+ * @property {string[]} modifiers Modifiers that apply to the declaration
+ *   (`export`, `default`, `async`, `generator`, `static`).
  */
 
 /**
@@ -485,7 +487,59 @@ function parseDeclaration(tokens, index, context) {
     endOffset: lastToken.end,
     identifiers,
     exported: context.exported,
+    modifiers: collectModifiers(tokens, index, context),
   });
 
   return end;
+}
+
+/**
+ * Collects the modifiers that apply to the declaration at `index`.
+ *
+ * The lexer drops comments, so the tokens right before the declaration are the
+ * only thing that has to be inspected: `export`, `default`, `async` and the `*`
+ * of a generator all sit between the previous statement and the keyword.
+ *
+ * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {number} index Index of the `function`/`class`/`const`/... keyword.
+ * @param {{ exported: boolean }} context
+ * @returns {string[]}
+ */
+function collectModifiers(tokens, index, context) {
+  const modifiers = [];
+
+  if (context.exported) modifiers.push('export');
+
+  // Walk back over the tokens that can only be a modifier of this declaration.
+  for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+    const token = tokens[cursor];
+
+    if (token.type === 'ident' && token.value === 'async') {
+      modifiers.push('async');
+      continue;
+    }
+
+    if (token.type === 'ident' && token.value === 'default') {
+      modifiers.push('default');
+      continue;
+    }
+
+    if (token.type === 'ident' && token.value === 'static') {
+      modifiers.push('static');
+      continue;
+    }
+
+    if (token.type === 'ident' && token.value === 'export') {
+      modifiers.push('export');
+      continue;
+    }
+
+    break;
+  }
+
+  // `function*` and `async function*` put the `*` after the keyword, so the
+  // generator marker has to be looked up in front of the declaration too.
+  if (isPunct(tokens[index + 1], '*')) modifiers.push('generator');
+
+  return [...new Set(modifiers)];
 }

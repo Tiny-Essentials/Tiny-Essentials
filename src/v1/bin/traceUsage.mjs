@@ -228,21 +228,32 @@ function main() {
   );
 
   if (hasQuery) {
+    // The tracer only reports top-level declarations, so a declaration has no
+    // enclosing scope to match against. `--in <name>` therefore keeps the
+    // declarations whose own name is one of the requested scopes, which is the
+    // only useful meaning of the flag for a flat list.
+    const scopes = query.in.map((entry) => entry.toLowerCase());
+    const inScope = (declaration) =>
+      scopes.length === 0 || scopes.includes(declaration.name.toLowerCase());
+    const rest = { ...query, in: undefined };
+
     for (const node of result.files) {
-      node.declarations = node.declarations.filter((declaration) =>
-        matchesQuery(
+      node.declarations = node.declarations.filter((declaration) => {
+        if (!inScope(declaration)) return false;
+
+        return matchesQuery(
           {
             name: declaration.name,
             kind: declaration.kind,
             file: node.file,
             line: declaration.startLine,
-            modifiers: declaration.exported ? ['export'] : [],
+            modifiers: declaration.modifiers ?? (declaration.exported ? ['export'] : []),
             scope: [],
             depth: 0,
           },
-          query,
-        ),
-      );
+          rest,
+        );
+      });
     }
 
     result.files = result.files.filter((node) => node.declarations.length > 0);

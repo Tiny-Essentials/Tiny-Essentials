@@ -273,6 +273,64 @@ const testTraceUsage = async () => {
     t.equal(documentedDecl.jsdocStartLine, 1, 'JSON exposes the JSDoc start line');
     t.ok(documentedDecl.source.startsWith('/**'), 'JSON source starts at the JSDoc');
 
+    section('trace-usage - filters', '🔎');
+    const filterProject = createProject({
+      'f.mjs': [
+        'export async function fetchIt() {',
+        '  return 1;',
+        '}',
+        'export function* gen() {',
+        '  yield 1;',
+        '}',
+        'export class Widget {',
+        '  render() {',
+        '    return 1;',
+        '  }',
+        '}',
+        '',
+      ].join('\n'),
+    });
+    dirs.push(filterProject);
+    const filterFile = join(filterProject, 'f.mjs');
+
+    const byKind = await run([filterFile, '--kind', 'class', '--only', 'files', '--no-color']);
+    t.ok(byKind.stdout.includes('Widget'), '--kind keeps the matching declaration');
+    t.ok(!byKind.stdout.includes('fetchIt'), '--kind drops the other declarations');
+
+    const byName = await run([filterFile, '--name', 'fetch', '--only', 'files', '--no-color']);
+    t.ok(byName.stdout.includes('fetchIt'), '--name keeps the matching declaration');
+    t.ok(!byName.stdout.includes('Widget'), '--name drops the other declarations');
+
+    // Regression: `--modifier` used to only ever know about `export`, so
+    // `--modifier async` and `--modifier generator` never matched anything.
+    const byAsync = await run([filterFile, '--modifier', 'async', '--only', 'files', '--no-color']);
+    t.ok(byAsync.stdout.includes('fetchIt'), '--modifier async matches an async function');
+    t.ok(!byAsync.stdout.includes('gen'), '--modifier async drops the generator');
+
+    const byGenerator = await run([
+      filterFile,
+      '--modifier',
+      'generator',
+      '--only',
+      'files',
+      '--no-color',
+    ]);
+    t.ok(byGenerator.stdout.includes('gen'), '--modifier generator matches a generator');
+    t.ok(!byGenerator.stdout.includes('fetchIt'), '--modifier generator drops the async function');
+
+    // Regression: `--in` used to always receive an empty scope, so it never
+    // matched a single declaration.
+    const byScope = await run([filterFile, '--in', 'Widget', '--only', 'files', '--no-color']);
+    t.ok(byScope.stdout.includes('Widget'), '--in keeps the named declaration');
+    t.ok(!byScope.stdout.includes('fetchIt'), '--in drops the other declarations');
+
+    section('trace-usage - empty sections', '📄');
+    const noImports = createProject({ 'plain.mjs': 'export function solo() {\n  return 1;\n}\n' });
+    dirs.push(noImports);
+    const noImportsRun = await run([join(noImports, 'plain.mjs'), '--no-color']);
+    t.equal(noImportsRun.code, 0, 'A file without imports still traces');
+    t.ok(!/^Imports$/m.test(noImportsRun.stdout), 'An empty Imports section is not printed');
+
     section('trace-usage - quiet', '🤫');
     const quiet = await run([join(documented, 'd.mjs'), '--quiet']);
     t.equal(quiet.code, 0, '--quiet exits with 0');
