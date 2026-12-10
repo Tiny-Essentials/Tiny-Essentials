@@ -38,6 +38,9 @@ const BOOLEAN_FLAGS = new Set([
   '--no-description',
   '--empty',
   '--all',
+  '--top-level',
+  '--nested',
+  '--list-kinds',
 ]);
 
 /**

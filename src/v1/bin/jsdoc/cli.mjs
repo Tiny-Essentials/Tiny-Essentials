@@ -14,8 +14,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { has, parseArgs, value, values } from './args.mjs';
 import { BETA, VERSION, VERSION_SUFFIX } from './constants.mjs';
 import { collectDeclarations, summarize } from './coverage.mjs';
+import { DECLARATION_KINDS, KIND_ALIASES } from './declaration.mjs';
 import { display, parseExtensions, resolveFiles } from './files.mjs';
-import { filterFiles, kindsOf } from './filter.mjs';
+import {
+  filterDeclarations,
+  filterFiles,
+  kindsOf,
+  matchesDeclaration,
+  nameOf,
+  scopeOf,
+} from './filter.mjs';
 import { parseFile } from './parser.mjs';
 import {
   createColors,
@@ -84,8 +92,21 @@ Selection:
   --regex <pattern>          Regular expression over the raw block.
   --file <substring>         Only files whose path contains the substring.
   --kind <kind>              Only blocks that document this kind of declaration
-                             (class, function, method, get, set, field, const,
-                             let, var, typedef, unknown; repeatable).
+                             (class, function, method, constructor, get, set,
+                             field, static, const, let, var, typedef, unknown;
+                             repeatable, comma separated, aliases accepted).
+  --all-kinds <kind>         The declaration must have every one of these kinds.
+  --not-kind <kind>          The declaration must have none of these kinds.
+  --in <name>                Only blocks nested in this class, function or object.
+  --depth <n>                Exact number of enclosing declarations.
+  --min-depth <n>            Minimum number of enclosing declarations.
+  --max-depth <n>            Maximum number of enclosing declarations.
+  --top-level                Only blocks that are not nested in anything.
+  --nested                   Only blocks nested in another declaration.
+  --modifier <name>          The declaration must carry this modifier
+                             (export, async, static, generator, private, ...).
+  --name <pattern>           Substring or /regex/ matched against the declared name.
+  --list-kinds               Print the known kinds and exit.
   --ext <list>               Comma separated extensions to scan (e.g. ".mjs,.ts").
 
 Output:
@@ -126,6 +147,15 @@ export function run(argv) {
     return 0;
   }
 
+  if (has(args, '--list-kinds')) {
+    console.log(DECLARATION_KINDS.join('\n'));
+    const aliases = Object.keys(KIND_ALIASES);
+    if (aliases.length > 0) {
+      console.error(`\nAliases: ${aliases.join(', ')}`);
+    }
+    return 0;
+  }
+
   const colors = createColors(!has(args, '--no-color'));
 
   if (BETA && !has(args, '--quiet')) {
@@ -154,11 +184,11 @@ export function run(argv) {
     case 'search':
       return commandList({ args, cwd, parsed, query, colors });
     case 'coverage':
-      return commandCoverage({ args, cwd, files, colors });
+      return commandCoverage({ args, cwd, files, query, colors });
     case 'tags':
       return commandTags({ args, cwd, parsed, query, colors });
     case 'templates':
-      return commandTemplates({ args, cwd, parsed, colors });
+      return commandTemplates({ args, cwd, parsed, query, colors });
     case 'add':
       return commandAdd({ args, cwd, parsed, query, colors });
     case 'edit':
@@ -241,15 +271,68 @@ function buildQuery(args, positionalText) {
   const file = value(args, '--file');
   if (file) query.file = file;
 
-  const kind = values(args, '--kind').flatMap((entry) => entry.split(','));
-  const kinds = kind.map((entry) => entry.trim()).filter(Boolean);
+  const kinds = splitList(values(args, '--kind'));
   if (kinds.length > 0) query.kind = kinds;
+
+  const allKinds = splitList(values(args, '--all-kinds'));
+  if (allKinds.length > 0) query.allKinds = allKinds;
+
+  const notKind = splitList(values(args, '--not-kind'));
+  if (notKind.length > 0) query.notKind = notKind;
+
+  const scope = splitList(values(args, '--in'));
+  if (scope.length > 0) query.in = scope;
+
+  const modifier = splitList(values(args, '--modifier'));
+  if (modifier.length > 0) query.modifier = modifier;
+
+  const name = value(args, '--name');
+  if (name) query.name = name;
+
+  const depth = toDepth(value(args, '--depth'));
+  if (depth !== undefined) query.depth = depth;
+
+  const minDepth = toDepth(value(args, '--min-depth'));
+  if (minDepth !== undefined) query.minDepth = minDepth;
+
+  const maxDepth = toDepth(value(args, '--max-depth'));
+  if (maxDepth !== undefined) query.maxDepth = maxDepth;
+
+  if (has(args, '--top-level')) query.topLevel = true;
+  if (has(args, '--nested')) query.nested = true;
 
   // `--line` narrows the selection to the single block that contains the line.
   const line = Number(value(args, '--line'));
   if (Number.isFinite(line) && line > 0) query.line = line;
 
   return query;
+}
+
+/**
+ * Splits every value on a comma and drops the empty entries.
+ *
+ * @param {string[]} entries
+ * @returns {string[]}
+ * @since — v1.30.6
+ */
+function splitList(entries) {
+  return entries
+    .flatMap((entry) => entry.split(','))
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Parses a non-negative integer option.
+ *
+ * @param {string|undefined} entry
+ * @returns {number|undefined}
+ * @since — v1.30.6
+ */
+function toDepth(entry) {
+  if (entry === undefined) return undefined;
+  const parsed = Number(entry);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined;
 }
 
 /**
@@ -262,20 +345,31 @@ function commandList({ args, cwd, parsed, query, colors }) {
   if (has(args, '--json')) {
     console.log(
       toJson(
-        matches.map(({ file, block }) => ({
-          file: display(cwd, file.file),
-          line: block.startLine,
-          endLine: block.endLine,
-          kind: kindsOf(block, file.source)[0],
-          kinds: kindsOf(block, file.source),
-          description: block.description,
-          tags: block.tags.map((tag) => ({
-            tag: tag.tag,
-            type: tag.type,
-            name: tag.name,
-            description: tag.description,
-          })),
-        })),
+        matches.map(({ file, block }) => {
+          const kinds = kindsOf(block, file.source);
+          const scope = scopeOf(block, file.source);
+          const owner = scope.length > 0 ? scope[scope.length - 1] : null;
+
+          return {
+            file: display(cwd, file.file),
+            line: block.startLine,
+            endLine: block.endLine,
+            kind: kinds[0],
+            kinds,
+            name: nameOf(block, file.source),
+            parent: owner ? owner.name : '',
+            parentKind: owner ? owner.type : '',
+            depth: scope.length,
+            scope,
+            description: block.description,
+            tags: block.tags.map((tag) => ({
+              tag: tag.tag,
+              type: tag.type,
+              name: tag.name,
+              description: tag.description,
+            })),
+          };
+        }),
       ),
     );
     return 0;
@@ -305,7 +399,7 @@ function commandList({ args, cwd, parsed, query, colors }) {
  * @param {CommandContext} context
  * @returns {number}
  */
-function commandCoverage({ args, cwd, files, colors }) {
+function commandCoverage({ args, cwd, files, query, colors }) {
   /** @type {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} */
   const all = [];
 
@@ -316,8 +410,10 @@ function commandCoverage({ args, cwd, files, colors }) {
     }
   }
 
-  const summary = summarize(all.map((entry) => entry.declaration));
-  const missing = all.filter((entry) => !entry.declaration.documented);
+  // The same query language the other commands use, applied to declarations.
+  const scoped = filterDeclarations(all, query);
+  const summary = summarize(scoped.map((entry) => entry.declaration));
+  const missing = scoped.filter((entry) => !entry.declaration.documented);
 
   if (has(args, '--json')) {
     console.log(
@@ -391,12 +487,17 @@ function commandTags({ args, cwd, parsed, query, colors }) {
  * @param {CommandContext} context
  * @returns {number}
  */
-function commandTemplates({ args, cwd, parsed, colors }) {
+function commandTemplates({ args, cwd, parsed, query, colors }) {
   /** @type {Array<{ file: string, line: number, name: string, used: boolean }>} */
   const report = [];
 
+  // Only the blocks that survive the query take part in the report.
+  const selected = new Set(filterFiles(parsed, query).map(({ block }) => block));
+
   for (const file of parsed) {
     for (const block of file.blocks) {
+      if (!selected.has(block)) continue;
+
       const templates = block.tags.filter((tag) => tag.tag.toLowerCase() === 'template');
       if (templates.length === 0) continue;
 
@@ -448,35 +549,67 @@ function commandTemplates({ args, cwd, parsed, colors }) {
  * @returns {number}
  */
 function commandAdd({ args, cwd, parsed, query, colors }) {
-  const line = Number(value(args, '--line'));
-  if (!line) {
-    console.error('--line <number> is required to add a block.');
-    return 2;
-  }
-
   const description = value(args, '--description') || '';
   const tags = collectTagOperations(args);
   const dryRun = !has(args, '--fix');
+  const explicit = Number(value(args, '--line'));
+
+  /** @type {Map<import('./parser.mjs').ParsedFile, number[]>} */
+  const targets = new Map();
+  const push = (file, line) => {
+    if (!targets.has(file)) targets.set(file, []);
+    targets.get(file).push(line);
+  };
+
+  if (explicit) {
+    for (const file of parsed) push(file, explicit);
+  } else {
+    // Without `--line` the query selects the declarations that still have no
+    // block above them, so `add --kind function --fix` documents them all.
+    for (const file of parsed) {
+      for (const declaration of collectDeclarations(file.source, { members: true })) {
+        if (declaration.documented) continue;
+        if (!matchesDeclaration(declaration, query, { file: file.file })) continue;
+        push(file, declaration.line);
+      }
+    }
+  }
+
+  if (targets.size === 0) {
+    console.error('No declaration matched the given filters.');
+    return 1;
+  }
+
   let changed = 0;
 
-  for (const file of parsed) {
-    const target = file.blocks.find((block) => block.startLine === line);
-    if (target) {
-      console.error(`${display(cwd, file.file)}:${line} already has a JSDoc block.`);
-      return 1;
+  for (const [file, lines] of targets) {
+    let source = file.source;
+    // Bottom-up, so the offsets of the lines that are still pending stay valid.
+    const ordered = [...lines].sort((a, b) => b - a);
+
+    for (const line of ordered) {
+      const existing = file.blocks.find((block) => block.startLine === line);
+      if (existing) {
+        if (explicit) {
+          console.error(`${display(cwd, file.file)}:${line} already has a JSDoc block.`);
+          return 1;
+        }
+        continue;
+      }
+
+      const rows = source.split('\n');
+      if (line < 1 || line > rows.length + 1) continue;
+
+      const indent = (rows[line - 1] || '').match(/^[ \t]*/)[0];
+      const block = renderBlock({ indent, description, tags });
+      rows.splice(line - 1, 0, block);
+      source = rows.join('\n');
+
+      console.log(`${dryRun ? 'would add' : 'added'} block at ${display(cwd, file.file)}:${line}`);
+      changed += 1;
     }
 
-    const lines = file.source.split('\n');
-    if (line < 1 || line > lines.length + 1) continue;
-
-    const indent = (lines[line - 1] || '').match(/^[ \t]*/)[0];
-    const block = renderBlock({ indent, description, tags });
-    const next = [...lines];
-    next.splice(line - 1, 0, block);
-
-    if (!dryRun) writeFileSync(file.file, next.join('\n'));
-    console.log(`${dryRun ? 'would add' : 'added'} block at ${display(cwd, file.file)}:${line}`);
-    changed += 1;
+    if (!dryRun && changed > 0) writeFileSync(file.file, source);
   }
 
   if (changed === 0) {

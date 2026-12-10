@@ -24,11 +24,19 @@
  * `matches` is pure: it never touches the file system, which makes it trivial to
  * unit test and to reuse from the `search` command.
  *
- * @version 1.0.0
+ * @version 2.0.0
  */
 
-import { classifyDeclarationKinds, kindFromTags } from './declaration.mjs';
+import {
+  classifyDeclarationKinds,
+  declarationModifiers,
+  declarationName,
+  kindFromTags,
+  normalizeKind,
+  readDeclaration,
+} from './declaration.mjs';
 import { tagValue, tagsOf } from './parser.mjs';
+import { getScopeIndex } from './scope.mjs';
 import { satisfies } from './version.mjs';
 
 /**
@@ -45,6 +53,16 @@ import { satisfies } from './version.mjs';
  * @property {string} [regex] Regular expression over the raw block.
  * @property {string} [file] Substring matched against the file path.
  * @property {string[]} [kind] Declaration the block documents (see `declaration.mjs`).
+ * @property {string[]} [allKinds] The block must have every one of these kinds.
+ * @property {string[]} [notKind] The block must have none of these kinds.
+ * @property {string[]} [in] Name of an enclosing class, function or object.
+ * @property {number} [depth] Exact number of enclosing named scopes.
+ * @property {number} [minDepth] Minimum number of enclosing named scopes.
+ * @property {number} [maxDepth] Maximum number of enclosing named scopes.
+ * @property {string[]} [modifier] The declaration must carry every one of these modifiers.
+ * @property {string} [name] Substring or `/regex/` matched against the declared name.
+ * @property {boolean} [topLevel] The block must (or must not) be at the top level.
+ * @property {boolean} [nested] The block must (or must not) be inside another declaration.
  * @property {number} [line] Only the block that contains this 1-based line.
  * @property {boolean} [caseSensitive] Free text is case sensitive.
  */
@@ -98,6 +116,34 @@ export function kindOf(block, source) {
 }
 
 /**
+ * Returns the name of the declaration a block documents.
+ *
+ * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {string} [source]
+ * @returns {string}
+ * @since — v1.30.6
+ */
+export function nameOf(block, source) {
+  if (!source) return '';
+  return declarationName(readDeclaration(source, block.end).text);
+}
+
+/**
+ * Returns the chain of declarations that enclose a block.
+ *
+ * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {string} [source]
+ * @returns {Array<{ type: string, name: string }>}
+ * @since — v1.30.6
+ */
+export function scopeOf(block, source) {
+  if (!source) return [];
+  return getScopeIndex(source)
+    .named(block.start)
+    .map((frame) => ({ type: frame.type, name: frame.name }));
+}
+
+/**
  * Parses `--tag name=value` and `--tag name` into a list of pairs.
  *
  * @param {string[]} values
@@ -113,6 +159,44 @@ export function parseTagFilters(values) {
       value: entry.slice(index + 1).trim(),
     };
   });
+}
+
+/**
+ * Normalises a list of user supplied kinds, dropping the empty entries.
+ *
+ * @param {string[]|undefined} kinds
+ * @returns {string[]}
+ * @since — v1.30.6
+ */
+export function normalizeKinds(kinds) {
+  if (!kinds) return [];
+  return kinds.map((kind) => normalizeKind(kind)).filter(Boolean);
+}
+
+/**
+ * Tests a name against a `--name` pattern.
+ *
+ * A value wrapped in slashes is a regular expression, anything else is a case
+ * insensitive substring.
+ *
+ * @param {string} name
+ * @param {string} pattern
+ * @returns {boolean}
+ * @since — v1.30.6
+ */
+function matchesName(name, pattern) {
+  if (!pattern) return true;
+
+  const regex = pattern.match(/^\/(.*)\/([a-z]*)$/);
+  if (regex) {
+    try {
+      return new RegExp(regex[1], regex[2] || 'i').test(name);
+    } catch {
+      return false;
+    }
+  }
+
+  return name.toLowerCase().includes(pattern.toLowerCase());
 }
 
 /**
@@ -134,9 +218,77 @@ export function matches(block, query, context = {}) {
     if (query.line < block.startLine || query.line > block.endLine) return false;
   }
 
+  const wantsKind =
+    (query.kind && query.kind.length > 0) ||
+    (query.allKinds && query.allKinds.length > 0) ||
+    (query.notKind && query.notKind.length > 0);
+  const wantsScope =
+    (query.in && query.in.length > 0) ||
+    query.depth !== undefined ||
+    query.minDepth !== undefined ||
+    query.maxDepth !== undefined ||
+    query.topLevel !== undefined ||
+    query.nested !== undefined;
+  const wantsName = Boolean(query.name);
+  const wantsModifier = Boolean(query.modifier && query.modifier.length > 0);
+
+  // The declaration is only read once, and only when a filter needs it.
+  let kinds = null;
+  const getKinds = () => {
+    if (kinds === null) kinds = kindsOf(block, context.source).map((entry) => entry.toLowerCase());
+    return kinds;
+  };
+
   if (query.kind && query.kind.length > 0) {
-    const kinds = kindsOf(block, context.source).map((entry) => entry.toLowerCase());
-    if (!query.kind.some((entry) => kinds.includes(entry.toLowerCase()))) return false;
+    const wanted = normalizeKinds(query.kind);
+    const actual = getKinds();
+    if (!wanted.some((entry) => actual.includes(entry))) return false;
+  }
+
+  if (query.allKinds && query.allKinds.length > 0) {
+    const wanted = normalizeKinds(query.allKinds);
+    const actual = getKinds();
+    if (!wanted.every((entry) => actual.includes(entry))) return false;
+  }
+
+  if (query.notKind && query.notKind.length > 0) {
+    const unwanted = normalizeKinds(query.notKind);
+    const actual = getKinds();
+    if (unwanted.some((entry) => actual.includes(entry))) return false;
+  }
+
+  if (wantsScope || wantsName || wantsModifier) {
+    if (!context.source) return false;
+    const scope = scopeOf(block, context.source);
+    const depth = scope.length;
+
+    if (query.in && query.in.length > 0) {
+      const names = scope.map((frame) => frame.name.toLowerCase());
+      const hit = query.in.some((entry) => {
+        const needle = entry.toLowerCase();
+        return names.some((name) => name === needle || name.includes(needle));
+      });
+      if (!hit) return false;
+    }
+
+    if (query.depth !== undefined && depth !== query.depth) return false;
+    if (query.minDepth !== undefined && depth < query.minDepth) return false;
+    if (query.maxDepth !== undefined && depth > query.maxDepth) return false;
+    if (query.topLevel === true && depth !== 0) return false;
+    if (query.topLevel === false && depth === 0) return false;
+    if (query.nested === true && depth === 0) return false;
+    if (query.nested === false && depth > 0) return false;
+
+    if (wantsName || wantsModifier) {
+      const { text } = readDeclaration(context.source, block.end);
+      if (wantsName && !matchesName(declarationName(text), query.name)) return false;
+
+      if (wantsModifier) {
+        const modifiers = declarationModifiers(text);
+        const wanted = query.modifier.map((entry) => entry.toLowerCase());
+        if (!wanted.every((entry) => modifiers.includes(entry))) return false;
+      }
+    }
   }
 
   if (query.noTags && block.tags.length > 0) return false;
@@ -202,6 +354,89 @@ export function matches(block, query, context = {}) {
   }
 
   return true;
+}
+
+/**
+ * Tests a bare declaration (not a JSDoc block) against a query.
+ *
+ * `coverage` and `templates` work on declarations, not on blocks, so they need
+ * the same vocabulary without a `JsdocBlock` to read from. Every filter that
+ * only makes sense for a block (`--tag`, `--since`, `--text`, ...) is ignored,
+ * which lets the same command line drive every command.
+ *
+ * @param {import('./coverage.mjs').Declaration} declaration
+ * @param {Query} query
+ * @param {{ file?: string }} [context]
+ * @returns {boolean}
+ * @since — v1.30.7
+ */
+export function matchesDeclaration(declaration, query, context = {}) {
+  const file = context.file || '';
+
+  if (query.file && !file.toLowerCase().includes(query.file.toLowerCase())) return false;
+
+  if (query.line !== undefined && query.line !== null) {
+    if (query.line !== declaration.line) return false;
+  }
+
+  const kinds = [String(declaration.kind || 'unknown').toLowerCase()];
+
+  if (query.kind && query.kind.length > 0) {
+    const wanted = normalizeKinds(query.kind);
+    if (!wanted.some((entry) => kinds.includes(entry))) return false;
+  }
+
+  if (query.allKinds && query.allKinds.length > 0) {
+    const wanted = normalizeKinds(query.allKinds);
+    if (!wanted.every((entry) => kinds.includes(entry))) return false;
+  }
+
+  if (query.notKind && query.notKind.length > 0) {
+    const unwanted = normalizeKinds(query.notKind);
+    if (unwanted.some((entry) => kinds.includes(entry))) return false;
+  }
+
+  if (query.name && !matchesName(declaration.name || '', query.name)) return false;
+
+  if (query.in && query.in.length > 0) {
+    const owner = String(declaration.parent || '').toLowerCase();
+    const hit = query.in.some((entry) => {
+      const needle = entry.toLowerCase();
+      return owner !== '' && (owner === needle || owner.includes(needle));
+    });
+    if (!hit) return false;
+  }
+
+  if (query.modifier && query.modifier.length > 0) {
+    const modifiers = (declaration.modifiers || []).map((entry) => entry.toLowerCase());
+    const wanted = query.modifier.map((entry) => entry.toLowerCase());
+    if (!wanted.every((entry) => modifiers.includes(entry))) return false;
+  }
+
+  const depth = declaration.depth || 0;
+  if (query.depth !== undefined && depth !== query.depth) return false;
+  if (query.minDepth !== undefined && depth < query.minDepth) return false;
+  if (query.maxDepth !== undefined && depth > query.maxDepth) return false;
+  if (query.topLevel === true && depth !== 0) return false;
+  if (query.topLevel === false && depth === 0) return false;
+  if (query.nested === true && depth === 0) return false;
+  if (query.nested === false && depth > 0) return false;
+
+  return true;
+}
+
+/**
+ * Filters a list of declarations, keeping only the ones that match.
+ *
+ * @param {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} entries
+ * @param {Query} query
+ * @returns {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>}
+ * @since — v1.30.7
+ */
+export function filterDeclarations(entries, query) {
+  return entries.filter((entry) =>
+    matchesDeclaration(entry.declaration, query, { file: entry.file }),
+  );
 }
 
 /**

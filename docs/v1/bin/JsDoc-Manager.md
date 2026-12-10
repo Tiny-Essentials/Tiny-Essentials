@@ -81,6 +81,20 @@ npx tiny-jsdoc src list --kind function
 npx tiny-jsdoc src list --kind class --kind typedef
 npx tiny-jsdoc src list --kind method,get,set
 
+# Negation and intersection
+npx tiny-jsdoc src list --not-kind function
+npx tiny-jsdoc src list --all-kinds function,const
+
+# Where the block lives
+npx tiny-jsdoc src list --in TinyRouter
+npx tiny-jsdoc src list --top-level
+npx tiny-jsdoc src list --nested --depth 2
+
+# What the declaration is called and which modifiers it carries
+npx tiny-jsdoc src list --name render
+npx tiny-jsdoc src list --name '/^_/'
+npx tiny-jsdoc src list --modifier async --kind function
+
 # A regular expression over the raw block
 npx tiny-jsdoc src list --regex 'TODO|FIXME'
 
@@ -104,10 +118,10 @@ npx tiny-jsdoc src list --kind method,get,set    # comma separated
 npx tiny-jsdoc src list --kind class --kind typedef  # or repeated
 ```
 
-The kind is read from the first meaningful line after the block (blank lines, `//`
-comments and decorators are skipped), so it works on the declaration and not on the tag
-list. A block that carries `@typedef`, `@callback` or `@interface` is always `typedef`,
-because it has no declaration to inspect.
+The kind is read from the declaration after the block (blank lines, `//` comments and
+decorators are skipped), so it works on the declaration and not on the tag list. A block
+that carries `@typedef`, `@callback` or `@interface` is always `typedef`, because it has
+no declaration to inspect.
 
 A declaration can have **more than one kind**, and `--kind` matches any of them. This is
 what makes `--kind function` find the arrow functions and `--kind const` find every
@@ -129,22 +143,126 @@ npx tiny-jsdoc src list --kind function   # arrow and fn, but not `plain`
 npx tiny-jsdoc src list --kind const      # arrow and plain, but not `fn`
 ```
 
-| Kind       | Matches                                                             |
-| :--------- | :------------------------------------------------------------------ |
-| `class`    | `class A {}`, `const A = class {}`                                  |
-| `function` | `function a() {}`, `const a = () => {}`, `const a = function () {}` |
-| `method`   | `a() {}` inside a class                                             |
-| `get`      | `get a() {}` inside a class                                         |
-| `set`      | `set a(v) {}` inside a class                                        |
-| `field`    | `a = 1;` inside a class                                             |
-| `const`    | `const a = 1;`                                                      |
-| `let`      | `let a = 1;`                                                        |
-| `var`      | `var a = 1;`                                                        |
-| `typedef`  | a block with `@typedef`, `@callback` or `@interface`                |
-| `unknown`  | anything the classifier does not recognise                          |
+| Kind          | Matches                                                             |
+| :------------ | :------------------------------------------------------------------ |
+| `class`       | `class A {}`, `const A = class {}`                                  |
+| `function`    | `function a() {}`, `const a = () => {}`, `const a = function () {}` |
+| `method`      | `a() {}` inside a class or object literal                           |
+| `constructor` | `constructor() {}` inside a class                                   |
+| `get`         | `get a() {}` inside a class                                         |
+| `set`         | `set a(v) {}` inside a class                                        |
+| `field`       | `a = 1;` inside a class                                             |
+| `static`      | `static { ... }` inside a class                                     |
+| `const`       | `const a = 1;`                                                      |
+| `let`         | `let a = 1;`                                                        |
+| `var`         | `var a = 1;`                                                        |
+| `typedef`     | a block with `@typedef`, `@callback` or `@interface`                |
+| `unknown`     | anything the classifier does not recognise                          |
 
-The same information is available from the API: `kindsOf(block, source)` returns every
-kind (most specific first) and `kindOf(block, source)` returns the first one.
+A declaration that spans several lines is joined before it is classified, so
+`export const handler =` on one line and `() => {}` on the next is still a `function`.
+
+#### Combining the kind filters
+
+| Flag                | Meaning                                                   |
+| :------------------ | :-------------------------------------------------------- |
+| `--kind <kind>`     | The declaration has **at least one** of these kinds (OR). |
+| `--all-kinds <k>`   | The declaration has **every** one of these kinds (AND).   |
+| `--not-kind <kind>` | The declaration has **none** of these kinds.              |
+
+```bash
+npx tiny-jsdoc src list --kind function --not-kind const  # named functions only
+npx tiny-jsdoc src list --all-kinds function,const        # arrow functions only
+```
+
+Every kind accepts the aliases `fn`, `func`, `ctor`, `getter`, `setter`, `property`,
+`constant` and `type`, and is case insensitive. `tiny-jsdoc --list-kinds` prints the
+canonical list.
+
+### Filtering by scope
+
+The scope filters answer _where_ the block lives, which is what makes it possible to look
+inside a single class:
+
+```bash
+npx tiny-jsdoc src list --in TinyRouter        # any block nested in TinyRouter
+npx tiny-jsdoc src list --in TinyRouter --kind method
+npx tiny-jsdoc src list --top-level            # not nested in anything
+npx tiny-jsdoc src list --nested               # nested at least one level
+npx tiny-jsdoc src list --depth 1              # exactly one level deep
+npx tiny-jsdoc src list --min-depth 2          # two levels or more
+npx tiny-jsdoc src list --max-depth 1          # at most one level
+```
+
+`--in` matches the name of any enclosing class, function or object literal, so
+`--in Widget --kind method` is the list of the methods of `Widget`.
+
+### Filtering by name and modifier
+
+```bash
+npx tiny-jsdoc src list --name render          # substring, case insensitive
+npx tiny-jsdoc src list --name '/^_/'          # /regex/ syntax
+npx tiny-jsdoc src list --modifier async       # async declarations
+npx tiny-jsdoc src list --modifier export --kind class
+```
+
+The known modifiers are `export`, `default`, `async`, `static`, `get`, `set`, `generator`,
+`private`, `readonly`, `abstract` and `override`.
+
+### The JSON output
+
+`--json` reports everything the filters know about a block:
+
+```json
+{
+  "file": "src/Widget.mjs",
+  "line": 12,
+  "endLine": 18,
+  "kind": "method",
+  "kinds": ["method"],
+  "name": "render",
+  "parent": "Widget",
+  "parentKind": "class",
+  "depth": 1,
+  "scope": [{ "type": "class", "name": "Widget" }],
+  "description": "Renders the widget.",
+  "tags": []
+}
+```
+
+### Every command speaks the same query language
+
+The filters are not a feature of `list`: every command that walks the tree accepts the
+same flags, so a query you build once works everywhere.
+
+```bash
+# Which functions are still undocumented inside the router?
+npx tiny-jsdoc src coverage --in TinyRouter --kind function
+
+# The same question, but only the methods of the class
+npx tiny-jsdoc src coverage --in TinyRouter --kind method --check
+
+# Are there unused @template parameters in the new code only?
+npx tiny-jsdoc src templates --name '/^_/'
+
+# Document every function that has no block yet
+npx tiny-jsdoc src add --kind function --description 'TODO' --fix
+```
+
+| Command     | Honours the query | Notes                                                       |
+| :---------- | :---------------- | :---------------------------------------------------------- |
+| `list`      | ✅                | The reference implementation.                               |
+| `search`    | ✅                | `list` with a positional `--text`.                          |
+| `tags`      | ✅                | Counts the tags of the selected blocks.                     |
+| `coverage`  | ✅                | The summary is computed over the selection.                 |
+| `templates` | ✅                | Only the selected blocks are inspected.                     |
+| `edit`      | ✅                | Only the selected blocks are rewritten.                     |
+| `remove`    | ✅                | Only the selected blocks are removed.                       |
+| `add`       | ✅                | Without `--line`, documents every declaration that matches. |
+
+Because `coverage` and `templates` work on declarations instead of blocks, the filters
+that only make sense for a block (`--tag`, `--since`, `--text`, `--regex`, `--empty`,
+`--no-tags`, `--tag-value`) are ignored there instead of failing.
 
 ### Filtering by version
 

@@ -495,10 +495,7 @@ class TinyPkgExportValidator {
       error instanceof Error && 'command' in error ? error.command : 'unknown',
     );
 
-    throw new AggregateError(
-      errors,
-      `${errors.length} command(s) failed: ${failed.join(', ')}`,
-    );
+    throw new AggregateError(errors, `${errors.length} command(s) failed: ${failed.join(', ')}`);
   }
 
   /**

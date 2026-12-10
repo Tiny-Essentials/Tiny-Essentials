@@ -44,11 +44,14 @@ import {
   classifyDeclarationKinds,
   classifyLine,
   classifyLineKinds,
+  clearScopeCache,
   collectDeclarations,
   compareVersions,
   createColors,
+  describeDeclaration,
   display,
   escapeRegExp,
+  filterDeclarations,
   filterFiles,
   findBlocks,
   formatMatches,
@@ -60,10 +63,14 @@ import {
   isTemplateUsed,
   kindOf,
   kindsOf,
+  nameOf,
+  normalizeKind,
+  scopeOf,
   lineRange,
   load,
   location,
   matches,
+  matchesDeclaration,
   parseBlock,
   parseExtensions,
   parseFile,
@@ -72,6 +79,7 @@ import {
   parseTagFilters,
   parseVersion,
   progressBar,
+  readDeclaration,
   removeBlock,
   removeTemplate,
   renameTemplates,
@@ -572,6 +580,268 @@ export default async function runTests() {
     );
 
     // ---------------------------------------------------------------------
+    // scope.mjs + the scope aware filters
+    // ---------------------------------------------------------------------
+    section('scope', '🧭');
+
+    const scopeSource = [
+      '/** Top. */',
+      'export function top() {}',
+      '',
+      '/** A widget. */',
+      'export class Widget {',
+      '  /** Build. */',
+      '  constructor() {}',
+      '',
+      '  /** Render. */',
+      '  render() {',
+      '    /** Nested. */',
+      '    const inner = () => {};',
+      '  }',
+      '',
+      '  /** A getter. */',
+      '  get value() {',
+      '    return 1;',
+      '  }',
+      '',
+      '  /** A field. */',
+      '  count = 0;',
+      '}',
+      '',
+      '/** A plain const. */',
+      'export const plain = 1;',
+      '',
+    ].join('\n');
+
+    const scopeFile = parseFile('/p/scope.mjs', scopeSource);
+    const sq = (query) => filterFiles([scopeFile], query).length;
+
+    t.equal(sq({}), 8, 'scope: every block is returned without a query');
+    t.equal(sq({ kind: ['method'] }), 1, 'scope: kind method');
+    t.equal(sq({ kind: ['constructor'] }), 1, 'scope: kind constructor');
+    t.equal(sq({ kind: ['get'] }), 1, 'scope: kind get');
+    t.equal(sq({ kind: ['field'] }), 1, 'scope: kind field');
+    t.equal(sq({ kind: ['class'] }), 1, 'scope: kind class');
+
+    // `--not-kind` is the complement of `--kind`.
+    t.equal(sq({ notKind: ['method'] }), 7, 'scope: notKind drops the methods');
+    t.equal(
+      sq({ kind: ['method'] }) + sq({ notKind: ['method'] }),
+      8,
+      'scope: kind and notKind partition the result',
+    );
+
+    // `--all-kinds` is an AND, `--kind` is an OR.
+    t.equal(sq({ allKinds: ['function', 'const'] }), 1, 'scope: allKinds needs every kind');
+    t.equal(sq({ allKinds: ['function', 'class'] }), 0, 'scope: allKinds rejects a partial match');
+
+    // Scope aware filters.
+    t.equal(sq({ in: ['Widget'] }), 5, 'scope: --in keeps the members of the class');
+    t.equal(sq({ in: ['widget'] }), 5, 'scope: --in is case insensitive');
+    t.equal(sq({ in: ['Nope'] }), 0, 'scope: --in rejects an unknown owner');
+    t.equal(sq({ topLevel: true }), 3, 'scope: --top-level keeps the root blocks');
+    t.equal(sq({ nested: true }), 5, 'scope: --nested keeps the nested blocks');
+    t.equal(sq({ depth: 0 }), 3, 'scope: --depth 0 is the top level');
+    t.equal(sq({ depth: 1 }), 4, 'scope: --depth 1 is one level deep');
+    t.equal(sq({ depth: 2 }), 1, 'scope: --depth 2 reaches the nested arrow');
+    t.equal(sq({ minDepth: 1 }), 5, 'scope: --min-depth');
+    t.equal(sq({ maxDepth: 0 }), 3, 'scope: --max-depth');
+
+    // Name and modifier filters.
+    t.equal(sq({ name: 'render' }), 1, 'scope: --name matches the declaration');
+    t.equal(sq({ name: 'RENDER' }), 1, 'scope: --name is case insensitive');
+    t.equal(sq({ name: '/^ren/' }), 1, 'scope: --name accepts a regex');
+    t.equal(sq({ name: 'zzz' }), 0, 'scope: --name rejects a miss');
+    t.equal(sq({ modifier: ['export'] }), 3, 'scope: --modifier export');
+    t.equal(sq({ modifier: ['export'], kind: ['class'] }), 1, 'scope: modifier combines with kind');
+
+    // The helpers are exported and agree with the filter.
+    const widgetBlock = scopeFile.blocks.find((block) => block.description === 'Render.');
+    t.deepEqual(
+      scopeOf(widgetBlock, scopeSource).map((frame) => frame.name),
+      ['Widget'],
+      'scopeOf returns the enclosing chain',
+    );
+    t.equal(nameOf(widgetBlock, scopeSource), 'render', 'nameOf reads the declaration name');
+    t.equal(normalizeKind('fn'), 'function', 'normalizeKind follows the aliases');
+    t.equal(normalizeKind('  METHOD '), 'method', 'normalizeKind trims and lowercases');
+    t.equal(normalizeKind('nope'), 'nope', 'normalizeKind keeps an unknown kind');
+
+    // A declaration that spans several lines is still classified correctly.
+    const multiLine = parseFile(
+      '/p/multi.mjs',
+      ['/** Multi. */', 'export const handler =', '  () => 1;', ''].join('\n'),
+    );
+    t.deepEqual(
+      kindsOf(multiLine.blocks[0], multiLine.source),
+      ['function', 'const'],
+      'a multi-line arrow keeps both kinds',
+    );
+    t.equal(
+      readDeclaration(multiLine.source, multiLine.blocks[0].end).text.includes('() => 1'),
+      true,
+      'readDeclaration joins the continuation lines',
+    );
+
+    const described = describeDeclaration(multiLine.source, multiLine.blocks[0].end);
+    t.equal(described.name, 'handler', 'describeDeclaration reads the name');
+    t.deepEqual(described.kinds, ['function', 'const'], 'describeDeclaration keeps the kinds');
+    t.equal(described.depth, 0, 'describeDeclaration reports the depth');
+    t.ok(described.modifiers.includes('export'), 'describeDeclaration reports the modifiers');
+
+    // The scope index is cached, so the same source is only walked once.
+    clearScopeCache();
+    t.equal(typeof clearScopeCache(), 'undefined', 'clearScopeCache is safe to call');
+
+    // ---------------------------------------------------------------------
+    // The query language is shared by every command
+    // ---------------------------------------------------------------------
+    section('shared query engine', '🔀');
+
+    const sharedSource = [
+      'export function undocumentedTop() {}',
+      '',
+      '/** Documented. */',
+      'export function documentedTop() {}',
+      '',
+      'export class Widget {',
+      '  /** Documented. */',
+      '  render() {}',
+      '',
+      '  hidden() {}',
+      '}',
+      '',
+    ].join('\n');
+
+    const sharedFile = parseFile('/p/shared.mjs', sharedSource);
+    const sharedDeclarations = collectDeclarations(sharedSource).map((declaration) => ({
+      file: '/p/shared.mjs',
+      declaration,
+    }));
+
+    // `collectDeclarations` now carries everything the filters need.
+    const hidden = sharedDeclarations.find((entry) => entry.declaration.name === 'hidden');
+    t.equal(hidden.declaration.depth, 1, 'declarations expose their depth');
+    t.equal(hidden.declaration.parentKind, 'class', 'declarations expose the parent kind');
+    t.deepEqual(hidden.declaration.modifiers, [], 'declarations expose their modifiers');
+    t.equal(
+      sharedDeclarations.find((entry) => entry.declaration.name === 'documentedTop').declaration
+        .modifiers[0],
+      'export',
+      'declarations expose the export modifier',
+    );
+
+    // `matchesDeclaration` mirrors `matches` for bare declarations.
+    t.equal(matchesDeclaration(hidden.declaration, {}), true, 'matchesDeclaration accepts all');
+    t.equal(matchesDeclaration(hidden.declaration, { kind: ['method'] }), true, 'declaration kind');
+    t.equal(
+      matchesDeclaration(hidden.declaration, { kind: ['class'] }),
+      false,
+      'declaration kind miss',
+    );
+    t.equal(
+      matchesDeclaration(hidden.declaration, { notKind: ['method'] }),
+      false,
+      'declaration notKind',
+    );
+    t.equal(matchesDeclaration(hidden.declaration, { name: 'hidd' }), true, 'declaration name');
+    t.equal(matchesDeclaration(hidden.declaration, { in: ['Widget'] }), true, 'declaration in');
+    t.equal(matchesDeclaration(hidden.declaration, { in: ['Nope'] }), false, 'declaration in miss');
+    t.equal(matchesDeclaration(hidden.declaration, { depth: 1 }), true, 'declaration depth');
+    t.equal(
+      matchesDeclaration(hidden.declaration, { topLevel: true }),
+      false,
+      'declaration topLevel',
+    );
+    t.equal(matchesDeclaration(hidden.declaration, { nested: true }), true, 'declaration nested');
+    t.equal(matchesDeclaration(hidden.declaration, { line: 10 }), true, 'declaration line hit');
+    t.equal(matchesDeclaration(hidden.declaration, { line: 1 }), false, 'declaration line miss');
+
+    // `filterDeclarations` keeps the same shape as `filterFiles`.
+    t.equal(filterDeclarations(sharedDeclarations, {}).length, 5, 'filterDeclarations keeps all');
+    t.equal(
+      filterDeclarations(sharedDeclarations, { kind: ['method'] }).length,
+      2,
+      'filterDeclarations by kind',
+    );
+    t.equal(
+      filterDeclarations(sharedDeclarations, { in: ['Widget'] }).length,
+      2,
+      'filterDeclarations by scope',
+    );
+
+    // The same query drives `coverage`.
+    const coverageFile = makeFile('shared-coverage.mjs', sharedSource);
+    const coverageOf = (args) =>
+      JSON.parse(cli([coverageFile, 'coverage', ...args, '--json'], dir).stdout);
+
+    t.equal(coverageOf([]).summary.total, 5, 'coverage counts every declaration');
+    t.equal(coverageOf(['--kind', 'method']).summary.total, 2, 'coverage honours --kind');
+    t.equal(coverageOf(['--in', 'Widget']).summary.total, 2, 'coverage honours --in');
+    t.equal(coverageOf(['--not-kind', 'method']).summary.total, 3, 'coverage honours --not-kind');
+    t.equal(coverageOf(['--top-level']).summary.total, 3, 'coverage honours --top-level');
+    t.equal(coverageOf(['--name', 'hidden']).summary.total, 1, 'coverage honours --name');
+    t.equal(
+      coverageOf(['--kind', 'method']).summary.missing,
+      1,
+      'coverage still reports the gap inside the selection',
+    );
+
+    // `templates` accepts the same filters.
+    const templateFile = makeFile(
+      'shared-templates.mjs',
+      [
+        'export class A {',
+        '  /**',
+        '   * @template T',
+        '   * @param {T} x',
+        '   */',
+        '  one(x) {}',
+        '}',
+        '',
+        'export class B {',
+        '  /**',
+        '   * @template U',
+        '   * @param {string} y',
+        '   */',
+        '  two(y) {}',
+        '}',
+        '',
+      ].join('\n'),
+    );
+
+    const templatesOf = (args) =>
+      JSON.parse(cli([templateFile, 'templates', ...args, '--json'], dir).stdout);
+    t.equal(templatesOf([]).length, 1, 'templates reports the unused template');
+    t.equal(templatesOf(['--in', 'A']).length, 0, 'templates honours --in');
+    t.equal(templatesOf(['--in', 'B']).length, 1, 'templates honours --in (other side)');
+    t.equal(templatesOf(['--name', 'one']).length, 0, 'templates honours --name');
+
+    // `add` accepts a query instead of `--line`.
+    const addQueryFile = makeFile(
+      'shared-add.mjs',
+      'export function a() {}\nexport function b() {}\n',
+    );
+    t.match(
+      cli([addQueryFile, 'add', '--kind', 'function', '--description', 'Doc', '--no-color'], dir)
+        .stdout,
+      /would add/,
+      'add accepts a query instead of --line',
+    );
+    t.doesNotMatch(read(addQueryFile), /Doc/, 'add without --fix does not write');
+    cli([addQueryFile, 'add', '--kind', 'function', '--description', 'Doc', '--fix'], dir);
+    t.equal(
+      (read(addQueryFile).match(/@?Doc/g) || []).length,
+      2,
+      'add --fix documents every match',
+    );
+    t.equal(
+      cli([addQueryFile, 'add', '--name', 'zzz', '--fix'], dir).code,
+      1,
+      'add fails when nothing matches',
+    );
+
+    // ---------------------------------------------------------------------
     // writer.mjs
     // ---------------------------------------------------------------------
     section('writer', '✍️');
@@ -1011,6 +1281,27 @@ export default async function runTests() {
       'class',
       'list --json reports the kind',
     );
+    t.equal(count(['--kind', 'method']), 0, '--kind method');
+    t.equal(count(['--not-kind', 'function']), 2, '--not-kind drops the functions');
+    t.equal(count(['--all-kinds', 'function,const']), 0, '--all-kinds needs every kind');
+    t.equal(count(['--in', 'Box']), 1, '--in keeps the members of the class');
+    t.equal(count(['--top-level']), 2, '--top-level');
+    t.equal(count(['--nested']), 1, '--nested');
+    t.equal(count(['--depth', '0']), 2, '--depth 0');
+    t.equal(count(['--name', 'greet']), 1, '--name');
+    t.equal(count(['--modifier', 'export']), 2, '--modifier');
+    t.match(cli(['--list-kinds'], dir).stdout, /^class$/m, '--list-kinds prints the known kinds');
+    t.equal(
+      JSON.parse(cli([sampleFile, 'list', '--kind', 'class', '--json'], dir).stdout)[0].name,
+      'Box',
+      'list --json reports the declaration name',
+    );
+    t.equal(
+      JSON.parse(cli([sampleFile, 'list', '--kind', 'get', '--json'], dir).stdout)[0].parent,
+      'Box',
+      'list --json reports the parent',
+    );
+
     const extDir = join(dir, 'ext-only');
     makeFile('ext-only/a.mjs', '/** A. */\nexport const a = 1;\n');
     makeFile('ext-only/b.js', '/** B. */\nexport const b = 1;\n');
@@ -1105,7 +1396,7 @@ export default async function runTests() {
     );
 
     const addTarget = makeFile('cli-add.mjs', 'export function target() {}\n');
-    t.equal(cli([addTarget, 'add'], dir).code, 2, 'add without --line exits with 2');
+    t.equal(cli([addTarget, 'add'], dir).code, 0, 'add without --line documents every match');
     cli(
       [
         addTarget,
@@ -1155,7 +1446,11 @@ export default async function runTests() {
     t.match(runCaptured(['--help']).stdout, /Usage: tiny-jsdoc/, 'run(--help) prints the usage');
     t.equal(runCaptured(['--version']).code, 0, 'run(--version) exits with 0');
     t.equal(runCaptured([join(dir, 'missing'), 'list']).code, 2, 'run(missing) exits with 2');
-    t.equal(runCaptured([sampleFile, 'add']).code, 2, 'run(add without --line) exits with 2');
+    t.equal(
+      runCaptured([sampleFile, 'add']).code,
+      0,
+      'run(add without --line) documents every match',
+    );
     t.equal(runCaptured([sampleFile, 'edit']).code, 2, 'run(edit without operations) exits with 2');
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -11,6 +11,7 @@
  */
 
 import { DECL, MEMBER } from './constants.mjs';
+import { declarationModifiers } from './declaration.mjs';
 
 /** Control flow keywords that look like a method call but are not one. */
 const KEYWORDS = new Set([
@@ -32,6 +33,10 @@ const KEYWORDS = new Set([
  * @property {number} line 1-based line of the declaration.
  * @property {string|null} parent Name of the class that owns the member.
  * @property {boolean} documented
+ * @property {string} [text] Source of the declaration, when known.
+ * @property {string[]} [modifiers] `export`, `async`, `static`, ...
+ * @property {number} [depth] Number of enclosing declarations.
+ * @property {string} [parentKind] Kind of the enclosing declaration.
  */
 
 /**
@@ -94,7 +99,7 @@ export function collectDeclarations(source, options = {}) {
   /** @type {Declaration[]} */
   const result = [];
 
-  /** @type {Array<{ name: string, depth: number }>} */
+  /** @type {Array<{ name: string, depth: number, kind: string }>} */
   const stack = [];
   let depth = 0;
 
@@ -120,6 +125,10 @@ export function collectDeclarations(source, options = {}) {
           line: index + 1,
           parent: null,
           documented: hasDocAbove(lines, index),
+          text: trimmed,
+          modifiers: declarationModifiers(trimmed),
+          depth: 0,
+          parentKind: '',
         });
       }
     } else if (members && stack.length > 0) {
@@ -131,12 +140,17 @@ export function collectDeclarations(source, options = {}) {
         const isConstructor = name === 'constructor';
 
         if ((terminator === '(' || terminator === '=') && !isConstructor && !KEYWORDS.has(name)) {
+          const owner = stack[stack.length - 1];
           result.push({
             name,
             kind: accessor || (terminator === '(' ? 'method' : 'field'),
             line: index + 1,
-            parent: stack[stack.length - 1].name,
+            parent: owner.name,
             documented: hasDocAbove(lines, index),
+            text: trimmed,
+            modifiers: declarationModifiers(trimmed),
+            depth: 1,
+            parentKind: owner.kind,
           });
         }
       }
@@ -147,7 +161,7 @@ export function collectDeclarations(source, options = {}) {
 
     if (opens > 0 && /\bclass\s+([A-Za-z_$][\w$]*)/.test(line)) {
       const name = line.match(/\bclass\s+([A-Za-z_$][\w$]*)/)[1];
-      stack.push({ name, depth });
+      stack.push({ name, depth, kind: 'class' });
     }
 
     depth += opens - closes;

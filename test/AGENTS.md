@@ -136,14 +136,14 @@ scripts are how a contributor runs one thing without waiting for 60 suites.
 
 These are real and currently accepted. Do not assume they are covered.
 
-| Gap                                                            | Consequence                                                                                     |
-| :------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
-| No coverage tooling                                            | Nothing measures which of the 200+ entrypoints are untested.                                     |
-| No CI step for `test/html/`                                    | The browser playground is manual (`npm run dev`).                                                 |
-| `test/index.cjs` and `test/index.js` only `console.log` the module | They prove the bundle _loads_, not that it works.                                            |
-| No `test:watch`                                                | Re-run the single suite instead.                                                                 |
-| `test/libs/MediaValidator.mjs` is not a suite                  | It is a manual CLI: `npm run test:mediavalidator <type> <file>`. It is not registered in `index.mjs`. |
-| `test/package.json` is a second install                        | `npm run dev` needs `npm --prefix test install` for `jquery`/`marked`. CI never runs it.          |
+| Gap                                                                | Consequence                                                                                           |
+| :----------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| No coverage tooling                                                | Nothing measures which of the 200+ entrypoints are untested.                                          |
+| No CI step for `test/html/`                                        | The browser playground is manual (`npm run dev`).                                                     |
+| `test/index.cjs` and `test/index.js` only `console.log` the module | They prove the bundle _loads_, not that it works.                                                     |
+| No `test:watch`                                                    | Re-run the single suite instead.                                                                      |
+| `test/libs/MediaValidator.mjs` is not a suite                      | It is a manual CLI: `npm run test:mediavalidator <type> <file>`. It is not registered in `index.mjs`. |
+| `test/package.json` is a second install                            | `npm run dev` needs `npm --prefix test install` for `jquery`/`marked`. CI never runs it.              |
 
 ## Boundaries
 

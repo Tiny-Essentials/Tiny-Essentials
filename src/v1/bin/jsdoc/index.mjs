@@ -26,18 +26,39 @@ export { default } from './api.mjs';
 export { findBlocks, parseBlock, parseFile, parseTag, tagValue, tagsOf } from './parser.mjs';
 
 // Query engine -------------------------------------------------------------
-export { filterFiles, isEmptyQuery, kindOf, kindsOf, matches, parseTagFilters } from './filter.mjs';
+export {
+  filterDeclarations,
+  filterFiles,
+  isEmptyQuery,
+  kindOf,
+  kindsOf,
+  matches,
+  matchesDeclaration,
+  nameOf,
+  normalizeKinds,
+  parseTagFilters,
+  scopeOf,
+} from './filter.mjs';
 
 // Declaration classifier ---------------------------------------------------
 export {
   DECLARATION_KINDS,
+  KIND_ALIASES,
   classifyDeclaration,
   classifyDeclarationKinds,
   classifyLine,
   classifyLineKinds,
+  declarationModifiers,
+  declarationName,
+  describeDeclaration,
   kindFromTags,
   nextDeclarationLine,
+  normalizeKind,
+  readDeclaration,
 } from './declaration.mjs';
+
+// Lexical scope ------------------------------------------------------------
+export { ScopeIndex, buildScopeIndex, clearScopeCache, getScopeIndex } from './scope.mjs';
 
 // Writer -------------------------------------------------------------------
 export {
