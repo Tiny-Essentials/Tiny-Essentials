@@ -15,8 +15,6 @@
  *
  * The tests never touch the repository: everything is written to a temporary
  * folder that is removed at the end.
- *
- * @since — v1.31.0
  */
 
 import { spawnSync } from 'node:child_process';

@@ -21,6 +21,12 @@
  *   --cwd <dir>       Folder to scan. Default: the current working directory.
  *   --src <dir>       Only scan this sub folder of --cwd.
  *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
+ *   --kind <kind>     Only symbols of this kind (repeatable, comma separated,
+ *                     aliases accepted: fn, ctor, getter, property, ...).
+ *   --not-kind <kind> Exclude this kind (repeatable).
+ *   --name <pattern>  Substring or /regex/ matched against the symbol name.
+ *   --in <name>       Only symbols nested in this scope.
+ *   --modifier <name> The symbol must carry this modifier.
  *   --dry-run         Report without writing anything.
  *   --quiet           Only print errors.
  *   --help, -h        Show this message.
@@ -35,6 +41,9 @@
 
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
+
+import { matchesQuery } from './shared/query.mjs';
+import { sinceTags } from './shared/symbols.mjs';
 
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.0.0';
@@ -79,7 +88,16 @@ function parseArgs(argv) {
   const flags = new Set();
   const values = new Map();
   const positional = [];
-  const withValue = new Set(['--cwd', '--src', '--ext']);
+  const withValue = new Set([
+    '--cwd',
+    '--src',
+    '--ext',
+    '--kind',
+    '--not-kind',
+    '--name',
+    '--in',
+    '--modifier',
+  ]);
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -131,7 +149,7 @@ function walk(dir, extensions, out = []) {
  * @param {string} source
  * @returns {{ source: string, removed: number }}
  */
-function removeSince(source) {
+function removeSince(source, shouldRemove = (/** @type {number} */ _line) => true) {
   const lines = source.split(EOL);
   const kept = [];
   let removed = 0;
@@ -142,6 +160,11 @@ function removeSince(source) {
 
   for (let i = 0; i < lines.length; i += 1) {
     if (!SINCE_LINE.test(lines[i])) {
+      kept.push(lines[i]);
+      continue;
+    }
+
+    if (!shouldRemove(i + 1)) {
       kept.push(lines[i]);
       continue;
     }
@@ -220,6 +243,45 @@ function main() {
     return 0;
   }
 
+  // The same query language as `tiny-jsdoc`, applied to the tags that are about
+  // to be removed.
+  const toList = (name) =>
+    (args.values.get(name) ?? '')
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+
+  const query = {
+    kind: toList('--kind'),
+    notKind: toList('--not-kind'),
+    name: args.values.get('--name'),
+    in: toList('--in'),
+    modifier: toList('--modifier'),
+  };
+
+  const hasQuery = Boolean(
+    query.kind.length ||
+    query.notKind.length ||
+    query.name ||
+    query.in.length ||
+    query.modifier.length,
+  );
+
+  /** @param {{ name: string, kind: string, parent: string | null, line: number }} symbol */
+  const keep = (symbol) =>
+    !hasQuery ||
+    matchesQuery(
+      {
+        name: symbol.name,
+        kind: symbol.kind,
+        line: symbol.line,
+        modifiers: [],
+        scope: symbol.parent ? [symbol.parent] : [],
+        depth: symbol.parent ? 1 : 0,
+      },
+      query,
+    );
+
   const dryRun = args.flags.has('--dry-run');
   const quiet = args.flags.has('--quiet');
   const log = (...values) => {
@@ -245,7 +307,14 @@ function main() {
     const source = readFileSync(file, 'utf8');
     const eol = source.includes('\r\n') ? '\r\n' : EOL;
     const normalized = eol === EOL ? source : source.split(eol).join(EOL);
-    const result = removeSince(normalized);
+    // Map every `@since` line to the symbol it documents, so the query can
+    // decide whether the tag is in scope.
+    const tags = hasQuery ? sinceTags(normalized) : [];
+    const allowed = new Set(
+      tags.filter((tag) => tag.symbol && keep(tag.symbol)).map((tag) => tag.line),
+    );
+
+    const result = removeSince(normalized, (line) => !hasQuery || allowed.has(line));
 
     if (result.removed === 0) continue;
 

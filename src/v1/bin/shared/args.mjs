@@ -39,7 +39,7 @@
  * @param {string[]} argv
  * @param {ParseOptions} [options]
  * @returns {ParsedArgs}
- * @since — v1.30.5
+ * @since — v1.30.3
  */
 export function parseArgs(argv, options = {}) {
   const valueFlags = new Set(options.valueFlags ?? []);
@@ -114,7 +114,7 @@ export function parseArgs(argv, options = {}) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {string|undefined}
- * @since — v1.30.5
+ * @since — v1.30.3
  */
 export function value(args, name) {
   const list = args.values.get(name);
@@ -127,7 +127,7 @@ export function value(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.3
  */
 export function values(args, name) {
   return args.values.get(name) ?? [];
@@ -139,7 +139,7 @@ export function values(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.3
  */
 export function has(args, name) {
   return args.flags.has(name);

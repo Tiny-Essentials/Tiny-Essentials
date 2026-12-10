@@ -26,6 +26,12 @@
  *                     static methods and get/set accessors, private (#name) included.
  *                     Class fields are ignored. Off by default so existing projects
  *                     keep passing while they are migrated.
+ *   --kind <kind>     Only symbols of this kind (repeatable, comma separated,
+ *                     aliases accepted: fn, ctor, getter, property, ...).
+ *   --not-kind <kind> Exclude this kind (repeatable).
+ *   --name <pattern>  Substring or /regex/ matched against the symbol name.
+ *   --in <name>       Only symbols nested in this scope.
+ *   --modifier <name> The symbol must carry this modifier.
  *   --fix             Insert the missing tags using the git history.
  *   --dry-run         With --fix, report without writing anything.
  *   --json            Print the report as JSON.
@@ -55,6 +61,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
+
+import { matchesQuery } from './shared/query.mjs';
 
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.2.1';
@@ -193,7 +201,16 @@ function parseArgs(argv) {
   const flags = new Set();
   const values = new Map();
   const positional = [];
-  const withValue = new Set(['--cwd', '--src', '--ext']);
+  const withValue = new Set([
+    '--cwd',
+    '--src',
+    '--ext',
+    '--kind',
+    '--not-kind',
+    '--name',
+    '--in',
+    '--modifier',
+  ]);
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -1130,6 +1147,45 @@ function main() {
   const dryRun = args.flags.has('--dry-run');
   const quiet = args.flags.has('--quiet');
   const members = args.flags.has('--members') || args.flags.has('--class-members');
+
+  // The same query language as `tiny-jsdoc`, applied to the symbols that are
+  // about to be reported or written.
+  const toList = (name) =>
+    (args.values.get(name) ?? '')
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+
+  const query = {
+    kind: toList('--kind'),
+    notKind: toList('--not-kind'),
+    name: args.values.get('--name'),
+    in: toList('--in'),
+    modifier: toList('--modifier'),
+  };
+
+  const hasQuery = Boolean(
+    query.kind.length ||
+    query.notKind.length ||
+    query.name ||
+    query.in.length ||
+    query.modifier.length,
+  );
+
+  /** @param {{ name: string, kind: string, parent: string | null, line: number }} symbol */
+  const keep = (symbol) =>
+    !hasQuery ||
+    matchesQuery(
+      {
+        name: symbol.name,
+        kind: symbol.kind,
+        line: symbol.line,
+        modifiers: [],
+        scope: symbol.parent ? [symbol.parent] : [],
+        depth: symbol.parent ? 1 : 0,
+      },
+      query,
+    );
   const log = (...values) => {
     if (!quiet) console.log(...values);
   };
@@ -1157,7 +1213,9 @@ function main() {
 
   for (const file of files) {
     for (const symbol of inspectFile(file, { members })) {
-      if (!symbol.hasSince) missing.push({ file, ...symbol });
+      if (symbol.hasSince) continue;
+      if (!keep(symbol)) continue;
+      missing.push({ file, ...symbol });
     }
   }
 
