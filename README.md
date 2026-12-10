@@ -96,13 +96,13 @@ one. Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
 
 ### 🧰 Other commands
 
-| Command                                           | What it does                                                    |
-| :------------------------------------------------ | :-------------------------------------------------------------- |
-| `npx tiny-verify-hash <referenceDir> <targetDir>` | Compares two folders file by file and shows where they diverge. |
-| `npx tiny-check-exports [dir]`                    | Fails when a path in `package.json#exports` does not exist.     |
-| `npx tiny-check-since [dir]`                      | Reports (or backfills) the `@since` tag of every public symbol. |
-| `npx tiny-remove-since [dir]`                     | Strips every `@since` tag, so the pipeline can be replayed.     |
-| `npx tiny-jsdoc [path...] <command>`              | Queries, edits and reports the JSDoc blocks of a tree.          |
+| Command                                           | What it does                                                     |
+| :------------------------------------------------ | :--------------------------------------------------------------- |
+| `npx tiny-verify-hash <referenceDir> <targetDir>` | Compares two folders file by file and shows where they diverge.  |
+| `npx tiny-check-exports [dir]`                    | Fails when a path in `package.json#exports` does not exist.      |
+| `npx tiny-check-since [dir]`                      | Reports (or backfills) the `@since` tag of every public symbol.  |
+| `npx tiny-remove-since [dir]`                     | Strips every `@since` tag, so the pipeline can be replayed.      |
+| `npx tiny-jsdoc [path...] <command>`              | Queries, edits and reports the JSDoc blocks of a tree.           |
 | `npx tiny-trace-usage <file...>`                  | Reports every file, import and external module a function needs. |
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-check-since`,
