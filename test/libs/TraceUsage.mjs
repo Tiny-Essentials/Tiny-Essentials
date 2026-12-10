@@ -6,7 +6,7 @@
  * exist and `2` when the command itself cannot run.
  */
 
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -25,6 +25,30 @@ const run = (args) =>
     execFile(process.execPath, [BIN, ...args], (error, stdout, stderr) => {
       resolveRun({ code: error ? (error.code ?? 1) : 0, stdout, stderr });
     });
+  });
+
+/**
+ * Runs the binary with its stdout connected to a reader that only starts after a
+ * short delay, the way `cmd | less` or a terminal over ssh behaves. The delay is
+ * what makes the pipe buffer fill up: a process that calls `process.exit()`
+ * before stdout is drained loses everything past the buffer (64 KiB on Linux),
+ * so the assertion below only passes when the entry point waits for the flush.
+ *
+ * @param {string[]} args - Arguments forwarded to the binary.
+ * @returns {Promise<{ code: number, bytes: number }>}
+ */
+const runSlowly = (args) =>
+  new Promise((resolveRun) => {
+    const command = [process.execPath, BIN, ...args].map((part) => `'${part}'`).join(' ');
+    const child = spawn('sh', ['-c', `${command} | (sleep 1; wc -c)`], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+
+    let output = '';
+    child.stdout.on('data', (chunk) => {
+      output += chunk;
+    });
+    child.on('close', (code) => resolveRun({ code, bytes: Number(output.trim()) || 0 }));
   });
 
 /**
@@ -335,6 +359,24 @@ const testTraceUsage = async () => {
     const quiet = await run([join(documented, 'd.mjs'), '--quiet']);
     t.equal(quiet.code, 0, '--quiet exits with 0');
     t.equal(quiet.stdout.trim(), '', '--quiet prints nothing');
+
+    // Regression: the entry point used to call `process.exit()`, which killed
+    // the process before a piped stdout was drained and truncated the report at
+    // the size of the pipe buffer (64 KiB here). The reader has to apply
+    // backpressure, otherwise the whole report fits in the socket buffer and the
+    // bug stays hidden.
+    section('trace-usage - large output', '📏');
+    const big = createProject({
+      'big.mjs': Array.from(
+        { length: 4000 },
+        (_, index) => `export function fn${index}() {\n  return ${index};\n}\n`,
+      ).join('\n'),
+    });
+    dirs.push(big);
+    const bigRun = await runSlowly([join(big, 'big.mjs'), '--only', 'files', '--no-color']);
+    t.equal(bigRun.code, 0, 'A large report exits with 0');
+    t.ok(bigRun.bytes > 65536, 'A report larger than the pipe buffer is not truncated');
+    t.ok(bigRun.bytes > 100000, 'The whole large report reaches a slow reader');
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }
