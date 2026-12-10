@@ -19,7 +19,7 @@ import { extname, join } from 'node:path';
 
 /**
  * Extensions scanned when the caller does not ask for a specific list.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const DEFAULT_EXTENSIONS = Object.freeze([
   '.mjs',
@@ -34,7 +34,7 @@ export const DEFAULT_EXTENSIONS = Object.freeze([
 
 /**
  * Folders that are never scanned, even when they are not ignored by git.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const SKIP_DIRECTORIES = Object.freeze(
   new Set([
@@ -60,7 +60,7 @@ export const SKIP_DIRECTORIES = Object.freeze(
  * @param {string|string[]|undefined} value Comma separated list or array.
  * @param {readonly string[]} [fallback] Used when `value` is empty.
  * @returns {Set<string>}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function parseExtensions(value, fallback = DEFAULT_EXTENSIONS) {
   const list = Array.isArray(value) ? value : String(value ?? '').split(',');
@@ -81,7 +81,7 @@ export function parseExtensions(value, fallback = DEFAULT_EXTENSIONS) {
  * @param {string[]} [out] Accumulator, used by the recursion.
  * @param {{ ignore?: RegExp[] }} [options] Extra paths to skip.
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function walk(dir, extensions, out = [], options = {}) {
   const allowed = extensions instanceof Set ? extensions : new Set(extensions);

@@ -65,7 +65,7 @@ function safeParse(file) {
  *   top-level declaration of the entry files is used.
  * @param {{ maxDepth?: number, extensions?: string[] }} [options]
  * @returns {TraceResult}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function trace(entryFiles, functionNames, options = {}) {
   const maxDepth = options.maxDepth ?? 200;

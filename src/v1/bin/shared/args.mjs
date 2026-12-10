@@ -151,7 +151,7 @@ export function has(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function list(args, name) {
   return values(args, name)

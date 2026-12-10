@@ -252,7 +252,7 @@ function findDeclarationEnd(tokens, index, source) {
  * @param {string} file Absolute path.
  * @param {string} [source] Content of the file, read from disk when omitted.
  * @returns {ParsedModule}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function parseModule(file, source = readFileSync(file, 'utf8')) {
   const tokens = tokenize(source);

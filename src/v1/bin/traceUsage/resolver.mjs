@@ -20,7 +20,7 @@ import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
 
 /**
  * Extensions tried when the specifier has none.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const RESOLVE_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.cts', '.ts', '.jsx', '.tsx'];
 
@@ -33,7 +33,7 @@ export const RESOLVE_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.cts', '.ts',
  *
  * @param {string[] | string | undefined} extensions
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function normalizeExtensions(extensions) {
   const list = (Array.isArray(extensions) ? extensions : [extensions])
@@ -78,7 +78,7 @@ function isDirectory(value) {
  *
  * @param {string} specifier
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function isBareSpecifier(specifier) {
   return !specifier.startsWith('.') && !isAbsolute(specifier) && !specifier.startsWith('node:');
@@ -89,7 +89,7 @@ export function isBareSpecifier(specifier) {
  *
  * @param {string} specifier
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function packageName(specifier) {
   const parts = specifier.split('/');
@@ -101,7 +101,7 @@ export function packageName(specifier) {
  *
  * @param {string} specifier
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function isBuiltin(specifier) {
   return specifier.startsWith('node:') || BUILTINS.has(specifier);
@@ -114,7 +114,7 @@ export function isBuiltin(specifier) {
  * @param {string} fromFile
  * @param {string[]} [extensions] Extensions tried when the specifier has none.
  * @returns {string | null} The absolute path or `null` when it cannot be found.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function resolveSpecifier(specifier, fromFile, extensions = RESOLVE_EXTENSIONS) {
   if (isBuiltin(specifier)) return null;
@@ -143,7 +143,7 @@ export function resolveSpecifier(specifier, fromFile, extensions = RESOLVE_EXTEN
  *
  * @param {string} file
  * @returns {string | null}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function findPackageJson(file) {
   let current = dirname(file);
@@ -163,7 +163,7 @@ export function findPackageJson(file) {
  *
  * @param {string} packageJson
  * @returns {string | null}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function readPackageName(packageJson) {
   try {
@@ -179,7 +179,7 @@ export function readPackageName(packageJson) {
  *
  * @param {string} file
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function isNodeModulePath(file) {
   return file.split(/[\\/]/).includes('node_modules');
@@ -202,7 +202,7 @@ export function isNodeModulePath(file) {
  * @param {string} fromFile
  * @param {string[]} [extensions] Extensions tried when the specifier has none.
  * @returns {ResolvedImport}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function describeSpecifier(specifier, fromFile, extensions = RESOLVE_EXTENSIONS) {
   if (isBuiltin(specifier)) {
@@ -244,7 +244,7 @@ export function describeSpecifier(specifier, fromFile, extensions = RESOLVE_EXTE
  *
  * @param {string} file
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function exists(file) {
   return existsSync(file);
@@ -255,7 +255,7 @@ export function exists(file) {
  *
  * @param {string} file
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function extensionOf(file) {
   return extname(file);

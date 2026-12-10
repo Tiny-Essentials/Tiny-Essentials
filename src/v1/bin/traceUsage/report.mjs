@@ -13,7 +13,7 @@ import { relative } from 'node:path';
 
 /**
  * Sections understood by `--only` and `--hide`.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const SECTIONS = ['files', 'counts', 'imports', 'externals', 'builtins', 'source'];
 
@@ -33,7 +33,7 @@ const COLORS = {
 /**
  * @param {boolean} enabled
  * @returns {(color: keyof typeof COLORS, value: string) => string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function createPainter(enabled) {
   return (color, value) => (enabled ? `${COLORS[color]}${value}${COLORS.reset}` : value);
@@ -52,7 +52,7 @@ function toDisplay(file, root) {
 /**
  * @param {string[]} sections
  * @returns {Set<string>}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function resolveSections(sections) {
   if (sections.length === 0) return new Set(SECTIONS);
@@ -107,7 +107,7 @@ function renderSource(node, paint) {
  *   showRanges?: boolean,
  * }} [options]
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function renderReport(result, root, options = {}) {
   const paint = createPainter(Boolean(options.color));
@@ -204,7 +204,7 @@ export function renderReport(result, root, options = {}) {
  * @param {import('./tracer.mjs').TraceResult} result
  * @param {string} root
  * @returns {unknown}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function toJson(result, root) {
   return {

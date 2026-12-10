@@ -58,7 +58,7 @@
 
 /**
  * Aliases accepted by `--kind`, so a query can use the name it thinks in.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const KIND_ALIASES = Object.freeze(
   new Map([
@@ -90,7 +90,7 @@ export const KIND_ALIASES = Object.freeze(
  *
  * @param {string} kind
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function normalizeKind(kind) {
   const value = String(kind ?? '')
@@ -105,7 +105,7 @@ export function normalizeKind(kind) {
  *
  * @param {string[]|undefined} kinds
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function normalizeKinds(kinds) {
   if (!kinds) return [];
@@ -121,7 +121,7 @@ export function normalizeKinds(kinds) {
  * @param {string} name
  * @param {string} pattern
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function matchesName(name, pattern) {
   if (!pattern) return true;
@@ -143,7 +143,7 @@ export function matchesName(name, pattern) {
  *
  * @param {Query} query
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function isEmptyQuery(query) {
   return Object.values(query).every(
@@ -162,7 +162,7 @@ export function isEmptyQuery(query) {
  * @param {QuerySubject} subject
  * @param {Query} query
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function matchesQuery(subject, query) {
   const kinds = (subject.kinds ?? [subject.kind ?? 'unknown']).map((kind) =>
@@ -250,7 +250,7 @@ export function matchesQuery(subject, query) {
  * @param {T[]} subjects
  * @param {Query} query
  * @returns {T[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function filterQuery(subjects, query) {
   return subjects.filter((subject) => matchesQuery(subject, query));

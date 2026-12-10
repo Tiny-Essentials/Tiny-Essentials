@@ -86,7 +86,7 @@ export function isGlob(value) {
  * Walks `dir` and returns every file with one of the given extensions.
  *
  * @type {typeof walkFiles}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const walk = walkFiles;
 

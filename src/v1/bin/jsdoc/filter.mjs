@@ -98,7 +98,7 @@ export function isEmptyQuery(query) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source] Full source of the file the block belongs to.
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function kindsOf(block, source) {
   const fromTags = kindFromTags(block);
@@ -113,7 +113,7 @@ export function kindsOf(block, source) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source] Full source of the file the block belongs to.
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function kindOf(block, source) {
   return kindsOf(block, source)[0];
@@ -125,7 +125,7 @@ export function kindOf(block, source) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source]
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function nameOf(block, source) {
   if (!source) return '';
@@ -138,7 +138,7 @@ export function nameOf(block, source) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source]
  * @returns {Array<{ type: string, name: string }>}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function scopeOf(block, source) {
   if (!source) return [];
@@ -170,7 +170,7 @@ export function parseTagFilters(values) {
  *
  * @param {string[]|undefined} kinds
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function normalizeKinds(kinds) {
   return sharedNormalizeKinds(kinds);
@@ -359,7 +359,7 @@ export function matches(block, query, context = {}) {
  * @param {Query} query
  * @param {{ file?: string }} [context]
  * @returns {boolean}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function matchesDeclaration(declaration, query, context = {}) {
   const file = context.file || '';
@@ -422,7 +422,7 @@ export function matchesDeclaration(declaration, query, context = {}) {
  * @param {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} entries
  * @param {Query} query
  * @returns {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function filterDeclarations(entries, query) {
   return entries.filter((entry) =>

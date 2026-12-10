@@ -18,7 +18,7 @@ offset and a 1-based line number. The two representations are cheap to build
  *
  * @param {string} source
  * @returns {number[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function computeLineStarts(source) {
   const starts = [0];
@@ -34,7 +34,7 @@ export function computeLineStarts(source) {
  * @param {number[]} starts Result of {@link computeLineStarts}.
  * @param {number} offset
  * @returns {number}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function lineOfOffset(starts, offset) {
   let low = 0;
@@ -54,7 +54,7 @@ export function lineOfOffset(starts, offset) {
  *
  * @param {string} source
  * @returns {(offset: number) => number}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function createLineLocator(source) {
   const starts = computeLineStarts(source);

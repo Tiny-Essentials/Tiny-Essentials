@@ -43,7 +43,7 @@ import { getScopeIndex } from './scope.mjs';
  * Every kind the classifier can return.
  *
  * @type {readonly string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const DECLARATION_KINDS = Object.freeze([
   'class',
@@ -65,7 +65,7 @@ export const DECLARATION_KINDS = Object.freeze([
  * Aliases accepted by `--kind`, so a query can use the name it thinks in.
  *
  * @type {Readonly<Record<string, string>>}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const KIND_ALIASES = Object.freeze({
   fn: 'function',
@@ -121,7 +121,7 @@ const FIELD_NAME = /^(?:static\s+)?(?:#?[A-Za-z_$][\w$]*|'[^']*'|"[^"]*"|\[[^\]]
  *
  * @param {string} kind
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function normalizeKind(kind) {
   const value = String(kind || '')
@@ -140,7 +140,7 @@ export function normalizeKind(kind) {
  * @param {string} source Full source of the file.
  * @param {number} end Offset just past the closing `*\/`.
  * @returns {string} The line with its original indentation, or `''` at the end of the file.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function nextDeclarationLine(source, end) {
   for (const raw of source.slice(end).split('\n')) {
@@ -195,7 +195,7 @@ function isComplete(text) {
  * @param {number} end Offset just past the closing `*\/`.
  * @param {number} [maxLines] How many lines to join at most.
  * @returns {{ text: string, line: string, offset: number }}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function readDeclaration(source, end, maxLines = 12) {
   const lines = source.slice(end).split('\n');
@@ -243,7 +243,7 @@ function assignedValue(text) {
  *
  * @param {string} text Declaration, without the leading indentation.
  * @returns {string}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function declarationName(text) {
   const value = String(text || '').trim();
@@ -273,7 +273,7 @@ export function declarationName(text) {
  *
  * @param {string} text Declaration, without the leading indentation.
  * @returns {string[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function declarationModifiers(text) {
   const value = String(text || '').trim();
@@ -305,7 +305,7 @@ export function declarationModifiers(text) {
  *
  * @param {string} line
  * @returns {string[]} One or more of {@link DECLARATION_KINDS}, most specific first.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function classifyLineKinds(line) {
   const text = String(line || '').trim();
@@ -354,7 +354,7 @@ export function classifyLineKinds(line) {
  *
  * @param {string} line
  * @returns {string} One of {@link DECLARATION_KINDS}.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function classifyLine(line) {
   return classifyLineKinds(line)[0];
@@ -366,7 +366,7 @@ export function classifyLine(line) {
  * @param {string} source Full source of the file.
  * @param {number} end Offset just past the closing `*\/`.
  * @returns {string[]} One or more of {@link DECLARATION_KINDS}, most specific first.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function classifyDeclarationKinds(source, end) {
   return classifyLineKinds(readDeclaration(source, end).text);
@@ -379,7 +379,7 @@ export function classifyDeclarationKinds(source, end) {
  * @param {string} source Full source of the file.
  * @param {number} end Offset just past the closing `*\/`.
  * @returns {string} One of {@link DECLARATION_KINDS}.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function classifyDeclaration(source, end) {
   return classifyDeclarationKinds(source, end)[0];
@@ -393,7 +393,7 @@ export function classifyDeclaration(source, end) {
  *
  * @param {{ tags: Array<{ tag: string }> }} block
  * @returns {string} `typedef` or an empty string.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function kindFromTags(block) {
   return block.tags.some((tag) => TYPE_TAGS.has(tag.tag.toLowerCase())) ? 'typedef' : '';
@@ -413,7 +413,7 @@ export function kindFromTags(block) {
  *   depth: number,
  *   text: string,
  * }}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function describeDeclaration(source, end) {
   const { text } = readDeclaration(source, end);

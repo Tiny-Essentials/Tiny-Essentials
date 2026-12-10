@@ -55,7 +55,7 @@ export function ruleOfThree(val1, val2, val3, inverse = false) {
  * @returns {number} The percentage increase as a decimal number (e.g., 21.01 for 21.01%).
  *
  * @throws {Error} Throws an Error if 'oldPrice' is equal to zero or less than zero, because division by zero is undefined.
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function calculatePercentageIncrease(oldPrice, newPrice) {
   if (typeof oldPrice !== 'number') throw new TypeError('The value oldPrice must be a number.');
@@ -92,7 +92,7 @@ export function calculatePercentageIncrease(oldPrice, newPrice) {
  *
  * @example
  * getPercentageOf(200, 15); // 30
- * @since — v1.1.0
+ * @since — v1.30.6
  */
 export function getPercentageOf(price, percentage) {
   if (typeof price !== 'number' || !Number.isFinite(price))
@@ -115,7 +115,7 @@ export function getPercentageOf(price, percentage) {
  *
  * @example
  * getPercentageOfTotal(5, 100); // 5
- * @since — v1.20.2
+ * @since — v1.30.6
  */
 export function getPercentageOfTotal(part, total) {
   if (typeof part !== 'number' || !Number.isFinite(part))

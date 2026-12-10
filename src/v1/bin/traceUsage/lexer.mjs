@@ -197,7 +197,7 @@ function skipExpression(source, start) {
  *
  * @param {string} source
  * @returns {Token[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export function tokenize(source) {
   /** @type {Token[]} */
@@ -314,7 +314,7 @@ export function tokenize(source) {
  *
  * @param {string} source
  * @returns {number[]}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const computeLineStarts = sharedComputeLineStarts;
 
@@ -324,6 +324,6 @@ export const computeLineStarts = sharedComputeLineStarts;
  * @param {number[]} starts
  * @param {number} offset
  * @returns {number}
- * @since — v1.30.5
+ * @since — v1.30.6
  */
 export const lineOfOffset = sharedLineOfOffset;
