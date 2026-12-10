@@ -54,6 +54,8 @@ import {
   genFibonacciSeq,
   getAge,
   getPercentage,
+  getPercentageOf,
+  getPercentageOfTotal,
   getSimplePerc,
   ruleOfThree,
 } from './simpleMath.mjs';
@@ -194,6 +196,8 @@ export {
   objType,
   ruleOfThree,
   getSimplePerc,
+  getPercentageOf,
+  getPercentageOfTotal,
   calculatePercentageIncrease,
   asyncReplace,
   getAge,

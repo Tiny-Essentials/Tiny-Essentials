@@ -82,18 +82,19 @@ export function calculatePercentageIncrease(oldPrice, newPrice) {
 
 /**
  * Calculates the actual value that corresponds to a percentage of a base number.
- * Unlike `getPercentage`, which tells how much something represents in percent,
- * this function tells how much a given percentage *is worth* in value.
+ *
+ * In other words: "how much is `percentage`% of `price`?".
+ * Use {@link getPercentageOfTotal} for the inverse question.
  *
  * @param {number} price - The base number to apply the percentage to.
  * @param {number} percentage - The percentage to calculate from the base.
  * @returns {number} The resulting value of the percentage.
  *
  * @example
- * getSimplePerc(200, 15); // 30
+ * getPercentageOf(200, 15); // 30
  * @since — v1.1.0
  */
-export function getSimplePerc(price, percentage) {
+export function getPercentageOf(price, percentage) {
   if (typeof price !== 'number' || !Number.isFinite(price))
     throw new TypeError('price must be a finite number.');
   if (typeof percentage !== 'number' || !Number.isFinite(percentage))
@@ -105,6 +106,47 @@ export function getSimplePerc(price, percentage) {
 /**
  * Calculates how much percent a partial value represents of the total value.
  *
+ * In other words: "how many percent is `part` of `total`?".
+ * Use {@link getPercentageOf} for the inverse question.
+ *
+ * @param {number} part - The partial value to compare.
+ * @param {number} total - The total or maximum value.
+ * @returns {number} The percentage that 'part' represents of 'total'.
+ *
+ * @example
+ * getPercentageOfTotal(5, 100); // 5
+ * @since — v1.20.2
+ */
+export function getPercentageOfTotal(part, total) {
+  if (typeof part !== 'number' || !Number.isFinite(part))
+    throw new TypeError('part must be a finite number.');
+  if (typeof total !== 'number' || !Number.isFinite(total))
+    throw new TypeError('total must be a finite number.');
+
+  if (total === 0) return 0;
+  return (part / total) * 100;
+}
+
+/**
+ * Calculates the actual value that corresponds to a percentage of a base number.
+ *
+ * @deprecated Use {@link getPercentageOf} instead.
+ * @param {number} price - The base number to apply the percentage to.
+ * @param {number} percentage - The percentage to calculate from the base.
+ * @returns {number} The resulting value of the percentage.
+ *
+ * @example
+ * getSimplePerc(200, 15); // 30
+ * @since — v1.1.0
+ */
+export function getSimplePerc(price, percentage) {
+  return getPercentageOf(price, percentage);
+}
+
+/**
+ * Calculates how much percent a partial value represents of the total value.
+ *
+ * @deprecated Use {@link getPercentageOfTotal} instead.
  * @param {number} part - The partial value to compare.
  * @param {number} total - The total or maximum value.
  * @returns {number} The percentage that 'part' represents of 'total'.
@@ -114,13 +156,7 @@ export function getSimplePerc(price, percentage) {
  * @since — v1.20.2
  */
 export function getPercentage(part, total) {
-  if (typeof part !== 'number' || !Number.isFinite(part))
-    throw new TypeError('part must be a finite number.');
-  if (typeof total !== 'number' || !Number.isFinite(total))
-    throw new TypeError('total must be a finite number.');
-
-  if (total === 0) return 0;
-  return (part / total) * 100;
+  return getPercentageOfTotal(part, total);
 }
 
 /**

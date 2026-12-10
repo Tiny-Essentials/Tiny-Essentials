@@ -18,6 +18,8 @@ import {
   ruleOfThree,
   getSimplePerc,
   getPercentage,
+  getPercentageOf,
+  getPercentageOfTotal,
   calculatePercentageIncrease,
   getAge,
   formatBytes,
@@ -48,18 +50,33 @@ const testSimpleMath = async () => {
   // Percentages
   // -------------------------------------------------------------------
   section('simpleMath - percentages', '💯');
-  t.equal(getSimplePerc(200, 15), 30, 'getSimplePerc returns the percentage value');
-  t.equal(getPercentage(5, 100), 5, 'getPercentage returns the ratio as a percent');
-  t.equal(getPercentage(1, 0), 0, 'getPercentage guards against division by zero');
-  t.throws(() => getSimplePerc('a', 1), 'getSimplePerc validates its input');
-  t.throws(() => getPercentage(1, 'a'), 'getPercentage validates its input');
+  t.equal(getPercentageOf(200, 15), 30, 'getPercentageOf returns the percentage value');
+  t.equal(getPercentageOfTotal(5, 100), 5, 'getPercentageOfTotal returns the ratio as a percent');
+  t.equal(getPercentageOfTotal(1, 0), 0, 'getPercentageOfTotal guards against division by zero');
+  t.throws(() => getPercentageOf('a', 1), 'getPercentageOf validates its input');
+  t.throws(() => getPercentageOfTotal(1, 'a'), 'getPercentageOfTotal validates its input');
+
+  // Deprecated aliases must keep delegating to the new names.
+  t.equal(getSimplePerc(200, 15), 30, 'getSimplePerc is a deprecated alias of getPercentageOf');
+  t.equal(getPercentage(5, 100), 5, 'getPercentage is a deprecated alias of getPercentageOfTotal');
+  t.equal(getPercentage(1, 0), 0, 'getPercentage keeps the division-by-zero guard');
+  t.throws(() => getSimplePerc('a', 1), 'getSimplePerc still validates its input');
+  t.throws(() => getPercentage(1, 'a'), 'getPercentage still validates its input');
   t.equal(
     calculatePercentageIncrease(100, 121.01),
     21.01,
     'calculatePercentageIncrease returns the increase percent',
   );
-  t.equal(calculatePercentageIncrease(200, 150), -25, 'calculatePercentageIncrease handles a decrease');
-  t.equal(calculatePercentageIncrease(50, 50), 0, 'calculatePercentageIncrease returns zero when equal');
+  t.equal(
+    calculatePercentageIncrease(200, 150),
+    -25,
+    'calculatePercentageIncrease handles a decrease',
+  );
+  t.equal(
+    calculatePercentageIncrease(50, 50),
+    0,
+    'calculatePercentageIncrease returns zero when equal',
+  );
   t.throws(
     () => calculatePercentageIncrease(0, 10),
     'calculatePercentageIncrease rejects a zero oldPrice',

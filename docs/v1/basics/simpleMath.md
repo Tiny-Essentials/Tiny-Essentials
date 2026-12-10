@@ -7,8 +7,8 @@ A collection of simple math utilities that make basic calculations a breeze.
 - [Overview](#overview)
 - [Functions](#functions)
   - [🔢 `ruleOfThree(val1, val2, val3, inverse)`](#-ruleofthreeval1-val2-val3-inverse)
-  - [💯 `getSimplePerc(price, percentage)`](#-getsimplepercprice-percentage)
-  - [📊 `getPercentage(part, total)`](#-getpercentagepart-total)
+  - [💯 `getPercentageOf(price, percentage)`](#-getpercentageofprice-percentage)
+  - [📊 `getPercentageOfTotal(part, total)`](#-getpercentageoftotalpart-total)
   - [📈 `calculatePercentageIncrease(oldPrice, newPrice)`](#-calculatepercentageincreaseoldprice-newprice)
   - [🎂 `getAge(timeData, now)`](#-getagetimedata-now)
   - [📦 `formatBytes(bytes, decimals, maxUnit)`](#-formatbytesbytes-decimals-maxunit)
@@ -54,12 +54,12 @@ ruleOfThree(2, 6, 3, true); // → 4
 
 ---
 
-### 💯 `getSimplePerc(price, percentage)`
+### 💯 `getPercentageOf(price, percentage)`
 
 **Calculates the actual value that corresponds to a percentage of a base number.**
 
-Unlike `getPercentage`, which tells how much something represents in percent,  
-this function tells how much a given percentage _is worth_ in actual value.
+In other words: _how much is `percentage`% of `price`?_  
+Use [`getPercentageOfTotal`](#-getpercentageoftotalpart-total) for the inverse question.
 
 - **`price`**: The base number to apply the percentage to.
 - **`percentage`**: The percentage to calculate from the base.
@@ -67,16 +67,17 @@ this function tells how much a given percentage _is worth_ in actual value.
 #### Example:
 
 ```js
-getSimplePerc(200, 15); // → 30
+getPercentageOf(200, 15); // → 30
 ```
 
 ---
 
-### 📊 `getPercentage(part, total)`
+### 📊 `getPercentageOfTotal(part, total)`
 
 **Calculates how much percent a partial value represents of the total value.**
 
-This function is useful when you want to know what fraction of the total a value is, in percentage form.
+In other words: _how many percent is `part` of `total`?_  
+Use [`getPercentageOf`](#-getpercentageofprice-percentage) for the inverse question.
 
 - **`part`**: The partial value to compare.
 - **`total`**: The total or maximum value.
@@ -84,7 +85,7 @@ This function is useful when you want to know what fraction of the total a value
 #### Example:
 
 ```js
-getPercentage(5, 100); // → 5
+getPercentageOfTotal(5, 100); // → 5
 ```
 
 ---
