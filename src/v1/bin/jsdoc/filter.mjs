@@ -18,6 +18,7 @@
  *   kind: ['function'],        // declaration the block documents
  *   empty: true,               // block has no description and no tags
  *   hasDescription: false,     // block has no description
+ *   line: 42,                  // block that contains this 1-based line
  * }
  *
  * `matches` is pure: it never touches the file system, which makes it trivial to
@@ -44,6 +45,7 @@ import { satisfies } from './version.mjs';
  * @property {string} [regex] Regular expression over the raw block.
  * @property {string} [file] Substring matched against the file path.
  * @property {string[]} [kind] Declaration the block documents (see `declaration.mjs`).
+ * @property {number} [line] Only the block that contains this 1-based line.
  * @property {boolean} [caseSensitive] Free text is case sensitive.
  */
 
@@ -126,6 +128,11 @@ export function matches(block, query, context = {}) {
   const file = context.file || '';
 
   if (query.file && !file.toLowerCase().includes(query.file.toLowerCase())) return false;
+
+  // `--line` targets a single block: the one whose range contains the line.
+  if (query.line !== undefined && query.line !== null) {
+    if (query.line < block.startLine || query.line > block.endLine) return false;
+  }
 
   if (query.kind && query.kind.length > 0) {
     const kinds = kindsOf(block, context.source).map((entry) => entry.toLowerCase());

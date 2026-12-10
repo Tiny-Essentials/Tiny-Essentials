@@ -123,6 +123,10 @@ function printHelp() {
   const body = (match ? match[1] : '')
     .split('\n')
     .map((line) => line.replace(/^ \* ?/, ''))
+    // The block is a real JSDoc comment, so the help has to drop the tags that
+    // document the file itself instead of the command line.
+    .filter((line) => !line.startsWith('@version'))
+    .map((line) => line.replace(/^@fileoverview\s?/, ''))
     .join('\n')
     .trim();
   console.log(body);

@@ -1091,6 +1091,19 @@ export default async function runTests() {
     cli([sortTarget, 'edit', '--text', 'Sortable', '--sort', '--fix'], dir);
     t.match(read(sortTarget), /@param[\s\S]*@since/, 'edit --sort reorders the tags');
 
+    // `--line` must narrow the selection to the block that contains the line.
+    const lineTarget = makeFile(
+      'cli-line.mjs',
+      '/**\n * First.\n */\nexport function first() {}\n\n/**\n * Second.\n */\nexport function second() {}\n',
+    );
+    cli([lineTarget, 'edit', '--line', '2', '--add-tag', 'author=Jane', '--fix'], dir);
+    t.match(read(lineTarget), /First\.[\s\S]*@author Jane/, '--line edits the block it points at');
+    t.doesNotMatch(
+      read(lineTarget).split('Second.')[1],
+      /@author/,
+      '--line leaves the other blocks untouched',
+    );
+
     const addTarget = makeFile('cli-add.mjs', 'export function target() {}\n');
     t.equal(cli([addTarget, 'add'], dir).code, 2, 'add without --line exits with 2');
     cli(

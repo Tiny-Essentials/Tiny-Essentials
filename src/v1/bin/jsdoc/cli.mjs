@@ -245,6 +245,10 @@ function buildQuery(args, positionalText) {
   const kinds = kind.map((entry) => entry.trim()).filter(Boolean);
   if (kinds.length > 0) query.kind = kinds;
 
+  // `--line` narrows the selection to the single block that contains the line.
+  const line = Number(value(args, '--line'));
+  if (Number.isFinite(line) && line > 0) query.line = line;
+
   return query;
 }
 
