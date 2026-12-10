@@ -37,6 +37,11 @@ belong to any release yet receives the version being prepared, exactly like a to
 | `--src <dir>`     | Only scan this sub folder of `--cwd`.                                                                                                                      |
 | `--ext <list>`    | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.                                                                                        |
 | `--members`       | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Class fields are ignored. |
+| `--kind <kind>`   | Only symbols of this kind. Repeatable, comma separated, aliases accepted.                                                                                  |
+| `--not-kind <k>`  | Exclude this kind. Repeatable.                                                                                                                             |
+| `--name <pat>`    | Substring or `/regex/` matched against the symbol name.                                                                                                    |
+| `--in <name>`     | Only symbols nested in this scope.                                                                                                                         |
+| `--modifier <m>`  | The symbol must carry this modifier (`export`, `async`, `static`, ...).                                                                                    |
 | `--fix`           | Insert the missing tags using the git history.                                                                                                             |
 | `--dry-run`       | With `--fix`, report without writing anything.                                                                                                             |
 | `--json`          | Print the report as JSON.                                                                                                                                  |
@@ -44,6 +49,22 @@ belong to any release yet receives the version being prepared, exactly like a to
 | `--no-color`      | Disable ANSI colors.                                                                                                                                       |
 | `--help`, `-h`    | Show the help message.                                                                                                                                     |
 | `--version`, `-v` | Show the version of the command.                                                                                                                           |
+
+## Filtering the symbols
+
+`--kind`, `--not-kind`, `--name`, `--in` and `--modifier` accept the same query language as
+[`tiny-jsdoc`](./JsDoc-Manager.md), so a run can be scoped to one kind of symbol, one class or
+one name:
+
+```bash
+npx tiny-check-since src --kind class       # only classes
+npx tiny-check-since src --in TinyRouter    # only the members of a class
+npx tiny-check-since src --name '/^_/'      # only the private helpers
+npx tiny-check-since src --not-kind const   # everything but constants
+```
+
+`--kind` accepts the aliases `fn`, `func`, `ctor`, `getter`, `setter`, `property`, `constant`
+and `type`, and is case insensitive.
 
 ## Opting a symbol in or out
 

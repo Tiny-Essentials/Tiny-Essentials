@@ -40,6 +40,7 @@ ESM + CJS + `.d.mts` by `tsc` and bundled by Rollup/Webpack.
 │   └── v1/
 │       ├── index.mjs           # root barrel — re-exports the whole public API
 │       ├── bin/                # CLI entry points (see section 3.1)
+│       │   └── shared/         # helpers shared by the binaries (not published)
 │       ├── basics/             # pure helpers, no DOM, no Node APIs
 │       ├── regexp/             # regex builders and validators
 │       ├── fileManager/        # fs wrappers (normalFuncs / asyncFuncs)

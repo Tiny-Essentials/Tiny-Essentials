@@ -18,15 +18,30 @@ The folder defaults to the current working directory.
 
 ## Options
 
-| Option            | Description                                                         |
-| :---------------- | :------------------------------------------------------------------ |
-| `--cwd <dir>`     | Folder to scan. Default: the current working directory.             |
-| `--src <dir>`     | Only scan this sub folder of `--cwd`.                               |
-| `--ext <list>`    | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`. |
-| `--dry-run`       | Report without writing anything.                                    |
-| `--quiet`         | Only print errors.                                                  |
-| `--help`, `-h`    | Show the help message.                                              |
-| `--version`, `-v` | Show the version of the command.                                    |
+| Option            | Description                                                               |
+| :---------------- | :------------------------------------------------------------------------ |
+| `--cwd <dir>`     | Folder to scan. Default: the current working directory.                   |
+| `--src <dir>`     | Only scan this sub folder of `--cwd`.                                     |
+| `--ext <list>`    | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.       |
+| `--kind <kind>`   | Only symbols of this kind. Repeatable, comma separated, aliases accepted. |
+| `--not-kind <k>`  | Exclude this kind. Repeatable.                                            |
+| `--name <pat>`    | Substring or `/regex/` matched against the symbol name.                   |
+| `--in <name>`     | Only symbols nested in this scope.                                        |
+| `--modifier <m>`  | The symbol must carry this modifier.                                      |
+| `--dry-run`       | Report without writing anything.                                          |
+| `--quiet`         | Only print errors.                                                        |
+| `--help`, `-h`    | Show the help message.                                                    |
+| `--version`, `-v` | Show the version of the command.                                          |
+
+## Filtering the tags
+
+The same query language as [`tiny-jsdoc`](./JsDoc-Manager.md) selects which tags are removed, so a
+round trip can be scoped to one kind of symbol:
+
+```bash
+npx tiny-remove-since src --kind method   # wipe the methods only
+npx tiny-remove-since src --in Widget     # only the members of a class
+```
 
 ## Exit codes
 

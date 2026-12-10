@@ -43,6 +43,11 @@ When a chain reaches a package the path is rendered as `@node_modules/module-nam
 | `--only <list>`    | Comma separated sections to print. Default: all. Values: `files`, `counts`, `imports`, `externals`, `builtins`.      |
 | `--hide <list>`    | Comma separated sections to hide.                                                                                    |
 | `--ext <list>`     | Extensions tried when an import has no extension. Comma separated. Default: `.mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx`. |
+| `--kind <kind>`    | Only declarations of this kind. Repeatable, comma separated, aliases accepted.                                       |
+| `--not-kind <k>`   | Exclude this kind. Repeatable.                                                                                       |
+| `--name <pat>`     | Substring or `/regex/` matched against the declaration name.                                                         |
+| `--in <name>`      | Only declarations nested in this scope.                                                                              |
+| `--modifier <m>`   | The declaration must carry this modifier.                                                                            |
 | `--source`         | Also print the source of every detected item. Off by default.                                                        |
 | `--no-ranges`      | Do not print the line range of each declaration.                                                                     |
 | `--json`           | Print the report as JSON.                                                                                            |
@@ -51,6 +56,17 @@ When a chain reaches a package the path is rendered as `@node_modules/module-nam
 | `--cwd <dir>`      | Base folder of the report. Default: the current folder.                                                              |
 | `--help`, `-h`     | Show the help message.                                                                                               |
 | `--version`, `-v`  | Show the version of the command.                                                                                     |
+
+## Filtering the declarations
+
+`--kind`, `--not-kind`, `--name`, `--in` and `--modifier` accept the same query language as
+[`tiny-jsdoc`](./JsDoc-Manager.md). Files left without declarations are dropped from the report.
+
+```bash
+npx tiny-trace-usage src/index.mjs --kind function
+npx tiny-trace-usage src/index.mjs --kind class --name Router
+npx tiny-trace-usage src/index.mjs --not-kind const
+```
 
 ## Exit codes
 
