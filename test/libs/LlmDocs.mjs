@@ -135,6 +135,23 @@ const testLlmDocs = async () => {
     t.ok(!!checkSince, 'Describes tiny-check-since');
     t.ok(checkSince.usage.includes('[dir]'), 'Documents that the folder is optional');
     t.ok(!!api.bins['tiny-remove-since'], 'Describes tiny-remove-since');
+
+    const jsdoc = api.bins['tiny-jsdoc'];
+    t.ok(!!jsdoc, 'Describes tiny-jsdoc');
+    t.equal(jsdoc.docs, 'docs/v1/bin/JsDoc-Manager.md', 'Links the tiny-jsdoc page');
+    t.ok(jsdoc.usage.includes('tiny-jsdoc'), 'Exposes the tiny-jsdoc usage line');
+    t.ok(jsdoc.examples.length > 0, 'Documents tiny-jsdoc examples');
+
+    const traceUsage = api.bins['tiny-trace-usage'];
+    t.ok(!!traceUsage, 'Describes tiny-trace-usage');
+    t.equal(traceUsage.docs, 'docs/v1/bin/TraceUsage.md', 'Links the tiny-trace-usage page');
+    t.ok(traceUsage.usage.includes('tiny-trace-usage'), 'Exposes the tiny-trace-usage usage line');
+    t.ok(traceUsage.examples.length > 0, 'Documents tiny-trace-usage examples');
+
+    for (const name of ['tiny-jsdoc', 'tiny-trace-usage']) {
+      t.ok(llms.includes('`' + name + '`'), 'Names ' + name + ' in llms.txt');
+      t.ok(agents.includes('`' + name + '`'), 'Names ' + name + ' in AGENTS.md');
+    }
     t.ok(
       api.bins['tiny-verify-hash'].usage.includes('<referenceDir> <targetDir>'),
       'Requires both folders for tiny-verify-hash',

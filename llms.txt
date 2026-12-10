@@ -34,9 +34,12 @@ same checks run the same way locally and in CI.
   so the pipeline can be replayed. In this repository: `npm run remove-since`.
 - [`tiny-jsdoc`](./docs/v1/bin/JsDoc-Manager.md) `[path...] <command>`: queries, edits and
   reports the JSDoc blocks of a tree. In this repository: `npm run jsdoc -- <command>`.
+- [`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md) `<file...> [--function <name>]`: reports
+  every file, import and external module a function needs in order to run. In this
+  repository: `npm run trace-usage -- <file>`.
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-check-since`,
-`tiny-remove-since` and `tiny-jsdoc` default to the current directory.
+`tiny-remove-since`, `tiny-jsdoc` and `tiny-trace-usage` default to the current directory.
 
 ```bash
 # Consumer project
@@ -45,6 +48,7 @@ npx tiny-verify-hash ../clone/dist ./dist
 npx tiny-check-exports
 npx tiny-check-since --members
 npx tiny-jsdoc src coverage --check
+npx tiny-trace-usage src/index.mjs --function example1
 
 # Same commands inside this repository
 node TinyFork.mjs basics/array
@@ -52,6 +56,7 @@ npm run verify:hash -- ../clone/dist
 npm run check-exports
 npm run check-since
 npm run jsdoc -- src coverage --check
+npm run trace-usage -- src/index.mjs --function example1
 ```
 
 `npm test` runs `check-exports` and `check-since` for you, so a green suite means both

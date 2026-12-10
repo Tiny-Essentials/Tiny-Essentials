@@ -201,6 +201,32 @@ const CLI_METADATA = {
       },
     ],
   },
+  'tiny-trace-usage': {
+    summary: 'Report every file, import and external module a function needs in order to run.',
+    usage: 'npx tiny-trace-usage <file...> [--function <name>] [options]',
+    description:
+      'Walks the dependency graph of one or more JavaScript files and reports every internal file, ' +
+      'import, external package and Node builtin that takes part in the selected declarations. ' +
+      'The file is tokenized, never evaluated, and each module is parsed only once.',
+    audience:
+      'Useful in **any** JavaScript project. Applications use it to understand what a function ' +
+      'pulls in; libraries use it to prove that a helper is self contained before extracting it.',
+    docs: 'docs/v1/bin/TraceUsage.md',
+    examples: [
+      {
+        comment: 'Trace every function of a file',
+        command: 'npx tiny-trace-usage src/index.mjs',
+      },
+      {
+        comment: 'Trace a single function',
+        command: 'npx tiny-trace-usage src/index.mjs --function example1',
+      },
+      {
+        comment: 'Machine readable report',
+        command: 'npx tiny-trace-usage src/index.mjs --json',
+      },
+    ],
+  },
 };
 
 /**
