@@ -1,3 +1,11 @@
+// Pin the environment before any module under test is imported. Several
+// components format dates and numbers, so an unpinned TZ/locale makes the
+// suite pass locally and fail on CI (or the other way around).
+//
+// The assignment has to live in its own module: ES imports are hoisted, so
+// writing `process.env.TZ = ...` here would run *after* every import below.
+import './pinEnv.mjs';
+
 import TinyPkgExportValidator from '../src/v1/libs/tools/TinyPkgExportValidator.mjs';
 
 import testFolderManager from './fileManager/index.mjs';
@@ -61,72 +69,79 @@ import testTinyDebugger from './libs/TinyDebugger.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
 import testTraceUsage from './libs/TraceUsage.mjs';
 
+const suites = {
+  fileManager: testFolderManager,
+  objType: executeObjType,
+  promiseQueue: executeTinyPromiseQueue,
+  colorStringify: testColorSafeStringify,
+  rateLimit: testRateLimit,
+  levelUp: testLevelUp,
+  sitemap: testTinySiteMap,
+  crypto: executeCrypto,
+  i18: testI18,
+  pwValidator: testTinyPasswordValidator,
+  array: testArray,
+  color: testColor,
+  math: testMath,
+  simpleMath: testSimpleMath,
+  game: testGame,
+  textTools: testTextTools,
+  storage: testStorage,
+  plugin: testPlugin,
+  utils: testUtils,
+  inventory: testInventory,
+  media: testMedia,
+  router: testRouter,
+  ipfsHasher: testIPFSHasher,
+  browserMonitor: testBrowserMonitor,
+  textRangeEditor: testTextRangeEditor,
+  clipboard: testClipboard,
+  gamepad: testGamepad,
+  processSolidFilters: testProcessSolidFilters,
+  afterScrollWatcher: testAfterScrollWatcher,
+  loadingScreen: testLoadingScreen,
+  cookieConsent: testCookieConsent,
+  analogClock: testAnalogClock,
+  notify: testNotify,
+  dragger: testDragger,
+  smartScroller: testSmartScroller,
+  events: testEvents,
+  html: testTinyHtml,
+  fs: testFs,
+  notificationAdapter: testNotificationAdapter,
+  pushPayload: testPushPayload,
+  pushRouter: testPushRouter,
+  mediaLoader: testMediaLoader,
+  mediaBinary: testMediaBinary,
+  mediaCache: testMediaCache,
+  youtube: testYoutube,
+  basicsArray: testBasicsArray,
+  basicsBrowser: testBasicsBrowser,
+  basicsClock: testBasicsClock,
+  basicsData: testBasicsData,
+  basicsHtml: testBasicsHtml,
+  basicsMediaContent: testBasicsMediaContent,
+  basicsPromise: testBasicsPromise,
+  basicsText: testBasicsText,
+  userActivation: testUserActivation,
+  socketStream: testTinySocketStream,
+  llmDocs: testLlmDocs,
+  checkExports: testCheckExports,
+  tinyDebugger: testTinyDebugger,
+  jsdocManager: testJsdocManager,
+  traceUsage: testTraceUsage,
+};
+
 new TinyPkgExportValidator('../package.json', '../')
-  .execCommandTester(
-    {
-      fileManager: testFolderManager,
-      objType: executeObjType,
-      promiseQueue: executeTinyPromiseQueue,
-      colorStringify: testColorSafeStringify,
-      rateLimit: testRateLimit,
-      levelUp: testLevelUp,
-      sitemap: testTinySiteMap,
-      crypto: executeCrypto,
-      i18: testI18,
-      pwValidator: testTinyPasswordValidator,
-      array: testArray,
-      color: testColor,
-      math: testMath,
-      simpleMath: testSimpleMath,
-      game: testGame,
-      textTools: testTextTools,
-      storage: testStorage,
-      plugin: testPlugin,
-      utils: testUtils,
-      inventory: testInventory,
-      media: testMedia,
-      router: testRouter,
-      ipfsHasher: testIPFSHasher,
-      browserMonitor: testBrowserMonitor,
-      textRangeEditor: testTextRangeEditor,
-      clipboard: testClipboard,
-      gamepad: testGamepad,
-      processSolidFilters: testProcessSolidFilters,
-      afterScrollWatcher: testAfterScrollWatcher,
-      loadingScreen: testLoadingScreen,
-      cookieConsent: testCookieConsent,
-      analogClock: testAnalogClock,
-      notify: testNotify,
-      dragger: testDragger,
-      smartScroller: testSmartScroller,
-      events: testEvents,
-      html: testTinyHtml,
-      fs: testFs,
-      notificationAdapter: testNotificationAdapter,
-      pushPayload: testPushPayload,
-      pushRouter: testPushRouter,
-      mediaLoader: testMediaLoader,
-      mediaBinary: testMediaBinary,
-      mediaCache: testMediaCache,
-      youtube: testYoutube,
-      basicsArray: testBasicsArray,
-      basicsBrowser: testBasicsBrowser,
-      basicsClock: testBasicsClock,
-      basicsData: testBasicsData,
-      basicsHtml: testBasicsHtml,
-      basicsMediaContent: testBasicsMediaContent,
-      basicsPromise: testBasicsPromise,
-      basicsText: testBasicsText,
-      userActivation: testUserActivation,
-      socketStream: testTinySocketStream,
-      llmDocs: testLlmDocs,
-      checkExports: testCheckExports,
-      tinyDebugger: testTinyDebugger,
-      jsdocManager: testJsdocManager,
-      traceUsage: testTraceUsage,
+  .execCommandTester(suites, process.argv, {
+    // Keep going after a failing suite so a single run reports every broken
+    // suite, then fail once at the end with the full list.
+    continueOnError: true,
+    onError: (error, name) => {
+      console.error(`\n[FAILED] ${name}`);
+      console.error(error);
     },
-    process.argv,
-  )
+  })
   .catch((err) => {
     console.error('TEST RUNNER ERROR:', err);
     process.exitCode = 1;

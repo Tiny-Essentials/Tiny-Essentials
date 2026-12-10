@@ -94,6 +94,15 @@ const DEFAULT_MESSAGES = {
 const MESSAGE_KEYS = Object.keys(DEFAULT_MESSAGES);
 
 /**
+ * @typedef {Object} ExecCommandTesterOptions - Options for {@link TinyPkgExportValidator#execCommandTester}.
+ * @property {boolean} [continueOnError=false] - When `true`, a command that throws does not
+ *   abort the run. Every error is collected and re-thrown as a single `AggregateError`
+ *   once every command has been executed.
+ * @property {(error: unknown, commandName: string) => void} [onError] - Called for every
+ *   collected error, right after it is caught. Ignored unless `continueOnError` is `true`.
+ */
+
+/**
  * Class responsible for validating package exports.
  * Implements state encapsulation, custom logging, and recursive search logic.
  * @since — v1.28.16
@@ -384,25 +393,81 @@ class TinyPkgExportValidator {
    * If no command-line argument is provided, all actions in the object will be executed
    * sequentially. If an argument is provided, only the corresponding action will run.
    *
+   * By default the first command that throws aborts the run and the error is
+   * re-thrown, which is what a CI wants. Pass `{ continueOnError: true }` to run
+   * every command to completion instead: the errors are collected and re-thrown
+   * together as a single `AggregateError` once the last command has finished, so
+   * a single run reports every broken suite and not just the first one.
+   *
    * @param {Record<string, () => Promise<void> | void>} actions - An object where keys are
    * command names (passed via CLI) and values are the functions to be executed.
    * @param {string[]} args - The array of command-line arguments.
    * Defaults to `process.argv` if not provided.
-   * @throws {TypeError} If the `actions` argument is not a non-null object.
+   * @param {ExecCommandTesterOptions} [options={}] - Execution options.
+   * @returns {Promise<void>}
+   * @throws {TypeError} If the `actions` argument is not a non-null object, if `args` is not
+   * a string array or if `options` is invalid.
+   * @throws {AggregateError} When `continueOnError` is `true` and at least one command threw.
+   * The `errors` property holds every failure, in execution order, and each error carries the
+   * name of the command that produced it in its `command` property.
    * @since — v1.29.0
    */
-  async execCommandTester(actions, args) {
+  async execCommandTester(actions, args, options = {}) {
     if (typeof actions !== 'object' || actions === null || Array.isArray(actions)) {
       throw new TypeError('The "actions" argument must be a non-null object.');
     }
     if (!Array.isArray(args) || !args.every((arg) => typeof arg === 'string')) {
       throw new TypeError('The "args" argument must be a string array.');
     }
+    if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+      throw new TypeError('The "options" argument must be a non-null object.');
+    }
+    if (options.continueOnError !== undefined && typeof options.continueOnError !== 'boolean') {
+      throw new TypeError('The "options.continueOnError" property must be a boolean.');
+    }
+    if (options.onError !== undefined && typeof options.onError !== 'function') {
+      throw new TypeError('The "options.onError" property must be a function.');
+    }
+
+    const { continueOnError = false, onError } = options;
 
     // We use the 'args' parameter instead of the global 'process.argv'
     // to allow for better dependency tracking by bundlers like Webpack.
     const arg = args[2];
     const availableCommands = Object.keys(actions);
+
+    /** @type {unknown[]} */
+    const errors = [];
+
+    /**
+     * Runs a single command, collecting (instead of throwing) its error when
+     * `continueOnError` is enabled.
+     *
+     * @param {string} commandName - The name of the command to run.
+     * @returns {Promise<void>}
+     */
+    const run = async (commandName) => {
+      this.#log('cyan', `> Executing: ${commandName}`);
+
+      try {
+        await actions[commandName]();
+      } catch (error) {
+        if (!continueOnError) throw error;
+
+        // Tag the error with the command that produced it, so the caller can
+        // tell two identical messages apart without re-parsing the stack.
+        if (error instanceof Error && !('command' in error)) {
+          Object.defineProperty(error, 'command', {
+            value: commandName,
+            enumerable: true,
+            configurable: true,
+          });
+        }
+
+        if (onError) onError(error, commandName);
+        errors.push(error);
+      }
+    };
 
     // Case 1: No argument provided - Run all actions
     if (!arg) {
@@ -410,20 +475,30 @@ class TinyPkgExportValidator {
       this.#log('dim', 'Running all registered commands...');
 
       for (const commandName of availableCommands) {
-        this.#log('cyan', `> Executing: ${commandName}`);
-        await actions[commandName]();
+        await run(commandName);
       }
     }
     // Case 2: Specific command provided and it exists
     else if (typeof actions[arg] === 'function') {
-      this.#log('cyan', `> Executing: ${arg}`);
-      await actions[arg]();
+      await run(arg);
     }
     // Case 3: Argument provided but not found in actions
     else {
       this.#log('error', 'errorUnexpected', { message: `Unknown argument: "${arg}"` });
       this.#log('dim', `Valid arguments are: ${availableCommands.join(', ')}`);
+      return;
     }
+
+    if (errors.length === 0) return;
+
+    const failed = errors.map((error) =>
+      error instanceof Error && 'command' in error ? error.command : 'unknown',
+    );
+
+    throw new AggregateError(
+      errors,
+      `${errors.length} command(s) failed: ${failed.join(', ')}`,
+    );
   }
 
   /**

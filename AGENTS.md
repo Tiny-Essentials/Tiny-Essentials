@@ -189,6 +189,9 @@ npm run verify:hash -- <referenceDir> # diff a reference build against dist/
 npm run jsdoc -- --help # the JSDoc manager (see section 8)
 ```
 
+The test environment has its own guide: [`test/AGENTS.md`](./test/AGENTS.md).
+Read it before touching `test/`, and keep it in sync when the runner changes.
+
 ---
 
 ## 7. Agent skills in this repository

@@ -1,4 +1,5 @@
 import TinyLevelUp from '../../dist/v1/libs/game/TinyLevelUp.mjs';
+import { TestRunner } from './_helpers.mjs';
 
 /**
  * Helper to deep clone user object to avoid mutation side-effects during testing
@@ -40,16 +41,17 @@ const logUser = (user, label = 'User') => {
 };
 
 const testLevelUp = async () => {
+  const t = new TestRunner('TinyLevelUp');
   const leveler = new TinyLevelUp(10, 100);
 
   logSection('Creating user', '👤');
   const user = leveler.createUser();
-  console.assert(user.exp === 0 && user.level === 1 && user.totalExp === 0, 'createUser failed');
+  t.ok(user.exp === 0 && user.level === 1 && user.totalExp === 0, 'createUser failed');
   logSuccess('User created with level 1 and 0 EXP');
   logUser(user);
 
   logSection('Validation methods', '🔍');
-  console.assert(leveler.isValidUser(user) === true, 'isValidUser failed');
+  t.ok(leveler.isValidUser(user) === true, 'isValidUser failed');
   leveler.validateUser(user);
   logSuccess('Validation passed for correct user');
 
@@ -70,12 +72,12 @@ const testLevelUp = async () => {
     }
 
     const valid = leveler.isValidUser(u);
-    console.assert(valid === false, `isValidUser failed for user ${i}`);
+    t.ok(valid === false, `isValidUser failed for user ${i}`);
   });
 
   logSection('Base experience getters', '📊');
-  console.assert(leveler.getGiveExpBase() === 10, 'getGiveExpBase failed');
-  console.assert(leveler.getExpLevelBase() === 100, 'getExpLevelBase failed');
+  t.ok(leveler.getGiveExpBase() === 10, 'getGiveExpBase failed');
+  t.ok(leveler.getExpLevelBase() === 100, 'getExpLevelBase failed');
   logSuccess('Base EXP and Level EXP are correct');
 
   logSection('Set experience manually', '🛠️');
@@ -83,9 +85,9 @@ const testLevelUp = async () => {
   setUser.level = 1;
   leveler.set(setUser, 120);
   logUser(setUser, 'After setting 120 EXP');
-  console.assert(setUser.level === 2, 'Level should increase');
-  console.assert(setUser.exp >= 0, 'Experience should reset after level-up');
-  console.assert(typeof setUser.totalExp === 'number', 'totalExp must be recalculated');
+  t.ok(setUser.level === 2, 'Level should increase');
+  t.ok(setUser.exp >= 0, 'Experience should reset after level-up');
+  t.ok(typeof setUser.totalExp === 'number', 'totalExp must be recalculated');
   logSuccess('Set experience and leveled up successfully');
 
   logSection('Give experience', '🎁');
@@ -95,8 +97,8 @@ const testLevelUp = async () => {
   const prevExp = giveUser.exp;
   leveler.give(giveUser, 50, 'add', 2);
   logUser(giveUser, 'After give(50, "add", 2)');
-  console.assert(giveUser.exp !== prevExp, 'Give should change exp');
-  console.assert(giveUser.totalExp >= 0, 'totalExp should be calculated');
+  t.ok(giveUser.exp !== prevExp, 'Give should change exp');
+  t.ok(giveUser.totalExp >= 0, 'totalExp should be calculated');
   logSuccess('Experience given successfully');
 
   logSection('Remove experience', '💀');
@@ -107,7 +109,7 @@ const testLevelUp = async () => {
   const oldLevel = removeUser.level;
   leveler.remove(removeUser, 100, 'extra');
   logUser(removeUser, 'After remove(100, "extra")');
-  console.assert(removeUser.level <= oldLevel, 'Level should decrease if exp drops below 0');
+  t.ok(removeUser.level <= oldLevel, 'Level should decrease if exp drops below 0');
   logSuccess('Experience removed and level adjusted correctly');
 
   logSection('Progress calculations', '📈');
@@ -115,8 +117,8 @@ const testLevelUp = async () => {
   progressUser.level = 2;
   const progress = leveler.getProgress(progressUser);
   const progressAlt = leveler.progress(progressUser);
-  console.assert(progress === 200, 'getProgress failed');
-  console.assert(progressAlt === 200, 'progress failed');
+  t.ok(progress === 200, 'getProgress failed');
+  t.ok(progressAlt === 200, 'progress failed');
   logInfo(`Progress: ${progress}`);
   logSuccess('Progress calculated correctly');
 
@@ -125,13 +127,13 @@ const testLevelUp = async () => {
   totalUser.level = 3;
   totalUser.exp = 50;
   const total = leveler.getTotalExp(totalUser);
-  console.assert(total === 100 + 200 + 300 + 50, 'getTotalExp calculation failed');
+  t.ok(total === 100 + 200 + 300 + 50, 'getTotalExp calculation failed');
   logInfo(`Total calculated EXP: ${total}`);
   logSuccess('Total experience calculated correctly');
 
   logSection('Experience generator randomness', '🎲');
   const xp = leveler.expGenerator(2);
-  console.assert(typeof xp === 'number' && xp > 0, 'expGenerator failed');
+  t.ok(typeof xp === 'number' && xp > 0, 'expGenerator failed');
   logSuccess(`Generated random XP: ${xp}`);
 
   logSection('Missing experience calculation', '📉');
@@ -142,7 +144,7 @@ const testLevelUp = async () => {
   const expectedMissing = expectedProgress - missingUser.exp; // 600 - 120 = 480
   const missing = leveler.getMissingExp(missingUser);
   logUser(missingUser, 'User with partial EXP');
-  console.assert(
+  t.ok(
     missing === expectedMissing,
     `Expected missing EXP to be ${expectedMissing}, got ${missing}`,
   );
@@ -151,6 +153,8 @@ const testLevelUp = async () => {
 
   logSection('All tests completed!', '🥳');
   logSuccess('Everything passed without errors!');
+
+  return t.summary();
 };
 
 export default testLevelUp;

@@ -104,8 +104,18 @@ const testLlmDocs = async () => {
       agents.includes('npx tiny-essentials-fork basics/array'),
       'Shows a runnable TinyFork example',
     );
+    // Both headings are rendered by build/llms.mjs as
+    // `### [`<name>`](<docsLink>)` when the binary has a docs page, and as
+    // `### `<name>`` when it does not. Match the name only, so the assertion
+    // keeps working when a binary gains or loses its docs page.
+    const headingIndex = (name) => {
+      const match = new RegExp('^### .*`' + name + '`', 'm').exec(agents);
+      return match ? match.index : -1;
+    };
+    const forkIndex = headingIndex('tiny-essentials-fork');
+    const verifyIndex = headingIndex('tiny-verify-hash');
     t.ok(
-      agents.indexOf('### [`tiny-essentials-fork`]') < agents.indexOf('### `tiny-verify-hash`'),
+      forkIndex !== -1 && verifyIndex !== -1 && forkIndex < verifyIndex,
       'Features TinyFork before the other binaries',
     );
     t.ok(llms.includes('## Command line'), 'Lists the binaries in llms.txt');

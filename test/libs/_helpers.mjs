@@ -189,6 +189,11 @@ export class TestRunner {
 
   /**
    * Prints a summary and returns the amount of failures.
+   *
+   * As a side effect the global `process.exitCode` is raised to `1` when the
+   * suite failed. Without this the runner would exit with `0` even when an
+   * assertion failed, which silently turns every CI run green.
+   *
    * @returns {number}
    */
   summary() {
@@ -197,6 +202,7 @@ export class TestRunner {
     console.log(
       `\n${color('bright', `${this.title}: ${status}`)} ${color('gray', `(${this.#passed}/${total} checks)`)}`,
     );
+    if (this.#failed > 0) process.exitCode = 1;
     return this.#failed;
   }
 }
