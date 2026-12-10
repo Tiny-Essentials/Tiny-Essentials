@@ -313,7 +313,6 @@ function buildQuery(args, positionalText) {
  *
  * @param {string[]} entries
  * @returns {string[]}
- * @since — v1.30.6
  */
 function splitList(entries) {
   return entries
@@ -327,7 +326,6 @@ function splitList(entries) {
  *
  * @param {string|undefined} entry
  * @returns {number|undefined}
- * @since — v1.30.6
  */
 function toDepth(entry) {
   if (entry === undefined) return undefined;

@@ -36,6 +36,10 @@ import {
   readDeclaration,
 } from './declaration.mjs';
 import { tagValue, tagsOf } from './parser.mjs';
+import {
+  matchesName as sharedMatchesName,
+  normalizeKinds as sharedNormalizeKinds,
+} from '../shared/query.mjs';
 import { getScopeIndex } from './scope.mjs';
 import { satisfies } from './version.mjs';
 
@@ -121,7 +125,7 @@ export function kindOf(block, source) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source]
  * @returns {string}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function nameOf(block, source) {
   if (!source) return '';
@@ -134,7 +138,7 @@ export function nameOf(block, source) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} [source]
  * @returns {Array<{ type: string, name: string }>}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function scopeOf(block, source) {
   if (!source) return [];
@@ -166,11 +170,10 @@ export function parseTagFilters(values) {
  *
  * @param {string[]|undefined} kinds
  * @returns {string[]}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function normalizeKinds(kinds) {
-  if (!kinds) return [];
-  return kinds.map((kind) => normalizeKind(kind)).filter(Boolean);
+  return sharedNormalizeKinds(kinds);
 }
 
 /**
@@ -182,21 +185,9 @@ export function normalizeKinds(kinds) {
  * @param {string} name
  * @param {string} pattern
  * @returns {boolean}
- * @since — v1.30.6
  */
 function matchesName(name, pattern) {
-  if (!pattern) return true;
-
-  const regex = pattern.match(/^\/(.*)\/([a-z]*)$/);
-  if (regex) {
-    try {
-      return new RegExp(regex[1], regex[2] || 'i').test(name);
-    } catch {
-      return false;
-    }
-  }
-
-  return name.toLowerCase().includes(pattern.toLowerCase());
+  return sharedMatchesName(name, pattern);
 }
 
 /**
@@ -368,7 +359,7 @@ export function matches(block, query, context = {}) {
  * @param {Query} query
  * @param {{ file?: string }} [context]
  * @returns {boolean}
- * @since — v1.30.7
+ * @since — v1.30.5
  */
 export function matchesDeclaration(declaration, query, context = {}) {
   const file = context.file || '';
@@ -431,7 +422,7 @@ export function matchesDeclaration(declaration, query, context = {}) {
  * @param {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} entries
  * @param {Query} query
  * @returns {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>}
- * @since — v1.30.7
+ * @since — v1.30.5
  */
 export function filterDeclarations(entries, query) {
   return entries.filter((entry) =>

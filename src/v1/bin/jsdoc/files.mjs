@@ -14,9 +14,18 @@
  * @version 1.0.0
  */
 
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from './constants.mjs';
+import { existsSync, statSync } from 'node:fs';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
+
+import {
+  DEFAULT_EXTENSIONS,
+  SKIP_DIRECTORIES,
+  parseExtensions,
+  walk as walkFiles,
+} from '../shared/files.mjs';
+
+// Re-exported so the rest of the package keeps importing from `./files.mjs`.
+export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES, parseExtensions };
 
 /**
  * @typedef {Object} DiscoveryOptions
@@ -76,51 +85,10 @@ export function isGlob(value) {
 /**
  * Walks `dir` and returns every file with one of the given extensions.
  *
- * @param {string} dir
- * @param {Set<string>} extensions
- * @param {string[]} [out]
- * @returns {string[]}
+ * @type {typeof walkFiles}
  * @since — v1.30.3
  */
-export function walk(dir, extensions, out = []) {
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return out;
-  }
-
-  for (const entry of entries) {
-    if (SKIP_DIRECTORIES.has(entry.name)) continue;
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      walk(full, extensions, out);
-    } else if (entry.isFile() && extensions.has(extname(entry.name))) {
-      out.push(full);
-    }
-  }
-
-  return out;
-}
-
-/**
- * Normalises the `--ext` option into a `Set` of extensions.
- *
- * @param {string|undefined} value
- * @returns {Set<string>}
- * @since — v1.30.3
- */
-export function parseExtensions(value) {
-  if (!value) return new Set(DEFAULT_EXTENSIONS);
-
-  return new Set(
-    value
-      .split(',')
-      .map((ext) => ext.trim())
-      .filter(Boolean)
-      .map((ext) => (ext.startsWith('.') ? ext : `.${ext}`)),
-  );
-}
+export const walk = walkFiles;
 
 /**
  * Resolves the list of files to operate on.

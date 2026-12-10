@@ -76,7 +76,6 @@ export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
  * @param {string} description
  * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} tags
  * @returns {string}
- * @since — v1.30.3
  */
 function renderAt(block, description, tags) {
   const text = renderBlock({ indent: block.indent, description, tags });

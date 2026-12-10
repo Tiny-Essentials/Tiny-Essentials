@@ -1,0 +1,257 @@
+#!/usr/bin/env node
+/**
+ * @fileoverview The query language shared by every binary in `src/v1/bin`.
+ *
+ * A query is a plain object where every field is optional and the fields are
+ * combined with `AND`. It is built from the command line by
+ * {@link parseQueryArgs} and applied to a {@link QuerySubject} by
+ * {@link matchesQuery}:
+ *
+ * ```js
+ * const query = parseQueryArgs(argv);
+ * const hits = subjects.filter((subject) => matchesQuery(subject, query));
+ * ```
+ *
+ * The subject is deliberately dumb — a flat description of "a thing that has a
+ * name, a kind and a place in the tree". `tiny-jsdoc` builds one per JSDoc
+ * block, `tiny-trace-usage` one per declaration, and neither has to know about
+ * the other.
+ *
+ * This module is internal: it is not listed in `package.json#exports` and it is
+ * not a binary. Import it with a relative path.
+ *
+ * @version 1.0.0
+ */
+
+/**
+ * @typedef {Object} QuerySubject
+ * @property {string} [name] Name of the declaration.
+ * @property {string} [kind] Most specific kind, e.g. `function`.
+ * @property {string[]} [kinds] Every kind that applies, most specific first.
+ * @property {string} [file] Absolute path, used by the `file` filter.
+ * @property {number} [line] 1-based line of the declaration.
+ * @property {string[]} [modifiers] `export`, `async`, `static`, ...
+ * @property {string[]} [scope] Names of the enclosing declarations, outermost first.
+ * @property {number} [depth] Number of enclosing declarations.
+ * @property {string} [text] Raw source, used by `text` and `regex`.
+ */
+
+/**
+ * @typedef {Object} Query
+ * @property {string} [text] Free text, case insensitive.
+ * @property {string} [regex] Regular expression over `text`.
+ * @property {string} [file] Substring matched against the file path.
+ * @property {string[]} [kind] At least one of these kinds.
+ * @property {string[]} [allKinds] Every one of these kinds.
+ * @property {string[]} [notKind] None of these kinds.
+ * @property {string[]} [in] Name of an enclosing declaration.
+ * @property {number} [depth] Exact number of enclosing declarations.
+ * @property {number} [minDepth] Minimum number of enclosing declarations.
+ * @property {number} [maxDepth] Maximum number of enclosing declarations.
+ * @property {string[]} [modifier] Every one of these modifiers.
+ * @property {string} [name] Substring or `/regex/` matched against the name.
+ * @property {boolean} [topLevel] The subject must (or must not) be at the top level.
+ * @property {boolean} [nested] The subject must (or must not) be nested.
+ * @property {number} [line] Only the subject on this line.
+ * @property {boolean} [caseSensitive] Free text is case sensitive.
+ */
+
+/**
+ * Aliases accepted by `--kind`, so a query can use the name it thinks in.
+ * @since — v1.30.5
+ */
+export const KIND_ALIASES = Object.freeze(
+  new Map([
+    ['fn', 'function'],
+    ['func', 'function'],
+    ['funcs', 'function'],
+    ['functions', 'function'],
+    ['methods', 'method'],
+    ['ctor', 'constructor'],
+    ['getter', 'get'],
+    ['setter', 'set'],
+    ['prop', 'field'],
+    ['property', 'field'],
+    ['properties', 'field'],
+    ['fields', 'field'],
+    ['staticblock', 'static'],
+    ['static-block', 'static'],
+    ['constant', 'const'],
+    ['constants', 'const'],
+    ['types', 'typedef'],
+    ['type', 'typedef'],
+    ['classes', 'class'],
+    ['anys', 'unknown'],
+  ]),
+);
+
+/**
+ * Normalises a user supplied kind, following {@link KIND_ALIASES}.
+ *
+ * @param {string} kind
+ * @returns {string}
+ * @since — v1.30.5
+ */
+export function normalizeKind(kind) {
+  const value = String(kind ?? '')
+    .trim()
+    .toLowerCase();
+  if (!value) return '';
+  return KIND_ALIASES.get(value) ?? value;
+}
+
+/**
+ * Normalises a list of user supplied kinds, dropping the empty entries.
+ *
+ * @param {string[]|undefined} kinds
+ * @returns {string[]}
+ * @since — v1.30.5
+ */
+export function normalizeKinds(kinds) {
+  if (!kinds) return [];
+  return kinds.map((kind) => normalizeKind(kind)).filter(Boolean);
+}
+
+/**
+ * Tests a name against a `--name` pattern.
+ *
+ * A value wrapped in slashes is a regular expression, anything else is a case
+ * insensitive substring.
+ *
+ * @param {string} name
+ * @param {string} pattern
+ * @returns {boolean}
+ * @since — v1.30.5
+ */
+export function matchesName(name, pattern) {
+  if (!pattern) return true;
+
+  const regex = String(pattern).match(/^\/(.*)\/([a-z]*)$/);
+  if (regex) {
+    try {
+      return new RegExp(regex[1], regex[2] || 'i').test(name);
+    } catch {
+      return false;
+    }
+  }
+
+  return String(name).toLowerCase().includes(String(pattern).toLowerCase());
+}
+
+/**
+ * `true` when the query has no constraint at all.
+ *
+ * @param {Query} query
+ * @returns {boolean}
+ * @since — v1.30.5
+ */
+export function isEmptyQuery(query) {
+  return Object.values(query).every(
+    (value) => value === undefined || (Array.isArray(value) && value.length === 0),
+  );
+}
+
+/**
+ * Tests a subject against a query.
+ *
+ * Every field is optional and the fields are combined with `AND`. A field the
+ * subject cannot answer (for example `text` on a subject without source) is
+ * skipped instead of failing, so the same query can drive commands that expose
+ * different amounts of information.
+ *
+ * @param {QuerySubject} subject
+ * @param {Query} query
+ * @returns {boolean}
+ * @since — v1.30.5
+ */
+export function matchesQuery(subject, query) {
+  const kinds = (subject.kinds ?? [subject.kind ?? 'unknown']).map((kind) =>
+    String(kind).toLowerCase(),
+  );
+
+  if (query.file) {
+    if (
+      !String(subject.file ?? '')
+        .toLowerCase()
+        .includes(query.file.toLowerCase())
+    )
+      return false;
+  }
+
+  if (query.line !== undefined && query.line !== null) {
+    if (subject.line !== query.line) return false;
+  }
+
+  if (query.kind && query.kind.length > 0) {
+    const wanted = normalizeKinds(query.kind);
+    if (!wanted.some((kind) => kinds.includes(kind))) return false;
+  }
+
+  if (query.allKinds && query.allKinds.length > 0) {
+    const wanted = normalizeKinds(query.allKinds);
+    if (!wanted.every((kind) => kinds.includes(kind))) return false;
+  }
+
+  if (query.notKind && query.notKind.length > 0) {
+    const unwanted = normalizeKinds(query.notKind);
+    if (unwanted.some((kind) => kinds.includes(kind))) return false;
+  }
+
+  if (query.name && !matchesName(subject.name ?? '', query.name)) return false;
+
+  if (query.modifier && query.modifier.length > 0) {
+    const modifiers = (subject.modifiers ?? []).map((entry) => entry.toLowerCase());
+    const wanted = query.modifier.map((entry) => entry.toLowerCase());
+    if (!wanted.every((entry) => modifiers.includes(entry))) return false;
+  }
+
+  if (query.in && query.in.length > 0) {
+    const scope = (subject.scope ?? []).map((entry) => entry.toLowerCase());
+    const hit = query.in.some((entry) => {
+      const needle = entry.toLowerCase();
+      return scope.some((name) => name === needle || name.includes(needle));
+    });
+    if (!hit) return false;
+  }
+
+  const depth = subject.depth ?? (subject.scope ? subject.scope.length : 0);
+
+  if (query.depth !== undefined && depth !== query.depth) return false;
+  if (query.minDepth !== undefined && depth < query.minDepth) return false;
+  if (query.maxDepth !== undefined && depth > query.maxDepth) return false;
+  if (query.topLevel === true && depth !== 0) return false;
+  if (query.topLevel === false && depth === 0) return false;
+  if (query.nested === true && depth === 0) return false;
+  if (query.nested === false && depth > 0) return false;
+
+  if (query.regex) {
+    if (subject.text === undefined) return false;
+    try {
+      if (!new RegExp(query.regex, query.caseSensitive ? '' : 'i').test(subject.text)) return false;
+    } catch {
+      return false;
+    }
+  }
+
+  if (query.text) {
+    if (subject.text === undefined) return false;
+    const haystack = query.caseSensitive ? subject.text : subject.text.toLowerCase();
+    const needle = query.caseSensitive ? query.text : query.text.toLowerCase();
+    if (!haystack.includes(needle)) return false;
+  }
+
+  return true;
+}
+
+/**
+ * Filters a list of subjects, keeping only the ones that match.
+ *
+ * @template {QuerySubject} T
+ * @param {T[]} subjects
+ * @param {Query} query
+ * @returns {T[]}
+ * @since — v1.30.5
+ */
+export function filterQuery(subjects, query) {
+  return subjects.filter((subject) => matchesQuery(subject, query));
+}

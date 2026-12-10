@@ -14,6 +14,11 @@
  * @version 1.0.0
  */
 
+import {
+  computeLineStarts as sharedComputeLineStarts,
+  lineOfOffset as sharedLineOfOffset,
+} from '../shared/lines.mjs';
+
 /**
  * Multi-character punctuators, longest first so `===` wins over `==`.
  *
@@ -311,13 +316,7 @@ export function tokenize(source) {
  * @returns {number[]}
  * @since — v1.30.5
  */
-export function computeLineStarts(source) {
-  const starts = [0];
-  for (let index = 0; index < source.length; index += 1) {
-    if (source[index] === '\n') starts.push(index + 1);
-  }
-  return starts;
-}
+export const computeLineStarts = sharedComputeLineStarts;
 
 /**
  * 0-based line index of an absolute offset.
@@ -327,15 +326,4 @@ export function computeLineStarts(source) {
  * @returns {number}
  * @since — v1.30.5
  */
-export function lineOfOffset(starts, offset) {
-  let low = 0;
-  let high = starts.length - 1;
-
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (starts[middle] <= offset) low = middle;
-    else high = middle - 1;
-  }
-
-  return low;
-}
+export const lineOfOffset = sharedLineOfOffset;

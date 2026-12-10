@@ -21,6 +21,12 @@
  *   --hide <list>          Comma separated sections to hide.
  *   --ext <list>           Extensions tried when an import has no extension.
  *                          Comma separated. Default: .mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx
+ *   --kind <kind>          Only declarations of this kind (repeatable, comma
+ *                          separated, aliases accepted).
+ *   --not-kind <kind>      Exclude this kind (repeatable).
+ *   --name <pattern>       Substring or /regex/ matched against the name.
+ *   --in <name>            Only declarations nested in this scope.
+ *   --modifier <name>      The declaration must carry this modifier.
  *   --source               Also print the source of every detected item.
  *   --no-ranges            Do not print the line range of each declaration.
  *   --json                 Print the report as JSON.
@@ -50,6 +56,7 @@ import {
   toJson,
 } from './traceUsage/report.mjs';
 import { normalizeExtensions } from './traceUsage/resolver.mjs';
+import { matchesQuery } from './shared/query.mjs';
 import { trace } from './traceUsage/tracer.mjs';
 
 /** @param {string} message */
@@ -73,7 +80,19 @@ function parseArgs(argv) {
   const flags = new Set();
   const values = new Map();
   const positional = [];
-  const withValue = new Set(['--function', '-f', '--only', '--hide', '--ext', '--cwd']);
+  const withValue = new Set([
+    '--function',
+    '-f',
+    '--only',
+    '--hide',
+    '--ext',
+    '--cwd',
+    '--kind',
+    '--not-kind',
+    '--name',
+    '--in',
+    '--modifier',
+  ]);
 
   const push = (name, value) => {
     if (!values.has(name)) values.set(name, []);
@@ -189,6 +208,46 @@ function main() {
 
   const extensions = normalizeExtensions(list(args.values, '--ext'));
   const result = trace(files, functions, { extensions });
+
+  // The same query language as `tiny-jsdoc`, applied to the declarations the
+  // trace reached. A declaration without a filter is kept.
+  const query = {
+    kind: list(args.values, '--kind'),
+    notKind: list(args.values, '--not-kind'),
+    name: args.values.get('--name')?.[0],
+    in: list(args.values, '--in'),
+    modifier: list(args.values, '--modifier'),
+  };
+
+  const hasQuery = Boolean(
+    query.kind.length ||
+    query.notKind.length ||
+    query.name ||
+    query.in.length ||
+    query.modifier.length,
+  );
+
+  if (hasQuery) {
+    for (const node of result.files) {
+      node.declarations = node.declarations.filter((declaration) =>
+        matchesQuery(
+          {
+            name: declaration.name,
+            kind: declaration.kind,
+            file: node.file,
+            line: declaration.startLine,
+            modifiers: declaration.exported ? ['export'] : [],
+            scope: [],
+            depth: 0,
+          },
+          query,
+        ),
+      );
+    }
+
+    result.files = result.files.filter((node) => node.declarations.length > 0);
+    result.internalCount = result.files.length;
+  }
 
   if (functions.length > 0 && result.files.length === 0) {
     console.error(`No function matched: ${functions.join(', ')}`);

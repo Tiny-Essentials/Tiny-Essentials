@@ -70,7 +70,6 @@ const ASSIGN_HEADER = /([A-Za-z_$][\w$]*)\s*[=:]\s*$/;
  *
  * @param {string} previous Last significant character.
  * @returns {boolean}
- * @since — v1.30.6
  */
 function isRegexStart(previous) {
   return previous === '' || !/[\w$)\]]/.test(previous);
@@ -81,7 +80,7 @@ function isRegexStart(previous) {
  *
  * @param {string} header
  * @returns<{ type: string, name: string }>
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function classifyHeader(header) {
   const text = String(header || '')
@@ -139,7 +138,7 @@ export class ScopeIndex {
    *
    * @param {number} offset
    * @returns {ScopeFrame[]}
-   * @since — v1.30.6
+   * @since — v1.30.5
    */
   chain(offset) {
     return this.frames.filter((frame) => frame.start < offset && offset < frame.end);
@@ -150,7 +149,7 @@ export class ScopeIndex {
    *
    * @param {number} offset
    * @returns {ScopeFrame|null}
-   * @since — v1.30.6
+   * @since — v1.30.5
    */
   at(offset) {
     const chain = this.chain(offset);
@@ -162,7 +161,7 @@ export class ScopeIndex {
    *
    * @param {number} offset
    * @returns {ScopeFrame|null}
-   * @since — v1.30.6
+   * @since — v1.30.5
    */
   owner(offset) {
     const chain = this.chain(offset);
@@ -177,7 +176,7 @@ export class ScopeIndex {
    *
    * @param {number} offset
    * @returns<ScopeFrame[]>
-   * @since — v1.30.6
+   * @since — v1.30.5
    */
   named(offset) {
     return this.chain(offset).filter((frame) => NAMED.has(frame.type));
@@ -189,7 +188,7 @@ export class ScopeIndex {
  *
  * @param {string} source
  * @returns {ScopeIndex}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function buildScopeIndex(source) {
   /** @type {ScopeFrame[]} */
@@ -324,7 +323,7 @@ const CACHE_LIMIT = 32;
  *
  * @param {string} source
  * @returns {ScopeIndex}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function getScopeIndex(source) {
   if (typeof source !== 'string' || source === '') return new ScopeIndex([]);
@@ -347,7 +346,7 @@ export function getScopeIndex(source) {
  * Forgets every cached index. Only useful in tests.
  *
  * @returns {void}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function clearScopeCache() {
   CACHE.clear();

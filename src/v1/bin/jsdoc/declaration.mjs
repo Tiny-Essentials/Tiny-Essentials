@@ -65,7 +65,7 @@ export const DECLARATION_KINDS = Object.freeze([
  * Aliases accepted by `--kind`, so a query can use the name it thinks in.
  *
  * @type {Readonly<Record<string, string>>}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export const KIND_ALIASES = Object.freeze({
   fn: 'function',
@@ -121,7 +121,7 @@ const FIELD_NAME = /^(?:static\s+)?(?:#?[A-Za-z_$][\w$]*|'[^']*'|"[^"]*"|\[[^\]]
  *
  * @param {string} kind
  * @returns {string}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function normalizeKind(kind) {
   const value = String(kind || '')
@@ -164,7 +164,6 @@ export function nextDeclarationLine(source, end) {
  *
  * @param {string} text
  * @returns {boolean}
- * @since — v1.30.6
  */
 function isComplete(text) {
   const trimmed = text.trimEnd();
@@ -196,7 +195,7 @@ function isComplete(text) {
  * @param {number} end Offset just past the closing `*\/`.
  * @param {number} [maxLines] How many lines to join at most.
  * @returns {{ text: string, line: string, offset: number }}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function readDeclaration(source, end, maxLines = 12) {
   const lines = source.slice(end).split('\n');
@@ -244,7 +243,7 @@ function assignedValue(text) {
  *
  * @param {string} text Declaration, without the leading indentation.
  * @returns {string}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function declarationName(text) {
   const value = String(text || '').trim();
@@ -274,7 +273,7 @@ export function declarationName(text) {
  *
  * @param {string} text Declaration, without the leading indentation.
  * @returns {string[]}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function declarationModifiers(text) {
   const value = String(text || '').trim();
@@ -414,7 +413,7 @@ export function kindFromTags(block) {
  *   depth: number,
  *   text: string,
  * }}
- * @since — v1.30.6
+ * @since — v1.30.5
  */
 export function describeDeclaration(source, end) {
   const { text } = readDeclaration(source, end);

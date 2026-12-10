@@ -31,30 +31,9 @@ export const BETA = true;
  */
 export const VERSION_SUFFIX = BETA ? '-beta' : '';
 
-/**
- * Extensions scanned when `--ext` is not given.
- * @since — v1.30.3
- */
-export const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts', '.jsx', '.tsx'];
-
-/**
- * Folders that are never scanned, even when they are not ignored by git.
- * @since — v1.30.3
- */
-export const SKIP_DIRECTORIES = new Set([
-  '.git',
-  '.hg',
-  '.svn',
-  'node_modules',
-  'bower_components',
-  'jspm_packages',
-  'coverage',
-  'dist',
-  'out',
-  'tmp',
-  'temp',
-  'vendor',
-]);
+// The file discovery constants live in `../shared/files.mjs` so that every
+// binary in `src/v1/bin` agrees on them. Re-exported here for compatibility.
+export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from '../shared/files.mjs';
 
 /**
  * Matches a top-level declaration we care about.
