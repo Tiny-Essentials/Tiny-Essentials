@@ -18,6 +18,7 @@ import {
   ruleOfThree,
   getSimplePerc,
   getPercentage,
+  calculatePercentageIncrease,
   getAge,
   formatBytes,
   genFibonacciSeq,
@@ -52,6 +53,21 @@ const testSimpleMath = async () => {
   t.equal(getPercentage(1, 0), 0, 'getPercentage guards against division by zero');
   t.throws(() => getSimplePerc('a', 1), 'getSimplePerc validates its input');
   t.throws(() => getPercentage(1, 'a'), 'getPercentage validates its input');
+  t.equal(
+    calculatePercentageIncrease(100, 121.01),
+    21.01,
+    'calculatePercentageIncrease returns the increase percent',
+  );
+  t.equal(calculatePercentageIncrease(200, 150), -25, 'calculatePercentageIncrease handles a decrease');
+  t.equal(calculatePercentageIncrease(50, 50), 0, 'calculatePercentageIncrease returns zero when equal');
+  t.throws(
+    () => calculatePercentageIncrease(0, 10),
+    'calculatePercentageIncrease rejects a zero oldPrice',
+  );
+  t.throws(
+    () => calculatePercentageIncrease('a', 10),
+    'calculatePercentageIncrease validates its input',
+  );
 
   // -------------------------------------------------------------------
   // getAge

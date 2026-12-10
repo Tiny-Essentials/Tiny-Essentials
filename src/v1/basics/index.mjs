@@ -48,6 +48,7 @@ import {
 } from './fullScreen.mjs';
 import {
   calculateMarketcap,
+  calculatePercentageIncrease,
   compareMarketcap,
   formatBytes,
   genFibonacciSeq,
@@ -193,6 +194,7 @@ export {
   objType,
   ruleOfThree,
   getSimplePerc,
+  calculatePercentageIncrease,
   asyncReplace,
   getAge,
   formatCustomTimer,

@@ -9,6 +9,7 @@ A collection of simple math utilities that make basic calculations a breeze.
   - [🔢 `ruleOfThree(val1, val2, val3, inverse)`](#-ruleofthreeval1-val2-val3-inverse)
   - [💯 `getSimplePerc(price, percentage)`](#-getsimplepercprice-percentage)
   - [📊 `getPercentage(part, total)`](#-getpercentagepart-total)
+  - [📈 `calculatePercentageIncrease(oldPrice, newPrice)`](#-calculatepercentageincreaseoldprice-newprice)
   - [🎂 `getAge(timeData, now)`](#-getagetimedata-now)
   - [📦 `formatBytes(bytes, decimals, maxUnit)`](#-formatbytesbytes-decimals-maxunit)
   - [Parameters:](#parameters)
@@ -85,6 +86,33 @@ This function is useful when you want to know what fraction of the total a value
 ```js
 getPercentage(5, 100); // → 5
 ```
+
+---
+
+### 📈 `calculatePercentageIncrease(oldPrice, newPrice)`
+
+**Calculates the percentage increase (or decrease) between two values.**
+
+Useful to answer "how much did it grow in percent?" — for example, a price that went from
+`100` to `121.01` had a `21.01` percent increase.
+
+- **`oldPrice`**: The original value (the starting point). Must be a finite number greater than zero.
+- **`newPrice`**: The updated value (the endpoint). Must be a finite number.
+
+The result is rounded to two decimal places. A negative value means the value decreased.
+
+#### Example:
+
+```js
+calculatePercentageIncrease(100, 121.01); // → 21.01
+calculatePercentageIncrease(200, 150); // → -25
+calculatePercentageIncrease(50, 50); // → 0
+```
+
+#### ⚠️ Throws
+
+- `TypeError` – If `oldPrice` or `newPrice` is not a number.
+- `Error` – If `oldPrice` is zero or negative (division by zero is undefined).
 
 ---
 
