@@ -47,6 +47,41 @@ export function ruleOfThree(val1, val2, val3, inverse = false) {
 }
 
 /**
+ * Calculates the percentage increase between an old price and a new price.
+ * This function returns the result formatted to two decimal places for precision.
+ *
+ * @param {number} oldPrice - The original price value (the starting point). Must be greater than zero.
+ * @param {number} newPrice - The updated price value (the endpoint).
+ * @returns {number} The percentage increase as a decimal number (e.g., 21.01 for 21.01%).
+ *
+ * @throws {Error} Throws an Error if 'oldPrice' is equal to zero or less than zero, because division by zero is undefined.
+ */
+export function calculatePercentageIncrease(oldPrice, newPrice) {
+  if (typeof oldPrice !== 'number')
+    throw new TypeError('The value oldPrice must be a number.');
+  if (typeof newPrice !== 'number')
+    throw new TypeError('The value newPrice must be a number.');
+  // Precision Check: It is crucial to ensure the denominator (oldPrice) is not zero.
+  if (oldPrice === 0 || oldPrice < 0) {
+    throw new Error(
+      'The original price (oldPrice) must be a number greater than zero to avoid division by zero.',
+    );
+  }
+
+  // 1. Calculate the Difference: New Price - Old Price
+  const difference = newPrice - oldPrice;
+
+  // 2. Calculate the Growth Factor (Rate): Difference / Old Price
+  const growthFactor = difference / oldPrice;
+
+  // 3. Convert to Percentage: Multiply the factor by 100
+  const percentage = growthFactor * 100;
+
+  // Return the value rounded to exactly two decimal places for literal precision.
+  return Math.round(percentage * 100) / 100; // Technique ensures 2 places after the decimal point
+}
+
+/**
  * Calculates the actual value that corresponds to a percentage of a base number.
  * Unlike `getPercentage`, which tells how much something represents in percent,
  * this function tells how much a given percentage *is worth* in value.
