@@ -55,12 +55,11 @@ export function ruleOfThree(val1, val2, val3, inverse = false) {
  * @returns {number} The percentage increase as a decimal number (e.g., 21.01 for 21.01%).
  *
  * @throws {Error} Throws an Error if 'oldPrice' is equal to zero or less than zero, because division by zero is undefined.
+ * @since — v1.30.5
  */
 export function calculatePercentageIncrease(oldPrice, newPrice) {
-  if (typeof oldPrice !== 'number')
-    throw new TypeError('The value oldPrice must be a number.');
-  if (typeof newPrice !== 'number')
-    throw new TypeError('The value newPrice must be a number.');
+  if (typeof oldPrice !== 'number') throw new TypeError('The value oldPrice must be a number.');
+  if (typeof newPrice !== 'number') throw new TypeError('The value newPrice must be a number.');
   // Precision Check: It is crucial to ensure the denominator (oldPrice) is not zero.
   if (oldPrice === 0 || oldPrice < 0) {
     throw new Error(

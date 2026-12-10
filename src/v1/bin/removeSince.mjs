@@ -337,9 +337,13 @@ function main() {
   return 0;
 }
 
+// `process.exit()` would terminate the process before Node flushes a piped
+// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+// Assigning `process.exitCode` lets the process end on its own, after the
+// stream is drained, while still reporting the right code to the shell.
 try {
-  process.exit(main());
+  process.exitCode = main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
-  process.exit(2);
+  process.exitCode = 2;
 }

@@ -684,7 +684,9 @@ async function runCLI() {
       'Usage: npx tiny-essentials-fork [--out-dir=custom/path] <target1> [target2] ...',
     );
     console.error('Example: npx tiny-essentials-fork v1/basics/example/func1 v1/lib/TinyHtml');
-    process.exit(1);
+    // `process.exit()` would drop whatever is still buffered in a piped stderr.
+    process.exitCode = 1;
+    return;
   }
 
   try {
@@ -710,7 +712,7 @@ async function runCLI() {
   } catch (error) {
     console.error('\nError extracting modules:');
     console.error(error.message);
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 

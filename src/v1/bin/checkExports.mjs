@@ -203,10 +203,16 @@ async function main() {
   return isValid ? 0 : 1;
 }
 
+// `process.exit()` would terminate the process before Node flushes a piped
+// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+// Assigning `process.exitCode` lets the process end on its own, after the
+// stream is drained, while still reporting the right code to the shell.
 main().then(
-  (code) => process.exit(code),
+  (code) => {
+    process.exitCode = code;
+  },
   (error) => {
     console.error(error instanceof Error ? error.message : error);
-    process.exit(2);
+    process.exitCode = 2;
   },
 );
