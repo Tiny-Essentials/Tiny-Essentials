@@ -54,7 +54,7 @@ const KEYWORDS = new Set([
  * @param {string} source
  * @param {{ members?: boolean }} [options]
  * @returns {Symbol[]}
- * @since — v1.30.9
+ * @since — v1.30.5
  */
 export function collectSymbols(source, options = {}) {
   const { members = true } = options;
@@ -157,7 +157,7 @@ function modifiersOf(line, match) {
  *
  * @param {string} source
  * @returns {Array<{ line: number, symbol: Symbol | null }>} 1-based line of the tag.
- * @since — v1.30.9
+ * @since — v1.30.5
  */
 export function sinceTags(source) {
   const lines = source.split('\n');

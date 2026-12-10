@@ -618,10 +618,11 @@ function hasSinceAbove(lines, index) {
   const block = findJsdocAbove(lines, index);
   if (!block) return false;
 
+  // The tag has to start the line, otherwise a mention of `@since` in the
+  // description (this file documents the tag) would be read as a real one.
   return lines
     .slice(block.start, block.end + 1)
-    .join('\n')
-    .includes(SINCE);
+    .some((line) => /^[ \t]*\*?[ \t]*@since\b/.test(line));
 }
 
 /**
