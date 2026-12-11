@@ -68,7 +68,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 
 import { matchesQuery } from './shared/query.mjs';
 
@@ -79,7 +79,7 @@ const VERSION = '1.2.1';
  * Shared state used to resolve the release that introduced a symbol.
  *
  * @typedef {Object} SinceContext
- * @property {(args: string[]) => string} git Runs `git` with the given arguments.
+ * @property {(args: string[], cwd?: string) => string} git Runs `git` with the given arguments.
  * @property {string} root Repository root.
  * @property {string} fallbackVersion Version used when git has no answer.
  * @property {Map<string, string|null>} tagCache Cache of `commit -> first tag`.
@@ -933,12 +933,19 @@ function inspectFile(file, options = {}) {
  * @param {string} cwd
  */
 function createGit(cwd) {
-  return (args) =>
+  /**
+   * @param {string[]} args
+   * @param {string} [override] Directory to run in, instead of the default.
+   * @returns {string}
+   */
+  const run = (args, override) =>
     execFileSync('git', args, {
-      cwd,
+      cwd: override || cwd,
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe'],
     });
+
+  return run;
 }
 
 /**
@@ -1150,15 +1157,67 @@ function insertSince(lines, lineNumber, version, options = {}) {
 }
 
 /**
+ * Absolute path of the repository root, or `null` when `dir` is not inside one.
+ *
+ * @param {(args: string[], cwd?: string) => string} git
+ * @param {string} dir
+ * @returns {string | null}
+ */
+function readGitRoot(git, dir) {
+  try {
+    const root = git(['rev-parse', '--show-toplevel'], dir).trim();
+    return root ? resolve(root) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Finds the closest `package.json` between `dir` and the repository root.
+ *
+ * The walk stops at the git root on purpose: a `package.json` above the
+ * repository belongs to another project and would give the wrong version.
+ *
+ * @param {string} dir
+ * @param {string | null} stopAt
+ * @returns {string | null}
+ */
+function findPackageJson(dir, stopAt) {
+  let current = resolve(dir);
+
+  for (;;) {
+    const candidate = join(current, 'package.json');
+    if (existsSync(candidate)) return candidate;
+
+    if (stopAt && current === stopAt) return null;
+
+    const parent = dirname(current);
+    if (parent === current) return null;
+    current = parent;
+  }
+}
+
+/**
  * Reads the version used for symbols that are not committed yet.
+ *
+ * The version in `package.json` always wins over the last git tag: the tag is
+ * the release that already shipped, while the manifest is the release being
+ * prepared. A symbol that is not committed yet belongs to the latter.
+ *
+ * The search walks up from `root` and stops at the git root, so a stray
+ * `package.json` above the repository is never picked up. When there is no
+ * manifest, or none of them declares a version, the last tag is used and
+ * `0.0.0` is the final fallback.
  *
  * @param {string} root
  * @param {(args: string[]) => string} git
  * @returns {string}
  */
 function readFallbackVersion(root, git) {
-  const pkgPath = join(root, 'package.json');
-  if (existsSync(pkgPath)) {
+  const gitRoot = readGitRoot(git, root);
+  const pkgPath = findPackageJson(root, gitRoot);
+
+  if (pkgPath) {
     try {
       const { version } = JSON.parse(readFileSync(pkgPath, 'utf8'));
       if (typeof version === 'string' && version) return version;

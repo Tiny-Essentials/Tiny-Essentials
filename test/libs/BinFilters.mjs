@@ -11,7 +11,7 @@
  */
 
 import { execFile, execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -478,6 +478,75 @@ const testBinFilters = async () => {
     const { execFileSync } = await import('node:child_process');
     execFileSync(process.execPath, ['--check', join(misplaced, 'fixture.mjs')]);
     t.ok(true, 'describe produces a file that still parses');
+
+    // -------------------------------------------------------------------
+    section('bin filters - check-since uses the package.json version', '⚙️');
+    // -------------------------------------------------------------------
+    // A symbol that is not committed yet belongs to the release being prepared,
+    // which is the version in `package.json` -- not the last git tag.
+    const versioned = mkdtempSync(join(tmpdir(), 'tiny-since-version-'));
+    dirs.push(versioned);
+    mkdirSync(join(versioned, 'src'), { recursive: true });
+    writeFileSync(
+      join(versioned, 'package.json'),
+      JSON.stringify({ name: 'fixture', version: '9.9.9' }),
+    );
+    writeFileSync(join(versioned, 'src', 'old.mjs'), '/** Old. */\nexport function old() {}\n');
+
+    const git = (...args) =>
+      execFileSync('git', args, { cwd: versioned, stdio: 'ignore', env: { ...process.env } });
+    git('init', '--quiet');
+    git('config', 'user.email', 'test@example.com');
+    git('config', 'user.name', 'Test');
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'init');
+    git('tag', '1.0.0');
+
+    // A brand new file, still uncommitted.
+    writeFileSync(join(versioned, 'src', 'new.mjs'), '/** New. */\nexport function fresh() {}\n');
+
+    await run(CHECK_SINCE, [join(versioned, 'src'), '--fix']);
+    t.match(
+      readFileSync(join(versioned, 'src', 'new.mjs'), 'utf8'),
+      /@since — v9\.9\.9/,
+      'check-since uses the package.json version for a new symbol',
+    );
+    t.match(
+      readFileSync(join(versioned, 'src', 'old.mjs'), 'utf8'),
+      /@since — v1\.0\.0/,
+      'check-since keeps the git tag for a symbol that already shipped',
+    );
+
+    // The walk must stop at the git root: a `package.json` above the repository
+    // belongs to another project and would give the wrong version.
+    const NL = String.fromCharCode(10);
+    const outside = mkdtempSync(join(tmpdir(), 'tiny-since-outside-'));
+    dirs.push(outside);
+    writeFileSync(
+      join(outside, 'package.json'),
+      JSON.stringify({ name: 'outside', version: '8.8.8' }),
+    );
+
+    const repo = join(outside, 'repo');
+    mkdirSync(join(repo, 'src'), { recursive: true });
+    writeFileSync(join(repo, 'src', 'a.mjs'), '/** A. */' + NL + 'export function a() {}' + NL);
+
+    const repoGit = (...args) =>
+      execFileSync('git', args, { cwd: repo, stdio: 'ignore', env: { ...process.env } });
+    repoGit('init', '--quiet');
+    repoGit('config', 'user.email', 'test@example.com');
+    repoGit('config', 'user.name', 'Test');
+    repoGit('add', '.');
+    repoGit('commit', '--quiet', '-m', 'init');
+    repoGit('tag', '5.0.0');
+
+    writeFileSync(join(repo, 'src', 'b.mjs'), '/** B. */' + NL + 'export function b() {}' + NL);
+    await run(CHECK_SINCE, [join(repo, 'src'), '--fix']);
+    t.match(
+      readFileSync(join(repo, 'src', 'b.mjs'), 'utf8'),
+      /@since — v5\.0\.0/,
+      'check-since never reads a package.json above the git root',
+    );
 
     // -------------------------------------------------------------------
     section('bin filters - combined with the existing flags', '🔗');
