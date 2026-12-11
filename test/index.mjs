@@ -70,6 +70,7 @@ import testSyncExports from './libs/SyncExports.mjs';
 import testTinyDebugger from './libs/TinyDebugger.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
 import testTraceUsage from './libs/TraceUsage.mjs';
+import testEdit from './libs/Edit.mjs';
 
 const suites = {
   fileManager: testFolderManager,
@@ -134,6 +135,7 @@ const suites = {
   tinyDebugger: testTinyDebugger,
   jsdocManager: testJsdocManager,
   traceUsage: testTraceUsage,
+  edit: testEdit,
 };
 
 new TinyPkgExportValidator('../package.json', '../')

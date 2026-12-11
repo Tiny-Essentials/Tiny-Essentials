@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/**
+ * @fileoverview Argument parser used by `tiny-edit`.
+ *
+ * The parser is deliberately declarative: every command lists the flags it
+ * accepts, so `--help` and the error messages stay in sync with the code and an
+ * unknown option is a hard error instead of a silent typo.
+ *
+ * This module is internal: it is not listed in `package.json#exports` and it is
+ * not a binary. Import it with a relative path.
+ *
+ * @version 1.0.0
+ */
+
+/**
+ * @typedef {Object} ParsedArgs
+ * @property {string} command The command, or an empty string.
+ * @property {string[]} positional Positional arguments after the command.
+ * @property {Map<string, string[]>} values Flags that take a value.
+ * @property {Set<string>} flags Boolean flags.
+ */
+
+/**
+ * Parses `argv` into a command, its positional arguments and its flags.
+ *
+ * A flag is a boolean when it is listed in `booleanFlags` or when the next token
+ * starts with `-`; otherwise it consumes the next token. `--name=value` is
+ * always accepted.
+ *
+ * @param {string[]} argv
+ * @param {{ booleanFlags?: Iterable<string> }} [options]
+ * @returns {ParsedArgs}
+ * @since — v1.30.9
+ */
+export function parseArgs(argv, options = {}) {
+  const booleanFlags = new Set(options.booleanFlags ?? []);
+
+  /** @type {Map<string, string[]>} */
+  const values = new Map();
+  /** @type {Set<string>} */
+  const flags = new Set();
+  /** @type {string[]} */
+  const positional = [];
+
+  let command = '';
+  let index = 0;
+
+  // The first token is the command, unless it is a flag (`--help`, `--version`).
+  if (argv.length > 0 && !argv[0].startsWith('-')) {
+    command = argv[0];
+    index = 1;
+  }
+
+  const push = (name, value) => {
+    if (!values.has(name)) values.set(name, []);
+    values.get(name).push(value);
+  };
+
+  for (; index < argv.length; index += 1) {
+    const arg = argv[index];
+
+    if (arg === '--') {
+      positional.push(...argv.slice(index + 1));
+      break;
+    }
+
+    if (!arg.startsWith('-')) {
+      positional.push(arg);
+      continue;
+    }
+
+    const eq = arg.indexOf('=');
+    const name = eq === -1 ? arg : arg.slice(0, eq);
+    const inline = eq === -1 ? undefined : arg.slice(eq + 1);
+
+    if (inline !== undefined) {
+      push(name, inline);
+      continue;
+    }
+
+    if (booleanFlags.has(name)) {
+      flags.add(name);
+      continue;
+    }
+
+    const next = argv[index + 1];
+    if (next === undefined || (next.startsWith('-') && next !== '-')) {
+      flags.add(name);
+      continue;
+    }
+
+    push(name, next);
+    index += 1;
+  }
+
+  return { command, positional, values, flags };
+}
+
+/**
+ * Last value of a flag.
+ *
+ * @param {ParsedArgs} args
+ * @param {string} name
+ * @returns {string|undefined}
+ * @since — v1.30.9
+ */
+export function value(args, name) {
+  const list = args.values.get(name);
+  return list ? list[list.length - 1] : undefined;
+}
+
+/**
+ * Every value of a flag.
+ *
+ * @param {ParsedArgs} args
+ * @param {string} name
+ * @returns {string[]}
+ * @since — v1.30.9
+ */
+export function values(args, name) {
+  return args.values.get(name) ?? [];
+}
+
+/**
+ * `true` when the flag is present.
+ *
+ * @param {ParsedArgs} args
+ * @param {string} name
+ * @returns {boolean}
+ * @since — v1.30.9
+ */
+export function has(args, name) {
+  return args.flags.has(name);
+}

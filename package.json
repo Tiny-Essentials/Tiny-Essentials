@@ -13,7 +13,8 @@
     "tiny-check-since": "dist/v1/bin/checkSince.mjs",
     "tiny-remove-since": "dist/v1/bin/removeSince.mjs",
     "tiny-jsdoc": "dist/v1/bin/jsdoc.mjs",
-    "tiny-trace-usage": "dist/v1/bin/traceUsage.mjs"
+    "tiny-trace-usage": "dist/v1/bin/traceUsage.mjs",
+    "tiny-edit": "dist/v1/bin/edit.mjs"
   },
   "scripts": {
     "dev": "node test/dev-server.mjs",
@@ -104,6 +105,7 @@
     "check-since:fix": "node src/v1/bin/checkSince.mjs src --fix --members",
     "remove-since": "node src/v1/bin/removeSince.mjs src",
     "trace-usage": "node src/v1/bin/traceUsage.mjs",
+    "edit": "node src/v1/bin/edit.mjs",
     "build": "node build.mjs",
     "build:sw": "tsc -p src/v1/libs/sw/service/tsconfig.json",
     "build:ts": "tsc -p tsconfig.json",
