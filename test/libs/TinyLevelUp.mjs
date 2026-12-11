@@ -132,9 +132,26 @@ const testLevelUp = async () => {
   logSuccess('Total experience calculated correctly');
 
   logSection('Experience generator randomness', '🎲');
-  const xp = leveler.expGenerator(2);
-  t.ok(typeof xp === 'number' && xp > 0, 'expGenerator failed');
-  logSuccess(`Generated random XP: ${xp}`);
+  // `expGenerator` is `Math.floor(Math.random() * giveExp) * multi`, so a single
+  // call is allowed to be 0 (10% of the time with giveExp = 10). Asserting
+  // `> 0` made this suite fail at random; assert the real contract instead:
+  // an integer multiple of `multi` inside the [0, giveExp * multi) range.
+  const multi = 2;
+  const giveExp = leveler.getGiveExpBase();
+  const samples = Array.from({ length: 200 }, () => leveler.expGenerator(multi));
+  t.ok(
+    samples.every((xp) => Number.isInteger(xp) && xp >= 0 && xp < giveExp * multi),
+    'expGenerator stays inside the [0, giveExp * multi) range',
+  );
+  t.ok(
+    samples.every((xp) => xp % multi === 0),
+    'expGenerator returns a multiple of the multiplier',
+  );
+  t.ok(
+    samples.some((xp) => xp > 0),
+    'expGenerator eventually generates a positive value',
+  );
+  logSuccess(`Generated random XP sample: ${samples.slice(0, 5).join(', ')}, ...`);
 
   logSection('Missing experience calculation', '📉');
   const missingUser = leveler.createUser();
