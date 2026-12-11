@@ -47,6 +47,8 @@ import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { supportsColor } from './shared/style.mjs';
+
 /** Absolute path of the repository root. */
 const ROOT_DIR = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -316,7 +318,7 @@ function parseArgs(argv) {
     diff: true,
     json: false,
     quiet: false,
-    color: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR,
+    color: supportsColor(),
     help: false,
   };
 
