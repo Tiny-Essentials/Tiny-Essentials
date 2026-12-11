@@ -47,7 +47,10 @@ import { createStyle, supportsColor } from './shared/style.mjs';
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.0.0';
 
-/** Conditions that must be present for an entry to receive a `.js` alias. */
+/**
+ * Conditions that must be present for an entry to receive a `.js` alias.
+ * @since — v1.30.7
+ */
 export const REQUIRED_CONDITIONS = Object.freeze(['types', 'require', 'import']);
 
 /**
@@ -66,6 +69,7 @@ function fail(message) {
  *
  * @param {unknown} value - Value taken from the `exports` map.
  * @returns {value is Record<string, string>} `true` when the value is a conditional export.
+ * @since — v1.30.7
  */
 export function isConditionalExport(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -81,6 +85,7 @@ export function isConditionalExport(value) {
  *
  * @param {string} key - Original subpath.
  * @returns {string|null} The alias key, or `null` when it must be skipped.
+ * @since — v1.30.7
  */
 export function toEsmAliasKey(key) {
   if (key === '.' || key.endsWith('/') || key.endsWith('.js')) return null;
@@ -93,6 +98,7 @@ export function toEsmAliasKey(key) {
  *
  * @param {Record<string, unknown>} exportsMap - The original `exports` map.
  * @returns {Record<string, unknown>} A new map with the `.js` aliases.
+ * @since — v1.30.7
  */
 export function expandExports(exportsMap) {
   /** @type {Record<string, unknown>} */
