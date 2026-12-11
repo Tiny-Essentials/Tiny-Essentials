@@ -279,6 +279,59 @@ const testBinFilters = async () => {
     );
 
     // -------------------------------------------------------------------
+    section('bin filters - --min-tags / --max-tags / --has-tag / --lacks-tag', '👥');
+    // -------------------------------------------------------------------
+    const counted = createFixture(
+      [
+        '/** No tags. */',
+        'export function none() {}',
+        '',
+        '/**',
+        ' * One tag.',
+        ' *',
+        ' * @since — v1.0.0',
+        ' */',
+        'export function one() {}',
+        '',
+        '/**',
+        ' * Two tags.',
+        ' *',
+        ' * @since — v1.0.0',
+        ' * @param {string} x',
+        ' */',
+        'export function two(x) {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(counted);
+
+    t.deepEqual(
+      await listNames(counted, ['--max-tags', '0']),
+      ['No tags.'],
+      '--max-tags 0 keeps the block without tags',
+    );
+    t.deepEqual(
+      await listNames(counted, ['--min-tags', '2']),
+      ['Two tags.'],
+      '--min-tags 2 keeps the block with two tags',
+    );
+    t.deepEqual(
+      await listNames(counted, ['--has-tag', 'param']),
+      ['Two tags.'],
+      '--has-tag keeps the block that has the tag',
+    );
+    t.deepEqual(
+      await listNames(counted, ['--lacks-tag', 'since']),
+      ['No tags.'],
+      '--lacks-tag keeps the block without the tag',
+    );
+    t.deepEqual(
+      await listNames(counted, ['--has-tag', 'since', '--lacks-tag', 'param']),
+      ['One tag.'],
+      '--has-tag and --lacks-tag compose',
+    );
+
+    // -------------------------------------------------------------------
     section('bin filters - tiny-check-since', '🏷️');
     // -------------------------------------------------------------------
     const since = createGitFixture(

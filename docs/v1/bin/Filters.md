@@ -51,6 +51,10 @@ Two rules explain almost everything:
 | `--tag-no-description <tag>`           | the tag exists and has no description.                          |     ✅     |
 | `--description-length <range>`         | range over the description length.                              |     ❌     |
 | `--tag-description-length <tag=range>` | range over a tag description length.                            |     ✅     |
+| `--min-tags <n>`                       | the block has at least `n` tags.                                |     ❌     |
+| `--max-tags <n>`                       | the block has at most `n` tags.                                 |     ❌     |
+| `--has-tag <name>`                     | the block has this tag.                                         |     ✅     |
+| `--lacks-tag <name>`                   | the block does not have this tag.                               |     ✅     |
 
 Every value is **case insensitive** and every list flag accepts `--kind a,b` and
 `--kind a --kind b` interchangeably.
@@ -251,6 +255,173 @@ npx tiny-jsdoc src list --tag-description-length 'param=0'
 # The @since of the symbols whose description is a single word
 npx tiny-check-since src --description-length '..15'
 ```
+
+### Narrowing by tag count and tag presence
+
+`--min-tags`, `--max-tags`, `--has-tag` and `--lacks-tag` exist to cut the noise
+before the description filters run. `--no-description` on its own matches every
+`/** @type {string} */` in the tree; combining the two keeps only the blocks that
+are worth reading.
+
+```bash
+# A block with no description and no tags at all
+npx tiny-jsdoc src list --no-description --max-tags 0
+
+# A documented function (not a field) that still has no description
+npx tiny-jsdoc src list --no-description --kind function --min-tags 1
+
+# Every block that documents a parameter but never mentions @returns
+npx tiny-jsdoc src list --has-tag param --lacks-tag returns
+
+# The same, ignoring the blocks that only carry @since
+npx tiny-jsdoc src list --has-tag param --lacks-tag since
+```
+
+`--has-tag` and `--lacks-tag` are repeatable and combine with `AND`: every name
+passed to `--has-tag` must be present and every name passed to `--lacks-tag` must
+be absent.
+
+## Case study: triaging an inflated count
+
+This section is the worked example behind `--min-tags` / `--max-tags` / `--has-tag` /
+`--lacks-tag`. It is written down because the raw number is misleading and the next
+person (or agent) will hit the same wall.
+
+### The symptom
+
+Asking how many blocks have no description returns a number big enough to close the
+editor and go for a walk:
+
+```bash
+$ npx tiny-jsdoc src list --no-description --no-color | grep -c ':\d'
+2631
+```
+
+2.631 blocks. It looks like the documentation is in ruins. It is not — the filter is
+correct and the number is real, but it answers a question nobody asked. A getter like
+this one is **not** under-documented:
+
+```js
+/**
+ * @returns {string} Absolute path of the opened file.
+ * @since — v1.29.0
+ */
+get path() {}
+```
+
+The `@returns` already says everything. Adding a description above it would only repeat
+the tag in worse words.
+
+### Step 1 — break the number down by kind
+
+Never triage a total. Split it first:
+
+```bash
+$ for k in class function method constructor get set; do
+    printf '%-12s ' "$k"
+    npx tiny-jsdoc src list --no-description --kind "$k" --no-color | grep -c ':\d'
+  done
+
+class        0
+function     117
+method       74
+constructor  38
+get          512
+set          354
+```
+
+Now there is a shape. `class` is already at zero, and 866 of the 1.095 remaining
+blocks are accessors — the category where a description is most likely redundant.
+
+### Step 2 — separate "empty" from "has tags but no prose"
+
+`--no-description` matches both a truly empty block and a block full of tags. The tag
+count tells them apart:
+
+```bash
+# Truly empty: no description and no tags at all
+$ npx tiny-jsdoc src list --no-description --max-tags 0 --no-color
+No JSDoc block matched.
+
+# Has tags, just no prose above them
+$ npx tiny-jsdoc src list --no-description --min-tags 1 --no-color | grep -c ':\d'
+2631
+```
+
+Zero empty blocks. Every single one of the 2.631 already carries tags, which means the
+work is _rewriting_, not _writing from scratch_ — a completely different task.
+
+### Step 3 — ask the question that actually matters
+
+`--has-tag` and `--lacks-tag` express the real quality question. A function that
+documents its parameters but never its return value is a genuine gap; a getter that
+only has `@returns` is not:
+
+```bash
+# Documents a parameter but never a return value
+$ npx tiny-jsdoc src list --has-tag param --lacks-tag returns --no-color | grep -c ':\d'
+1117
+
+# A getter whose only tag is @returns — almost always fine as is
+$ npx tiny-jsdoc src list --no-description --kind get --has-tag returns --no-color | grep -c ':\d'
+512
+```
+
+### Step 4 — fix what is left, one file at a time
+
+What remains after the filters is small enough to read. Group by file so the fix is a
+single pass per file:
+
+```bash
+npx tiny-jsdoc src list --no-description --kind class --no-color
+```
+
+```text
+src/v1/libs/storage/TinyMapCache.mjs:82-86 — (no description)
+  /**
+   * @template {any} T
+   * In-memory cache manager to prevent duplicate requests.
+   * @since — v1.29.0
+   */
+```
+
+This one is the interesting failure: the description **exists**, but it sits _after_
+`@template`, so the parser folds it into that tag and the block reads as undocumented.
+The fix is to move it above the tags — not to write a new sentence:
+
+```js
+/**
+ * In-memory cache manager to prevent duplicate requests.
+ *
+ * @template {any} T
+ * @since — v1.29.0
+ */
+```
+
+> **Rule of thumb.** A description goes **above** the first tag. Anything after a tag
+> belongs to that tag, so a sentence placed there silently disappears from the summary.
+
+### Step 5 — keep it from coming back
+
+```bash
+# Fail the build when a new block has no description and no tags to hide behind
+npx tiny-jsdoc src coverage --check
+
+# Review only what the current branch touched
+npx tiny-jsdoc src list --no-description --kind function --name '/^_/'
+```
+
+### What the numbers meant
+
+| Query                                 | Blocks | What it actually is                               |
+| :------------------------------------ | -----: | :------------------------------------------------ |
+| `--no-description`                    |  2.631 | Everything, including the accessors that are fine |
+| `--no-description --max-tags 0`       |      0 | Genuinely empty blocks                            |
+| `--no-description --kind get`         |    512 | Getters whose `@returns` is the description       |
+| `--has-tag param --lacks-tag returns` |  1.117 | Documents the input, forgets the output           |
+| `--no-description --kind class`       |      0 | ✅ done                                           |
+
+Start from the narrowest row, not from the total.
 
 ## Which commands honour which flag
 

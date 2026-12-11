@@ -63,6 +63,10 @@
  * @property {string[]} [tagNoDescription] Every tag must exist and have no description.
  * @property {string} [descriptionLength] Range over the description length.
  * @property {string[]} [tagDescriptionLength] `tag=range` over a tag description length.
+ * @property {number} [minTags] The block must have at least this many tags.
+ * @property {number} [maxTags] The block must have at most this many tags.
+ * @property {string[]} [hasTag] Every one of these tags must be present.
+ * @property {string[]} [lacksTag] None of these tags may be present.
  */
 
 /**
@@ -295,6 +299,31 @@ export function matchesQuery(subject, query) {
     const haystack = query.caseSensitive ? subject.text : subject.text.toLowerCase();
     const needle = query.caseSensitive ? query.text : query.text.toLowerCase();
     if (!haystack.includes(needle)) return false;
+  }
+
+  // -- Tag count and tag presence -----------------------------------------
+  //
+  // `tags` is optional so a subject that has no JSDoc concept at all (a
+  // command that only knows about declarations) is never filtered out by a
+  // tag constraint it cannot answer.
+  if (query.minTags !== undefined || query.maxTags !== undefined) {
+    const count = (subject.tags ?? []).length;
+    if (query.minTags !== undefined && count < query.minTags) return false;
+    if (query.maxTags !== undefined && count > query.maxTags) return false;
+  }
+
+  if (query.hasTag && query.hasTag.length > 0) {
+    const present = new Set((subject.tags ?? []).map((tag) => String(tag.tag).toLowerCase()));
+    for (const name of query.hasTag) {
+      if (!present.has(name.toLowerCase())) return false;
+    }
+  }
+
+  if (query.lacksTag && query.lacksTag.length > 0) {
+    const present = new Set((subject.tags ?? []).map((tag) => String(tag.tag).toLowerCase()));
+    for (const name of query.lacksTag) {
+      if (present.has(name.toLowerCase())) return false;
+    }
   }
 
   // -- JSDoc presence and description -------------------------------------

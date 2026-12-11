@@ -118,6 +118,10 @@ Selection:
   --tag-no-description <t>   Only blocks where tag <t> exists and has no description.
   --description-length <n>   Range over the description length (10, 10..20, >=10, <5).
   --tag-description-length <tag=range>  Range over the length of a tag description.
+  --min-tags <n>             Only blocks with at least this many tags.
+  --max-tags <n>             Only blocks with at most this many tags.
+  --has-tag <name>           The block must have this tag (repeatable).
+  --lacks-tag <name>         The block must not have this tag (repeatable).
   --list-kinds               Print the known kinds and exit.
   --ext <list>               Comma separated extensions to scan (e.g. ".mjs,.ts").
 
@@ -347,6 +351,18 @@ function buildQuery(args, positionalText) {
 
   const tagDescriptionLength = splitList(values(args, '--tag-description-length'));
   if (tagDescriptionLength.length > 0) query.tagDescriptionLength = tagDescriptionLength;
+
+  const minTags = toDepth(value(args, '--min-tags'));
+  if (minTags !== undefined) query.minTags = minTags;
+
+  const maxTags = toDepth(value(args, '--max-tags'));
+  if (maxTags !== undefined) query.maxTags = maxTags;
+
+  const hasTag = splitList(values(args, '--has-tag'));
+  if (hasTag.length > 0) query.hasTag = hasTag;
+
+  const lacksTag = splitList(values(args, '--lacks-tag'));
+  if (lacksTag.length > 0) query.lacksTag = lacksTag;
 
   // `--line` narrows the selection to the single block that contains the line.
   const line = Number(value(args, '--line'));

@@ -75,6 +75,10 @@ import { satisfies } from './version.mjs';
  * @property {string[]} [tagNoDescription] Every tag must exist and have no description.
  * @property {string} [descriptionLength] Range over the description length.
  * @property {string[]} [tagDescriptionLength] `tag=range` over a tag description length.
+ * @property {number} [minTags] The block must have at least this many tags.
+ * @property {number} [maxTags] The block must have at most this many tags.
+ * @property {string[]} [hasTag] Every one of these tags must be present.
+ * @property {string[]} [lacksTag] None of these tags may be present.
  */
 
 /**
@@ -348,6 +352,20 @@ export function matches(block, query, context = {}) {
     const haystack = query.caseSensitive ? block.raw : block.raw.toLowerCase();
     const needle = query.caseSensitive ? query.text : query.text.toLowerCase();
     if (!haystack.includes(needle)) return false;
+  }
+
+  // -- Tag count and tag presence -----------------------------------------
+  if (query.minTags !== undefined && block.tags.length < query.minTags) return false;
+  if (query.maxTags !== undefined && block.tags.length > query.maxTags) return false;
+
+  if (query.hasTag && query.hasTag.length > 0) {
+    const present = new Set(block.tags.map((tag) => tag.tag.toLowerCase()));
+    if (!query.hasTag.every((name) => present.has(name.toLowerCase()))) return false;
+  }
+
+  if (query.lacksTag && query.lacksTag.length > 0) {
+    const present = new Set(block.tags.map((tag) => tag.tag.toLowerCase()));
+    if (query.lacksTag.some((name) => present.has(name.toLowerCase()))) return false;
   }
 
   // -- JSDoc presence and description -------------------------------------

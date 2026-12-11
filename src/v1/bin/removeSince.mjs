@@ -109,6 +109,10 @@ function parseArgs(argv) {
     '--tag-no-description',
     '--description-length',
     '--tag-description-length',
+    '--min-tags',
+    '--max-tags',
+    '--has-tag',
+    '--lacks-tag',
   ]);
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -293,6 +297,14 @@ function main() {
     tagNoDescription: toList('--tag-no-description'),
     descriptionLength: args.values.get('--description-length'),
     tagDescriptionLength: toList('--tag-description-length'),
+    minTags: Number.isFinite(Number(args.values.get('--min-tags')))
+      ? Number(args.values.get('--min-tags'))
+      : undefined,
+    maxTags: Number.isFinite(Number(args.values.get('--max-tags')))
+      ? Number(args.values.get('--max-tags'))
+      : undefined,
+    hasTag: toList('--has-tag'),
+    lacksTag: toList('--lacks-tag'),
   };
 
   const hasQuery = Boolean(
@@ -306,7 +318,11 @@ function main() {
     query.tagHasDescription.length ||
     query.tagNoDescription.length ||
     query.descriptionLength ||
-    query.tagDescriptionLength.length,
+    query.tagDescriptionLength.length ||
+    query.minTags !== undefined ||
+    query.maxTags !== undefined ||
+    query.hasTag.length ||
+    query.lacksTag.length
   );
 
   /**
