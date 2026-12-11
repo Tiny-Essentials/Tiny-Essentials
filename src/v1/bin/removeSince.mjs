@@ -27,6 +27,14 @@
  *   --name <pattern>  Substring or /regex/ matched against the symbol name.
  *   --in <name>       Only symbols nested in this scope.
  *   --modifier <name> The symbol must carry this modifier.
+ *   --has-jsdoc       Only symbols that have a JSDoc block.
+ *   --no-jsdoc        Only symbols without a JSDoc block.
+ *   --has-description Only symbols whose block has a description.
+ *   --no-description  Only symbols whose block has no description.
+ *   --tag-has-description <tag>   The tag must exist and have a description.
+ *   --tag-no-description <tag>    The tag must exist and have no description.
+ *   --description-length <range>  Range over the description length (10, 10..20, >=10).
+ *   --tag-description-length <tag=range>  Range over a tag description length.
  *   --dry-run         Report without writing anything.
  *   --quiet           Only print errors.
  *   --help, -h        Show this message.
@@ -97,6 +105,10 @@ function parseArgs(argv) {
     '--name',
     '--in',
     '--modifier',
+    '--tag-has-description',
+    '--tag-no-description',
+    '--description-length',
+    '--tag-description-length',
   ]);
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -267,6 +279,20 @@ function main() {
     name: args.values.get('--name'),
     in: toList('--in'),
     modifier: toList('--modifier'),
+    hasJsdoc: args.flags.has('--has-jsdoc')
+      ? true
+      : args.flags.has('--no-jsdoc')
+        ? false
+        : undefined,
+    hasDescription: args.flags.has('--has-description')
+      ? true
+      : args.flags.has('--no-description')
+        ? false
+        : undefined,
+    tagHasDescription: toList('--tag-has-description'),
+    tagNoDescription: toList('--tag-no-description'),
+    descriptionLength: args.values.get('--description-length'),
+    tagDescriptionLength: toList('--tag-description-length'),
   };
 
   const hasQuery = Boolean(
@@ -274,11 +300,17 @@ function main() {
     query.notKind.length ||
     query.name ||
     query.in.length ||
-    query.modifier.length,
+    query.modifier.length ||
+    query.hasJsdoc !== undefined ||
+    query.hasDescription !== undefined ||
+    query.tagHasDescription.length ||
+    query.tagNoDescription.length ||
+    query.descriptionLength ||
+    query.tagDescriptionLength.length,
   );
 
   /**
-   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[] }} symbol
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
    */
   const keep = (symbol) =>
     !hasQuery ||
@@ -290,6 +322,9 @@ function main() {
         modifiers: symbol.modifiers ?? [],
         scope: symbol.parent ? [symbol.parent] : [],
         depth: symbol.parent ? 1 : 0,
+        hasJsdoc: symbol.hasJsdoc,
+        description: symbol.description ?? '',
+        tags: symbol.tags ?? [],
       },
       query,
     );

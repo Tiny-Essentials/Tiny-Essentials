@@ -32,6 +32,14 @@
  *   --name <pattern>  Substring or /regex/ matched against the symbol name.
  *   --in <name>       Only symbols nested in this scope.
  *   --modifier <name> The symbol must carry this modifier.
+ *   --has-jsdoc       Only symbols that have a JSDoc block.
+ *   --no-jsdoc        Only symbols without a JSDoc block.
+ *   --has-description Only symbols whose block has a description.
+ *   --no-description  Only symbols whose block has no description.
+ *   --tag-has-description <tag>   The tag must exist and have a description.
+ *   --tag-no-description <tag>    The tag must exist and have no description.
+ *   --description-length <range>  Range over the description length (10, 10..20, >=10).
+ *   --tag-description-length <tag=range>  Range over a tag description length.
  *   --fix             Insert the missing tags using the git history.
  *   --dry-run         With --fix, report without writing anything.
  *   --json            Print the report as JSON.
@@ -210,6 +218,10 @@ function parseArgs(argv) {
     '--name',
     '--in',
     '--modifier',
+    '--tag-has-description',
+    '--tag-no-description',
+    '--description-length',
+    '--tag-description-length',
   ]);
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -653,6 +665,55 @@ function modifiersOf(line) {
 }
 
 /**
+ * Reads the JSDoc block that documents the declaration at `index`.
+ *
+ * Only what the `--has-jsdoc`, `--has-description` and `--tag-*` filters need is
+ * returned: whether the block exists, its description and its tags. A block that
+ * only contains tags has an empty description, which is exactly what
+ * `--no-description` is looking for.
+ *
+ * @param {string[]} lines
+ * @param {number} index
+ * @returns {{ hasJsdoc: boolean, description: string, tags: Array<{ tag: string, description: string }> }}
+ */
+function jsdocInfoAbove(lines, index) {
+  const block = findJsdocAbove(lines, index);
+  if (!block) return { hasJsdoc: false, description: '', tags: [] };
+
+  const body = lines.slice(block.start, block.end + 1);
+  const description = [];
+  /** @type {Array<{ tag: string, description: string }>} */
+  const tags = [];
+  /** @type {{ tag: string, description: string } | null} */
+  let current = null;
+
+  for (const raw of body) {
+    const line = raw
+      .replace(/^\s*\/?\*+\/?/, '')
+      .replace(/\*\/$/, '')
+      .trim();
+
+    if (line.startsWith('@')) {
+      const match = line.match(/^@([\w$-]+)\s*([\s\S]*)$/);
+      current = {
+        tag: match ? match[1] : line.slice(1),
+        description: match ? match[2].trim() : '',
+      };
+      tags.push(current);
+      continue;
+    }
+
+    if (current) {
+      if (line) current.description = `${current.description} ${line}`.trim();
+    } else if (line) {
+      description.push(line);
+    }
+  }
+
+  return { hasJsdoc: true, description: description.join(' ').trim(), tags };
+}
+
+/**
  * The string used to find the commit that introduced a member.
  *
  * @param {string} kind
@@ -677,6 +738,9 @@ function memberNeedle(kind, name) {
  * @property {string|null} parent Name of the class that owns the member.
  * @property {string} needle Text used to find the commit that introduced it.
  * @property {string[]} [modifiers] `export`, `async`, `static`, ... used by `--modifier`.
+ * @property {boolean} [hasJsdoc] `true` when the declaration has a JSDoc block.
+ * @property {string} [description] Description of the JSDoc block, tags excluded.
+ * @property {Array<{ tag: string, description: string }>} [tags] Tags of the block.
  * @property {boolean} [forced] `true` when `@force-tiny-check-since` opted in.
  */
 
@@ -722,6 +786,7 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
             parent: className,
             needle: memberNeedle(kind, name),
             modifiers: modifiersOf(lines[index]),
+            ...jsdocInfoAbove(lines, index),
             forced,
           });
         }
@@ -835,6 +900,7 @@ function inspectFile(file, options = {}) {
       parent: null,
       needle: `${kind} ${name}`,
       modifiers: modifiersOf(lines[index]),
+      ...jsdocInfoAbove(lines, index),
       forced,
     });
 
@@ -1203,6 +1269,20 @@ function main() {
     name: args.values.get('--name'),
     in: toList('--in'),
     modifier: toList('--modifier'),
+    hasJsdoc: args.flags.has('--has-jsdoc')
+      ? true
+      : args.flags.has('--no-jsdoc')
+        ? false
+        : undefined,
+    hasDescription: args.flags.has('--has-description')
+      ? true
+      : args.flags.has('--no-description')
+        ? false
+        : undefined,
+    tagHasDescription: toList('--tag-has-description'),
+    tagNoDescription: toList('--tag-no-description'),
+    descriptionLength: args.values.get('--description-length'),
+    tagDescriptionLength: toList('--tag-description-length'),
   };
 
   const hasQuery = Boolean(
@@ -1210,11 +1290,17 @@ function main() {
     query.notKind.length ||
     query.name ||
     query.in.length ||
-    query.modifier.length,
+    query.modifier.length ||
+    query.hasJsdoc !== undefined ||
+    query.hasDescription !== undefined ||
+    query.tagHasDescription.length ||
+    query.tagNoDescription.length ||
+    query.descriptionLength ||
+    query.tagDescriptionLength.length,
   );
 
   /**
-   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[] }} symbol
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
    */
   const keep = (symbol) =>
     !hasQuery ||
@@ -1226,6 +1312,11 @@ function main() {
         modifiers: symbol.modifiers ?? [],
         scope: symbol.parent ? [symbol.parent] : [],
         depth: symbol.parent ? 1 : 0,
+        // Every symbol reported by this command is missing `@since`, so the
+        // JSDoc filters are answered from the block that *is* there, if any.
+        hasJsdoc: symbol.hasJsdoc,
+        description: symbol.description ?? '',
+        tags: symbol.tags ?? [],
       },
       query,
     );

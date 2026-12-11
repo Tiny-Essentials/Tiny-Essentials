@@ -28,21 +28,29 @@ Two rules explain almost everything:
    keeps the classes **or** the typedefs, but `--modifier async --modifier export` requires the
    declaration to be **both** `async` **and** `export` (see [modifiers](#modifiers)).
 
-| Flag                 | Matches when…                                                   | Repeatable |
-| :------------------- | :-------------------------------------------------------------- | :--------: |
-| `--kind <kind>`      | the declaration has **at least one** of the kinds (OR).         |     ✅     |
-| `--all-kinds <k>`    | the declaration has **every** one of the kinds (AND).           |     ✅     |
-| `--not-kind <kind>`  | the declaration has **none** of the kinds.                      |     ✅     |
-| `--name <pattern>`   | the declared name matches a substring or a `/regex/`.           |     ❌     |
-| `--in <name>`        | one of the enclosing declarations matches the name.             |     ✅     |
-| `--modifier <name>`  | the declaration carries **every** one of the modifiers (AND).   |     ✅     |
-| `--depth <n>`        | the declaration is nested exactly `n` levels deep.              |     ❌     |
-| `--min-depth <n>`    | the declaration is nested at least `n` levels deep.             |     ❌     |
-| `--max-depth <n>`    | the declaration is nested at most `n` levels deep.              |     ❌     |
-| `--top-level`        | the declaration is not nested in anything (`--depth 0`).        |     ❌     |
-| `--nested`           | the declaration is nested at least one level (`--min-depth 1`). |     ❌     |
-| `--file <substring>` | the file path contains the substring.                           |     ❌     |
-| `--line <n>`         | the declaration starts on line `n` (or the block contains it).  |     ❌     |
+| Flag                                   | Matches when…                                                   | Repeatable |
+| :------------------------------------- | :-------------------------------------------------------------- | :--------: |
+| `--kind <kind>`                        | the declaration has **at least one** of the kinds (OR).         |     ✅     |
+| `--all-kinds <k>`                      | the declaration has **every** one of the kinds (AND).           |     ✅     |
+| `--not-kind <kind>`                    | the declaration has **none** of the kinds.                      |     ✅     |
+| `--name <pattern>`                     | the declared name matches a substring or a `/regex/`.           |     ❌     |
+| `--in <name>`                          | one of the enclosing declarations matches the name.             |     ✅     |
+| `--modifier <name>`                    | the declaration carries **every** one of the modifiers (AND).   |     ✅     |
+| `--depth <n>`                          | the declaration is nested exactly `n` levels deep.              |     ❌     |
+| `--min-depth <n>`                      | the declaration is nested at least `n` levels deep.             |     ❌     |
+| `--max-depth <n>`                      | the declaration is nested at most `n` levels deep.              |     ❌     |
+| `--top-level`                          | the declaration is not nested in anything (`--depth 0`).        |     ❌     |
+| `--nested`                             | the declaration is nested at least one level (`--min-depth 1`). |     ❌     |
+| `--file <substring>`                   | the file path contains the substring.                           |     ❌     |
+| `--line <n>`                           | the declaration starts on line `n` (or the block contains it).  |     ❌     |
+| `--has-jsdoc`                          | the declaration has a JSDoc block.                              |     ❌     |
+| `--no-jsdoc`                           | the declaration has no JSDoc block.                             |     ❌     |
+| `--has-description`                    | the JSDoc block has a description.                              |     ❌     |
+| `--no-description`                     | the JSDoc block has no description.                             |     ❌     |
+| `--tag-has-description <tag>`          | the tag exists and has a description.                           |     ✅     |
+| `--tag-no-description <tag>`           | the tag exists and has no description.                          |     ✅     |
+| `--description-length <range>`         | range over the description length.                              |     ❌     |
+| `--tag-description-length <tag=range>` | range over a tag description length.                            |     ✅     |
 
 Every value is **case insensitive** and every list flag accepts `--kind a,b` and
 `--kind a --kind b` interchangeably.
@@ -188,6 +196,61 @@ npx tiny-check-since src --kind method --members
 
 `tiny-remove-since` is the exception: it has **no** `--members` flag because it always walks the
 class body, so `--kind method` works there without any extra flag.
+
+## Filtering by JSDoc presence and description
+
+These filters answer questions about the **documentation itself**, which is what makes it
+possible to find the symbols that are documented badly instead of the ones that are not
+documented at all.
+
+```bash
+# Declarations that have (or have no) JSDoc block at all
+npx tiny-check-since src --no-jsdoc
+npx tiny-check-since src --has-jsdoc
+
+# The block exists but says nothing
+npx tiny-jsdoc src list --no-description
+npx tiny-jsdoc src list --has-description
+
+# The tag exists but carries no text
+npx tiny-jsdoc src list --tag-no-description since
+npx tiny-jsdoc src list --tag-has-description deprecated
+```
+
+`--has-jsdoc` / `--no-jsdoc` and `--has-description` / `--no-description` are pairs: the
+last one on the command line wins, so a shell alias can be overridden without editing it.
+A declaration **without** a block counts as having no description, which is what makes
+`--no-description` the right tool to find both cases at once.
+
+### Length of a description
+
+`--description-length` and `--tag-description-length` accept a range instead of a value.
+The syntax is the one you already type in a search box:
+
+| Range    | Matches                                 |
+| :------- | :-------------------------------------- |
+| `10`     | exactly 10 characters                   |
+| `10..20` | between 10 and 20 characters, inclusive |
+| `>=10`   | 10 characters or more                   |
+| `>10`    | more than 10 characters                 |
+| `<=20`   | 20 characters or less                   |
+| `<20`    | fewer than 20 characters                |
+| `10..`   | 10 characters or more                   |
+| `..20`   | 20 characters or less                   |
+
+The length is measured on the **trimmed** description, so a block that only has
+whitespace counts as empty.
+
+```bash
+# Descriptions that are too short to be useful
+npx tiny-jsdoc src list --description-length '<10'
+
+# A @param without any text is almost always a leftover
+npx tiny-jsdoc src list --tag-description-length 'param=0'
+
+# The @since of the symbols whose description is a single word
+npx tiny-check-since src --description-length '..15'
+```
 
 ## Which commands honour which flag
 

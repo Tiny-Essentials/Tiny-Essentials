@@ -64,6 +64,7 @@ import testBasicsText from './libs/TinyBasicsText.mjs';
 import testUserActivation from './libs/TinyUserActivationDetector.mjs';
 import testTinySocketStream from './libs/TinySocketStream.mjs';
 import testLlmDocs from './libs/LlmDocs.mjs';
+import testBinFilters from './libs/BinFilters.mjs';
 import testCheckExports from './libs/CheckExports.mjs';
 import testTinyDebugger from './libs/TinyDebugger.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
@@ -127,6 +128,7 @@ const suites = {
   socketStream: testTinySocketStream,
   llmDocs: testLlmDocs,
   checkExports: testCheckExports,
+  binFilters: testBinFilters,
   tinyDebugger: testTinyDebugger,
   jsdocManager: testJsdocManager,
   traceUsage: testTraceUsage,

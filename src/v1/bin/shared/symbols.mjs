@@ -46,7 +46,61 @@ const KEYWORDS = new Set([
  * @property {string|null} parent Name of the class that owns the member.
  * @property {number} depth Number of enclosing declarations.
  * @property {string[]} modifiers `export`, `default`, `async`, `static`.
+ * @property {boolean} hasJsdoc `true` when the declaration has a JSDoc block.
+ * @property {string} description Description of the JSDoc block, tags excluded.
+ * @property {Array<{ tag: string, description: string }>} tags Tags of the block.
  */
+
+/**
+ * Reads the JSDoc block that ends right above `index`.
+ *
+ * @param {string[]} lines
+ * @param {number} index 0-based line of the declaration.
+ * @returns {{ hasJsdoc: boolean, description: string, tags: Array<{ tag: string, description: string }> }}
+ */
+function jsdocAbove(lines, index) {
+  let cursor = index - 1;
+
+  while (cursor >= 0 && lines[cursor].trim() === '') cursor -= 1;
+  if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) {
+    return { hasJsdoc: false, description: '', tags: [] };
+  }
+
+  let start = cursor;
+  while (start >= 0 && !lines[start].includes('/*')) start -= 1;
+  if (start < 0) return { hasJsdoc: false, description: '', tags: [] };
+
+  const description = [];
+  /** @type {Array<{ tag: string, description: string }>} */
+  const tags = [];
+  /** @type {{ tag: string, description: string } | null} */
+  let current = null;
+
+  for (const raw of lines.slice(start, cursor + 1)) {
+    const line = raw
+      .replace(/^\s*\/?\*+\/?/, '')
+      .replace(/\*\/$/, '')
+      .trim();
+
+    if (line.startsWith('@')) {
+      const match = line.match(/^@([\w$-]+)\s*([\s\S]*)$/);
+      current = {
+        tag: match ? match[1] : line.slice(1),
+        description: match ? match[2].trim() : '',
+      };
+      tags.push(current);
+      continue;
+    }
+
+    if (current) {
+      if (line) current.description = `${current.description} ${line}`.trim();
+    } else if (line) {
+      description.push(line);
+    }
+  }
+
+  return { hasJsdoc: true, description: description.join(' ').trim(), tags };
+}
 
 /**
  * Lists the declarations of a source file, in source order.
@@ -85,6 +139,7 @@ export function collectSymbols(source, options = {}) {
             parent: null,
             depth: 0,
             modifiers: modifiersOf(line, match),
+            ...jsdocAbove(lines, index),
           });
 
           if (kind === 'class') {
@@ -111,6 +166,7 @@ export function collectSymbols(source, options = {}) {
               parent: currentClass,
               depth: 1,
               modifiers: modifiersOf(line, null),
+              ...jsdocAbove(lines, index),
             });
           }
         }

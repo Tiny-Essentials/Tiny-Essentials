@@ -39,6 +39,7 @@ import { tagValue, tagsOf } from './parser.mjs';
 import {
   matchesName as sharedMatchesName,
   normalizeKinds as sharedNormalizeKinds,
+  parseLengthRange,
 } from '../shared/query.mjs';
 import { getScopeIndex } from './scope.mjs';
 import { satisfies } from './version.mjs';
@@ -69,6 +70,11 @@ import { satisfies } from './version.mjs';
  * @property {boolean} [nested] The block must (or must not) be inside another declaration.
  * @property {number} [line] Only the block that contains this 1-based line.
  * @property {boolean} [caseSensitive] Free text is case sensitive.
+ * @property {boolean} [hasJsdoc] The declaration must (or must not) have a block.
+ * @property {string[]} [tagHasDescription] Every tag must exist and have a description.
+ * @property {string[]} [tagNoDescription] Every tag must exist and have no description.
+ * @property {string} [descriptionLength] Range over the description length.
+ * @property {string[]} [tagDescriptionLength] `tag=range` over a tag description length.
  */
 
 /**
@@ -342,6 +348,52 @@ export function matches(block, query, context = {}) {
     const haystack = query.caseSensitive ? block.raw : block.raw.toLowerCase();
     const needle = query.caseSensitive ? query.text : query.text.toLowerCase();
     if (!haystack.includes(needle)) return false;
+  }
+
+  // -- JSDoc presence and description -------------------------------------
+  //
+  // A block always exists here (this is the JSDoc manager), so `--no-jsdoc`
+  // never matches and `--has-jsdoc` is a no-op. Both are still honoured so the
+  // same command line can drive every binary.
+  if (query.hasJsdoc === false) return false;
+
+  const description = block.description ?? '';
+
+  if (query.hasDescription === true && !description.trim()) return false;
+  if (query.hasDescription === false && description.trim()) return false;
+
+  if (query.descriptionLength) {
+    const range = parseLengthRange(query.descriptionLength);
+    if (!range || !range(description.trim().length)) return false;
+  }
+
+  // -- Per-tag description ------------------------------------------------
+  if (query.tagHasDescription && query.tagHasDescription.length > 0) {
+    for (const name of query.tagHasDescription) {
+      const tags = tagsOf(block, name);
+      if (!tags.some((tag) => String(tag.description ?? '').trim() !== '')) return false;
+    }
+  }
+
+  if (query.tagNoDescription && query.tagNoDescription.length > 0) {
+    for (const name of query.tagNoDescription) {
+      const tags = tagsOf(block, name);
+      if (!tags.some((tag) => String(tag.description ?? '').trim() === '')) return false;
+    }
+  }
+
+  if (query.tagDescriptionLength && query.tagDescriptionLength.length > 0) {
+    for (const entry of query.tagDescriptionLength) {
+      const index = entry.indexOf('=');
+      if (index === -1) return false;
+
+      const name = entry.slice(0, index).trim();
+      const range = parseLengthRange(entry.slice(index + 1));
+      if (!range) return false;
+
+      const tags = tagsOf(block, name);
+      if (!tags.some((tag) => range(String(tag.description ?? '').trim().length))) return false;
+    }
   }
 
   return true;

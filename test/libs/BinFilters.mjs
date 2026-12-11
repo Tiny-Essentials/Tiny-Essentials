@@ -1,0 +1,356 @@
+/*
+ * Covers the JSDoc/description filters shared by the binaries in `src/v1/bin`:
+ *
+ *   --has-jsdoc / --no-jsdoc
+ *   --has-description / --no-description
+ *   --tag-has-description / --tag-no-description
+ *   --description-length / --tag-description-length
+ *
+ * The range parser is unit tested in process; everything else spawns the real
+ * binary, because the flags only matter if the CLI actually forwards them.
+ */
+
+import { execFile, execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+import { TestRunner, section } from './_helpers.mjs';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const JSDOC = resolve(ROOT, 'dist/v1/bin/jsdoc.mjs');
+const CHECK_SINCE = resolve(ROOT, 'dist/v1/bin/checkSince.mjs');
+const REMOVE_SINCE = resolve(ROOT, 'dist/v1/bin/removeSince.mjs');
+
+/**
+ * Runs a binary and resolves with the exit code and the captured output.
+ *
+ * @param {string} bin - Absolute path of the binary.
+ * @param {string[]} args - Arguments forwarded to the binary.
+ * @returns {Promise<{ code: number, stdout: string, stderr: string }>}
+ */
+const run = (bin, args) =>
+  new Promise((resolveRun) => {
+    execFile(
+      process.execPath,
+      [bin, ...args],
+      { cwd: ROOT, env: { ...process.env, NO_COLOR: '1' } },
+      (error, stdout, stderr) => {
+        resolveRun({ code: error ? (error.code ?? 1) : 0, stdout, stderr });
+      },
+    );
+  });
+
+/**
+ * Creates a throwaway folder with a single source file.
+ *
+ * @param {string} source - Contents of `fixture.mjs`.
+ * @returns {string} The folder that holds the fixture.
+ */
+const createFixture = (source) => {
+  const dir = mkdtempSync(join(tmpdir(), 'tiny-bin-filters-'));
+  writeFileSync(join(dir, 'fixture.mjs'), source);
+  return dir;
+};
+
+/**
+ * Creates a throwaway git repository with a single source file.
+ *
+ * `tiny-check-since` refuses to run outside a work tree, so the fixture has to
+ * be a real repository. The commit is not needed by the filters, only the
+ * `.git` folder is.
+ *
+ * @param {string} source - Contents of `fixture.mjs`.
+ * @returns {string} The folder that holds the fixture.
+ */
+const createGitFixture = (source) => {
+  const dir = createFixture(source);
+  const git = (...args) =>
+    execFileSync('git', args, { cwd: dir, stdio: 'ignore', env: { ...process.env } });
+
+  git('init', '--quiet');
+  git('config', 'user.email', 'test@example.com');
+  git('config', 'user.name', 'Test');
+  git('add', '.');
+  git('commit', '--quiet', '-m', 'fixture');
+
+  return dir;
+};
+
+/**
+ * Names reported by `tiny-jsdoc list`, in source order.
+ *
+ * @param {string} dir - Folder that holds the fixture.
+ * @param {string[]} args - Extra flags.
+ * @returns {Promise<string[]>}
+ */
+const listNames = async (dir, args) => {
+  const { stdout } = await run(JSDOC, [dir, 'list', '--no-color', ...args]);
+  return [...stdout.matchAll(/^\S+\.mjs:\d+(?:-\d+)?\s+\u2014\s+(.+)$/gm)].map((match) =>
+    match[1].trim(),
+  );
+};
+
+/**
+ * Names reported by `tiny-check-since` (which only lists symbols missing `@since`).
+ *
+ * @param {string} dir - Folder that holds the fixture.
+ * @param {string[]} args - Extra flags.
+ * @returns {Promise<string[]>}
+ */
+const checkSinceNames = async (dir, args) => {
+  // The report goes to stderr, the `OK: ...` line to stdout.
+  const { stdout, stderr } = await run(CHECK_SINCE, [dir, ...args]);
+  return [...`${stdout}\n${stderr}`.matchAll(/^\S+\.mjs:\d+\s+\w+ (\w+)$/gm)].map(
+    (match) => match[1],
+  );
+};
+
+/**
+ * Runs the `bin/filters` test-suite.
+ *
+ * @returns {Promise<number>} The amount of failed checks.
+ */
+const testBinFilters = async () => {
+  const t = new TestRunner('build/binFilters');
+  const dirs = [];
+
+  try {
+    // -------------------------------------------------------------------
+    section('bin filters - parseLengthRange', '📏');
+    // -------------------------------------------------------------------
+    const { parseLengthRange } = await import('../../dist/v1/bin/shared/query.mjs');
+
+    t.equal(parseLengthRange('10')(10), true, 'Exact value matches');
+    t.equal(parseLengthRange('10')(11), false, 'Exact value rejects a neighbour');
+    t.equal(parseLengthRange('10..20')(10), true, 'Range includes the lower bound');
+    t.equal(parseLengthRange('10..20')(20), true, 'Range includes the upper bound');
+    t.equal(parseLengthRange('10..20')(21), false, 'Range rejects above the upper bound');
+    t.equal(parseLengthRange('>=10')(10), true, '>= accepts the boundary');
+    t.equal(parseLengthRange('>10')(10), false, '> rejects the boundary');
+    t.equal(parseLengthRange('<=20')(20), true, '<= accepts the boundary');
+    t.equal(parseLengthRange('<20')(20), false, '< rejects the boundary');
+    t.equal(parseLengthRange('10..')(9999), true, 'Open ended range has no upper bound');
+    t.equal(parseLengthRange('..20')(0), true, 'Open started range has no lower bound');
+    t.equal(parseLengthRange('0')(0), true, 'Zero is a valid length');
+    t.equal(parseLengthRange(''), null, 'Empty range is rejected');
+    t.equal(parseLengthRange('abc'), null, 'Garbage is rejected');
+    t.equal(parseLengthRange('..'), null, 'A range without bounds is rejected');
+
+    // -------------------------------------------------------------------
+    section('bin filters - tiny-jsdoc --has-jsdoc / --no-jsdoc', '📄');
+    // -------------------------------------------------------------------
+    const mixed = createFixture(
+      [
+        '/** Documented. */',
+        'export function documented() {}',
+        '',
+        'export function bare() {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(mixed);
+
+    t.deepEqual(
+      await listNames(mixed, ['--has-jsdoc']),
+      ['Documented.'],
+      '--has-jsdoc keeps the documented one',
+    );
+    t.deepEqual(
+      await listNames(mixed, ['--no-jsdoc']),
+      [],
+      '--no-jsdoc finds nothing when every block exists',
+    );
+
+    const undocumented = createFixture(
+      ['export function alpha() {}', '', 'export function beta() {}', ''].join('\n'),
+    );
+    dirs.push(undocumented);
+
+    t.equal(
+      (await listNames(undocumented, ['--no-jsdoc'])).length,
+      0,
+      '--no-jsdoc ignores declarations that have no block to list',
+    );
+
+    // -------------------------------------------------------------------
+    section('bin filters - tiny-jsdoc --has-description / --no-description', '📝');
+    // -------------------------------------------------------------------
+    const descriptions = createFixture(
+      [
+        '/** A real description. */',
+        'export function described() {}',
+        '',
+        '/**',
+        ' * @since — v1.0.0',
+        ' */',
+        'export function tagOnly() {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(descriptions);
+
+    t.deepEqual(
+      await listNames(descriptions, ['--has-description']),
+      ['A real description.'],
+      '--has-description keeps the block with text',
+    );
+    t.deepEqual(
+      await listNames(descriptions, ['--no-description']),
+      ['(no description)'],
+      '--no-description keeps the tag-only block',
+    );
+
+    // -------------------------------------------------------------------
+    section('bin filters - tiny-jsdoc --description-length', '📐');
+    // -------------------------------------------------------------------
+    const lengths = createFixture(
+      [
+        '/** short */',
+        'export function short() {}',
+        '',
+        '/**',
+        ' * A description that is comfortably longer than forty characters.',
+        ' */',
+        'export function long() {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(lengths);
+
+    t.deepEqual(
+      await listNames(lengths, ['--description-length', '5']),
+      ['short'],
+      '--description-length matches an exact length',
+    );
+    t.deepEqual(
+      await listNames(lengths, ['--description-length', '>=40']),
+      ['A description that is comfortably longer than forty characters.'],
+      '--description-length matches a lower bound',
+    );
+    t.deepEqual(
+      await listNames(lengths, ['--description-length', '0..5']),
+      ['short'],
+      '--description-length matches a closed range',
+    );
+
+    // -------------------------------------------------------------------
+    section('bin filters - tiny-jsdoc --tag-has-description / --tag-no-description', '🏷️');
+    // -------------------------------------------------------------------
+    const tags = createFixture(
+      [
+        '/**',
+        ' * With a value.',
+        ' *',
+        ' * @since — v1.0.0',
+        ' */',
+        'export function withValue() {}',
+        '',
+        '/**',
+        ' * Without a value.',
+        ' *',
+        ' * @since',
+        ' */',
+        'export function withoutValue() {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(tags);
+
+    t.deepEqual(
+      await listNames(tags, ['--tag-has-description', 'since']),
+      ['With a value.'],
+      '--tag-has-description keeps the tag with a value',
+    );
+    t.deepEqual(
+      await listNames(tags, ['--tag-no-description', 'since']),
+      ['Without a value.'],
+      '--tag-no-description keeps the bare tag',
+    );
+    t.deepEqual(
+      await listNames(tags, ['--tag-description-length', 'since=0']),
+      ['Without a value.'],
+      '--tag-description-length 0 matches the bare tag',
+    );
+    t.deepEqual(
+      await listNames(tags, ['--tag-description-length', 'since=>0']),
+      ['With a value.'],
+      '--tag-description-length >0 matches the documented tag',
+    );
+
+    // -------------------------------------------------------------------
+    section('bin filters - tiny-check-since', '🏷️');
+    // -------------------------------------------------------------------
+    const since = createGitFixture(
+      [
+        '/** Documented. */',
+        'export function documented() {}',
+        '',
+        'export function bare() {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(since);
+
+    t.deepEqual(
+      await checkSinceNames(since, ['--no-jsdoc']),
+      ['bare'],
+      'tiny-check-since --no-jsdoc keeps the undocumented symbol',
+    );
+    t.deepEqual(
+      await checkSinceNames(since, ['--has-jsdoc']),
+      ['documented'],
+      'tiny-check-since --has-jsdoc keeps the documented symbol',
+    );
+    t.deepEqual(
+      await checkSinceNames(since, ['--has-description']),
+      ['documented'],
+      'tiny-check-since --has-description keeps the described symbol',
+    );
+    t.deepEqual(
+      await checkSinceNames(since, ['--description-length', '11']),
+      ['documented'],
+      'tiny-check-since --description-length filters by length',
+    );
+
+    // -------------------------------------------------------------------
+    section('bin filters - tiny-remove-since', '🧹');
+    // -------------------------------------------------------------------
+    const removable = createFixture(
+      [
+        '/** Documented. */',
+        'export function documented() {}',
+        '',
+        'export function bare() {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(removable);
+
+    const noJsdoc = await run(REMOVE_SINCE, [removable, '--no-jsdoc', '--dry-run']);
+    t.equal(noJsdoc.code, 0, 'tiny-remove-since --no-jsdoc exits with 0');
+
+    const hasJsdoc = await run(REMOVE_SINCE, [removable, '--has-jsdoc', '--dry-run']);
+    t.equal(hasJsdoc.code, 0, 'tiny-remove-since --has-jsdoc exits with 0');
+
+    // -------------------------------------------------------------------
+    section('bin filters - combined with the existing flags', '🔗');
+    // -------------------------------------------------------------------
+    t.deepEqual(
+      await listNames(mixed, ['--has-jsdoc', '--kind', 'function', '--name', 'documented']),
+      ['Documented.'],
+      'The new flags compose with --kind and --name',
+    );
+    t.deepEqual(
+      await listNames(mixed, ['--has-jsdoc', '--description-length', '>=1000']),
+      [],
+      'A range that matches nothing returns an empty list',
+    );
+  } finally {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  }
+
+  return t.summary();
+};
+
+export default testBinFilters;

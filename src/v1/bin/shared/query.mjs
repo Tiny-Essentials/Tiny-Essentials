@@ -34,6 +34,9 @@
  * @property {string[]} [scope] Names of the enclosing declarations, outermost first.
  * @property {number} [depth] Number of enclosing declarations.
  * @property {string} [text] Raw source, used by `text` and `regex`.
+ * @property {boolean} [hasJsdoc] `true` when the declaration has a JSDoc block.
+ * @property {string} [description] Description of the JSDoc block, without the tags.
+ * @property {Array<{ tag: string, description: string }>} [tags] Tags of the block.
  */
 
 /**
@@ -54,6 +57,12 @@
  * @property {boolean} [nested] The subject must (or must not) be nested.
  * @property {number} [line] Only the subject on this line.
  * @property {boolean} [caseSensitive] Free text is case sensitive.
+ * @property {boolean} [hasJsdoc] The declaration must (or must not) have a JSDoc block.
+ * @property {boolean} [hasDescription] The block must (or must not) have a description.
+ * @property {string[]} [tagHasDescription] Every tag must exist and have a description.
+ * @property {string[]} [tagNoDescription] Every tag must exist and have no description.
+ * @property {string} [descriptionLength] Range over the description length.
+ * @property {string[]} [tagDescriptionLength] `tag=range` over a tag description length.
  */
 
 /**
@@ -136,6 +145,54 @@ export function matchesName(name, pattern) {
   }
 
   return String(name).toLowerCase().includes(String(pattern).toLowerCase());
+}
+
+/**
+ * Parses a numeric range used by the length filters.
+ *
+ * The syntax is the one people already type in a search box:
+ *
+ * ```text
+ * 10        exactly 10
+ * 10..20    between 10 and 20, inclusive
+ * >=10      at least 10
+ * >10       more than 10
+ * <=20      at most 20
+ * <20       less than 20
+ * 10..      10 or more
+ * ..20      20 or less
+ * ```
+ *
+ * @param {string} value
+ * @returns {((length: number) => boolean) | null} `null` when the range is invalid.
+ * @since — v1.31.0
+ */
+export function parseLengthRange(value) {
+  const text = String(value ?? '')
+    .trim()
+    .replace(/\s+/g, '');
+  if (!text) return null;
+
+  const comparison = text.match(/^(>=|<=|>|<|=)?(\d+)$/);
+  if (comparison) {
+    const [, operator = '=', raw] = comparison;
+    const limit = Number(raw);
+    if (operator === '>=') return (length) => length >= limit;
+    if (operator === '<=') return (length) => length <= limit;
+    if (operator === '>') return (length) => length > limit;
+    if (operator === '<') return (length) => length < limit;
+    return (length) => length === limit;
+  }
+
+  const between = text.match(/^(\d*)\.\.(\d*)$/);
+  if (between) {
+    const min = between[1] === '' ? null : Number(between[1]);
+    const max = between[2] === '' ? null : Number(between[2]);
+    if (min === null && max === null) return null;
+    return (length) => (min === null || length >= min) && (max === null || length <= max);
+  }
+
+  return null;
 }
 
 /**
@@ -238,6 +295,75 @@ export function matchesQuery(subject, query) {
     const haystack = query.caseSensitive ? subject.text : subject.text.toLowerCase();
     const needle = query.caseSensitive ? query.text : query.text.toLowerCase();
     if (!haystack.includes(needle)) return false;
+  }
+
+  // -- JSDoc presence and description -------------------------------------
+  //
+  // `hasJsdoc` and `hasDescription` are tri-state on purpose: `undefined` means
+  // "do not care", `true`/`false` is the answer the subject must give. A
+  // subject that does not expose the field at all (a command that has no JSDoc
+  // concept) is never filtered out by these flags.
+  if (query.hasJsdoc !== undefined && subject.hasJsdoc !== undefined) {
+    if (subject.hasJsdoc !== query.hasJsdoc) return false;
+  }
+
+  const description = subject.description ?? '';
+
+  // A subject without a JSDoc block has no description either, so
+  // `--has-description` drops it and `--no-description` keeps it.
+  if (query.hasDescription !== undefined) {
+    if (Boolean(description.trim()) !== query.hasDescription) return false;
+  }
+
+  if (query.descriptionLength) {
+    const range = parseLengthRange(query.descriptionLength);
+    if (!range || !range(description.trim().length)) return false;
+  }
+
+  // -- Per-tag description ------------------------------------------------
+  //
+  // `--tag-has-description since` keeps the blocks where `@since` exists *and*
+  // carries a description; `--tag-no-description` is the opposite. A tag that is
+  // not present never matches either of them, so the two flags can be combined
+  // with `--tag` to say "has the tag, and it is documented".
+  if (query.tagHasDescription && query.tagHasDescription.length > 0) {
+    const tags = subject.tags ?? [];
+    for (const name of query.tagHasDescription) {
+      const wanted = name.toLowerCase();
+      const hit = tags.some(
+        (tag) => tag.tag.toLowerCase() === wanted && String(tag.description ?? '').trim() !== '',
+      );
+      if (!hit) return false;
+    }
+  }
+
+  if (query.tagNoDescription && query.tagNoDescription.length > 0) {
+    const tags = subject.tags ?? [];
+    for (const name of query.tagNoDescription) {
+      const wanted = name.toLowerCase();
+      const hit = tags.some(
+        (tag) => tag.tag.toLowerCase() === wanted && String(tag.description ?? '').trim() === '',
+      );
+      if (!hit) return false;
+    }
+  }
+
+  if (query.tagDescriptionLength && query.tagDescriptionLength.length > 0) {
+    const tags = subject.tags ?? [];
+    for (const entry of query.tagDescriptionLength) {
+      const index = entry.indexOf('=');
+      if (index === -1) return false;
+
+      const wanted = entry.slice(0, index).trim().toLowerCase();
+      const range = parseLengthRange(entry.slice(index + 1));
+      if (!range) return false;
+
+      const hit = tags.some(
+        (tag) =>
+          tag.tag.toLowerCase() === wanted && range(String(tag.description ?? '').trim().length),
+      );
+      if (!hit) return false;
+    }
   }
 
   return true;

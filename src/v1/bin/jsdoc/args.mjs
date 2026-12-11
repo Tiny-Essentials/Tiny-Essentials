@@ -41,6 +41,10 @@ const BOOLEAN_FLAGS = new Set([
   '--top-level',
   '--nested',
   '--list-kinds',
+  '--has-jsdoc',
+  '--no-jsdoc',
+  '--has-description',
+  '--no-description',
 ]);
 
 /**

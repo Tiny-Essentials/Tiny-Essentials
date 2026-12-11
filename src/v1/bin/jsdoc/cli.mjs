@@ -110,6 +110,14 @@ Selection:
   --modifier <name>          The declaration must carry this modifier
                              (export, async, static, generator, private, ...).
   --name <pattern>           Substring or /regex/ matched against the declared name.
+  --has-jsdoc                Only declarations that have a JSDoc block.
+  --no-jsdoc                 Only declarations without a JSDoc block.
+  --has-description          Only blocks that have a description.
+  --no-description           Only blocks without a description.
+  --tag-has-description <t>  Only blocks where tag <t> exists and has a description.
+  --tag-no-description <t>   Only blocks where tag <t> exists and has no description.
+  --description-length <n>   Range over the description length (10, 10..20, >=10, <5).
+  --tag-description-length <tag=range>  Range over the length of a tag description.
   --list-kinds               Print the known kinds and exit.
   --ext <list>               Comma separated extensions to scan (e.g. ".mjs,.ts").
 
@@ -318,6 +326,27 @@ function buildQuery(args, positionalText) {
 
   if (has(args, '--top-level')) query.topLevel = true;
   if (has(args, '--nested')) query.nested = true;
+
+  // JSDoc presence and description. `--has-jsdoc` and `--no-jsdoc` are the two
+  // halves of the same question, so the last one wins instead of AND-ing to
+  // nothing.
+  if (has(args, '--has-jsdoc')) query.hasJsdoc = true;
+  if (has(args, '--no-jsdoc')) query.hasJsdoc = false;
+
+  if (has(args, '--has-description')) query.hasDescription = true;
+  if (has(args, '--no-description')) query.hasDescription = false;
+
+  const tagHasDescription = splitList(values(args, '--tag-has-description'));
+  if (tagHasDescription.length > 0) query.tagHasDescription = tagHasDescription;
+
+  const tagNoDescription = splitList(values(args, '--tag-no-description'));
+  if (tagNoDescription.length > 0) query.tagNoDescription = tagNoDescription;
+
+  const descriptionLength = value(args, '--description-length');
+  if (descriptionLength) query.descriptionLength = descriptionLength;
+
+  const tagDescriptionLength = splitList(values(args, '--tag-description-length'));
+  if (tagDescriptionLength.length > 0) query.tagDescriptionLength = tagDescriptionLength;
 
   // `--line` narrows the selection to the single block that contains the line.
   const line = Number(value(args, '--line'));
