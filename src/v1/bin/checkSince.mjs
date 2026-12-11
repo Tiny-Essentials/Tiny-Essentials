@@ -1119,6 +1119,11 @@ function describe(entry) {
     : `${entry.kind} ${entry.name}`;
 }
 
+/**
+ * Prints the file level JSDoc block as the `--help` output.
+ *
+ * @returns {void}
+ */
 function printHelp() {
   const file = new URL(import.meta.url);
   const source = readFileSync(file, 'utf8');
@@ -1131,6 +1136,11 @@ function printHelp() {
   console.log(body);
 }
 
+/**
+ * Runs the command line interface and returns the process exit code.
+ *
+ * @returns {number} `0` when every symbol is documented, `1` when something is missing.
+ */
 function main() {
   const args = parseArgs(process.argv.slice(2));
 

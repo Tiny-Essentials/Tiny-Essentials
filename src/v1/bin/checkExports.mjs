@@ -142,6 +142,11 @@ function readProjectName(packageJsonPath) {
   }
 }
 
+/**
+ * Prints the file level JSDoc block as the `--help` output.
+ *
+ * @returns {void}
+ */
 function printHelp() {
   const file = new URL(import.meta.url);
   const source = readFileSync(file, 'utf8');
@@ -154,6 +159,11 @@ function printHelp() {
   console.log(body);
 }
 
+/**
+ * Runs the command line interface and returns the process exit code.
+ *
+ * @returns {Promise<number>} `0` when every export exists, `1` otherwise.
+ */
 async function main() {
   const args = parseArgs(process.argv.slice(2));
 

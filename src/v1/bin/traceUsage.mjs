@@ -136,6 +136,11 @@ function list(values, name) {
   );
 }
 
+/**
+ * Prints the file level JSDoc block as the `--help` output.
+ *
+ * @returns {void}
+ */
 function printHelp() {
   const text = readFileSync(new URL(import.meta.url), 'utf8');
   const match = text.match(/\/\*\*([\s\S]*?)\*\//);
@@ -151,6 +156,11 @@ function printHelp() {
   console.log(body);
 }
 
+/**
+ * Runs the command line interface and returns the process exit code.
+ *
+ * @returns {number} `0` when the trace finished, `1` when a file is missing.
+ */
 function main() {
   const args = parseArgs(process.argv.slice(2));
 
