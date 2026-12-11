@@ -395,6 +395,11 @@ Nothing to do. `npm run build` runs `node build/llms.mjs`, which regenerates
 `package.json#exports` and the `docs/` folder. A module is documented as soon as it is
 exported **and** has a `docs/v1/...` page.
 
+The generator reads `package.json#exports` as a map of _modules_: the extension aliases
+that `tiny-sync-exports` adds (`./foo.js`, `./foo.mjs`, `./foo.cjs`) are folded into the
+entrypoint they resolve to and listed in the `aliases` field of `api.json`, so a module is
+never documented twice. Nothing to do on your side.
+
 To refresh the artifacts without a full build:
 
 ```bash
