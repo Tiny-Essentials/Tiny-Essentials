@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { has, parseArgs, value, values } from './args.mjs';
 import { BETA, VERSION, VERSION_SUFFIX } from './constants.mjs';
 import { collectDeclarations, summarize } from './coverage.mjs';
+import { fixSource } from './describe.mjs';
 import { DECLARATION_KINDS, KIND_ALIASES } from './declaration.mjs';
 import { display, parseExtensions, resolveFiles } from './files.mjs';
 import {
@@ -59,6 +60,7 @@ const COMMANDS = new Set([
   'remove',
   'tags',
   'templates',
+  'describe',
 ]);
 
 const HELP = `
@@ -76,6 +78,7 @@ Commands:
   remove                     Remove the matching blocks.
   tags                       List every tag and how many times it is used.
   templates                  Report the @template usage and problems.
+  describe                   Move a description written below the first tag above it.
 
 Examples:
   tiny-jsdoc src list
@@ -213,6 +216,8 @@ export function run(argv) {
         return commandEdit({ args, cwd, parsed, query, colors });
       case 'remove':
         return commandRemove({ args, cwd, parsed, query, colors });
+      case 'describe':
+        return commandDescribe({ args, cwd, parsed, colors });
       default:
         console.error(`Unknown command: ${command}`);
         console.error('Run with --help to see the available commands.');
@@ -762,6 +767,43 @@ function commandRemove({ args, cwd, parsed, query, colors }) {
     log(
       `${dryRun ? 'would remove' : 'removed'} ${entry.blocks.length} block(s) from ${display(cwd, file)}`,
     );
+  }
+
+  if (dryRun) log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
+  return 0;
+}
+
+/**
+ * Moves a description that was written below the first tag back above it.
+ *
+ * A `@tag` has no closing delimiter, so every line after it belongs to the tag.
+ * A sentence placed between two tags is therefore invisible to every tool, which
+ * is what `--no-description` reports. This command rewrites the block; it never
+ * invents text.
+ *
+ * @param {CommandContext} context
+ * @returns {number}
+ */
+function commandDescribe({ args, cwd, parsed, colors }) {
+  const dryRun = !has(args, '--fix');
+  let touched = 0;
+  let total = 0;
+
+  for (const file of parsed) {
+    const { source, changed } = fixSource(file.source, file.blocks);
+    if (changed === 0) continue;
+
+    touched += 1;
+    total += changed;
+    if (!dryRun) writeFileSync(file.file, source);
+    log(
+      `${dryRun ? 'would move' : 'moved'} ${changed} description(s) in ${display(cwd, file.file)}`,
+    );
+  }
+
+  if (total === 0) {
+    log('OK: every description is already above the first tag.');
+    return 0;
   }
 
   if (dryRun) log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));

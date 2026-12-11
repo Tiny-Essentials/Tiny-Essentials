@@ -55,7 +55,7 @@ import { NAMED_TAGS } from './constants.mjs';
  *
  * @param {string} source
  * @returns {Array<{ start: number, end: number }>}
-  * @since — v1.30.3
+ * @since — v1.30.3
  */
 export function findBlocks(source) {
   /** @type {Array<{ start: number, end: number }>} */
@@ -193,7 +193,7 @@ export function parseTag(text, line) {
  * @param {number} startLine 1-based line of the opening `/**`.
  * @param {string} indent Whitespace before the opening `/**`.
  * @returns {JsdocBlock}
-  * @since — v1.30.3
+ * @since — v1.30.3
  */
 export function parseBlock(raw, start, startLine, indent) {
   const lines = blockLines(raw);

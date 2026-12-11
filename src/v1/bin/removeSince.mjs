@@ -322,7 +322,7 @@ function main() {
     query.minTags !== undefined ||
     query.maxTags !== undefined ||
     query.hasTag.length ||
-    query.lacksTag.length
+    query.lacksTag.length,
   );
 
   /**

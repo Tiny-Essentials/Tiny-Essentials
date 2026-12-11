@@ -38,16 +38,17 @@ tiny-jsdoc src                 # no command: `list` is used
 
 ## Commands
 
-| Command         | What it does                                       |
-| :-------------- | :------------------------------------------------- |
-| `list`          | Lists the blocks (default command).                |
-| `search <text>` | Lists the blocks that contain `text`.              |
-| `coverage`      | Reports the declarations that have no JSDoc block. |
-| `add`           | Adds a block above a declaration.                  |
-| `edit`          | Adds, sets or removes tags.                        |
-| `remove`        | Removes the matching blocks.                       |
-| `tags`          | Counts how many times each tag is used.            |
-| `templates`     | Reports `@template` parameters that no type uses.  |
+| Command         | What it does                                              |
+| :-------------- | :-------------------------------------------------------- |
+| `list`          | Lists the blocks (default command).                       |
+| `search <text>` | Lists the blocks that contain `text`.                     |
+| `coverage`      | Reports the declarations that have no JSDoc block.        |
+| `add`           | Adds a block above a declaration.                         |
+| `edit`          | Adds, sets or removes tags.                               |
+| `remove`        | Removes the matching blocks.                              |
+| `tags`          | Counts how many times each tag is used.                   |
+| `templates`     | Reports `@template` parameters that no type uses.         |
+| `describe`      | Moves a description written below the first tag above it. |
 
 `list`, `search`, `edit`, `remove` and `tags` accept the same selection flags, so a query can be
 built once and reused. `coverage` and `templates` inspect the whole tree instead.
@@ -305,6 +306,33 @@ npx tiny-jsdoc src/file.mjs add --line 42 \
 # Remove every block that matches
 npx tiny-jsdoc src remove --text 'obsolete' --fix
 ```
+
+## Fixing a misplaced description
+
+A `@tag` has no closing delimiter: once it starts, every following line belongs to it. A
+sentence written between two tags is therefore invisible to every tool, and the block reads
+as undocumented:
+
+```js
+/**
+ * @template {any} T
+ * In-memory cache manager to prevent duplicate requests.
+ * @since — v1.29.0
+ */
+```
+
+`describe` moves that sentence above the first tag. It never invents text, and it only
+touches a block whose first tag is one that carries prose (`@template`, `@class`,
+`@extends`, `@implements`, `@augments`, `@mixes`), so a `@param` phrase is never moved by
+mistake.
+
+```bash
+npx tiny-jsdoc src describe           # show what would move
+npx tiny-jsdoc src describe --fix     # write the changes
+```
+
+It is part of `npm run prettier`, so a misplaced description is fixed by the same command
+that formats the code.
 
 ## Coverage
 

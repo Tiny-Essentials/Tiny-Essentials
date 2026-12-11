@@ -11,7 +11,7 @@
  */
 
 import { execFile, execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -385,6 +385,99 @@ const testBinFilters = async () => {
 
     const hasJsdoc = await run(REMOVE_SINCE, [removable, '--has-jsdoc', '--dry-run']);
     t.equal(hasJsdoc.code, 0, 'tiny-remove-since --has-jsdoc exits with 0');
+
+    // -------------------------------------------------------------------
+    section('bin filters - describe moves a misplaced description', '🚚');
+    // -------------------------------------------------------------------
+    const misplaced = createFixture(
+      [
+        '/**',
+        ' * @template {any} T',
+        ' * In-memory cache manager to prevent duplicate requests.',
+        ' * @since — v1.29.0',
+        ' */',
+        'export class Moved {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(misplaced);
+
+    const dry = await run(JSDOC, [misplaced, 'describe', '--no-color']);
+    t.match(dry.stdout, /would move 1 description/, 'describe reports the dry run');
+    t.ok(
+      readFileSync(join(misplaced, 'fixture.mjs'), 'utf8').includes(' * @template'),
+      'describe does not write without --fix',
+    );
+
+    await run(JSDOC, [misplaced, 'describe', '--fix', '--no-color']);
+    const fixed = readFileSync(join(misplaced, 'fixture.mjs'), 'utf8');
+    t.ok(
+      fixed.indexOf('In-memory cache') < fixed.indexOf('@template'),
+      'describe moves the description above the first tag',
+    );
+
+    const again = await run(JSDOC, [misplaced, 'describe', '--fix', '--no-color']);
+    t.match(again.stdout, /every description is already above/, 'describe is idempotent');
+
+    // A block that is already correct must never be touched, and a tag whose
+    // text is a phrase (`@param`, `@example`) must never be treated as prose.
+    const untouched = createFixture(
+      [
+        '/**',
+        ' * Already correct.',
+        ' *',
+        ' * @since — v1.0.0',
+        ' */',
+        'export class Kept {}',
+        '',
+        '/**',
+        ' * @example',
+        ' * This is a sentence in a string.',
+        ' */',
+        'export class Example {}',
+        '',
+      ].join('\n'),
+    );
+    dirs.push(untouched);
+
+    const before = readFileSync(join(untouched, 'fixture.mjs'), 'utf8');
+    await run(JSDOC, [untouched, 'describe', '--fix', '--no-color']);
+    t.equal(
+      readFileSync(join(untouched, 'fixture.mjs'), 'utf8'),
+      before,
+      'describe leaves a correct block and an @example alone',
+    );
+
+    // A CRLF file has to stay CRLF end to end.
+    const CR = String.fromCharCode(13);
+    const crlf = createFixture(
+      [
+        '/**',
+        ' * @template T',
+        ' * A description that is long enough.',
+        ' * @since 1.0.0',
+        ' */',
+        'export class Crlf {}',
+        '',
+      ].join(CR + '\n'),
+    );
+    dirs.push(crlf);
+
+    await run(JSDOC, [crlf, 'describe', '--fix', '--no-color']);
+    const crlfSource = readFileSync(join(crlf, 'fixture.mjs'), 'utf8');
+    t.ok(
+      !new RegExp('[^' + CR + ']\n').test(crlfSource),
+      'describe keeps every line ending as CRLF',
+    );
+    t.ok(
+      crlfSource.includes(' * A description that is long enough.' + CR + '\n'),
+      'describe moves the description in a CRLF file',
+    );
+
+    // The whole tree must still parse after the rewrite.
+    const { execFileSync } = await import('node:child_process');
+    execFileSync(process.execPath, ['--check', join(misplaced, 'fixture.mjs')]);
+    t.ok(true, 'describe produces a file that still parses');
 
     // -------------------------------------------------------------------
     section('bin filters - combined with the existing flags', '🔗');
