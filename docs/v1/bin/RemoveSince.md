@@ -35,13 +35,26 @@ The folder defaults to the current working directory.
 
 ## Filtering the tags
 
-The same query language as [`tiny-jsdoc`](./JsDoc-Manager.md) selects which tags are removed, so a
-round trip can be scoped to one kind of symbol:
+The same query language as [`tiny-jsdoc`](./JsDoc-Manager.md) selects which tags are removed — the
+full reference is [**The filter language**](./Filters.md) — so a round trip can be scoped to one
+kind of symbol:
 
 ```bash
 npx tiny-remove-since src --kind method   # wipe the methods only
 npx tiny-remove-since src --in Widget     # only the members of a class
 ```
+
+Only the `@since` tags of the selected symbols are removed; everything else is left untouched, so a
+scoped round trip is safe:
+
+```bash
+npx tiny-remove-since src --in Widget   # wipe the tags of one class
+npm run check-since:fix                 # and rebuild them from git
+```
+
+> **`tiny-remove-since` always looks inside classes.** Unlike
+> [`tiny-check-since`](./CheckSince.md), it has no `--members` flag: methods, accessors and
+> fields are always part of the selection, so `--kind method` works out of the box.
 
 ## Exit codes
 

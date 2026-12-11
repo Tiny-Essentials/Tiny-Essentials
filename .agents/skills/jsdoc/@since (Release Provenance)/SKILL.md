@@ -170,6 +170,15 @@ npx tiny-check-since src --not-kind const   # everything but constants
 `constant` and `type`, and is case insensitive. The filters apply to both the report
 and `--fix`, so `--kind class --fix` only writes the tags of the classes.
 
+The complete reference for these flags (every kind, every alias, the `AND`/`OR` rules and
+the depth family) lives in [`docs/v1/bin/Filters.md`](../../../../docs/v1/bin/Filters.md).
+Read it before writing a query: the two mistakes below are silent and cost a lot of time.
+
+- **`--kind method` needs `--members`.** Without it only top-level declarations are
+  inspected, so a method filter matches nothing and the command happily reports
+  `OK: every public symbol ... has a @since tag`.
+- **`--in` is a substring match.** `--in Widget` also matches `WidgetFactory`.
+
 ### 3.4.1. Class members
 
 `--members` extends the check to every **function** declared inside a `class` body:
@@ -298,7 +307,9 @@ npx tiny-remove-since --kind method    # only the tags of the methods
 ```
 
 It accepts the same `--kind`, `--not-kind`, `--name`, `--in` and `--modifier`
-filters as `tiny-check-since`, so a round trip can be scoped to one kind of symbol.
+filters as `tiny-check-since`, so a round trip can be scoped to one kind of symbol. The
+reference for all of them is [`docs/v1/bin/Filters.md`](../../../../docs/v1/bin/Filters.md);
+`--members` is required to reach a method, exactly like in `tiny-check-since`.
 
 A block that only had the tag is removed as a whole, so a `remove` followed by
 `--fix` gives back the same file. Inside this repository use `npm run remove-since`.

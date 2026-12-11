@@ -53,8 +53,9 @@ belong to any release yet receives the version being prepared, exactly like a to
 ## Filtering the symbols
 
 `--kind`, `--not-kind`, `--name`, `--in` and `--modifier` accept the same query language as
-[`tiny-jsdoc`](./JsDoc-Manager.md), so a run can be scoped to one kind of symbol, one class or
-one name:
+[`tiny-jsdoc`](./JsDoc-Manager.md) — the full reference is
+[**The filter language**](./Filters.md) — so a run can be scoped to one kind of symbol, one class
+or one name:
 
 ```bash
 npx tiny-check-since src --kind class       # only classes
@@ -64,7 +65,21 @@ npx tiny-check-since src --not-kind const   # everything but constants
 ```
 
 `--kind` accepts the aliases `fn`, `func`, `ctor`, `getter`, `setter`, `property`, `constant`
-and `type`, and is case insensitive.
+and `type`, and is case insensitive. The filters apply to **both** the report and `--fix`, so
+`--kind class --fix` only writes the tags of the classes.
+
+### Methods are opt-in
+
+Only **top-level** declarations are inspected by default. A method, getter or setter is invisible
+until `--members` is passed, so `--kind method` on its own matches nothing:
+
+```bash
+npx tiny-check-since src --kind method            # nothing: members are not walked
+npx tiny-check-since src --kind method --members  # the methods are reported
+```
+
+The same is true for `get`, `set` and `field`. See
+[`--members`](./Filters.md#members-seeing-inside-a-class) for the exact rules.
 
 ## Opting a symbol in or out
 

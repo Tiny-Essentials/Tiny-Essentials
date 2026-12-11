@@ -277,7 +277,9 @@ function main() {
     query.modifier.length,
   );
 
-  /** @param {{ name: string, kind: string, parent: string | null, line: number }} symbol */
+  /**
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[] }} symbol
+   */
   const keep = (symbol) =>
     !hasQuery ||
     matchesQuery(
@@ -285,7 +287,7 @@ function main() {
         name: symbol.name,
         kind: symbol.kind,
         line: symbol.line,
-        modifiers: [],
+        modifiers: symbol.modifiers ?? [],
         scope: symbol.parent ? [symbol.parent] : [],
         depth: symbol.parent ? 1 : 0,
       },

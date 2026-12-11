@@ -101,6 +101,13 @@ Every binary has a matching entry in `package.json#scripts`, so nothing has to b
 command uses. `tiny-essentials-fork` is the exception — it is not compiled, so it runs with
 `node TinyFork.mjs`.
 
+Four of them (`tiny-jsdoc`, `tiny-check-since`, `tiny-remove-since`, `tiny-trace-usage`) share
+one selection language: `--kind`, `--all-kinds`, `--not-kind`, `--name`, `--in`, `--modifier`
+and the depth family. It is documented once, in
+[`docs/v1/bin/Filters.md`](./docs/v1/bin/Filters.md) — read it before changing a filter, because
+the two rules that bite are not obvious: `--kind method` only matches with `--members`, and a
+repeated flag is `OR` for `--kind` but `AND` for `--modifier`.
+
 The consumer facing page of every command lives in [`docs/v1/bin/`](./docs/v1/bin) and is
 indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). `TinyFork.mjs` is
 the only binary kept outside `src/`, so its page is [`docs/TinyFork.md`](./docs/TinyFork.md).

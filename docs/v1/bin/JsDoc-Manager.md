@@ -54,6 +54,11 @@ built once and reused. `coverage` and `templates` inspect the whole tree instead
 
 ## Selecting blocks
 
+> This page documents the flags that are specific to `tiny-jsdoc`. The selection flags
+> (`--kind`, `--all-kinds`, `--not-kind`, `--name`, `--in`, `--modifier`, `--depth`,
+> `--top-level`, `--nested`, `--file`) are shared by every binary and are described once in
+> [**The filter language**](./Filters.md).
+
 ```bash
 # Free text, anywhere in the block
 npx tiny-jsdoc src list --text 'rate limit'
@@ -109,7 +114,8 @@ npx tiny-jsdoc src list --ext .mjs,.ts
 
 `--kind` keeps only the blocks that document a given kind of declaration. It is the
 question you actually ask when you want to review every function, every class or every
-getter of the tree:
+getter of the tree (see [The filter language](./Filters.md#kinds) for the full table of
+kinds and aliases):
 
 ```bash
 npx tiny-jsdoc src list --kind function          # only functions

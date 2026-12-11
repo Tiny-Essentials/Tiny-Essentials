@@ -60,13 +60,22 @@ When a chain reaches a package the path is rendered as `@node_modules/module-nam
 ## Filtering the declarations
 
 `--kind`, `--not-kind`, `--name`, `--in` and `--modifier` accept the same query language as
-[`tiny-jsdoc`](./JsDoc-Manager.md). Files left without declarations are dropped from the report.
+[`tiny-jsdoc`](./JsDoc-Manager.md) — the full reference is [**The filter language**](./Filters.md).
+Files left without declarations are dropped from the report.
 
 ```bash
 npx tiny-trace-usage src/index.mjs --kind function
 npx tiny-trace-usage src/index.mjs --kind class --name Router
 npx tiny-trace-usage src/index.mjs --not-kind const
 ```
+
+The filter is applied **after** the trace, to the declarations it reached: it narrows the report,
+it never changes which files are visited. A filter that matches nothing prints an empty report and
+exits with `0`.
+
+> **`--in` is different here.** The tracer only reports top-level declarations, so there is no
+> enclosing scope to match against. `--in <name>` therefore keeps the declarations whose **own**
+> name is `<name>`, which is the only useful meaning for a flat list.
 
 ## Exit codes
 

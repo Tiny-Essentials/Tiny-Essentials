@@ -292,6 +292,7 @@ Command line tools published by the package (`package.json#bin`). Every command 
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares two folders file by file and shows exactly where they diverge.
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` queries, edits and reports the JSDoc of a tree as if it were a database.
 - 🔎 **[Trace Usage](./bin/TraceUsage.md)** — `tiny-trace-usage` reports every file, import and external module a function needs to run.
+- 🧲 **[The filter language](./bin/Filters.md)** — the `--kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command above, with the full kind table and the `--members` rules.
 - 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` copies only the modules, classes and functions you use into your own project.
 
 ---

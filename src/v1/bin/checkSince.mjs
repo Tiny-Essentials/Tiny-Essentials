@@ -626,6 +626,33 @@ function hasSinceAbove(lines, index) {
 }
 
 /**
+ * Modifiers carried by a declaration, used by `--modifier`.
+ *
+ * The list is read from the declaration line itself, so it never disagrees with
+ * the source: `export async function a() {}` is `['export', 'async']`.
+ *
+ * @param {string} line
+ * @returns {string[]}
+ */
+function modifiersOf(line) {
+  /** @type {string[]} */
+  const modifiers = [];
+
+  if (/^\s*export\b/.test(line)) modifiers.push('export');
+  if (/^\s*(?:export\s+)?default\b/.test(line)) modifiers.push('default');
+  if (/\basync\s/.test(line)) modifiers.push('async');
+  if (/^\s*static\b/.test(line)) modifiers.push('static');
+  if (/^\s*get\s/.test(line)) modifiers.push('get');
+  if (/^\s*set\s/.test(line)) modifiers.push('set');
+  if (/^\s*(?:static\s+)?\*/.test(line) || /function\s*\*/.test(line)) {
+    modifiers.push('generator');
+  }
+  if (/(^|[^\w$])#/.test(line)) modifiers.push('private');
+
+  return modifiers;
+}
+
+/**
  * The string used to find the commit that introduced a member.
  *
  * @param {string} kind
@@ -649,6 +676,7 @@ function memberNeedle(kind, name) {
  * @property {boolean} hasSince `true` when the block above already has `@since`.
  * @property {string|null} parent Name of the class that owns the member.
  * @property {string} needle Text used to find the commit that introduced it.
+ * @property {string[]} [modifiers] `export`, `async`, `static`, ... used by `--modifier`.
  * @property {boolean} [forced] `true` when `@force-tiny-check-since` opted in.
  */
 
@@ -693,6 +721,7 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
             hasSince: hasSinceAbove(lines, index),
             parent: className,
             needle: memberNeedle(kind, name),
+            modifiers: modifiersOf(lines[index]),
             forced,
           });
         }
@@ -805,6 +834,7 @@ function inspectFile(file, options = {}) {
       hasSince: hasSinceAbove(lines, index),
       parent: null,
       needle: `${kind} ${name}`,
+      modifiers: modifiersOf(lines[index]),
       forced,
     });
 
@@ -1183,7 +1213,9 @@ function main() {
     query.modifier.length,
   );
 
-  /** @param {{ name: string, kind: string, parent: string | null, line: number }} symbol */
+  /**
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[] }} symbol
+   */
   const keep = (symbol) =>
     !hasQuery ||
     matchesQuery(
@@ -1191,7 +1223,7 @@ function main() {
         name: symbol.name,
         kind: symbol.kind,
         line: symbol.line,
-        modifiers: [],
+        modifiers: symbol.modifiers ?? [],
         scope: symbol.parent ? [symbol.parent] : [],
         depth: symbol.parent ? 1 : 0,
       },
