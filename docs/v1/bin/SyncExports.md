@@ -5,11 +5,16 @@
 `require` and `import` together.
 
 ```bash
-npx tiny-sync-exports                     # rewrite package.json#exports
+npx tiny-sync-exports                     # use the current directory
+npx tiny-sync-exports ./packages/api      # use another folder
 npx tiny-sync-exports --check             # fail when package.json is stale
 npx tiny-sync-exports --stdout            # print the expanded map
 npx tiny-sync-exports --source other.json # use another source file
 ```
+
+The folder is optional and defaults to the current working directory, so the command behaves the
+same whether it runs from the repository root or from a sub folder. `--source` and `--package`
+are resolved relative to that folder.
 
 ## Why the alias exists
 
@@ -54,16 +59,17 @@ ends in `.js` and a wildcard (`./css/*.css`) are copied untouched.
 
 ## Options
 
-| Option             | Description                                            |
-| :----------------- | :----------------------------------------------------- |
-| `--source <file>`  | Source JSON. Default: `build/exports.json`.            |
-| `--package <file>` | `package.json` to update. Default: `./package.json`.   |
-| `--stdout`         | Print the expanded exports instead of writing.         |
-| `--check`          | Exit with code `1` when `package.json` is out of date. |
-| `--quiet`          | Only print errors.                                     |
-| `--no-color`       | Disable ANSI colors.                                   |
-| `--help`, `-h`     | Show the help message.                                 |
-| `--version`, `-v`  | Show the version of the command.                       |
+| Option             | Description                                                                |
+| :----------------- | :------------------------------------------------------------------------- |
+| `<dir>`            | Folder to process. Default: the current working directory.                 |
+| `--source <file>`  | Source JSON, relative to the folder. Default: `build/exports.json`.        |
+| `--package <file>` | `package.json` to update, relative to the folder. Default: `package.json`. |
+| `--stdout`         | Print the expanded exports instead of writing.                             |
+| `--check`          | Exit with code `1` when `package.json` is out of date.                     |
+| `--quiet`          | Only print errors.                                                         |
+| `--no-color`       | Disable ANSI colors.                                                       |
+| `--help`, `-h`     | Show the help message.                                                     |
+| `--version`, `-v`  | Show the version of the command.                                           |
 
 ## Exit codes
 
@@ -76,8 +82,8 @@ ends in `.js` and a wildcard (`./css/*.css`) are copied untouched.
 ## In this repository
 
 ```bash
-npm run sync-exports         # node src/v1/bin/syncExports.mjs
-npm run check:sync-exports   # node src/v1/bin/syncExports.mjs --check
+npm run sync-exports         # node src/v1/bin/syncExports.mjs .
+npm run check:sync-exports   # node src/v1/bin/syncExports.mjs . --check
 ```
 
 `build/exports.json` is the source of truth: edit it, then run `npm run sync-exports` to

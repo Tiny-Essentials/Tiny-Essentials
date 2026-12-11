@@ -7,7 +7,7 @@
  */
 
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { TestRunner, section } from './_helpers.mjs';
@@ -18,11 +18,12 @@ const BIN = resolve(import.meta.dirname, '../../dist/v1/bin/syncExports.mjs');
  * Runs the binary and resolves with the exit code and the captured output.
  *
  * @param {string[]} args - Arguments forwarded to the binary.
+ * @param {string} [cwd] - Working directory of the child process.
  * @returns {Promise<{ code: number, stdout: string, stderr: string }>}
  */
-const run = (args) =>
+const run = (args, cwd) =>
   new Promise((resolveRun) => {
-    execFile(process.execPath, [BIN, ...args], (error, stdout, stderr) => {
+    execFile(process.execPath, [BIN, ...args], { cwd }, (error, stdout, stderr) => {
       resolveRun({ code: error ? (error.code ?? 1) : 0, stdout, stderr });
     });
   });
@@ -31,26 +32,18 @@ const run = (args) =>
  * Creates a throwaway project with the given `exports` map.
  *
  * @param {Record<string, unknown>} exportsField - The `exports` field to write.
- * @returns {{ dir: string, pkg: string }} The folder and the package.json path.
+ * @returns {{ dir: string, pkg: string, source: string }} The project paths.
  */
 const createProject = (exportsField) => {
   const dir = mkdtempSync(join(tmpdir(), 'tiny-sync-exports-'));
   const pkg = join(dir, 'package.json');
-  writeFileSync(pkg, JSON.stringify({ name: 'fixture', exports: exportsField }, null, 2));
-  return { dir, pkg };
-};
+  const source = join(dir, 'build', 'exports.json');
 
-/**
- * Writes the source map used by the command.
- *
- * @param {string} dir - Folder that receives the file.
- * @param {Record<string, unknown>} exportsField - The source `exports` map.
- * @returns {string} The path of the source file.
- */
-const writeSource = (dir, exportsField) => {
-  const file = join(dir, 'exports.json');
-  writeFileSync(file, JSON.stringify(exportsField, null, 2));
-  return file;
+  mkdirSync(join(dir, 'build'), { recursive: true });
+  writeFileSync(pkg, JSON.stringify({ name: 'fixture', exports: {} }, null, 2));
+  writeFileSync(source, JSON.stringify(exportsField, null, 2));
+
+  return { dir, pkg, source };
 };
 
 /**
@@ -74,17 +67,16 @@ const testSyncExports = async () => {
     t.ok(/^\d+\.\d+\.\d+/.test(version.stdout.trim()), 'Prints a semver version');
 
     section('sync-exports - adds the .js alias', '🔗');
-    const { dir, pkg } = createProject({});
-    dirs.push(dir);
-    const source = writeSource(dir, {
+    const project = createProject({
       '.': { types: './a.d.mts', require: './a.cjs', import: './a.mjs' },
       './libs/Thing': { types: './b.d.mts', require: './b.cjs', import: './b.mjs' },
     });
+    dirs.push(project.dir);
 
-    const write = await run(['--source', source, '--package', pkg]);
+    const write = await run([project.dir]);
     t.equal(write.code, 0, 'Exits with 0 when it writes the file');
 
-    const written = JSON.parse(readFileSync(pkg, 'utf8'));
+    const written = JSON.parse(readFileSync(project.pkg, 'utf8'));
     t.ok(written.exports['./libs/Thing.js'], 'Adds the .js alias');
     t.ok(written.exports['./libs/Thing'], 'Keeps the original entry');
     t.ok(!written.exports['..js'], 'Never aliases the root');
@@ -95,34 +87,46 @@ const testSyncExports = async () => {
     );
 
     section('sync-exports - skips incomplete entries', '⏭️');
-    const partial = createProject({});
-    dirs.push(partial.dir);
-    const partialSource = writeSource(partial.dir, {
+    const partial = createProject({
       './no-require': { types: './c.d.mts', import: './c.mjs' },
       './css/*.css': './dist/*.css',
     });
-    await run(['--source', partialSource, '--package', partial.pkg]);
+    dirs.push(partial.dir);
+    await run([partial.dir]);
     const partialPkg = JSON.parse(readFileSync(partial.pkg, 'utf8'));
     t.ok(!partialPkg.exports['./no-require.js'], 'Skips an entry without require');
     t.ok(!partialPkg.exports['./css/*.css.js'], 'Skips a wildcard entry');
 
     section('sync-exports - --check', '🔍');
-    const stale = await run(['--source', source, '--package', pkg, '--check']);
+    const stale = await run([project.dir, '--check']);
     t.equal(stale.code, 0, 'Exits with 0 when the file is up to date');
 
     const fresh = createProject({});
     dirs.push(fresh.dir);
-    const outdated = await run(['--source', source, '--package', fresh.pkg, '--check']);
+    const outdated = await run([fresh.dir, '--check']);
     t.equal(outdated.code, 1, 'Exits with 1 when the file is out of date');
 
     section('sync-exports - --stdout', '🖨️');
-    const printed = await run(['--source', source, '--stdout']);
+    const printed = await run([project.dir, '--stdout']);
     t.equal(printed.code, 0, 'Exits with 0 for --stdout');
     t.ok(printed.stdout.includes('./libs/Thing.js'), 'Prints the expanded map');
 
+    section('sync-exports - current directory', '📁');
+    const cwdProject = createProject({
+      './from-cwd': { types: './d.d.mts', require: './d.cjs', import: './d.mjs' },
+    });
+    dirs.push(cwdProject.dir);
+    const fromCwd = await run([], cwdProject.dir);
+    t.equal(fromCwd.code, 0, 'Exits with 0 without a positional argument');
+    const cwdPkg = JSON.parse(readFileSync(cwdProject.pkg, 'utf8'));
+    t.ok(cwdPkg.exports['./from-cwd.js'], 'Uses the current directory by default');
+
     section('sync-exports - missing source', '🚫');
-    const missing = await run(['--source', join(dir, 'nope.json'), '--package', pkg]);
-    t.equal(missing.code, 2, 'Exits with 2 when the source does not exist');
+    const missing = createProject({});
+    dirs.push(missing.dir);
+    rmSync(missing.source);
+    const failed = await run([missing.dir]);
+    t.equal(failed.code, 2, 'Exits with 2 when the source does not exist');
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }

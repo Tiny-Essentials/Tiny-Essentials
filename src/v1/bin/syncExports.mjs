@@ -13,14 +13,18 @@
  * entries that are missing one of the three conditions are copied untouched.
  *
  * Usage:
- *   tiny-sync-exports                     # rewrite package.json#exports
+ *   tiny-sync-exports                     # use the current directory
+ *   tiny-sync-exports ./packages/api      # use another folder
  *   tiny-sync-exports --check             # fail when package.json is stale
  *   tiny-sync-exports --stdout            # print the expanded map
  *   tiny-sync-exports --source other.json # use another source file
  *
+ * The folder defaults to the current working directory, so the command behaves
+ * the same whether it runs from the repository root or from a sub folder.
+ *
  * Options:
- *   --source <file>   Source JSON. Default: build/exports.json.
- *   --package <file>  package.json to update. Default: ./package.json.
+ *   --source <file>   Source JSON, relative to the folder. Default: build/exports.json.
+ *   --package <file>  package.json to update, relative to the folder. Default: package.json.
  *   --stdout          Print the expanded exports instead of writing.
  *   --check           Exit with code 1 when package.json is out of date.
  *   --quiet           Only print errors.
@@ -37,39 +41,14 @@
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createStyle } from './shared/style.mjs';
+import { isAbsolute, join, resolve } from 'node:path';
+import { createStyle, supportsColor } from './shared/style.mjs';
 
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.0.0';
 
 /** Conditions that must be present for an entry to receive a `.js` alias. */
 export const REQUIRED_CONDITIONS = Object.freeze(['types', 'require', 'import']);
-
-/** Absolute path of the `bin/` folder. */
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-
-/** Absolute path of the repository root. */
-const REPO_ROOT = resolve(SCRIPT_DIR, '../../..');
-
-/** Default source of truth for the `exports` map. */
-export const DEFAULT_SOURCE = join(REPO_ROOT, 'build', 'exports.json');
-
-/** Default `package.json` that receives the expanded map. */
-export const DEFAULT_PACKAGE = join(REPO_ROOT, 'package.json');
-
-/**
- * @typedef {Object} CliOptions
- * @property {string} source - Absolute path of the source JSON file.
- * @property {string} pkg - Absolute path of the `package.json` to update.
- * @property {boolean} stdout - Print the expanded map instead of writing.
- * @property {boolean} check - Exit with code 1 when the file is out of date.
- * @property {boolean} quiet - Only print errors.
- * @property {boolean} color - Whether ANSI colors are enabled.
- * @property {boolean} help - Show the help message.
- * @property {boolean} version - Show the version of the command.
- */
 
 /**
  * @param {string} message
@@ -135,6 +114,32 @@ export function expandExports(exportsMap) {
 }
 
 /**
+ * Resolves the folder the command operates on.
+ *
+ * @param {string|undefined} target - Positional argument, relative to the cwd.
+ * @returns {string} Absolute path of the folder.
+ */
+function resolveRoot(target) {
+  const root = resolve(process.cwd(), target ?? '.');
+
+  if (!existsSync(root)) fail(`Directory not found: ${root}`);
+  if (!statSync(root).isDirectory()) fail(`Not a directory: ${root}`);
+
+  return root;
+}
+
+/**
+ * Resolves a path relative to the folder being processed.
+ *
+ * @param {string} root - Folder informed by the user.
+ * @param {string} value - Path informed by the user.
+ * @returns {string} The absolute path.
+ */
+function fromRoot(root, value) {
+  return isAbsolute(value) ? value : join(root, value);
+}
+
+/**
  * Reads and parses a JSON file, failing with a friendly message.
  *
  * @param {string} file - Absolute path of the file.
@@ -189,16 +194,6 @@ function parseArgs(argv) {
 }
 
 /**
- * Resolves a path relative to the current working directory.
- *
- * @param {string} value - Path informed by the user.
- * @returns {string} The absolute path.
- */
-function fromCwd(value) {
-  return isAbsolute(value) ? value : resolve(process.cwd(), value);
-}
-
-/**
  * Prints the file level JSDoc block as the `--help` output.
  *
  * @returns {void}
@@ -232,17 +227,19 @@ function main() {
   }
 
   const quiet = args.flags.has('--quiet');
-  const color = !args.flags.has('--no-color') && !process.env.NO_COLOR;
+  const color = args.flags.has('--no-color') ? false : supportsColor();
   const style = createStyle(color);
 
-  const source = args.values.has('--source')
-    ? fromCwd(/** @type {string} */ (args.values.get('--source')))
-    : DEFAULT_SOURCE;
+  const root = resolveRoot(args.positional[0]);
+  const sourcePath = args.values.has('--source')
+    ? fromRoot(root, /** @type {string} */ (args.values.get('--source')))
+    : join(root, 'build', 'exports.json');
   const packagePath = args.values.has('--package')
-    ? fromCwd(/** @type {string} */ (args.values.get('--package')))
-    : DEFAULT_PACKAGE;
+    ? fromRoot(root, /** @type {string} */ (args.values.get('--package')))
+    : join(root, 'package.json');
 
-  const expanded = expandExports(readJson(source, 'Source file'));
+  const source = readJson(sourcePath, 'Source file');
+  const expanded = expandExports(source);
 
   if (args.flags.has('--stdout')) {
     process.stdout.write(`${JSON.stringify(expanded, null, 2)}\n`);
@@ -252,9 +249,8 @@ function main() {
   const raw = readFileSync(packagePath, 'utf8');
   const pkg = JSON.parse(raw);
   const serialized = `${JSON.stringify({ ...pkg, exports: expanded }, null, 2)}\n`;
-  const upToDate = raw === serialized;
 
-  if (upToDate) {
+  if (raw === serialized) {
     if (!quiet) console.log(style.status('success', `${style.bold(packagePath)} is up to date.`));
     return 0;
   }
@@ -267,9 +263,9 @@ function main() {
   }
 
   writeFileSync(packagePath, serialized);
+
   if (!quiet) {
-    const aliases =
-      Object.keys(expanded).length - Object.keys(JSON.parse(raw).exports || {}).length;
+    const aliases = Object.keys(expanded).length - Object.keys(source).length;
     console.log(
       style.status(
         'success',
