@@ -15,6 +15,11 @@
  * The generated `AGENTS.md` is the *consumer* guide. The repository root also
  * has an `AGENTS.md`, but that one explains how to maintain the project.
  *
+ * `package.json#exports` is read as a map of *modules*: the extension aliases
+ * that `tiny-sync-exports` adds (`./foo.js`, `./foo.mjs`, `./foo.cjs`) are
+ * folded into the entrypoint they resolve to and exposed through the `aliases`
+ * field, so the same module is never documented twice.
+ *
  * Path convention used by every generated file:
  *
  * - Markdown links are relative to the file that contains them (`../docs/...`).
@@ -46,6 +51,7 @@ const PATH_LEGEND = {
   require: 'CommonJS entry point (published)',
   source: 'original .mjs file (repository only, not published)',
   doc: 'Markdown documentation (published)',
+  aliases: 'extensioned subpaths that resolve to the same module',
 };
 
 /**
@@ -541,12 +547,33 @@ export function buildLlmDocs(options = {}) {
   /** @type {Map<string, any>} */
   const entrypoints = new Map();
   const assets = [];
+  const exportMap = pkg.exports || {};
 
-  for (const [subpath, target] of Object.entries(pkg.exports || {})) {
+  /**
+   * Returns the canonical subpath when `subpath` is an extension alias.
+   *
+   * `tiny-sync-exports` duplicates every entry that declares `types` with the
+   * extension that matches its runtime (`.js`, `.mjs` or `.cjs`). Those keys
+   * are not new modules: they resolve to the same file as the key without the
+   * extension, so they are folded into the canonical entry instead of being
+   * rendered twice.
+   *
+   * @param {string} subpath - The export key.
+   * @returns {string|null} The canonical subpath, or `null` when not an alias.
+   */
+  const resolveAliasOf = (subpath) => {
+    const match = subpath.match(/^(.*)\.(?:m|c)?js$/);
+    if (!match) return null;
+    return Object.prototype.hasOwnProperty.call(exportMap, match[1]) ? match[1] : null;
+  };
+
+  for (const [subpath, target] of Object.entries(exportMap)) {
     if (subpath.includes('*')) {
       assets.push({ subpath, target });
       continue;
     }
+
+    if (resolveAliasOf(subpath)) continue;
 
     const normalized =
       typeof target === 'string'
@@ -574,7 +601,17 @@ export function buildLlmDocs(options = {}) {
       docLink: docFile ? toLink(docFile) : null,
       summary: readDocSummary(docFile),
       symbols: readSymbols(sourceFile),
+      aliases: [],
     });
+  }
+
+  // Fold every alias into the entry it resolves to, preserving the order the
+  // keys appear in `package.json`.
+  for (const subpath of Object.keys(exportMap)) {
+    const canonical = resolveAliasOf(subpath);
+    if (!canonical) continue;
+    const entry = entrypoints.get(canonical);
+    if (entry) entry.aliases.push(subpath);
   }
 
   const sorted = [...entrypoints.values()].sort((a, b) => {
@@ -672,7 +709,10 @@ export function buildLlmDocs(options = {}) {
     for (const entry of entries) {
       const label = entry.subpath === '.' ? pkg.name : entry.subpath.replace(/^\.\//, '');
       const name = entry.docLink ? `[\`${label}\`](${entry.docLink})` : `\`${label}\``;
-      llms.push(entry.summary ? `- ${name}: ${entry.summary}` : `- ${name}`);
+      const alias = entry.aliases.length
+        ? ` (also ${entry.aliases.map((item) => `\`${pkg.name}${item.slice(1)}\``).join(', ')})`
+        : '';
+      llms.push(entry.summary ? `- ${name}: ${entry.summary}${alias}` : `- ${name}${alias}`);
     }
     llms.push('');
   }
@@ -712,6 +752,7 @@ export function buildLlmDocs(options = {}) {
           require: entry.require,
           source: entry.source,
           doc: entry.doc,
+          aliases: entry.aliases,
         },
       ]),
     ),
@@ -783,7 +824,25 @@ export function buildLlmDocs(options = {}) {
     '',
   );
 
-  agents.push('## 3. Entrypoints', '');
+  const aliased = sorted.filter((entry) => entry.aliases.length);
+  if (aliased.length) {
+    agents.push('## 3. Extension aliases', '');
+    agents.push(
+      'Every entrypoint below is also published with the extension that matches its',
+      'runtime, so a `NodeNext` consumer can write the specifier it would write for a',
+      'local file. Both spellings resolve to the same module:',
+      '',
+      '| Import | Also available as |',
+      '| :----- | :---------------- |',
+    );
+    for (const entry of aliased) {
+      const aliases = entry.aliases.map((item) => `\`${item}\``).join(', ');
+      agents.push(`| \`${entry.specifier}\` | ${aliases} |`);
+    }
+    agents.push('');
+  }
+
+  agents.push('## 4. Entrypoints', '');
   agents.push('| Import | Symbols | Summary |');
   agents.push('| :----- | :------ | :------ |');
   for (const entry of sorted) {
@@ -793,7 +852,7 @@ export function buildLlmDocs(options = {}) {
   }
   agents.push('');
 
-  let section = 4;
+  let section = 5;
   if (bins.length) {
     agents.push(`## ${section}. Command line`, '');
     agents.push(

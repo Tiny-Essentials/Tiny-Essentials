@@ -94,8 +94,19 @@ const testLlmDocs = async () => {
     t.ok(agents.includes('| Import | Symbols | Summary |'), 'Renders the entrypoint table');
     t.ok(agents.includes('tiny-essentials/libs/utils/TinyCloner'), 'Lists the subpaths');
 
+    section('llms - extension aliases', '🧷');
+    const aliasKeys = Object.keys(api.entrypoints).filter((key) => /\.(m|c)?js$/.test(key));
+    t.equal(aliasKeys.length, 0, 'Never lists an extension alias as an entrypoint');
+    const aliased = Object.values(api.entrypoints).filter((entry) => entry.aliases?.length);
+    t.ok(aliased.length > 0, 'Folds the aliases into the canonical entrypoint');
+    t.ok(
+      aliased.every((entry) => entry.aliases.every((alias) => /\.(m|c)?js$/.test(alias))),
+      'Every alias carries a module extension',
+    );
+    t.ok(agents.includes('Extension aliases'), 'Documents the aliases in AGENTS.md');
+
     section('llms - command line', '🖥️');
-    t.ok(agents.includes('## 4. Command line'), 'Documents the binaries in AGENTS.md');
+    t.ok(/^## \d+\. Command line$/m.test(agents), 'Documents the binaries in AGENTS.md');
     t.ok(
       agents.includes('publishing a module or library'),
       'Explains that TinyFork targets module authors',
