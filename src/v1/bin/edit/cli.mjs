@@ -56,6 +56,7 @@ const BOOLEAN_FLAGS = [
   '--stdin',
   '--allow-empty',
   '--no-ignore-case',
+  '--force',
 ];
 
 /** Folders that `search` and `replace-all` never enter. */
@@ -139,6 +140,10 @@ function dispatch(command, context) {
       return replaceBlockCommand(context);
     case 'transform':
       return transformCommand(context);
+    case 'create':
+      return createCommand(context);
+    case 'append':
+      return appendCommand(context);
     case 'apply':
       return applyCommand(context);
     case 'search':
@@ -466,6 +471,56 @@ function transformCommand(context) {
 }
 
 /**
+ * `create <file> --content <text>` — creates a new file, refusing to overwrite.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function createCommand(context) {
+  const file = context.args.positional[0];
+  if (!file) throw new EditError('You must inform a file.');
+
+  const absolute = resolve(file);
+  if (existsSync(absolute) && !has(context.args, '--force')) {
+    throw new EditError(`File already exists: ${file} (use --force to overwrite).`);
+  }
+
+  const content = readContent(context);
+  const { style, json } = context;
+
+  if (has(context.args, '--dry-run')) {
+    if (json) console.log(JSON.stringify({ file: absolute, created: false, dryRun: true }));
+    else console.log(style.status('warning', `Would create ${file}`));
+    return EXIT.OK;
+  }
+
+  writeFileAtomic(absolute, content);
+
+  if (json) console.log(JSON.stringify({ file: absolute, created: true, bytes: content.length }));
+  else if (!context.quiet) console.log(style.status('success', `Created ${style.bold(file)}`));
+
+  return EXIT.OK;
+}
+
+/**
+ * `append <file> --content <text>` — appends to a file, creating it if needed.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function appendCommand(context) {
+  const file = context.args.positional[0];
+  if (!file) throw new EditError('You must inform a file.');
+
+  const absolute = resolve(file);
+  const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
+  const content = readContent(context);
+  const separator = before !== '' && !before.endsWith('\n') ? '\n' : '';
+
+  return commit(context, file, before, `${before}${separator}${content}`, 'appended');
+}
+
+/**
  * `apply <file> --ops <file.json>` — applies a JSON list of operations.
  *
  * @param {any} context
@@ -719,6 +774,8 @@ Inspect:
   diff <file> [other] [--content <t>]     Print a unified diff.
 
 Edit one file:
+  create <file> --content <t> [--force]   Create a new file.
+  append <file> --content <t>             Append to a file (creates it).
   replace <file> --pattern <p> --replacement <r> [--literal] [--count <n>]
   insert <file> --line <n> --content <t> [--before]
   delete <file> (--lines 1,2 | --range 1:5 | --matching <re>)

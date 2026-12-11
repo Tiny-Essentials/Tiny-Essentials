@@ -125,6 +125,24 @@ const testEdit = async () => {
       'dry run does not write',
     );
 
+    section('edit - create and append', '➕');
+    const created = await run(['create', 'new.txt', '--content', 'hello'], project);
+    t.equal(created.code, 0, 'create exits with 0');
+    t.equal(readFileSync(join(project, 'new.txt'), 'utf8'), 'hello', 'create writes the content');
+
+    const again = await run(['create', 'new.txt', '--content', 'nope'], project);
+    t.equal(again.code, 2, 'create refuses to overwrite without --force');
+
+    const forced = await run(['create', 'new.txt', '--content', 'nope', '--force'], project);
+    t.equal(forced.code, 0, 'create --force overwrites');
+
+    await run(['append', 'new.txt', '--content', 'world'], project);
+    t.equal(
+      readFileSync(join(project, 'new.txt'), 'utf8'),
+      'nope\nworld',
+      'append adds a separator when the file has no trailing newline',
+    );
+
     section('edit - diff', '🧾');
     const diff = await run(['diff', 'sample.txt', '--content', 'alpha\nBETA\ndelta\n'], project);
     t.equal(diff.code, 1, 'diff exits with 1 when the files differ');
