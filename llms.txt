@@ -27,6 +27,10 @@ same checks run the same way locally and in CI.
   (the target is always `dist`).
 - [`tiny-check-exports`](./docs/v1/bin/CheckExports.md) `[dir]`: fails when a path in
   `package.json#exports` does not exist. In this repository: `npm run check-exports`.
+- [`tiny-sync-exports`](./docs/v1/bin/SyncExports.md) `[dir]`: expands `build/exports.json`
+  into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution
+  needs. In this repository: `npm run sync-exports` (or `npm run check:sync-exports` to
+  only verify).
 - [`tiny-check-since`](./docs/v1/bin/CheckSince.md) `[dir]`: reports or backfills the
   `@since` tag of every public symbol. In this repository: `npm run check-since` (report)
   or `npm run check-since:fix` (backfill).
@@ -45,14 +49,16 @@ same checks run the same way locally and in CI.
   `tiny-remove-since` has no `--members`, it always walks the class body), and repeating a
   flag is `OR` for `--kind` but `AND` for `--modifier`.
 
-`tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-check-since`,
-`tiny-remove-since`, `tiny-jsdoc` and `tiny-trace-usage` default to the current directory.
+`tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-sync-exports`,
+`tiny-check-since`, `tiny-remove-since`, `tiny-jsdoc` and `tiny-trace-usage` default to the
+current directory.
 
 ```bash
 # Consumer project
 npx tiny-essentials-fork basics/array
 npx tiny-verify-hash ../clone/dist ./dist
 npx tiny-check-exports
+npx tiny-sync-exports
 npx tiny-check-since --members
 npx tiny-jsdoc src coverage --check
 npx tiny-trace-usage src/index.mjs --function example1
@@ -61,13 +67,15 @@ npx tiny-trace-usage src/index.mjs --function example1
 node TinyFork.mjs basics/array
 npm run verify:hash -- ../clone/dist
 npm run check-exports
+npm run sync-exports
 npm run check-since
 npm run jsdoc -- src coverage --check
 npm run trace-usage -- src/index.mjs --function example1
 ```
 
 `npm test` runs `check-exports` and `check-since` for you, so a green suite means both
-are satisfied.
+are satisfied. `npm run check:sync-exports` is available for CI and fails when
+`package.json#exports` was not regenerated from `build/exports.json`.
 
 ## Generated for consumers
 

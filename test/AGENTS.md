@@ -25,6 +25,7 @@ Adding one is a design decision, not a refactor — see [Boundaries](#boundaries
 | Test a single suite    | `npm run test:mjs -- <command>`           |
 | List the commands      | `grep -o 'test:mjs:[a-z:]*' package.json` |
 | Check `exports` map    | `npm run check-exports`                   |
+| Sync `exports` map     | `npm run sync-exports`                    |
 | Check `@since` tags    | `npm run check-since`                     |
 | Browser playground     | `npm run dev`                             |
 
@@ -41,7 +42,7 @@ npm run test:mjs -- array        # or: npm run test:mjs:array
 ```
 
 With no argument **every** suite runs. The `--` is required, otherwise npm eats
-the flag. There are 60 registered suites; `npm run test:mjs:<name>` is a
+the flag. There are 62 registered suites; `npm run test:mjs:<name>` is a
 one-line alias for the ones you run often.
 
 ## Test layout
@@ -108,7 +109,7 @@ not equivalent and will fail on those four suites.
 4. Run `npm run test:mjs -- <name>`.
 
 Step 3 is not optional: `npm test` runs the whole file, but the per-suite
-scripts are how a contributor runs one thing without waiting for 60 suites.
+scripts are how a contributor runs one thing without waiting for 62 suites.
 
 ## Rules
 

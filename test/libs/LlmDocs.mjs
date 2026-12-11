@@ -131,6 +131,12 @@ const testLlmDocs = async () => {
       'Explains that the command targets module authors',
     );
 
+    const syncExports = api.bins['tiny-sync-exports'];
+    t.ok(!!syncExports, 'Describes tiny-sync-exports');
+    t.equal(syncExports.docs, 'docs/v1/bin/SyncExports.md', 'Links the tiny-sync-exports page');
+    t.ok(syncExports.usage.includes('--check'), 'Documents the --check flag');
+    t.ok(syncExports.examples.length > 0, 'Documents tiny-sync-exports examples');
+
     const checkSince = api.bins['tiny-check-since'];
     t.ok(!!checkSince, 'Describes tiny-check-since');
     t.ok(checkSince.usage.includes('[dir]'), 'Documents that the folder is optional');

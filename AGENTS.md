@@ -125,7 +125,9 @@ Short version:
 
 1. Create the source under `src/v1/...` with full JSDoc (`@typedef` for every option bag).
 2. Export it from `src/v1/index.mjs` (skip when the module is subpath-only).
-3. Add the subpath to `package.json#exports` — `types`, `require` and `import`.
+3. Add the subpath to `build/exports.json` (the source of truth) and run
+   `npm run sync-exports` to regenerate `package.json#exports` — `types`, `require` and
+   `import`, plus the `.js` alias that `NodeNext` resolution needs.
 4. Add a browser global to `webpack.config.mjs` **only** if the module must be reachable
    from a `<script>` tag.
 5. Write `test/libs/<Name>.mjs`, register it in `test/index.mjs` and add a
@@ -137,7 +139,8 @@ Short version:
 
 `npm run check-exports` (part of `npm test`) validates that every path in
 `package.json#exports` exists on disk — a green build with a red `check-exports` means a
-file was not emitted.
+file was not emitted. `npm run check:sync-exports` fails when `package.json#exports` was
+not regenerated from `build/exports.json` with `npm run sync-exports`.
 
 ---
 

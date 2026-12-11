@@ -226,14 +226,15 @@ Skip this step for modules that are only meant to be imported by sub-path (e.g. 
 
 ### 4.4. Package exports
 
-`package.json` → `exports`. Keep the alphabetical/grouped placement used by the neighbours:
+`build/exports.json` is the **source of truth**, not `package.json`. Add the entry there, keeping the
+grouped placement used by the neighbours:
 
 ```json
 "./libs/<category>/<Name>": {
   "types": "./dist/v1/libs/<category>/<Name>.d.mts",
   "require": "./dist/v1/libs/<category>/<Name>.cjs",
   "import": "./dist/v1/libs/<category>/<Name>.mjs"
-},
+}
 ```
 
 For a folder module the path points at the folder (`index.mjs` is implied by the build), and for platform variants it points at the runtime file:
@@ -245,6 +246,17 @@ For a folder module the path points at the folder (`index.mjs` is implied by the
   "import": "./dist/v1/libs/fs/plugins/OPFS/index.mjs"
 }
 ```
+
+Then regenerate `package.json#exports`:
+
+```bash
+npm run sync-exports
+```
+
+Every entry that declares `types`, `require` and `import` together also receives a `<key>.js`
+alias, which is what makes `pkg/basics/array.js` resolve under `moduleResolution: "NodeNext"`.
+Never edit `package.json#exports` by hand: `npm run check:sync-exports` fails the build when the
+two files disagree.
 
 `npm test` ends with `check-exports`, which fails when a path here does not exist after the build.
 
