@@ -127,7 +127,8 @@ Short version:
 2. Export it from `src/v1/index.mjs` (skip when the module is subpath-only).
 3. Add the subpath to `build/exports.json` (the source of truth) and run
    `npm run sync-exports` to regenerate `package.json#exports` — `types`, `require` and
-   `import`, plus the `.js` alias that `NodeNext` resolution needs.
+   `import`, plus the alias that `NodeNext` resolution needs (`.js` for `require` +
+   `import`, `.mjs` for `import` only, `.cjs` for `require` only).
 4. Add a browser global to `webpack.config.mjs` **only** if the module must be reachable
    from a `<script>` tag.
 5. Write `test/libs/<Name>.mjs`, register it in `test/index.mjs` and add a

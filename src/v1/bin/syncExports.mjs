@@ -55,6 +55,16 @@ import { createStyle, supportsColor } from './shared/style.mjs';
 const VERSION = '1.0.0';
 
 /**
+ * @param {string} message
+ * @returns {never}
+ */
+function fail(message) {
+  const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
+  error.code = 'ESYNCEXPORTS';
+  throw error;
+}
+
+/**
  * Returns the extension of the alias an entry must receive, or `null` when the
  * entry must be copied untouched.
  *
@@ -68,10 +78,12 @@ const VERSION = '1.0.0';
  */
 export function getAliasExtension(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
-  if (typeof value.types !== 'string') return null;
 
-  const hasRequire = typeof value.require === 'string';
-  const hasImport = typeof value.import === 'string';
+  const conditions = /** @type {Record<string, unknown>} */ (value);
+  if (typeof conditions.types !== 'string') return null;
+
+  const hasRequire = typeof conditions.require === 'string';
+  const hasImport = typeof conditions.import === 'string';
 
   if (hasRequire && hasImport) return '.js';
   if (hasImport) return '.mjs';

@@ -1,8 +1,7 @@
 # Sync Exports (`tiny-sync-exports`)
 
 `tiny-sync-exports` expands the hand maintained `build/exports.json` into
-`package.json#exports`, adding a `.js` alias for every entry that declares `types`,
-`require` and `import` together.
+`package.json#exports`, adding an extensioned alias for every entry that declares `types`.
 
 ```bash
 npx tiny-sync-exports                     # use the current directory
@@ -15,6 +14,21 @@ npx tiny-sync-exports --source other.json # use another source file
 The folder is optional and defaults to the current working directory, so the command behaves the
 same whether it runs from the repository root or from a sub folder. `--source` and `--package`
 are resolved relative to that folder.
+
+## Which extension the alias receives
+
+The extension follows the runtime conditions the entry declares, so the alias never shadows a
+module of the other module system:
+
+| Conditions              | Alias       | Example             |
+| :---------------------- | :---------- | :------------------ |
+| `require` + `import`    | `<key>.js`  | `./basics/array.js` |
+| `import` (no `require`) | `<key>.mjs` | `./bin/jsdoc.mjs`   |
+| `require` (no `import`) | `<key>.cjs` | `./legacy/only.cjs` |
+
+An entry without `types`, without any runtime condition, or whose key already ends in `.js`,
+`.mjs` or `.cjs` is copied untouched. The same goes for the root (`.`) and for wildcards
+(`./css/*.css`).
 
 ## Why the alias exists
 
@@ -53,9 +67,6 @@ becomes
   }
 }
 ```
-
-An entry is only aliased when it has all three conditions. The root (`.`), a key that already
-ends in `.js` and a wildcard (`./css/*.css`) are copied untouched.
 
 ## Options
 

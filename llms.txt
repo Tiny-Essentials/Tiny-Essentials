@@ -28,9 +28,10 @@ same checks run the same way locally and in CI.
 - [`tiny-check-exports`](./docs/v1/bin/CheckExports.md) `[dir]`: fails when a path in
   `package.json#exports` does not exist. In this repository: `npm run check-exports`.
 - [`tiny-sync-exports`](./docs/v1/bin/SyncExports.md) `[dir]`: expands `build/exports.json`
-  into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution
-  needs. In this repository: `npm run sync-exports` (or `npm run check:sync-exports` to
-  only verify).
+  into `package.json#exports`, adding the alias that TypeScript `NodeNext` resolution needs
+  (`.js` for `require` + `import`, `.mjs` for `import` only, `.cjs` for `require` only).
+  In this repository: `npm run sync-exports` (or `npm run check:sync-exports` to only
+  verify).
 - [`tiny-check-since`](./docs/v1/bin/CheckSince.md) `[dir]`: reports or backfills the
   `@since` tag of every public symbol. In this repository: `npm run check-since` (report)
   or `npm run check-since:fix` (backfill).

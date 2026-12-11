@@ -143,14 +143,15 @@ const CLI_METADATA = {
     ],
   },
   'tiny-sync-exports': {
-    summary: 'Expand `build/exports.json` into `package.json#exports`, adding the `.js` alias.',
+    summary: 'Expand `build/exports.json` into `package.json#exports`, adding the aliases.',
     usage: 'npx tiny-sync-exports [dir] [--check] [--stdout] [--quiet]',
     description:
-      'Reads the hand maintained `build/exports.json` and, for every entry that declares ' +
-      '`types`, `require` and `import` together, emits an extra `<key>.js` alias pointing to ' +
-      'the same targets. TypeScript with `moduleResolution: "NodeNext"` rewrites `./foo.ts` to ' +
-      '`./foo.js`, so the alias is what makes `pkg/basics/array.js` resolve. The folder ' +
-      'defaults to the current working directory.',
+      'Reads the hand maintained `build/exports.json` and emits an extra alias for every entry ' +
+      'that declares `types`. The extension follows the runtime conditions: `.js` for ' +
+      '`require` + `import`, `.mjs` for `import` only and `.cjs` for `require` only. ' +
+      'TypeScript with `moduleResolution: "NodeNext"` rewrites `./foo.ts` to `./foo.js`, so ' +
+      'the alias is what makes `pkg/basics/array.js` resolve. The folder defaults to the ' +
+      'current working directory.',
     audience:
       'Useful in **any** project that publishes a `package.json#exports` map and wants the ' +
       '`.js` specifier to resolve. Run it after editing the source map and commit the result.',
