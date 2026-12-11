@@ -287,6 +287,7 @@ Command line tools published by the package (`package.json#bin`). Every command 
 `npm install` and can be run with `npx`.
 
 - 🧾 **[Check Exports](./bin/CheckExports.md)** — `tiny-check-exports` fails the build when a path in `package.json#exports` does not exist on disk.
+- 🔄 **[Sync Exports](./bin/SyncExports.md) — `tiny-sync-exports` expands `build/exports.json` into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution needs.
 - 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` fails the build when a public symbol is missing its `@since` tag, and backfills it from the git history with `--fix`.
 - 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` strips every `@since` tag, the inverse of `tiny-check-since --fix`.
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares two folders file by file and shows exactly where they diverge.

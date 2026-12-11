@@ -2,38 +2,56 @@
 /**
  * @fileoverview Expands `build/exports.json` into `package.json#exports`.
  *
- * TypeScript with `moduleResolution: "NodeNext"` (and bundlers that mimic it)
- * rewrites `./foo.ts` to `./foo.js` in the emitted code. When a consumer writes
- * `import 'tiny-essentials/basics/array.js'` Node only looks for the exact key
- * `./basics/array.js` in the `exports` map. Without an alias the lookup fails,
- * even though `./basics/array` exists.
+ * TypeScript with `moduleResolution: "NodeNext"` (and the bundlers that mimic
+ * it) rewrites `./foo.ts` to `./foo.js` in the emitted code, so a consumer ends
+ * up importing `tiny-essentials/basics/array.js`. A wildcard entry captures
+ * `array.js` verbatim and Node looks for `array.js.mjs`, which does not exist.
  *
- * This script reads the hand maintained `build/exports.json` and, for every
+ * This command reads the hand maintained `build/exports.json` and, for every
  * entry that declares `types`, `require` and `import` together, emits an extra
- * `<key>.js` entry pointing to the same targets. The result is written to
- * `package.json#exports`.
+ * `<key>.js` alias pointing to the same targets. Wildcards, the root (`.`) and
+ * entries that are missing one of the three conditions are copied untouched.
  *
  * Usage:
- *   node build/syncExports.mjs              # update package.json
- *   node build/syncExports.mjs --check      # exit 1 when out of date
- *   node build/syncExports.mjs --stdout     # print the expanded map
- *   node build/syncExports.mjs --help       # show the help
+ *   tiny-sync-exports                     # rewrite package.json#exports
+ *   tiny-sync-exports --check             # fail when package.json is stale
+ *   tiny-sync-exports --stdout            # print the expanded map
+ *   tiny-sync-exports --source other.json # use another source file
+ *
+ * Options:
+ *   --source <file>   Source JSON. Default: build/exports.json.
+ *   --package <file>  package.json to update. Default: ./package.json.
+ *   --stdout          Print the expanded exports instead of writing.
+ *   --check           Exit with code 1 when package.json is out of date.
+ *   --quiet           Only print errors.
+ *   --no-color        Disable ANSI colors.
+ *   --help, -h        Show this message.
+ *   --version, -v     Show the version of this command.
+ *
+ * Exit codes:
+ *   0 - package.json is up to date (or was updated)
+ *   1 - package.json is out of date and --check was used
+ *   2 - the command could not run (missing file, invalid JSON, ...)
  *
  * @version 1.0.0
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createStyle } from './shared/style.mjs';
+
+/** Version of this command, printed by `--version`. */
+const VERSION = '1.0.0';
 
 /** Conditions that must be present for an entry to receive a `.js` alias. */
 export const REQUIRED_CONDITIONS = Object.freeze(['types', 'require', 'import']);
 
-/** Absolute path of the `build/` folder. */
+/** Absolute path of the `bin/` folder. */
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 
 /** Absolute path of the repository root. */
-const REPO_ROOT = resolve(SCRIPT_DIR, '..');
+const REPO_ROOT = resolve(SCRIPT_DIR, '../../..');
 
 /** Default source of truth for the `exports` map. */
 export const DEFAULT_SOURCE = join(REPO_ROOT, 'build', 'exports.json');
@@ -47,8 +65,21 @@ export const DEFAULT_PACKAGE = join(REPO_ROOT, 'package.json');
  * @property {string} pkg - Absolute path of the `package.json` to update.
  * @property {boolean} stdout - Print the expanded map instead of writing.
  * @property {boolean} check - Exit with code 1 when the file is out of date.
+ * @property {boolean} quiet - Only print errors.
+ * @property {boolean} color - Whether ANSI colors are enabled.
  * @property {boolean} help - Show the help message.
+ * @property {boolean} version - Show the version of the command.
  */
+
+/**
+ * @param {string} message
+ * @returns {never}
+ */
+function fail(message) {
+  const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
+  error.code = 'ESYNCEXPORTS';
+  throw error;
+}
 
 /**
  * Returns `true` when the value is an object that declares every condition
@@ -104,123 +135,159 @@ export function expandExports(exportsMap) {
 }
 
 /**
- * Prints the CLI help.
+ * Reads and parses a JSON file, failing with a friendly message.
+ *
+ * @param {string} file - Absolute path of the file.
+ * @param {string} label - Human readable name used in the error message.
+ * @returns {any} The parsed JSON.
+ */
+function readJson(file, label) {
+  if (!existsSync(file)) fail(`${label} not found: ${file}`);
+  if (!statSync(file).isFile()) fail(`${label} is not a file: ${file}`);
+
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    fail(`Could not parse ${label} (${file}): ${error instanceof Error ? error.message : error}`);
+  }
+}
+
+/**
+ * Parses `--flag value` and `--flag=value` into a plain object.
+ *
+ * @param {string[]} argv
+ * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }}
+ */
+function parseArgs(argv) {
+  const flags = new Set();
+  const values = new Map();
+  const positional = [];
+  const withValue = new Set(['--source', '--package']);
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith('-')) {
+      positional.push(arg);
+      continue;
+    }
+
+    const eq = arg.indexOf('=');
+    const name = eq === -1 ? arg : arg.slice(0, eq);
+    const inline = eq === -1 ? undefined : arg.slice(eq + 1);
+
+    if (withValue.has(name)) {
+      const value = inline ?? argv[++i];
+      if (value === undefined) fail(`Missing value for ${name}.`);
+      values.set(name, value);
+      continue;
+    }
+
+    flags.add(name);
+  }
+
+  return { flags, values, positional };
+}
+
+/**
+ * Resolves a path relative to the current working directory.
+ *
+ * @param {string} value - Path informed by the user.
+ * @returns {string} The absolute path.
+ */
+function fromCwd(value) {
+  return isAbsolute(value) ? value : resolve(process.cwd(), value);
+}
+
+/**
+ * Prints the file level JSDoc block as the `--help` output.
  *
  * @returns {void}
  */
 function printHelp() {
-  console.log(`Usage: node build/syncExports.mjs [options]
-
-Expands build/exports.json into package.json#exports, adding a ".js" alias for
-every entry that declares "types", "require" and "import" together.
-
-Options:
-  --source <file>   Source JSON (default: build/exports.json)
-  --package <file>  package.json to update (default: ./package.json)
-  --stdout          Print the expanded exports instead of writing
-  --check           Exit with code 1 when package.json is out of date
-  -h, --help        Show this help`);
+  const source = readFileSync(new URL(import.meta.url), 'utf8');
+  const match = source.match(/\/\*\*([\s\S]*?)\*\//);
+  const body = (match ? match[1] : '')
+    .split('\n')
+    .map((line) => line.replace(/^ \* ?/, ''))
+    .join('\n')
+    .trim();
+  console.log(body);
 }
 
 /**
- * Parses the CLI arguments.
+ * Runs the command line interface and returns the process exit code.
  *
- * @param {string[]} argv - Arguments without the node/script entries.
- * @returns {CliOptions} The parsed options.
- * @throws {Error} When a flag is unknown or a value is missing.
+ * @returns {number} `0` when the file is up to date, `1` when `--check` found a stale file.
  */
-export function parseArgs(argv) {
-  /** @type {CliOptions} */
-  const options = {
-    source: DEFAULT_SOURCE,
-    pkg: DEFAULT_PACKAGE,
-    stdout: false,
-    check: false,
-    help: false,
-  };
+function main() {
+  const args = parseArgs(process.argv.slice(2));
 
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-
-    switch (arg) {
-      case '--source': {
-        const value = argv[++i];
-        if (!value) throw new Error('Missing value for --source.');
-        options.source = resolve(process.cwd(), value);
-        break;
-      }
-      case '--package': {
-        const value = argv[++i];
-        if (!value) throw new Error('Missing value for --package.');
-        options.pkg = resolve(process.cwd(), value);
-        break;
-      }
-      case '--stdout':
-        options.stdout = true;
-        break;
-      case '--check':
-        options.check = true;
-        break;
-      case '-h':
-      case '--help':
-        options.help = true;
-        break;
-      default:
-        throw new Error(`Unknown argument: ${arg}`);
-    }
-  }
-
-  return options;
-}
-
-/**
- * Runs the CLI.
- *
- * @param {string[]} [argv=process.argv.slice(2)] - Arguments without the node/script entries.
- * @returns {number} The process exit code.
- */
-export function main(argv = process.argv.slice(2)) {
-  const options = parseArgs(argv);
-
-  if (options.help) {
+  if (args.flags.has('--help') || args.flags.has('-h')) {
     printHelp();
     return 0;
   }
+  if (args.flags.has('--version') || args.flags.has('-v')) {
+    console.log(VERSION);
+    return 0;
+  }
 
-  const source = JSON.parse(readFileSync(options.source, 'utf8'));
-  const expanded = expandExports(source);
+  const quiet = args.flags.has('--quiet');
+  const color = !args.flags.has('--no-color') && !process.env.NO_COLOR;
+  const style = createStyle(color);
 
-  if (options.stdout) {
+  const source = args.values.has('--source')
+    ? fromCwd(/** @type {string} */ (args.values.get('--source')))
+    : DEFAULT_SOURCE;
+  const packagePath = args.values.has('--package')
+    ? fromCwd(/** @type {string} */ (args.values.get('--package')))
+    : DEFAULT_PACKAGE;
+
+  const expanded = expandExports(readJson(source, 'Source file'));
+
+  if (args.flags.has('--stdout')) {
     process.stdout.write(`${JSON.stringify(expanded, null, 2)}\n`);
     return 0;
   }
 
-  const raw = readFileSync(options.pkg, 'utf8');
+  const raw = readFileSync(packagePath, 'utf8');
   const pkg = JSON.parse(raw);
   const serialized = `${JSON.stringify({ ...pkg, exports: expanded }, null, 2)}\n`;
+  const upToDate = raw === serialized;
 
-  if (raw === serialized) {
-    console.log('package.json#exports is already up to date.');
+  if (upToDate) {
+    if (!quiet) console.log(style.status('success', `${style.bold(packagePath)} is up to date.`));
     return 0;
   }
 
-  if (options.check) {
-    console.error('package.json#exports is out of date. Run "npm run sync-exports".');
+  if (args.flags.has('--check')) {
+    console.error(
+      style.status('error', `${style.bold(packagePath)} is out of date. Run "tiny-sync-exports".`),
+    );
     return 1;
   }
 
-  writeFileSync(options.pkg, serialized);
-  console.log('package.json#exports updated.');
+  writeFileSync(packagePath, serialized);
+  if (!quiet) {
+    const aliases =
+      Object.keys(expanded).length - Object.keys(JSON.parse(raw).exports || {}).length;
+    console.log(
+      style.status(
+        'success',
+        `${style.bold(packagePath)} updated (${style.cyan(`${aliases} alias(es) added`)}).`,
+      ),
+    );
+  }
+
   return 0;
 }
 
-const isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (isMain) {
-  try {
-    process.exitCode = main();
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  }
+// `process.exit()` would terminate the process before Node flushes a piped
+// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+// Assigning `process.exitCode` lets the process end on its own, after the
+// stream is drained, while still reporting the right code to the shell.
+try {
+  process.exitCode = main();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 2;
 }
