@@ -146,6 +146,7 @@ Other:
 `;
 
 /**
+ * Runs the command line interface and returns the process exit code.
  * @param {string[]} argv
  * @returns {number}
  * @since — v1.30.3
@@ -265,6 +266,7 @@ export function parseCommand(positional) {
 }
 
 /**
+ * Builds the query object from the parsed command line.
  * @param {import('./args.mjs').ParsedArgs} args
  * @param {string} [positionalText]
  * @returns {import('./filter.mjs').Query}
@@ -397,6 +399,7 @@ function toDepth(entry) {
 }
 
 /**
+ * Lists the blocks that match the query.
  * @param {CommandContext} context
  * @returns {number}
  */
@@ -457,6 +460,7 @@ function commandList({ args, cwd, parsed, query, colors }) {
 }
 
 /**
+ * Reports the declarations that have no JSDoc block.
  * @param {CommandContext} context
  * @returns {number}
  */
@@ -516,6 +520,7 @@ function commandCoverage({ args, cwd, files, query, colors }) {
 }
 
 /**
+ * Counts how many times each tag is used.
  * @param {CommandContext} context
  * @returns {number}
  */
@@ -545,6 +550,7 @@ function commandTags({ args, cwd, parsed, query, colors }) {
 }
 
 /**
+ * Reports `@template` parameters that no type uses.
  * @param {CommandContext} context
  * @returns {number}
  */
@@ -606,6 +612,7 @@ function commandTemplates({ args, cwd, parsed, query, colors }) {
 }
 
 /**
+ * Adds a JSDoc block above a declaration.
  * @param {CommandContext} context
  * @returns {number}
  */
@@ -683,6 +690,7 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
 }
 
 /**
+ * Edits the tags of the matching blocks.
  * @param {CommandContext} context
  * @returns {number}
  */
@@ -724,6 +732,7 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
 }
 
 /**
+ * Removes the matching blocks.
  * @param {CommandContext} context
  * @returns {number}
  */
@@ -783,6 +792,7 @@ function collectTagOperations(args) {
 }
 
 /**
+ * Parses a `tag=value` pair.
  * @param {string} entry
  * @returns {{ tag: string, type?: string, name?: string, description?: string }}
  */

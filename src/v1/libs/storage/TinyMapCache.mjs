@@ -80,8 +80,9 @@ import { EventEmitter } from 'events';
 const TypedEventEmitter = /** @type {any} */ (EventEmitter);
 
 /**
- * @template {any} T
  * In-memory cache manager to prevent duplicate requests.
+ *
+ * @template {any} T
  * @since — v1.29.0
  */
 class TinyMapCache extends TypedEventEmitter {

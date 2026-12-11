@@ -254,9 +254,10 @@ class TinyTableDb {
  */
 
 /**
+ * Persistent set of values backed by a single IndexedDB object store.
+ *
  * @template {TableValue} Value
  * @extends {TinyTableDb}
- * Persistent set of values backed by a single IndexedDB object store.
  * @since — v1.29.0
  */
 class TinySetDb extends TinyTableDb {
@@ -641,14 +642,15 @@ class TinySetDb extends TinyTableDb {
  */
 
 /**
- * @template {TableValue} Key
- * @template {*} Value
- * @extends {TinyTableDb}
  * Persistent key/value map backed by a single IndexedDB object store.
  *
  * The class keeps a synchronous in-memory cache so it can be queried from
  * synchronous code while every write is mirrored to IndexedDB, so the data
  * survives a service worker restart.
+ *
+ * @template {TableValue} Key
+ * @template {*} Value
+ * @extends {TinyTableDb}
  * @since — v1.29.0
  */
 class TinyMapDb extends TinyTableDb {

@@ -69,6 +69,8 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
 ///////////////////////////////////////////////////
 
 /**
+ * A collection of the built-in `TinyHtml` element wrappers.
+ *
  * @class
  * @beta
  * @since — v1.24.1
