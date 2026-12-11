@@ -137,21 +137,29 @@ It always runs against the **current working directory**, so `cd` into the proje
 first (or pass `--cwd`). The exit code is `0` when everything is tagged, `1` when
 something is missing and `2` when the command could not run.
 
-| Option           | Meaning                                                          |
-| :--------------- | :--------------------------------------------------------------- |
-| `--cwd <dir>`    | Folder to scan. Default: `process.cwd()`.                        |
-| `--src <dir>`    | Source folder inside `--cwd`. Default: the whole `--cwd` folder. |
-| `--ext <list>`   | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.      |
-| `--members`      | Also check the functions declared inside classes.                |
-| `--kind <k>`     | Only symbols of this kind. Repeatable, comma separated.          |
-| `--not-kind <k>` | Exclude this kind. Repeatable.                                   |
-| `--name <pat>`   | Substring or `/regex/` matched against the symbol name.          |
-| `--in <name>`    | Only symbols nested in this scope.                               |
-| `--modifier <m>` | The symbol must carry this modifier.                             |
-| `--fix`          | Insert the missing tags using the git history.                   |
-| `--dry-run`      | With `--fix`, report without writing.                            |
-| `--json`         | Print the report as JSON.                                        |
-| `--quiet`        | Only print errors.                                               |
+| Option                                    | Meaning                                                          |
+| :---------------------------------------- | :--------------------------------------------------------------- |
+| `--cwd <dir>`                             | Folder to scan. Default: `process.cwd()`.                        |
+| `--src <dir>`                             | Source folder inside `--cwd`. Default: the whole `--cwd` folder. |
+| `--ext <list>`                            | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.      |
+| `--members`                               | Also check the functions declared inside classes.                |
+| `--kind <k>`                              | Only symbols of this kind. Repeatable, comma separated.          |
+| `--not-kind <k>`                          | Exclude this kind. Repeatable.                                   |
+| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.          |
+| `--in <name>`                             | Only symbols nested in this scope.                               |
+| `--modifier <m>`                          | The symbol must carry this modifier.                             |
+| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                 |
+| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.            |
+| `--tag-has-description <tag>`             | The tag must exist and have a description.                       |
+| `--tag-no-description <tag>`              | The tag must exist and have no description.                      |
+| `--description-length <r>`                | Range over the description length (`10`, `10..20`, `>=10`).      |
+| `--tag-description-length <tag=range>`    | Range over a tag description length.                             |
+| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                      |
+| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag.                 |
+| `--fix`                                   | Insert the missing tags using the git history.                   |
+| `--dry-run`                               | With `--fix`, report without writing.                            |
+| `--json`                                  | Print the report as JSON.                                        |
+| `--quiet`                                 | Only print errors.                                               |
 
 #### Filtering the symbols
 
@@ -300,16 +308,18 @@ Inside this repository the same command is available as `npm run check-since` an
 tree so the whole pipeline can be tested from scratch:
 
 ```bash
-npx tiny-remove-since                  # remove every tag under ./src
+npx tiny-remove-since                  # remove every tag under the current folder
 npx tiny-remove-since --dry-run        # show what would change
-npx tiny-remove-since --src .          # scan another folder
-npx tiny-remove-since --kind method    # only the tags of the methods
+npx tiny-remove-since src              # scan another folder
+npx tiny-remove-since src --kind method  # only the tags of the methods
 ```
 
 It accepts the same `--kind`, `--not-kind`, `--name`, `--in` and `--modifier`
 filters as `tiny-check-since`, so a round trip can be scoped to one kind of symbol. The
-reference for all of them is [`docs/v1/bin/Filters.md`](../../../../docs/v1/bin/Filters.md);
-`--members` is required to reach a method, exactly like in `tiny-check-since`.
+reference for all of them is [`docs/v1/bin/Filters.md`](../../../../docs/v1/bin/Filters.md).
+
+Unlike `tiny-check-since`, `tiny-remove-since` has **no `--members` flag**: it always walks
+the class body, so `--kind method` reaches a method out of the box.
 
 A block that only had the tag is removed as a whole, so a `remove` followed by
 `--fix` gives back the same file. Inside this repository use `npm run remove-since`.

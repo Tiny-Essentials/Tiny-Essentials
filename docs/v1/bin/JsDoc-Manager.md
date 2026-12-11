@@ -55,10 +55,11 @@ built once and reused. `coverage` and `templates` inspect the whole tree instead
 
 ## Selecting blocks
 
-> This page documents the flags that are specific to `tiny-jsdoc`. The selection flags
-> (`--kind`, `--all-kinds`, `--not-kind`, `--name`, `--in`, `--modifier`, `--depth`,
-> `--top-level`, `--nested`, `--file`) are shared by every binary and are described once in
-> [**The filter language**](./Filters.md).
+> This page documents the flags that are specific to `tiny-jsdoc`. The core selection flags
+> (`--kind`, `--not-kind`, `--name`, `--in`, `--modifier`) are shared by every binary;
+> `--all-kinds`, `--file`, `--line` and the depth family (`--depth`, `--min-depth`,
+> `--max-depth`, `--top-level`, `--nested`) are `tiny-jsdoc`-only. Both groups are described
+> once in [**The filter language**](./Filters.md).
 
 ```bash
 # Free text, anywhere in the block

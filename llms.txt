@@ -37,10 +37,13 @@ same checks run the same way locally and in CI.
 - [`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md) `<file...> [--function <name>]`: reports
   every file, import and external module a function needs in order to run. In this
   repository: `npm run trace-usage -- <file>`.
-- [The filter language](./docs/v1/bin/Filters.md): the `--kind`, `--all-kinds`,
-  `--not-kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command
-  above. Read it before writing a query: `--kind method` needs `--members` to see a
-  method, and repeating a flag is `OR` for `--kind` but `AND` for `--modifier`.
+- [The filter language](./docs/v1/bin/Filters.md): the `--kind`, `--not-kind`, `--name`,
+  `--in` and `--modifier` flags shared by every command above. Only `tiny-jsdoc` also
+  understands `--all-kinds`, `--file`, `--line` and the depth family (`--depth`,
+  `--min-depth`, `--max-depth`, `--top-level`, `--nested`); the other three ignore them.
+  Read it before writing a query: `--kind method` needs `--members` to see a method (and
+  `tiny-remove-since` has no `--members`, it always walks the class body), and repeating a
+  flag is `OR` for `--kind` but `AND` for `--modifier`.
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-check-since`,
 `tiny-remove-since`, `tiny-jsdoc` and `tiny-trace-usage` default to the current directory.

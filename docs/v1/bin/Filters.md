@@ -2,10 +2,12 @@
 
 Every binary that walks a source tree — [`tiny-jsdoc`](./JsDoc-Manager.md),
 [`tiny-check-since`](./CheckSince.md), [`tiny-remove-since`](./RemoveSince.md) and
-[`tiny-trace-usage`](./TraceUsage.md) — accepts the **same** selection flags. This page is the
-single reference for them; the page of each command only documents the flags that are specific to
-it, and the [table below](#which-commands-honour-which-flag) records the few places where the
-behaviour differs.
+[`tiny-trace-usage`](./TraceUsage.md) — accepts the **same** core selection flags (`--kind`,
+`--not-kind`, `--name`, `--in`, `--modifier`). This page is the single reference for them; the
+page of each command only documents the flags that are specific to it, and the
+[table below](#which-commands-honour-which-flag) records where the behaviour differs — most
+importantly, `--all-kinds`, `--file`, `--line` and the depth family belong to `tiny-jsdoc`
+alone and are silently ignored by the other three.
 
 ```bash
 # The same query, three commands
@@ -58,6 +60,11 @@ Two rules explain almost everything:
 
 Every value is **case insensitive** and every list flag accepts `--kind a,b` and
 `--kind a --kind b` interchangeably.
+
+> **Not every command understands every flag.** Only `--kind`, `--not-kind`, `--name`, `--in`
+> and `--modifier` are shared by the four commands. `--all-kinds`, `--file`, `--line` and the
+> depth family are `tiny-jsdoc`-only, and `tiny-trace-usage` also accepts just the five shared
+> ones. See [which commands honour which flag](#which-commands-honour-which-flag).
 
 ## Kinds
 
@@ -432,10 +439,15 @@ Start from the narrowest row, not from the total.
 | `tiny-remove-since` | ✅                |  always on  | Only the selected `@since` tags are removed.        |
 | `tiny-trace-usage`  | ✅                |     n/a     | Filters the declarations the trace reached.         |
 
-`tiny-jsdoc` additionally understands the flags that only make sense for a JSDoc block
-(`--tag`, `--any-tag`, `--missing-tag`, `--no-tags`, `--empty`, `--since`, `--tag-value`,
-`--text`, `--regex`). The other commands ignore them instead of failing, so the same command line
-can be reused.
+Only the core flags (`--kind`, `--not-kind`, `--name`, `--in`, `--modifier`) are shared by the
+four commands. Everything else is `tiny-jsdoc`-only and is silently ignored by the others:
+
+- the kind intersection and location flags: `--all-kinds`, `--file`, `--line` and the depth
+  family (`--depth`, `--min-depth`, `--max-depth`, `--top-level`, `--nested`);
+- the block flags: `--tag`, `--any-tag`, `--missing-tag`, `--no-tags`, `--empty`, `--since`,
+  `--tag-value`, `--text`, `--regex`.
+
+The other commands ignore them instead of failing, so the same command line can be reused.
 
 ## Exit codes
 
@@ -456,7 +468,7 @@ npx tiny-jsdoc src list --in TinyRouter --kind method --not-kind get
 npx tiny-check-since src --members --kind method
 
 # Wipe the @since of a single class before replaying the pipeline
-npx tiny-remove-since src --in TinyRouter --members
+npx tiny-remove-since src --in TinyRouter
 
 # Which functions of the entry point pull in the router?
 npx tiny-trace-usage src/index.mjs --kind function --name router

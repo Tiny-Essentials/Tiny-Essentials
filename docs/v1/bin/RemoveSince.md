@@ -18,20 +18,28 @@ The folder defaults to the current working directory.
 
 ## Options
 
-| Option            | Description                                                               |
-| :---------------- | :------------------------------------------------------------------------ |
-| `--cwd <dir>`     | Folder to scan. Default: the current working directory.                   |
-| `--src <dir>`     | Only scan this sub folder of `--cwd`.                                     |
-| `--ext <list>`    | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.       |
-| `--kind <kind>`   | Only symbols of this kind. Repeatable, comma separated, aliases accepted. |
-| `--not-kind <k>`  | Exclude this kind. Repeatable.                                            |
-| `--name <pat>`    | Substring or `/regex/` matched against the symbol name.                   |
-| `--in <name>`     | Only symbols nested in this scope.                                        |
-| `--modifier <m>`  | The symbol must carry this modifier.                                      |
-| `--dry-run`       | Report without writing anything.                                          |
-| `--quiet`         | Only print errors.                                                        |
-| `--help`, `-h`    | Show the help message.                                                    |
-| `--version`, `-v` | Show the version of the command.                                          |
+| Option                                    | Description                                                               |
+| :---------------------------------------- | :------------------------------------------------------------------------ |
+| `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                   |
+| `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                     |
+| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.       |
+| `--kind <kind>`                           | Only symbols of this kind. Repeatable, comma separated, aliases accepted. |
+| `--not-kind <k>`                          | Exclude this kind. Repeatable.                                            |
+| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.                   |
+| `--in <name>`                             | Only symbols nested in this scope.                                        |
+| `--modifier <m>`                          | The symbol must carry this modifier.                                      |
+| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                          |
+| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.                     |
+| `--tag-has-description <tag>`             | The tag must exist and have a description. Repeatable.                    |
+| `--tag-no-description <tag>`              | The tag must exist and have no description. Repeatable.                   |
+| `--description-length <range>`            | Range over the description length (`10`, `10..20`, `>=10`).               |
+| `--tag-description-length <tag=range>`    | Range over a tag description length. Repeatable.                          |
+| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                               |
+| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Repeatable.              |
+| `--dry-run`                               | Report without writing anything.                                          |
+| `--quiet`                                 | Only print errors.                                                        |
+| `--help`, `-h`                            | Show the help message.                                                    |
+| `--version`, `-v`                         | Show the version of the command.                                          |
 
 ## Filtering the tags
 

@@ -37,25 +37,25 @@ When a chain reaches a package the path is rendered as `@node_modules/module-nam
 
 ## Options
 
-| Option             | Description                                                                                                          |
-| :----------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `--function`, `-f` | Function to trace. Repeatable. Default: every top-level declaration of the given files.                              |
-| `--only <list>`    | Comma separated sections to print. Default: all. Values: `files`, `counts`, `imports`, `externals`, `builtins`.      |
-| `--hide <list>`    | Comma separated sections to hide.                                                                                    |
-| `--ext <list>`     | Extensions tried when an import has no extension. Comma separated. Default: `.mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx`. |
-| `--kind <kind>`    | Only declarations of this kind. Repeatable, comma separated, aliases accepted.                                       |
-| `--not-kind <k>`   | Exclude this kind. Repeatable.                                                                                       |
-| `--name <pat>`     | Substring or `/regex/` matched against the declaration name.                                                         |
-| `--in <name>`      | Only declarations nested in this scope.                                                                              |
-| `--modifier <m>`   | The declaration must carry this modifier.                                                                            |
-| `--source`         | Also print the source of every detected item. Off by default.                                                        |
-| `--no-ranges`      | Do not print the line range of each declaration.                                                                     |
-| `--json`           | Print the report as JSON.                                                                                            |
-| `--quiet`          | Only print errors.                                                                                                   |
-| `--no-color`       | Disable ANSI colors.                                                                                                 |
-| `--cwd <dir>`      | Base folder of the report. Default: the current folder.                                                              |
-| `--help`, `-h`     | Show the help message.                                                                                               |
-| `--version`, `-v`  | Show the version of the command.                                                                                     |
+| Option             | Description                                                                                                               |
+| :----------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| `--function`, `-f` | Function to trace. Repeatable. Default: every top-level declaration of the given files.                                   |
+| `--only <list>`    | Comma separated sections to print. Default: all. Values: `files`, `counts`, `imports`, `externals`, `builtins`, `source`. |
+| `--hide <list>`    | Comma separated sections to hide.                                                                                         |
+| `--ext <list>`     | Extensions tried when an import has no extension. Comma separated. Default: `.mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx`.      |
+| `--kind <kind>`    | Only declarations of this kind. Repeatable, comma separated, aliases accepted.                                            |
+| `--not-kind <k>`   | Exclude this kind. Repeatable.                                                                                            |
+| `--name <pat>`     | Substring or `/regex/` matched against the declaration name.                                                              |
+| `--in <name>`      | Only declarations nested in this scope.                                                                                   |
+| `--modifier <m>`   | The declaration must carry this modifier.                                                                                 |
+| `--source`         | Also print the source of every detected item. Off by default.                                                             |
+| `--no-ranges`      | Do not print the line range of each declaration.                                                                          |
+| `--json`           | Print the report as JSON.                                                                                                 |
+| `--quiet`          | Only print errors.                                                                                                        |
+| `--no-color`       | Disable ANSI colors.                                                                                                      |
+| `--cwd <dir>`      | Base folder of the report. Default: the current folder.                                                                   |
+| `--help`, `-h`     | Show the help message.                                                                                                    |
+| `--version`, `-v`  | Show the version of the command.                                                                                          |
 
 ## Filtering the declarations
 

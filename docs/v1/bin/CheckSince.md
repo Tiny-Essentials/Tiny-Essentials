@@ -31,24 +31,32 @@ belong to any release yet receives the version being prepared, exactly like a to
 
 ## Options
 
-| Option            | Description                                                                                                                                                |
-| :---------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--cwd <dir>`     | Folder to scan. Default: the current working directory.                                                                                                    |
-| `--src <dir>`     | Only scan this sub folder of `--cwd`.                                                                                                                      |
-| `--ext <list>`    | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.                                                                                        |
-| `--members`       | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Class fields are ignored. |
-| `--kind <kind>`   | Only symbols of this kind. Repeatable, comma separated, aliases accepted.                                                                                  |
-| `--not-kind <k>`  | Exclude this kind. Repeatable.                                                                                                                             |
-| `--name <pat>`    | Substring or `/regex/` matched against the symbol name.                                                                                                    |
-| `--in <name>`     | Only symbols nested in this scope.                                                                                                                         |
-| `--modifier <m>`  | The symbol must carry this modifier (`export`, `async`, `static`, ...).                                                                                    |
-| `--fix`           | Insert the missing tags using the git history.                                                                                                             |
-| `--dry-run`       | With `--fix`, report without writing anything.                                                                                                             |
-| `--json`          | Print the report as JSON.                                                                                                                                  |
-| `--quiet`         | Only print errors.                                                                                                                                         |
-| `--no-color`      | Disable ANSI colors.                                                                                                                                       |
-| `--help`, `-h`    | Show the help message.                                                                                                                                     |
-| `--version`, `-v` | Show the version of the command.                                                                                                                           |
+| Option                                    | Description                                                                                                                                                |
+| :---------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                                                                                                    |
+| `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                                                                                                      |
+| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.                                                                                        |
+| `--members`                               | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Class fields are ignored. |
+| `--kind <kind>`                           | Only symbols of this kind. Repeatable, comma separated, aliases accepted.                                                                                  |
+| `--not-kind <k>`                          | Exclude this kind. Repeatable.                                                                                                                             |
+| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.                                                                                                    |
+| `--in <name>`                             | Only symbols nested in this scope.                                                                                                                         |
+| `--modifier <m>`                          | The symbol must carry this modifier (`export`, `async`, `static`, ...).                                                                                    |
+| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                                                                                                           |
+| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.                                                                                                      |
+| `--tag-has-description <tag>`             | The tag must exist and have a description. Repeatable.                                                                                                     |
+| `--tag-no-description <tag>`              | The tag must exist and have no description. Repeatable.                                                                                                    |
+| `--description-length <range>`            | Range over the description length (`10`, `10..20`, `>=10`).                                                                                                |
+| `--tag-description-length <tag=range>`    | Range over a tag description length. Repeatable.                                                                                                           |
+| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                                                                                                                |
+| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Repeatable.                                                                                               |
+| `--fix`                                   | Insert the missing tags using the git history.                                                                                                             |
+| `--dry-run`                               | With `--fix`, report without writing anything.                                                                                                             |
+| `--json`                                  | Print the report as JSON.                                                                                                                                  |
+| `--quiet`                                 | Only print errors.                                                                                                                                         |
+| `--no-color`                              | Disable ANSI colors.                                                                                                                                       |
+| `--help`, `-h`                            | Show the help message.                                                                                                                                     |
+| `--version`, `-v`                         | Show the version of the command.                                                                                                                           |
 
 ## Filtering the symbols
 
