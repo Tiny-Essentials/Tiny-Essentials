@@ -36,6 +36,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import TinyPkgExportValidator from '../libs/tools/TinyPkgExportValidator.mjs';
+import { createStyle } from './shared/style.mjs';
 
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.0.0';
@@ -179,6 +180,7 @@ async function main() {
   const asJson = args.flags.has('--json');
   const quiet = args.flags.has('--quiet');
   const color = !args.flags.has('--no-color') && !process.env.NO_COLOR;
+  const style = createStyle(color);
 
   const root = resolveRoot(args);
   const packageJsonPath = resolvePackageJson(root, args.values.get('--package'));
@@ -190,6 +192,11 @@ async function main() {
   });
 
   if (!color) validator.COLORS = NO_COLORS;
+
+  if (!quiet && !asJson) {
+    console.log(style.heading('tiny-check-exports', `checking ${style.cyan(packageJsonPath)}`));
+    console.log(style.divider());
+  }
 
   await validator.start();
   const isValid = await validator.validate();
@@ -207,6 +214,13 @@ async function main() {
         null,
         2,
       ),
+    );
+  } else if (!quiet) {
+    console.log(style.divider());
+    console.log(
+      isValid
+        ? style.status('success', `${style.bold(projectName ?? basename(root))} is consistent.`)
+        : style.status('error', `${style.bold(projectName ?? basename(root))} has broken exports.`),
     );
   }
 

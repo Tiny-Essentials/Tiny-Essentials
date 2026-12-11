@@ -37,6 +37,7 @@
  *   --tag-description-length <tag=range>  Range over a tag description length.
  *   --dry-run         Report without writing anything.
  *   --quiet           Only print errors.
+ *   --no-color        Disable ANSI colors.
  *   --help, -h        Show this message.
  *   --version, -v     Show the version of this command.
  *
@@ -51,6 +52,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 
 import { matchesQuery } from './shared/query.mjs';
+import { createStyle } from './shared/style.mjs';
 import { sinceTags } from './shared/symbols.mjs';
 
 /** Version of this command, printed by `--version`. */
@@ -347,6 +349,9 @@ function main() {
 
   const dryRun = args.flags.has('--dry-run');
   const quiet = args.flags.has('--quiet');
+  // `--no-color` wins; otherwise `createStyle` also honours `NO_COLOR` and the
+  // fact that stdout is not a TTY, so a piped report stays plain text.
+  const style = createStyle(args.flags.has('--no-color') ? false : undefined);
   const log = (...values) => {
     if (!quiet) console.log(...values);
   };
@@ -383,7 +388,9 @@ function main() {
 
     touched += 1;
     total += result.removed;
-    log(`${dryRun ? 'would remove' : 'removed'} ${result.removed} @since  ${relative(root, file)}`);
+    log(
+      `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would remove' : 'removed')} ${style.bold(String(result.removed))} ${style.bold('@since')}  ${style.cyan(relative(root, file))}`,
+    );
 
     if (dryRun) continue;
 
@@ -392,11 +399,21 @@ function main() {
   }
 
   if (total === 0) {
-    log(`OK: no @since tag found in ${relative(process.cwd(), sourceDir) || '.'}.`);
+    log(
+      style.status(
+        'success',
+        `no ${style.bold('@since')} tag found in ${style.cyan(relative(process.cwd(), sourceDir) || '.')}.`,
+      ),
+    );
     return 0;
   }
 
-  log(`\n${total} tag(s) ${dryRun ? 'would be removed' : 'removed'} in ${touched} file(s).`);
+  log(
+    `\n${style.status(
+      dryRun ? 'warning' : 'success',
+      `${style.bold(String(total))} tag(s) ${dryRun ? 'would be removed' : 'removed'} in ${style.bold(String(touched))} file(s).`,
+    )}`,
+  );
   return 0;
 }
 

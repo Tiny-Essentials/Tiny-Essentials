@@ -169,7 +169,7 @@ export function matchesName(name, pattern) {
  *
  * @param {string} value
  * @returns {((length: number) => boolean) | null} `null` when the range is invalid.
- * @since — v1.31.0
+ * @since — v1.30.7
  */
 export function parseLengthRange(value) {
   const text = String(value ?? '')

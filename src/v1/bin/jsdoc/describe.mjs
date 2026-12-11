@@ -46,7 +46,7 @@ const PROSE_TAGS = new Set(['template', 'class', 'extends', 'implements', 'augme
  *
  * @param {string} text
  * @returns {boolean}
- * @since — v1.30.6
+ * @since — v1.30.7
  */
 export function looksLikeProse(text) {
   const value = String(text ?? '').trim();
@@ -76,7 +76,7 @@ function splitLine(line) {
  *
  * @param {string} raw Full block, delimiters included.
  * @returns {string} The same block, or a new one when something was moved.
- * @since — v1.30.6
+ * @since — v1.30.7
  */
 export function fixBlock(raw) {
   const lines = raw.split('\n');
@@ -155,7 +155,7 @@ export function fixBlock(raw) {
  * @param {string} source
  * @param {Array<{ start: number, end: number }>} blocks Offsets, in source order.
  * @returns {{ source: string, changed: number }}
- * @since — v1.30.6
+ * @since — v1.30.7
  */
 export function fixSource(source, blocks) {
   let output = source;

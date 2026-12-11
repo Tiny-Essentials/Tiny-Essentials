@@ -71,6 +71,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 
 import { matchesQuery } from './shared/query.mjs';
+import { createStyle } from './shared/style.mjs';
 
 /** Version of this command, printed by `--version`. */
 const VERSION = '1.2.1';
@@ -1395,6 +1396,9 @@ function main() {
       },
       query,
     );
+  // `--no-color` wins; otherwise `createStyle` also honours `NO_COLOR` and the
+  // fact that stdout is not a TTY, so a piped report stays plain text.
+  const style = createStyle(args.flags.has('--no-color') ? false : undefined);
   const log = (...values) => {
     if (!quiet) console.log(...values);
   };
@@ -1432,7 +1436,10 @@ function main() {
     if (asJson) console.log(JSON.stringify({ ok: true, missing: [] }, null, 2));
     else
       log(
-        `OK: every public symbol in ${relative(process.cwd(), sourceDir) || '.'} has a @since tag (${files.length} files).`,
+        style.status(
+          'success',
+          `every public symbol in ${style.cyan(relative(process.cwd(), sourceDir) || '.')} has a ${style.bold('@since')} tag ${style.dim(`(${files.length} files)`)}`,
+        ),
       );
     return 0;
   }
@@ -1457,10 +1464,14 @@ function main() {
       );
     } else {
       for (const entry of missing) {
-        console.error(`${relative(root, entry.file)}:${entry.line}  ${describe(entry)}`);
+        console.error(
+          `${style.dim(`${relative(root, entry.file)}:${entry.line}`)}  ${style.yellow(describe(entry))}`,
+        );
       }
-      console.error(`\n${missing.length} public symbol(s) without @since.`);
-      console.error('Run with --fix to backfill them from git history.');
+      console.error(
+        `\n${style.status('error', `${style.bold(String(missing.length))} public symbol(s) without ${style.bold('@since')}.`)}`,
+      );
+      console.error(style.dim('Run with --fix to backfill them from git history.'));
     }
     return 1;
   }
@@ -1514,7 +1525,7 @@ function main() {
       }
       changed = true;
       log(
-        `${dryRun ? 'would add' : 'added'} @since \u2014 v${version}  ${relative(root, entry.file)}:${entry.line} (${describe(entry)})`,
+        `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would add' : 'added')} ${style.bold(`@since \u2014 v${version}`)}  ${style.cyan(`${relative(root, entry.file)}:${entry.line}`)} ${style.dim(`(${describe(entry)})`)}`,
       );
     }
 
@@ -1525,20 +1536,24 @@ function main() {
   }
 
   if (unresolved.length > 0) {
-    console.error('\nCould not resolve a version for:');
+    console.error(`\n${style.status('error', 'Could not resolve a version for:')}`);
     for (const entry of unresolved) {
-      console.error(`  ${relative(root, entry.file)}:${entry.line}  ${describe(entry)}`);
+      console.error(
+        `  ${style.cyan(`${relative(root, entry.file)}:${entry.line}`)}  ${style.yellow(describe(entry))}`,
+      );
     }
     return 1;
   }
 
   if (skipped > 0) {
     console.error(
-      `\n${skipped} symbol(s) were skipped because they have no JSDoc block to extend.`,
+      `\n${style.status('warning', `${skipped} symbol(s) were skipped because they have no JSDoc block to extend.`)}`,
     );
   }
 
-  if (!dryRun) log(`\n${written} file(s) updated.`);
+  if (!dryRun) {
+    log(`\n${style.status('success', `${style.bold(String(written))} file(s) updated.`)}`);
+  }
   return 0;
 }
 
