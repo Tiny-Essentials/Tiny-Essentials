@@ -7,10 +7,17 @@
  * up importing `tiny-essentials/basics/array.js`. A wildcard entry captures
  * `array.js` verbatim and Node looks for `array.js.mjs`, which does not exist.
  *
- * This command reads the hand maintained `build/exports.json` and, for every
- * entry that declares `types`, `require` and `import` together, emits an extra
- * `<key>.js` alias pointing to the same targets. Wildcards, the root (`.`) and
- * entries that are missing one of the three conditions are copied untouched.
+ * This command reads the hand maintained `build/exports.json` and emits an extra
+ * alias for every entry that has a `types` condition. The extension of the
+ * alias follows the conditions the entry declares:
+ *
+ * | Conditions              | Alias    |
+ * | :---------------------- | :------- |
+ * | `require` + `import`    | `<key>.js`  |
+ * | `import` (no `require`) | `<key>.mjs` |
+ * | `require` (no `import`) | `<key>.cjs` |
+ *
+ * Wildcards, the root (`.`) and entries without `types` are copied untouched.
  *
  * Usage:
  *   tiny-sync-exports                     # use the current directory
@@ -48,56 +55,69 @@ import { createStyle, supportsColor } from './shared/style.mjs';
 const VERSION = '1.0.0';
 
 /**
- * Conditions that must be present for an entry to receive a `.js` alias.
+ * Returns the extension of the alias an entry must receive, or `null` when the
+ * entry must be copied untouched.
+ *
+ * An entry is only aliased when it declares `types` (the alias exists for the
+ * type checker) plus at least one runtime condition. The extension follows the
+ * runtime the entry targets, so a `.mjs` alias never shadows a `.cjs` one.
+ *
+ * @param {unknown} value - Value taken from the `exports` map.
+ * @returns {'.js'|'.mjs'|'.cjs'|null} The alias extension, or `null`.
  * @since — v1.30.7
  */
-export const REQUIRED_CONDITIONS = Object.freeze(['types', 'require', 'import']);
+export function getAliasExtension(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (typeof value.types !== 'string') return null;
 
-/**
- * @param {string} message
- * @returns {never}
- */
-function fail(message) {
-  const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
-  error.code = 'ESYNCEXPORTS';
-  throw error;
+  const hasRequire = typeof value.require === 'string';
+  const hasImport = typeof value.import === 'string';
+
+  if (hasRequire && hasImport) return '.js';
+  if (hasImport) return '.mjs';
+  if (hasRequire) return '.cjs';
+
+  return null;
 }
 
 /**
  * Returns `true` when the value is an object that declares every condition
- * required to receive a `.js` alias.
+ * required to receive an alias.
  *
  * @param {unknown} value - Value taken from the `exports` map.
  * @returns {value is Record<string, string>} `true` when the value is a conditional export.
  * @since — v1.30.7
  */
 export function isConditionalExport(value) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  return REQUIRED_CONDITIONS.every((condition) => typeof value[condition] === 'string');
+  return getAliasExtension(value) !== null;
 }
 
+/** Matches a key that already carries a JavaScript module extension. */
+const MODULE_EXTENSION = /\.(?:js|mjs|cjs)$/;
+
 /**
- * Builds the `.js` alias of a subpath, or `null` when the key must be skipped.
+ * Builds the alias of a subpath, or `null` when the key must be skipped.
  *
  * The root (`.`) has no extension, a trailing slash is not a module and a key
- * that already ends in `.js` is the alias itself, so none of them are aliased
- * again.
+ * that already ends in `.js` / `.mjs` / `.cjs` is the alias itself, so none of
+ * them are aliased again.
  *
  * @param {string} key - Original subpath.
+ * @param {string} extension - Extension returned by {@link getAliasExtension}.
  * @returns {string|null} The alias key, or `null` when it must be skipped.
  * @since — v1.30.7
  */
-export function toEsmAliasKey(key) {
-  if (key === '.' || key.endsWith('/') || key.endsWith('.js')) return null;
-  return `${key}.js`;
+export function toAliasKey(key, extension) {
+  if (key === '.' || key.endsWith('/') || MODULE_EXTENSION.test(key)) return null;
+  return `${key}${extension}`;
 }
 
 /**
  * Returns a new `exports` map where every conditional entry is duplicated with
- * a `.js` suffix.
+ * the extension that matches its conditions.
  *
  * @param {Record<string, unknown>} exportsMap - The original `exports` map.
- * @returns {Record<string, unknown>} A new map with the `.js` aliases.
+ * @returns {Record<string, unknown>} A new map with the aliases.
  * @since — v1.30.7
  */
 export function expandExports(exportsMap) {
@@ -105,7 +125,8 @@ export function expandExports(exportsMap) {
   const result = {};
 
   for (const [key, value] of Object.entries(exportsMap)) {
-    const aliasKey = isConditionalExport(value) ? toEsmAliasKey(key) : null;
+    const extension = getAliasExtension(value);
+    const aliasKey = extension === null ? null : toAliasKey(key, extension);
     const shouldAlias =
       aliasKey !== null && !Object.prototype.hasOwnProperty.call(exportsMap, aliasKey);
 

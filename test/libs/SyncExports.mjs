@@ -86,15 +86,32 @@ const testSyncExports = async () => {
       'Points the alias to the same target',
     );
 
+    section('sync-exports - extension follows the conditions', '🧭');
+    const extensions = createProject({
+      './esm-only': { types: './e.d.mts', import: './e.mjs' },
+      './cjs-only': { types: './c.d.mts', require: './c.cjs' },
+      './both': { types: './b.d.mts', require: './b.cjs', import: './b.mjs' },
+    });
+    dirs.push(extensions.dir);
+    await run([extensions.dir]);
+    const extPkg = JSON.parse(readFileSync(extensions.pkg, 'utf8'));
+    t.ok(extPkg.exports['./esm-only.mjs'], 'Uses .mjs when only import exists');
+    t.ok(!extPkg.exports['./esm-only.js'], 'Does not use .js for an ESM only entry');
+    t.ok(extPkg.exports['./cjs-only.cjs'], 'Uses .cjs when only require exists');
+    t.ok(!extPkg.exports['./cjs-only.js'], 'Does not use .js for a CJS only entry');
+    t.ok(extPkg.exports['./both.js'], 'Uses .js when both runtimes exist');
+
     section('sync-exports - skips incomplete entries', '⏭️');
     const partial = createProject({
-      './no-require': { types: './c.d.mts', import: './c.mjs' },
+      './no-runtime': { types: './t.d.mts' },
+      './no-types': { require: './n.cjs', import: './n.mjs' },
       './css/*.css': './dist/*.css',
     });
     dirs.push(partial.dir);
     await run([partial.dir]);
     const partialPkg = JSON.parse(readFileSync(partial.pkg, 'utf8'));
-    t.ok(!partialPkg.exports['./no-require.js'], 'Skips an entry without require');
+    t.ok(!partialPkg.exports['./no-runtime.js'], 'Skips an entry without a runtime condition');
+    t.ok(!partialPkg.exports['./no-types.js'], 'Skips an entry without types');
     t.ok(!partialPkg.exports['./css/*.css.js'], 'Skips a wildcard entry');
 
     section('sync-exports - --check', '🔍');
