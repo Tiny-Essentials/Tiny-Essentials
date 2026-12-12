@@ -7,7 +7,16 @@
  */
 
 import { execFile } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { TestRunner, section } from './_helpers.mjs';
@@ -400,6 +409,68 @@ const testEdit = async () => {
       validator,
     );
     t.equal(fromConfig.code, 2, '.tiny-edit.json configures the validator');
+
+    section('edit - history', '📚');
+    const history = createProject({ 'app.js': 'alpha\nbeta\n' });
+    dirs.push(history);
+
+    const first = await run(
+      [
+        'replace',
+        'app.js',
+        '--pattern',
+        'alpha',
+        '--replacement',
+        'ALPHA',
+        '--history',
+        '.hist',
+        '--history-note',
+        'renomeia alpha',
+      ],
+      history,
+    );
+    t.equal(first.code, 0, 'the edit succeeds with --history');
+
+    const files = readdirSync(join(history, '.hist'));
+    t.equal(files.length, 1, 'one JSON file is written per edit');
+    t.ok(files[0].endsWith('.json'), 'the entry is a .json file');
+
+    const entry = JSON.parse(readFileSync(join(history, '.hist', files[0]), 'utf8'));
+    t.equal(entry.note, 'renomeia alpha', 'the note is stored');
+    t.equal(entry.command, 'replace', 'the command is stored');
+    t.equal(entry.relativePath, 'app.js', 'the relative path is stored');
+    t.ok(entry.timestamp, 'the entry has a timestamp');
+    t.ok(entry.diff.includes('-alpha'), 'the diff is stored');
+    t.ok(entry.diff.includes('+ALPHA'), 'the diff has the new line');
+    t.equal(entry.before, 'alpha\nbeta\n', 'the previous content is stored');
+    t.equal(entry.after, 'ALPHA\nbeta\n', 'the new content is stored');
+    t.equal(entry.stats.added, 1, 'the added line is counted');
+    t.equal(entry.stats.removed, 1, 'the removed line is counted');
+
+    await run(
+      ['replace', 'app.js', '--pattern', 'beta', '--replacement', 'BETA', '--history', '.hist'],
+      history,
+    );
+    t.equal(readdirSync(join(history, '.hist')).length, 2, 'a second edit appends');
+
+    const listed = await run(['history', '--history', '.hist'], history);
+    t.equal(listed.code, 0, 'history list exits with 0');
+    t.ok(listed.stdout.includes('renomeia alpha'), 'history list shows the note');
+    t.ok(
+      listed.stdout.indexOf('BETA') < listed.stdout.indexOf('renomeia alpha'),
+      'history list is newest first',
+    );
+
+    const shown = await run(['history', 'show', entry.id, '--history', '.hist'], history);
+    t.ok(shown.stdout.includes('-alpha'), 'history show prints the diff');
+
+    const asJson = await run(['history', '--history', '.hist', '--json'], history);
+    t.equal(JSON.parse(asJson.stdout).length, 2, 'history --json prints every entry');
+
+    const noHistory = createProject({ 'plain.js': 'x\n' });
+    dirs.push(noHistory);
+    await run(['replace', 'plain.js', '--pattern', 'x', '--replacement', 'y'], noHistory);
+    t.ok(!existsSync(join(noHistory, '.tiny-edit-history')), 'the history is off by default');
 
     section('edit - bulk and file ops', '📦');
     writeFileSync(

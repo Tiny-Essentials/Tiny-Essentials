@@ -27,6 +27,13 @@ import { dirname, relative, resolve } from 'node:path';
 
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
 import { readSource, writeFileAtomic } from './io.mjs';
+import {
+  DEFAULT_HISTORY_DIR,
+  createEntry,
+  readHistory,
+  resolveHistoryDir,
+  writeEntry,
+} from './history.mjs';
 import { ALWAYS_SKIP, findUp, loadIgnore } from './ignore.mjs';
 import { formatFailure, runValidator } from './validate.mjs';
 import { applyPatch } from './patch.mjs';
@@ -119,6 +126,9 @@ const KNOWN_FLAGS = new Set([
   '--ignore-file',
   '--validate',
   '--validate-timeout',
+  '--history',
+  '--history-note',
+  '--limit',
 ]);
 
 /**
@@ -224,6 +234,8 @@ function dispatch(command, context) {
       return applyCommand(context);
     case 'bulk':
       return bulkCommand(context);
+    case 'history':
+      return historyCommand(context);
     case 'search':
       return searchCommand(context);
     case 'replace-all':
@@ -363,6 +375,10 @@ function commit(context, file, before, after, summary) {
     }
   }
 
+  // The history is written after the file is on disk and after the validator
+  // accepted it, so a rolled back edit is never recorded as a change.
+  const historyFile = recordHistory(context, file, before, output, summary);
+
   if (json) {
     console.log(
       JSON.stringify({
@@ -370,6 +386,7 @@ function commit(context, file, before, after, summary) {
         changed: true,
         dryRun,
         summary,
+        history: historyFile,
         diff: unifiedDiff(before, output, { from: file, to: file }),
       }),
     );
@@ -383,6 +400,100 @@ function commit(context, file, before, after, summary) {
   }
 
   return EXIT.OK;
+}
+
+/**
+ * Appends the edit to the history folder, when `--history` is in use.
+ *
+ * The history is best effort on purpose: a read only folder must not make an
+ * otherwise valid edit fail, so a failure is reported on stderr and the edit is
+ * kept.
+ *
+ * @param {any} context
+ * @param {string} file
+ * @param {string} before
+ * @param {string} after
+ * @param {string} summary
+ * @returns {string | null} Path of the entry that was written, if any.
+ */
+function recordHistory(context, file, before, after, summary) {
+  const dir = resolveHistoryDir(value(context.args, '--history'));
+  if (!dir) return null;
+
+  try {
+    const entry = createEntry({
+      file: resolve(file),
+      command: context.args.command,
+      before,
+      after,
+      summary,
+      note: value(context.args, '--history-note') ?? '',
+    });
+
+    return writeEntry(dir, entry);
+  } catch (error) {
+    console.error(
+      context.style.status(
+        'warning',
+        `Could not write the history: ${error instanceof Error ? error.message : error}`,
+      ),
+    );
+
+    return null;
+  }
+}
+
+/**
+ * `history <dir>` — lists, shows or diffs the recorded edits.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function historyCommand(context) {
+  const dir = resolveHistoryDir(value(context.args, '--history') ?? DEFAULT_HISTORY_DIR);
+  const [action = 'list', id] = context.args.positional;
+  const { style } = context;
+  const entries = readHistory(dir);
+
+  if (action === 'list') {
+    if (context.json) {
+      console.log(JSON.stringify(entries, null, 2));
+      return EXIT.OK;
+    }
+
+    if (entries.length === 0) {
+      console.log(style.dim(`No history in ${dir}`));
+      return EXIT.OK;
+    }
+
+    const limit = Number(value(context.args, '--limit')) || entries.length;
+
+    for (const entry of entries.slice(0, limit)) {
+      const stats = entry.stats ?? { added: 0, removed: 0 };
+      console.log(
+        `${style.cyan(entry.timestamp)}  ${style.bold(entry.relativePath)}  ${style.dim(entry.command)}  ${style.green(`+${stats.after?.lines ?? 0}`)} ${style.red(`-${stats.before?.lines ?? 0}`)}${entry.note ? `  ${entry.note}` : ''}`,
+      );
+    }
+
+    return EXIT.OK;
+  }
+
+  const entry = entries.find(
+    (candidate) => candidate.id === id || candidate.id.startsWith(id ?? ''),
+  );
+  if (!entry) throw new EditError(`History entry not found: ${id ?? ''}`);
+
+  if (action === 'show') {
+    console.log(context.json ? JSON.stringify(entry, null, 2) : entry.diff || entry.summary);
+    return EXIT.OK;
+  }
+
+  if (action === 'diff') {
+    console.log(entry.diff);
+    return EXIT.OK;
+  }
+
+  throw new EditError(`Unknown history action: ${action}. Use list, show or diff.`);
 }
 
 /**
@@ -1321,6 +1432,7 @@ Edit one file:
   apply <file> --ops <file.json>          Apply a JSON list of operations.
 
 Multiple files:
+  history [list|show|diff] [id] [--history <dir>] [--limit <n>]
   search <glob...> --pattern <p> [--context <n>] [--files-with-matches] [--json]
   replace-all <glob...> --pattern <p> --replacement <r> [--dry-run]
   bulk <plan.json> [--dry-run]            Apply a multi file plan atomically.
@@ -1338,6 +1450,8 @@ Common options:
   --encoding <name>     File encoding. Default: utf8.
   --eol <lf|crlf>       Rewrite the end of line.
   --ensure-newline      Ensure the file ends with a newline.
+  --history <dir>       Append every edit to this folder as JSON (audit log).
+  --history-note <t>    Note stored with the history entry.
   --validate <cmd>      Run this command after writing. A non zero exit code
                         rolls the file back. {file} and {dir} are expanded.
   --validate-timeout <ms>  Kill the validator after this long. Default: 120000.

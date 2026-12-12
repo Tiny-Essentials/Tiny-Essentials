@@ -111,6 +111,89 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 ---
 
+## Edit history (audit log)
+
+`--history <dir>` appends every edit to a folder of JSON files. It is **off by
+default**: without the flag nothing is written.
+
+```bash
+tiny-edit replace src/app.js --pattern a --replacement b \
+  --history .tiny-edit-history \
+  --history-note 'renomeia o contador'
+```
+
+### One file per edit
+
+The name sorts chronologically, so `ls` is already a timeline:
+
+```
+.tiny-edit-history/
+  2026-12-12T09-14-27-381Z-0f3a1c.json
+  2026-12-12T09-15-02-114Z-9b2e77.json
+```
+
+### What an entry contains
+
+```json
+{
+  "version": 1,
+  "id": "2026-12-12T09-14-27-381Z-0f3a1c",
+  "timestamp": "2026-12-12T09:14:27.381Z",
+  "command": "replace",
+  "file": "/project/src/app.js",
+  "relativePath": "src/app.js",
+  "note": "renomeia o contador",
+  "summary": "1 replacement(s)",
+  "stats": {
+    "before": { "bytes": 11, "lines": 2 },
+    "after": { "bytes": 11, "lines": 2 },
+    "added": 1,
+    "removed": 1
+  },
+  "diff": "--- a/src/app.js\n+++ b/src/app.js\n@@ -1,2 +1,2 @@\n-alpha\n+ALPHA\n beta",
+  "before": "alpha\nbeta\n",
+  "after": "ALPHA\nbeta\n",
+  "metadata": {}
+}
+```
+
+| Field              | Why it is there                                                     |
+| :----------------- | :------------------------------------------------------------------ |
+| `id`               | Timestamp plus a random suffix, unique and sortable.                |
+| `timestamp`        | ISO 8601, so a reader never has to parse the file name.             |
+| `command`          | Which `tiny-edit` command produced the edit.                        |
+| `note`             | The `--history-note` text, free form.                               |
+| `diff`             | Unified diff, ready to print.                                       |
+| `before` / `after` | Full content, so the edit can be replayed or reverted.              |
+| `stats`            | Line and byte counts, so a listing does not need to parse the diff. |
+
+### Reading it back
+
+```bash
+# Newest first
+tiny-edit history --history .tiny-edit-history
+
+# Only the last 5
+tiny-edit history --history .tiny-edit-history --limit 5
+
+# The diff of one entry (the id may be a prefix)
+tiny-edit history show 2026-12-12T09-14 --history .tiny-edit-history
+
+# Machine readable
+tiny-edit history --history .tiny-edit-history --json
+```
+
+### Why it is safe to leave on
+
+- The entry is written **after** the file and **after** the validator, so a
+  rolled back edit is never recorded.
+- A failure to write the history is a warning on stderr, never a failed edit.
+- Each file is written through a temporary file and a rename, so a reader never
+  sees a half written entry.
+- A corrupt entry is skipped by the reader instead of breaking the listing.
+
+---
+
 ## Validating the edit
 
 A validator turns `tiny-edit` into a safe editor: the command runs **after** the
@@ -464,38 +547,41 @@ tiny-edit transform src/app.js --op trim-trailing --diff --dry-run
 
 ## Options
 
-| Option                    | Description                                            |
-| :------------------------ | ------------------------------------------------------ |
-| `--content <text>`        | New content. `\n` and `\t` are expanded.               |
-| `--content-file <f>`      | Read the new content from a file.                      |
-| `--stdin`                 | Read the new content from stdin.                       |
-| `--flags <flags>`         | Extra regular expression flags.                        |
-| `--literal`               | Treat the pattern as a literal string.                 |
-| `--expect <n>`            | Fail unless the pattern matched exactly `n` times.     |
-| `--first`                 | Replace only the first match.                          |
-| `--all`                   | Replace every match (the default).                     |
-| `--regex`                 | Accepted for symmetry with `--literal`.                |
-| `--glob <g>`              | `search` only: filter the files by glob.               |
-| `--ignore-file <p>`       | Use this file instead of the closest `.gitignore`.     |
-| `--no-ignore`             | Walk every file, ignoring `.gitignore` entirely.       |
-| `--validate <cmd>`        | Run this command after writing. Non zero rolls back.   |
-| `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.   |
-| `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.    |
-| `--ignore-case`           | `search` only: case insensitive (the default).         |
-| `--encoding <name>`       | File encoding. Default: `utf8`.                        |
-| `--eol <lf\|crlf>`        | Rewrite the end of line.                               |
-| `--ensure-newline`        | Ensure the file ends with a newline.                   |
-| `--check`                 | Exit `1` when the file would change. Writes nothing.   |
-| `--diff`                  | Print a unified diff of the change.                    |
-| `--force`                 | `create` overwrites an existing file.                  |
-| `--no-clobber`            | `write`/`copy`/`move` refuse an existing target.       |
-| `--dry-run`               | Do not write anything.                                 |
-| `--backup [suffix]`       | Write a backup before editing. Default suffix: `.bak`. |
-| `--json`                  | Print a machine readable report.                       |
-| `--quiet`                 | Only print errors.                                     |
-| `--no-color`              | Disable ANSI colors.                                   |
-| `--help`, `-h`            | Show the help message.                                 |
-| `--version`, `-v`         | Show the version.                                      |
+| Option                    | Description                                               |
+| :------------------------ | --------------------------------------------------------- |
+| `--content <text>`        | New content. `\n` and `\t` are expanded.                  |
+| `--content-file <f>`      | Read the new content from a file.                         |
+| `--stdin`                 | Read the new content from stdin.                          |
+| `--flags <flags>`         | Extra regular expression flags.                           |
+| `--literal`               | Treat the pattern as a literal string.                    |
+| `--expect <n>`            | Fail unless the pattern matched exactly `n` times.        |
+| `--first`                 | Replace only the first match.                             |
+| `--all`                   | Replace every match (the default).                        |
+| `--regex`                 | Accepted for symmetry with `--literal`.                   |
+| `--glob <g>`              | `search` only: filter the files by glob.                  |
+| `--ignore-file <p>`       | Use this file instead of the closest `.gitignore`.        |
+| `--no-ignore`             | Walk every file, ignoring `.gitignore` entirely.          |
+| `--validate <cmd>`        | Run this command after writing. Non zero rolls back.      |
+| `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.      |
+| `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.       |
+| `--history <dir>`         | Append every edit to this folder as JSON. Off by default. |
+| `--history-note <t>`      | Note stored with the history entry.                       |
+| `--limit <n>`             | `history` only: how many entries to print.                |
+| `--ignore-case`           | `search` only: case insensitive (the default).            |
+| `--encoding <name>`       | File encoding. Default: `utf8`.                           |
+| `--eol <lf\|crlf>`        | Rewrite the end of line.                                  |
+| `--ensure-newline`        | Ensure the file ends with a newline.                      |
+| `--check`                 | Exit `1` when the file would change. Writes nothing.      |
+| `--diff`                  | Print a unified diff of the change.                       |
+| `--force`                 | `create` overwrites an existing file.                     |
+| `--no-clobber`            | `write`/`copy`/`move` refuse an existing target.          |
+| `--dry-run`               | Do not write anything.                                    |
+| `--backup [suffix]`       | Write a backup before editing. Default suffix: `.bak`.    |
+| `--json`                  | Print a machine readable report.                          |
+| `--quiet`                 | Only print errors.                                        |
+| `--no-color`              | Disable ANSI colors.                                      |
+| `--help`, `-h`            | Show the help message.                                    |
+| `--version`, `-v`         | Show the version.                                         |
 
 ## Exit codes
 
