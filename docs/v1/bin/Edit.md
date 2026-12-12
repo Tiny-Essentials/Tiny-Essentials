@@ -183,6 +183,37 @@ tiny-edit history show 2026-12-12T09-14 --history .tiny-edit-history
 tiny-edit history --history .tiny-edit-history --json
 ```
 
+### Searching the history
+
+The history is meant to be queried, not read: an agent asks "what did I change
+in this file, in the last hour?" instead of loading the whole folder.
+
+| Flag               | Keeps the entries...                        |
+| :----------------- | :------------------------------------------ |
+| `--file <path>`    | whose path contains the value.              |
+| `--since <when>`   | at or after `when`.                         |
+| `--until <when>`   | at or before `when`.                        |
+| `--grep <text>`    | whose note, path or diff contains the text. |
+| `--command <name>` | produced by this command.                   |
+| `--limit <n>`      | after the first `n` are dropped.            |
+
+`--since` and `--until` accept a relative duration (`30m`, `2h`, `7d`, `1w`) or
+any date `Date.parse` understands (`2026-12-12`, `2026-12-12T09:00:00Z`).
+
+```bash
+# What did I touch in the last hour?
+tiny-edit history --history .hist --since 1h
+
+# Every edit of a file, newest first
+tiny-edit history --history .hist --file src/router.js
+
+# Only the patches that mention a symbol
+tiny-edit history --history .hist --grep parseRange --json
+
+# The last 3 edits made by `replace`
+tiny-edit history --history .hist --command replace --limit 3
+```
+
 ### Why it is safe to leave on
 
 - The entry is written **after** the file and **after** the validator, so a
@@ -567,6 +598,12 @@ tiny-edit transform src/app.js --op trim-trailing --diff --dry-run
 | `--history <dir>`         | Append every edit to this folder as JSON. Off by default. |
 | `--history-note <t>`      | Note stored with the history entry.                       |
 | `--limit <n>`             | `history` only: how many entries to print.                |
+| `--file <path>`           | `history` only: filter by path.                           |
+| `--since <when>`          | `history` only: entries at or after this time.            |
+| `--until <when>`          | `history` only: entries at or before this time.           |
+| `--grep <text>`           | `history` only: filter by note, path or diff.             |
+| `--command <name>`        | `history` only: filter by the command that edited.        |
+| `--content-from <f>`      | Read the new content from a file (`-` for stdin).         |
 | `--ignore-case`           | `search` only: case insensitive (the default).            |
 | `--encoding <name>`       | File encoding. Default: `utf8`.                           |
 | `--eol <lf\|crlf>`        | Rewrite the end of line.                                  |

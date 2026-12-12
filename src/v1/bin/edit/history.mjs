@@ -177,6 +177,68 @@ export function readHistory(dir) {
 }
 
 /**
+ * Parses a relative duration (`30m`, `2h`, `7d`, `1w`) or an ISO date.
+ *
+ * A relative duration is what an agent reaches for ("what did I change in the
+ * last 30 minutes?"), an ISO date is what a script passes.
+ *
+ * @param {string} value
+ * @param {Date} [now]
+ * @returns {number} Epoch milliseconds.
+ * @since — v1.30.9
+ */
+export function parseTime(value, now = new Date()) {
+  const relative = /^(\d+)\s*([smhdw])$/i.exec(value.trim());
+
+  if (relative) {
+    const amount = Number(relative[1]);
+    const unit = { s: 1e3, m: 60e3, h: 3600e3, d: 86400e3, w: 604800e3 }[relative[2].toLowerCase()];
+
+    return now.getTime() - amount * unit;
+  }
+
+  const parsed = Date.parse(value);
+  if (Number.isNaN(parsed)) throw new Error(`Invalid date: ${value}`);
+
+  return parsed;
+}
+
+/**
+ * Filters the entries by the flags the user passed.
+ *
+ * Every filter is optional and they are combined with `AND`, so
+ * `--file app.js --since 1h` means "the edits of app.js in the last hour".
+ *
+ * @param {Record<string, any>[]} entries
+ * @param {{ file?: string, since?: string, until?: string, grep?: string, command?: string, limit?: number }} filters
+ * @returns {Record<string, any>[]}
+ * @since — v1.30.9
+ */
+export function filterHistory(entries, filters) {
+  const since = filters.since ? parseTime(filters.since) : null;
+  const until = filters.until ? parseTime(filters.until) : null;
+  const needle = filters.grep?.toLowerCase();
+
+  const filtered = entries.filter((entry) => {
+    if (filters.file && !entry.relativePath?.includes(filters.file)) return false;
+    if (filters.command && entry.command !== filters.command) return false;
+
+    const time = Date.parse(entry.timestamp);
+    if (since !== null && time < since) return false;
+    if (until !== null && time > until) return false;
+
+    if (needle) {
+      const haystack = `${entry.note ?? ''}\n${entry.relativePath ?? ''}\n${entry.diff ?? ''}`;
+      if (!haystack.toLowerCase().includes(needle)) return false;
+    }
+
+    return true;
+  });
+
+  return filters.limit ? filtered.slice(0, filters.limit) : filtered;
+}
+
+/**
  * Resolves `--history` into an absolute folder, or `null` when it is off.
  *
  * @param {string | undefined} value

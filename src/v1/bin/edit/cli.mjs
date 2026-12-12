@@ -30,6 +30,7 @@ import { readSource, writeFileAtomic } from './io.mjs';
 import {
   DEFAULT_HISTORY_DIR,
   createEntry,
+  filterHistory,
   readHistory,
   resolveHistoryDir,
   writeEntry,
@@ -129,6 +130,12 @@ const KNOWN_FLAGS = new Set([
   '--history',
   '--history-note',
   '--limit',
+  '--file',
+  '--since',
+  '--until',
+  '--grep',
+  '--command',
+  '--content-from',
 ]);
 
 /**
@@ -278,7 +285,13 @@ function readContent(context) {
   const inline = value(context.args, '--content');
   if (inline !== undefined) return unescape(inline);
 
-  const file = value(context.args, '--content-file') ?? value(context.args, '--from');
+  const file =
+    value(context.args, '--content-file') ??
+    value(context.args, '--content-from') ??
+    value(context.args, '--from');
+
+  // `-` is the usual spelling of "read the content from stdin".
+  if (file === '-') return readFileSync(0, 'utf8');
   if (file) return readFileSync(resolve(file), 'utf8');
 
   if (has(context.args, '--stdin')) {
@@ -453,7 +466,18 @@ function historyCommand(context) {
   const dir = resolveHistoryDir(value(context.args, '--history') ?? DEFAULT_HISTORY_DIR);
   const [action = 'list', id] = context.args.positional;
   const { style } = context;
-  const entries = readHistory(dir);
+  const limit = Number(value(context.args, '--limit')) || undefined;
+
+  // The filters are what turns the history into a memory: an agent asks for the
+  // edits of a file, or of the last hour, instead of reading the whole folder.
+  const entries = filterHistory(readHistory(dir), {
+    file: value(context.args, '--file'),
+    since: value(context.args, '--since'),
+    until: value(context.args, '--until'),
+    grep: value(context.args, '--grep'),
+    command: value(context.args, '--command'),
+    limit,
+  });
 
   if (action === 'list') {
     if (context.json) {
@@ -466,9 +490,7 @@ function historyCommand(context) {
       return EXIT.OK;
     }
 
-    const limit = Number(value(context.args, '--limit')) || entries.length;
-
-    for (const entry of entries.slice(0, limit)) {
+    for (const entry of entries) {
       const stats = entry.stats ?? { added: 0, removed: 0 };
       console.log(
         `${style.cyan(entry.timestamp)}  ${style.bold(entry.relativePath)}  ${style.dim(entry.command)}  ${style.green(`+${stats.after?.lines ?? 0}`)} ${style.red(`-${stats.before?.lines ?? 0}`)}${entry.note ? `  ${entry.note}` : ''}`,
@@ -1452,6 +1474,12 @@ Common options:
   --ensure-newline      Ensure the file ends with a newline.
   --history <dir>       Append every edit to this folder as JSON (audit log).
   --history-note <t>    Note stored with the history entry.
+  --file <path>         history: only entries whose path contains this.
+  --since <when>        history: only entries newer than this (1h, 7d, ISO).
+  --until <when>        history: only entries older than this.
+  --grep <text>         history: only entries whose note/diff contains this.
+  --command <name>      history: only entries from this command.
+  --content-from <f>    Read the new content from a file (- for stdin).
   --validate <cmd>      Run this command after writing. A non zero exit code
                         rolls the file back. {file} and {dir} are expanded.
   --validate-timeout <ms>  Kill the validator after this long. Default: 120000.

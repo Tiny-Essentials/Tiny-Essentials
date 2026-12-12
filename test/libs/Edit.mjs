@@ -6,7 +6,7 @@
  * itself cannot run.
  */
 
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import {
   chmodSync,
   existsSync,
@@ -471,6 +471,102 @@ const testEdit = async () => {
     dirs.push(noHistory);
     await run(['replace', 'plain.js', '--pattern', 'x', '--replacement', 'y'], noHistory);
     t.ok(!existsSync(join(noHistory, '.tiny-edit-history')), 'the history is off by default');
+
+    section('edit - history filters', '🔍');
+    const histFilter = createProject({ 'one.js': 'a\n', 'two.js': 'b\n' });
+    dirs.push(histFilter);
+
+    await run(
+      [
+        'replace',
+        'one.js',
+        '--pattern',
+        'a',
+        '--replacement',
+        'A',
+        '--history',
+        '.h',
+        '--history-note',
+        'primeiro',
+      ],
+      histFilter,
+    );
+    await run(
+      [
+        'replace',
+        'two.js',
+        '--pattern',
+        'b',
+        '--replacement',
+        'B',
+        '--history',
+        '.h',
+        '--history-note',
+        'segundo',
+      ],
+      histFilter,
+    );
+
+    const all = await run(['history', '--history', '.h', '--json'], histFilter);
+    t.equal(JSON.parse(all.stdout).length, 2, 'two entries are stored');
+
+    const byFile = await run(
+      ['history', '--history', '.h', '--file', 'one.js', '--json'],
+      histFilter,
+    );
+    t.equal(JSON.parse(byFile.stdout).length, 1, '--file filters by path');
+    t.equal(JSON.parse(byFile.stdout)[0].relativePath, 'one.js', '--file keeps the right entry');
+
+    const byGrep = await run(
+      ['history', '--history', '.h', '--grep', 'segundo', '--json'],
+      histFilter,
+    );
+    t.equal(JSON.parse(byGrep.stdout).length, 1, '--grep filters by note');
+
+    const byCommand = await run(
+      ['history', '--history', '.h', '--command', 'replace', '--json'],
+      histFilter,
+    );
+    t.equal(JSON.parse(byCommand.stdout).length, 2, '--command keeps the matching command');
+
+    const bySince = await run(
+      ['history', '--history', '.h', '--since', '1h', '--json'],
+      histFilter,
+    );
+    t.equal(JSON.parse(bySince.stdout).length, 2, '--since 1h keeps the recent entries');
+
+    const byUntil = await run(
+      ['history', '--history', '.h', '--until', '2000-01-01', '--json'],
+      histFilter,
+    );
+    t.equal(JSON.parse(byUntil.stdout).length, 0, '--until in the past keeps nothing');
+
+    const limited = await run(['history', '--history', '.h', '--limit', '1', '--json'], histFilter);
+    t.equal(JSON.parse(limited.stdout).length, 1, '--limit caps the result');
+
+    section('edit - content from a file', '📄');
+    writeFileSync(join(histFilter, 'body.txt'), 'from a file\n');
+    const fromFile = await run(['write', 'out.txt', '--content-from', 'body.txt'], histFilter);
+    t.equal(fromFile.code, 0, '--content-from exits with 0');
+    t.equal(
+      readFileSync(join(histFilter, 'out.txt'), 'utf8'),
+      'from a file\n',
+      '--content-from reads the file',
+    );
+
+    const fromStdin = await new Promise((resolveRun) => {
+      const child = spawn(process.execPath, [BIN, 'write', 'out2.txt', '--content-from', '-'], {
+        cwd: histFilter,
+      });
+      child.stdin.end('from stdin\n');
+      child.on('close', (code) => resolveRun(code));
+    });
+    t.equal(fromStdin, 0, '--content-from - exits with 0');
+    t.equal(
+      readFileSync(join(histFilter, 'out2.txt'), 'utf8'),
+      'from stdin\n',
+      '--content-from - reads stdin',
+    );
 
     section('edit - bulk and file ops', '📦');
     writeFileSync(
