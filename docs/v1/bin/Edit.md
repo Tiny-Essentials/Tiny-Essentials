@@ -345,6 +345,11 @@ tiny-edit search src --pattern 'a.b' --literal
 | `--flags <flags>`    | Extra regular expression flags.                        |
 | `--literal`          | Treat the pattern as a literal string.                 |
 | `--expect <n>`       | Fail unless the pattern matched exactly `n` times.     |
+| `--first`            | Replace only the first match.                          |
+| `--all`              | Replace every match (the default).                     |
+| `--regex`            | Accepted for symmetry with `--literal`.                |
+| `--glob <g>`         | `search` only: filter the files by glob.               |
+| `--ignore-case`      | `search` only: case insensitive (the default).         |
 | `--encoding <name>`  | File encoding. Default: `utf8`.                        |
 | `--eol <lf\|crlf>`   | Rewrite the end of line.                               |
 | `--ensure-newline`   | Ensure the file ends with a newline.                   |

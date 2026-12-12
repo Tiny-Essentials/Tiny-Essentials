@@ -48,7 +48,9 @@ export class EditError extends Error {
  */
 export function buildRegExp(pattern, options = {}) {
   const parsed = parsePattern(pattern);
-  const source = options.literal || !parsed.isRegExp ? escapeRegExp(pattern) : parsed.source;
+  // A pattern is a regular expression unless the caller asked for a literal
+  // string. `/.../` is still accepted so a pattern can carry its own flags.
+  const source = options.literal ? escapeRegExp(pattern) : parsed.source;
   const flags = new Set(`${parsed.flags}${options.flags ?? ''}`.replace(/[gy]/g, '').split(''));
 
   if (options.global !== false) flags.add('g');

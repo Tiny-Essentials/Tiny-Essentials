@@ -188,6 +188,7 @@ export const TRANSFORMS = Object.freeze({
   unique: uniqueLines,
   dedupe: dedupe,
   json: formatJson,
+  indent: formatJson,
   'sort-json': sortJson,
   'ensure-newline': ensureNewline,
   'strip-newline': stripNewline,

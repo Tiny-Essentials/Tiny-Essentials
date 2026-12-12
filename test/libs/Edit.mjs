@@ -234,6 +234,38 @@ const testEdit = async () => {
       'apply runs the operations in order',
     );
 
+    section('edit - spec compatibility', '📐️');
+    writeFileSync(join(project, 'spec.txt'), 'one\ntwo\nthree\n');
+
+    const readRange = await run(['read', 'spec.txt', '--lines', '2:3'], project);
+    t.equal(readRange.stdout, 'two\nthree\n', 'read accepts --lines');
+
+    writeFileSync(join(project, 'r1.txt'), 'aaa\n');
+    await run(['replace', 'r1.txt', '--pattern', 'a', '--replace', 'b'], project);
+    t.equal(readFileSync(join(project, 'r1.txt'), 'utf8'), 'bbb\n', 'replace accepts --replace');
+
+    writeFileSync(join(project, 'r2.txt'), 'aaa\n');
+    await run(['replace', 'r2.txt', '--pattern', 'a', '--replacement', 'b', '--first'], project);
+    t.equal(readFileSync(join(project, 'r2.txt'), 'utf8'), 'baa\n', 'replace --first stops at one');
+
+    writeFileSync(join(project, 'r3.txt'), 'abc\n');
+    await run(['replace', 'r3.txt', '--pattern', 'a.c', '--replacement', 'X', '--regex'], project);
+    t.equal(readFileSync(join(project, 'r3.txt'), 'utf8'), 'X\n', 'replace --regex works');
+
+    writeFileSync(join(project, 'del.txt'), 'a\nb\nc\nd\n');
+    await run(['delete', 'del.txt', '--lines', '1:2'], project);
+    t.equal(readFileSync(join(project, 'del.txt'), 'utf8'), 'c\nd\n', 'delete accepts --lines a:b');
+
+    writeFileSync(join(project, 'ind.json'), '{"a":1}');
+    await run(['transform', 'ind.json', '--op', 'indent'], project);
+    t.ok(
+      readFileSync(join(project, 'ind.json'), 'utf8').includes('"a": 1'),
+      'transform accepts indent',
+    );
+
+    const unknown = await run(['read', 'spec.txt', '--nao-existe'], project);
+    t.equal(unknown.code, 2, 'an unknown flag is a usage error');
+
     section('edit - multiple files', '🗂️');
     const multi = createProject({
       'src/a.js': 'const a = 1; // TODO\n',

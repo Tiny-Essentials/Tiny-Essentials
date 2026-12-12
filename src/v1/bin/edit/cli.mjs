@@ -75,7 +75,44 @@ const BOOLEAN_FLAGS = [
   '--no-clobber',
   '--files-with-matches',
   '--recursive',
+  '--plan',
+  '--all',
+  '--first',
+  '--regex',
+  '--ignore-case',
 ];
+
+/**
+ * Every flag the binary understands, boolean or not.
+ *
+ * A typo used to be a silent no-op, which is the worst possible outcome for a
+ * tool that edits files, so `parseArgs` rejects anything that is not here.
+ */
+const KNOWN_FLAGS = new Set([
+  ...BOOLEAN_FLAGS,
+  '--range',
+  '--lines',
+  '--line',
+  '--content',
+  '--content-file',
+  '--from',
+  '--pattern',
+  '--find',
+  '--replacement',
+  '--replace',
+  '--flags',
+  '--count',
+  '--expect',
+  '--encoding',
+  '--eol',
+  '--context',
+  '--op',
+  '--ops',
+  '--patch',
+  '--glob',
+  '--algorithm',
+  '--cwd',
+]);
 
 /** Folders that `search`, `replace-many` and `bulk` never enter. */
 const SKIP_DIRECTORIES = new Set([
@@ -100,7 +137,7 @@ export function run(argv) {
   let args;
 
   try {
-    args = parseArgs(argv, { booleanFlags: BOOLEAN_FLAGS });
+    args = parseArgs(argv, { booleanFlags: BOOLEAN_FLAGS, knownFlags: KNOWN_FLAGS });
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     return EXIT.ERROR;
@@ -384,7 +421,18 @@ function viewCommand(context) {
  */
 function readCommand(context) {
   const { source } = readTarget(context);
-  process.stdout.write(source);
+  const range = value(context.args, '--range') ?? value(context.args, '--lines');
+
+  if (!range) {
+    process.stdout.write(source);
+    return EXIT.OK;
+  }
+
+  const lines = splitLines(source);
+  const [from, to] = rangeBounds(range, lines.length);
+  const slice = lines.slice(from - 1, to);
+
+  process.stdout.write(slice.length > 0 ? `${slice.join('\n')}\n` : '');
   return EXIT.OK;
 }
 
@@ -587,13 +635,20 @@ function replaceCommand(context) {
   const pattern = value(context.args, '--pattern') ?? value(context.args, '--find');
   if (!pattern) throw new EditError('You must inform --pattern.');
 
-  const replacement = unescape(value(context.args, '--replacement') ?? '');
+  const replacement = unescape(
+    value(context.args, '--replacement') ?? value(context.args, '--replace') ?? '',
+  );
   const count = value(context.args, '--count');
   const expect = value(context.args, '--expect');
+
+  // `--first` stops after the first match, `--all` (the default) replaces every
+  // one of them. `--regex` is accepted for symmetry with `--literal`.
+  const limit = has(context.args, '--first') ? 1 : count === undefined ? undefined : Number(count);
+
   const result = replaceOp(source, pattern, replacement, {
     flags: value(context.args, '--flags'),
     literal: has(context.args, '--literal'),
-    count: count === undefined ? undefined : Number(count),
+    count: limit,
     expect: expect === undefined ? undefined : Number(expect),
   });
 
@@ -716,7 +771,7 @@ function transformCommand(context) {
  */
 function applyCommand(context) {
   const { file, source } = readTarget(context);
-  const opsFile = value(context.args, '--ops');
+  const opsFile = value(context.args, '--ops') ?? context.args.positional[1];
   if (!opsFile) throw new EditError('You must inform --ops <file.json>.');
 
   const operations = JSON.parse(readFileSync(resolve(opsFile), 'utf8'));
@@ -814,8 +869,13 @@ function searchCommand(context) {
   const pattern = value(context.args, '--pattern') ?? context.args.positional.shift();
   if (!pattern) throw new EditError('You must inform --pattern.');
 
+  // `--glob` is sugar for a positional filter, so `search --glob '*.js'` and
+  // `search '*.js'` reach `collectFiles` the same way.
+  for (const glob of values(context.args, '--glob')) context.args.positional.push(glob);
+
+  const ignoreCase = has(context.args, '--ignore-case') || !has(context.args, '--no-ignore-case');
   const regexp = buildRegExp(pattern, {
-    flags: `${value(context.args, '--flags') ?? ''}${has(context.args, '--no-ignore-case') ? '' : 'i'}`,
+    flags: `${value(context.args, '--flags') ?? ''}${ignoreCase ? 'i' : ''}`,
     literal: has(context.args, '--literal'),
   });
 
@@ -875,10 +935,24 @@ function searchCommand(context) {
  * @returns {number}
  */
 function replaceAllCommand(context) {
-  const pattern = value(context.args, '--pattern') ?? value(context.args, '--find');
+  // `replace-many <pattern> <replacement> <files...>` is the positional form of
+  // `replace-all --pattern <p> --replacement <r> <files...>`.
+  const positional = context.args.positional;
+  const positionalForm = !value(context.args, '--pattern') && positional.length >= 2;
+
+  const pattern =
+    value(context.args, '--pattern') ?? value(context.args, '--find') ?? positional[0];
   if (!pattern) throw new EditError('You must inform --pattern.');
 
-  const replacement = unescape(value(context.args, '--replacement') ?? '');
+  const replacement = unescape(
+    value(context.args, '--replacement') ??
+      value(context.args, '--replace') ??
+      (positionalForm ? positional[1] : '') ??
+      '',
+  );
+
+  if (positionalForm) context.args.positional = positional.slice(2);
+
   const files = collectFiles(context);
   const dryRun = has(context.args, '--dry-run');
   const check = has(context.args, '--check');
@@ -1029,6 +1103,14 @@ function collectLines(context, source) {
   const lines = new Set();
 
   for (const entry of list) {
+    // `--lines 1,2` and `--lines 1:2` are both accepted.
+    if (entry.includes(':')) {
+      const parsed = parseRange(entry);
+      const end = parsed.end === null ? total : parsed.end;
+      for (let line = parsed.start; line <= end; line += 1) lines.add(line);
+      continue;
+    }
+
     const parsed = Number(entry);
     if (!Number.isInteger(parsed) || parsed < 1) throw new EditError(`Invalid line: ${entry}`);
     lines.add(parsed);

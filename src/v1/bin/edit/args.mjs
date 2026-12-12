@@ -28,12 +28,13 @@
  * always accepted.
  *
  * @param {string[]} argv
- * @param {{ booleanFlags?: Iterable<string> }} [options]
+ * @param {{ booleanFlags?: Iterable<string>, knownFlags?: Iterable<string> }} [options]
  * @returns {ParsedArgs}
  * @since — v1.30.9
  */
 export function parseArgs(argv, options = {}) {
   const booleanFlags = new Set(options.booleanFlags ?? []);
+  const knownFlags = options.knownFlags ? new Set(options.knownFlags) : null;
 
   /** @type {Map<string, string[]>} */
   const values = new Map();
@@ -72,6 +73,13 @@ export function parseArgs(argv, options = {}) {
     const eq = arg.indexOf('=');
     const name = eq === -1 ? arg : arg.slice(0, eq);
     const inline = eq === -1 ? undefined : arg.slice(eq + 1);
+
+    // A typo in a flag used to be a silent no-op, which is the worst possible
+    // outcome for a tool that edits files. When the caller declares the full
+    // set, anything else is a usage error.
+    if (knownFlags && !knownFlags.has(name)) {
+      throw new Error(`Unknown option: ${name}. Run with --help to see the options.`);
+    }
 
     if (inline !== undefined) {
       push(name, inline);
