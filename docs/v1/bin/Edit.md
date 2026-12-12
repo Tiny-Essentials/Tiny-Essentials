@@ -111,6 +111,39 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 ---
 
+## Configuration (`.tiny-edit.json`)
+
+The file is looked up from the file being edited, so a monorepo can give each
+package its own settings. Every key is optional and the command line always wins.
+
+```json
+{
+  "validate": "npx tsc --noEmit",
+  "validateTimeout": 300000,
+  "history": ".tiny-edit-history",
+  "sandbox": {
+    "root": ".",
+    "allow": ["../shared/**"],
+    "deny": ["**/*.env", "**/secrets/**"]
+  }
+}
+```
+
+| Key               | Type       | Equivalent flag      |
+| :---------------- | :--------- | :------------------- |
+| `validate`        | `string`   | `--validate`         |
+| `validateTimeout` | `number`   | `--validate-timeout` |
+| `history`         | `string`   | `--history`          |
+| `sandbox.root`    | `string`   | `--root`             |
+| `sandbox.allow`   | `string[]` | `--allow`            |
+| `sandbox.deny`    | `string[]` | `--deny`             |
+
+A malformed file is a hard error (exit `2`). Silently ignoring it would make the
+command behave differently from what the file says, which is worse than not
+starting.
+
+---
+
 ## Sandbox
 
 Every write is confined to a folder. The root is resolved once, in this order:
