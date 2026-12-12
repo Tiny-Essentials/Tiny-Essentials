@@ -23,11 +23,12 @@ import {
   rmSync,
   statSync,
 } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
 
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
 import { readSource, writeFileAtomic } from './io.mjs';
-import { ALWAYS_SKIP, loadIgnore } from './ignore.mjs';
+import { ALWAYS_SKIP, findUp, loadIgnore } from './ignore.mjs';
+import { formatFailure, runValidator } from './validate.mjs';
 import { applyPatch } from './patch.mjs';
 import {
   EditError,
@@ -82,6 +83,7 @@ const BOOLEAN_FLAGS = [
   '--regex',
   '--ignore-case',
   '--no-ignore',
+  '--no-validate',
 ];
 
 /**
@@ -115,6 +117,8 @@ const KNOWN_FLAGS = new Set([
   '--algorithm',
   '--cwd',
   '--ignore-file',
+  '--validate',
+  '--validate-timeout',
 ]);
 
 /**
@@ -349,6 +353,14 @@ function commit(context, file, before, after, summary) {
       encoding: value(context.args, '--encoding'),
       createDirs: has(context.args, '--create-dirs'),
     });
+
+    // The validator runs against the file that is already on disk, so a tool
+    // that reads the file (tsc, eslint, ...) sees exactly what the user would.
+    const failure = validate(context, file);
+    if (failure) {
+      writeFileAtomic(file, before, { encoding: value(context.args, '--encoding') });
+      throw new EditError(failure);
+    }
   }
 
   if (json) {
@@ -371,6 +383,54 @@ function commit(context, file, before, after, summary) {
   }
 
   return EXIT.OK;
+}
+
+/**
+ * Runs the configured validator against a file that was just written.
+ *
+ * The command comes from `--validate`, then from the `validate` key of a
+ * `.tiny-edit.json` next to the file. `--no-validate` skips it entirely, which
+ * is what a caller that already validated the whole tree wants.
+ *
+ * @param {any} context
+ * @param {string} file
+ * @returns {string | null} The failure message, or `null` when the file is valid.
+ */
+function validate(context, file) {
+  if (has(context.args, '--no-validate')) return null;
+
+  const template = value(context.args, '--validate') ?? readValidatorConfig(file);
+  if (!template) return null;
+
+  const timeout = Number(value(context.args, '--validate-timeout'));
+  const result = runValidator(template, resolve(file), {
+    timeout: Number.isFinite(timeout) && timeout > 0 ? timeout : undefined,
+  });
+
+  if (result.ok) return null;
+
+  return `${formatFailure(result)}\n\nThe change was rolled back.`;
+}
+
+/**
+ * Reads the `validate` key of the closest `.tiny-edit.json`.
+ *
+ * The file is looked up from the file being edited, so a monorepo can give each
+ * package its own validator without a flag on every call.
+ *
+ * @param {string} file
+ * @returns {string | null}
+ */
+function readValidatorConfig(file) {
+  const config = findUp(dirname(resolve(file)), '.tiny-edit.json');
+  if (!config) return null;
+
+  try {
+    const { validate } = JSON.parse(readFileSync(config, 'utf8'));
+    return typeof validate === 'string' && validate !== '' ? validate : null;
+  } catch {
+    return null;
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1278,6 +1338,10 @@ Common options:
   --encoding <name>     File encoding. Default: utf8.
   --eol <lf|crlf>       Rewrite the end of line.
   --ensure-newline      Ensure the file ends with a newline.
+  --validate <cmd>      Run this command after writing. A non zero exit code
+                        rolls the file back. {file} and {dir} are expanded.
+  --validate-timeout <ms>  Kill the validator after this long. Default: 120000.
+  --no-validate         Skip the validator configured by .tiny-edit.json.
   --ignore-file <path>  Use this file instead of the closest .gitignore.
   --no-ignore           Walk every file, ignoring .gitignore entirely.
   --check               Exit 1 when the file would change. Writes nothing.

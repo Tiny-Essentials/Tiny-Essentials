@@ -7,7 +7,7 @@
  */
 
 import { execFile } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { TestRunner, section } from './_helpers.mjs';
@@ -349,6 +349,57 @@ const testEdit = async () => {
     );
     t.ok(!custom.stdout.includes('keep.js'), '--ignore-file replaces the .gitignore');
     t.ok(custom.stdout.includes('skip.js'), '--ignore-file re-includes the rest');
+
+    section('edit - validate', '✅');
+    const validator = createProject({ 'ok.txt': 'good\n' });
+    dirs.push(validator);
+
+    // A validator that rejects any file containing BAD.
+    const cmd = 'sh -c \'! grep -q BAD "$1"\' -- {file}';
+
+    const accepted = await run(
+      ['replace', 'ok.txt', '--pattern', 'good', '--replacement', 'fine', '--validate', cmd],
+      validator,
+    );
+    t.equal(accepted.code, 0, 'a valid edit is accepted');
+    t.equal(readFileSync(join(validator, 'ok.txt'), 'utf8'), 'fine\n', 'the edit is written');
+
+    const rejected = await run(
+      ['replace', 'ok.txt', '--pattern', 'fine', '--replacement', 'BAD', '--validate', cmd],
+      validator,
+    );
+    t.equal(rejected.code, 2, 'a rejected edit exits with 2');
+    t.equal(
+      readFileSync(join(validator, 'ok.txt'), 'utf8'),
+      'fine\n',
+      'a rejected edit is rolled back',
+    );
+
+    const skipped = await run(
+      [
+        'replace',
+        'ok.txt',
+        '--pattern',
+        'fine',
+        '--replacement',
+        'BAD',
+        '--validate',
+        cmd,
+        '--no-validate',
+      ],
+      validator,
+    );
+    t.equal(skipped.code, 0, '--no-validate skips the validator');
+    t.equal(readFileSync(join(validator, 'ok.txt'), 'utf8'), 'BAD\n', '--no-validate writes');
+
+    // The file still contains BAD, so the validator configured in the JSON file
+    // must reject the edit even though --validate was not passed.
+    writeFileSync(join(validator, '.tiny-edit.json'), JSON.stringify({ validate: cmd }));
+    const fromConfig = await run(
+      ['replace', 'ok.txt', '--pattern', 'BAD', '--replacement', 'BAD!'],
+      validator,
+    );
+    t.equal(fromConfig.code, 2, '.tiny-edit.json configures the validator');
 
     section('edit - bulk and file ops', '📦');
     writeFileSync(

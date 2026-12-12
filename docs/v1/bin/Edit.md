@@ -111,6 +111,77 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 ---
 
+## Validating the edit
+
+A validator turns `tiny-edit` into a safe editor: the command runs **after** the
+new content is on disk and **before** the command reports success. A non zero
+exit code restores the previous content, so a change that breaks the type
+checker never survives.
+
+```bash
+# The whole project must still type check.
+tiny-edit replace src/app.ts --pattern 'a' --replacement 'b' --validate 'npx tsc --noEmit'
+
+# Only the file that changed.
+tiny-edit replace src/app.ts --pattern 'a' --replacement 'b' --validate 'npx eslint {file}'
+```
+
+When the validator fails, the file is restored and the command exits with `2`:
+
+```
+✖ Validation failed: the validator exited with code 2.
+
+src/app.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.
+
+The change was rolled back.
+```
+
+### Placeholders
+
+| Placeholder | Becomes                                     |
+| :---------- | :------------------------------------------ |
+| `{file}`    | Absolute path of the file that was written. |
+| `{dir}`     | Folder of that file.                        |
+
+When the template has no placeholder the command runs as is, which is what makes
+`--validate 'npx tsc --noEmit'` validate the whole project instead of one file.
+
+### Configuring it once
+
+Nobody wants to type `--validate` on every call. Put the command in a
+`.tiny-edit.json` at the root of the project and it is picked up from any
+subfolder, the same way `.gitignore` is:
+
+```json
+{
+  "validate": "npx tsc --noEmit"
+}
+```
+
+```bash
+tiny-edit replace src/app.ts --pattern 'a' --replacement 'b'   # validated
+```
+
+`--validate` on the command line always wins over the file, and `--no-validate`
+disables it for a single call:
+
+```bash
+# Skip the validator for a change that is known to be safe.
+tiny-edit replace src/app.ts --pattern 'a' --replacement 'b' --no-validate
+```
+
+### Timeout
+
+The validator is killed after two minutes by default. `--validate-timeout <ms>`
+raises or lowers the limit for a slow project:
+
+```bash
+tiny-edit replace src/app.ts --pattern a --replacement b \
+  --validate 'npx tsc --noEmit' --validate-timeout 300000
+```
+
+---
+
 ## Named transforms
 
 `transform` accepts a name instead of a JSON operation. The name may carry an
@@ -393,35 +464,38 @@ tiny-edit transform src/app.js --op trim-trailing --diff --dry-run
 
 ## Options
 
-| Option               | Description                                            |
-| :------------------- | ------------------------------------------------------ |
-| `--content <text>`   | New content. `\n` and `\t` are expanded.               |
-| `--content-file <f>` | Read the new content from a file.                      |
-| `--stdin`            | Read the new content from stdin.                       |
-| `--flags <flags>`    | Extra regular expression flags.                        |
-| `--literal`          | Treat the pattern as a literal string.                 |
-| `--expect <n>`       | Fail unless the pattern matched exactly `n` times.     |
-| `--first`            | Replace only the first match.                          |
-| `--all`              | Replace every match (the default).                     |
-| `--regex`            | Accepted for symmetry with `--literal`.                |
-| `--glob <g>`         | `search` only: filter the files by glob.               |
-| `--ignore-file <p>`  | Use this file instead of the closest `.gitignore`.     |
-| `--no-ignore`        | Walk every file, ignoring `.gitignore` entirely.       |
-| `--ignore-case`      | `search` only: case insensitive (the default).         |
-| `--encoding <name>`  | File encoding. Default: `utf8`.                        |
-| `--eol <lf\|crlf>`   | Rewrite the end of line.                               |
-| `--ensure-newline`   | Ensure the file ends with a newline.                   |
-| `--check`            | Exit `1` when the file would change. Writes nothing.   |
-| `--diff`             | Print a unified diff of the change.                    |
-| `--force`            | `create` overwrites an existing file.                  |
-| `--no-clobber`       | `write`/`copy`/`move` refuse an existing target.       |
-| `--dry-run`          | Do not write anything.                                 |
-| `--backup [suffix]`  | Write a backup before editing. Default suffix: `.bak`. |
-| `--json`             | Print a machine readable report.                       |
-| `--quiet`            | Only print errors.                                     |
-| `--no-color`         | Disable ANSI colors.                                   |
-| `--help`, `-h`       | Show the help message.                                 |
-| `--version`, `-v`    | Show the version.                                      |
+| Option                    | Description                                            |
+| :------------------------ | ------------------------------------------------------ |
+| `--content <text>`        | New content. `\n` and `\t` are expanded.               |
+| `--content-file <f>`      | Read the new content from a file.                      |
+| `--stdin`                 | Read the new content from stdin.                       |
+| `--flags <flags>`         | Extra regular expression flags.                        |
+| `--literal`               | Treat the pattern as a literal string.                 |
+| `--expect <n>`            | Fail unless the pattern matched exactly `n` times.     |
+| `--first`                 | Replace only the first match.                          |
+| `--all`                   | Replace every match (the default).                     |
+| `--regex`                 | Accepted for symmetry with `--literal`.                |
+| `--glob <g>`              | `search` only: filter the files by glob.               |
+| `--ignore-file <p>`       | Use this file instead of the closest `.gitignore`.     |
+| `--no-ignore`             | Walk every file, ignoring `.gitignore` entirely.       |
+| `--validate <cmd>`        | Run this command after writing. Non zero rolls back.   |
+| `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.   |
+| `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.    |
+| `--ignore-case`           | `search` only: case insensitive (the default).         |
+| `--encoding <name>`       | File encoding. Default: `utf8`.                        |
+| `--eol <lf\|crlf>`        | Rewrite the end of line.                               |
+| `--ensure-newline`        | Ensure the file ends with a newline.                   |
+| `--check`                 | Exit `1` when the file would change. Writes nothing.   |
+| `--diff`                  | Print a unified diff of the change.                    |
+| `--force`                 | `create` overwrites an existing file.                  |
+| `--no-clobber`            | `write`/`copy`/`move` refuse an existing target.       |
+| `--dry-run`               | Do not write anything.                                 |
+| `--backup [suffix]`       | Write a backup before editing. Default suffix: `.bak`. |
+| `--json`                  | Print a machine readable report.                       |
+| `--quiet`                 | Only print errors.                                     |
+| `--no-color`              | Disable ANSI colors.                                   |
+| `--help`, `-h`            | Show the help message.                                 |
+| `--version`, `-v`         | Show the version.                                      |
 
 ## Exit codes
 
