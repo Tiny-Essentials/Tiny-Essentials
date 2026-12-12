@@ -292,7 +292,7 @@ Command line tools published by the package (`package.json#bin`). Every command 
 - 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` strips every `@since` tag, the inverse of `tiny-check-since --fix`.
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares two folders file by file and shows exactly where they diverge.
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` queries, edits and reports the JSDoc of a tree as if it were a database.
-- ✏️ **[Edit](./bin/Edit.md)** — `tiny-edit` is the file editing tool: view, create, replace, insert, delete, diff and batch replace, with atomic writes and `--dry-run` everywhere.
+- ✏️ **[Edit](./bin/Edit.md)** — `tiny-edit` is the file editing tool: view, create, replace, insert, delete, patch, diff and batch replace, with atomic writes, `.gitignore` awareness and `--dry-run` everywhere.
 - 🔎 **[Trace Usage](./bin/TraceUsage.md)** — `tiny-trace-usage` reports every file, import and external module a function needs to run.
 - 🧲 **[The filter language](./bin/Filters.md)** — the `--kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command above, with the full kind table and the `--members` rules.
 - 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` copies only the modules, classes and functions you use into your own project.

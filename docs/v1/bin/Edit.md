@@ -46,28 +46,28 @@ tiny-edit diff <file> --content "$(cat <file>)"      # 4. confirm
 | Command                               | Description                                                     |
 | :------------------------------------ | :-------------------------------------------------------------- |
 | `view <file> [--range 1:20] [--json]` | Print the file with line numbers.                               |
-| `read <file>`                         | Print the raw content, byte for byte.                           |
+| `read <file> [--lines 1:20]`          | Print the raw content, optionally a slice.                      |
 | `info <file> [--json]`                | Bytes, lines, characters, EOL style, mode and trailing newline. |
 | `diff <file> [other] [--content <t>]` | Unified diff against another file or inline content.            |
 | `hash <file...> [--algorithm <name>]` | Checksum of every file. Default: `sha256`.                      |
 
 ### Edit one file
 
-| Command                                          | Description                                                         |
-| :----------------------------------------------- | :------------------------------------------------------------------ |
-| `write <file> [--no-clobber]`                    | Write the file from stdin/`--content`.                              |
-| `create <file> --content <t> [--force]`          | Create a new file. Refuses to overwrite without `--force`.          |
-| `append <file> --content <t>`                    | Append to a file, creating it if needed.                            |
-| `prepend <file> --content <t>`                   | Insert at the top of a file.                                        |
-| `replace <file> --pattern <p> --replacement <r>` | Regex replace. `--literal`, `--count <n>`, `--expect <n>`.          |
-| `insert <file> --line <n> --content <t>`         | Insert before/after a line (`--before`).                            |
-| `delete <file> --lines 1,2`                      | Remove specific lines.                                              |
-| `delete <file> --range 1:5`                      | Remove a range.                                                     |
-| `delete <file> --matching <re>`                  | Remove every line that matches (`--invert` keeps only the matches). |
-| `replace-block <file> --range 1:5 --content <t>` | Replace a block of lines (alias: `splice`).                         |
-| `patch <file> --patch <file.diff>`               | Apply a unified diff.                                               |
-| `transform <file> --op <name>`                   | Apply a named transform (see below).                                |
-| `apply <file> --ops <file.json>`                 | Apply a JSON array of operations.                                   |
+| Command                                          | Description                                                           |
+| :----------------------------------------------- | :-------------------------------------------------------------------- |
+| `write <file> [--no-clobber]`                    | Write the file from stdin/`--content`.                                |
+| `create <file> --content <t> [--force]`          | Create a new file. Refuses to overwrite without `--force`.            |
+| `append <file> --content <t>`                    | Append to a file, creating it if needed.                              |
+| `prepend <file> --content <t>`                   | Insert at the top of a file.                                          |
+| `replace <file> --pattern <p> --replacement <r>` | Regex replace. `--literal`, `--count <n>`, `--expect <n>`, `--first`. |
+| `insert <file> --line <n> --content <t>`         | Insert before/after a line (`--before`).                              |
+| `delete <file> --lines 1,2`                      | Remove specific lines.                                                |
+| `delete <file> --range 1:5`                      | Remove a range.                                                       |
+| `delete <file> --matching <re>`                  | Remove every line that matches (`--invert` keeps only the matches).   |
+| `replace-block <file> --range 1:5 --content <t>` | Replace a block of lines (alias: `splice`).                           |
+| `patch <file> --patch <file.diff>`               | Apply a unified diff.                                                 |
+| `transform <file> --op <name>`                   | Apply a named transform (see below).                                  |
+| `apply <file> --ops <file.json>`                 | Apply a JSON array of operations.                                     |
 
 ### Multiple files
 
@@ -79,6 +79,35 @@ tiny-edit diff <file> --content "$(cat <file>)"      # 4. confirm
 | `copy <source> <target>`                                | Copy a file, creating the folders (alias: `cp`).           |
 | `move <source> <target>`                                | Move a file, creating the folders (alias: `mv`).           |
 | `remove <path...> [--recursive]`                        | Remove files and folders (alias: `rm`).                    |
+
+---
+
+## Which files are walked
+
+The three commands that walk a tree (`search`, `replace-all`, `bulk`) never use
+a hard coded list of folder names. They read the **closest `.gitignore`** between
+the current folder and the repository root, exactly like `git` does.
+
+```bash
+tiny-edit search . --pattern TODO                       # uses ./.gitignore
+tiny-edit search . --pattern TODO --ignore-file .dockerignore
+tiny-edit search . --pattern TODO --no-ignore           # walks everything
+```
+
+The lookup is bounded by the repository root (the folder that contains `.git`),
+so a `.gitignore` that belongs to another project is never picked up. The
+supported syntax is the one that matters in practice:
+
+| Pattern     | Matches                                          |
+| :---------- | :----------------------------------------------- |
+| `dist/`     | The folder `dist` at any depth.                  |
+| `*.log`     | Every file ending in `.log`, at any depth.       |
+| `/build`    | Only the `build` at the root of the ignore file. |
+| `**/temp`   | `temp` at any depth.                             |
+| `!keep.log` | Re-includes a file ignored by an earlier rule.   |
+| `# comment` | Ignored.                                         |
+
+The last matching rule wins, which is how `!` re-includes a file.
 
 ---
 
@@ -99,6 +128,7 @@ argument after `=`, and the flag is repeatable:
 | `unique`              | Remove the duplicate lines.                     |
 | `dedupe`              | Sort and remove the duplicates.                 |
 | `json[=n]`            | Re-indent a JSON document.                      |
+| `indent[=n]`          | Alias of `json`.                                |
 | `sort-json`           | Sort the keys of a JSON document, recursively.  |
 | `ensure-newline`      | Ensure the file ends with a newline.            |
 | `strip-newline`       | Remove the trailing newline.                    |
@@ -259,11 +289,23 @@ tiny-edit transform src/app.js --op trim-trailing --check
 
 ---
 
-## How I edit files with it
+## How I use this binary
 
-This section is the playbook I follow when I am the one making the change. It is
-written in the first person on purpose: it is the exact sequence of commands I
-would run.
+This is the playbook I follow when I am the one making the change. It is written
+in the first person on purpose: it is the exact sequence of commands I run, in
+the order I run them.
+
+### The rules I never break
+
+1. **I never edit a file I have not read in this session.** `view` first, always.
+   Line numbers from memory are wrong more often than not.
+2. **I never run a write without `--dry-run` first** when the pattern is not a
+   literal I just copied from the output above.
+3. **I never trust a silent success.** `replace` and `replace-all` exit `2` when
+   the pattern does not match, so a typo cannot pass as a no-op. I do not use
+   `--allow-empty` to silence that.
+4. **I check the diff, not the exit code.** `--diff` costs nothing and catches
+   the case where the pattern matched more than I expected.
 
 ### Adding a new file
 
@@ -296,22 +338,23 @@ tiny-edit view src/foo.mjs
 # 1. Read the region, with line numbers.
 tiny-edit view src/router/index.mjs --range 1:40
 
-# 2. Preview the replacement.
+# 2. Preview the replacement, with the diff.
 tiny-edit replace src/router/index.mjs \
   --pattern 'const timeout = 1000;' \
   --replacement 'const timeout = 5000;' \
-  --dry-run
+  --dry-run --diff
 
-# 3. Apply it.
+# 3. Apply it, keeping a backup until the tests are green.
 tiny-edit replace src/router/index.mjs \
   --pattern 'const timeout = 1000;' \
-  --replacement 'const timeout = 5000;'
+  --replacement 'const timeout = 5000;' \
+  --backup
 ```
 
 ### A change that spans many files
 
 ```bash
-# 1. Find the blast radius.
+# 1. Find the blast radius. The .gitignore is already respected here.
 tiny-edit search src --pattern 'oldApi\('
 
 # 2. Preview every rewrite.
@@ -333,12 +376,25 @@ tiny-edit replace src/math.mjs --pattern 'a.b' --replacement 'a.b' --literal
 tiny-edit search src --pattern 'a.b' --literal
 ```
 
+### Checking a change without writing it
+
+`--check` is the CI switch: it exits `1` when the file would change and never
+touches the disk. `--diff` shows what would be written.
+
+```bash
+# Fail the build when a file is not formatted.
+tiny-edit transform src/app.js --op trim-trailing --check
+
+# Show the change that --check just refused to make.
+tiny-edit transform src/app.js --op trim-trailing --diff --dry-run
+```
+
 ---
 
 ## Options
 
 | Option               | Description                                            |
-| :------------------- | :----------------------------------------------------- |
+| :------------------- | ------------------------------------------------------ |
 | `--content <text>`   | New content. `\n` and `\t` are expanded.               |
 | `--content-file <f>` | Read the new content from a file.                      |
 | `--stdin`            | Read the new content from stdin.                       |
@@ -388,3 +444,4 @@ tiny-edit search src --pattern 'a.b' --literal
   tree half edited.
 - `replace` and `replace-all` fail with exit code `2` when the pattern does not
   match, so a typo is never silent. Pass `--allow-empty` to accept a no-op.
+- An unknown flag is a usage error (exit `2`), never a silent no-op.
