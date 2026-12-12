@@ -27,6 +27,7 @@ import { relative, resolve } from 'node:path';
 
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
 import { readSource, writeFileAtomic } from './io.mjs';
+import { ALWAYS_SKIP, loadIgnore } from './ignore.mjs';
 import { applyPatch } from './patch.mjs';
 import {
   EditError,
@@ -80,6 +81,7 @@ const BOOLEAN_FLAGS = [
   '--first',
   '--regex',
   '--ignore-case',
+  '--no-ignore',
 ];
 
 /**
@@ -112,18 +114,7 @@ const KNOWN_FLAGS = new Set([
   '--glob',
   '--algorithm',
   '--cwd',
-]);
-
-/** Folders that `search`, `replace-many` and `bulk` never enter. */
-const SKIP_DIRECTORIES = new Set([
-  '.git',
-  '.hg',
-  '.svn',
-  'node_modules',
-  'dist',
-  'build',
-  'coverage',
-  '.cache',
+  '--ignore-file',
 ]);
 
 /**
@@ -1143,6 +1134,8 @@ function collectFiles(context) {
   const globs = patterns.filter((entry) => /[*?]/.test(entry)).map(globToRegExp);
   const roots = patterns.filter((entry) => !/[*?]/.test(entry));
 
+  const ignore = resolveIgnore(context);
+
   for (const root of roots) {
     const absolute = resolve(root);
     if (!existsSync(absolute)) continue;
@@ -1152,18 +1145,40 @@ function collectFiles(context) {
       continue;
     }
 
-    for (const file of walk(absolute)) files.add(file);
+    for (const file of walk(absolute, ignore)) files.add(file);
   }
 
   // A glob with no explicit root is resolved from the current folder, so
   // `tiny-edit search 'src/**/*.js'` and `tiny-edit search src` agree.
   if (roots.length === 0) {
-    for (const file of walk(resolve('.'))) files.add(file);
+    for (const file of walk(resolve('.'), ignore)) files.add(file);
   }
 
   return [...files].filter((file) =>
     matchesAny(relative(process.cwd(), file).split('\\').join('/'), globs),
   );
+}
+
+/**
+ * Resolves the ignore matcher for the current command.
+ *
+ * `--no-ignore` disables the file entirely, `--ignore-file` points at a custom
+ * one, and without either the closest `.gitignore` is used.
+ *
+ * @param {any} context
+ * @returns {(path: string, isDirectory?: boolean) => boolean}
+ */
+function resolveIgnore(context) {
+  if (has(context.args, '--no-ignore')) return () => false;
+
+  try {
+    return loadIgnore({
+      cwd: process.cwd(),
+      file: value(context.args, '--ignore-file'),
+    }).matcher;
+  } catch (error) {
+    throw new EditError(error instanceof Error ? error.message : String(error));
+  }
 }
 
 /**
@@ -1173,7 +1188,11 @@ function collectFiles(context) {
  * @param {string[]} [out]
  * @returns {string[]}
  */
-function walk(dir, out = []) {
+function walk(
+  dir,
+  ignore = /** @type {(path: string, isDirectory?: boolean) => boolean} */ (() => false),
+  out = [],
+) {
   let entries;
   try {
     entries = readdirSync(dir, { withFileTypes: true });
@@ -1182,10 +1201,14 @@ function walk(dir, out = []) {
   }
 
   for (const entry of entries) {
-    if (SKIP_DIRECTORIES.has(entry.name)) continue;
-    const full = resolve(dir, entry.name);
+    if (ALWAYS_SKIP.has(entry.name)) continue;
 
-    if (entry.isDirectory()) walk(full, out);
+    const full = resolve(dir, entry.name);
+    const relativePath = relative(process.cwd(), full).split('\\').join('/');
+
+    if (ignore(relativePath, entry.isDirectory())) continue;
+
+    if (entry.isDirectory()) walk(full, ignore, out);
     else if (entry.isFile()) out.push(full);
   }
 
@@ -1255,6 +1278,8 @@ Common options:
   --encoding <name>     File encoding. Default: utf8.
   --eol <lf|crlf>       Rewrite the end of line.
   --ensure-newline      Ensure the file ends with a newline.
+  --ignore-file <path>  Use this file instead of the closest .gitignore.
+  --no-ignore           Walk every file, ignoring .gitignore entirely.
   --check               Exit 1 when the file would change. Writes nothing.
   --diff                Print a unified diff of the change.
   --dry-run             Do not write anything.

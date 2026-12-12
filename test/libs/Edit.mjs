@@ -309,6 +309,47 @@ const testEdit = async () => {
     );
     t.equal(checkAll.code, 1, 'replace-many --check reports the pending change');
 
+    section('edit - ignore file', '🙈');
+    const ignored = createProject({
+      '.gitignore': 'dist/\n*.log\n',
+      'src/keep.js': 'needle\n',
+      'dist/skip.js': 'needle\n',
+      'debug.log': 'needle\n',
+    });
+    dirs.push(ignored);
+    mkdirSync(join(ignored, '.git'), { recursive: true });
+
+    const filtered = await run(
+      ['search', '.', '--pattern', 'needle', '--files-with-matches'],
+      ignored,
+    );
+    t.ok(filtered.stdout.includes('keep.js'), 'search keeps a tracked file');
+    t.ok(!filtered.stdout.includes('skip.js'), 'search skips a .gitignore folder');
+    t.ok(!filtered.stdout.includes('debug.log'), 'search skips a .gitignore glob');
+
+    const unfiltered = await run(
+      ['search', '.', '--pattern', 'needle', '--files-with-matches', '--no-ignore'],
+      ignored,
+    );
+    t.ok(unfiltered.stdout.includes('skip.js'), '--no-ignore keeps the ignored folder');
+    t.ok(unfiltered.stdout.includes('debug.log'), '--no-ignore keeps the ignored glob');
+
+    writeFileSync(join(ignored, 'custom.ignore'), 'src/\n');
+    const custom = await run(
+      [
+        'search',
+        '.',
+        '--pattern',
+        'needle',
+        '--files-with-matches',
+        '--ignore-file',
+        'custom.ignore',
+      ],
+      ignored,
+    );
+    t.ok(!custom.stdout.includes('keep.js'), '--ignore-file replaces the .gitignore');
+    t.ok(custom.stdout.includes('skip.js'), '--ignore-file re-includes the rest');
+
     section('edit - bulk and file ops', '📦');
     writeFileSync(
       join(multi, 'plan.json'),

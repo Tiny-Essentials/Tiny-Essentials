@@ -349,6 +349,8 @@ tiny-edit search src --pattern 'a.b' --literal
 | `--all`              | Replace every match (the default).                     |
 | `--regex`            | Accepted for symmetry with `--literal`.                |
 | `--glob <g>`         | `search` only: filter the files by glob.               |
+| `--ignore-file <p>`  | Use this file instead of the closest `.gitignore`.     |
+| `--no-ignore`        | Walk every file, ignoring `.gitignore` entirely.       |
 | `--ignore-case`      | `search` only: case insensitive (the default).         |
 | `--encoding <name>`  | File encoding. Default: `utf8`.                        |
 | `--eol <lf\|crlf>`   | Rewrite the end of line.                               |
