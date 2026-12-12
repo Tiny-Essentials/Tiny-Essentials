@@ -612,6 +612,60 @@ const testEdit = async () => {
     t.equal(removeOutside.code, 2, 'remove is sandboxed too');
     t.ok(existsSync(outsidePath), 'the outside file was not removed');
 
+    section('edit - sandbox rules', '\u{1F512}');
+    const repo = createProject({ 'a.txt': 'a\n', 'secret.env': 's\n' });
+    const sibling = createProject({ 'b.txt': 'b\n' });
+    const plain = createProject({ 'c.txt': 'c\n' });
+    dirs.push(repo, sibling, plain);
+    mkdirSync(join(repo, '.git'), { recursive: true });
+
+    const siblingFile = join(sibling, 'b.txt');
+
+    const blocked = await run(['replace', siblingFile, '--pattern', 'b', '--replacement', 'X'], repo);
+    t.equal(blocked.code, 2, 'outside the git root is refused');
+
+    const allowed = await run(
+      ['replace', siblingFile, '--pattern', 'b', '--replacement', 'X', '--allow', '**/tiny-edit-*/**'],
+      repo,
+    );
+    t.equal(allowed.code, 0, '--allow re-enables the path');
+
+    const denied = await run(
+      ['replace', 'secret.env', '--pattern', 's', '--replacement', 'S', '--deny', '**/*.env'],
+      repo,
+    );
+    t.equal(denied.code, 2, '--deny blocks a path inside the root');
+    t.equal(readFileSync(join(repo, 'secret.env'), 'utf8'), 's\n', 'the denied file is untouched');
+
+    const denyWins = await run(
+      [
+        'replace',
+        siblingFile,
+        '--pattern',
+        'X',
+        '--replacement',
+        'Y',
+        '--allow',
+        '**',
+        '--deny',
+        '**/tiny-edit-*/**',
+      ],
+      repo,
+    );
+    t.equal(denyWins.code, 2, '--deny wins over --allow');
+
+    const outsideGit = await run(
+      ['replace', 'c.txt', '--pattern', 'c', '--replacement', 'C'],
+      plain,
+    );
+    t.equal(outsideGit.code, 0, 'outside a git repository the sandbox is off');
+
+    const outsideGitSibling = await run(
+      ['replace', siblingFile, '--pattern', 'X', '--replacement', 'Z'],
+      plain,
+    );
+    t.equal(outsideGitSibling.code, 0, 'outside a git repository any path is allowed');
+
     section('edit - bulk and file ops', '📦');
     writeFileSync(
       join(multi, 'plan.json'),

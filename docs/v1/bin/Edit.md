@@ -117,7 +117,8 @@ Every write is confined to a folder. The root is resolved once, in this order:
 
 1. `--root <dir>`, when given.
 2. The repository root, when the current folder is inside a git checkout.
-3. The current folder, when it is not.
+3. **Nothing** — outside a repository the sandbox is off, because there is no
+   obvious boundary to protect and the user did not ask for one.
 
 ```bash
 cd ~/project        # a git repository
@@ -127,7 +128,8 @@ tiny-edit replace ../other/file.js --pattern a --replacement b
 # ✖ Refusing to touch /home/me/other/file.js
 #
 #   It is outside the sandbox: /home/me/project
-#   Pass --root <dir> to move the sandbox, or --no-sandbox to disable it.
+#   Pass --root <dir> to move the sandbox, --allow <glob> to allow it, or
+#   --no-sandbox to disable it.
 ```
 
 The check is a `realpath` comparison, so `..` and a symlink are both resolved
@@ -135,6 +137,27 @@ before the decision is made: a link that points outside the root is refused even
 though its textual path looks safe. The same applies to a file that does not
 exist yet — the closest existing ancestor is resolved, which is what makes
 `create` and `write` work on a new path.
+
+### Allowing and denying paths
+
+Two glob lists refine the decision without moving the root:
+
+| Flag             | Effect                                   |
+| :--------------- | :--------------------------------------- |
+| `--allow <glob>` | Re-enables a path the root would reject. |
+| `--deny <glob>`  | Blocks a path the root would accept.     |
+
+```bash
+# A monorepo that also owns a sibling package
+tiny-edit replace ../shared/util.js --pattern a --replacement b \
+  --allow '**/shared/**'
+
+# Never touch a secret, even inside the repository
+tiny-edit replace app.js --pattern a --replacement b --deny '**/*.env'
+```
+
+**`--deny` always wins.** A broad `--allow '**'` can never be used to reach a
+path that a `--deny` rule blocks, so the two lists compose in the safe direction.
 
 ### Moving the sandbox
 
@@ -650,6 +673,10 @@ tiny-edit transform src/app.js --op trim-trailing --diff --dry-run
 | `--glob <g>`              | `search` only: filter the files by glob.                  |
 | `--ignore-file <p>`       | Use this file instead of the closest `.gitignore`.        |
 | `--no-ignore`             | Walk every file, ignoring `.gitignore` entirely.          |
+| `--root <dir>`            | Anchor the sandbox at this folder.                        |
+| `--allow <glob>`          | Re-enable a path the sandbox would reject.                |
+| `--deny <glob>`           | Block a path the sandbox would accept.                    |
+| `--no-sandbox`            | Disable the sandbox.                                      |
 | `--validate <cmd>`        | Run this command after writing. Non zero rolls back.      |
 | `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.      |
 | `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.       |

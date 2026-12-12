@@ -7,12 +7,18 @@
  *
  * 1. `--root <dir>`, when given.
  * 2. The repository root, when the current folder is inside a git checkout.
- * 3. The current folder, when it is not.
+ * 3. Nothing — outside a repository the sandbox is off, because there is no
+ *    obvious boundary to protect and the user did not ask for one.
  *
- * The check itself is a `realpath` comparison, so a symlink that points outside
- * the root is rejected even though its textual path looks safe. `--no-sandbox`
- * turns the whole thing off, which is what a caller that already validated the
- * path wants.
+ * On top of the root, two glob lists refine the decision:
+ *
+ * - `--allow <glob>` (whitelist) re-enables a path that the root would reject.
+ * - `--deny <glob>` (blacklist) blocks a path that the root would accept.
+ *
+ * The deny list always wins, so a broad `--allow '**'` can never be used to
+ * reach a secret by accident. The check is a `realpath` comparison, so a symlink
+ * that points outside the root is rejected even though its textual path looks
+ * safe.
  *
  * This module is internal: it is not listed in `package.json#exports` and it is
  * not a binary. Import it with a relative path.
@@ -30,7 +36,7 @@ import { findGitRoot } from './ignore.mjs';
  *
  * @param {string | undefined} explicit Value of `--root`, when present.
  * @param {string} [cwd]
- * @returns {{ root: string, source: 'flag' | 'git' | 'cwd' }}
+ * @returns {{ root: string | null, source: 'flag' | 'git' | 'none' }}
  * @since — v1.30.9
  */
 export function resolveRoot(explicit, cwd = process.cwd()) {
@@ -41,7 +47,9 @@ export function resolveRoot(explicit, cwd = process.cwd()) {
   const gitRoot = findGitRoot(cwd);
   if (gitRoot) return { root: realpathSync(gitRoot), source: 'git' };
 
-  return { root: realpathSync(cwd), source: 'cwd' };
+  // Outside a repository there is no boundary to protect, so the sandbox stays
+  // out of the way unless the user asked for one with --root.
+  return { root: null, source: 'none' };
 }
 
 /**
@@ -86,27 +94,82 @@ export function isInside(root, target) {
 }
 
 /**
+ * Compiles a glob into a `RegExp` anchored at the end of the path.
+ *
+ * The subset is the one that matters for a path: `**` crosses a folder, `*`
+ * does not, `?` is one character and everything else is literal.
+ *
+ * @param {string} glob
+ * @returns {RegExp}
+ * @since — v1.30.9
+ */
+export function globToRegExp(glob) {
+  const normalized = glob.replace(/\\/g, '/').replace(/^\.\//, '');
+  let source = '';
+
+  for (let index = 0; index < normalized.length; index += 1) {
+    const char = normalized[index];
+
+    if (char === '*') {
+      if (normalized[index + 1] === '*') {
+        index += 1;
+        if (normalized[index + 1] === '/') {
+          index += 1;
+          source += '(?:.*/)?';
+        } else {
+          source += '.*';
+        }
+      } else {
+        source += '[^/]*';
+      }
+      continue;
+    }
+
+    if (char === '?') {
+      source += '[^/]';
+      continue;
+    }
+
+    source += char.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+
+  return new RegExp(`^${source}$`);
+}
+
+/**
  * Builds the guard used by the commands.
  *
- * @param {{ root: string, enabled?: boolean }} options
+ * @param {{ root: string | null, allow?: string[], deny?: string[], enabled?: boolean }} options
  * @returns {(target: string) => string} The absolute path, when it is allowed.
  * @since — v1.30.9
  */
 export function createSandbox(options) {
   const { root, enabled = true } = options;
+  const allow = (options.allow ?? []).map(globToRegExp);
+  const deny = (options.deny ?? []).map(globToRegExp);
 
   return (target) => {
     const absolute = resolve(target);
     if (!enabled) return absolute;
 
     const real = realpathLoose(absolute);
+    const asPosix = real.split(sep).join('/');
+    const relativePath = root ? relative(root, real).split(sep).join('/') : asPosix;
 
-    if (!isInside(root, real)) {
+    // The deny list always wins, so a broad --allow can never reach a secret.
+    if (deny.some((pattern) => pattern.test(relativePath) || pattern.test(asPosix))) {
       throw new Error(
-        `Refusing to touch ${absolute}\n\n  It is outside the sandbox: ${root}\n  Pass --root <dir> to move the sandbox, or --no-sandbox to disable it.`,
+        `Refusing to touch ${absolute}\n\n  It matches a --deny rule.\n  Remove the rule or pass --no-sandbox to disable the sandbox.`,
       );
     }
 
-    return absolute;
+    if (!root || isInside(root, real)) return absolute;
+    if (allow.some((pattern) => pattern.test(relativePath) || pattern.test(asPosix))) {
+      return absolute;
+    }
+
+    throw new Error(
+      `Refusing to touch ${absolute}\n\n  It is outside the sandbox: ${root}\n  Pass --root <dir> to move the sandbox, --allow <glob> to allow it, or --no-sandbox to disable it.`,
+    );
   };
 }

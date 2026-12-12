@@ -139,6 +139,8 @@ const KNOWN_FLAGS = new Set([
   '--content-from',
   '--root',
   '--no-sandbox',
+  '--allow',
+  '--deny',
 ]);
 
 /**
@@ -277,7 +279,12 @@ function dispatch(command, context) {
 function guard(context) {
   const { root } = resolveRoot(value(context.args, '--root'));
 
-  return createSandbox({ root, enabled: !has(context.args, '--no-sandbox') });
+  return createSandbox({
+    root,
+    allow: values(context.args, '--allow'),
+    deny: values(context.args, '--deny'),
+    enabled: !has(context.args, '--no-sandbox'),
+  });
 }
 
 /**
@@ -1500,7 +1507,9 @@ Common options:
   --eol <lf|crlf>       Rewrite the end of line.
   --ensure-newline      Ensure the file ends with a newline.
   --root <dir>          Refuse to touch anything outside this folder.
-  --no-sandbox          Disable the sandbox (the git root, by default).
+  --allow <glob>        Re-enable a path the sandbox would reject. Repeatable.
+  --deny <glob>         Block a path the sandbox would accept. Repeatable.
+  --no-sandbox          Disable the sandbox.
   --history <dir>       Append every edit to this folder as JSON (audit log).
   --history-note <t>    Note stored with the history entry.
   --file <path>         history: only entries whose path contains this.
