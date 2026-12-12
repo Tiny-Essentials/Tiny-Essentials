@@ -568,6 +568,50 @@ const testEdit = async () => {
       '--content-from - reads stdin',
     );
 
+    section('edit - sandbox', '🔒');
+    const sandbox = createProject({ 'inside.txt': 'a\n' });
+    const outside = createProject({ 'secret.txt': 'b\n' });
+    dirs.push(sandbox, outside);
+    mkdirSync(join(sandbox, '.git'), { recursive: true });
+
+    const inRoot = await run(
+      ['replace', 'inside.txt', '--pattern', 'a', '--replacement', 'A'],
+      sandbox,
+    );
+    t.equal(inRoot.code, 0, 'a file inside the git root is allowed');
+
+    const outsidePath = join(outside, 'secret.txt');
+    const escaped = await run(
+      ['replace', outsidePath, '--pattern', 'b', '--replacement', 'B'],
+      sandbox,
+    );
+    t.equal(escaped.code, 2, 'a file outside the git root is refused');
+    t.ok(escaped.stderr.includes('outside the sandbox'), 'the error explains the sandbox');
+    t.equal(readFileSync(outsidePath, 'utf8'), 'b\n', 'the outside file is untouched');
+
+    const bypass = await run(
+      ['replace', outsidePath, '--pattern', 'b', '--replacement', 'B', '--no-sandbox'],
+      sandbox,
+    );
+    t.equal(bypass.code, 0, '--no-sandbox allows the write');
+    t.equal(readFileSync(outsidePath, 'utf8'), 'B\n', '--no-sandbox writes the file');
+
+    const movedRoot = await run(
+      ['replace', 'inside.txt', '--pattern', 'A', '--replacement', 'Z', '--root', outside],
+      sandbox,
+    );
+    t.equal(movedRoot.code, 2, '--root moves the sandbox away from the file');
+
+    const explicitRoot = await run(
+      ['replace', 'inside.txt', '--pattern', 'A', '--replacement', 'Z', '--root', '.'],
+      sandbox,
+    );
+    t.equal(explicitRoot.code, 0, '--root . allows the current folder');
+
+    const removeOutside = await run(['remove', outsidePath], sandbox);
+    t.equal(removeOutside.code, 2, 'remove is sandboxed too');
+    t.ok(existsSync(outsidePath), 'the outside file was not removed');
+
     section('edit - bulk and file ops', '📦');
     writeFileSync(
       join(multi, 'plan.json'),

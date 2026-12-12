@@ -36,6 +36,7 @@ import {
   writeEntry,
 } from './history.mjs';
 import { ALWAYS_SKIP, findUp, loadIgnore } from './ignore.mjs';
+import { createSandbox, resolveRoot } from './sandbox.mjs';
 import { formatFailure, runValidator } from './validate.mjs';
 import { applyPatch } from './patch.mjs';
 import {
@@ -136,6 +137,8 @@ const KNOWN_FLAGS = new Set([
   '--grep',
   '--command',
   '--content-from',
+  '--root',
+  '--no-sandbox',
 ]);
 
 /**
@@ -263,6 +266,21 @@ function dispatch(command, context) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Builds the sandbox guard for the current command.
+ *
+ * The root is resolved once per call: `--root` wins, then the git root, then
+ * the current folder. `--no-sandbox` returns a no-op guard.
+ *
+ * @param {any} context
+ * @returns {(target: string) => string}
+ */
+function guard(context) {
+  const { root } = resolveRoot(value(context.args, '--root'));
+
+  return createSandbox({ root, enabled: !has(context.args, '--no-sandbox') });
+}
+
+/**
  * Reads the file informed as the first positional argument.
  *
  * @param {any} context
@@ -349,6 +367,8 @@ function postProcess(source, context) {
  * @returns {number}
  */
 function commit(context, file, before, after, summary) {
+  guard(context)(file);
+
   const { style, json, quiet } = context;
   const output = postProcess(after, context);
   const changed = before !== output;
@@ -1197,6 +1217,8 @@ function copyCommand(context) {
   const [source, target] = context.args.positional;
   if (!source || !target) throw new EditError('You must inform a source and a target.');
 
+  guard(context)(target);
+
   if (has(context.args, '--no-clobber') && existsSync(target)) {
     throw new EditError(`File already exists: ${target} (--no-clobber).`);
   }
@@ -1223,6 +1245,9 @@ function copyCommand(context) {
 function moveCommand(context) {
   const [source, target] = context.args.positional;
   if (!source || !target) throw new EditError('You must inform a source and a target.');
+
+  guard(context)(source);
+  guard(context)(target);
 
   if (has(context.args, '--no-clobber') && existsSync(target)) {
     throw new EditError(`File already exists: ${target} (--no-clobber).`);
@@ -1254,6 +1279,8 @@ function removeCommand(context) {
   if (targets.length === 0) throw new EditError('You must inform at least one path.');
 
   for (const target of targets) {
+    guard(context)(target);
+
     const absolute = resolve(target);
     if (!existsSync(absolute)) throw new EditError(`File not found: ${target}`);
 
@@ -1472,6 +1499,8 @@ Common options:
   --encoding <name>     File encoding. Default: utf8.
   --eol <lf|crlf>       Rewrite the end of line.
   --ensure-newline      Ensure the file ends with a newline.
+  --root <dir>          Refuse to touch anything outside this folder.
+  --no-sandbox          Disable the sandbox (the git root, by default).
   --history <dir>       Append every edit to this folder as JSON (audit log).
   --history-note <t>    Note stored with the history entry.
   --file <path>         history: only entries whose path contains this.

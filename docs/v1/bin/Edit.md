@@ -111,6 +111,64 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 ---
 
+## Sandbox
+
+Every write is confined to a folder. The root is resolved once, in this order:
+
+1. `--root <dir>`, when given.
+2. The repository root, when the current folder is inside a git checkout.
+3. The current folder, when it is not.
+
+```bash
+cd ~/project        # a git repository
+
+tiny-edit replace src/app.js --pattern a --replacement b   # allowed
+tiny-edit replace ../other/file.js --pattern a --replacement b
+# ✖ Refusing to touch /home/me/other/file.js
+#
+#   It is outside the sandbox: /home/me/project
+#   Pass --root <dir> to move the sandbox, or --no-sandbox to disable it.
+```
+
+The check is a `realpath` comparison, so `..` and a symlink are both resolved
+before the decision is made: a link that points outside the root is refused even
+though its textual path looks safe. The same applies to a file that does not
+exist yet — the closest existing ancestor is resolved, which is what makes
+`create` and `write` work on a new path.
+
+### Moving the sandbox
+
+```bash
+# A monorepo where only one package may be touched
+tiny-edit replace packages/api/src/a.js --pattern a --replacement b \
+  --root packages/api
+
+# A folder that is not a git repository
+tiny-edit replace notes.md --pattern a --replacement b --root .
+```
+
+### Turning it off
+
+```bash
+tiny-edit replace /etc/hosts --pattern a --replacement b --no-sandbox
+```
+
+`--no-sandbox` is the escape hatch for a script that already validated the path.
+It is the only way to write outside the root, and it is never implied.
+
+### What is protected
+
+| Command                                                                       | Checked                        |
+| :---------------------------------------------------------------------------- | :----------------------------- |
+| `write`, `create`, `append`, `prepend`                                        | the target                     |
+| `replace`, `insert`, `delete`, `replace-block`, `patch`, `transform`, `apply` | the target                     |
+| `copy`                                                                        | the destination                |
+| `move`                                                                        | the source and the destination |
+| `remove`                                                                      | every path                     |
+| `bulk`                                                                        | every file in the plan         |
+
+---
+
 ## Edit history (audit log)
 
 `--history <dir>` appends every edit to a folder of JSON files. It is **off by
