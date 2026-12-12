@@ -61,6 +61,7 @@ const testEdit = async () => {
     t.equal(help.code, 0, 'Exits with 0 for --help');
     t.ok(help.stdout.includes('tiny-edit'), 'Prints the usage line');
     t.ok(help.stdout.includes('replace-all'), 'Documents replace-all');
+    t.ok(help.stdout.includes('bulk'), 'Documents bulk');
     t.ok(help.stdout.includes('Exit codes'), 'Documents the exit codes');
 
     const version = await run(['--version']);
@@ -85,6 +86,10 @@ const testEdit = async () => {
     const read = await run(['read', 'sample.txt'], project);
     t.equal(read.stdout, 'alpha\nbeta\ngamma\n', 'read prints the raw content');
 
+    const hash = await run(['hash', 'sample.txt'], project);
+    t.equal(hash.code, 0, 'hash exits with 0');
+    t.ok(/^[a-f0-9]{64}\s/.test(hash.stdout), 'hash prints a sha256 by default');
+
     section('edit - single file', '✏️');
     const replaced = await run(
       ['replace', 'sample.txt', '--pattern', 'beta', '--replacement', 'BETA'],
@@ -102,6 +107,22 @@ const testEdit = async () => {
       project,
     );
     t.equal(missing.code, 2, 'replace fails when the pattern is missing');
+
+    const expect = await run(
+      ['replace', 'sample.txt', '--pattern', 'alpha', '--replacement', 'x', '--expect', '5'],
+      project,
+    );
+    t.equal(expect.code, 2, 'replace --expect fails when the count is wrong');
+
+    const check = await run(
+      ['replace', 'sample.txt', '--pattern', 'alpha', '--replacement', 'x', '--check'],
+      project,
+    );
+    t.equal(check.code, 1, '--check exits with 1 when the file would change');
+    t.ok(
+      readFileSync(join(project, 'sample.txt'), 'utf8').includes('alpha'),
+      '--check does not write',
+    );
 
     await run(['insert', 'sample.txt', '--line', '1', '--content', 'first', '--before'], project);
     t.ok(
@@ -143,13 +164,51 @@ const testEdit = async () => {
       'append adds a separator when the file has no trailing newline',
     );
 
-    section('edit - diff', '🧾');
+    await run(['prepend', 'new.txt', '--content', 'top'], project);
+    t.equal(
+      readFileSync(join(project, 'new.txt'), 'utf8'),
+      'top\nnope\nworld',
+      'prepend writes above the existing content',
+    );
+
+    const written = await run(['write', 'w.txt', '--content', 'body'], project);
+    t.equal(written.code, 0, 'write exits with 0');
+    t.equal(readFileSync(join(project, 'w.txt'), 'utf8'), 'body', 'write creates the file');
+
+    const noClobber = await run(['write', 'w.txt', '--content', 'x', '--no-clobber'], project);
+    t.equal(noClobber.code, 2, 'write --no-clobber refuses an existing file');
+
+    section('edit - diff and patch', '🧾');
     const diff = await run(['diff', 'sample.txt', '--content', 'alpha\nBETA\ndelta\n'], project);
     t.equal(diff.code, 1, 'diff exits with 1 when the files differ');
     t.ok(diff.stdout.includes('---'), 'diff prints the unified header');
 
     const same = await run(['diff', 'sample.txt', '--content', 'alpha\nBETA\ngamma\n'], project);
     t.equal(same.code, 0, 'diff exits with 0 when the files are equal');
+
+    writeFileSync(join(project, 'p.txt'), 'a\nb\nc\n');
+    writeFileSync(
+      join(project, 'change.diff'),
+      '--- p.txt\n+++ p.txt\n@@ -1,3 +1,3 @@\n a\n-b\n+B\n c\n',
+    );
+    const patched = await run(['patch', 'p.txt', '--patch', 'change.diff'], project);
+    t.equal(patched.code, 0, 'patch exits with 0');
+    t.equal(readFileSync(join(project, 'p.txt'), 'utf8'), 'a\nB\nc\n', 'patch applies the hunk');
+
+    section('edit - transform', '🧩');
+    writeFileSync(join(project, 't.txt'), 'b\na\na\n');
+    await run(['transform', 't.txt', '--op', 'sort'], project);
+    t.equal(readFileSync(join(project, 't.txt'), 'utf8'), 'a\na\nb\n', 'transform sort');
+
+    await run(['transform', 't.txt', '--op', 'unique'], project);
+    t.equal(readFileSync(join(project, 't.txt'), 'utf8'), 'a\nb\n', 'transform unique');
+
+    writeFileSync(join(project, 'j.json'), '{"b":1,"a":2}');
+    await run(['transform', 'j.json', '--op', 'json'], project);
+    t.ok(
+      readFileSync(join(project, 'j.json'), 'utf8').includes('\n  "b": 1'),
+      'transform json reindents',
+    );
 
     section('edit - transform and apply', '🧩');
     const transform = await run(
@@ -161,7 +220,7 @@ const testEdit = async () => {
       ],
       project,
     );
-    t.equal(transform.code, 0, 'transform exits with 0');
+    t.equal(transform.code, 0, 'transform accepts a JSON operation');
     t.ok(
       readFileSync(join(project, 'sample.txt'), 'utf8').includes('GAMMA'),
       'transform applies the operation',
@@ -189,6 +248,15 @@ const testEdit = async () => {
     const none = await run(['search', 'src', '--pattern', 'NOPE'], multi);
     t.equal(none.code, 1, 'search exits with 1 without a match');
 
+    const filesWithMatches = await run(
+      ['search', 'src', '--pattern', 'TODO', '--files-with-matches'],
+      multi,
+    );
+    t.equal(filesWithMatches.stdout.trim().split('\n').length, 2, 'search lists the files');
+
+    const grep = await run(['grep', 'src', '--pattern', 'TODO'], multi);
+    t.equal(grep.code, 0, 'grep is an alias of search');
+
     const replaceAll = await run(
       ['replace-all', 'src', '--pattern', 'TODO', '--replacement', 'DONE'],
       multi,
@@ -202,6 +270,42 @@ const testEdit = async () => {
       readFileSync(join(multi, 'src/b.js'), 'utf8').includes('DONE'),
       'replace-all rewrites the second file',
     );
+
+    const checkAll = await run(
+      ['replace-many', 'src', '--pattern', 'DONE', '--replacement', 'X', '--check'],
+      multi,
+    );
+    t.equal(checkAll.code, 1, 'replace-many --check reports the pending change');
+
+    section('edit - bulk and file ops', '📦');
+    writeFileSync(
+      join(multi, 'plan.json'),
+      JSON.stringify([
+        { file: 'one.txt', content: 'one\n' },
+        { file: 'two.txt', content: 'two\n' },
+      ]),
+    );
+
+    const bulk = await run(['bulk', 'plan.json'], multi);
+    t.equal(bulk.code, 0, 'bulk exits with 0');
+    t.equal(readFileSync(join(multi, 'one.txt'), 'utf8'), 'one\n', 'bulk writes the first file');
+    t.equal(readFileSync(join(multi, 'two.txt'), 'utf8'), 'two\n', 'bulk writes the second file');
+
+    await run(['copy', 'one.txt', 'nested/copy.txt'], multi);
+    t.equal(
+      readFileSync(join(multi, 'nested/copy.txt'), 'utf8'),
+      'one\n',
+      'copy creates the folders',
+    );
+
+    await run(['move', 'nested/copy.txt', 'nested/moved.txt'], multi);
+    t.ok(
+      readFileSync(join(multi, 'nested/moved.txt'), 'utf8') === 'one\n',
+      'move renames the file',
+    );
+
+    const removed = await run(['rm', 'nested', '--recursive'], multi);
+    t.equal(removed.code, 0, 'remove deletes the folder');
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }

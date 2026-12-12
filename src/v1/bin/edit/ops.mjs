@@ -86,7 +86,7 @@ export function countMatches(source, regexp) {
  * @param {string} source
  * @param {string} pattern
  * @param {string} replacement
- * @param {{ flags?: string, literal?: boolean, count?: number }} [options]
+ * @param {{ flags?: string, literal?: boolean, count?: number, expect?: number }} [options]
  * @returns {{ source: string, replacements: number }}
  */
 export function replace(source, pattern, replacement, options = {}) {
@@ -99,6 +99,15 @@ export function replace(source, pattern, replacement, options = {}) {
     replacements += 1;
     return expandReplacement(replacement, args);
   });
+
+  // `--expect` turns a silent no-op (or a pattern that matched more than the
+  // caller thought) into a hard error, which is what makes a scripted edit safe.
+  if (options.expect !== undefined && replacements !== options.expect) {
+    throw new EditError(
+      `Expected ${options.expect} replacement(s), found ${replacements}.`,
+      'EEXPECT',
+    );
+  }
 
   return { source: next, replacements };
 }

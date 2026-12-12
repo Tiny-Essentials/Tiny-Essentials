@@ -2,8 +2,8 @@
 
 `tiny-edit` is the file editing tool of the tool belt. It groups the operations an
 agent (or a shell script) needs to inspect and rewrite files without loading a
-whole editor: read, search, create, replace, insert, delete, diff and batch
-replace.
+whole editor: read, search, create, patch, replace, insert, delete, diff and
+batch replace.
 
 Every command is **atomic** (the file is written to a temporary sibling and
 renamed over the original) and **reversible** (`--dry-run` shows the result
@@ -43,34 +43,70 @@ tiny-edit diff <file> --content "$(cat <file>)"      # 4. confirm
 
 ### Inspect
 
-| Command                               | Description                                               |
-| :------------------------------------ | :-------------------------------------------------------- |
-| `view <file> [--range 1:20] [--json]` | Print the file with line numbers.                         |
-| `read <file>`                         | Print the raw content, byte for byte.                     |
-| `info <file> [--json]`                | Bytes, lines, characters, EOL style and trailing newline. |
-| `diff <file> [other] [--content <t>]` | Unified diff against another file or inline content.      |
+| Command                               | Description                                                     |
+| :------------------------------------ | :-------------------------------------------------------------- |
+| `view <file> [--range 1:20] [--json]` | Print the file with line numbers.                               |
+| `read <file>`                         | Print the raw content, byte for byte.                           |
+| `info <file> [--json]`                | Bytes, lines, characters, EOL style, mode and trailing newline. |
+| `diff <file> [other] [--content <t>]` | Unified diff against another file or inline content.            |
+| `hash <file...> [--algorithm <name>]` | Checksum of every file. Default: `sha256`.                      |
 
 ### Edit one file
 
-| Command                                          | Description                                                                                               |
-| :----------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| `create <file> --content <t> [--force]`          | Create a new file. Refuses to overwrite without `--force`.                                                |
-| `append <file> --content <t>`                    | Append to a file, creating it if needed.                                                                  |
-| `replace <file> --pattern <p> --replacement <r>` | Regular expression replace. `--literal` disables the regex syntax, `--count <n>` limits the replacements. |
-| `insert <file> --line <n> --content <t>`         | Insert before/after a line (`--before`).                                                                  |
-| `delete <file> --lines 1,2`                      | Remove specific lines.                                                                                    |
-| `delete <file> --range 1:5`                      | Remove a range.                                                                                           |
-| `delete <file> --matching <re>`                  | Remove every line that matches (`--invert` keeps only the matches).                                       |
-| `replace-block <file> --range 1:5 --content <t>` | Replace a block of lines.                                                                                 |
-| `transform <file> --op '<json>'`                 | Apply one or more operations, in order.                                                                   |
-| `apply <file> --ops <file.json>`                 | Apply a JSON array of operations.                                                                         |
+| Command                                          | Description                                                         |
+| :----------------------------------------------- | :------------------------------------------------------------------ |
+| `write <file> [--no-clobber]`                    | Write the file from stdin/`--content`.                              |
+| `create <file> --content <t> [--force]`          | Create a new file. Refuses to overwrite without `--force`.          |
+| `append <file> --content <t>`                    | Append to a file, creating it if needed.                            |
+| `prepend <file> --content <t>`                   | Insert at the top of a file.                                        |
+| `replace <file> --pattern <p> --replacement <r>` | Regex replace. `--literal`, `--count <n>`, `--expect <n>`.          |
+| `insert <file> --line <n> --content <t>`         | Insert before/after a line (`--before`).                            |
+| `delete <file> --lines 1,2`                      | Remove specific lines.                                              |
+| `delete <file> --range 1:5`                      | Remove a range.                                                     |
+| `delete <file> --matching <re>`                  | Remove every line that matches (`--invert` keeps only the matches). |
+| `replace-block <file> --range 1:5 --content <t>` | Replace a block of lines (alias: `splice`).                         |
+| `patch <file> --patch <file.diff>`               | Apply a unified diff.                                               |
+| `transform <file> --op <name>`                   | Apply a named transform (see below).                                |
+| `apply <file> --ops <file.json>`                 | Apply a JSON array of operations.                                   |
 
 ### Multiple files
 
-| Command                                                 | Description                                   |
-| :------------------------------------------------------ | :-------------------------------------------- |
-| `search <path...> --pattern <p>`                        | Grep like search. Accepts a folder or a glob. |
-| `replace-all <path...> --pattern <p> --replacement <r>` | Replace across every matched file.            |
+| Command                                                 | Description                                                |
+| :------------------------------------------------------ | :--------------------------------------------------------- |
+| `search <path...> --pattern <p>`                        | Grep like search (alias: `grep`).                          |
+| `replace-all <path...> --pattern <p> --replacement <r>` | Replace across every matched file (alias: `replace-many`). |
+| `bulk <plan.json>`                                      | Apply a multi file plan atomically.                        |
+| `copy <source> <target>`                                | Copy a file, creating the folders (alias: `cp`).           |
+| `move <source> <target>`                                | Move a file, creating the folders (alias: `mv`).           |
+| `remove <path...> [--recursive]`                        | Remove files and folders (alias: `rm`).                    |
+
+---
+
+## Named transforms
+
+`transform` accepts a name instead of a JSON operation. The name may carry an
+argument after `=`, and the flag is repeatable:
+
+| Transform             | Effect                                          |
+| :-------------------- | :---------------------------------------------- |
+| `trim-trailing`       | Remove the whitespace at the end of every line. |
+| `trim-lines`          | Trim every line.                                |
+| `trim-blank-lines`    | Remove the blank lines at the end of the file.  |
+| `tabs-to-spaces[=n]`  | Convert tabs to spaces (default 2).             |
+| `spaces-to-tabs[=n]`  | Convert the leading spaces to tabs.             |
+| `eol=lf` / `eol=crlf` | Rewrite the end of line.                        |
+| `sort`                | Sort the lines.                                 |
+| `unique`              | Remove the duplicate lines.                     |
+| `dedupe`              | Sort and remove the duplicates.                 |
+| `json[=n]`            | Re-indent a JSON document.                      |
+| `sort-json`           | Sort the keys of a JSON document, recursively.  |
+| `ensure-newline`      | Ensure the file ends with a newline.            |
+| `strip-newline`       | Remove the trailing newline.                    |
+
+```bash
+tiny-edit transform src/app.js --op trim-trailing --op eol=lf
+tiny-edit transform package.json --op sort-json
+```
 
 ---
 
@@ -113,8 +149,7 @@ Use `--force` when you really mean it.
 
 ```bash
 tiny-edit append src/index.mjs --content "export * from './slug.mjs';\n"
-tiny-edit append CHANGELOG.md --content '- Fixed the router.
-'
+tiny-edit prepend src/app.mjs --content "import './polyfill.mjs';"
 ```
 
 ### Rename a symbol across the codebase
@@ -136,6 +171,9 @@ tiny-edit replace-all src --pattern '\boldName\b' --replacement 'newName'
 # Replace the version in a manifest
 tiny-edit replace package.json --pattern '"version": "[^"]+"' --replacement '"version": "2.0.0"'
 
+# Fail unless the pattern matched exactly once
+tiny-edit replace app.mjs --pattern 'TIMEOUT = 1000' --replacement 'TIMEOUT = 5000' --expect 1
+
 # Insert an import at the top of a file
 tiny-edit insert src/app.mjs --line 1 --content "import './polyfill.mjs';" --before
 
@@ -145,6 +183,18 @@ tiny-edit delete src/legacy.mjs --range 120:180
 # Drop every console.log
 tiny-edit delete src/app.mjs --matching '^\s*console\.log'
 ```
+
+### Apply a diff
+
+```bash
+git diff > change.diff
+tiny-edit patch src/app.mjs --patch change.diff --diff
+```
+
+The hunk position is a hint: when the context does not match at the recorded
+line it is searched for nearby, so a patch still applies after an unrelated edit
+shifted the file. When it cannot be placed the command fails and nothing is
+written.
 
 ### Several changes, one write
 
@@ -171,8 +221,22 @@ tiny-edit transform src/app.mjs \
 ]
 ```
 
+### A change that spans many files
+
+`bulk` is the multi file version of `apply`. The plan is read, every edit is
+computed in memory, and the disk is only touched once the whole plan succeeded —
+all or nothing.
+
+```json
+[
+  { "file": "src/a.js", "edits": [{ "op": "replace", "pattern": "foo", "replacement": "bar" }] },
+  { "file": "src/b.js", "content": "// rewritten from scratch\n" }
+]
+```
+
 ```bash
-tiny-edit apply src/app.mjs --ops ops.json
+tiny-edit bulk plan.json --dry-run
+tiny-edit bulk plan.json
 ```
 
 ### Review what changed
@@ -188,6 +252,9 @@ tiny-edit diff old.mjs new.mjs
 if ! tiny-edit diff a.mjs b.mjs > /dev/null; then
   echo 'files differ'
 fi
+
+# Fail the build when a file is not formatted
+tiny-edit transform src/app.js --op trim-trailing --check
 ```
 
 ---
@@ -270,36 +337,47 @@ tiny-edit search src --pattern 'a.b' --literal
 
 ## Options
 
-| Option               | Description                              |
-| :------------------- | :--------------------------------------- |
-| `--content <text>`   | New content. `\n` and `\t` are expanded. |
-| `--content-file <f>` | Read the new content from a file.        |
-| `--stdin`            | Read the new content from stdin.         |
-| `--flags <flags>`    | Extra regular expression flags.          |
-| `--literal`          | Treat the pattern as a literal string.   |
-| `--force`            | `create` overwrites an existing file.    |
-| `--dry-run`          | Do not write anything.                   |
-| `--backup`           | Write a `.bak` copy before editing.      |
-| `--json`             | Print a machine readable report.         |
-| `--quiet`            | Only print errors.                       |
-| `--no-color`         | Disable ANSI colors.                     |
-| `--help`, `-h`       | Show the help message.                   |
-| `--version`, `-v`    | Show the version.                        |
+| Option               | Description                                            |
+| :------------------- | :----------------------------------------------------- |
+| `--content <text>`   | New content. `\n` and `\t` are expanded.               |
+| `--content-file <f>` | Read the new content from a file.                      |
+| `--stdin`            | Read the new content from stdin.                       |
+| `--flags <flags>`    | Extra regular expression flags.                        |
+| `--literal`          | Treat the pattern as a literal string.                 |
+| `--expect <n>`       | Fail unless the pattern matched exactly `n` times.     |
+| `--encoding <name>`  | File encoding. Default: `utf8`.                        |
+| `--eol <lf\|crlf>`   | Rewrite the end of line.                               |
+| `--ensure-newline`   | Ensure the file ends with a newline.                   |
+| `--check`            | Exit `1` when the file would change. Writes nothing.   |
+| `--diff`             | Print a unified diff of the change.                    |
+| `--force`            | `create` overwrites an existing file.                  |
+| `--no-clobber`       | `write`/`copy`/`move` refuse an existing target.       |
+| `--dry-run`          | Do not write anything.                                 |
+| `--backup [suffix]`  | Write a backup before editing. Default suffix: `.bak`. |
+| `--json`             | Print a machine readable report.                       |
+| `--quiet`            | Only print errors.                                     |
+| `--no-color`         | Disable ANSI colors.                                   |
+| `--help`, `-h`       | Show the help message.                                 |
+| `--version`, `-v`    | Show the version.                                      |
 
 ## Exit codes
 
 | Code | Meaning                                                         |
 | :--- | :-------------------------------------------------------------- |
 | `0`  | Success.                                                        |
-| `1`  | The files differ (`diff`, `search`).                            |
+| `1`  | The files differ (`diff`, `search`, `--check`).                 |
 | `2`  | The command could not run (missing file, invalid pattern, ...). |
 
 ## Safety
 
 - Every write goes through a temporary file and a rename, so an interrupted
   command never leaves a half written file behind.
+- The mode of an existing file is preserved, so a `chmod +x` survives the edit.
 - `--dry-run` prints what would change and exits with `0`.
+- `--check` prints what would change and exits with `1`, without writing.
 - `--backup` keeps the previous content in `<file>.bak`.
 - `create` refuses to overwrite unless `--force` is given.
+- `bulk` computes the whole plan before writing, so a bad entry never leaves the
+  tree half edited.
 - `replace` and `replace-all` fail with exit code `2` when the pattern does not
   match, so a typo is never silent. Pass `--allow-empty` to accept a no-op.

@@ -4,8 +4,8 @@
  *
  * The module is a thin layer on top of `ops.mjs`: it parses the arguments,
  * reads the input, calls the pure operation and writes the result. Keeping the
- * commands dumb is what makes `apply` (many operations, one write) and
- * `replace-all` (many files, one report) trivial to express.
+ * commands dumb is what makes `bulk` (many files, all or nothing) and
+ * `replace-many` (many files, one report) trivial to express.
  *
  * This module is internal: it is not listed in `package.json#exports` and it is
  * not a binary. Import it with a relative path.
@@ -13,11 +13,21 @@
  * @version 1.0.0
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { relative, resolve } from 'node:path';
 
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
 import { readSource, writeFileAtomic } from './io.mjs';
+import { applyPatch } from './patch.mjs';
 import {
   EditError,
   applyOperations,
@@ -28,6 +38,7 @@ import {
   replace as replaceOp,
   replaceBlock,
 } from './ops.mjs';
+import { applyTransform } from './transforms.mjs';
 import { has, parseArgs, value, values } from './args.mjs';
 import {
   countLines,
@@ -57,9 +68,16 @@ const BOOLEAN_FLAGS = [
   '--allow-empty',
   '--no-ignore-case',
   '--force',
+  '--check',
+  '--diff',
+  '--ensure-newline',
+  '--create-dirs',
+  '--no-clobber',
+  '--files-with-matches',
+  '--recursive',
 ];
 
-/** Folders that `search` and `replace-all` never enter. */
+/** Folders that `search`, `replace-many` and `bulk` never enter. */
 const SKIP_DIRECTORIES = new Set([
   '.git',
   '.hg',
@@ -102,7 +120,7 @@ export function run(argv) {
   const context = { args, style, json: has(args, '--json'), quiet: has(args, '--quiet') };
 
   try {
-    return dispatch(args.command, context);
+    return dispatch(alias(args.command), context);
   } catch (error) {
     if (error instanceof EditError) {
       console.error(style.status('error', error.message));
@@ -110,6 +128,25 @@ export function run(argv) {
     }
     throw error;
   }
+}
+
+/**
+ * Maps the short aliases to their canonical command.
+ *
+ * @param {string} command
+ * @returns {string}
+ */
+function alias(command) {
+  const aliases = {
+    grep: 'search',
+    'replace-many': 'replace-all',
+    rm: 'remove',
+    mv: 'move',
+    cp: 'copy',
+    splice: 'replace-block',
+  };
+
+  return aliases[command] ?? command;
 }
 
 /**
@@ -129,27 +166,42 @@ function dispatch(command, context) {
       return infoCommand(context);
     case 'diff':
       return diffCommand(context);
+    case 'hash':
+      return hashCommand(context);
+    case 'write':
+      return writeCommand(context);
+    case 'create':
+      return createCommand(context);
+    case 'append':
+      return appendCommand(context);
+    case 'prepend':
+      return prependCommand(context);
     case 'replace':
       return replaceCommand(context);
     case 'insert':
       return insertCommand(context);
     case 'delete':
       return deleteCommand(context);
-    case 'splice':
     case 'replace-block':
       return replaceBlockCommand(context);
+    case 'patch':
+      return patchCommand(context);
     case 'transform':
       return transformCommand(context);
-    case 'create':
-      return createCommand(context);
-    case 'append':
-      return appendCommand(context);
     case 'apply':
       return applyCommand(context);
+    case 'bulk':
+      return bulkCommand(context);
     case 'search':
       return searchCommand(context);
     case 'replace-all':
       return replaceAllCommand(context);
+    case 'copy':
+      return copyCommand(context);
+    case 'move':
+      return moveCommand(context);
+    case 'remove':
+      return removeCommand(context);
     default:
       throw new EditError(`Unknown command: ${command}. Run with --help to see the commands.`);
   }
@@ -169,7 +221,7 @@ function readTarget(context) {
   const file = context.args.positional[0];
   if (!file) throw new EditError('You must inform a file.');
 
-  return { file, source: readSource(file) };
+  return { file, source: readSource(file, { encoding: value(context.args, '--encoding') }) };
 }
 
 /**
@@ -182,7 +234,7 @@ function readContent(context) {
   const inline = value(context.args, '--content');
   if (inline !== undefined) return unescape(inline);
 
-  const file = value(context.args, '--content-file');
+  const file = value(context.args, '--content-file') ?? value(context.args, '--from');
   if (file) return readFileSync(resolve(file), 'utf8');
 
   if (has(context.args, '--stdin')) {
@@ -207,7 +259,30 @@ function unescape(value) {
 }
 
 /**
- * Writes the result, honouring `--dry-run` and `--backup`.
+ * Applies the post-processing options shared by every write.
+ *
+ * @param {string} source
+ * @param {any} context
+ * @returns {string}
+ */
+function postProcess(source, context) {
+  let output = source;
+  const eol = value(context.args, '--eol');
+
+  if (eol) {
+    const target = eol.toLowerCase() === 'crlf' ? '\r\n' : '\n';
+    output = output.replace(/\r\n|\r|\n/g, '\n').replace(/\n/g, target);
+  }
+
+  if (has(context.args, '--ensure-newline') && output !== '' && !output.endsWith('\n')) {
+    output += '\n';
+  }
+
+  return output;
+}
+
+/**
+ * Writes the result, honouring `--dry-run`, `--check`, `--diff` and `--backup`.
  *
  * @param {any} context
  * @param {string} file
@@ -218,17 +293,34 @@ function unescape(value) {
  */
 function commit(context, file, before, after, summary) {
   const { style, json, quiet } = context;
+  const output = postProcess(after, context);
+  const changed = before !== output;
+  const dryRun = has(context.args, '--dry-run');
+  const check = has(context.args, '--check');
 
-  if (before === after) {
+  if (has(context.args, '--diff') && changed) {
+    console.log(unifiedDiff(before, output, { from: file, to: file }));
+  }
+
+  if (!changed) {
     if (json) console.log(JSON.stringify({ file, changed: false, summary }));
     else if (!quiet) console.log(style.status('info', `No change: ${file}`));
     return EXIT.OK;
   }
 
-  const dryRun = has(context.args, '--dry-run');
+  // `--check` is the CI switch: report and exit 1 without touching the disk.
+  if (check) {
+    if (json) console.log(JSON.stringify({ file: resolve(file), changed: true, check: true }));
+    else if (!quiet) console.log(style.status('warning', `Would change ${file}`));
+    return EXIT.DIFFERENT;
+  }
 
   if (!dryRun) {
-    writeFileAtomic(file, after, { backup: has(context.args, '--backup') });
+    writeFileAtomic(file, output, {
+      backup: has(context.args, '--backup') ? (value(context.args, '--backup') ?? true) : false,
+      encoding: value(context.args, '--encoding'),
+      createDirs: has(context.args, '--create-dirs'),
+    });
   }
 
   if (json) {
@@ -238,7 +330,7 @@ function commit(context, file, before, after, summary) {
         changed: true,
         dryRun,
         summary,
-        diff: unifiedDiff(before, after, { from: file, to: file }),
+        diff: unifiedDiff(before, output, { from: file, to: file }),
       }),
     );
     return EXIT.OK;
@@ -266,7 +358,7 @@ function commit(context, file, before, after, summary) {
 function viewCommand(context) {
   const { file, source } = readTarget(context);
   const lines = splitLines(source);
-  const range = value(context.args, '--range');
+  const range = value(context.args, '--range') ?? value(context.args, '--lines');
   const [from, to] = range ? rangeBounds(range, lines.length) : [1, lines.length];
   const width = String(to).length;
   const output = [];
@@ -312,6 +404,7 @@ function infoCommand(context) {
     characters: source.length,
     eol: source.includes('\r\n') ? 'CRLF' : 'LF',
     trailingNewline: /\n$/.test(source),
+    mode: `0${(stats.mode & 0o777).toString(8)}`,
     modified: stats.mtime.toISOString(),
   };
 
@@ -328,6 +421,7 @@ function infoCommand(context) {
   console.log(`  ${style.cyan('characters')}  ${info.characters}`);
   console.log(`  ${style.cyan('eol')}         ${info.eol}`);
   console.log(`  ${style.cyan('newline')}     ${info.trailingNewline ? 'yes' : 'no'}`);
+  console.log(`  ${style.cyan('mode')}        ${info.mode}`);
   console.log(`  ${style.cyan('modified')}    ${info.modified}`);
 
   return EXIT.OK;
@@ -360,9 +454,127 @@ function diffCommand(context) {
   return EXIT.DIFFERENT;
 }
 
+/**
+ * `hash <file...>` — prints the checksum of every file.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function hashCommand(context) {
+  const algorithm = value(context.args, '--algorithm') ?? 'sha256';
+  const files = collectFiles(context);
+
+  if (files.length === 0) throw new EditError('You must inform at least one file.');
+
+  const results = files.map((file) => ({
+    file,
+    hash: createHash(algorithm).update(readFileSync(file)).digest('hex'),
+  }));
+
+  if (context.json) {
+    console.log(JSON.stringify({ algorithm, files: results }, null, 2));
+    return EXIT.OK;
+  }
+
+  for (const entry of results) console.log(`${entry.hash}  ${entry.file}`);
+  return EXIT.OK;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Single file edits                                                          */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * `write <file>` — writes the file, creating it when needed.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function writeCommand(context) {
+  const file = context.args.positional[0];
+  if (!file) throw new EditError('You must inform a file.');
+
+  const absolute = resolve(file);
+  const exists = existsSync(absolute);
+
+  if (exists && has(context.args, '--no-clobber')) {
+    throw new EditError(`File already exists: ${file} (--no-clobber).`);
+  }
+
+  const before = exists ? readFileSync(absolute, 'utf8') : '';
+  return commit(context, file, before, readContent(context), exists ? 'overwritten' : 'created');
+}
+
+/**
+ * `create <file>` — creates a new file, refusing to overwrite.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function createCommand(context) {
+  const file = context.args.positional[0];
+  if (!file) throw new EditError('You must inform a file.');
+
+  const absolute = resolve(file);
+  if (existsSync(absolute) && !has(context.args, '--force')) {
+    throw new EditError(`File already exists: ${file} (use --force to overwrite).`);
+  }
+
+  const content = readContent(context);
+  const { style, json } = context;
+
+  if (has(context.args, '--dry-run')) {
+    if (json) console.log(JSON.stringify({ file: absolute, created: false, dryRun: true }));
+    else console.log(style.status('warning', `Would create ${file}`));
+    return EXIT.OK;
+  }
+
+  writeFileAtomic(absolute, postProcess(content, context), {
+    encoding: value(context.args, '--encoding'),
+    createDirs: true,
+  });
+
+  if (json) console.log(JSON.stringify({ file: absolute, created: true, bytes: content.length }));
+  else if (!context.quiet) console.log(style.status('success', `Created ${style.bold(file)}`));
+
+  return EXIT.OK;
+}
+
+/**
+ * `append <file>` — appends to a file, creating it if needed.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function appendCommand(context) {
+  const file = context.args.positional[0];
+  if (!file) throw new EditError('You must inform a file.');
+
+  const absolute = resolve(file);
+  const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
+  const content = readContent(context);
+  const separator = before !== '' && !before.endsWith('\n') ? '\n' : '';
+
+  return commit(context, file, before, `${before}${separator}${content}`, 'appended');
+}
+
+/**
+ * `prepend <file>` — inserts content at the top of a file.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function prependCommand(context) {
+  const file = context.args.positional[0];
+  if (!file) throw new EditError('You must inform a file.');
+
+  const absolute = resolve(file);
+  const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
+  const content = readContent(context);
+  const separator = content !== '' && !content.endsWith('\n') ? '\n' : '';
+
+  return commit(context, file, before, `${content}${separator}${before}`, 'prepended');
+}
 
 /**
  * `replace <file> --pattern <p> --replacement <r>`
@@ -372,15 +584,17 @@ function diffCommand(context) {
  */
 function replaceCommand(context) {
   const { file, source } = readTarget(context);
-  const pattern = value(context.args, '--pattern');
+  const pattern = value(context.args, '--pattern') ?? value(context.args, '--find');
   if (!pattern) throw new EditError('You must inform --pattern.');
 
   const replacement = unescape(value(context.args, '--replacement') ?? '');
   const count = value(context.args, '--count');
+  const expect = value(context.args, '--expect');
   const result = replaceOp(source, pattern, replacement, {
     flags: value(context.args, '--flags'),
     literal: has(context.args, '--literal'),
     count: count === undefined ? undefined : Number(count),
+    expect: expect === undefined ? undefined : Number(expect),
   });
 
   if (result.replacements === 0 && !has(context.args, '--allow-empty')) {
@@ -418,7 +632,7 @@ function insertCommand(context) {
  */
 function deleteCommand(context) {
   const { file, source } = readTarget(context);
-  const matching = value(context.args, '--matching');
+  const matching = value(context.args, '--matching') ?? value(context.args, '--find');
 
   if (matching) {
     const result = removeMatchingLines(source, {
@@ -454,70 +668,44 @@ function replaceBlockCommand(context) {
 }
 
 /**
- * `transform <file> --op <json>` — applies one or more operations.
+ * `patch <file> --patch <file.diff>` — applies a unified diff.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function patchCommand(context) {
+  const { file, source } = readTarget(context);
+  const patchFile = value(context.args, '--patch') ?? value(context.args, '--from');
+  if (!patchFile) throw new EditError('You must inform --patch <file.diff>.');
+
+  const diff =
+    patchFile === '-' ? readFileSync(0, 'utf8') : readFileSync(resolve(patchFile), 'utf8');
+  const result = applyPatch(source, diff);
+
+  return commit(context, file, source, result.source, `${result.applied} hunk(s) applied`);
+}
+
+/**
+ * `transform <file> --op <name>` — applies named transforms.
  *
  * @param {any} context
  * @returns {number}
  */
 function transformCommand(context) {
   const { file, source } = readTarget(context);
-  const operations = values(context.args, '--op').map((entry) => JSON.parse(entry));
+  const operations = values(context.args, '--op');
 
   if (operations.length === 0) throw new EditError('You must inform at least one --op.');
 
-  const result = applyOperations(source, operations);
-
-  return commit(context, file, source, result.source, `${result.applied} operation(s)`);
-}
-
-/**
- * `create <file> --content <text>` — creates a new file, refusing to overwrite.
- *
- * @param {any} context
- * @returns {number}
- */
-function createCommand(context) {
-  const file = context.args.positional[0];
-  if (!file) throw new EditError('You must inform a file.');
-
-  const absolute = resolve(file);
-  if (existsSync(absolute) && !has(context.args, '--force')) {
-    throw new EditError(`File already exists: ${file} (use --force to overwrite).`);
+  let output = source;
+  for (const operation of operations) {
+    // `--op '{"op":...}'` keeps working: a JSON object is a legacy operation.
+    output = operation.trimStart().startsWith('{')
+      ? applyOperations(output, [JSON.parse(operation)]).source
+      : applyTransform(output, operation);
   }
 
-  const content = readContent(context);
-  const { style, json } = context;
-
-  if (has(context.args, '--dry-run')) {
-    if (json) console.log(JSON.stringify({ file: absolute, created: false, dryRun: true }));
-    else console.log(style.status('warning', `Would create ${file}`));
-    return EXIT.OK;
-  }
-
-  writeFileAtomic(absolute, content);
-
-  if (json) console.log(JSON.stringify({ file: absolute, created: true, bytes: content.length }));
-  else if (!context.quiet) console.log(style.status('success', `Created ${style.bold(file)}`));
-
-  return EXIT.OK;
-}
-
-/**
- * `append <file> --content <text>` — appends to a file, creating it if needed.
- *
- * @param {any} context
- * @returns {number}
- */
-function appendCommand(context) {
-  const file = context.args.positional[0];
-  if (!file) throw new EditError('You must inform a file.');
-
-  const absolute = resolve(file);
-  const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
-  const content = readContent(context);
-  const separator = before !== '' && !before.endsWith('\n') ? '\n' : '';
-
-  return commit(context, file, before, `${before}${separator}${content}`, 'appended');
+  return commit(context, file, source, output, `${operations.length} transform(s)`);
 }
 
 /**
@@ -539,18 +727,91 @@ function applyCommand(context) {
   return commit(context, file, source, result.source, `${result.applied} operation(s)`);
 }
 
+/**
+ * `bulk <plan.json>` — applies a multi file plan, all or nothing.
+ *
+ * The plan is a list of `{ file, content }` or `{ file, edits: [...] }`. Every
+ * file is read and every edit is applied in memory first; the disk is only
+ * touched once the whole plan succeeded, which is what makes it atomic.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function bulkCommand(context) {
+  const planFile = context.args.positional[0] ?? value(context.args, '--plan');
+  if (!planFile) throw new EditError('You must inform a plan file.');
+
+  const plan = JSON.parse(readFileSync(resolve(planFile), 'utf8'));
+  const entries = Array.isArray(plan) ? plan : plan.files;
+
+  if (!Array.isArray(entries)) {
+    throw new EditError('The plan must be an array or an object with a "files" array.');
+  }
+
+  const dryRun = has(context.args, '--dry-run');
+  const { style } = context;
+  const pending = [];
+
+  // Phase 1: compute everything. A single failure aborts before any write.
+  for (const entry of entries) {
+    if (!entry || typeof entry.file !== 'string') {
+      throw new EditError('Every plan entry needs a "file".');
+    }
+
+    const absolute = resolve(entry.file);
+    const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
+    const after = Array.isArray(entry.edits)
+      ? applyOperations(before, entry.edits).source
+      : String(entry.content ?? '');
+
+    pending.push({ file: entry.file, absolute, before, after });
+  }
+
+  // Phase 2: write. Reached only when every entry was computed.
+  let changed = 0;
+  for (const entry of pending) {
+    if (entry.before === entry.after) continue;
+    changed += 1;
+
+    if (!dryRun) {
+      writeFileAtomic(entry.absolute, entry.after, {
+        backup: has(context.args, '--backup'),
+        createDirs: true,
+      });
+    }
+
+    if (!context.quiet) {
+      const verb = dryRun ? 'would update' : 'updated';
+      console.log(style.status(dryRun ? 'warning' : 'success', `${verb} ${entry.file}`));
+    }
+  }
+
+  if (context.json) {
+    console.log(JSON.stringify({ files: pending.length, changed, dryRun }, null, 2));
+  } else if (!context.quiet) {
+    console.log(
+      style.status(
+        'success',
+        `${changed} of ${pending.length} file(s) ${dryRun ? 'would change' : 'changed'}.`,
+      ),
+    );
+  }
+
+  return EXIT.OK;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Multi file commands                                                       */
 /* -------------------------------------------------------------------------- */
 
 /**
- * `search <glob...> --pattern <p>` — grep like search.
+ * `search <path...> --pattern <p>` — grep like search.
  *
  * @param {any} context
  * @returns {number}
  */
 function searchCommand(context) {
-  const pattern = value(context.args, '--pattern');
+  const pattern = value(context.args, '--pattern') ?? context.args.positional.shift();
   if (!pattern) throw new EditError('You must inform --pattern.');
 
   const regexp = buildRegExp(pattern, {
@@ -558,6 +819,7 @@ function searchCommand(context) {
     literal: has(context.args, '--literal'),
   });
 
+  const before = Number(value(context.args, '--context') ?? 0);
   const files = collectFiles(context);
   const matches = [];
 
@@ -571,6 +833,13 @@ function searchCommand(context) {
     });
   }
 
+  if (has(context.args, '--files-with-matches')) {
+    const unique = [...new Set(matches.map((match) => match.file))];
+    if (context.json) console.log(JSON.stringify({ pattern, files: unique }, null, 2));
+    else for (const file of unique) console.log(file);
+    return unique.length > 0 ? EXIT.OK : EXIT.DIFFERENT;
+  }
+
   if (context.json) {
     console.log(JSON.stringify({ pattern, matches }, null, 2));
     return matches.length > 0 ? EXIT.OK : EXIT.DIFFERENT;
@@ -578,6 +847,14 @@ function searchCommand(context) {
 
   const { style } = context;
   for (const match of matches) {
+    if (before > 0) {
+      const lines = splitLines(readFileSync(match.file, 'utf8'));
+      const from = Math.max(0, match.line - 1 - before);
+      for (let index = from; index < match.line - 1; index += 1) {
+        console.log(style.dim(`${match.file}-${index + 1}- ${lines[index]}`));
+      }
+    }
+
     console.log(
       `${style.cyan(`${match.file}:${match.line}`)}:${style.dim('|')} ${match.text.trim()}`,
     );
@@ -592,18 +869,19 @@ function searchCommand(context) {
 }
 
 /**
- * `replace-all <glob...> --pattern <p> --replacement <r>`
+ * `replace-all <path...> --pattern <p> --replacement <r>`
  *
  * @param {any} context
  * @returns {number}
  */
 function replaceAllCommand(context) {
-  const pattern = value(context.args, '--pattern');
+  const pattern = value(context.args, '--pattern') ?? value(context.args, '--find');
   if (!pattern) throw new EditError('You must inform --pattern.');
 
   const replacement = unescape(value(context.args, '--replacement') ?? '');
   const files = collectFiles(context);
   const dryRun = has(context.args, '--dry-run');
+  const check = has(context.args, '--check');
   const { style } = context;
   let touched = 0;
   let total = 0;
@@ -620,24 +898,114 @@ function replaceAllCommand(context) {
     touched += 1;
     total += result.replacements;
 
-    if (!dryRun) writeFileAtomic(file, result.source, { backup: has(context.args, '--backup') });
+    if (!dryRun && !check) {
+      writeFileAtomic(file, result.source, { backup: has(context.args, '--backup') });
+    }
 
     if (!context.quiet) {
+      const verb = check ? 'would change' : dryRun ? 'would update' : 'updated';
       console.log(
-        `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would update' : 'updated')} ${style.bold(file)} ${style.dim(`(${result.replacements})`)}`,
+        `${style.status(dryRun || check ? 'warning' : 'success', verb)} ${style.bold(file)} ${style.dim(`(${result.replacements})`)}`,
       );
     }
   }
 
   if (context.json) {
-    console.log(JSON.stringify({ files: touched, replacements: total, dryRun }, null, 2));
+    console.log(JSON.stringify({ files: touched, replacements: total, dryRun, check }, null, 2));
   } else if (!context.quiet) {
     console.log(
       style.status(
         total > 0 ? 'success' : 'info',
-        `${total} replacement(s) in ${touched} file(s)${dryRun ? ' (dry run)' : ''}.`,
+        `${total} replacement(s) in ${touched} file(s)${dryRun || check ? ' (no write)' : ''}.`,
       ),
     );
+  }
+
+  if (check) return touched > 0 ? EXIT.DIFFERENT : EXIT.OK;
+  return EXIT.OK;
+}
+
+/* -------------------------------------------------------------------------- */
+/* File operations                                                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * `copy <source...> <target>` — copies files, creating the folders.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function copyCommand(context) {
+  const [source, target] = context.args.positional;
+  if (!source || !target) throw new EditError('You must inform a source and a target.');
+
+  if (has(context.args, '--no-clobber') && existsSync(target)) {
+    throw new EditError(`File already exists: ${target} (--no-clobber).`);
+  }
+
+  if (has(context.args, '--dry-run')) {
+    console.log(context.style.status('warning', `Would copy ${source} -> ${target}`));
+    return EXIT.OK;
+  }
+
+  writeFileAtomic(target, readFileSync(resolve(source), 'utf8'), { createDirs: true });
+  if (!context.quiet) {
+    console.log(context.style.status('success', `Copied ${source} -> ${target}`));
+  }
+
+  return EXIT.OK;
+}
+
+/**
+ * `move <source> <target>` — moves a file, creating the folders.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function moveCommand(context) {
+  const [source, target] = context.args.positional;
+  if (!source || !target) throw new EditError('You must inform a source and a target.');
+
+  if (has(context.args, '--no-clobber') && existsSync(target)) {
+    throw new EditError(`File already exists: ${target} (--no-clobber).`);
+  }
+
+  if (has(context.args, '--dry-run')) {
+    console.log(context.style.status('warning', `Would move ${source} -> ${target}`));
+    return EXIT.OK;
+  }
+
+  writeFileAtomic(target, readFileSync(resolve(source), 'utf8'), { createDirs: true });
+  rmSync(resolve(source), { force: true });
+
+  if (!context.quiet) {
+    console.log(context.style.status('success', `Moved ${source} -> ${target}`));
+  }
+
+  return EXIT.OK;
+}
+
+/**
+ * `remove <path...>` — removes files and folders.
+ *
+ * @param {any} context
+ * @returns {number}
+ */
+function removeCommand(context) {
+  const targets = context.args.positional.filter((entry) => !entry.startsWith('-'));
+  if (targets.length === 0) throw new EditError('You must inform at least one path.');
+
+  for (const target of targets) {
+    const absolute = resolve(target);
+    if (!existsSync(absolute)) throw new EditError(`File not found: ${target}`);
+
+    if (has(context.args, '--dry-run')) {
+      console.log(context.style.status('warning', `Would remove ${target}`));
+      continue;
+    }
+
+    rmSync(absolute, { recursive: has(context.args, '--recursive'), force: true });
+    if (!context.quiet) console.log(context.style.status('success', `Removed ${target}`));
   }
 
   return EXIT.OK;
@@ -772,20 +1140,28 @@ Inspect:
   read <file>                             Print the raw content.
   info <file> [--json]                    Print statistics about the file.
   diff <file> [other] [--content <t>]     Print a unified diff.
+  hash <file...> [--algorithm <name>]     Print the checksum of every file.
 
 Edit one file:
+  write <file> [--no-clobber]             Write the file from stdin/--content.
   create <file> --content <t> [--force]   Create a new file.
   append <file> --content <t>             Append to a file (creates it).
-  replace <file> --pattern <p> --replacement <r> [--literal] [--count <n>]
+  prepend <file> --content <t>            Insert at the top of a file.
+  replace <file> --pattern <p> --replacement <r> [--literal] [--count <n>] [--expect <n>]
   insert <file> --line <n> --content <t> [--before]
   delete <file> (--lines 1,2 | --range 1:5 | --matching <re>)
   replace-block <file> --range 1:5 --content <t>
-  transform <file> --op '<json>' [--op '<json>']
-  apply <file> --ops <file.json>
+  patch <file> --patch <file.diff>        Apply a unified diff.
+  transform <file> --op <name>            Apply a named transform.
+  apply <file> --ops <file.json>          Apply a JSON list of operations.
 
 Multiple files:
-  search <glob...> --pattern <p> [--json]
+  search <glob...> --pattern <p> [--context <n>] [--files-with-matches] [--json]
   replace-all <glob...> --pattern <p> --replacement <r> [--dry-run]
+  bulk <plan.json> [--dry-run]            Apply a multi file plan atomically.
+  copy <source> <target>                  Copy a file, creating the folders.
+  move <source> <target>                  Move a file, creating the folders.
+  remove <path...> [--recursive]          Remove files and folders.
 
 Common options:
   --content <text>      New content. Use \\n for a newline.
@@ -793,8 +1169,14 @@ Common options:
   --stdin               Read the new content from stdin.
   --flags <flags>       Extra regular expression flags.
   --literal             Treat the pattern as a literal string.
+  --expect <n>          Fail unless the pattern matched exactly n times.
+  --encoding <name>     File encoding. Default: utf8.
+  --eol <lf|crlf>       Rewrite the end of line.
+  --ensure-newline      Ensure the file ends with a newline.
+  --check               Exit 1 when the file would change. Writes nothing.
+  --diff                Print a unified diff of the change.
   --dry-run             Do not write anything.
-  --backup              Write a .bak copy before editing.
+  --backup [suffix]     Write a backup before editing. Default suffix: .bak
   --json                Print a machine readable report.
   --quiet               Only print errors.
   --no-color            Disable ANSI colors.
@@ -803,7 +1185,7 @@ Common options:
 
 Exit codes:
   0  success
-  1  the files differ (diff, search)
+  1  the files differ (diff, search, --check)
   2  the command could not run
 `);
 }

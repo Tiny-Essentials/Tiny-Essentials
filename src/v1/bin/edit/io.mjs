@@ -14,6 +14,7 @@
  */
 
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -24,28 +25,62 @@ import {
 } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
+/** Encodings `Buffer` understands, plus the aliases people type. */
+const ENCODINGS = new Map([
+  ['utf8', 'utf8'],
+  ['utf-8', 'utf8'],
+  ['utf16le', 'utf16le'],
+  ['utf-16le', 'utf16le'],
+  ['latin1', 'latin1'],
+  ['binary', 'latin1'],
+  ['ascii', 'ascii'],
+  ['base64', 'base64'],
+  ['hex', 'hex'],
+]);
+
 /**
- * Reads a file as UTF-8, with a friendly error when it is missing.
+ * Normalizes an encoding name, failing loudly on an unknown one.
+ *
+ * @param {string} [encoding]
+ * @returns {BufferEncoding}
+ * @since — v1.30.9
+ */
+export function normalizeEncoding(encoding = 'utf8') {
+  const normalized = ENCODINGS.get(String(encoding).toLowerCase());
+  if (!normalized) {
+    throw new Error(
+      `Unknown encoding: ${encoding}\n\n  Available: ${[...new Set(ENCODINGS.keys())].join(', ')}`,
+    );
+  }
+
+  return /** @type {BufferEncoding} */ (normalized);
+}
+
+/**
+ * Reads a file, with a friendly error when it is missing.
  *
  * @param {string} file
+ * @param {{ encoding?: string }} [options]
  * @returns {string}
  * @since — v1.30.9
  */
-export function readSource(file) {
+export function readSource(file, options = {}) {
   const absolute = resolve(file);
 
   if (!existsSync(absolute)) throw new Error(`File not found: ${file}`);
   if (!statSync(absolute).isFile()) throw new Error(`Not a file: ${file}`);
 
-  return readFileSync(absolute, 'utf8');
+  return readFileSync(absolute, { encoding: normalizeEncoding(options.encoding) });
 }
 
 /**
  * Writes `content` to `file` through a temporary file and a rename.
  *
+ * The mode of an existing file is preserved, so a `chmod +x` survives the edit.
+ *
  * @param {string} file
  * @param {string} content
- * @param {{ backup?: boolean }} [options]
+ * @param {{ backup?: boolean|string, encoding?: string, mode?: number, createDirs?: boolean }} [options]
  * @returns {{ path: string, bytes: number, backup: string | null }}
  * @since — v1.30.9
  */
@@ -53,18 +88,23 @@ export function writeFileAtomic(file, content, options = {}) {
   const absolute = resolve(file);
   const folder = dirname(absolute);
 
-  mkdirSync(folder, { recursive: true });
+  if (options.createDirs !== false) mkdirSync(folder, { recursive: true });
+
+  const exists = existsSync(absolute);
+  const mode = options.mode ?? (exists ? statSync(absolute).mode : undefined);
 
   let backup = null;
-  if (options.backup && existsSync(absolute)) {
-    backup = `${absolute}.bak`;
+  if (options.backup && exists) {
+    const suffix = typeof options.backup === 'string' ? options.backup : '.bak';
+    backup = `${absolute}${suffix}`;
     writeFileSync(backup, readFileSync(absolute));
   }
 
   const temporary = `${absolute}.${process.pid}.tmp`;
 
   try {
-    writeFileSync(temporary, content);
+    writeFileSync(temporary, content, { encoding: normalizeEncoding(options.encoding) });
+    if (mode !== undefined) chmodSync(temporary, mode);
     renameSync(temporary, absolute);
   } catch (error) {
     if (existsSync(temporary)) unlinkSync(temporary);
