@@ -37,6 +37,7 @@ import {
 } from './history.mjs';
 import { ALWAYS_SKIP, findUp, loadIgnore } from './ignore.mjs';
 import { createSandbox, resolveRoot } from './sandbox.mjs';
+import { pick, readConfig } from './config.mjs';
 import { formatFailure, runValidator } from './validate.mjs';
 import { applyPatch } from './patch.mjs';
 import {
@@ -277,14 +278,43 @@ function dispatch(command, context) {
  * @returns {(target: string) => string}
  */
 function guard(context) {
-  const { root } = resolveRoot(value(context.args, '--root'));
+  const config = configFor(context);
+  const sandbox = config.sandbox ?? {};
+  const { root } = resolveRoot(
+    pick(value(context.args, '--root'), sandbox.root),
+    sandbox.root ? configDir(context) : undefined,
+  );
 
   return createSandbox({
     root,
-    allow: values(context.args, '--allow'),
-    deny: values(context.args, '--deny'),
+    allow: [...(sandbox.allow ?? []), ...values(context.args, '--allow')],
+    deny: [...(sandbox.deny ?? []), ...values(context.args, '--deny')],
     enabled: !has(context.args, '--no-sandbox'),
   });
+}
+
+/**
+ * Returns the parsed `.tiny-edit.json`, cached on the context.
+ *
+ * @param {any} context
+ * @returns {any}
+ */
+function configFor(context) {
+  if (context.config === undefined) {
+    context.config = readConfig(process.cwd())?.config ?? {};
+  }
+
+  return context.config;
+}
+
+/**
+ * Folder the config was read from, used to resolve a relative `sandbox.root`.
+ *
+ * @param {any} context
+ * @returns {string}
+ */
+function configDir(context) {
+  return context.configPath ? dirname(context.configPath) : process.cwd();
 }
 
 /**
@@ -457,7 +487,7 @@ function commit(context, file, before, after, summary) {
  * @returns {string | null} Path of the entry that was written, if any.
  */
 function recordHistory(context, file, before, after, summary) {
-  const dir = resolveHistoryDir(value(context.args, '--history'));
+  const dir = resolveHistoryDir(value(context.args, '--history') ?? configFor(context).history);
   if (!dir) return null;
 
   try {
@@ -559,10 +589,12 @@ function historyCommand(context) {
 function validate(context, file) {
   if (has(context.args, '--no-validate')) return null;
 
-  const template = value(context.args, '--validate') ?? readValidatorConfig(file);
+  const template = value(context.args, '--validate') ?? configFor(context).validate;
   if (!template) return null;
 
-  const timeout = Number(value(context.args, '--validate-timeout'));
+  const timeout = Number(
+    value(context.args, '--validate-timeout') ?? configFor(context).validateTimeout,
+  );
   const result = runValidator(template, resolve(file), {
     timeout: Number.isFinite(timeout) && timeout > 0 ? timeout : undefined,
   });
@@ -570,27 +602,6 @@ function validate(context, file) {
   if (result.ok) return null;
 
   return `${formatFailure(result)}\n\nThe change was rolled back.`;
-}
-
-/**
- * Reads the `validate` key of the closest `.tiny-edit.json`.
- *
- * The file is looked up from the file being edited, so a monorepo can give each
- * package its own validator without a flag on every call.
- *
- * @param {string} file
- * @returns {string | null}
- */
-function readValidatorConfig(file) {
-  const config = findUp(dirname(resolve(file)), '.tiny-edit.json');
-  if (!config) return null;
-
-  try {
-    const { validate } = JSON.parse(readFileSync(config, 'utf8'));
-    return typeof validate === 'string' && validate !== '' ? validate : null;
-  } catch {
-    return null;
-  }
 }
 
 /* -------------------------------------------------------------------------- */

@@ -425,7 +425,7 @@ const testEdit = async () => {
         '--history',
         '.hist',
         '--history-note',
-        'renomeia alpha',
+        'rename alpha',
       ],
       history,
     );
@@ -436,7 +436,7 @@ const testEdit = async () => {
     t.ok(files[0].endsWith('.json'), 'the entry is a .json file');
 
     const entry = JSON.parse(readFileSync(join(history, '.hist', files[0]), 'utf8'));
-    t.equal(entry.note, 'renomeia alpha', 'the note is stored');
+    t.equal(entry.note, 'rename alpha', 'the note is stored');
     t.equal(entry.command, 'replace', 'the command is stored');
     t.equal(entry.relativePath, 'app.js', 'the relative path is stored');
     t.ok(entry.timestamp, 'the entry has a timestamp');
@@ -455,9 +455,9 @@ const testEdit = async () => {
 
     const listed = await run(['history', '--history', '.hist'], history);
     t.equal(listed.code, 0, 'history list exits with 0');
-    t.ok(listed.stdout.includes('renomeia alpha'), 'history list shows the note');
+    t.ok(listed.stdout.includes('rename alpha'), 'history list shows the note');
     t.ok(
-      listed.stdout.indexOf('BETA') < listed.stdout.indexOf('renomeia alpha'),
+      listed.stdout.indexOf('BETA') < listed.stdout.indexOf('rename alpha'),
       'history list is newest first',
     );
 
@@ -487,7 +487,7 @@ const testEdit = async () => {
         '--history',
         '.h',
         '--history-note',
-        'primeiro',
+        'first',
       ],
       histFilter,
     );
@@ -502,7 +502,7 @@ const testEdit = async () => {
         '--history',
         '.h',
         '--history-note',
-        'segundo',
+        'second',
       ],
       histFilter,
     );
@@ -518,7 +518,7 @@ const testEdit = async () => {
     t.equal(JSON.parse(byFile.stdout)[0].relativePath, 'one.js', '--file keeps the right entry');
 
     const byGrep = await run(
-      ['history', '--history', '.h', '--grep', 'segundo', '--json'],
+      ['history', '--history', '.h', '--grep', 'second', '--json'],
       histFilter,
     );
     t.equal(JSON.parse(byGrep.stdout).length, 1, '--grep filters by note');
@@ -621,11 +621,23 @@ const testEdit = async () => {
 
     const siblingFile = join(sibling, 'b.txt');
 
-    const blocked = await run(['replace', siblingFile, '--pattern', 'b', '--replacement', 'X'], repo);
+    const blocked = await run(
+      ['replace', siblingFile, '--pattern', 'b', '--replacement', 'X'],
+      repo,
+    );
     t.equal(blocked.code, 2, 'outside the git root is refused');
 
     const allowed = await run(
-      ['replace', siblingFile, '--pattern', 'b', '--replacement', 'X', '--allow', '**/tiny-edit-*/**'],
+      [
+        'replace',
+        siblingFile,
+        '--pattern',
+        'b',
+        '--replacement',
+        'X',
+        '--allow',
+        '**/tiny-edit-*/**',
+      ],
       repo,
     );
     t.equal(allowed.code, 0, '--allow re-enables the path');
@@ -665,6 +677,46 @@ const testEdit = async () => {
       plain,
     );
     t.equal(outsideGitSibling.code, 0, 'outside a git repository any path is allowed');
+
+    section('edit - .tiny-edit.json', '⚙️');
+    const configured = createProject({ 'a.txt': 'a\n', 'b.txt': 'b\n' });
+    dirs.push(configured);
+    mkdirSync(join(configured, '.git'), { recursive: true });
+
+    writeFileSync(
+      join(configured, '.tiny-edit.json'),
+      JSON.stringify({
+        validate: 'sh -c \'! grep -q BAD "$1"\' -- {file}',
+        history: '.hist',
+      }),
+    );
+
+    const fromConfigFile = await run(
+      ['replace', 'a.txt', '--pattern', 'a', '--replacement', 'A'],
+      configured,
+    );
+    t.equal(fromConfigFile.code, 0, 'the config validator accepts a good edit');
+    t.ok(existsSync(join(configured, '.hist')), 'the config history folder is used');
+
+    const rejectedByConfig = await run(
+      ['replace', 'b.txt', '--pattern', 'b', '--replacement', 'BAD'],
+      configured,
+    );
+    t.equal(rejectedByConfig.code, 2, 'the config validator rejects a bad edit');
+    t.equal(readFileSync(join(configured, 'b.txt'), 'utf8'), 'b\n', 'the bad edit is rolled back');
+
+    const overriddenByConfig = await run(
+      ['replace', 'b.txt', '--pattern', 'b', '--replacement', 'BAD', '--no-validate'],
+      configured,
+    );
+    t.equal(overriddenByConfig.code, 0, '--no-validate wins over the config');
+
+    writeFileSync(join(configured, '.tiny-edit.json'), '{ not json');
+    const brokenConfig = await run(
+      ['replace', 'a.txt', '--pattern', 'A', '--replacement', 'Z'],
+      configured,
+    );
+    t.equal(brokenConfig.code, 2, 'a malformed config is a hard error');
 
     section('edit - bulk and file ops', '📦');
     writeFileSync(
