@@ -10,6 +10,7 @@
  * @version 1.0.0
  */
 
+import { findBlocks } from './parser.mjs';
 import { DECL, MEMBER } from './constants.mjs';
 import { declarationModifiers } from './declaration.mjs';
 
@@ -40,51 +41,6 @@ const KEYWORDS = new Set([
  */
 
 /**
- * Returns the 1-based line numbers that are inside a JSDoc block.
- *
- * @param {string[]} lines
- * @returns {Set<number>}
- */
-function jsdocLines(lines) {
-  const inside = new Set();
-  let open = false;
-
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    if (!open && line.includes('/**')) {
-      open = true;
-    }
-    if (open) inside.add(index + 1);
-    if (open && line.includes('*/')) open = false;
-  }
-
-  return inside;
-}
-
-/**
- * `true` when a JSDoc block ends on the line right above `index` (0-based),
- * skipping blank lines and `//` comments.
- *
- * @param {string[]} lines
- * @param {number} index
- * @returns {boolean}
- */
-function hasDocAbove(lines, index) {
-  let cursor = index - 1;
-
-  while (cursor >= 0) {
-    const trimmed = lines[cursor].trim();
-    if (trimmed === '' || trimmed.startsWith('//')) {
-      cursor -= 1;
-      continue;
-    }
-    break;
-  }
-
-  return cursor >= 0 && lines[cursor].trim().endsWith('*/');
-}
-
-/**
  * Lists every declaration of a file and whether it is documented.
  *
  * @param {string} source
@@ -94,9 +50,19 @@ function hasDocAbove(lines, index) {
  */
 export function collectDeclarations(source, options = {}) {
   const { members = true } = options;
-  const lines = source.split('\n');
-  const inJsdoc = jsdocLines(lines);
-  /** @type {Declaration[]} */
+  // Keep offsets and line breaks intact while hiding non-code from the declaration matcher.
+  const chunks = [];
+  let cursor = 0;
+  const docs = findBlocks(source, (start, end) => {
+    chunks.push(source.slice(cursor, start), source.slice(start, end).replace(/[^\r\n]/g, ' '));
+    cursor = end;
+  });
+  chunks.push(source.slice(cursor));
+  const lines = chunks.join('').split('\n');
+  const original = source.split('\n');
+  let offset = 0;
+  let doc = 0;
+  let lastCode = 0;
   const result = [];
 
   /** @type {Array<{ name: string, depth: number, kind: string }>} */
@@ -105,33 +71,30 @@ export function collectDeclarations(source, options = {}) {
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    const trimmed = line.trim();
-
-    if (inJsdoc.has(index + 1)) {
-      depth += count(line, '{') - count(line, '}');
-      continue;
-    }
-
-    if (trimmed === '' || trimmed.startsWith('//')) continue;
-
-    const topLevel = !/^\s/.test(line);
-
-    if (topLevel) {
-      const match = line.match(DECL);
+    const column = line.search(/\S/);
+    const start = offset + column;
+    offset += line.length + 1;
+    if (column < 0) continue;
+    while (doc < docs.length && docs[doc].end <= start) doc += 1;
+    const documented = doc > 0 && docs[doc - 1].start >= lastCode;
+    lastCode = offset - 1;
+    const trimmed = original[index].slice(column).trim();
+    if (depth === 0) {
+      const match = line.trimStart().match(DECL);
       if (match) {
         result.push({
           name: match[5],
           kind: match[4],
           line: index + 1,
           parent: null,
-          documented: hasDocAbove(lines, index),
+          documented,
           text: trimmed,
           modifiers: declarationModifiers(trimmed),
           depth: 0,
           parentKind: '',
         });
       }
-    } else if (members && stack.length > 0) {
+    } else if (members && stack.length > 0 && depth === stack[stack.length - 1].depth + 1) {
       const match = line.match(MEMBER);
       if (match) {
         const name = match[6];
@@ -146,7 +109,7 @@ export function collectDeclarations(source, options = {}) {
             kind: accessor || (terminator === '(' ? 'method' : 'field'),
             line: index + 1,
             parent: owner.name,
-            documented: hasDocAbove(lines, index),
+            documented,
             text: trimmed,
             modifiers: declarationModifiers(trimmed),
             depth: 1,

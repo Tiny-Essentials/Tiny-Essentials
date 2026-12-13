@@ -290,7 +290,7 @@ export function declarationModifiers(text) {
   if (/\b(?:set)\s+[\w$]/.test(value)) modifiers.push('set');
   if (/\bfunction\s*\*/.test(value) || /^\s*\*\s*[A-Za-z_$[]/.test(value))
     modifiers.push('generator');
-  if (/(?:^|[^\w$])#?[A-Za-z_$][\w$]*\s*\(/.test(value) && /(?:^|[^\w$])#/.test(value)) {
+  if (/^\s*(?:(?:static|async|get|set)\s+)*\*?\s*#[A-Za-z_$][\w$]*/.test(value)) {
     modifiers.push('private');
   }
   if (/\breadonly\b/.test(value)) modifiers.push('readonly');

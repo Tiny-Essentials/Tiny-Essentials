@@ -20,6 +20,8 @@
  * @version 1.0.0
  */
 
+import { findBlocks } from './parser.mjs';
+
 /**
  * @typedef {Object} ScopeFrame
  * @property {string} type `class`, `function`, `method`, `object` or `block`.
@@ -64,16 +66,6 @@ const METHOD_HEADER =
 
 /** `name =` at the end of a header. */
 const ASSIGN_HEADER = /([A-Za-z_$][\w$]*)\s*[=:]\s*$/;
-
-/**
- * `true` when a `/` in this position starts a regular expression.
- *
- * @param {string} previous Last significant character.
- * @returns {boolean}
- */
-function isRegexStart(previous) {
-  return previous === '' || !/[\w$)\]]/.test(previous);
-}
 
 /**
  * Classifies the text between the previous statement boundary and a `{`.
@@ -199,69 +191,15 @@ export function buildScopeIndex(source) {
   const length = source.length;
   let index = 0;
   let statementStart = 0;
-  let previous = '';
+  const spans = new Map();
+  findBlocks(source, (start, end) => spans.set(start, end));
 
   while (index < length) {
+    if (spans.has(index)) {
+      index = spans.get(index);
+      continue;
+    }
     const char = source[index];
-    const next = source[index + 1];
-
-    if (char === '/' && next === '/') {
-      while (index < length && source[index] !== '\n') index += 1;
-      continue;
-    }
-
-    if (char === '/' && next === '*') {
-      const close = source.indexOf('*/', index + 2);
-      index = close === -1 ? length : close + 2;
-      continue;
-    }
-
-    if (char === '"' || char === "'" || char === '`') {
-      const quote = char;
-      index += 1;
-      while (index < length) {
-        if (source[index] === '\\') {
-          index += 2;
-          continue;
-        }
-        if (source[index] === quote) {
-          index += 1;
-          break;
-        }
-        index += 1;
-      }
-      previous = quote;
-      continue;
-    }
-
-    if (char === '/' && isRegexStart(previous)) {
-      let cursor = index + 1;
-      let inClass = false;
-      let closed = false;
-
-      while (cursor < length) {
-        const current = source[cursor];
-        if (current === '\\') {
-          cursor += 2;
-          continue;
-        }
-        if (current === '\n') break;
-        if (current === '[') inClass = true;
-        else if (current === ']') inClass = false;
-        else if (current === '/' && !inClass) {
-          cursor += 1;
-          closed = true;
-          break;
-        }
-        cursor += 1;
-      }
-
-      if (closed) {
-        index = cursor;
-        previous = '/';
-        continue;
-      }
-    }
 
     if (char === '{') {
       const info = classifyHeader(source.slice(statementStart, index));
@@ -281,7 +219,6 @@ export function buildScopeIndex(source) {
       stack.push(frame);
       frames.push(frame);
       statementStart = index + 1;
-      previous = '{';
       index += 1;
       continue;
     }
@@ -290,19 +227,16 @@ export function buildScopeIndex(source) {
       const frame = stack.pop();
       if (frame) frame.end = index;
       statementStart = index + 1;
-      previous = '}';
       index += 1;
       continue;
     }
 
     if (char === ';') {
       statementStart = index + 1;
-      previous = ';';
       index += 1;
       continue;
     }
 
-    if (!/\s/.test(char)) previous = char;
     index += 1;
   }
 

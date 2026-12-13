@@ -29,6 +29,7 @@
 
 import {
   classifyDeclarationKinds,
+  classifyLineKinds,
   declarationModifiers,
   declarationName,
   kindFromTags,
@@ -138,6 +139,8 @@ export function kindOf(block, source) {
  * @since — v1.30.6
  */
 export function nameOf(block, source) {
+  const named = block.tags.find((tag) => /^(typedef|callback)$/i.test(tag.tag) && tag.name);
+  if (named) return named.name;
   if (!source) return '';
   return declarationName(readDeclaration(source, block.end).text);
 }
@@ -282,7 +285,7 @@ export function matches(block, query, context = {}) {
 
     if (wantsName || wantsModifier) {
       const { text } = readDeclaration(context.source, block.end);
-      if (wantsName && !matchesName(declarationName(text), query.name)) return false;
+      if (wantsName && !matchesName(nameOf(block, context.source), query.name)) return false;
 
       if (wantsModifier) {
         const modifiers = declarationModifiers(text);
@@ -440,8 +443,12 @@ export function matchesDeclaration(declaration, query, context = {}) {
     if (query.line !== declaration.line) return false;
   }
 
+  if (query.hasJsdoc !== undefined && query.hasJsdoc !== declaration.documented) return false;
   const kinds = [String(declaration.kind || 'unknown').toLowerCase()];
 
+  if (declaration.text && ['const', 'let', 'var'].includes(declaration.kind)) {
+    kinds.push(...classifyLineKinds(declaration.text));
+  }
   if (query.kind && query.kind.length > 0) {
     const wanted = normalizeKinds(query.kind);
     if (!wanted.some((entry) => kinds.includes(entry))) return false;

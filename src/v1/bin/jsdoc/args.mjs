@@ -16,6 +16,24 @@
  * @property {string[]} positional Positional arguments.
  */
 
+/**
+ * Flags that always take a value, even when the value starts with `-`.
+ *
+ * Without this list `--description '- item'` would be read as the boolean flag
+ * `--description` followed by an unknown flag, because the value looks like a
+ * flag. Every other flag keeps the heuristic of consuming the next token only
+ * when it does not start with `-`.
+ */
+const VALUE_FLAGS = new Set(['--description', '--set', '--add-tag', '--remove-tag']);
+
+/**
+ * Position of every flag on the command line, keyed by the object returned by
+ * {@link parseArgs}. A WeakMap keeps the public shape of the result unchanged.
+ *
+ * @type {WeakMap<object, Map<string, number>>}
+ */
+const FLAG_ORDER = new WeakMap();
+
 /** Flags that never take a value. */
 const BOOLEAN_FLAGS = new Set([
   '--help',
@@ -59,6 +77,8 @@ export function parseArgs(argv) {
   const values = new Map();
   /** @type {string[]} */
   const positional = [];
+  /** @type {Map<string, number>} */
+  const order = new Map();
 
   const push = (key, value) => {
     if (!values.has(key)) values.set(key, []);
@@ -84,6 +104,7 @@ export function parseArgs(argv) {
 
     if (BOOLEAN_FLAGS.has(name)) {
       flags.add(name);
+      order.set(name, index);
       continue;
     }
 
@@ -93,8 +114,18 @@ export function parseArgs(argv) {
     }
 
     const next = argv[index + 1];
+
+    // A known value flag always consumes the next token, even when it starts
+    // with `-`, so `--description '- item'` works.
+    if (VALUE_FLAGS.has(name) && next !== undefined) {
+      push(name, next);
+      index += 1;
+      continue;
+    }
+
     if (next === undefined || (next.startsWith('-') && next !== '-')) {
       flags.add(name);
+      order.set(name, index);
       continue;
     }
 
@@ -102,7 +133,9 @@ export function parseArgs(argv) {
     index += 1;
   }
 
-  return { flags, values, positional };
+  const result = { flags, values, positional };
+  FLAG_ORDER.set(result, order);
+  return result;
 }
 
 /**
@@ -140,4 +173,20 @@ export function values(args, name) {
  */
 export function has(args, name) {
   return args.flags.has(name);
+}
+
+/**
+ * Returns the position of a flag on the command line, or `-1`.
+ *
+ * Used to implement last-wins for pairs like `--no-description` and
+ * `--has-description`: the one that appears last is the one that wins.
+ *
+ * @param {ParsedArgs} args
+ * @param {string} name
+ * @returns {number}
+ * @since — v1.30.9
+ */
+export function flagIndex(args, name) {
+  const order = FLAG_ORDER.get(args);
+  return order && order.has(name) ? order.get(name) : -1;
 }

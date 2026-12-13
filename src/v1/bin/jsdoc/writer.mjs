@@ -79,7 +79,10 @@ export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
  */
 function renderAt(block, description, tags) {
   const text = renderBlock({ indent: block.indent, description, tags });
-  return block.indent ? text.slice(block.indent.length) : text;
+  const indented = block.indent ? text.slice(block.indent.length) : text;
+
+  // `renderBlock` always joins with `\n`; a CRLF block must stay CRLF.
+  return block.raw.includes('\r\n') ? indented.replace(/\n/g, '\r\n') : indented;
 }
 
 /**
@@ -111,12 +114,20 @@ export function sortTags(tags, order = DEFAULT_TAG_ORDER) {
 export function removeBlock(source, block) {
   let { start, end } = block;
 
-  // Swallow the indentation of the block, so no trailing whitespace is left.
-  while (start > 0 && (source[start - 1] === ' ' || source[start - 1] === '\t')) start -= 1;
-
-  // Swallow the line break that follows the block.
-  while (source[end] === '\r') end += 1;
-  if (source[end] === '\n') end += 1;
+  // Only consume a whole line when the comment is the only content on it.
+  const lineStart = source.lastIndexOf('\n', start - 1) + 1;
+  const trailing = source.slice(end).match(/^[ \t]*(?:\r?\n|$)/);
+  if (trailing && /^[ \t]*$/.test(source.slice(lineStart, start))) {
+    start = lineStart;
+    end += trailing[0].length;
+  } else if (block.raw.includes('\n') && !/^[ \t]*\r?\n/.test(source.slice(end))) {
+    // A multiline comment can trigger automatic semicolon insertion.
+    const eol = block.raw.includes('\r\n') ? '\r\n' : '\n';
+    return source.slice(0, start) + eol + source.slice(end);
+  } else if (start && end < source.length && !/\s/.test(source[start - 1] + source[end])) {
+    // A comment may be the only separator between two tokens.
+    return source.slice(0, start) + ' ' + source.slice(end);
+  }
 
   return source.slice(0, start) + source.slice(end);
 }
@@ -152,6 +163,44 @@ export function insertBefore(source, line, text) {
 }
 
 /**
+ * Replaces the description of a block, leaving the tags byte for byte intact.
+ *
+ * Re-rendering the whole block would normalise the tags (a `- ` after `@param`
+ * or a `— ` after `@since` would disappear), so a description-only edit is
+ * done by splicing the lines above the first tag and copying everything else.
+ *
+ * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {string} description New description. An empty string removes it.
+ * @returns {string}
+ * @since — v1.30.9
+ */
+export function setDescription(block, description) {
+  const eol = block.raw.includes('\r\n') ? '\r\n' : '\n';
+  const lines = block.raw.split(/\r?\n/);
+  const indent = block.indent;
+
+  if (lines.length === 1) {
+    const body = block.raw.slice(3, -2).trim();
+    const tags = body.startsWith('@') ? [{ tag: body.slice(1) }] : [];
+    return renderAt(block, description, tags);
+  }
+
+  // The description ends where the first tag starts, or right before the `*/`.
+  const firstTag = lines.findIndex((line) => /^\s*\*\s*@/.test(line));
+  const bodyEnd = firstTag === -1 ? lines.length - 1 : firstTag;
+
+  const descriptionLines = description
+    ? description.split('\n').map((line) => `${indent} * ${line}`.trimEnd())
+    : [];
+
+  // A blank ` *` separates the description from the tags.
+  if (descriptionLines.length > 0 && firstTag !== -1) descriptionLines.push(`${indent} *`);
+
+  const next = [...lines.slice(0, 1), ...descriptionLines, ...lines.slice(bodyEnd)];
+  return next.join(eol);
+}
+
+/**
  * Applies a set of tag operations to a block and returns the new block text.
  *
  * Supported operations:
@@ -163,11 +212,17 @@ export function insertBefore(source, line, text) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {TagOperation[]} operations
- * @param {{ sort?: boolean }} [options]
+ * @param {{ sort?: boolean, description?: string }} [options]
  * @returns {string}
  * @since — v1.30.3
  */
 export function applyTagOperations(block, operations, options = {}) {
+  // A description-only edit is surgical: the tags are copied byte for byte, so
+  // a `- ` after `@param` or a `— ` after `@since` survives untouched.
+  if (options.description !== undefined && operations.length === 0 && !options.sort) {
+    return setDescription(block, options.description);
+  }
+
   /** @type {import('./parser.mjs').JsdocTag[]} */
   let tags = block.tags.map((tag) => ({ ...tag }));
 
@@ -205,7 +260,9 @@ export function applyTagOperations(block, operations, options = {}) {
 
   if (options.sort) tags = sortTags(tags);
 
-  return renderAt(block, block.description, tags);
+  const description = options.description === undefined ? block.description : options.description;
+
+  return renderAt(block, description, tags);
 }
 
 /**
@@ -229,6 +286,8 @@ export function renameTemplates(text, renames) {
 }
 
 /**
+ * Escapes every character that is special in a regular expression.
+ *
  * @param {string} value
  * @returns {string}
  * @since — v1.30.3
@@ -255,7 +314,7 @@ export function templateNames(block) {
     const source = `${tag.name} ${tag.description}`.trim();
     for (const part of source.split(',')) {
       const name = part.trim().split(/\s+/)[0];
-      if (name) names.push(name);
+      if (name) names.push(name.match(/^\[([\w$]+)(?:=|\])/)?.[1] ?? name);
     }
   }
 
@@ -322,8 +381,17 @@ export function addTemplate(block, name) {
  * @since — v1.30.3
  */
 export function removeTemplate(block, name) {
-  const kept = block.tags.filter(
-    (tag) => !(tag.tag.toLowerCase() === 'template' && tag.name === name),
-  );
+  if (!hasTemplate(block, name)) return block.raw;
+  const kept = block.tags.flatMap((tag) => {
+    if (tag.tag.toLowerCase() !== 'template') return [tag];
+    const parts = (tag.name + ' ' + tag.description)
+      .trim()
+      .split(',')
+      .map((part) => part.trim());
+    const remaining = parts.filter((part) => part.split(/\s+/)[0] !== name);
+    if (remaining.length === parts.length) return [tag];
+    if (!remaining.length) return [];
+    return [{ ...tag, name: remaining.join(', '), description: '' }];
+  });
   return renderAt(block, block.description, kept);
 }

@@ -36,7 +36,13 @@ import { collectDeclarations, summarize } from './coverage.mjs';
 import { parseExtensions, resolveFiles } from './files.mjs';
 import { filterFiles, matches as matchesQuery } from './filter.mjs';
 import { parseFile } from './parser.mjs';
-import { applyTagOperations, removeBlock, renderBlock } from './writer.mjs';
+import {
+  isTemplateUsed,
+  templateNames,
+  applyTagOperations,
+  removeBlock,
+  renderBlock,
+} from './writer.mjs';
 
 /**
  * @typedef {import('./parser.mjs').JsdocBlock} JsdocBlock
@@ -192,22 +198,8 @@ export class JsdocManager {
 
     for (const [file, parsed] of this.files) {
       for (const block of parsed.blocks) {
-        const templates = block.tags.filter((tag) => tag.tag.toLowerCase() === 'template');
-        if (templates.length === 0) continue;
-
-        const names = new Set();
-        for (const tag of templates) {
-          for (const part of `${tag.name} ${tag.description}`.split(',')) {
-            const name = part.trim().split(/\s+/)[0];
-            if (name) names.add(name);
-          }
-        }
-
-        for (const name of names) {
-          const regex = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
-          const used = block.tags.some(
-            (tag) => tag.tag !== 'template' && regex.test(`${tag.type} ${tag.description}`),
-          );
+        for (const name of new Set(templateNames(block))) {
+          const used = isTemplateUsed(block, name);
           if (!used) unused.push({ file, line: block.startLine, name });
         }
       }
@@ -275,16 +267,29 @@ export class JsdocManager {
   add({ file, line, description = '', tags = [] }) {
     const parsed = this.files.get(file);
     if (!parsed) return false;
-    if (parsed.blocks.some((block) => block.startLine === line)) return false;
+    if (!Number.isInteger(line)) return false;
 
-    const lines = parsed.source.split('\n');
+    const eol = parsed.source.includes('\r\n') ? '\r\n' : '\n';
+    const lines = parsed.source.split(/\r?\n/);
     if (line < 1 || line > lines.length + 1) return false;
+
+    let previous = line - 1;
+    while (previous > 0 && /^\s*(?:\/\/.*)?$/.test(lines[previous - 1])) previous -= 1;
+    if (
+      parsed.blocks.some(
+        (block) =>
+          block.startLine <= line &&
+          block.endLine >= previous &&
+          (block.endLine >= line || /\*\/\s*$/.test(lines[previous - 1])),
+      )
+    )
+      return false;
 
     const indent = (lines[line - 1] || '').match(/^[ \t]*/)[0];
     const block = renderBlock({ indent, description, tags });
-    lines.splice(line - 1, 0, block);
+    lines.splice(line - 1, 0, ...block.split('\n'));
 
-    this.#setSource(file, lines.join('\n'));
+    this.#setSource(file, lines.join(eol));
     return true;
   }
 

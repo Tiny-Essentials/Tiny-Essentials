@@ -151,6 +151,7 @@ function cli(args, cwd) {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  if (result.error) throw result.error;
   return {
     code: result.status ?? 1,
     stdout: result.stdout ?? '',
@@ -905,6 +906,26 @@ export default async function runTests() {
       applyTagOperations(writerBlock, []),
       'applyTagOperations ignores an empty tag',
     );
+    t.match(
+      applyTagOperations(writerBlock, [], { description: 'New text.' }),
+      /\/\*\*\n \* New text\.\n \*\n \* @param/,
+      'applyTagOperations replaces the description',
+    );
+    t.match(
+      applyTagOperations(writerBlock, [], { description: 'New text.' }),
+      /@param \{string\} a - A\./,
+      'applyTagOperations keeps the tags when the description changes',
+    );
+    t.equal(
+      applyTagOperations(writerBlock, [], { description: '' }),
+      '/**\n * @param {string} a - A.\n * @since 1.0.0\n */',
+      'applyTagOperations removes the description when it is empty',
+    );
+    t.match(
+      applyTagOperations(writerBlock, [], {}),
+      /\* Hi\./,
+      'applyTagOperations keeps the description when the option is omitted',
+    );
 
     // Regression: the replacement is spliced at `block.start`, which is after
     // the indentation of the line, so rendering it again used to double it.
@@ -1379,6 +1400,24 @@ export default async function runTests() {
     t.doesNotMatch(read(editTarget), /@author/, 'edit --remove-tag drops a tag');
     t.equal(cli([editTarget, 'edit'], dir).code, 2, 'edit without an operation exits with 2');
 
+    const descTarget = makeFile(
+      'cli-description.mjs',
+      '/**\n * @param {string} a - A.\n */\nexport function d(a) {}\n',
+    );
+    cli([descTarget, 'edit', '--name', 'd', '--description', 'Explains d.', '--fix'], dir);
+    t.match(
+      read(descTarget),
+      /\/\*\*\n \* Explains d\./,
+      'edit --description writes a description',
+    );
+    t.match(read(descTarget), /@param \{string\} a - A\./, 'edit --description keeps the tags');
+    cli([descTarget, 'edit', '--name', 'd', '--description', '', '--fix'], dir);
+    t.doesNotMatch(
+      read(descTarget),
+      /Explains d\./,
+      'edit --description "" clears the description',
+    );
+
     const sortTarget = makeFile(
       'cli-sort.mjs',
       '/**\n * Sortable.\n * @since 1.0.0\n * @param {string} a - A.\n */\nexport function s(a) {}\n',
@@ -1456,6 +1495,444 @@ export default async function runTests() {
       'run(add without --line) documents every match',
     );
     t.equal(runCaptured([sampleFile, 'edit']).code, 2, 'run(edit without operations) exits with 2');
+
+    // ---------------------------------------------------------------------
+    // Analysis: new edge cases
+    // ---------------------------------------------------------------------
+    section('analysis - new edge cases', '🔬');
+
+    // K1: Prose tags like @returns, @throws and @deprecated do not take a name token.
+    const retTag = parseTag('@returns {string} Done.', 1);
+    t.equal(retTag.name, '', '@returns does not consume first description word as name');
+    t.equal(retTag.description, 'Done.', '@returns keeps the full description');
+
+    const depTag = parseTag('@deprecated Use bar instead.', 1);
+    t.equal(depTag.name, '', '@deprecated does not consume first word as name');
+    t.equal(depTag.description, 'Use bar instead.', '@deprecated keeps the full description');
+
+    const throwsTag = parseTag('@throws {Error} When missing.', 1);
+    t.equal(throwsTag.name, '', '@throws does not consume first word as name');
+    t.equal(throwsTag.description, 'When missing.', '@throws keeps the full description');
+
+    const retFile = makeFile(
+      'k1-returns.mjs',
+      '/**\n * @returns {string} Done.\n */\nexport function retFn() { return "x"; }\n',
+    );
+    t.equal(
+      JSON.parse(cli([retFile, 'list', '--tag-has-description', 'returns', '--json'], dir).stdout)
+        .length,
+      1,
+      '--tag-has-description matches @returns with single-word description',
+    );
+
+    // K2: `add --line` must refuse already-documented declarations, reject invalid --line,
+    // and avoid writing untouched files when targeting multiple files.
+    const addDupFile = makeFile('k2-dup.mjs', '/**\n * Existing.\n */\nexport function foo() {}\n');
+    t.equal(
+      cli([addDupFile, 'add', '--line', '4', '--description', 'Dup', '--fix'], dir).code,
+      1,
+      'add --line refuses an already-documented declaration line',
+    );
+    t.equal(
+      (read(addDupFile).match(/\/\*\*/g) || []).length,
+      1,
+      'add --line does not insert a duplicate JSDoc block',
+    );
+
+    const addBadLine = makeFile('k2-badline.mjs', 'export function a() {}\n');
+    t.equal(
+      cli([addBadLine, 'add', '--line', 'abc', '--description', 'X', '--fix'], dir).code,
+      2,
+      'add --line <non-numeric> fails with exit 2',
+    );
+    t.doesNotMatch(read(addBadLine), /\/\*\*/, 'add --line <non-numeric> does not mutate the file');
+
+    const addMultiA = makeFile('k2-multiA.mjs', '\n\nexport function a() {}\n');
+    const addMultiB = makeFile('k2-multiB.mjs', 'const b = 1;\n');
+    cli([addMultiA, addMultiB, 'add', '--line', '3', '--description', 'X', '--fix'], dir);
+    t.equal(read(addMultiB), 'const b = 1;\n', 'add --line leaves shorter sibling files untouched');
+
+    const apiDocFile = makeFile(
+      'k2-api-doc.mjs',
+      '/**\r\n * Doc.\r\n */\r\nexport function f() {}\r\nexport function g() {}\r\n',
+    );
+    const apiDocManager = await load([apiDocFile]);
+    t.equal(
+      apiDocManager.add({ file: apiDocFile, line: 4, description: 'Dup' }),
+      false,
+      'JsdocManager.add() refuses an already-documented declaration line',
+    );
+    t.equal(
+      apiDocManager.add({ file: apiDocFile, line: 5, description: 'Added' }),
+      true,
+      'JsdocManager.add() adds a block on an undocumented CRLF line',
+    );
+    t.equal(
+      /(?:^|[^\r])\n/.test(apiDocManager.source(apiDocFile)),
+      false,
+      'JsdocManager.add() preserves CRLF line endings',
+    );
+
+    // K3: `edit` and `add` must preserve CRLF line endings.
+    const crlfMutate = makeFile(
+      'k3-crlf.mjs',
+      '/**\r\n * Old.\r\n */\r\nexport function c() {}\r\nexport function d() {}\r\n',
+    );
+    cli([crlfMutate, 'edit', '--text', 'Old', '--set', 'since=1.0.0', '--fix'], dir);
+    t.equal(/(?:^|[^\r])\n/.test(read(crlfMutate)), false, 'CLI edit preserves CRLF line endings');
+    cli([crlfMutate, 'add', '--line', '6', '--description', 'Added', '--fix'], dir);
+    t.equal(/(?:^|[^\r])\n/.test(read(crlfMutate)), false, 'CLI add preserves CRLF line endings');
+
+    // K4: `coverage --json` without `--check` must exit 0, and `coverage` must classify
+    // arrow functions, generator functions, block comments, same-line JSDoc, and --has-jsdoc/--no-jsdoc.
+    const covJsonOnly = makeFile('k4-cov-json.mjs', 'export function missing() {}\n');
+    t.equal(
+      cli([covJsonOnly, 'coverage', '--json'], dir).code,
+      0,
+      'coverage --json without --check exits with 0',
+    );
+
+    const arrowCov = makeFile(
+      'k4-arrow.mjs',
+      'export const arrowFn = () => 1;\nexport const plainConst = 1;\n',
+    );
+    t.equal(
+      JSON.parse(cli([arrowCov, 'coverage', '--kind', 'function', '--json'], dir).stdout).summary
+        .total,
+      1,
+      'coverage --kind function includes arrow const declarations',
+    );
+
+    const genCov = makeFile('k4-gen.mjs', 'export function* gen() { yield 1; }\n');
+    t.equal(
+      JSON.parse(cli([genCov, 'coverage', '--json'], dir).stdout).summary.total,
+      1,
+      'coverage detects generator function* declarations',
+    );
+
+    const blockComCov = makeFile('k4-blockcom.mjs', '/* not jsdoc */\nexport function f() {}\n');
+    t.equal(
+      JSON.parse(cli([blockComCov, 'coverage', '--json'], dir).stdout).summary.missing,
+      1,
+      'coverage does not treat /* ... */ regular comments as JSDoc',
+    );
+
+    const sameLineCov = makeFile('k4-sameline.mjs', '/** Doc. */ export function f() {}\n');
+    t.equal(
+      JSON.parse(cli([sameLineCov, 'coverage', '--json'], dir).stdout).summary.total,
+      1,
+      'coverage detects declarations with same-line /** ... */ JSDoc',
+    );
+
+    const jsdocFilterCov = makeFile(
+      'k4-jsdoc-filter.mjs',
+      '/** Doc. */\nexport function docFn() {}\nexport function nodocFn() {}\n',
+    );
+    t.equal(
+      JSON.parse(cli([jsdocFilterCov, 'coverage', '--no-jsdoc', '--json'], dir).stdout).summary
+        .total,
+      1,
+      'coverage --no-jsdoc keeps only undocumented declarations',
+    );
+    t.equal(
+      JSON.parse(cli([jsdocFilterCov, 'coverage', '--has-jsdoc', '--json'], dir).stdout).summary
+        .total,
+      1,
+      'coverage --has-jsdoc keeps only documented declarations',
+    );
+
+    const fakeDecls = makeFile(
+      'k4-fakedecls.mjs',
+      '/*\nexport function inComment() {}\n*/\nconst s = `\nexport function inTemplate() {}\n`;\n',
+    );
+    t.equal(
+      JSON.parse(cli([fakeDecls, 'coverage', '--json'], dir).stdout).summary.total,
+      1,
+      'coverage ignores fake declarations inside block comments and template literals',
+    );
+
+    // K5: `@typedef` / `@callback` blocks must expose their tag name to `--name` and JSON `name`.
+    const typedefFile = makeFile(
+      'k5-typedef.mjs',
+      '/**\n * User.\n * @typedef {Object} User\n */\nexport function greet() {}\n',
+    );
+    const typedefRes = JSON.parse(
+      cli([typedefFile, 'list', '--kind', 'typedef', '--name', 'User', '--json'], dir).stdout,
+    );
+    t.equal(typedefRes.length, 1, '--kind typedef --name User matches @typedef User');
+    t.equal(
+      JSON.parse(cli([typedefFile, 'list', '--kind', 'typedef', '--json'], dir).stdout)[0].name,
+      'User',
+      'list --json reports @typedef name as User',
+    );
+
+    // K6: `templates` must handle uppercase `@Template`, chained `@template {T} U`, and `[T=Default]`.
+    const tplUpper = makeFile('k6-upper.mjs', '/**\n * @Template T\n */\nexport function f() {}\n');
+    t.equal(
+      cli([tplUpper, 'templates', '--json'], dir).code,
+      1,
+      'templates detects unused uppercase @Template T',
+    );
+
+    const tplChain = makeFile(
+      'k6-chain.mjs',
+      '/**\n * @template T\n * @template {T} U\n * @param {U} x\n */\nexport function g(x) {}\n',
+    );
+    t.equal(
+      cli([tplChain, 'templates', '--json'], dir).code,
+      0,
+      'templates treats T used in @template {T} U as used',
+    );
+
+    const tplDefault = makeFile(
+      'k6-default.mjs',
+      '/**\n * @template [T=string]\n * @param {T} x\n */\nexport function h(x) {}\n',
+    );
+    const tplDefaultMgr = await load([tplDefault]);
+    t.equal(
+      tplDefaultMgr.templates().length,
+      0,
+      'templates treats [T=string] as used when @param {T} uses T',
+    );
+
+    // K7: `--set` / `--add-tag` must handle nested braces in type expressions.
+    const nestedSet = makeFile('k7-nested.mjs', '/**\n * Fn.\n */\nexport function h(opts) {}\n');
+    cli([nestedSet, 'edit', '--set', 'param={{ a: number }} opts Options.', '--fix'], dir);
+    t.match(
+      read(nestedSet),
+      /@param \{\{ a: number \}\} opts Options\./,
+      'edit --set preserves nested braces in {type}',
+    );
+
+    // K8: Last-wins semantics for `--no-description` / `--has-description`, and dash-prefixed `--description`.
+    const descOrder = makeFile(
+      'k8-order.mjs',
+      '/** Has desc. */\nexport function a() {}\n/** @since 1.0.0 */\nexport function b() {}\n',
+    );
+    const descRes = JSON.parse(
+      cli([descOrder, 'list', '--no-description', '--has-description', '--json'], dir).stdout,
+    );
+    t.equal(descRes.length, 1, '--has-description overrides an earlier --no-description');
+    t.equal(descRes[0].name, 'a', 'last-wins keeps the documented function a');
+
+    const dashDesc = makeFile('k8-dash.mjs', 'export function d() {}\n');
+    cli([dashDesc, 'add', '--line', '1', '--description', '- item', '--fix'], dir);
+    t.match(read(dashDesc), /\* - item/, 'add accepts a --description starting with -');
+
+    // K9: `resolveFiles` must handle `./` prefixed globs.
+    makeFile('k9-sub/x.mjs', '/** X. */\nexport const x = 1;\n');
+    t.equal(
+      JSON.parse(cli(['./k9-sub/*.mjs', 'list', '--json'], dir).stdout).length,
+      1,
+      'resolveFiles matches ./sub/*.mjs globs',
+    );
+
+    // K10: `findBlocks` and `scope.mjs` must skip regex literals containing quotes (including after `return`),
+    // and `declarationModifiers` must not infer `private` from `#` inside strings.
+    const rxBlocks = parseSource("const r = /'/;\n/** Real doc. */\nexport function real() {}\n");
+    t.equal(rxBlocks.blocks.length, 1, "findBlocks skips regex literals containing '");
+
+    const scopeRx = makeFile(
+      'k10-scoperx.mjs',
+      "export class C {\n  a() { return /'/; }\n  /** Method b. */\n  b() {}\n}\n",
+    );
+    t.equal(
+      JSON.parse(cli([scopeRx, 'list', '--in', 'C', '--json'], dir).stdout).length,
+      1,
+      "scope --in C finds method after return /'/",
+    );
+
+    const modHash = makeFile('k10-mod.mjs', "/** Hex. */\nexport function hex(prefix = '#') {}\n");
+    t.equal(
+      JSON.parse(cli([modHash, 'list', '--modifier', 'private', '--json'], dir).stdout).length,
+      0,
+      'declarationModifiers does not mark # inside string literal as private',
+    );
+
+    // K11: Invalid numeric filter flags (`--depth`, `--line`) must be rejected and `satisfies` must accept space after operators.
+    t.equal(
+      cli([descOrder, 'list', '--depth', 'abc'], dir).code,
+      2,
+      'list --depth <non-numeric> exits with 2',
+    );
+    t.equal(
+      cli([descOrder, 'list', '--line', 'abc'], dir).code,
+      2,
+      'list --line <non-numeric> exits with 2',
+    );
+    t.equal(
+      satisfies('1.5.0', '>= 1.2.0'),
+      true,
+      'satisfies accepts whitespace after comparison operators',
+    );
+
+    section('source preservation and structured tag values', '🔬');
+
+    const compact = makeFile(
+      'compact.mjs',
+      '/** @returns {number} */\nfunction size() { return 1; }\n',
+    );
+    t.equal(
+      cli([compact, 'edit', '--text', 'returns', '--description', 'Size.', '--fix'], dir).code,
+      0,
+      'edit accepts a compact tag-only comment',
+    );
+    const edited = parseSource(read(compact));
+    t.deepEqual(
+      edited.blocks.map((block) => [block.description, block.tags[0]?.type]),
+      [['Size.', 'number']],
+      'description-only edit leaves one compact comment with its return type',
+    );
+    t.equal(
+      read(compact).slice(edited.blocks[0]?.end),
+      '\nfunction size() { return 1; }\n',
+      'description-only edit keeps all prose inside the comment',
+    );
+
+    const trailing = makeFile('trailing.mjs', 'const a = 1 /** Drop. */\nconst b = 2;\n');
+    t.equal(
+      cli([trailing, 'remove', '--text', 'Drop', '--fix'], dir).code,
+      0,
+      'remove accepts a trailing comment',
+    );
+    t.match(
+      read(trailing),
+      /^const a = 1 *\nconst b = 2;\n$/,
+      'remove preserves the statement boundary',
+    );
+
+    t.equal(
+      parseTag('@param {number[]} [ids=[]] IDs', 1).name,
+      '[ids=[]]',
+      'array default stays inside the optional parameter',
+    );
+    t.equal(
+      parseTag('@returns {"}" | "{"} Token', 1).type,
+      '"}" | "{"',
+      'literal braces do not terminate a type',
+    );
+    t.equal(
+      parseTag('@returns {number} -1 on failure', 1).description,
+      '-1 on failure',
+      'negative return values retain their sign',
+    );
+    const grouped = parseSource('/** @template Key, Value, Item */').blocks[0];
+    t.deepEqual(
+      templateNames(parseSource(removeTemplate(grouped, 'Value')).blocks[0]),
+      ['Key', 'Item'],
+      'removeTemplate removes only the middle name of a group',
+    );
+
+    const inline = parseSource('return/** type */value;');
+    t.equal(
+      removeBlock(inline.source, inline.blocks[0]),
+      'return value;',
+      'remove keeps adjacent tokens separate',
+    );
+    const multiline = parseSource('return /** note\r\n */ value;');
+    t.equal(
+      removeBlock(multiline.source, multiline.blocks[0]),
+      'return \r\n value;',
+      'remove preserves automatic semicolon insertion across a multiline comment',
+    );
+
+    section('version range boundaries', '🔬');
+    t.equal(satisfies('0.4.0', '^0.3.2'), false, 'zero-major caret stops at the next minor');
+    t.equal(
+      satisfies('0.0.4', '^0.0.3'),
+      false,
+      'zero-minor zero-major caret stops at the next patch',
+    );
+    t.ok(
+      compareVersions('1.0.0-rc.2', '1.0.0-rc.10') < 0,
+      'numeric prerelease identifiers compare numerically',
+    );
+    t.equal(satisfies('2.5.0', '~2'), true, 'major-only tilde includes later minors');
+    t.equal(
+      satisfies('1.5.0', '1.2.0 - 1.8.0'),
+      true,
+      'hyphen range includes intermediate versions',
+    );
+    t.equal(satisfies('1.8.0', '1.2.0 - 1.8.0'), true, 'hyphen range includes its upper endpoint');
+    t.equal(satisfies('0.3.9', '^0.3.2'), true, 'zero-major caret includes compatible patches');
+    t.equal(satisfies('3.0.0', '~2'), false, 'major-only tilde excludes the next major');
+    t.equal(satisfies('1.8.1', '1.2.0 - 1.8.0'), false, 'hyphen range excludes later patches');
+    t.equal(
+      satisfies('1.8.9', '1.2 - 1.8'),
+      true,
+      'partial upper endpoint includes the whole minor',
+    );
+
+    section('CLI and API consistency', '🔬');
+    const plainHeader = makeFile(
+      'plain-header.mjs',
+      '/* license */\nexport function* items() {}\n',
+    );
+    const existingHeader = makeFile(
+      'existing-header.mjs',
+      '/** Items. */\n// note\nexport function* items() {}\n',
+    );
+    const headers = await load([plainHeader, existingHeader]);
+    t.equal(
+      headers.add({ file: plainHeader, line: 2, description: 'Items.' }),
+      true,
+      'API add accepts an ordinary license comment',
+    );
+    t.equal(
+      headers.add({ file: existingHeader, line: 3, description: 'Duplicate.' }),
+      false,
+      'API add sees JSDoc across line comments',
+    );
+    t.equal(
+      cli([plainHeader, 'add', '--line', '2', '--description', 'Items.', '--fix'], dir).code,
+      0,
+      'CLI add accepts an ordinary license comment',
+    );
+    t.match(
+      read(plainHeader),
+      /license \*\/\n\/\*\*\n \* Items\./,
+      'CLI preserves the header above the inserted block',
+    );
+    t.equal(
+      cli([existingHeader, 'add', '--line', '3', '--description', 'Duplicate.', '--fix'], dir).code,
+      1,
+      'CLI add sees JSDoc across line comments',
+    );
+
+    const mixedCase = makeFile(
+      'mixed-case.mjs',
+      '/** @callback Done */\nexport const run = () => 1;\n',
+    );
+    t.equal(
+      JSON.parse(cli([mixedCase, 'list', '--name', 'Done', '--json'], dir).stdout)[0]?.name,
+      'Done',
+      'callback name takes precedence over the next declaration',
+    );
+    const nestedCalls = collectDeclarations(
+      'class Task {\n  run() {\n    execute();\n  }\n  /** Stop. */ stop() {}\n}',
+    );
+    t.deepEqual(
+      nestedCalls.map((item) => [item.name, item.documented]),
+      [
+        ['Task', false],
+        ['run', false],
+        ['stop', true],
+      ],
+      'coverage ignores calls inside methods and finds inline member docs',
+    );
+    const unionKinds = makeFile('arrow-kinds.mjs', 'export const act = async () => 1;\n');
+    t.equal(
+      JSON.parse(
+        cli([unionKinds, 'coverage', '--all-kinds', 'function,const', '--json'], dir).stdout,
+      ).summary.total,
+      1,
+      'arrow declaration retains both function and const kinds',
+    );
+    t.equal(
+      cli([unionKinds, 'coverage', '--json', '--check'], dir).code,
+      1,
+      'JSON coverage with --check fails on missing documentation',
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

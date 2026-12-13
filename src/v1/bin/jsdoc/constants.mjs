@@ -40,7 +40,7 @@ export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from '../shared/files.mjs';
  * @since — v1.30.3
  */
 export const DECL =
-  /^(export\s+)?(default\s+)?(async\s+)?(class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/;
+  /^(export\s+)?(default\s+)?(async\s+)?(class|function|const|let|var)(?:\s*\*\s*|\s+)([A-Za-z_$][\w$]*)/;
 
 /**
  * Matches a class member declaration.
@@ -79,8 +79,6 @@ export const NAMED_TAGS = new Set([
   'emits',
   'this',
   'satisfies',
-  'yields',
-  'yield',
   'name',
   'alias',
   'borrows',
@@ -106,10 +104,6 @@ export const NAMED_TAGS = new Set([
   'namespace',
   'interface',
   'implements',
-  'returns',
-  'return',
-  'throws',
-  'deprecated',
   'author',
   'license',
   'copyright',

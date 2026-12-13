@@ -105,7 +105,12 @@ export function resolveFiles(targets, options) {
 
   for (const target of list) {
     if (isGlob(target)) {
-      const regex = globToRegExp(target.split(sep).join('/'));
+      const regex = globToRegExp(
+        target
+          .split(sep)
+          .join('/')
+          .replace(/^(?:\.\/)+/, ''),
+      );
       for (const file of walk(cwd, extensions)) {
         const rel = relative(cwd, file).split(sep).join('/');
         if (regex.test(rel)) found.add(resolve(file));

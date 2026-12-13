@@ -19,7 +19,7 @@
 export function parseVersion(value) {
   if (typeof value !== 'string') return null;
 
-  const match = value.trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([\w.]+))?/);
+  const match = value.trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([\w.-]+))?/);
   if (!match) return null;
 
   return {
@@ -53,7 +53,20 @@ export function compareVersions(a, b) {
   if (!left.pre) return 1;
   if (!right.pre) return -1;
 
-  return left.pre.localeCompare(right.pre);
+  const aParts = left.pre.split('.');
+  const bParts = right.pre.split('.');
+  for (let i = 0; i < Math.min(aParts.length, bParts.length); i += 1) {
+    const x = aParts[i];
+    const y = bParts[i];
+    if (x === y) continue;
+    const xNumeric = /^\d+$/.test(x);
+    const yNumeric = /^\d+$/.test(y);
+    if (xNumeric !== yNumeric) return xNumeric ? -1 : 1;
+    // Numeric identifiers have no leading zeros. Compare lengths to avoid rounding.
+    if (xNumeric && x.length !== y.length) return x.length - y.length;
+    return x < y ? -1 : 1;
+  }
+  return aParts.length - bParts.length;
 }
 
 /**
@@ -67,6 +80,7 @@ export function compareVersions(a, b) {
  * - `~1.2.0` — compatible with the minor version
  * - `1.2.x`, `1.x`, `*` — wildcard
  * - `>=1.0.0 <2.0.0` — space separated intersection
+ * - `1.2.0 - 1.8.0` — inclusive range
  * - `1.0.0 || 2.0.0` — union
  *
  * @param {string} version
@@ -78,7 +92,22 @@ export function satisfies(version, range) {
   if (!range || range.trim() === '*' || range.trim() === '') return true;
 
   return range.split('||').some((part) => {
-    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    const interval = part.trim().match(/^(v?\d\S*)\s+-\s+(v?\d\S*)$/);
+    if (interval) {
+      const [, from, to] = interval;
+      const upper = parseVersion(to);
+      if (!upper || compareVersions(version, from) < 0) return false;
+      const precision = to.split(/[-+]/)[0].split('.').length;
+      if (precision === 1) return compareVersions(version, `${upper.major + 1}.0.0`) < 0;
+      if (precision === 2)
+        return compareVersions(version, `${upper.major}.${upper.minor + 1}.0`) < 0;
+      return compareVersions(version, to) <= 0;
+    }
+    const tokens = part
+      .trim()
+      .replace(/([<>]=?|[=~^])\s+/g, '$1')
+      .split(/\s+/)
+      .filter(Boolean);
     return tokens.every((token) => satisfiesToken(version, token));
   });
 }
@@ -102,17 +131,18 @@ function satisfiesToken(version, token) {
     return prefix.every((part, index) => part === current[index]);
   }
 
-  if (caret) {
+  if (caret || tilde) {
     const base = parseVersion(raw);
     if (!base) return false;
-    const upper = `${base.major + 1}.0.0`;
-    return compareVersions(version, raw) >= 0 && compareVersions(version, upper) < 0;
-  }
-
-  if (tilde) {
-    const base = parseVersion(raw);
-    if (!base) return false;
-    const upper = `${base.major}.${base.minor + 1}.0`;
+    const precision = raw.split(/[-+]/)[0].split('.').length;
+    let upper;
+    if (precision === 1 || (caret && base.major > 0)) {
+      upper = `${base.major + 1}.0.0`;
+    } else if (tilde || base.minor > 0 || precision === 2) {
+      upper = `${base.major}.${base.minor + 1}.0`;
+    } else {
+      upper = `0.0.${base.patch + 1}`;
+    }
     return compareVersions(version, raw) >= 0 && compareVersions(version, upper) < 0;
   }
 

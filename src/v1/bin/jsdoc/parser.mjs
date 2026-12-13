@@ -54,21 +54,25 @@ import { NAMED_TAGS } from './constants.mjs';
  * so a `/**` inside a string is never mistaken for a block.
  *
  * @param {string} source
+ * @param {(start: number, end: number) => void} [skip] Receives comment and literal spans.
  * @returns {Array<{ start: number, end: number }>}
  * @since — v1.30.3
  */
-export function findBlocks(source) {
+export function findBlocks(source, skip) {
   /** @type {Array<{ start: number, end: number }>} */
   const blocks = [];
   const length = source.length;
   let i = 0;
+  let previous = '';
 
   while (i < length) {
+    const start = i;
     const char = source[i];
     const next = source[i + 1];
 
     if (char === '/' && next === '/') {
       while (i < length && source[i] !== '\n') i += 1;
+      skip?.(start, i);
       continue;
     }
 
@@ -77,6 +81,7 @@ export function findBlocks(source) {
       const close = source.indexOf('*/', i + 2);
       const end = close === -1 ? length : close + 2;
       if (isDoc) blocks.push({ start: i, end });
+      skip?.(start, end);
       i = end;
       continue;
     }
@@ -95,9 +100,33 @@ export function findBlocks(source) {
         }
         i += 1;
       }
+      skip?.(start, Math.min(i, length));
+      previous = quote;
       continue;
     }
 
+    if (
+      char === '/' &&
+      (!previous ||
+        !/[\w$)\]]/.test(previous) ||
+        /^(return|throw|case|yield|await|typeof|void|delete|in|of)$/.test(previous))
+    ) {
+      const literal = /\/(?:\\[^\r\n]|\[(?:\\[^\r\n]|[^\]\\\r\n])*\]|[^/\\[\r\n])+\/[a-z]*/y;
+      literal.lastIndex = i;
+      if (literal.test(source)) {
+        i = literal.lastIndex;
+        skip?.(start, i);
+        previous = 'literal';
+        continue;
+      }
+    }
+
+    if (/[\w$]/.test(char)) {
+      while (i < length && /[\w$]/.test(source[i])) i += 1;
+      previous = source.slice(start, i);
+      continue;
+    }
+    if (!/\s/.test(char)) previous = char;
     i += 1;
   }
 
@@ -117,26 +146,29 @@ function blockLines(raw) {
 }
 
 /**
- * Splits `{ ... }` from the start of `text`, honouring nested braces.
+ * Finds the matching delimiter of a type or optional parameter, skipping quoted literals.
  *
  * @param {string} text
- * @returns {{ type: string, rest: string } | null}
+ * @param {string} open
+ * @param {string} close
+ * @returns {number | null} Index immediately after the closing delimiter.
  */
-function readType(text) {
-  const trimmed = text.trimStart();
-  if (!trimmed.startsWith('{')) return null;
-
-  let depth = 0;
-  for (let i = 0; i < trimmed.length; i += 1) {
-    if (trimmed[i] === '{') depth += 1;
-    else if (trimmed[i] === '}') {
+function readDelimited(text, open, close) {
+  if (!text.startsWith(open)) return null;
+  let depth = 1;
+  let quote = '';
+  for (let i = 1; i < text.length; i += 1) {
+    const char = text[i];
+    if (quote) {
+      if (char === '\\') i += 1;
+      else if (char === quote) quote = '';
+    } else if (char === '"' || char === "'" || char === '`') quote = char;
+    else if (char === open) depth += 1;
+    else if (char === close) {
       depth -= 1;
-      if (depth === 0) {
-        return { type: trimmed.slice(1, i).trim(), rest: trimmed.slice(i + 1).trim() };
-      }
+      if (!depth) return i + 1;
     }
   }
-
   return null;
 }
 
@@ -160,18 +192,18 @@ export function parseTag(text, line) {
   let rest = match[2].trim();
   let type = '';
 
-  const typed = readType(rest);
-  if (typed) {
-    type = typed.type;
-    rest = typed.rest;
+  const typeEnd = readDelimited(rest, '{', '}');
+  if (typeEnd) {
+    type = rest.slice(1, typeEnd - 1).trim();
+    rest = rest.slice(typeEnd).trim();
   }
 
   let name = '';
-  if (NAMED_TAGS.has(tag) && rest) {
-    const nameMatch = rest.match(/^(\[[^\]]*\]|[^\s-]+)\s*([\s\S]*)$/);
-    if (nameMatch) {
-      name = nameMatch[1];
-      rest = nameMatch[2].trim();
+  if (NAMED_TAGS.has(tag.toLowerCase()) && rest) {
+    const end = readDelimited(rest, '[', ']') ?? rest.match(/^[^\s-]+/)?.[0].length;
+    if (end) {
+      name = rest.slice(0, end);
+      rest = rest.slice(end).trim();
     }
   }
 
@@ -179,7 +211,7 @@ export function parseTag(text, line) {
     tag,
     type,
     name,
-    description: rest.replace(/^[\u2014\u2013-]\s*/, '').trim(),
+    description: rest.replace(/^(?:[\u2014\u2013]|-(?!\d))\s*/, '').trim(),
     raw,
     line,
   };

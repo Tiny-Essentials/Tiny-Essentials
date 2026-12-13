@@ -267,6 +267,7 @@ npx tiny-jsdoc src add --kind function --description 'TODO' --fix
 | `edit`      | ✅                | Only the selected blocks are rewritten.                     |
 | `remove`    | ✅                | Only the selected blocks are removed.                       |
 | `add`       | ✅                | Without `--line`, documents every declaration that matches. |
+| `edit`      | ✅                | `--description` rewrites the prose of every match.          |
 
 Because `coverage` and `templates` work on declarations instead of blocks, the filters
 that only make sense for a block (`--tag`, `--since`, `--text`, `--regex`, `--empty`,
@@ -303,6 +304,13 @@ npx tiny-jsdoc src edit --missing-tag since --remove-tag todo --fix
 npx tiny-jsdoc src/file.mjs add --line 42 \
   --description 'Does the thing.' \
   --add-tag 'since=1.31.0' --fix
+
+# Replace the description of every match, keeping the tags
+npx tiny-jsdoc src edit --kind function --no-description \
+  --description 'Explains what the function does.' --fix
+
+# Clear the description of a single block
+npx tiny-jsdoc src/file.mjs edit --line 42 --description '' --fix
 
 # Remove every block that matches
 npx tiny-jsdoc src remove --text 'obsolete' --fix

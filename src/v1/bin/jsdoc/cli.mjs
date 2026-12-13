@@ -11,7 +11,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { has, parseArgs, value, values } from './args.mjs';
+import { flagIndex, has, parseArgs, value, values } from './args.mjs';
 import { BETA, VERSION, VERSION_SUFFIX } from './constants.mjs';
 import { collectDeclarations, summarize } from './coverage.mjs';
 import { fixSource } from './describe.mjs';
@@ -25,7 +25,7 @@ import {
   nameOf,
   scopeOf,
 } from './filter.mjs';
-import { parseFile } from './parser.mjs';
+import { parseFile, parseTag } from './parser.mjs';
 import {
   createColors,
   formatMatches,
@@ -34,7 +34,13 @@ import {
   progressBar,
   toJson,
 } from './report.mjs';
-import { applyTagOperations, removeBlock, renderBlock } from './writer.mjs';
+import {
+  isTemplateUsed,
+  templateNames,
+  applyTagOperations,
+  removeBlock,
+  renderBlock,
+} from './writer.mjs';
 
 // Resolved on every call so a caller that replaces `console.log` (the test
 // suite, a wrapper, ...) still captures the output.
@@ -141,7 +147,8 @@ Mutation:
   --remove-tag <name>        Remove a tag (repeatable).
   --sort                     Sort the tags using the canonical order.
   --line <number>            Target a single block by its line.
-  --description <text>       Description used by \`add\` for the new block.
+  --description <text>       Description of the block. \`add\` writes it in the new
+                             block, \`edit\` replaces the one of every match.
 
 Other:
   --help, -h                 Show this message.
@@ -183,6 +190,14 @@ export function run(argv) {
       colors.yellow('beta') +
         colors.dim(` — tiny-jsdoc ${VERSION}${VERSION_SUFFIX}, the interface may change.`),
     );
+  }
+
+  // A numeric flag with a non-numeric value is a usage error, never a silent
+  // no-op: `--depth abc` must not behave like `--depth` was not given.
+  const numericError = validateNumericFlags(args);
+  if (numericError) {
+    console.error(numericError);
+    return 2;
   }
 
   const cwd = process.cwd();
@@ -341,11 +356,15 @@ function buildQuery(args, positionalText) {
   // JSDoc presence and description. `--has-jsdoc` and `--no-jsdoc` are the two
   // halves of the same question, so the last one wins instead of AND-ing to
   // nothing.
-  if (has(args, '--has-jsdoc')) query.hasJsdoc = true;
-  if (has(args, '--no-jsdoc')) query.hasJsdoc = false;
+  const withDoc = flagIndex(args, '--has-jsdoc');
+  const withoutDoc = flagIndex(args, '--no-jsdoc');
+  if (withDoc !== -1 || withoutDoc !== -1) query.hasJsdoc = withDoc > withoutDoc;
 
-  if (has(args, '--has-description')) query.hasDescription = true;
-  if (has(args, '--no-description')) query.hasDescription = false;
+  // `--has-description` and `--no-description` are the two halves of the same
+  // question, so the one that appears last on the command line wins.
+  const hasDesc = flagIndex(args, '--has-description');
+  const noDesc = flagIndex(args, '--no-description');
+  if (hasDesc !== -1 || noDesc !== -1) query.hasDescription = hasDesc > noDesc;
 
   const tagHasDescription = splitList(values(args, '--tag-has-description'));
   if (tagHasDescription.length > 0) query.tagHasDescription = tagHasDescription;
@@ -389,6 +408,29 @@ function splitList(entries) {
     .flatMap((entry) => entry.split(','))
     .map((entry) => entry.trim())
     .filter(Boolean);
+}
+
+/**
+ * Rejects a non-numeric value for a flag that only accepts a number.
+ *
+ * @param {import('./args.mjs').ParsedArgs} args
+ * @returns {string|null} An error message, or `null` when everything is valid.
+ * @since — v1.30.9
+ */
+function validateNumericFlags(args) {
+  for (const name of ['--depth', '--min-depth', '--max-depth', '--min-tags', '--max-tags']) {
+    const entry = value(args, name);
+    if (entry !== undefined && !/^\d+$/.test(entry)) {
+      return `${name} expects a non-negative integer, got "${entry}".`;
+    }
+  }
+
+  const line = value(args, '--line');
+  if (line !== undefined && !/^\d+$/.test(line)) {
+    return `--line expects a positive integer, got "${line}".`;
+  }
+
+  return null;
 }
 
 /**
@@ -498,7 +540,7 @@ function commandCoverage({ args, cwd, files, query, colors }) {
         })),
       }),
     );
-    return missing.length === 0 ? 0 : 1;
+    return has(args, '--check') && missing.length > 0 ? 1 : 0;
   }
 
   for (const { file, declaration } of missing) {
@@ -570,22 +612,8 @@ function commandTemplates({ args, cwd, parsed, query, colors }) {
     for (const block of file.blocks) {
       if (!selected.has(block)) continue;
 
-      const templates = block.tags.filter((tag) => tag.tag.toLowerCase() === 'template');
-      if (templates.length === 0) continue;
-
-      const names = new Set();
-      for (const tag of templates) {
-        for (const part of `${tag.name} ${tag.description}`.split(',')) {
-          const name = part.trim().split(/\s+/)[0];
-          if (name) names.add(name);
-        }
-      }
-
-      for (const name of names) {
-        const regex = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
-        const used = block.tags.some(
-          (tag) => tag.tag !== 'template' && regex.test(`${tag.type} ${tag.description}`),
-        );
+      for (const name of new Set(templateNames(block))) {
+        const used = isTemplateUsed(block, name);
         report.push({ file: file.file, line: block.startLine, name, used });
       }
     }
@@ -625,7 +653,18 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
   const description = value(args, '--description') || '';
   const tags = collectTagOperations(args);
   const dryRun = !has(args, '--fix');
-  const explicit = Number(value(args, '--line'));
+  const rawLine = value(args, '--line');
+
+  // `--line` must be a positive integer. A typo is a usage error, never a
+  // silent "document every match".
+  let explicit = 0;
+  if (rawLine !== undefined) {
+    if (!/^\d+$/.test(rawLine) || Number(rawLine) < 1) {
+      console.error(`--line expects a positive integer, got "${rawLine}".`);
+      return 2;
+    }
+    explicit = Number(rawLine);
+  }
 
   /** @type {Map<import('./parser.mjs').ParsedFile, number[]>} */
   const targets = new Map();
@@ -635,7 +674,26 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
   };
 
   if (explicit) {
-    for (const file of parsed) push(file, explicit);
+    // `--line` points at a declaration, so only the file that actually has that
+    // line is touched: a shorter sibling file is left alone.
+    for (const file of parsed) {
+      const rows = file.source.split(/\r?\n/);
+      if (explicit > rows.length) continue;
+      let previous = explicit - 1;
+      while (previous > 0 && /^\s*(?:\/\/.*)?$/.test(rows[previous - 1])) previous -= 1;
+      if (
+        file.blocks.some(
+          (block) =>
+            block.startLine <= explicit &&
+            block.endLine >= previous &&
+            (block.endLine >= explicit || /\*\/\s*$/.test(rows[previous - 1])),
+        )
+      ) {
+        console.error(`${display(cwd, file.file)}:${explicit} already has a JSDoc block.`);
+        return 1;
+      }
+      push(file, explicit);
+    }
   } else {
     // Without `--line` the query selects the declarations that still have no
     // block above them, so `add --kind function --fix` documents them all.
@@ -656,33 +714,25 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
   let changed = 0;
 
   for (const [file, lines] of targets) {
-    let source = file.source;
+    const eol = file.source.includes('\r\n') ? '\r\n' : '\n';
+    const rows = file.source.split(/\r?\n/);
     // Bottom-up, so the offsets of the lines that are still pending stay valid.
     const ordered = [...lines].sort((a, b) => b - a);
+    let touched = false;
 
     for (const line of ordered) {
-      const existing = file.blocks.find((block) => block.startLine === line);
-      if (existing) {
-        if (explicit) {
-          console.error(`${display(cwd, file.file)}:${line} already has a JSDoc block.`);
-          return 1;
-        }
-        continue;
-      }
-
-      const rows = source.split('\n');
       if (line < 1 || line > rows.length + 1) continue;
 
       const indent = (rows[line - 1] || '').match(/^[ \t]*/)[0];
       const block = renderBlock({ indent, description, tags });
-      rows.splice(line - 1, 0, block);
-      source = rows.join('\n');
+      rows.splice(line - 1, 0, ...block.split('\n'));
+      touched = true;
 
       log(`${dryRun ? 'would add' : 'added'} block at ${display(cwd, file.file)}:${line}`);
       changed += 1;
     }
 
-    if (!dryRun && changed > 0) writeFileSync(file.file, source);
+    if (!dryRun && touched) writeFileSync(file.file, rows.join(eol));
   }
 
   if (changed === 0) {
@@ -703,10 +753,11 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
   const matches = filterFiles(parsed, query);
   const operations = collectTagOperations(args);
   const sort = has(args, '--sort');
+  const description = value(args, '--description');
   const dryRun = !has(args, '--fix');
 
-  if (operations.length === 0 && !sort) {
-    console.error('Nothing to do. Use --set, --add-tag or --remove-tag.');
+  if (operations.length === 0 && !sort && description === undefined) {
+    console.error('Nothing to do. Use --set, --add-tag, --remove-tag or --description.');
     return 2;
   }
 
@@ -715,7 +766,7 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
 
   for (const { file, block } of matches) {
     const entry = byFile.get(file.file) || { source: file.source, edits: [] };
-    const text = applyTagOperations(block, operations, { sort });
+    const text = applyTagOperations(block, operations, { sort, description });
     entry.edits.push({ start: block.start, end: block.end, text });
     byFile.set(file.file, entry);
   }
@@ -845,16 +896,6 @@ function parseTagValue(entry) {
 
   if (!rest) return { tag };
 
-  const typeMatch = rest.match(/^\{([^}]*)\}\s*([\s\S]*)$/);
-  if (typeMatch) {
-    const [name, ...description] = typeMatch[2].trim().split(/\s+/);
-    return {
-      tag,
-      type: typeMatch[1].trim(),
-      name: name || '',
-      description: description.join(' '),
-    };
-  }
-
-  return { tag, description: rest };
+  const { type, name, description } = parseTag(`@${tag} ${rest}`, 0);
+  return { tag, type, name, description };
 }
