@@ -30,11 +30,10 @@ the root of the Tiny Essentials repository (see [`package.json`](./package.json)
 - [`tiny-check-exports`](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents) checks export targets after building.
   Use `npm run --silent check-exports -- --cwd . --json` to check Tiny Essentials. Parse stdout on exit 0 or 1.
   Check the manifest and result kinds before claiming coverage. On exit 2, read stderr.
-- [`tiny-sync-exports`](./docs/v1/bin/SyncExports.md) `[dir]`: expands `build/exports.json`
-  into `package.json#exports`, adding the alias that TypeScript `NodeNext` resolution needs
-  (`.js` for `require` + `import`, `.mjs` for `import` only, `.cjs` for `require` only).
-  Use `npm run sync-exports` (or `npm run check:sync-exports` to only
-  verify).
+- [`tiny-sync-exports`](./docs/v1/bin/SyncExports.md#workflow-for-ai-agents) combines the
+  `build/exports.json` tree and generates aliases. Preview with
+  `npm run --silent sync-exports -- --stdout`, then run `npm run check:sync-exports`
+  separately. Only run `npm run sync-exports` for requested updates. Review the diff and recheck.
 - [`tiny-check-since`](./docs/v1/bin/CheckSince.md) `[dir]`: reports or backfills the
   `@since` tag of every public symbol. Use `npm run check-since` (report)
   or `npm run check-since:fix` (backfill).
@@ -64,7 +63,7 @@ current directory.
 npx tiny-essentials-fork basics/array
 npx tiny-verify-hash ../clone/dist ./dist
 npx tiny-check-exports
-npx tiny-sync-exports
+npx tiny-sync-exports --stdout
 npx tiny-check-since --members
 npx tiny-jsdoc src coverage --check
 npx tiny-trace-usage src/index.mjs --function example1
@@ -73,7 +72,7 @@ npx tiny-trace-usage src/index.mjs --function example1
 node TinyFork.mjs basics/array
 npm run verify:hash -- ../clone/dist
 npm run check-exports
-npm run sync-exports
+npm run --silent sync-exports -- --stdout
 npm run check-since
 npm run jsdoc -- src coverage --check
 npm run trace-usage -- src/v1/bin/traceUsage/tracer.mjs -f trace

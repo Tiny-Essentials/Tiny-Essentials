@@ -90,7 +90,7 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 | Binary               | Source                            | Published as                   | In this repository       | Docs                                                                                  |
 | :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :------------------------------------------------------------------------------------ |
 | `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents) |
-| `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md)                          |
+| `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md#workflow-for-ai-agents)   |
 | `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)                            |
 | `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md)                      |
 | `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md)                          |
@@ -107,6 +107,12 @@ When using `tiny-check-exports`, follow the [AI workflow](./docs/v1/bin/CheckExp
 After building, run `npm run --silent check-exports -- --cwd . --json` from the repository root.
 Parse stdout on exit 0 or 1. On exit 2, inspect stderr. Verify `packageJson` and the result
 kinds before reporting coverage. An empty report checks no files.
+
+When using `tiny-sync-exports`, follow the [AI workflow](./docs/v1/bin/SyncExports.md#workflow-for-ai-agents).
+Preview with `npm run --silent sync-exports -- --stdout` and parse stdout only on exit 0.
+Run `npm run check:sync-exports` separately. Exit 1 means the manifest would change.
+On exit 2, inspect stderr. For reviews, stop before writing. For requested updates, edit
+the owning source map, preview again, run `npm run sync-exports`, inspect the diff and recheck.
 
 When using `tiny-trace-usage`, follow the [AI workflow](./docs/v1/bin/TraceUsage.md#workflow-for-ai-agents).
 Start with an explicit file and an exact top-level name. Use

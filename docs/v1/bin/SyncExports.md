@@ -1,19 +1,54 @@
 # Sync Exports (`tiny-sync-exports`)
 
-`tiny-sync-exports` expands the hand maintained `build/exports.json` into
-`package.json#exports`, adding an extensioned alias for every entry that declares `types`.
+`tiny-sync-exports` reads `build/exports.json` and its optional `$include` tree, generates
+aliases for eligible subpaths and replaces the entire `exports` field in an existing
+`package.json`. Running it without a mode flag can write to disk.
 
-```bash
-npx tiny-sync-exports                     # use the current directory
-npx tiny-sync-exports ./packages/api      # use another folder
-npx tiny-sync-exports --check             # fail when package.json is stale
-npx tiny-sync-exports --stdout            # print the expanded map
-npx tiny-sync-exports --source other.json # use another source file
-```
+## Workflow for AI agents
 
-The folder is optional and defaults to the current working directory, so the command behaves the
-same whether it runs from the repository root or from a sub folder. `--source` and `--package`
-are resolved relative to that folder.
+1. **Identify the package and the task.** Inspect pending changes, the manifest and the
+   source tree. For a review, use only the two read-only commands below. In a project
+   with `tiny-essentials` installed locally, replace `./packages/api` with the package
+   directory. Omitting it selects the current directory. The CLI does not search parents.
+
+   ```bash
+   npx tiny-sync-exports ./packages/api --stdout
+   npx tiny-sync-exports ./packages/api --check
+   ```
+
+   In the Tiny Essentials repository, use the [local scripts](#inside-the-tiny-essentials-repository)
+   instead. Keep the same directory, `--source` and `--package` selections across runs.
+   Relative option paths start at the selected directory.
+
+2. **Preview the map.** Capture stdout, stderr and the exit code separately. Parse
+   `--stdout` output as one JSON object only on exit 0. Compare it with the manifest’s
+   current `exports`. Check for unexpected removals, changed targets, exclusions and
+   aliases. An empty object would clear all existing entries. A preview skips reading
+   the manifest, even with `--package`. **Run the modes separately** because `--stdout`
+   takes precedence over `--check`.
+
+3. **Check synchronization.** With `--check`, exit 0 means the manifest already matches.
+   Exit 1 means it would change. The CLI serializes the entire manifest with two-space
+   indentation and a final newline, so formatting or key order alone can cause exit 1.
+   On exit 2, inspect stderr and resolve the input or I/O error. Treat unexpected
+   statuses or invalid preview output as inconclusive. For a review, stop here and
+   report the paths, status and differences.
+
+4. **Apply requested changes.** Edit the source map that owns each entry. Preview again
+   after edits. Preserve unrelated manifest changes and account for any exports that
+   exist only in the manifest before writing. When synchronization is requested and
+   the check reports a difference, run the write command once, then verify.
+
+   ```bash
+   npx tiny-sync-exports ./packages/api
+   git diff -- ./packages/api/package.json
+   npx tiny-sync-exports ./packages/api --check
+   ```
+
+5. **Report the result.** Confirm the intended manifest changed as expected and the
+   final check exited 0. Synchronization does not verify that exported files exist.
+   For target validation, build the package and follow the
+   [tiny-check-exports workflow](./CheckExports.md#workflow-for-ai-agents).
 
 ## Splitting exports across files
 
@@ -63,8 +98,9 @@ file stop the command with exit code 2 before writing.
 
 ## Which extension the alias receives
 
-The extension follows the runtime conditions the entry declares, so the alias never shadows a
-module of the other module system:
+An eligible entry has a string `types` target and at least one string `import` or
+`require` target directly on the same object. Nested conditions are not inspected.
+The following table counts only string targets.
 
 | Conditions              | Alias       | Example             |
 | :---------------------- | :---------- | :------------------ |
@@ -73,19 +109,15 @@ module of the other module system:
 | `require` (no `import`) | `<key>.cjs` | `./legacy/only.cjs` |
 
 An entry without `types`, without any runtime condition, or whose key already ends in `.js`,
-`.mjs` or `.cjs` is copied untouched. The same goes for the root (`.`) and for wildcards
-(`./css/*.css`).
+`.mjs` or `.cjs` is copied untouched. The same goes for the root (`.`) and for keys ending in `/` or containing `*`.
+An explicit alias, even one set to `null`, is preserved.
 
 ## Why the alias exists
 
-TypeScript with `moduleResolution: "NodeNext"` (and the bundlers that mimic it) rewrites
-`./foo.ts` to `./foo.js` in the emitted code, so a consumer ends up importing
-`tiny-essentials/basics/array.js`. A wildcard entry captures `array.js` verbatim and Node
-looks for `array.js.mjs`, which does not exist.
-
-The fix is to declare the `.js` key explicitly. Instead of writing both keys by hand for the
-whole package, the source of truth (`build/exports.json`) declares the entry once and this
-command emits the alias:
+A consumer may import `tiny-essentials/basics/array.js`. An export pattern mapping
+`./basics/*` to `./dist/v1/basics/*.mjs` would capture `array.js` and resolve to
+`array.js.mjs`. An explicit alias lets both spellings resolve to the same targets.
+For example, this source entry
 
 ```json
 {
@@ -123,12 +155,12 @@ becomes
 | `--package <file>` | `package.json` to update, relative to the folder. Default: `package.json`. |
 | `--stdout`         | Print the expanded exports instead of writing.                             |
 | `--check`          | Exit with code `1` when `package.json` is out of date.                     |
-| `--quiet`          | Only print errors.                                                         |
+| `--quiet`          | Suppress success messages. Preview JSON is still printed.                  |
 | `--no-color`       | Disable ANSI colors.                                                       |
 | `--help`, `-h`     | Show the help message.                                                     |
 | `--version`, `-v`  | Show the version of the command.                                           |
 
-Both JSON files must contain objects. When checking or updating a manifest, the source and
+Each source map and the manifest must be JSON objects. When checking or updating a manifest, the source and
 destination must refer to different files, including through links. Unknown options, extra
 directories and missing option values cause exit code 2 before any write. For a filename
 starting with a dash, use an explicit path such as `--source ./-exports.json` or the inline
@@ -136,19 +168,30 @@ form `--source=-exports.json`.
 
 ## Exit codes
 
-| Code | Meaning                                                      |
-| :--: | :----------------------------------------------------------- |
-| `0`  | `package.json` is up to date (or was updated).               |
-| `1`  | `package.json` is out of date and `--check` was used.        |
-| `2`  | The command could not run (missing file, invalid JSON, ...). |
+| Code | Meaning                                                               |
+| :--: | :-------------------------------------------------------------------- |
+| `0`  | The selected operation succeeded, including preview, help or version. |
+| `1`  | `package.json` is out of date and `--check` was used.                 |
+| `2`  | The command could not run (missing file, invalid JSON, ...).          |
 
 ## Inside the Tiny Essentials repository
 
+From the repository root, use the source scripts. The first two commands are read-only.
+Use `--silent` to keep npm banners out of the JSON stream.
+
 ```bash
-npm run sync-exports         # node src/v1/bin/syncExports.mjs .
-npm run check:sync-exports   # node src/v1/bin/syncExports.mjs . --check
+npm run --silent sync-exports -- --stdout
+npm run check:sync-exports
 ```
 
-`build/exports.json` is the source of truth: edit it, then run `npm run sync-exports` to
-rewrite `package.json#exports`. `npm run check:sync-exports` fails the build when the two are
-out of sync.
+For a requested update, edit `build/exports.json` or the relevant included file and
+review the preview before applying the change.
+
+```bash
+npm run sync-exports
+git diff -- package.json
+npm run check:sync-exports
+```
+
+These scripts already pass `.` as the directory. To inspect another package with the
+local source, use `node src/v1/bin/syncExports.mjs ./packages/api --stdout`.

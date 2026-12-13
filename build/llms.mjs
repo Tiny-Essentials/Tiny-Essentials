@@ -175,22 +175,21 @@ const CLI_METADATA = {
   },
   'tiny-sync-exports': {
     summary: 'Expand `build/exports.json` into `package.json#exports`, adding the aliases.',
-    usage: 'npx tiny-sync-exports [dir] [--check] [--stdout] [--quiet]',
+    usage:
+      'npx tiny-sync-exports [dir] [--source file] [--package file] [--stdout | --check] [--quiet]',
     description:
-      'Reads the hand maintained `build/exports.json` and emits an extra alias for every entry ' +
-      'that declares `types`. The extension follows the runtime conditions: `.js` for ' +
-      '`require` + `import`, `.mjs` for `import` only and `.cjs` for `require` only. ' +
-      'TypeScript with `moduleResolution: "NodeNext"` rewrites `./foo.ts` to `./foo.js`, so ' +
-      'the alias is what makes `pkg/basics/array.js` resolve. The folder defaults to the ' +
-      'current working directory.',
+      'Merges the `$include` tree and generates aliases for eligible typed subpaths. ' +
+      'Preview with `--stdout` and parse JSON only on exit 0. Run `--check` separately ' +
+      'because preview skips the manifest. Check exits 0 for a match and 1 for a difference ' +
+      'including formatting. On exit 2, inspect stderr.',
     audience:
-      'Useful in **any** project that publishes a `package.json#exports` map and wants the ' +
-      '`.js` specifier to resolve. Run it after editing the source map and commit the result.',
+      'For reviews, stop after preview and check. For requested updates, edit the source maps, ' +
+      'preview again, sync, inspect the manifest diff and rerun `--check`.',
     docs: 'docs/v1/bin/SyncExports.md',
     examples: [
-      { comment: 'Rewrite the current project', command: 'npx tiny-sync-exports' },
-      { comment: 'Fail when the file is stale', command: 'npx tiny-sync-exports --check' },
-      { comment: 'Print the expanded map', command: 'npx tiny-sync-exports --stdout' },
+      { comment: 'Preview the expanded map', command: 'npx tiny-sync-exports --stdout' },
+      { comment: 'Check the manifest separately', command: 'npx tiny-sync-exports --check' },
+      { comment: 'Apply a requested update', command: 'npx tiny-sync-exports' },
     ],
   },
   'tiny-check-since': {
