@@ -57,7 +57,7 @@ scoped round trip is safe:
 
 ```bash
 npx tiny-remove-since src --in Widget   # wipe the tags of one class
-npm run check-since:fix                 # and rebuild them from git
+npx tiny-check-since src --members --in Widget --fix  # rebuild them from git
 ```
 
 > **`tiny-remove-since` always looks inside classes.** Unlike
@@ -71,7 +71,7 @@ npm run check-since:fix                 # and rebuild them from git
 | `0`  | Every tag was removed (or there was nothing to remove). |
 | `2`  | The command could not run (unreadable file, ...).       |
 
-## In this repository
+## Inside the Tiny Essentials repository
 
 ```bash
 npm run remove-since   # node src/v1/bin/removeSince.mjs src

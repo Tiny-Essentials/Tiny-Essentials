@@ -15,8 +15,7 @@ npx tiny-check-since <dir> --fix --dry-run # show what --fix would change
 npx tiny-check-since <dir> --members       # also check class methods and accessors
 ```
 
-The folder defaults to the current working directory, so the command works in any project, not
-only inside this repository.
+In any project, the command defaults to the current working directory.
 
 ## How the version is resolved
 
@@ -103,7 +102,7 @@ declaration to force the check.
 | `1`  | At least one symbol is missing `@since` (report mode only).                 |
 | `2`  | The command could not run (not a git checkout, unreadable file, ...).       |
 
-## In this repository
+## Inside the Tiny Essentials repository
 
 ```bash
 npm run check-since       # node src/v1/bin/checkSince.mjs src --members

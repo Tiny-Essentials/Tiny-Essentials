@@ -50,7 +50,7 @@ npx tiny-verify-hash <referenceDir> <targetDir> [options]
 | `missing-in-dist`      | Only the reference contains this file.     |
 | `missing-in-reference` | Only the target contains this file.        |
 
-## In this repository
+## Inside the Tiny Essentials repository
 
 The npm script runs the compiled CLI and appends `dist` as the target. Pass only the
 reference directory and options. Build first if the goal is to verify a fresh local build.

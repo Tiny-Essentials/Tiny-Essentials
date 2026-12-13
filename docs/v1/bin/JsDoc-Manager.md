@@ -17,8 +17,8 @@ npx tiny-jsdoc src search 'cache'       # free text search
 ## Workflow for AI agents
 
 Use the project's installed `tiny-jsdoc` binary. The examples use `npx` from a project
-with `tiny-essentials` installed. Inside Tiny Essentials, use `npm run jsdoc --` instead.
-For machine-readable output in this repository, use `npm run --silent jsdoc --` so npm
+with `tiny-essentials` installed. From the root of the Tiny Essentials repository, use
+`npm run jsdoc --`. For machine-readable output, use `npm run --silent jsdoc --` so npm
 does not prepend its script banner. Parse stdout only. The beta notice goes to stderr.
 
 1. **Read the source first.** Identify the declaration, its contract and any existing
@@ -53,7 +53,7 @@ git diff -- src/math.mjs
 Priority moves all listed groups ahead of unlisted tags. To keep other positions
 fixed, inspect the indexes and use `--swap` instead. Never replay a swap to verify it.
 
-Follow the repository's release policy. In Tiny Essentials, use `npm run check-since`
+Follow the repository's release policy. In the Tiny Essentials repository, use `npm run check-since`
 and `npm run check-since:fix` for release provenance. Never assign a version with
 `tiny-jsdoc edit` or the JavaScript API.
 
@@ -444,8 +444,7 @@ npx tiny-jsdoc src describe           # show what would move
 npx tiny-jsdoc src describe --fix     # write the changes
 ```
 
-It is part of `npm run prettier`, so a misplaced description is fixed by the same command
-that formats the code.
+In the Tiny Essentials repository, `npm run prettier` also fixes misplaced descriptions.
 
 ## Coverage
 
@@ -506,8 +505,8 @@ and proposed positions. Only `list` and `search` support `--markdown`.
 ## Programmatic API
 
 The command is a thin layer on top of a small, dependency-free API. The package exposes it as
-`tiny-essentials/bin/jsdoc` (see `package.json#exports`); inside this repository the same module
-is `src/v1/bin/jsdoc/index.mjs`:
+`tiny-essentials/bin/jsdoc`. The source file in the Tiny Essentials repository is
+`src/v1/bin/jsdoc/index.mjs`.
 
 ```js
 import { JsdocManager, load, parseSource } from 'tiny-essentials/bin/jsdoc';

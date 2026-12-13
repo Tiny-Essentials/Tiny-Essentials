@@ -103,7 +103,7 @@ for reason codes.
 
 `--help` and `--version` also return 0 and bypass validation. Omit them from JSON checks.
 
-## In this repository
+## Inside the Tiny Essentials repository
 
 `npm test` includes `npm run check-exports`. If a check fails after building, inspect
 `build/exports.json` and the emitted files. Use `npm run check:sync-exports` to detect

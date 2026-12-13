@@ -90,7 +90,7 @@ becomes
 | `1`  | `package.json` is out of date and `--check` was used.        |
 | `2`  | The command could not run (missing file, invalid JSON, ...). |
 
-## In this repository
+## Inside the Tiny Essentials repository
 
 ```bash
 npm run sync-exports         # node src/v1/bin/syncExports.mjs .

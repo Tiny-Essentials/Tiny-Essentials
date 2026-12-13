@@ -2,7 +2,8 @@
 
 `tiny-edit` inspects files, previews text edits and applies changes from the command line.
 Use `tiny-edit` on PATH or `npx tiny-edit` with Tiny Essentials installed locally.
-In this repository use `npm run edit -- <command> ...`. For JSON use
+From the root of the Tiny Essentials repository, use `npm run edit -- <command> ...`.
+For JSON, use
 `npm run --silent edit -- <command> ... --json` and capture stderr separately.
 
 ## Workflow for AI agents
