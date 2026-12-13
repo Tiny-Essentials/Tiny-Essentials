@@ -1,5 +1,4 @@
 {
-
   "./libs/fs/TinyFSCore": {
     "types": "./dist/v1/libs/fs/index.d.mts",
     "require": "./dist/v1/libs/fs/index.cjs",

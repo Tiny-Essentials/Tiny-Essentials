@@ -1,5 +1,4 @@
 {
-
   "./libs/html/TinyHtmlElems": {
     "types": "./dist/v1/libs/html/TinyHtml/index.d.mts",
     "require": "./dist/v1/libs/html/TinyHtml/index.cjs",
