@@ -46,11 +46,12 @@ tiny-jsdoc src                 # no command: `list` is used
 | `add`           | Adds a block above a declaration.                         |
 | `edit`          | Adds, sets or removes tags.                               |
 | `remove`        | Removes the matching blocks.                              |
+| `order`         | Inspects and reorders tags within each block.             |
 | `tags`          | Counts how many times each tag is used.                   |
 | `templates`     | Reports `@template` parameters that no type uses.         |
 | `describe`      | Moves a description written below the first tag above it. |
 
-`list`, `search`, `edit`, `remove` and `tags` accept the same selection flags, so a query can be
+`list`, `search`, `edit`, `remove`, `order` and `tags` accept the same selection flags, so a query can be
 built once and reused. `coverage` and `templates` inspect the whole tree instead.
 
 ## Selecting blocks
@@ -261,6 +262,7 @@ npx tiny-jsdoc src add --kind function --description 'TODO' --fix
 | :---------- | :---------------- | :---------------------------------------------------------- |
 | `list`      | ✅                | The reference implementation.                               |
 | `search`    | ✅                | `list` with a positional `--text`.                          |
+| `order`     | ✅                | Each selected block has its own indexes.                    |
 | `tags`      | ✅                | Counts the tags of the selected blocks.                     |
 | `coverage`  | ✅                | The summary is computed over the selection.                 |
 | `templates` | ✅                | Only the selected blocks are inspected.                     |
@@ -285,6 +287,80 @@ npx tiny-jsdoc src list --since '~1.20.0'         # patch releases of 1.20.x
 npx tiny-jsdoc src list --since '>=1.0.0 <2.0.0'  # intersection
 npx tiny-jsdoc src list --since '1.0.0 || 2.0.0'  # union
 ```
+
+## Managing tag order
+
+Use `order` to inspect the tags of each selected block. **Indexes start at zero**
+and restart in every block. The line beside each tag is its one-based source line.
+Use `--line` to select a block or `--name` to select a declaration.
+
+```bash
+npx tiny-jsdoc src/math.mjs order --name sum
+```
+
+```text
+src/math.mjs:8
+  [0] line 10  @returns {number} Total.
+  [1] line 11  @param {number} left - First value.
+  [2] line 12  @param {number} right - Second value.
+```
+
+Choose one operation per invocation. Each example starts with the order above.
+
+| Option                     | Resulting indexes | Effect                                                               |
+| :------------------------- | :---------------- | :------------------------------------------------------------------- |
+| `--swap 1,2`               | `[0,2,1]`         | Exchange the two parameters.                                         |
+| `--move 0,2`               | `[1,2,0]`         | Move the return tag to final index 2.                                |
+| `--permutation 2,1,0`      | `[2,1,0]`         | Specify every original index exactly once.                           |
+| `--priority param,returns` | `[1,2,0]`         | Rank names in the given order. Repeated tags stay in relative order. |
+| `--sort`                   | `[1,2,0]`         | Apply the built-in tag order.                                        |
+
+Priority names are case-insensitive and accept an optional `@`. Unlisted tags
+follow the named groups in their original relative order. The writer moves
+continuation lines with each tag and preserves the description, blank separators,
+indentation and line endings. A block without tags has an empty order.
+
+```bash
+# Preview the new order, then write it
+npx tiny-jsdoc src/math.mjs order --line 8 --move 0,2
+npx tiny-jsdoc src/math.mjs order --line 8 --move 0,2 --fix
+
+# Inspect a batch or enforce a stable order in CI
+npx tiny-jsdoc src order --min-tags 2 --json
+npx tiny-jsdoc src order --priority template,param,returns --check
+npx tiny-jsdoc src order --sort --fix
+```
+
+The JSON array contains one record per block. Each record includes `file`, `line`,
+`current` (entries with `index`, `line`, `tag`, `name` and `text`), `order` (original
+indexes in target order) and `changed`. Even with `--fix`, `current` describes the input.
+
+An invalid index in any match cancels the operation before any file is written
+and exits with code 2. Narrow mixed selections with `--min-tags` or `--max-tags`.
+`--check` exits with code 1 if a change is needed and 0 otherwise. It defaults
+to canonical order. Use `--priority` or `--sort` for repeatable checks because
+a swap or move acts on the positions present at each run.
+
+### JavaScript API
+
+```js
+import { load, sortTags } from 'tiny-essentials/bin/jsdoc';
+
+const manager = await load(['src/math.mjs']);
+const query = { name: 'sum' };
+const order = { op: 'move', indexes: [0, 2] };
+for (const { block } of manager.query(query)) {
+  console.table(block.tags.map(({ tag, name, line }, index) => ({ index, tag, name, line })));
+  console.log(sortTags(block.tags, order).map((tag) => tag.raw));
+}
+manager.edit(query, [], { order });
+await manager.save();
+```
+
+Use `op: 'swap'`, `'move'` or `'permutation'` with `indexes`, or pass a priority
+array such as `{ order: ['param', 'returns'] }` to `edit` or `applyTagOperations`.
+If you also add or remove tags, indexes refer to the list after those edits.
+Use an empty operation list for a formatting-preserving reorder.
 
 ## Adding and editing
 

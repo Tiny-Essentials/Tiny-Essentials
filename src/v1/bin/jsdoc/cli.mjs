@@ -39,6 +39,8 @@ import {
   templateNames,
   applyTagOperations,
   removeBlock,
+  replaceBlock,
+  sortTags,
   renderBlock,
 } from './writer.mjs';
 
@@ -65,6 +67,7 @@ const COMMANDS = new Set([
   'edit',
   'remove',
   'tags',
+  'order',
   'templates',
   'describe',
 ]);
@@ -82,6 +85,7 @@ Commands:
   add                        Add a JSDoc block above a declaration.
   edit                       Edit the tags of the matching blocks.
   remove                     Remove the matching blocks.
+  order                      Show indexed tags or preview a new order per block.
   tags                       List every tag and how many times it is used.
   templates                  Report the @template usage and problems.
   describe                   Move a description written below the first tag above it.
@@ -139,6 +143,14 @@ Output:
   --markdown                 Markdown output.
   --quiet                    Only print errors.
   --no-color                 Disable ANSI colors.
+
+Tag order (order command, zero-based indexes):
+  --swap 0,2                 Exchange two tags.
+  --move 2,0                 Move a tag to its final index.
+  --permutation 2,0,1        List all original indexes in the desired order.
+  --priority param,returns   Put named tags first, preserving ties.
+  --check                    Exit 1 if order differs (canonical by default).
+  Use --sort for canonical order and --fix to apply one operation.
 
 Mutation:
   --fix                      Write the changes (default is a dry run).
@@ -221,6 +233,8 @@ export function run(argv) {
         return commandList({ args, cwd, parsed, query, colors });
       case 'coverage':
         return commandCoverage({ args, cwd, files, query, colors });
+      case 'order':
+        return commandOrder({ args, cwd, parsed, query, colors });
       case 'tags':
         return commandTags({ args, cwd, parsed, query, colors });
       case 'templates':
@@ -245,11 +259,12 @@ export function run(argv) {
   // explicit `--json` still wins, because it is a machine readable request.
   if (!has(args, '--quiet') || has(args, '--json')) return dispatch();
 
+  const previousLog = log;
   log = () => {};
   try {
     return dispatch();
   } finally {
-    log = console.log;
+    log = previousLog;
   }
 }
 
@@ -742,6 +757,113 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
 
   if (dryRun) log(colors.dim('\nDry run. Re-run with --fix to write the changes.'));
   return 0;
+}
+
+/**
+ * Inspect or reorder matched blocks. Validate the entire selection before writing.
+ * @param {CommandContext} context
+ * @returns {number}
+ */
+function commandOrder({ args, cwd, parsed, query }) {
+  const modes = ['--swap', '--move', '--permutation', '--priority', '--sort'].filter(
+    (key) => has(args, key) || args.values.has(key),
+  );
+  const [mode] = modes;
+  const fix = has(args, '--fix');
+  const check = has(args, '--check');
+  if (
+    modes.length > 1 ||
+    (mode && values(args, mode).length > 1) ||
+    (fix && (!mode || check || has(args, '--dry-run')))
+  ) {
+    console.error(
+      'Choose one order operation. --fix requires an operation and cannot be combined with --check or --dry-run.',
+    );
+    return 2;
+  }
+
+  /** @type {import('./writer.mjs').EditOptions} */
+  const options = {};
+  if (mode === '--sort' || (!mode && check)) options.sort = true;
+  else if (mode) {
+    const parts = (value(args, mode) ?? '').split(',').map((part) => part.trim());
+    if (mode === '--priority') {
+      const names = parts.map((part) => part.replace(/^@/, '').toLowerCase());
+      if (names.some((name) => !/^[\w$-]+$/.test(name)) || new Set(names).size !== names.length) {
+        console.error('--priority expects distinct comma-separated tag names.');
+        return 2;
+      }
+      options.order = names;
+    } else {
+      if (
+        parts.some((part) => !/^\d+$/.test(part)) ||
+        (mode !== '--permutation' && parts.length !== 2)
+      ) {
+        console.error(`${mode} expects comma-separated zero-based indexes.`);
+        return 2;
+      }
+      const op = mode === '--swap' ? 'swap' : mode === '--move' ? 'move' : 'permutation';
+      options.order = { op, indexes: parts.map(Number) };
+    }
+  }
+
+  const reports = [];
+  const edits = new Map();
+  for (const { file, block } of filterFiles(parsed, query)) {
+    const current = block.tags.map((tag, index) => ({
+      index,
+      line: tag.line,
+      tag: tag.tag,
+      name: tag.name,
+      text: tag.raw.trimEnd(),
+    }));
+    let ordered = block.tags;
+    let text = block.raw;
+    if (mode || check) {
+      try {
+        ordered = sortTags(block.tags, options.order);
+        text = applyTagOperations(block, [], options);
+      } catch (error) {
+        console.error(`${location(cwd, file.file, block.startLine)}: ${error.message}`);
+        return 2;
+      }
+    }
+    const positions = new Map(block.tags.map((tag, index) => [tag, index]));
+    const order = ordered.map((tag) => positions.get(tag));
+    const changed = text !== block.raw;
+    reports.push({ file: display(cwd, file.file), line: block.startLine, current, order, changed });
+    if (changed) {
+      if (!edits.has(file)) edits.set(file, []);
+      edits.get(file).push({ block, text });
+    }
+  }
+
+  if (fix) {
+    for (const [file, changes] of edits) {
+      let output = file.source;
+      for (const { block, text } of changes.sort((a, b) => b.block.start - a.block.start)) {
+        output = replaceBlock(output, block, text);
+      }
+      writeFileSync(file.file, output);
+    }
+  }
+  if (has(args, '--json')) log(toJson(reports));
+  else {
+    for (const report of reports) {
+      log(`${report.file}:${report.line}`);
+      if (!report.current.length) log('  (no tags)');
+      for (const entry of report.current) {
+        log(`  [${entry.index}] line ${entry.line}  ${entry.text.split('\n')[0]}`);
+      }
+      if (mode || check)
+        log(
+          `  ${report.changed ? (fix ? 'applied' : 'proposed') : 'unchanged'}: [${report.order.join(', ')}]`,
+        );
+    }
+    if (!reports.length) log('No JSDoc block matched.');
+    if (!fix && !check && mode) log('Dry run. Re-run with --fix to write the changes.');
+  }
+  return check && edits.size ? 1 : 0;
 }
 
 /**

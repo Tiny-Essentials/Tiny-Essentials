@@ -86,21 +86,56 @@ function renderAt(block, description, tags) {
 }
 
 /**
+ * Zero-based positions in the original block. A move targets the final index.
+ * @typedef {Object} IndexOrder
+ * @property {'swap'|'move'|'permutation'} op
+ * @property {number[]} indexes Two positions, or every position exactly once for a permutation.
+ */
+
+/**
+ * @typedef {Object} EditOptions
+ * @property {boolean} [sort] Use the canonical order.
+ * @property {string[]|IndexOrder} [order] Priority names or an index operation.
+ * @property {string} [description] Replacement prose.
+ */
+
+/**
  * Sorts tags using the canonical order, keeping unknown tags at the end in the
  * order they were declared.
  *
  * @param {import('./parser.mjs').JsdocTag[]} tags
- * @param {string[]} [order]
+ * @param {string[]|IndexOrder} [order] Priority names or an explicit index operation.
  * @returns {import('./parser.mjs').JsdocTag[]}
  * @since — v1.30.3
  */
 export function sortTags(tags, order = DEFAULT_TAG_ORDER) {
-  const rank = new Map(order.map((name, index) => [name, index]));
-  return [...tags].sort((a, b) => {
-    const left = rank.has(a.tag) ? rank.get(a.tag) : order.length;
-    const right = rank.has(b.tag) ? rank.get(b.tag) : order.length;
-    return left - right;
-  });
+  if ('op' in order) {
+    const { op, indexes } = order;
+    const expected = op === 'permutation' ? tags.length : 2;
+    if (
+      indexes.length !== expected ||
+      indexes.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= tags.length)
+    ) {
+      throw new RangeError(`${op} requires ${expected} valid indexes for ${tags.length} tags.`);
+    }
+    if (op === 'permutation') {
+      if (new Set(indexes).size !== tags.length)
+        throw new RangeError('Each index must occur exactly once.');
+      return indexes.map((i) => tags[i]);
+    }
+    const result = [...tags];
+    const [from, to] = indexes;
+    if (op === 'swap') [result[from], result[to]] = [result[to], result[from]];
+    else if (op === 'move') result.splice(to, 0, ...result.splice(from, 1));
+    else throw new RangeError('Unknown tag order operation.');
+    return result;
+  }
+  const rank = new Map(order.map((name, index) => [name.toLowerCase(), index]));
+  return [...tags].sort(
+    (a, b) =>
+      (rank.get(a.tag.toLowerCase()) ?? order.length) -
+      (rank.get(b.tag.toLowerCase()) ?? order.length),
+  );
 }
 
 /**
@@ -201,6 +236,37 @@ export function setDescription(block, description) {
 }
 
 /**
+ * Move the original text from each @ through its continuation lines. Keep
+ * delimiters, indentation, blank separators and the description in place.
+ * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {import('./parser.mjs').JsdocTag[]} ordered
+ * @returns {string}
+ */
+function reorderBlock(block, ordered) {
+  const { raw, tags } = block;
+  if (ordered.every((tag, i) => tag === tags[i])) return raw;
+  const lines = raw.split('\n');
+  const offsets = [0];
+  for (const line of lines) offsets.push(offsets.at(-1) + line.length + 1);
+  const spans = tags.map((tag, i) => {
+    const first = tag.line - block.startLine;
+    let last = i + 1 < tags.length ? tags[i + 1].line - block.startLine - 1 : lines.length - 1;
+    while (last > first && /^\s*(?:\*\/?\s*)?$/.test(lines[last])) last -= 1;
+    const start = offsets[first] + lines[first].indexOf('@');
+    const end = offsets[last] + lines[last].replace(/\*\/$/, '').trimEnd().length;
+    return { start, end };
+  });
+  const text = new Map(tags.map((tag, i) => [tag, raw.slice(spans[i].start, spans[i].end)]));
+  let cursor = 0;
+  const parts = [];
+  for (const [i, span] of spans.entries()) {
+    parts.push(raw.slice(cursor, span.start), text.get(ordered[i]));
+    cursor = span.end;
+  }
+  return parts.join('') + raw.slice(cursor);
+}
+
+/**
  * Applies a set of tag operations to a block and returns the new block text.
  *
  * Supported operations:
@@ -212,14 +278,18 @@ export function setDescription(block, description) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {TagOperation[]} operations
- * @param {{ sort?: boolean, description?: string }} [options]
+ * @param {EditOptions} [options]
  * @returns {string}
  * @since — v1.30.3
  */
 export function applyTagOperations(block, operations, options = {}) {
+  const sorting = options.sort || options.order !== undefined;
+  if (sorting && operations.length === 0 && options.description === undefined) {
+    return reorderBlock(block, sortTags(block.tags, options.order));
+  }
   // A description-only edit is surgical: the tags are copied byte for byte, so
   // a `- ` after `@param` or a `— ` after `@since` survives untouched.
-  if (options.description !== undefined && operations.length === 0 && !options.sort) {
+  if (options.description !== undefined && operations.length === 0 && !sorting) {
     return setDescription(block, options.description);
   }
 
@@ -258,7 +328,7 @@ export function applyTagOperations(block, operations, options = {}) {
     }
   }
 
-  if (options.sort) tags = sortTags(tags);
+  if (sorting) tags = sortTags(tags, options.order);
 
   const description = options.description === undefined ? block.description : options.description;
 

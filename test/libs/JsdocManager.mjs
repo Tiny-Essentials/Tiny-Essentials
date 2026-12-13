@@ -1933,6 +1933,132 @@ export default async function runTests() {
       1,
       'JSON coverage with --check fails on missing documentation',
     );
+
+    section('tag order', '🔢');
+    const orderRows = [
+      '  /** Summary.',
+      '   * @returns {string} - Result.',
+      '   *',
+      '   * @param {string} first - First.',
+      '   * @example',
+      '   *   run("first",',
+      '   *       "second");',
+      '   * @param {string} second - Second.',
+      '   */',
+      '  function run(first, second) {}',
+      '',
+    ];
+    const orderSource = orderRows.join('\r\n');
+    const orderPath = makeFile('order.mjs', orderSource);
+    t.equal(runCaptured([orderPath, 'order', '--quiet']).stdout, '', 'quiet order emits no report');
+    t.match(
+      runCaptured([orderPath, 'order', '--json']).stdout,
+      /"current"/,
+      'quiet does not capture later order output',
+    );
+    const orderCli = (...args) => cli([orderPath, 'order', ...args], dir);
+    const orderPreview = (...args) => JSON.parse(orderCli(...args, '--json').stdout)[0];
+    t.match(
+      orderCli().stdout,
+      /\[3\] line 8  @param \{string\} second/,
+      'order displays zero-based indexes and names',
+    );
+    t.deepEqual(
+      orderPreview().current.map(({ index, line, tag }) => [index, line, tag]),
+      [
+        [0, 2, 'returns'],
+        [1, 4, 'param'],
+        [2, 5, 'example'],
+        [3, 8, 'param'],
+      ],
+      'order JSON distinguishes repeated tags',
+    );
+    t.deepEqual(
+      orderPreview('--swap', '1,3').order,
+      [0, 3, 2, 1],
+      'swap repeated parameters by index',
+    );
+    t.deepEqual(
+      orderPreview('--move', '0,2').order,
+      [1, 2, 0, 3],
+      'move uses the final destination index',
+    );
+    t.deepEqual(
+      orderPreview('--priority', '@example,param').order,
+      [2, 1, 3, 0],
+      'priority preserves ties',
+    );
+    t.deepEqual(orderPreview('--sort').order, [1, 3, 0, 2], 'canonical order is stable');
+    t.equal(orderCli('--check').code, 1, 'check detects order drift');
+    t.equal(read(orderPath), orderSource, 'previews and check leave bytes intact');
+    for (const flags of [
+      ['--swap', '-1,0'],
+      ['--move', '1,9'],
+      ['--permutation', '0,0,2,3'],
+      ['--permutation', '1,2'],
+      ['--swap', '0,2', '--sort'],
+      ['--move'],
+      ['--priority', 'param,param'],
+      ['--check', '--sort'],
+    ]) {
+      t.equal(orderCli(...flags, '--fix').code, 2, 'reject invalid order ' + flags.join(' '));
+    }
+    t.equal(read(orderPath), orderSource, 'invalid operations do not write');
+    const shorter = makeFile('shorter.mjs', '/** @example one */\nconst one = 1;\n');
+    t.equal(
+      cli([orderPath, shorter, 'order', '--swap', '0,1', '--fix'], dir).code,
+      2,
+      'all selected blocks must accept an index operation',
+    );
+    t.equal(read(orderPath), orderSource, 'failed batch leaves earlier files untouched');
+    const expectedOrder = [0, 4, 5, 6, 2, 7, 3, 1, 8, 9, 10].map((i) => orderRows[i]).join('\r\n');
+    t.equal(orderCli('--permutation', '2,3,1,0', '--fix').code, 0, 'apply a full permutation');
+    t.equal(
+      read(orderPath),
+      expectedOrder,
+      'move continuation lines and preserve prose, blank separators, CRLF and indentation',
+    );
+    t.equal(orderCli('--sort', '--fix').code, 0, 'write canonical order');
+    t.equal(orderCli('--check').code, 0, 'canonical order is idempotent');
+    const orderManager = await load([orderPath]);
+    orderManager.edit({}, [], { order: { op: 'move', indexes: [3, 0] } });
+    t.equal(
+      orderManager.source(orderPath),
+      expectedOrder,
+      'API moves the example with its continuation lines',
+    );
+    t.equal(read(orderPath) === expectedOrder, false, 'API waits for save');
+    const inlineOrder = '/** @returns {number} Count.\n * @param {number} n - Input. */';
+    const inlineParsed = parseSource(inlineOrder).blocks[0];
+    t.equal(
+      applyTagOperations(inlineParsed, [], { order: ['param'] }),
+      '/** @param {number} n - Input.\n * @returns {number} Count. */',
+      'tags on delimiter lines keep delimiters in place',
+    );
+    const pairs = makeFile(
+      'pairs.mjs',
+      inlineOrder + '\nfunction a(n) {}\n' + inlineOrder + '\nfunction b(n) {}\n',
+    );
+    t.equal(
+      cli([pairs, 'order', '--name', 'b', '--swap', '0,1', '--fix'], dir).code,
+      0,
+      'swap only selected blocks',
+    );
+    t.deepEqual(
+      parseSource(read(pairs)).blocks.map((block) => block.tags[0].tag),
+      ['returns', 'param'],
+      'filter leaves the first block untouched',
+    );
+    t.equal(
+      cli([pairs, 'order', '--priority', 'returns', '--fix'], dir).code,
+      0,
+      'apply priority across a file',
+    );
+    t.deepEqual(
+      parseSource(read(pairs)).blocks.map((block) => block.tags[0].tag),
+      ['returns', 'returns'],
+      'custom priority applied',
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -213,7 +213,7 @@ export class JsdocManager {
    *
    * @param {Query} query
    * @param {import('./writer.mjs').TagOperation[]} operations
-   * @param {{ sort?: boolean }} [options]
+   * @param {import('./writer.mjs').EditOptions} [options]
    * @returns {number} Number of blocks changed.
    * @since — v1.30.3
    */
