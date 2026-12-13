@@ -65,6 +65,7 @@ const PUNCTUATORS = [
  * @property {'ident' | 'number' | 'string' | 'template' | 'punct'} type
  * @property {string} value For strings this is the unquoted content, for
  *   templates the raw literal, for everything else the source text.
+ * @property {Token[][]} [expressions] Tokenized template substitutions.
  * @property {number} start Absolute offset of the first character.
  * @property {number} end Absolute offset just past the last character.
  */
@@ -97,9 +98,10 @@ function isRegexStart(source, index) {
  *
  * @param {string} source
  * @param {number} start
+ * @param {Token[][]} [expressions] Substitutions to collect.
  * @returns {number}
  */
-function skipTemplate(source, start) {
+function skipTemplate(source, start, expressions) {
   const length = source.length;
   let cursor = start + 1;
 
@@ -114,7 +116,9 @@ function skipTemplate(source, start) {
     if (char === '`') return cursor + 1;
 
     if (char === '$' && source[cursor + 1] === '{') {
-      cursor = skipExpression(source, cursor + 2);
+      const begin = cursor + 2;
+      cursor = skipExpression(source, begin);
+      expressions?.push(tokenize(source.slice(begin, cursor - 1)));
       continue;
     }
 
@@ -267,8 +271,9 @@ export function tokenize(source) {
 
     if (char === '`') {
       const start = i;
-      i = skipTemplate(source, i);
-      tokens.push({ type: 'template', value: source.slice(start, i), start, end: i });
+      const expressions = [];
+      i = skipTemplate(source, i, expressions);
+      tokens.push({ type: 'template', expressions, value: source.slice(start, i), start, end: i });
       continue;
     }
 

@@ -95,4 +95,15 @@ declarations and the `import` / `export ... from` statements, and then follows t
 - **import** — an identifier used by the body that was bound by an `import` statement, which pulls
   the target module into the graph.
 
-Every visited module is parsed once, so a diamond dependency is reported a single time.
+Each requested name must exist in at least one entry file. The command reports missing names
+with exit code `1` before printing the graph. Output filters apply after name resolution.
+`--quiet` suppresses JSON output too, and `--no-ranges` also applies to source headings.
+
+The tracer follows local helpers recursively and merges requests for different exports of the
+same module. Cycles terminate when no new names are requested. A shared module appears once.
+For namespace imports, a static access such as `api.read()` selects the named member. Passing
+the namespace itself or indexing it dynamically can include the entire target module.
+
+The token-based analysis recognizes template substitutions, simple function and arrow parameters,
+and comma-separated variable names. Nested scopes and destructuring can still produce imprecise
+results.

@@ -48,6 +48,7 @@ import { computeLineStarts, lineOfOffset, tokenize } from './lexer.mjs';
  *   belongs to the declaration (the JSDoc included, when present).
  * @property {number} endOffset Absolute offset just past the last character.
  * @property {string[]} identifiers Every identifier referenced by the body.
+ * @property {Map<string, Set<string>>} members Static accesses or * for a whole binding.
  * @property {boolean} exported
  * @property {string[]} modifiers Modifiers that apply to the declaration
  *   (`export`, `default`, `async`, `generator`, `static`).
@@ -219,7 +220,12 @@ function findDeclarationEnd(tokens, index, source) {
       curly += 1;
     } else if (isPunct(token, '}')) {
       curly -= 1;
-      if (curly === 0 && round === 0 && square === 0) {
+      if (
+        curly === 0 &&
+        round === 0 &&
+        square === 0 &&
+        ['function', 'class'].includes(tokens[index].value)
+      ) {
         // `};` belongs to the declaration, `}` alone does not.
         return isPunct(tokens[cursor + 1], ';') ? cursor + 2 : cursor + 1;
       }
@@ -462,33 +468,95 @@ function parseDeclaration(tokens, index, context) {
   let cursor = index + 1;
 
   if (isPunct(tokens[cursor], '*')) cursor += 1;
-  if (isIdent(tokens[cursor], 'async')) cursor += 1;
 
   const nameToken = tokens[cursor];
   if (!nameToken || nameToken.type !== 'ident') return index + 1;
 
   const end = findDeclarationEnd(tokens, index, context.source);
-  const body = tokens.slice(cursor, end);
-  const identifiers = [
-    ...new Set(body.filter((token) => token.type === 'ident').map((token) => token.value)),
-  ];
+  const variable = kind !== 'function' && kind !== 'class';
+  const starts = [cursor];
+  let depth = 0;
+  for (let i = cursor; variable && i < end; i++) {
+    if (tokens[i].type !== 'punct') continue;
+    const value = tokens[i].value;
+    if (['(', '[', '{'].includes(value)) depth++;
+    else if ([')', ']', '}'].includes(value)) depth--;
+    else if (!depth && value === ',') starts.push(i + 1);
+  }
 
-  const lastToken = tokens[end - 1] ?? keyword;
   const anchor = context.docOffset ?? keyword.start;
   const jsdoc = findJsdocAbove(context.source, anchor, context.lineOf);
+  for (const [position, start] of starts.entries()) {
+    if (tokens[start]?.type !== 'ident') continue;
+    const stop = starts[position + 1] ? starts[position + 1] - 1 : end;
+    const body = tokens.slice(start + 1, stop);
+    const modifiers = collectModifiers(tokens, index, context);
+    const asyncInitializer = variable && isIdent(body[1], 'async');
+    // Only treat the leading parentheses as parameters for a function or arrow.
+    const params = variable ? (asyncInitializer ? 2 : 1) : 0;
+    const fn = kind === 'function' || isIdent(body[params], 'function');
+    const open = fn ? body.findIndex((token) => isPunct(token, '(')) : params;
+    const shadowed = new Set();
+    let isArrow = false;
+    if (kind !== 'class' && open >= 0 && isPunct(body[open], '(')) {
+      let nesting = 1;
+      let binding = true;
+      for (let i = open + 1; i < body.length; i++) {
+        const token = body[i];
+        if (token.type === 'punct') {
+          if (['(', '[', '{'].includes(token.value)) nesting++;
+          if ([')', ']', '}'].includes(token.value)) nesting--;
+          if (!nesting) {
+            isArrow = isPunct(body[i + 1], '=>');
+            break;
+          }
+          if (nesting === 1 && token.value === ',') binding = true;
+        } else if (binding && nesting === 1 && token.type === 'ident') {
+          shadowed.add(token.value);
+          binding = false;
+        }
+      }
+      if (!fn && !isArrow) shadowed.clear();
+    } else if (variable && isPunct(body[params + 1], '=>') && body[params]?.type === 'ident') {
+      isArrow = true;
+      shadowed.add(body[params].value);
+    }
+    if (asyncInitializer && (fn || isArrow)) modifiers.push('async');
 
-  context.declarations.push({
-    name: nameToken.value,
-    kind,
-    startLine: context.lineOf(keyword.start),
-    endLine: context.lineOf(lastToken.end - 1),
-    jsdocStartLine: jsdoc ? jsdoc.startLine : null,
-    startOffset: jsdoc ? jsdoc.start : keyword.start,
-    endOffset: lastToken.end,
-    identifiers,
-    exported: context.exported,
-    modifiers: collectModifiers(tokens, index, context),
-  });
+    const identifiers = new Set();
+    const members = new Map();
+    /** @param {import('./lexer.mjs').Token[]} sequence */
+    const collect = (sequence) => {
+      sequence.forEach((token, i) => {
+        token.expressions?.forEach(collect);
+        if (token.type !== 'ident' || shadowed.has(token.value)) return;
+        if (isPunct(sequence[i - 1], '.') || isPunct(sequence[i - 1], '?.')) return;
+        identifiers.add(token.value);
+        const property = sequence[i + 2];
+        const dot = isPunct(sequence[i + 1], '.') || isPunct(sequence[i + 1], '?.');
+        const member = dot && property?.type === 'ident' ? property.value : '*';
+        if (!members.has(token.value)) members.set(token.value, new Set());
+        members.get(token.value).add(member);
+      });
+    };
+    collect(body);
+
+    const first = position ? tokens[start].start : keyword.start;
+    const last = tokens[stop - 1].end;
+    context.declarations.push({
+      name: tokens[start].value,
+      kind,
+      startLine: context.lineOf(first),
+      endLine: context.lineOf(last - 1),
+      jsdocStartLine: !position && jsdoc ? jsdoc.startLine : null,
+      startOffset: !position && jsdoc ? jsdoc.start : first,
+      endOffset: last,
+      identifiers: [...identifiers],
+      members,
+      exported: context.exported,
+      modifiers,
+    });
+  }
 
   return end;
 }

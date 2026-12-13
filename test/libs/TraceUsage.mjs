@@ -377,6 +377,116 @@ const testTraceUsage = async () => {
     t.equal(bigRun.code, 0, 'A large report exits with 0');
     t.ok(bigRun.bytes > 65536, 'A report larger than the pipe buffer is not truncated');
     t.ok(bigRun.bytes > 100000, 'The whole large report reaches a slow reader');
+
+    section('trace-usage - dependency selection and combined flags', '🔎');
+    const graph = createProject({
+      'local.mjs': [
+        "import { leaf } from './leaf.mjs';",
+        'function inner() { return leaf(); }',
+        'function middle() { return inner(); }',
+        'export function start() { return middle(); }',
+      ].join('\n'),
+      'leaf.mjs': 'export function leaf() {}',
+      'shared.mjs': 'export function left() {}\nexport function right() {}',
+      'mixed.mjs':
+        "import { left as pick, right } from './shared.mjs';\nexport function start() { return pick(); }",
+      'a.mjs': "import { left } from './shared.mjs';\nexport function a() { return left(); }",
+      'b.mjs': "import { right } from './shared.mjs';\nexport function b() { return right(); }",
+      'diamond.mjs':
+        "import { a } from './a.mjs';\nimport { b } from './b.mjs';\nexport function start() { return a() + b(); }",
+      'default.mjs': 'export default function compute() {}',
+      'consumer.mjs':
+        "import calculate from './default.mjs';\nexport function start() { return calculate(); }",
+      'namespace.mjs':
+        "import * as api from './leaf.mjs';\nexport function start() { return api.leaf(); }",
+      'alias.mjs': "export { leaf as renamed } from './leaf.mjs';",
+      'proxy.mjs':
+        "import { renamed } from './alias.mjs';\nexport function start() { return renamed(); }",
+      'template.mjs':
+        "import { leaf } from './leaf.mjs';\nexport function start() { return `value=${leaf()}`; }",
+      'property.mjs':
+        "import { leaf } from './leaf.mjs';\nexport function start(obj) { return obj.leaf; }",
+      'shadow.mjs':
+        "import { leaf } from './leaf.mjs';\nexport function start(leaf) { return leaf(); }",
+      'multiple.mjs': 'export const first = 1, second = 2;',
+      'async.mjs': 'export const load = async () => 42;',
+      'empty.mjs': '// no declarations',
+      'cycle.mjs': [
+        "import { next } from './next.mjs';",
+        'export function start() { return next(); }',
+        'export function finish() { return start(); }',
+      ].join('\n'),
+      'next.mjs':
+        "import { finish } from './cycle.mjs';\nexport function next() { return finish(); }",
+      'select.mjs':
+        "import * as api from './shared.mjs';\nexport function start() { return api?.right(); }",
+      'params.mjs': [
+        "import { left, right } from './shared.mjs';",
+        'export const start = async (left, fn = () => right()) => left(fn);',
+      ].join('\n'),
+      'nested.mjs': [
+        "import { left, right } from './shared.mjs';",
+        'export function start() { return `right ${`inner ${left()}`}`; }',
+      ].join('\n'),
+    });
+    dirs.push(graph);
+
+    const cases = [
+      [
+        'cycle',
+        ['finish', 'next', 'start'],
+        'Merge a cyclic request without duplicate declarations',
+      ],
+      ['select', ['right', 'start'], 'Follow only the selected optional namespace member'],
+      [
+        'params',
+        ['right', 'start'],
+        'Keep default initializer dependencies while respecting parameters',
+      ],
+      ['nested', ['left', 'start'], 'Trace nested substitutions while ignoring template text'],
+      ['local', ['inner', 'leaf', 'middle', 'start'], 'Follow local helpers to their imports'],
+      ['mixed', ['left', 'start'], 'Only follow the used binding of a mixed import'],
+      [
+        'diamond',
+        ['a', 'b', 'left', 'right', 'start'],
+        'Merge distinct requests for one shared module',
+      ],
+      ['consumer', ['compute', 'start'], 'Resolve a named default export'],
+      ['namespace', ['leaf', 'start'], 'Resolve a namespace member'],
+      ['proxy', ['leaf', 'start'], 'Follow a renamed re-export'],
+      ['template', ['leaf', 'start'], 'Trace calls inside template substitutions'],
+      ['property', ['start'], 'Ignore noncomputed property names'],
+      ['shadow', ['start'], 'Ignore an import shadowed by a parameter'],
+    ];
+    for (const [entry, expected, label] of cases) {
+      const result = await run([join(graph, entry + '.mjs'), '-f', 'start', '--json']);
+      const names = JSON.parse(result.stdout).files.flatMap((file) =>
+        file.declarations.map((declaration) => declaration.name),
+      );
+      t.deepEqual(names.sort(), expected, label);
+    }
+
+    const multiple = await run([join(graph, 'multiple.mjs'), '--json']);
+    t.deepEqual(
+      JSON.parse(multiple.stdout).files[0].declarations.map((item) => item.name),
+      ['first', 'second'],
+      'Report each binding of a comma-separated declaration',
+    );
+    const arrow = await run([join(graph, 'async.mjs'), '--modifier', 'async', '--json']);
+    t.equal(JSON.parse(arrow.stdout).files[0]?.declarations[0]?.name, 'load', 'Match async arrows');
+
+    const empty = await run([join(graph, 'empty.mjs'), '-f', 'absent']);
+    t.equal(empty.code, 1, 'Reject a named trace on an empty module');
+    const leafFile = join(graph, 'leaf.mjs');
+    const partial = await run([leafFile, '-f', 'leaf', '-f', 'absent']);
+    t.equal(partial.code, 1, 'Reject a partially matched list of requested names');
+    const silent = await run([leafFile, '--json', '--quiet']);
+    t.equal(silent.stdout, '', 'Suppress JSON in quiet mode');
+    const snippet = await run([leafFile, '--only', 'source', '--no-ranges', '--no-color']);
+    t.ok(
+      snippet.stdout.includes('leaf') && !/L\d+-\d+/.test(snippet.stdout),
+      'Hide ranges in source headings',
+    );
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }

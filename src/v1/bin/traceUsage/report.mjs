@@ -81,16 +81,19 @@ function firstLineOf(declaration) {
  *
  * @param {import('./tracer.mjs').TraceNode} node
  * @param {(color: string, value: string) => string} paint
+ * @param {boolean} showRanges
  * @returns {string[]}
  */
-function renderSource(node, paint) {
+function renderSource(node, paint, showRanges) {
   const lines = [];
 
   for (const declaration of node.declarations) {
     const snippet = node.source.slice(declaration.startOffset, declaration.endOffset);
     const range = `L${firstLineOf(declaration)}-${declaration.endLine}`;
 
-    lines.push(`  ${paint('green', declaration.kind)} ${declaration.name} ${paint('dim', range)}`);
+    lines.push(
+      `  ${paint('green', declaration.kind)} ${declaration.name}${showRanges ? ' ' + paint('dim', range) : ''}`,
+    );
 
     for (const line of snippet.split('\n')) {
       lines.push(`    ${paint('dim', '|')} ${line}`);
@@ -199,7 +202,7 @@ export function renderReport(result, root, options = {}) {
       if (node.declarations.length === 0) continue;
 
       lines.push(`  ${paint('cyan', toDisplay(node.file, root))}`);
-      lines.push(...renderSource(node, paint));
+      lines.push(...renderSource(node, paint, showRanges));
     }
   }
 

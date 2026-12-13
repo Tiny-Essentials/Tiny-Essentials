@@ -35,6 +35,7 @@ import { describeSpecifier } from './resolver.mjs';
 
 /**
  * @typedef {Object} TraceResult
+ * @property {string[]} missing Requested names absent from all entry files.
  * @property {TraceNode[]} files Internal files, in discovery order.
  * @property {Map<string, { specifier: string, from: string }>} externals
  *   External modules, indexed by their display path (`@node_modules/name`).
@@ -75,6 +76,7 @@ export function trace(entryFiles, functionNames, options = {}) {
   /** @type {TraceResult} */
   const result = {
     files: [],
+    missing: [],
     externals: new Map(),
     builtins: new Map(),
     internalCount: 0,
@@ -91,51 +93,68 @@ export function trace(entryFiles, functionNames, options = {}) {
     return cache.get(file);
   };
 
-  /** @type {Set<string>} */
-  const visited = new Set();
+  /** @type {Map<string, TraceNode>} */
+  const nodes = new Map();
+  /** @type {Map<string, Set<string> | null>} */
+  const requests = new Map();
 
   /**
+   * Merge requests before descending so cycles stop as soon as the set stabilizes.
    * @param {string} file
-   * @param {Set<string> | null} wanted `null` means "every declaration".
+   * @param {Set<string> | null} wanted
    * @param {string[]} via
    * @param {number} depth
    */
   const visit = (file, wanted, via, depth) => {
-    if (depth > maxDepth || visited.has(file)) return;
-
+    if (depth > maxDepth) return;
+    const previous = requests.get(file);
+    if (previous === null) return;
+    if (previous && wanted) {
+      const merged = new Set([...previous, ...wanted]);
+      if (merged.size === previous.size) return;
+      wanted = merged;
+    }
+    requests.set(file, wanted);
     const module = load(file);
     if (!module) return;
 
-    visited.add(file);
+    const byName = new Map(module.declarations.map((item) => [item.name, item]));
+    const reached = new Set(
+      module.declarations.filter(
+        (item) =>
+          !wanted ||
+          wanted.has(item.name) ||
+          (wanted.has('default') && item.modifiers.includes('default')),
+      ),
+    );
+    // Set iteration also visits newly added helpers, including mutually recursive ones.
+    for (const item of reached) {
+      for (const name of item.identifiers) {
+        const helper = byName.get(name);
+        if (helper) reached.add(helper);
+      }
+    }
+    const declarations = module.declarations.filter((item) => reached.has(item));
+    if (wanted && module.declarations.length && !reached.size) return;
 
-    // Pick the declarations that belong to the trace. `wanted === null` means
-    // the caller wants the whole file (entry point without --function).
-    const declarations =
-      wanted === null
-        ? module.declarations
-        : module.declarations.filter((declaration) => wanted.has(declaration.name));
+    const used = new Set(declarations.flatMap((item) => item.identifiers));
+    const imports = [];
+    for (const record of module.imports) {
+      const bindings = record.bindings.filter((binding) =>
+        reached.size ? used.has(binding.local) : !wanted || wanted.has(binding.local),
+      );
+      if (!record.bindings.length || bindings.length) imports.push({ ...record, bindings });
+    }
 
-    // A named trace that does not reach this file must not pull its imports in:
-    // otherwise `--function missing` would silently report the whole graph. A
-    // file without any declaration (a barrel or a script) is still followed, so
-    // the trace does not stop at a re-export.
-    if (wanted !== null && module.declarations.length > 0 && declarations.length === 0) return;
-
-    // Collect every identifier used by the reached declarations. When the file
-    // has no declaration at all (a barrel or a script) every import is kept. A
-    // record without bindings is a side-effect import (`import './x'`) or a
-    // re-export (`export * from './x'`) and is always followed.
-    const used = new Set(declarations.flatMap((declaration) => declaration.identifiers));
-    const imports =
-      declarations.length === 0
-        ? module.imports
-        : module.imports.filter(
-            (record) =>
-              record.bindings.length === 0 ||
-              record.bindings.some((binding) => used.has(binding.local)),
-          );
-
-    result.files.push({ file, source: module.source, declarations, imports, via });
+    let node = nodes.get(file);
+    if (!node) {
+      node = { file, source: module.source, declarations, imports, via };
+      nodes.set(file, node);
+      result.files.push(node);
+    } else {
+      node.declarations = declarations;
+      node.imports = imports;
+    }
 
     for (const record of imports) {
       const resolved = describeSpecifier(record.specifier, file, extensions);
@@ -156,7 +175,15 @@ export function trace(entryFiles, functionNames, options = {}) {
 
       if (resolved.kind === 'internal' && resolved.file) {
         // The names the target has to expose are the ones this file imported.
-        const names = new Set(record.bindings.map((binding) => binding.imported));
+        const names = new Set();
+        for (const binding of record.bindings) {
+          if (binding.imported !== '*') names.add(binding.imported);
+          else
+            for (const item of declarations) {
+              for (const member of item.members.get(binding.local) ?? []) names.add(member);
+            }
+        }
+        if (names.has('*')) names.clear();
         visit(resolved.file, names.size > 0 ? names : null, [...via, file], depth + 1);
       }
     }
@@ -164,9 +191,21 @@ export function trace(entryFiles, functionNames, options = {}) {
 
   const names = new Set(functionNames);
 
+  const missing = new Set(names);
   for (const file of entryFiles) {
-    visit(file, names.size > 0 ? names : null, [], 0);
+    if (!names.size) {
+      visit(file, null, [], 0);
+      continue;
+    }
+    const matched = new Set();
+    for (const item of load(file)?.declarations ?? []) {
+      if (names.has(item.name)) matched.add(item.name);
+      if (names.has('default') && item.modifiers.includes('default')) matched.add('default');
+    }
+    for (const name of matched) missing.delete(name);
+    if (matched.size) visit(file, matched, [], 0);
   }
+  result.missing = [...missing];
 
   result.internalCount = result.files.length;
   result.externalCount = result.externals.size;

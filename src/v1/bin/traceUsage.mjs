@@ -270,17 +270,16 @@ function main() {
     result.internalCount = result.files.length;
   }
 
-  if (functions.length > 0 && result.files.length === 0) {
-    console.error(`No function matched: ${functions.join(', ')}`);
+  if (result.missing.length) {
+    console.error(`No function matched: ${result.missing.join(', ')}`);
     return 1;
   }
 
+  if (args.flags.has('--quiet')) return 0;
   if (args.flags.has('--json')) {
     console.log(JSON.stringify(toJson(result, cwd), null, 2));
     return 0;
   }
-
-  if (args.flags.has('--quiet')) return 0;
 
   const paint = createPainter(!args.flags.has('--no-color') && !process.env.NO_COLOR);
   const output = renderReport(result, cwd, {
