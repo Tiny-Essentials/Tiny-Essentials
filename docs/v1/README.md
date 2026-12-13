@@ -293,7 +293,7 @@ Command line tools published by the package (`package.json#bin`). Every command 
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares two folders file by file and shows exactly where they diverge.
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).
 - ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files. The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.
-- 🔎 **[Trace Usage](./bin/TraceUsage.md)** — `tiny-trace-usage` reports every file, import and external module a function needs to run.
+- 🔎 **[Trace Usage](./bin/TraceUsage.md)** — `tiny-trace-usage` traces static dependencies of top-level declarations. See the [AI workflow](./bin/TraceUsage.md#workflow-for-ai-agents).
 - 🧲 **[The filter language](./bin/Filters.md)** — the `--kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command above, with the full kind table and the `--members` rules.
 - 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` copies only the modules, classes and functions you use into your own project.
 

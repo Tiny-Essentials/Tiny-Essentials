@@ -45,9 +45,9 @@ same checks run the same way locally and in CI.
   `coverage --no-jsdoc --json` for missing documentation. Inspect `order --json` before
   moving tags. Verify matches, preview without `--fix`, then check the diff after writing.
   Use `npm run check-since:fix` for release provenance in this repository.
-- [`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md) `<file...> [--function <name>]`: reports
-  every file, import and external module a function needs in order to run. In this
-  repository: `npm run trace-usage -- <file>`.
+- [`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md#workflow-for-ai-agents) requires an entry file.
+  Trace dependencies with `npm run --silent trace-usage -- <file> -f <name> --json`.
+  Check the exit code, parse stdout separately from stderr and verify matches against the source.
 - [The filter language](./docs/v1/bin/Filters.md): the `--kind`, `--not-kind`, `--name`,
   `--in` and `--modifier` flags shared by every command above. Only `tiny-jsdoc` also
   understands `--all-kinds`, `--file`, `--line` and the depth family (`--depth`,
@@ -56,7 +56,7 @@ same checks run the same way locally and in CI.
   use OR and repeated `--modifier` values use AND.
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-sync-exports`,
-`tiny-check-since`, `tiny-remove-since`, `tiny-jsdoc` and `tiny-trace-usage` default to the
+`tiny-check-since`, `tiny-remove-since` and `tiny-jsdoc` default to the
 current directory.
 
 ```bash
@@ -76,7 +76,7 @@ npm run check-exports
 npm run sync-exports
 npm run check-since
 npm run jsdoc -- src coverage --check
-npm run trace-usage -- src/index.mjs --function example1
+npm run trace-usage -- src/v1/bin/traceUsage/tracer.mjs -f trace
 ```
 
 `npm test` runs `check-exports` and `check-since` for you, so a green suite means both

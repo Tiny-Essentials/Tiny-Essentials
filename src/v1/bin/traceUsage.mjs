@@ -1,23 +1,22 @@
 #!/usr/bin/env node
 /**
- * @fileoverview Traces everything a JavaScript function needs to run.
+ * @fileoverview Traces static dependencies of top-level JavaScript declarations.
  *
- * Given one or more files and, optionally, the name of the functions to start
- * from, the command walks the dependency graph and reports every file, import
- * and external module that takes part in the selected code.
+ *   Supply at least one file. Use -f with an exact name to follow dependencies.
+ *   For callers, search references separately. Verify results against the source.
  *
  * Usage:
- *   tiny-trace-usage <file...>                       # every function of the files
+ *   tiny-trace-usage <file...>                       # all top-level declarations
  *   tiny-trace-usage <file> --function <name>        # a single function
  *   tiny-trace-usage <file> --function <a> --function <b>
  *   tiny-trace-usage <file> --only files,imports     # pick the sections
  *   tiny-trace-usage <file> --json                   # machine readable report
  *
  * Options:
- *   --function, -f <name>  Function to trace. Repeatable. Default: every
+ *   --function, -f <name>  Exact name to trace. Repeatable. Default: every
  *                          top-level declaration of the given files.
- *   --only <list>          Comma separated sections to print. Default: all.
- *                          Values: files, counts, imports, externals, builtins.
+ *   --only <list>          Comma separated sections to print. Default excludes source.
+ *                          Values: files, counts, imports, externals, builtins, source.
  *   --hide <list>          Comma separated sections to hide.
  *   --ext <list>           Extensions tried when an import has no extension.
  *                          Comma separated. Default: .mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx
@@ -25,22 +24,21 @@
  *                          separated, aliases accepted).
  *   --not-kind <kind>      Exclude this kind (repeatable).
  *   --name <pattern>       Substring or /regex/ matched against the name.
- *   --in <name>            Only declarations nested in this scope.
+ *   --in <name>            Match the declaration name exactly, ignoring case.
  *   --modifier <name>      The declaration must carry this modifier.
  *   --source               Also print the source of every detected item.
  *   --no-ranges            Do not print the line range of each declaration.
- *   --json                 Print the report as JSON.
- *   --quiet                Only print errors.
+ *   --json                 Print JSON with source and ranges. Parse stdout only.
+ *   --quiet                Suppress reports, including JSON.
  *   --no-color             Disable ANSI colors.
- *   --cwd <dir>            Base folder of the report. Default: current folder.
+ *   --cwd <dir>            Base for displayed paths only. Inputs use the working directory.
  *   --help, -h             Show this message.
  *   --version, -v          Show the version of this command.
  *
  * Exit codes:
  *   0 - the trace finished
- *   1 - a requested function was not found
- *   2 - the command could not run (no file, unreadable file, ...)
- *
+ *   1 - a requested name was absent from all entry files
+ *   2 - the command could not run (missing file, invalid section, ...)
  * @version 1.0.0
  */
 
@@ -159,7 +157,7 @@ function printHelp() {
 /**
  * Runs the command line interface and returns the process exit code.
  *
- * @returns {number} `0` when the trace finished, `1` when a file is missing.
+ * @returns {number} `0` on success or `1` for missing names. Invalid inputs throw.
  */
 function main() {
   const args = parseArgs(process.argv.slice(2));

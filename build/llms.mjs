@@ -262,28 +262,28 @@ const CLI_METADATA = {
     ],
   },
   'tiny-trace-usage': {
-    summary: 'Report every file, import and external module a function needs in order to run.',
+    summary: 'Trace static dependencies of top-level JavaScript declarations.',
     usage: 'npx tiny-trace-usage <file...> [--function <name>] [options]',
     description:
-      'Walks the dependency graph of one or more JavaScript files and reports every internal file, ' +
-      'import, external package and Node builtin that takes part in the selected declarations. ' +
-      'The file is tokenized, never evaluated, and each module is parsed only once.',
+      'Start with an explicit entry file and an exact top-level name. The tracer reads source ' +
+      'without executing it. It follows dependencies. Search separately for callers.',
     audience:
-      'Useful in **any** JavaScript project. Applications use it to understand what a function ' +
-      'pulls in; libraries use it to prove that a helper is self contained before extracting it.',
+      'For AI agents, check the exit code before parsing JSON stdout. Keep stderr separate. ' +
+      'JSON includes source. Verify matches and unresolved imports before editing. ' +
+      'An incomplete graph cannot prove that code is unused.',
     docs: 'docs/v1/bin/TraceUsage.md',
     examples: [
       {
-        comment: 'Trace every function of a file',
+        comment: 'Trace all top-level declarations',
         command: 'npx tiny-trace-usage src/index.mjs',
       },
       {
-        comment: 'Trace a single function',
+        comment: 'Trace one declaration and its dependencies',
         command: 'npx tiny-trace-usage src/index.mjs --function example1',
       },
       {
         comment: 'Machine readable report',
-        command: 'npx tiny-trace-usage src/index.mjs --json',
+        command: 'npx tiny-trace-usage src/index.mjs -f example1 --json',
       },
     ],
   },

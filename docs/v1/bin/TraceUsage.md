@@ -1,61 +1,103 @@
 # Trace Usage (`tiny-trace-usage`)
 
-> **Beta.** The command is published as a beta: the interface may change in a backwards
-> incompatible way. Every run prints a `beta` warning on stderr and `--version` reports
-> `1.0.0-beta`; the exit code is never affected.
+Use `tiny-trace-usage` to investigate **which declarations and imports a piece of JavaScript
+depends on**. It reads source files without executing them. The search goes from a declaration
+to its dependencies. To find callers, search for references separately.
 
-`tiny-trace-usage` answers a single question: **what does this function need in order to run?**
+> **Beta.** The interface may change. Normal traces print a beta notice to stderr unless
+> `--quiet` is set. Check the exit code to distinguish a warning from a failure.
 
-Given one or more JavaScript files and, optionally, the name of the functions to start from, it walks
-the dependency graph and reports every file, import and external module that takes part in the
-selected code.
+## Workflow for AI agents
+
+Use the local binary in a project with `tiny-essentials` installed. The examples below assume
+`src/orders.mjs` declares `submitOrder`. Substitute the actual path and declaration name.
+
+1. **Locate the entry point.** Read the target file and check existing changes. Supply at least
+   one file. Choose the top-level declaration that contains the behavior under investigation.
+   For a method, start with its class. For a re-export, locate the defining module.
+2. **Start with a small report.** Use `-f` with the exact, case-sensitive name. Inspect files
+   and imports before requesting snippets. Omit `-f` to inspect all top-level declarations
+   when the entry name is uncertain.
+
+   ```bash
+   npx tiny-trace-usage src/orders.mjs -f submitOrder --only files,imports --no-color
+   ```
+
+3. **Capture structured evidence.** For automation, capture stdout and stderr separately.
+   Check the exit code before parsing stdout. With code `1`, verify the missing names against
+   the entry files. With code `2`, check paths, option values and section names. With code
+   `0`, verify the expected file and declaration in `files[].declarations[]` before relying
+   on the result. Use an unfiltered trace for this check.
+
+   ```bash
+   npx tiny-trace-usage src/orders.mjs -f submitOrder --json
+   ```
+
+   JSON includes declaration source even without `--source`. Keep it local and extract only
+   the fields needed for the task. Avoid `--quiet` when collecting JSON. It suppresses stdout.
+
+4. **Verify the dependency path.** Read `files[].via` for one route to each file and inspect
+   `files[].imports[].bindings` for local aliases. Compare the reported lines with the current
+   source. Check unresolved relative imports, dynamic loading and indirect calls manually.
+   A missing edge alone cannot establish that code is unused or safe to remove.
+5. **Report or verify changes.** For a review, cite the entry, relevant files and lines, and
+   any uncertainty. If an edit was requested, rerun the same trace after editing, compare
+   declarations and imports, then run the relevant tests.
+
+### Inside the Tiny Essentials repository
+
+Run the source through npm. Use `--silent` to keep npm's script banner out of stdout.
+These commands trace the implementation of the tracer itself.
 
 ```bash
-npx tiny-trace-usage src/index.mjs                          # every function of the file
-npx tiny-trace-usage src/index.mjs --function example1      # a single function
-npx tiny-trace-usage src/a.mjs src/b.mjs -f run -f main     # more than one file and function
-npx tiny-trace-usage src/index.mjs --only files,imports     # pick the sections
-npx tiny-trace-usage src/index.mjs --json                   # machine readable report
+npm run trace-usage -- src/v1/bin/traceUsage/tracer.mjs -f trace --only files,imports --no-color
+npm run --silent trace-usage -- src/v1/bin/traceUsage/tracer.mjs -f trace --json
 ```
+
+Look for `trace` and its local helper `safeParse` in `tracer.mjs`, then follow `parseModule`
+to `parser.mjs`. The first command is useful for reading. The second exposes the same
+dependencies as structured data.
 
 ## What the report shows
 
-1. **Files** — every file that belongs to the root of the traced function, with the declarations
+1. **Files** — internal files reached by the trace, with the declarations
    that were reached and the line range each one occupies. When a declaration has a JSDoc block the
    range starts at the `/**` of the block and the entry is marked `(with JSDoc)`.
 2. **Summary** — how many internal files, external modules and Node builtins feed the script.
 3. **Imports** — every import used by the reached declarations, with the specifier, the line range
    of the statement and the local names it binds.
-4. **External modules** — the packages that live in `node_modules`, printed with the special
+4. **External modules** — bare package imports and modules under `node_modules`, printed with the special
    `@node_modules/<name>` prefix.
 5. **Node builtins** — `node:fs`, `node:path`, ... printed with the `@node:` prefix.
-6. **Source** — opt-in (`--source` or `--only source`). Prints the full source of every detected
-   declaration, JSDoc included, so the whole root of the script can be read in one place.
+6. **Source** — opt-in (`--source` or `--only source`). Prints declaration snippets with attached JSDoc.
 
-When a chain reaches a package the path is rendered as `@node_modules/module-name`, so a
-`file1 → file2 → node_modules` chain is immediately visible in the output.
+In JSON, `summary` contains `internalFiles`, `externalModules` and `nodeBuiltins`.
+Each declaration has `startLine`, `endLine`, `jsdocStartLine` and `source`. For a range
+including documentation, use `jsdocStartLine ?? startLine`. Lines are one-based.
+The `externals` and `builtins` arrays record the first importer of each distinct display name.
+An external package label does not confirm installation.
 
 ## Options
 
-| Option             | Description                                                                                                               |
-| :----------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| `--function`, `-f` | Function to trace. Repeatable. Default: every top-level declaration of the given files.                                   |
-| `--only <list>`    | Comma separated sections to print. Default: all. Values: `files`, `counts`, `imports`, `externals`, `builtins`, `source`. |
-| `--hide <list>`    | Comma separated sections to hide.                                                                                         |
-| `--ext <list>`     | Extensions tried when an import has no extension. Comma separated. Default: `.mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx`.      |
-| `--kind <kind>`    | Only declarations of this kind. Repeatable, comma separated, aliases accepted.                                            |
-| `--not-kind <k>`   | Exclude this kind. Repeatable.                                                                                            |
-| `--name <pat>`     | Substring or `/regex/` matched against the declaration name.                                                              |
-| `--in <name>`      | Only declarations nested in this scope.                                                                                   |
-| `--modifier <m>`   | The declaration must carry this modifier.                                                                                 |
-| `--source`         | Also print the source of every detected item. Off by default.                                                             |
-| `--no-ranges`      | Do not print the line range of each declaration.                                                                          |
-| `--json`           | Print the report as JSON.                                                                                                 |
-| `--quiet`          | Only print errors.                                                                                                        |
-| `--no-color`       | Disable ANSI colors.                                                                                                      |
-| `--cwd <dir>`      | Base folder of the report. Default: the current folder.                                                                   |
-| `--help`, `-h`     | Show the help message.                                                                                                    |
-| `--version`, `-v`  | Show the version of the command.                                                                                          |
+| Option             | Description                                                                                                          |
+| :----------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `--function`, `-f` | Exact top-level name. Repeat or separate names with commas. Omit to trace all declarations.                          |
+| `--only <list>`    | Text sections. Default excludes source. Values: `files`, `counts`, `imports`, `externals`, `builtins`, `source`.     |
+| `--hide <list>`    | Hide text sections after applying `--only` and `--source`.                                                           |
+| `--ext <list>`     | Extensions tried when an import has no extension. Comma separated. Default: `.mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx`. |
+| `--kind <kind>`    | Only declarations of this kind. Repeatable, comma separated, aliases accepted.                                       |
+| `--not-kind <k>`   | Exclude this kind. Repeatable.                                                                                       |
+| `--name <pat>`     | Substring or `/regex/` matched against the declaration name.                                                         |
+| `--in <name>`      | Match the declaration’s own name exactly, ignoring case.                                                             |
+| `--modifier <m>`   | The declaration must carry this modifier.                                                                            |
+| `--source`         | Also print the source of every detected item. Off by default.                                                        |
+| `--no-ranges`      | Do not print the line range of each declaration.                                                                     |
+| `--json`           | Include source and ranges. Text section and formatting options do not limit JSON.                                    |
+| `--quiet`          | Only print errors.                                                                                                   |
+| `--no-color`       | Disable ANSI colors.                                                                                                 |
+| `--cwd <dir>`      | Display paths relative to this folder. Input files resolve from the working directory.                               |
+| `--help`, `-h`     | Show the help message.                                                                                               |
+| `--version`, `-v`  | Show the version of the command.                                                                                     |
 
 ## Filtering the declarations
 
@@ -70,8 +112,8 @@ npx tiny-trace-usage src/index.mjs --not-kind const
 ```
 
 The filter is applied **after** the trace, to the declarations it reached: it narrows the report,
-it never changes which files are visited. A filter that matches nothing prints an empty report and
-exits with `0`.
+it never changes which files are visited. A filter that matches nothing leaves `files` empty and exits with `0`. External modules
+and builtins still reflect the original trace. Repeated kinds use OR and repeated modifiers use AND.
 
 > **`--in` is different here.** The tracer only reports top-level declarations, so there is no
 > enclosing scope to match against. `--in <name>` therefore keeps the declarations whose **own**
@@ -79,11 +121,11 @@ exits with `0`.
 
 ## Exit codes
 
-| Code | Meaning                                                    |
-| :--: | :--------------------------------------------------------- |
-| `0`  | The trace finished.                                        |
-| `1`  | A requested function was not found.                        |
-| `2`  | The command could not run (no file, unreadable file, ...). |
+| Code | Meaning                                                        |
+| :--: | :------------------------------------------------------------- |
+| `0`  | The trace finished.                                            |
+| `1`  | At least one requested name was absent from all entry files.   |
+| `2`  | Invalid input such as a missing entry file or unknown section. |
 
 ## How the trace works
 
@@ -106,4 +148,6 @@ the namespace itself or indexing it dynamically can include the entire target mo
 
 The token-based analysis recognizes template substitutions, simple function and arrow parameters,
 and comma-separated variable names. Nested scopes and destructuring can still produce imprecise
-results.
+results. Dynamic `import()` and CommonJS `require()` calls are outside the static import scan.
+Unresolved imports can appear without a matching file. Traversal stops after 200 dependency
+levels. A successful exit does not guarantee a complete graph.

@@ -103,6 +103,11 @@ Every binary has a matching entry in `package.json#scripts`, so nothing has to b
 command uses. `tiny-essentials-fork` is the exception — it is not compiled, so it runs with
 `node TinyFork.mjs`.
 
+When using `tiny-trace-usage`, follow the [AI workflow](./docs/v1/bin/TraceUsage.md#workflow-for-ai-agents).
+Start with an explicit file and an exact top-level name. Use
+`npm run --silent trace-usage -- <file> -f <name> --json` and parse stdout only after exit code 0.
+Verify the entry and dependencies against the source before editing. Search separately for callers.
+
 When using `tiny-edit`, follow the [AI workflow](./docs/v1/bin/Edit.md#workflow-for-ai-agents).
 Inspect existing changes, read the target and preview text edits with `--dry-run --diff`.
 For a unique replacement use `--literal --expect 1`. Review the preview, apply once and
