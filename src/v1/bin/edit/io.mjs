@@ -43,7 +43,7 @@ const ENCODINGS = new Map([
  *
  * @param {string} [encoding]
  * @returns {BufferEncoding}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function normalizeEncoding(encoding = 'utf8') {
   const normalized = ENCODINGS.get(String(encoding).toLowerCase());
@@ -62,7 +62,7 @@ export function normalizeEncoding(encoding = 'utf8') {
  * @param {string} file
  * @param {{ encoding?: string }} [options]
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function readSource(file, options = {}) {
   const absolute = resolve(file);
@@ -82,7 +82,7 @@ export function readSource(file, options = {}) {
  * @param {string} content
  * @param {{ backup?: boolean|string, encoding?: string, mode?: number, createDirs?: boolean }} [options]
  * @returns {{ path: string, bytes: number, backup: string | null }}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function writeFileAtomic(file, content, options = {}) {
   const absolute = resolve(file);
@@ -119,7 +119,7 @@ export function writeFileAtomic(file, content, options = {}) {
  *
  * @param {string} file
  * @returns {boolean}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function isFile(file) {
   return existsSync(file) && statSync(file).isFile();
@@ -130,7 +130,7 @@ export function isFile(file) {
  *
  * @param {string} file
  * @returns {number}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function sizeOf(file) {
   return existsSync(file) ? statSync(file).size : 0;

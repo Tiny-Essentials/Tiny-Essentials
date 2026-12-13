@@ -46,7 +46,7 @@ const FUZZ = 200;
  *
  * @param {string} diff
  * @returns {Hunk[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function parsePatch(diff) {
   /** @type {Hunk[]} */
@@ -175,7 +175,7 @@ function matchesAt(lines, expected, offset) {
  * @param {string} diff
  * @param {{ fuzz?: number }} [options]
  * @returns {{ source: string, applied: number }}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function applyPatch(source, diff, options = {}) {
   const fuzz = options.fuzz ?? FUZZ;

@@ -39,7 +39,7 @@ export const ALWAYS_SKIP = Object.freeze(new Set(['.git']));
  * @param {string} name File to look for.
  * @param {string | null} [stopAt] Last folder to inspect, inclusive.
  * @returns {string | null} Absolute path of the file, or `null`.
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function findUp(start, name, stopAt = null) {
   let current = resolve(start);
@@ -64,7 +64,7 @@ export function findUp(start, name, stopAt = null) {
  *
  * @param {string} dir
  * @returns {string | null}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function findGitRoot(dir) {
   let current = resolve(dir);
@@ -143,7 +143,7 @@ function compile(line) {
  *
  * @param {string} source
  * @returns {{ regex: RegExp, negate: boolean, dirOnly: boolean }[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function parseIgnore(source) {
   return source
@@ -160,7 +160,7 @@ export function parseIgnore(source) {
  *
  * @param {{ regex: RegExp, negate: boolean, dirOnly: boolean }[]} patterns
  * @returns {(relativePath: string, isDirectory?: boolean) => boolean}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function createMatcher(patterns) {
   return (relativePath, isDirectory = false) => {
@@ -186,7 +186,7 @@ export function createMatcher(patterns) {
  *
  * @param {{ cwd?: string, file?: string }} [options]
  * @returns {{ file: string | null, matcher: (path: string, isDirectory?: boolean) => boolean }}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function loadIgnore(options = {}) {
   const cwd = resolve(options.cwd ?? '.');
@@ -216,7 +216,7 @@ export function loadIgnore(options = {}) {
  * @param {string} root
  * @param {string} target
  * @returns {boolean}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function isInside(root, target) {
   const path = relative(resolve(root), resolve(target));

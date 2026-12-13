@@ -76,7 +76,8 @@ const testEdit = async () => {
 
     const version = await run(['--version']);
     t.equal(version.code, 0, 'Exits with 0 for --version');
-    t.ok(/^\d+\.\d+\.\d+/.test(version.stdout.trim()), 'Prints a semver version');
+    t.ok(/^\d+\.\d+\.\d+-beta$/.test(version.stdout.trim()), 'Prints a beta version');
+    t.ok(help.stdout.includes(version.stdout.trim()), 'Help includes the beta version');
 
     section('edit - read only', '🔎');
     const project = createProject({ 'sample.txt': 'alpha\nbeta\ngamma\n' });
@@ -91,6 +92,9 @@ const testEdit = async () => {
     t.ok(range.stdout.includes('beta'), 'view keeps the requested lines');
 
     const info = await run(['info', 'sample.txt', '--json'], project);
+    t.ok(info.stderr.includes(version.stdout.trim()), 'Beta notice goes to stderr');
+    const quiet = await run(['info', 'sample.txt', '--quiet'], project);
+    t.equal(quiet.stderr, '', '--quiet suppresses the beta notice');
     t.equal(JSON.parse(info.stdout).lines, 3, 'info counts the lines');
 
     const read = await run(['read', 'sample.txt'], project);

@@ -184,7 +184,7 @@ export function has(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {number}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function flagIndex(args, name) {
   const order = FLAG_ORDER.get(args);

@@ -17,7 +17,7 @@
  *
  * @param {string} source
  * @returns {'\r\n'|'\n'}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function detectEol(source) {
   return source.includes('\r\n') ? '\r\n' : '\n';
@@ -31,7 +31,7 @@ export function detectEol(source) {
  *
  * @param {string} source
  * @returns {string[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function splitLines(source) {
   if (source === '') return [];
@@ -49,7 +49,7 @@ export function splitLines(source) {
  * @param {string} eol
  * @param {boolean} [trailing=true]
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function joinLines(lines, eol = '\n', trailing = true) {
   if (lines.length === 0) return '';
@@ -61,7 +61,7 @@ export function joinLines(lines, eol = '\n', trailing = true) {
  *
  * @param {string} source
  * @returns {boolean}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function hasTrailingNewline(source) {
   return /\r?\n$/.test(source);
@@ -73,7 +73,7 @@ export function hasTrailingNewline(source) {
  *
  * @param {string} value
  * @returns {{ start: number, end: number | null }}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function parseRange(value) {
   const text = String(value).trim();
@@ -116,7 +116,7 @@ export function parseRange(value) {
  * @param {number[]} lines
  * @param {number} total
  * @returns {number[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function normalizeLineList(lines, total) {
   const unique = [...new Set(lines)].filter((line) => line >= 1 && line <= total);
@@ -129,7 +129,7 @@ export function normalizeLineList(lines, total) {
  * @param {{ start: number, end: number | null }} range
  * @param {number} total
  * @returns {number[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function expandRange(range, total) {
   const end = range.end === null ? total : Math.min(range.end, total);
@@ -145,7 +145,7 @@ export function expandRange(range, total) {
  *
  * @param {string} value
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -161,7 +161,7 @@ export function escapeRegExp(value) {
  * @param {string} pattern
  * @param {{ literal?: boolean, flags?: string, global?: boolean }} [options]
  * @returns {RegExp}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function toRegExp(pattern, options = {}) {
   const { literal = false, global = true } = options;
@@ -177,7 +177,7 @@ export function toRegExp(pattern, options = {}) {
  *
  * @param {string} value
  * @returns {{ source: string, flags: string, isRegExp: boolean }}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function parsePattern(value) {
   const match = /^\/(.*)\/([dgimsuvy]*)$/s.exec(value);
@@ -191,7 +191,7 @@ export function parsePattern(value) {
  *
  * @param {string} glob
  * @returns {RegExp}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function globToRegExp(glob) {
   const normalized = glob.replace(/\\/g, '/').replace(/^\.\//, '');
@@ -232,7 +232,7 @@ export function globToRegExp(glob) {
  * @param {string} path
  * @param {RegExp[]} globs
  * @returns {boolean}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function matchesAny(path, globs) {
   return globs.length === 0 || globs.some((glob) => glob.test(path));
@@ -246,7 +246,7 @@ export function matchesAny(path, globs) {
  * @param {string} match
  * @param {string[]} groups
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function expandReplacement(replacement, match, groups) {
   return replacement.replace(/\$(\$|&|\d+)/g, (token, group) => {
@@ -263,7 +263,7 @@ export function expandReplacement(replacement, match, groups) {
  *
  * @param {string} source
  * @returns {number}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function countLines(source) {
   if (source === '') return 0;
@@ -277,7 +277,7 @@ export function countLines(source) {
  * @param {string} after
  * @param {{ from?: string, to?: string, context?: number }} [options]
  * @returns {string} The diff, or an empty string when both sides are equal.
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function unifiedDiff(before, after, options = {}) {
   const { from = 'a', to = 'b', context = 3 } = options;
@@ -339,7 +339,7 @@ export function unifiedDiff(before, after, options = {}) {
  * @param {string[]} oldLines
  * @param {string[]} newLines
  * @returns {{ type: 'equal'|'add'|'del', text: string }[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function diffLines(oldLines, newLines) {
   let start = 0;
@@ -389,7 +389,6 @@ export function diffLines(oldLines, newLines) {
  * @param {string[]} oldLines
  * @param {string[]} newLines
  * @returns {{ type: 'equal'|'add'|'del', text: string }[]}
- * @since — v1.30.9
  */
 function lcsDiff(oldLines, newLines) {
   const rows = oldLines.length;
@@ -441,7 +440,6 @@ function lcsDiff(oldLines, newLines) {
  * @param {{ type: 'equal'|'add'|'del', text: string }[]} ops
  * @param {number} context
  * @returns {{ oldStart: number, oldCount: number, newStart: number, newCount: number, lines: { type: 'equal'|'add'|'del', text: string }[] }[]}
- * @since — v1.30.9
  */
 function buildHunks(ops, context) {
   let oldLine = 0;

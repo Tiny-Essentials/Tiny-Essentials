@@ -56,7 +56,7 @@ export const CONFIG_NAME = '.tiny-edit.json';
  *
  * @param {string} [from] File or folder to start from.
  * @returns {{ path: string, config: EditConfig } | null}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function readConfig(from = process.cwd()) {
   const start = resolve(from);
@@ -87,7 +87,7 @@ export function readConfig(from = process.cwd()) {
  * @template T
  * @param {...T} values
  * @returns {T | undefined}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function pick(...values) {
   return values.find((value) => value !== undefined);

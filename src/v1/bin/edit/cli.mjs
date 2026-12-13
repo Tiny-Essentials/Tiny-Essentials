@@ -153,7 +153,7 @@ const KNOWN_FLAGS = new Set([
  *
  * @param {string[]} argv
  * @returns {number}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function run(argv) {
   let args;
@@ -177,6 +177,10 @@ export function run(argv) {
 
   const style = createStyle(has(args, '--no-color') ? false : undefined);
   const context = { args, style, json: has(args, '--json'), quiet: has(args, '--quiet') };
+
+  if (VERSION.endsWith('-beta') && !context.quiet) {
+    console.error(style.status('warning', `tiny-edit ${VERSION} — the interface may change.`));
+  }
 
   try {
     return dispatch(alias(args.command), context);

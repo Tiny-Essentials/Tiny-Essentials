@@ -37,7 +37,7 @@ export const DEFAULT_TIMEOUT = 120_000;
  * @param {string} template
  * @param {string} file Absolute path of the file that was written.
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function expandCommand(template, file) {
   return template.replaceAll('{file}', file).replaceAll('{dir}', dirname(file));
@@ -54,7 +54,7 @@ export function expandCommand(template, file) {
  * @param {string} file Absolute path of the file that was written.
  * @param {{ cwd?: string, timeout?: number }} [options]
  * @returns {{ ok: boolean, command: string, status: number | null, stdout: string, stderr: string, timedOut: boolean }}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function runValidator(template, file, options = {}) {
   const command = expandCommand(template, file);
@@ -88,7 +88,7 @@ export function runValidator(template, file, options = {}) {
  *
  * @param {{ command: string, stdout: string, stderr: string, timedOut: boolean, status: number | null }} result
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function formatFailure(result) {
   const output = `${result.stdout}${result.stderr}`.trim();

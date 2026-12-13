@@ -30,7 +30,7 @@
  * @param {string[]} argv
  * @param {{ booleanFlags?: Iterable<string>, knownFlags?: Iterable<string> }} [options]
  * @returns {ParsedArgs}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function parseArgs(argv, options = {}) {
   const booleanFlags = new Set(options.booleanFlags ?? []);
@@ -114,7 +114,7 @@ export function parseArgs(argv, options = {}) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {string|undefined}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function value(args, name) {
   const list = args.values.get(name);
@@ -127,7 +127,7 @@ export function value(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {string[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function values(args, name) {
   return args.values.get(name) ?? [];
@@ -139,7 +139,7 @@ export function values(args, name) {
  * @param {ParsedArgs} args
  * @param {string} name
  * @returns {boolean}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function has(args, name) {
   return args.flags.has(name);

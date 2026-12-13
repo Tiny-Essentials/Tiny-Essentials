@@ -207,7 +207,7 @@ export function insertBefore(source, line, text) {
  * @param {import('./parser.mjs').JsdocBlock} block
  * @param {string} description New description. An empty string removes it.
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function setDescription(block, description) {
   const eol = block.raw.includes('\r\n') ? '\r\n' : '\n';

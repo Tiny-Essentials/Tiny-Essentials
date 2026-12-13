@@ -12,7 +12,7 @@
  * Version of the command, printed by `--version`.
  * @since — v1.30.8
  */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.0-beta';
 
 /**
  * Exit codes used by every command.

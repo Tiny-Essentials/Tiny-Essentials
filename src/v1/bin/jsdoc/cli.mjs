@@ -430,7 +430,6 @@ function splitList(entries) {
  *
  * @param {import('./args.mjs').ParsedArgs} args
  * @returns {string|null} An error message, or `null` when everything is valid.
- * @since — v1.30.9
  */
 function validateNumericFlags(args) {
   for (const name of ['--depth', '--min-depth', '--max-depth', '--min-tags', '--max-tags']) {

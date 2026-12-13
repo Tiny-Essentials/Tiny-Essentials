@@ -233,7 +233,7 @@ export const TRANSFORMS = Object.freeze({
  * @param {string} source
  * @param {string} name
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function applyTransform(source, name) {
   const [key, ...rest] = name.split('=');

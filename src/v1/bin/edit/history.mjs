@@ -56,7 +56,7 @@ export const DEFAULT_HISTORY_DIR = '.tiny-edit-history';
  *
  * @param {Date} date
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function timestamp(date = new Date()) {
   return date.toISOString().replace(/[:.]/g, '-');
@@ -75,7 +75,7 @@ export function timestamp(date = new Date()) {
  * @param {string} [entry.cwd] Base folder used to render the paths.
  * @param {Record<string, unknown>} [entry.metadata] Anything else the caller wants to keep.
  * @returns {Record<string, unknown>}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function createEntry(entry) {
   const cwd = entry.cwd ?? process.cwd();
@@ -140,7 +140,7 @@ function countLines(value) {
  * @param {string} dir
  * @param {Record<string, any>} entry
  * @returns {string} Absolute path of the file that was written.
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function writeEntry(dir, entry) {
   const folder = resolve(dir);
@@ -163,7 +163,7 @@ export function writeEntry(dir, entry) {
  *
  * @param {string} dir
  * @returns {Record<string, any>[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function readHistory(dir) {
   const folder = resolve(dir);
@@ -191,7 +191,7 @@ export function readHistory(dir) {
  * @param {string} value
  * @param {Date} [now]
  * @returns {number} Epoch milliseconds.
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function parseTime(value, now = new Date()) {
   const relative = /^(\d+)\s*([smhdw])$/i.exec(value.trim());
@@ -218,7 +218,7 @@ export function parseTime(value, now = new Date()) {
  * @param {Record<string, any>[]} entries
  * @param {{ file?: string, since?: string, until?: string, grep?: string, command?: string, limit?: number }} filters
  * @returns {Record<string, any>[]}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function filterHistory(entries, filters) {
   const since = filters.since ? parseTime(filters.since) : null;
@@ -249,7 +249,7 @@ export function filterHistory(entries, filters) {
  *
  * @param {string | undefined} value
  * @returns {string | null}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function resolveHistoryDir(value) {
   if (value === undefined) return null;

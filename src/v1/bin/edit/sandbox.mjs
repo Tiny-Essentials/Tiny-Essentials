@@ -37,7 +37,7 @@ import { findGitRoot } from './ignore.mjs';
  * @param {string | undefined} explicit Value of `--root`, when present.
  * @param {string} [cwd]
  * @returns {{ root: string | null, source: 'flag' | 'git' | 'none' }}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function resolveRoot(explicit, cwd = process.cwd()) {
   if (explicit) {
@@ -61,7 +61,7 @@ export function resolveRoot(explicit, cwd = process.cwd()) {
  *
  * @param {string} target
  * @returns {string}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function realpathLoose(target) {
   const absolute = resolve(target);
@@ -82,7 +82,7 @@ export function realpathLoose(target) {
  * @param {string} root
  * @param {string} target
  * @returns {boolean}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function isInside(root, target) {
   const path = relative(root, target);
@@ -101,7 +101,7 @@ export function isInside(root, target) {
  *
  * @param {string} glob
  * @returns {RegExp}
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function globToRegExp(glob) {
   const normalized = glob.replace(/\\/g, '/').replace(/^\.\//, '');
@@ -141,7 +141,7 @@ export function globToRegExp(glob) {
  *
  * @param {{ root: string | null, allow?: string[], deny?: string[], enabled?: boolean }} options
  * @returns {(target: string) => string} The absolute path, when it is allowed.
- * @since — v1.30.9
+ * @since — v1.30.8
  */
 export function createSandbox(options) {
   const { root, enabled = true } = options;

@@ -1,4 +1,7 @@
-# Edit (`tiny-edit`)
+# Edit (`tiny-edit`) — Beta
+
+> **Beta.** The interface may change. `--version` and `--help` show `1.0.0-beta`.
+> Commands print a beta notice to stderr unless you pass `--quiet`.
 
 `tiny-edit` inspects files, previews text edits and applies changes from the command line.
 Use `tiny-edit` on PATH or `npx tiny-edit` with Tiny Essentials installed locally.
