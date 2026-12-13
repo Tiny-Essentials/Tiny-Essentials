@@ -908,9 +908,9 @@ const testEdit = async () => {
       ['search', 'ctx.txt', '--pattern', 'NEEDLE', '--context', '1'],
       ranges,
     );
-    t.ok(context.stdout.includes('A'), 'search --context prints the line before');
-    t.ok(context.stdout.includes('B'), 'search --context prints the line after');
-    t.ok(!context.stdout.includes('C'), 'search --context stops after the window');
+    t.ok(/-1- A\r?$/m.test(context.stdout), 'search --context prints the line before');
+    t.ok(/-3- B\r?$/m.test(context.stdout), 'search --context prints the line after');
+    t.ok(!/-4- C\r?$/m.test(context.stdout), 'search --context stops after the window');
 
     // E6: a change that only touches the trailing newline is still a diff.
     writeFileSync(join(ranges, 'nl-a.txt'), 'a\n');
