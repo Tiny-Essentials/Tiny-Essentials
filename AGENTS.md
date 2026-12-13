@@ -108,6 +108,11 @@ Start with an explicit file and an exact top-level name. Use
 `npm run --silent trace-usage -- <file> -f <name> --json` and parse stdout only after exit code 0.
 Verify the entry and dependencies against the source before editing. Search separately for callers.
 
+When using `tiny-verify-hash`, follow the [AI workflow](./docs/v1/bin/VerifyHash.md#workflow-for-ai-agents).
+Use `npm run --silent verify:hash -- <referenceDir> --json --no-diff` for the compiled local
+`dist` target. Parse stdout on exit 0 or 1. Check the file count and exclusions before reporting
+a match. Omit `--no-diff` to inspect changes from target to reference.
+
 When using `tiny-edit`, follow the [AI workflow](./docs/v1/bin/Edit.md#workflow-for-ai-agents).
 Inspect existing changes, read the target and preview text edits with `--dry-run --diff`.
 For a unique replacement use `--literal --expect 1`. Review the preview, apply once and

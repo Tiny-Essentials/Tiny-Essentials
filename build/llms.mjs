@@ -134,15 +134,16 @@ const CLI_METADATA = {
     ],
   },
   'tiny-verify-hash': {
-    summary: 'Compare two folders file by file and show exactly where they diverge.',
+    summary: 'Compare included files in a reference directory and a target directory.',
     usage: 'npx tiny-verify-hash <referenceDir> <targetDir> [options]',
     description:
-      'Hashes every file of a reference folder and compares it with the target folder, printing a ' +
-      'line diff for the files that differ. Both folders are required: the command never guesses ' +
-      'a default, so it works the same in an application and in a library.',
+      'Pass the reference first and the target second. Start with `--json --no-diff`. ' +
+      'Parse stdout on exit 0 (match) or 1 (differences). On exit 2 inspect stderr. ' +
+      'Check `summary.total` and `files[].status`. `missing-in-dist` means absent from the target. ' +
+      'Omit `--no-diff` for details. Text diffs run from target to reference.',
     audience:
-      'Useful in **any** project. Applications use it to prove that two builds are identical; ' +
-      'libraries use it to check a published artifact against the local build.',
+      'For build comparisons, report exclusions. The walk skips build directories, symlinks ' +
+      'and special files. Add `--include-min-js` to include minified JavaScript.',
     docs: 'docs/v1/bin/VerifyHash.md',
     examples: [
       {
@@ -151,7 +152,7 @@ const CLI_METADATA = {
       },
       {
         comment: 'Machine readable report',
-        command: 'npx tiny-verify-hash ../clone/dist ./dist --json > report.json',
+        command: 'npx tiny-verify-hash ../clone/dist ./dist --json --no-diff',
       },
     ],
   },
