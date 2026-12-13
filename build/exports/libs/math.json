@@ -1,0 +1,27 @@
+{
+  "./libs/math/TinyAdvancedRaffle": {
+    "types": "./dist/v1/libs/math/TinyAdvancedRaffle.d.mts",
+    "require": "./dist/v1/libs/math/TinyAdvancedRaffle.cjs",
+    "import": "./dist/v1/libs/math/TinyAdvancedRaffle.mjs"
+  },
+  "./libs/math/TinyMamdaniInferenceSystem": {
+    "types": "./dist/v1/libs/math/TinyMamdaniInferenceSystem.d.mts",
+    "require": "./dist/v1/libs/math/TinyMamdaniInferenceSystem.cjs",
+    "import": "./dist/v1/libs/math/TinyMamdaniInferenceSystem.mjs"
+  },
+  "./libs/math/TinyTimeout": {
+    "types": "./dist/v1/libs/math/TinyTimeout.d.mts",
+    "require": "./dist/v1/libs/math/TinyTimeout.cjs",
+    "import": "./dist/v1/libs/math/TinyTimeout.mjs"
+  },
+  "./libs/math/TinySimpleDice": {
+    "types": "./dist/v1/libs/math/TinySimpleDice.d.mts",
+    "require": "./dist/v1/libs/math/TinySimpleDice.cjs",
+    "import": "./dist/v1/libs/math/TinySimpleDice.mjs"
+  },
+  "./libs/math/TinyRateLimiter": {
+    "types": "./dist/v1/libs/math/TinyRateLimiter.d.mts",
+    "require": "./dist/v1/libs/math/TinyRateLimiter.cjs",
+    "import": "./dist/v1/libs/math/TinyRateLimiter.mjs"
+  }
+}

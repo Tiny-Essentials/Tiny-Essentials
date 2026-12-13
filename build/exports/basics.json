@@ -1,0 +1,92 @@
+{
+  "./basics": {
+    "types": "./dist/v1/basics/index.d.mts",
+    "require": "./dist/v1/basics/index.cjs",
+    "import": "./dist/v1/basics/index.mjs"
+  },
+  "./basics/crypto": {
+    "types": "./dist/v1/basics/crypto.d.mts",
+    "require": "./dist/v1/basics/crypto.cjs",
+    "import": "./dist/v1/basics/crypto.mjs"
+  },
+  "./basics/mediaContent": {
+    "types": "./dist/v1/basics/mediaContent.d.mts",
+    "require": "./dist/v1/basics/mediaContent.cjs",
+    "import": "./dist/v1/basics/mediaContent.mjs"
+  },
+  "./basics/array": {
+    "types": "./dist/v1/basics/array.d.mts",
+    "require": "./dist/v1/basics/array.cjs",
+    "import": "./dist/v1/basics/array.mjs"
+  },
+  "./basics/clock": {
+    "types": "./dist/v1/basics/clock.d.mts",
+    "require": "./dist/v1/basics/clock.cjs",
+    "import": "./dist/v1/basics/clock.mjs"
+  },
+  "./basics/collision": {
+    "types": "./dist/v1/basics/collision.d.mts",
+    "require": "./dist/v1/basics/collision.cjs",
+    "import": "./dist/v1/basics/collision.mjs"
+  },
+  "./basics/fullScreen": {
+    "types": "./dist/v1/basics/fullScreen.d.mts",
+    "require": "./dist/v1/basics/fullScreen.cjs",
+    "import": "./dist/v1/basics/fullScreen.mjs"
+  },
+  "./basics/html": {
+    "types": "./dist/v1/basics/html.d.mts",
+    "require": "./dist/v1/basics/html.cjs",
+    "import": "./dist/v1/basics/html.mjs"
+  },
+  "./basics/deprecated/html": {
+    "types": "./dist/v1/basics/deprecated/html.d.mts",
+    "require": "./dist/v1/basics/deprecated/html.cjs",
+    "import": "./dist/v1/basics/deprecated/html.mjs"
+  },
+  "./basics/objChecker": {
+    "types": "./dist/v1/basics/objChecker.d.mts",
+    "require": "./dist/v1/basics/objChecker.cjs",
+    "import": "./dist/v1/basics/objChecker.mjs"
+  },
+  "./basics/objFilter": {
+    "types": "./dist/v1/basics/objFilter.d.mts",
+    "require": "./dist/v1/basics/objFilter.cjs",
+    "import": "./dist/v1/basics/objFilter.mjs"
+  },
+  "./basics/extendObjType/Buffer": {
+    "types": "./dist/v1/basics/extendObjType/Buffer.d.mts",
+    "require": "./dist/v1/basics/extendObjType/Buffer.cjs",
+    "import": "./dist/v1/basics/extendObjType/Buffer.mjs"
+  },
+  "./basics/simpleMath": {
+    "types": "./dist/v1/basics/simpleMath.d.mts",
+    "require": "./dist/v1/basics/simpleMath.cjs",
+    "import": "./dist/v1/basics/simpleMath.mjs"
+  },
+  "./basics/text": {
+    "types": "./dist/v1/basics/text.d.mts",
+    "require": "./dist/v1/basics/text.cjs",
+    "import": "./dist/v1/basics/text.mjs"
+  },
+  "./basics/promiseUtils": {
+    "types": "./dist/v1/basics/promiseUtils.d.mts",
+    "require": "./dist/v1/basics/promiseUtils.cjs",
+    "import": "./dist/v1/basics/promiseUtils.mjs"
+  },
+  "./basics/browserDetector": {
+    "types": "./dist/v1/basics/browserDetector.d.mts",
+    "require": "./dist/v1/basics/browserDetector.cjs",
+    "import": "./dist/v1/basics/browserDetector.mjs"
+  },
+  "./basics/jsonFilter": {
+    "types": "./dist/v1/basics/jsonFilter.d.mts",
+    "require": "./dist/v1/basics/jsonFilter.cjs",
+    "import": "./dist/v1/basics/jsonFilter.mjs"
+  },
+  "./basics/media/youtube": {
+    "types": "./dist/v1/basics/media/youtube.d.mts",
+    "require": "./dist/v1/basics/media/youtube.cjs",
+    "import": "./dist/v1/basics/media/youtube.mjs"
+  }
+}

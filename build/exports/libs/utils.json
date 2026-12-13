@@ -1,0 +1,32 @@
+{
+  "./libs/utils/tools": {
+    "types": "./dist/v1/libs/utils/tools.d.mts",
+    "require": "./dist/v1/libs/utils/tools.cjs",
+    "import": "./dist/v1/libs/utils/tools.mjs"
+  },
+  "./libs/utils/TinyCloner": {
+    "types": "./dist/v1/libs/utils/TinyCloner.d.mts",
+    "require": "./dist/v1/libs/utils/TinyCloner.cjs",
+    "import": "./dist/v1/libs/utils/TinyCloner.mjs"
+  },
+  "./libs/utils/UltraRandomMsgGen": {
+    "types": "./dist/v1/libs/utils/UltraRandomMsgGen.d.mts",
+    "require": "./dist/v1/libs/utils/UltraRandomMsgGen.cjs",
+    "import": "./dist/v1/libs/utils/UltraRandomMsgGen.mjs"
+  },
+  "./libs/utils/TinyThrottledApi": {
+    "types": "./dist/v1/libs/utils/TinyThrottledApi.d.mts",
+    "require": "./dist/v1/libs/utils/TinyThrottledApi.cjs",
+    "import": "./dist/v1/libs/utils/TinyThrottledApi.mjs"
+  },
+  "./libs/utils/TinyPromiseQueue": {
+    "types": "./dist/v1/libs/utils/TinyPromiseQueue.d.mts",
+    "require": "./dist/v1/libs/utils/TinyPromiseQueue.cjs",
+    "import": "./dist/v1/libs/utils/TinyPromiseQueue.mjs"
+  },
+  "./libs/utils/TinyUserActivationDetector": {
+    "types": "./dist/v1/libs/utils/TinyUserActivationDetector.d.mts",
+    "require": "./dist/v1/libs/utils/TinyUserActivationDetector.cjs",
+    "import": "./dist/v1/libs/utils/TinyUserActivationDetector.mjs"
+  }
+}

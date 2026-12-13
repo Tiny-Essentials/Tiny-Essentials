@@ -1,0 +1,17 @@
+{
+  "./libs/storage/TinyLocalStorage": {
+    "types": "./dist/v1/libs/storage/TinyLocalStorage.d.mts",
+    "require": "./dist/v1/libs/storage/TinyLocalStorage.cjs",
+    "import": "./dist/v1/libs/storage/TinyLocalStorage.mjs"
+  },
+  "./libs/storage/TinyMapCache": {
+    "types": "./dist/v1/libs/storage/TinyMapCache.d.mts",
+    "require": "./dist/v1/libs/storage/TinyMapCache.cjs",
+    "import": "./dist/v1/libs/storage/TinyMapCache.mjs"
+  },
+  "./libs/storage/TinySetMapDatabase": {
+    "types": "./dist/v1/libs/storage/TinySetMapDatabase.d.mts",
+    "require": "./dist/v1/libs/storage/TinySetMapDatabase.cjs",
+    "import": "./dist/v1/libs/storage/TinySetMapDatabase.mjs"
+  }
+}

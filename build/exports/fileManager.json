@@ -1,0 +1,17 @@
+{
+  "./fileManager": {
+    "types": "./dist/v1/fileManager/index.d.mts",
+    "require": "./dist/v1/fileManager/index.cjs",
+    "import": "./dist/v1/fileManager/index.mjs"
+  },
+  "./fileManager/async": {
+    "types": "./dist/v1/fileManager/asyncFuncs.d.mts",
+    "require": "./dist/v1/fileManager/asyncFuncs.cjs",
+    "import": "./dist/v1/fileManager/asyncFuncs.mjs"
+  },
+  "./fileManager/normal": {
+    "types": "./dist/v1/fileManager/normalFuncs.d.mts",
+    "require": "./dist/v1/fileManager/normalFuncs.cjs",
+    "import": "./dist/v1/fileManager/normalFuncs.mjs"
+  }
+}

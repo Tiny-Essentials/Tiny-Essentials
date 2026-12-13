@@ -1,0 +1,92 @@
+{
+  "./libs/tools/TinyDebugger": {
+    "types": "./dist/v1/libs/tools/TinyDebugger.d.mts",
+    "require": "./dist/v1/libs/tools/TinyDebugger.cjs",
+    "import": "./dist/v1/libs/tools/TinyDebugger.mjs"
+  },
+  "./libs/tools/TinyUriParser": {
+    "types": "./dist/v1/libs/tools/TinyUriParser.d.mts",
+    "require": "./dist/v1/libs/tools/TinyUriParser.cjs",
+    "import": "./dist/v1/libs/tools/TinyUriParser.mjs"
+  },
+  "./libs/tools/TinyUriParser/MatrixProtocol": {
+    "types": "./dist/v1/libs/tools/TinyUriParser/MatrixProtocol.d.mts",
+    "require": "./dist/v1/libs/tools/TinyUriParser/MatrixProtocol.cjs",
+    "import": "./dist/v1/libs/tools/TinyUriParser/MatrixProtocol.mjs"
+  },
+  "./libs/tools/TinyUriParser/Discord": {
+    "types": "./dist/v1/libs/tools/TinyUriParser/Discord.d.mts",
+    "require": "./dist/v1/libs/tools/TinyUriParser/Discord.cjs",
+    "import": "./dist/v1/libs/tools/TinyUriParser/Discord.mjs"
+  },
+  "./libs/tools/TinyUriParser/BlueSky": {
+    "types": "./dist/v1/libs/tools/TinyUriParser/BlueSky.d.mts",
+    "require": "./dist/v1/libs/tools/TinyUriParser/BlueSky.cjs",
+    "import": "./dist/v1/libs/tools/TinyUriParser/BlueSky.mjs"
+  },
+  "./libs/tools/TinyBrowserMonitor": {
+    "types": "./dist/v1/libs/tools/TinyBrowserMonitor.d.mts",
+    "require": "./dist/v1/libs/tools/TinyBrowserMonitor.cjs",
+    "import": "./dist/v1/libs/tools/TinyBrowserMonitor.mjs"
+  },
+  "./libs/tools/TinyHtmlTagRegexBuilder": {
+    "types": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.cjs",
+    "import": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.mjs"
+  },
+  "./libs/tools/TinyPasswordValidator": {
+    "types": "./dist/v1/libs/tools/TinyPasswordValidator.d.mts",
+    "require": "./dist/v1/libs/tools/TinyPasswordValidator.cjs",
+    "import": "./dist/v1/libs/tools/TinyPasswordValidator.mjs"
+  },
+  "./libs/tools/TinyClassManager/TinyPluginInliner": {
+    "types": "./dist/v1/libs/tools/TinyClassManager/TinyPluginInliner.d.mts",
+    "require": "./dist/v1/libs/tools/TinyClassManager/TinyPluginInliner.cjs",
+    "import": "./dist/v1/libs/tools/TinyClassManager/TinyPluginInliner.mjs"
+  },
+  "./libs/tools/TinyClassManager": {
+    "types": "./dist/v1/libs/tools/TinyClassManager.d.mts",
+    "require": "./dist/v1/libs/tools/TinyClassManager.cjs",
+    "import": "./dist/v1/libs/tools/TinyClassManager.mjs"
+  },
+  "./libs/tools/TinyPkgExportValidator": {
+    "types": "./dist/v1/libs/tools/TinyPkgExportValidator.d.mts",
+    "require": "./dist/v1/libs/tools/TinyPkgExportValidator.cjs",
+    "import": "./dist/v1/libs/tools/TinyPkgExportValidator.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry": {
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry/Browser": {
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM": {
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry/MozillaRequestCodes": {
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/MozillaRequestCodes/index.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/MozillaRequestCodes/index.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/MozillaRequestCodes/index.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry/RequestCodes": {
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/RequestCodes.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/RequestCodes.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/RequestCodes.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry/EmptyRequestCodes": {
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/EmptyRequestCodes.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/EmptyRequestCodes.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/EmptyRequestCodes.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry/JsDoc": {
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.mjs"
+  }
+}

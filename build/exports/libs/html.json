@@ -1,0 +1,122 @@
+{
+  "./libs/html/upload/TinyUploadClicker": {
+    "types": "./dist/v1/libs/html/upload/TinyUploadClicker.d.mts",
+    "require": "./dist/v1/libs/html/upload/TinyUploadClicker.cjs",
+    "import": "./dist/v1/libs/html/upload/TinyUploadClicker.mjs"
+  },
+  "./libs/html/notification/TinyToastNotify": {
+    "types": "./dist/v1/libs/html/notification/TinyToastNotify.d.mts",
+    "require": "./dist/v1/libs/html/notification/TinyToastNotify.cjs",
+    "import": "./dist/v1/libs/html/notification/TinyToastNotify.mjs"
+  },
+  "./libs/html/scroll/TinySmartScroller": {
+    "types": "./dist/v1/libs/html/scroll/TinySmartScroller.d.mts",
+    "require": "./dist/v1/libs/html/scroll/TinySmartScroller.cjs",
+    "import": "./dist/v1/libs/html/scroll/TinySmartScroller.mjs"
+  },
+  "./libs/html/notification/TinyNotifyCenter": {
+    "types": "./dist/v1/libs/html/notification/TinyNotifyCenter.d.mts",
+    "require": "./dist/v1/libs/html/notification/TinyNotifyCenter.cjs",
+    "import": "./dist/v1/libs/html/notification/TinyNotifyCenter.mjs"
+  },
+  "./libs/html/notification/TinyNotifications": {
+    "types": "./dist/v1/libs/html/notification/TinyNotifications.d.mts",
+    "require": "./dist/v1/libs/html/notification/TinyNotifications.cjs",
+    "import": "./dist/v1/libs/html/notification/TinyNotifications.mjs"
+  },
+  "./libs/html/events/TinyNewWinEvents": {
+    "types": "./dist/v1/libs/html/events/TinyNewWinEvents.d.mts",
+    "require": "./dist/v1/libs/html/events/TinyNewWinEvents.cjs",
+    "import": "./dist/v1/libs/html/events/TinyNewWinEvents.mjs"
+  },
+  "./libs/html/templates/TinyLoadingScreen": {
+    "types": "./dist/v1/libs/html/templates/TinyLoadingScreen.d.mts",
+    "require": "./dist/v1/libs/html/templates/TinyLoadingScreen.cjs",
+    "import": "./dist/v1/libs/html/templates/TinyLoadingScreen.mjs"
+  },
+  "./libs/html/events/TinyIframeEvents": {
+    "types": "./dist/v1/libs/html/events/TinyIframeEvents.d.mts",
+    "require": "./dist/v1/libs/html/events/TinyIframeEvents.cjs",
+    "import": "./dist/v1/libs/html/events/TinyIframeEvents.mjs"
+  },
+  "./libs/html/TinyHtml": {
+    "types": "./dist/v1/libs/html/TinyHtml.d.mts",
+    "require": "./dist/v1/libs/html/TinyHtml.cjs",
+    "import": "./dist/v1/libs/html/TinyHtml.mjs"
+  },
+  "./libs/html/TinyElementObserver": {
+    "types": "./dist/v1/libs/html/TinyElementObserver.d.mts",
+    "require": "./dist/v1/libs/html/TinyElementObserver.cjs",
+    "import": "./dist/v1/libs/html/TinyElementObserver.mjs"
+  },
+  "./libs/html/drag/TinyDragger": {
+    "types": "./dist/v1/libs/html/drag/TinyDragger.d.mts",
+    "require": "./dist/v1/libs/html/drag/TinyDragger.cjs",
+    "import": "./dist/v1/libs/html/drag/TinyDragger.mjs"
+  },
+  "./libs/html/drag/TinyDragDropDetector": {
+    "types": "./dist/v1/libs/html/drag/TinyDragDropDetector.d.mts",
+    "require": "./dist/v1/libs/html/drag/TinyDragDropDetector.cjs",
+    "import": "./dist/v1/libs/html/drag/TinyDragDropDetector.mjs"
+  },
+  "./libs/html/TinyDomReadyManager": {
+    "types": "./dist/v1/libs/html/TinyDomReadyManager.d.mts",
+    "require": "./dist/v1/libs/html/TinyDomReadyManager.cjs",
+    "import": "./dist/v1/libs/html/TinyDomReadyManager.mjs"
+  },
+  "./libs/html/templates/TinyCookieConsent": {
+    "types": "./dist/v1/libs/html/templates/TinyCookieConsent.d.mts",
+    "require": "./dist/v1/libs/html/templates/TinyCookieConsent.cjs",
+    "import": "./dist/v1/libs/html/templates/TinyCookieConsent.mjs"
+  },
+  "./libs/html/scroll/TinyAfterScrollWatcher": {
+    "types": "./dist/v1/libs/html/scroll/TinyAfterScrollWatcher.d.mts",
+    "require": "./dist/v1/libs/html/scroll/TinyAfterScrollWatcher.cjs",
+    "import": "./dist/v1/libs/html/scroll/TinyAfterScrollWatcher.mjs"
+  },
+  "./libs/html/templates/TinyAnalogClock": {
+    "types": "./dist/v1/libs/html/templates/TinyAnalogClock.d.mts",
+    "require": "./dist/v1/libs/html/templates/TinyAnalogClock.cjs",
+    "import": "./dist/v1/libs/html/templates/TinyAnalogClock.mjs"
+  },
+  "./libs/html/loader/TinyMediaLoader": {
+    "types": "./dist/v1/libs/html/loader/TinyMediaLoader.d.mts",
+    "require": "./dist/v1/libs/html/loader/TinyMediaLoader.cjs",
+    "import": "./dist/v1/libs/html/loader/TinyMediaLoader.mjs"
+  },
+  "./libs/html/loader/utils/TinyBufferReader": {
+    "types": "./dist/v1/libs/html/loader/utils/TinyBufferReader.d.mts",
+    "require": "./dist/v1/libs/html/loader/utils/TinyBufferReader.cjs",
+    "import": "./dist/v1/libs/html/loader/utils/TinyBufferReader.mjs"
+  },
+  "./libs/html/loader/utils/TinyIsoBox": {
+    "types": "./dist/v1/libs/html/loader/utils/TinyIsoBox.d.mts",
+    "require": "./dist/v1/libs/html/loader/utils/TinyIsoBox.cjs",
+    "import": "./dist/v1/libs/html/loader/utils/TinyIsoBox.mjs"
+  },
+  "./libs/html/loader/utils/TinyMediaCache": {
+    "types": "./dist/v1/libs/html/loader/utils/TinyMediaCache.d.mts",
+    "require": "./dist/v1/libs/html/loader/utils/TinyMediaCache.cjs",
+    "import": "./dist/v1/libs/html/loader/utils/TinyMediaCache.mjs"
+  },
+  "./libs/html/loader/utils/TinyMediaMirror": {
+    "types": "./dist/v1/libs/html/loader/utils/TinyMediaMirror.d.mts",
+    "require": "./dist/v1/libs/html/loader/utils/TinyMediaMirror.cjs",
+    "import": "./dist/v1/libs/html/loader/utils/TinyMediaMirror.mjs"
+  },
+  "./libs/html/loader/utils/TinyMediaProgress": {
+    "types": "./dist/v1/libs/html/loader/utils/TinyMediaProgress.d.mts",
+    "require": "./dist/v1/libs/html/loader/utils/TinyMediaProgress.cjs",
+    "import": "./dist/v1/libs/html/loader/utils/TinyMediaProgress.mjs"
+  },
+  "./libs/html/loader/probe/TinyImageProbe": {
+    "types": "./dist/v1/libs/html/loader/probe/TinyImageProbe.d.mts",
+    "require": "./dist/v1/libs/html/loader/probe/TinyImageProbe.cjs",
+    "import": "./dist/v1/libs/html/loader/probe/TinyImageProbe.mjs"
+  },
+  "./libs/html/loader/formats/TinyFetchLoader": {
+    "types": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.d.mts",
+    "require": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.cjs",
+    "import": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.mjs"
+  }
+}

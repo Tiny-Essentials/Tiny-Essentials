@@ -1,0 +1,6 @@
+{
+  "./bin/jsdoc": {
+    "types": "./dist/v1/bin/jsdoc/index.d.mts",
+    "import": "./dist/v1/bin/jsdoc/index.mjs"
+  }
+}

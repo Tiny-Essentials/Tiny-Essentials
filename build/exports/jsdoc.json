@@ -1,0 +1,7 @@
+{
+  "./jsdoc/EventEmitter": {
+    "types": "./dist/v1/jsdoc/EventEmitter.d.mts",
+    "require": "./dist/v1/jsdoc/EventEmitter.cjs",
+    "import": "./dist/v1/jsdoc/EventEmitter.mjs"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "./libs/worker/engine/TinyWebWorkerEngine": {
+    "types": "./dist/v1/libs/worker/engine/TinyWebWorkerEngine.d.mts",
+    "require": "./dist/v1/libs/worker/engine/TinyWebWorkerEngine.cjs",
+    "import": "./dist/v1/libs/worker/engine/TinyWebWorkerEngine.mjs"
+  },
+  "./libs/worker/browser/TinyWebWorker": {
+    "types": "./dist/v1/libs/worker/browser/TinyWebWorker.d.mts",
+    "require": "./dist/v1/libs/worker/browser/TinyWebWorker.cjs",
+    "import": "./dist/v1/libs/worker/browser/TinyWebWorker.mjs"
+  }
+}

@@ -1,0 +1,48 @@
+{
+
+  "./libs/fs/TinyFSCore": {
+    "types": "./dist/v1/libs/fs/index.d.mts",
+    "require": "./dist/v1/libs/fs/index.cjs",
+    "import": "./dist/v1/libs/fs/index.mjs"
+  },
+  "./libs/fs/path": {
+    "types": "./dist/v1/libs/fs/path.d.mts",
+    "require": "./dist/v1/libs/fs/path.cjs",
+    "import": "./dist/v1/libs/fs/path.mjs"
+  },
+  "./libs/fs/constants": {
+    "types": "./dist/v1/libs/fs/constants.d.mts",
+    "require": "./dist/v1/libs/fs/constants.cjs",
+    "import": "./dist/v1/libs/fs/constants.mjs"
+  },
+  "./libs/fs/encoding": {
+    "types": "./dist/v1/libs/fs/encoding.d.mts",
+    "require": "./dist/v1/libs/fs/encoding.cjs",
+    "import": "./dist/v1/libs/fs/encoding.mjs"
+  },
+  "./libs/fs/error": {
+    "types": "./dist/v1/libs/fs/error.d.mts",
+    "require": "./dist/v1/libs/fs/error.cjs",
+    "import": "./dist/v1/libs/fs/error.mjs"
+  },
+  "./libs/fs/handle": {
+    "types": "./dist/v1/libs/fs/handle.d.mts",
+    "require": "./dist/v1/libs/fs/handle.cjs",
+    "import": "./dist/v1/libs/fs/handle.mjs"
+  },
+  "./libs/fs/stats": {
+    "types": "./dist/v1/libs/fs/stats.d.mts",
+    "require": "./dist/v1/libs/fs/stats.cjs",
+    "import": "./dist/v1/libs/fs/stats.mjs"
+  },
+  "./libs/fs/plugins/OPFS": {
+    "types": "./dist/v1/libs/fs/plugins/OPFS/index.d.mts",
+    "require": "./dist/v1/libs/fs/plugins/OPFS/index.cjs",
+    "import": "./dist/v1/libs/fs/plugins/OPFS/index.mjs"
+  },
+  "./libs/fs/plugins/OPFS/StorageBucket": {
+    "types": "./dist/v1/libs/fs/plugins/OPFS/StorageBucket.d.mts",
+    "require": "./dist/v1/libs/fs/plugins/OPFS/StorageBucket.cjs",
+    "import": "./dist/v1/libs/fs/plugins/OPFS/StorageBucket.mjs"
+  }
+}

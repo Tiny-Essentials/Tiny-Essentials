@@ -1,0 +1,37 @@
+{
+  "./libs/text/TinyTextRangeEditor": {
+    "types": "./dist/v1/libs/text/TinyTextRangeEditor.d.mts",
+    "require": "./dist/v1/libs/text/TinyTextRangeEditor.cjs",
+    "import": "./dist/v1/libs/text/TinyTextRangeEditor.mjs"
+  },
+  "./libs/text/TinyTextarea": {
+    "types": "./dist/v1/libs/text/TinyTextarea.d.mts",
+    "require": "./dist/v1/libs/text/TinyTextarea.cjs",
+    "import": "./dist/v1/libs/text/TinyTextarea.mjs"
+  },
+  "./libs/text/TinyI18": {
+    "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
+    "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
+    "import": "./dist/v1/libs/text/TinyI18/Node.mjs"
+  },
+  "./libs/text/TinyI18/Browser": {
+    "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
+    "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
+    "import": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+  },
+  "./libs/text/TinyI18/Browser-NON-DOM": {
+    "types": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.d.mts",
+    "require": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.cjs",
+    "import": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.mjs"
+  },
+  "./libs/text/TinyTextDiffer": {
+    "types": "./dist/v1/libs/text/TinyTextDiffer.d.mts",
+    "require": "./dist/v1/libs/text/TinyTextDiffer.cjs",
+    "import": "./dist/v1/libs/text/TinyTextDiffer.mjs"
+  },
+  "./libs/text/TinyClipboard": {
+    "types": "./dist/v1/libs/text/TinyClipboard.d.mts",
+    "require": "./dist/v1/libs/text/TinyClipboard.cjs",
+    "import": "./dist/v1/libs/text/TinyClipboard.mjs"
+  }
+}

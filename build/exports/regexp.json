@@ -1,0 +1,67 @@
+{
+  "./regexp": {
+    "types": "./dist/v1/regexp/index.d.mts",
+    "require": "./dist/v1/regexp/index.cjs",
+    "import": "./dist/v1/regexp/index.mjs"
+  },
+  "./regexp/SegmentExtractor": {
+    "types": "./dist/v1/regexp/SegmentExtractor.d.mts",
+    "require": "./dist/v1/regexp/SegmentExtractor.cjs",
+    "import": "./dist/v1/regexp/SegmentExtractor.mjs"
+  },
+  "./regexp/UrlDetector": {
+    "types": "./dist/v1/regexp/UrlDetector.d.mts",
+    "require": "./dist/v1/regexp/UrlDetector.cjs",
+    "import": "./dist/v1/regexp/UrlDetector.mjs"
+  },
+  "./regexp/Ipv4": {
+    "types": "./dist/v1/regexp/Ipv4.d.mts",
+    "require": "./dist/v1/regexp/Ipv4.cjs",
+    "import": "./dist/v1/regexp/Ipv4.mjs"
+  },
+  "./regexp/Ipv6": {
+    "types": "./dist/v1/regexp/Ipv6.d.mts",
+    "require": "./dist/v1/regexp/Ipv6.cjs",
+    "import": "./dist/v1/regexp/Ipv6.mjs"
+  },
+  "./regexp/Email": {
+    "types": "./dist/v1/regexp/Email.d.mts",
+    "require": "./dist/v1/regexp/Email.cjs",
+    "import": "./dist/v1/regexp/Email.mjs"
+  },
+  "./regexp/Glob": {
+    "types": "./dist/v1/regexp/Glob.d.mts",
+    "require": "./dist/v1/regexp/Glob.cjs",
+    "import": "./dist/v1/regexp/Glob.mjs"
+  },
+  "./regexp/Username": {
+    "types": "./dist/v1/regexp/Username/index.d.mts",
+    "require": "./dist/v1/regexp/Username/index.cjs",
+    "import": "./dist/v1/regexp/Username/index.mjs"
+  },
+  "./regexp/Username/templates": {
+    "types": "./dist/v1/regexp/Username/templates/index.d.mts",
+    "require": "./dist/v1/regexp/Username/templates/index.cjs",
+    "import": "./dist/v1/regexp/Username/templates/index.mjs"
+  },
+  "./regexp/Username/templates/MatrixProtocol": {
+    "types": "./dist/v1/regexp/Username/templates/MatrixProtocol.d.mts",
+    "require": "./dist/v1/regexp/Username/templates/MatrixProtocol.cjs",
+    "import": "./dist/v1/regexp/Username/templates/MatrixProtocol.mjs"
+  },
+  "./regexp/Username/templates/BlueSky": {
+    "types": "./dist/v1/regexp/Username/templates/BlueSky.d.mts",
+    "require": "./dist/v1/regexp/Username/templates/BlueSky.cjs",
+    "import": "./dist/v1/regexp/Username/templates/BlueSky.mjs"
+  },
+  "./regexp/Username/templates/Discord": {
+    "types": "./dist/v1/regexp/Username/templates/Discord.d.mts",
+    "require": "./dist/v1/regexp/Username/templates/Discord.cjs",
+    "import": "./dist/v1/regexp/Username/templates/Discord.mjs"
+  },
+  "./regexp/Username/templates/deprecated/Discord": {
+    "types": "./dist/v1/regexp/Username/templates/deprecated/Discord.d.mts",
+    "require": "./dist/v1/regexp/Username/templates/deprecated/Discord.cjs",
+    "import": "./dist/v1/regexp/Username/templates/deprecated/Discord.mjs"
+  }
+}

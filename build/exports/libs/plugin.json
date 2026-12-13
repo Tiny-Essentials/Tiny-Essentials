@@ -1,0 +1,12 @@
+{
+  "./libs/plugin/TinyVersion": {
+    "types": "./dist/v1/libs/plugin/TinyVersion.d.mts",
+    "require": "./dist/v1/libs/plugin/TinyVersion.cjs",
+    "import": "./dist/v1/libs/plugin/TinyVersion.mjs"
+  },
+  "./libs/plugin/TinyPlugin": {
+    "types": "./dist/v1/libs/plugin/TinyPlugin.d.mts",
+    "require": "./dist/v1/libs/plugin/TinyPlugin.cjs",
+    "import": "./dist/v1/libs/plugin/TinyPlugin.mjs"
+  }
+}
