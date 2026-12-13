@@ -547,22 +547,23 @@ console.log(parsed.blocks[0].description); // "Hi."
 
 ### `JsdocManager`
 
-| Member                                   | Description                                                   |
-| :--------------------------------------- | :------------------------------------------------------------ |
-| `load(targets?)`                         | Loads the files. Returns the manager.                         |
-| `reload(file)`                           | Re-reads a single file from the disk.                         |
-| `parsed`                                 | `ParsedFile[]` with the current state.                        |
-| `query(query?)`                          | Blocks that match the query.                                  |
-| `matches(block, query)`                  | Tests a single block.                                         |
-| `tags(query?)`                           | `[{ tag, count }]`, most used first.                          |
-| `coverage(options?)`                     | `{ summary, missing }`.                                       |
-| `templates()`                            | `@template` parameters that no type uses.                     |
-| `edit(query, operations, options?)`      | Applies tag operations. Returns the number of matched blocks. |
-| `remove(query)`                          | Removes the matching blocks. Returns how many were removed.   |
-| `add({ file, line, description, tags })` | Inserts a block above `line`.                                 |
-| `changed()`                              | Files whose source changed since `load()`.                    |
-| `save({ dryRun })`                       | Writes the changed files. Returns the paths.                  |
-| `source(file)`                           | Current source of a file, or `undefined`.                     |
+| Member                                   | Description                                                         |
+| :--------------------------------------- | :------------------------------------------------------------------ |
+| `load(targets?)`                         | Loads the files. Returns the manager.                               |
+| `reload(file)`                           | Re-reads a single file from the disk.                               |
+| `parsed`                                 | `ParsedFile[]` with the current state.                              |
+| `query(query?)`                          | Blocks that match the query.                                        |
+| `matches(block, query)`                  | Tests a single block.                                               |
+| `tags(query?)`                           | `[{ tag, count }]`, most used first.                                |
+| `coverage(options?)`                     | `{ summary, missing }`.                                             |
+| `templates()`                            | `@template` parameters that no type uses.                           |
+| `describe()`                             | Moves misplaced descriptions and returns the corrected block count. |
+| `edit(query, operations, options?)`      | Applies tag operations. Returns the number of matched blocks.       |
+| `remove(query)`                          | Removes the matching blocks. Returns how many were removed.         |
+| `add({ file, line, description, tags })` | Inserts a block above `line`.                                       |
+| `changed()`                              | Files whose source changed since `load()`.                          |
+| `save({ dryRun })`                       | Writes the changed files. Returns the paths.                        |
+| `source(file)`                           | Current source of a file, or `undefined`.                           |
 
 ### Editing
 
@@ -588,6 +589,19 @@ Use absolute paths for `manager.add({ file, line, description })`, `reload(file)
 `source(file)`. For an undocumented declaration, get the path from
 `manager.coverage().missing` and the line from its `declaration.line`.
 
+### Moving misplaced descriptions
+
+`describe()` uses the same rules as `tiny-jsdoc describe` across all loaded files.
+It moves existing prose above the first tag and leaves ambiguous text alone.
+
+```js
+import { load } from 'tiny-essentials/bin/jsdoc';
+
+const manager = await load(['src']);
+const corrected = manager.describe();
+if (corrected) await manager.save();
+```
+
 ### Low level building blocks
 
 Import individual helpers from the public entry point as needed.
@@ -603,6 +617,13 @@ import {
   resolveFiles,
 } from 'tiny-essentials/bin/jsdoc';
 ```
+
+- `looksLikeProse(text)` checks a line for prose. `fixBlock(raw)` returns the corrected block
+  text and `fixSource(source, blocks)` returns `{ source, changed }` with a count of corrected blocks.
+- `setDescription(block, description)` returns new block text. Use `replaceBlock(source, block, text)`
+  to apply it or `insertBefore(source, line, text)` to insert text before a one-based line.
+- `classifyHeader(header)` identifies the scope type and name. The `DECL` and `MEMBER` regular
+  expressions match declarations and class members. `SKIP_DIRECTORIES` lists ignored directory names.
 
 ### Query object
 

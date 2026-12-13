@@ -58,7 +58,15 @@ export {
 } from './declaration.mjs';
 
 // Lexical scope ------------------------------------------------------------
-export { ScopeIndex, buildScopeIndex, clearScopeCache, getScopeIndex } from './scope.mjs';
+export {
+  ScopeIndex,
+  buildScopeIndex,
+  classifyHeader,
+  clearScopeCache,
+  getScopeIndex,
+} from './scope.mjs';
+
+export { fixBlock, fixSource, looksLikeProse } from './describe.mjs';
 
 // Writer -------------------------------------------------------------------
 export {
@@ -66,12 +74,15 @@ export {
   applyTagOperations,
   escapeRegExp,
   hasTemplate,
+  insertBefore,
   isTemplateUsed,
   removeBlock,
   removeTemplate,
   renameTemplates,
   renderBlock,
   renderTag,
+  replaceBlock,
+  setDescription,
   sortTags,
   templateNames,
   typeExpressions,
@@ -102,9 +113,12 @@ export {
 // Constants ----------------------------------------------------------------
 export {
   BETA,
+  DECL,
   DEFAULT_EXTENSIONS,
   DEFAULT_TAG_ORDER,
+  MEMBER,
   NAMED_TAGS,
+  SKIP_DIRECTORIES,
   VERSION,
   VERSION_SUFFIX,
   VERSION_TAGS,

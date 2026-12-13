@@ -33,6 +33,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { collectDeclarations, summarize } from './coverage.mjs';
+import { fixSource } from './describe.mjs';
 import { parseExtensions, resolveFiles } from './files.mjs';
 import { filterFiles, matches as matchesQuery } from './filter.mjs';
 import { parseFile } from './parser.mjs';
@@ -206,6 +207,24 @@ export class JsdocManager {
     }
 
     return unused;
+  }
+
+  /**
+   * Moves misplaced descriptions above the first tag across all loaded files.
+   * Changes stay in memory until save() is called.
+   *
+   * @returns {number} Number of blocks corrected.
+   * @since — v1.30.9
+   */
+  describe() {
+    let total = 0;
+    for (const file of this.files.values()) {
+      const { source, changed } = fixSource(file.source, file.blocks);
+      if (changed === 0) continue;
+      this.#setSource(file.file, source);
+      total += changed;
+    }
+    return total;
   }
 
   /**

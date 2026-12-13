@@ -27,10 +27,13 @@ import { TestRunner, section } from './_helpers.mjs';
 
 import {
   BETA,
+  DECL,
   DEFAULT_EXTENSIONS,
   DEFAULT_TAG_ORDER,
   JsdocManager,
+  MEMBER,
   NAMED_TAGS,
+  SKIP_DIRECTORIES,
   VERSION,
   VERSION_SUFFIX,
   VERSION_TAGS,
@@ -40,6 +43,7 @@ import {
   blockSnippet,
   classifyDeclaration,
   classifyDeclarationKinds,
+  classifyHeader,
   classifyLine,
   classifyLineKinds,
   clearScopeCache,
@@ -52,23 +56,26 @@ import {
   filterDeclarations,
   filterFiles,
   findBlocks,
+  fixBlock,
+  fixSource,
   formatMatches,
   formatSummary,
   globToRegExp,
   hasTemplate,
-  isGlob,
+  insertBefore,
   isEmptyQuery,
+  isGlob,
   isTemplateUsed,
   kindOf,
   kindsOf,
-  nameOf,
-  normalizeKind,
-  scopeOf,
   lineRange,
   load,
   location,
+  looksLikeProse,
   matches,
   matchesDeclaration,
+  nameOf,
+  normalizeKind,
   parseBlock,
   parseExtensions,
   parseFile,
@@ -83,8 +90,11 @@ import {
   renameTemplates,
   renderBlock,
   renderTag,
+  replaceBlock,
   resolveFiles,
   satisfies,
+  scopeOf,
+  setDescription,
   sortTags,
   summarize,
   tagValue,
@@ -101,7 +111,6 @@ import {
   values as argValues,
 } from '../../dist/v1/bin/jsdoc/args.mjs';
 import { parseCommand, run } from '../../dist/v1/bin/jsdoc/cli.mjs';
-import { insertBefore, replaceBlock } from '../../dist/v1/bin/jsdoc/writer.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CLI = join(ROOT, 'dist/v1/bin/jsdoc.mjs');
@@ -1138,6 +1147,35 @@ export default async function runTests() {
     // Programmatic API
     // ---------------------------------------------------------------------
     section('programmatic API', '🧠');
+    const raw = '/**\n * @template T\n * Stores a value.\n */';
+    const fixed = '/**\n * Stores a value.\n *\n * @template T\n */';
+    t.ok(looksLikeProse('Stores a value.'), 'recognizes prose');
+    t.equal(fixBlock(raw), fixed, 'moves prose above the tag');
+    t.deepEqual(
+      fixSource(raw, parseSource(raw).blocks),
+      { source: fixed, changed: 1 },
+      'fixes source',
+    );
+    t.ok(
+      setDescription(parseSource(fixed).blocks[0], 'New text.').includes('New text.'),
+      'sets description',
+    );
+    t.equal(classifyHeader('class Cache').name, 'Cache', 'classifies headers');
+    t.ok(SKIP_DIRECTORIES.has('.git'), 'skips git metadata');
+    t.ok(DECL.test('function store() {'), 'matches declarations');
+    t.ok(MEMBER.test('  store() {'), 'matches members');
+
+    const misplaced = makeFile('misplaced.mjs', raw);
+    const correct = makeFile('correct.mjs', fixed);
+    const descriptions = await load([misplaced, correct]);
+    t.equal(descriptions.describe(), 1, 'counts only corrected blocks');
+    t.deepEqual(descriptions.changed(), [misplaced], 'tracks only modified files');
+    t.equal(descriptions.query({ hasDescription: true }).length, 2, 'refreshes parsed blocks');
+    t.equal(descriptions.describe(), 0, 'second pass leaves descriptions alone');
+    t.equal(readFileSync(misplaced, 'utf8'), raw, 'keeps changes in memory');
+    await descriptions.save();
+    t.equal(readFileSync(misplaced, 'utf8'), fixed, 'saves corrected descriptions');
+
     const apiFile = makeFile('api.mjs', SAMPLE);
     const manager = await load([apiFile]);
     t.equal(manager.parsed.length, 1, 'load() parses the file');
