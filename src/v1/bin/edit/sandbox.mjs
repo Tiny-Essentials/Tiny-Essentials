@@ -27,7 +27,7 @@
  */
 
 import { existsSync, realpathSync } from 'node:fs';
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 import { findGitRoot } from './ignore.mjs';
 
@@ -70,7 +70,7 @@ export function realpathLoose(target) {
   const parent = dirname(absolute);
   if (parent === absolute) return absolute;
 
-  return resolve(realpathLoose(parent), absolute.slice(parent.length + 1));
+  return resolve(realpathLoose(parent), basename(absolute));
 }
 
 /**

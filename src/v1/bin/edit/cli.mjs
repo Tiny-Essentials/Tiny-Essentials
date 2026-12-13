@@ -17,16 +17,18 @@ import { createHash } from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   renameSync,
   rmSync,
   statSync,
 } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { basename, dirname, relative, resolve } from 'node:path';
 
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
-import { readSource, writeFileAtomic } from './io.mjs';
+import { normalizeEncoding, readSource, writeFileAtomic } from './io.mjs';
 import {
   DEFAULT_HISTORY_DIR,
   createEntry,
@@ -54,6 +56,7 @@ import { applyTransform } from './transforms.mjs';
 import { has, parseArgs, value, values } from './args.mjs';
 import {
   countLines,
+  detectEol,
   globToRegExp,
   matchesAny,
   parseRange,
@@ -136,6 +139,7 @@ const KNOWN_FLAGS = new Set([
   '--since',
   '--until',
   '--grep',
+  '--matching',
   '--command',
   '--content-from',
   '--root',
@@ -277,12 +281,13 @@ function dispatch(command, context) {
  * @param {any} context
  * @returns {(target: string) => string}
  */
-function guard(context) {
-  const config = configFor(context);
+function guard(context, file) {
+  const config = configFor(context, file);
   const sandbox = config.sandbox ?? {};
+  const cliRoot = value(context.args, '--root');
   const { root } = resolveRoot(
-    pick(value(context.args, '--root'), sandbox.root),
-    sandbox.root ? configDir(context) : undefined,
+    pick(cliRoot, sandbox.root),
+    cliRoot !== undefined ? process.cwd() : sandbox.root ? configDir(context, file) : undefined,
   );
 
   return createSandbox({
@@ -296,25 +301,39 @@ function guard(context) {
 /**
  * Returns the parsed `.tiny-edit.json`, cached on the context.
  *
+ * The lookup starts at the file being edited, so a monorepo can give each
+ * package its own settings. The result is cached per folder, because a single
+ * command may touch files that live in different packages.
+ *
  * @param {any} context
+ * @param {string} [file] File being edited, when there is one.
  * @returns {any}
  */
-function configFor(context) {
-  if (context.config === undefined) {
-    context.config = readConfig(process.cwd())?.config ?? {};
-  }
+function configFor(context, file) {
+  const from = file ? dirname(resolve(file)) : process.cwd();
 
-  return context.config;
+  if (context.configs === undefined) context.configs = new Map();
+  if (context.configs.has(from)) return context.configs.get(from).config;
+
+  const found = readConfig(from);
+  const entry = { config: found?.config ?? {}, path: found?.path ?? null };
+  context.configs.set(from, entry);
+
+  return entry.config;
 }
 
 /**
  * Folder the config was read from, used to resolve a relative `sandbox.root`.
  *
  * @param {any} context
+ * @param {string} [file] File being edited, when there is one.
  * @returns {string}
  */
-function configDir(context) {
-  return context.configPath ? dirname(context.configPath) : process.cwd();
+function configDir(context, file) {
+  const from = file ? dirname(resolve(file)) : process.cwd();
+  const entry = context.configs?.get(from);
+
+  return entry?.path ? dirname(entry.path) : process.cwd();
 }
 
 /**
@@ -367,7 +386,74 @@ function readContent(context) {
  * @returns {string}
  */
 function unescape(value) {
-  return value.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\r/g, '\r');
+  return value.replace(/\\(\\|n|t|r)/g, (_match, seq) => {
+    if (seq === '\\') return '\\';
+    if (seq === 'n') return '\n';
+    if (seq === 't') return '\t';
+    return '\r';
+  });
+}
+
+/**
+ * Parses `--count` into a positive integer, or `undefined` when it is absent.
+ *
+ * `--count 0` used to mean "replace nothing" and then fail with a confusing
+ * "pattern not found", so an invalid value is rejected up front.
+ *
+ * @param {string | undefined} value
+ * @returns {number | undefined}
+ */
+function parseCount(value) {
+  if (value === undefined) return undefined;
+
+  const count = Number(value);
+  if (!Number.isInteger(count) || count < 1) {
+    throw new EditError(`--count must be a positive integer, got: ${value}`);
+  }
+
+  return count;
+}
+
+/**
+ * Parses `--expect` into a non-negative integer, or `undefined` when absent.
+ *
+ * @param {string | undefined} raw
+ * @returns {number | undefined}
+ */
+function parseExpect(raw) {
+  if (raw === undefined) return undefined;
+  if (raw.trim() === '') {
+    throw new EditError('--expect must be a non-negative integer, got: (empty)');
+  }
+
+  const expect = Number(raw);
+  if (!Number.isInteger(expect) || expect < 0) {
+    throw new EditError(`--expect must be a non-negative integer, got: ${raw}`);
+  }
+
+  return expect;
+}
+
+/**
+ * Parses `--context` into a non-negative integer.
+ *
+ * `Number('abc')` is `NaN`, and a `NaN` context made `unifiedDiff` slice the
+ * hunk with `NaN` indexes, printing a bogus `-e/+e` hunk for a file that did
+ * not change. An invalid value is a usage error instead.
+ *
+ * @param {string | undefined} value
+ * @param {number} fallback
+ * @returns {number}
+ */
+function parseContext(value, fallback) {
+  if (value === undefined) return fallback;
+
+  const context = Number(value);
+  if (!Number.isInteger(context) || context < 0) {
+    throw new EditError(`--context must be a non-negative integer, got: ${value}`);
+  }
+
+  return context;
 }
 
 /**
@@ -380,14 +466,16 @@ function unescape(value) {
 function postProcess(source, context) {
   let output = source;
   const eol = value(context.args, '--eol');
+  const newline = eol ? (eol.toLowerCase() === 'crlf' ? '\r\n' : '\n') : detectEol(output);
 
   if (eol) {
-    const target = eol.toLowerCase() === 'crlf' ? '\r\n' : '\n';
-    output = output.replace(/\r\n|\r|\n/g, '\n').replace(/\n/g, target);
+    output = output.replace(/\r\n|\r|\n/g, '\n').replace(/\n/g, newline);
   }
 
+  // The newline that `--ensure-newline` appends must match the rest of the
+  // file, otherwise `--eol crlf --ensure-newline` would end with a lone `\n`.
   if (has(context.args, '--ensure-newline') && output !== '' && !output.endsWith('\n')) {
-    output += '\n';
+    output += newline;
   }
 
   return output;
@@ -403,16 +491,19 @@ function postProcess(source, context) {
  * @param {string} summary
  * @returns {number}
  */
-function commit(context, file, before, after, summary) {
-  guard(context)(file);
+function commit(context, file, before, after, summary, options = {}) {
+  guard(context, file)(file);
 
   const { style, json, quiet } = context;
   const output = postProcess(after, context);
-  const changed = before !== output;
+  // `options.create` is set by `write`: creating an empty file is a change
+  // even though the previous content (`''`) is already the new one.
+  const changed = options.create === true || before !== output;
   const dryRun = has(context.args, '--dry-run');
   const check = has(context.args, '--check');
 
-  if (has(context.args, '--diff') && changed) {
+  // The JSON report already carries the diff, so the plain one would corrupt it.
+  if (has(context.args, '--diff') && changed && !json) {
     console.log(unifiedDiff(before, output, { from: file, to: file }));
   }
 
@@ -430,24 +521,30 @@ function commit(context, file, before, after, summary) {
   }
 
   if (!dryRun) {
+    const existed = existsSync(resolve(file));
     writeFileAtomic(file, output, {
-      backup: has(context.args, '--backup') ? (value(context.args, '--backup') ?? true) : false,
+      backup: backupOption(context),
       encoding: value(context.args, '--encoding'),
-      createDirs: has(context.args, '--create-dirs'),
+      createDirs: true,
     });
 
     // The validator runs against the file that is already on disk, so a tool
     // that reads the file (tsc, eslint, ...) sees exactly what the user would.
     const failure = validate(context, file);
     if (failure) {
-      writeFileAtomic(file, before, { encoding: value(context.args, '--encoding') });
+      if (existed) {
+        writeFileAtomic(file, before, { encoding: value(context.args, '--encoding') });
+      } else {
+        rmSync(resolve(file), { force: true });
+      }
       throw new EditError(failure);
     }
   }
 
   // The history is written after the file is on disk and after the validator
-  // accepted it, so a rolled back edit is never recorded as a change.
-  const historyFile = recordHistory(context, file, before, output, summary);
+  // accepted it, so a rolled back edit is never recorded as a change. A dry run
+  // never reaches the disk, so it must not reach the history either.
+  const historyFile = dryRun ? null : recordHistory(context, file, before, output, summary);
 
   if (json) {
     console.log(
@@ -473,6 +570,23 @@ function commit(context, file, before, after, summary) {
 }
 
 /**
+ * Reads `--backup[=suffix]` into the value `writeFileAtomic` expects.
+ *
+ * `--backup` is a boolean flag, so `--backup=.orig` lands in the value map while
+ * a bare `--backup` lands in the flag set. Both mean "keep a copy"; only the
+ * first one carries a suffix.
+ *
+ * @param {any} context
+ * @returns {boolean | string}
+ */
+function backupOption(context) {
+  const inline = value(context.args, '--backup');
+  if (inline !== undefined) return inline === '' ? true : inline;
+
+  return has(context.args, '--backup');
+}
+
+/**
  * Appends the edit to the history folder, when `--history` is in use.
  *
  * The history is best effort on purpose: a read only folder must not make an
@@ -487,7 +601,9 @@ function commit(context, file, before, after, summary) {
  * @returns {string | null} Path of the entry that was written, if any.
  */
 function recordHistory(context, file, before, after, summary) {
-  const dir = resolveHistoryDir(value(context.args, '--history') ?? configFor(context).history);
+  const dir = resolveHistoryDir(
+    value(context.args, '--history') ?? configFor(context, file).history,
+  );
   if (!dir) return null;
 
   try {
@@ -520,10 +636,20 @@ function recordHistory(context, file, before, after, summary) {
  * @returns {number}
  */
 function historyCommand(context) {
-  const dir = resolveHistoryDir(value(context.args, '--history') ?? DEFAULT_HISTORY_DIR);
+  const dir = resolveHistoryDir(
+    value(context.args, '--history') ?? configFor(context).history ?? DEFAULT_HISTORY_DIR,
+  );
   const [action = 'list', id] = context.args.positional;
   const { style } = context;
-  const limit = Number(value(context.args, '--limit')) || undefined;
+  const rawLimit = value(context.args, '--limit');
+  let limit;
+  if (rawLimit !== undefined) {
+    const parsed = Number(rawLimit);
+    if (!Number.isInteger(parsed) || parsed < 1) {
+      throw new EditError(`--limit must be a positive integer, got: ${rawLimit}`);
+    }
+    limit = parsed;
+  }
 
   // The filters are what turns the history into a memory: an agent asks for the
   // edits of a file, or of the last hour, instead of reading the whole folder.
@@ -550,17 +676,19 @@ function historyCommand(context) {
     for (const entry of entries) {
       const stats = entry.stats ?? { added: 0, removed: 0 };
       console.log(
-        `${style.cyan(entry.timestamp)}  ${style.bold(entry.relativePath)}  ${style.dim(entry.command)}  ${style.green(`+${stats.after?.lines ?? 0}`)} ${style.red(`-${stats.before?.lines ?? 0}`)}${entry.note ? `  ${entry.note}` : ''}`,
+        `${style.cyan(entry.timestamp)}  ${style.bold(entry.relativePath)}  ${style.dim(entry.command)}  ${style.green(`+${stats.added ?? 0}`)} ${style.red(`-${stats.removed ?? 0}`)}${entry.note ? `  ${entry.note}` : ''}`,
       );
     }
 
     return EXIT.OK;
   }
 
-  const entry = entries.find(
-    (candidate) => candidate.id === id || candidate.id.startsWith(id ?? ''),
-  );
-  if (!entry) throw new EditError(`History entry not found: ${id ?? ''}`);
+  if (!id) {
+    throw new EditError(`You must inform the id of the entry to ${action}.`);
+  }
+
+  const entry = entries.find((candidate) => candidate.id === id || candidate.id.startsWith(id));
+  if (!entry) throw new EditError(`History entry not found: ${id}`);
 
   if (action === 'show') {
     console.log(context.json ? JSON.stringify(entry, null, 2) : entry.diff || entry.summary);
@@ -589,11 +717,11 @@ function historyCommand(context) {
 function validate(context, file) {
   if (has(context.args, '--no-validate')) return null;
 
-  const template = value(context.args, '--validate') ?? configFor(context).validate;
+  const template = value(context.args, '--validate') ?? configFor(context, file).validate;
   if (!template) return null;
 
   const timeout = Number(
-    value(context.args, '--validate-timeout') ?? configFor(context).validateTimeout,
+    value(context.args, '--validate-timeout') ?? configFor(context, file).validateTimeout,
   );
   const result = runValidator(template, resolve(file), {
     timeout: Number.isFinite(timeout) && timeout > 0 ? timeout : undefined,
@@ -631,7 +759,7 @@ function viewCommand(context) {
     return EXIT.OK;
   }
 
-  console.log(output.join('\n'));
+  if (output.length > 0) console.log(output.join('\n'));
   return EXIT.OK;
 }
 
@@ -712,7 +840,7 @@ function diffCommand(context) {
   const diff = unifiedDiff(before, after, {
     from: first,
     to: second ?? `${first} (new)`,
-    context: Number(value(context.args, '--context') ?? DEFAULT_CONTEXT),
+    context: parseContext(value(context.args, '--context'), DEFAULT_CONTEXT),
   });
 
   if (!diff) {
@@ -732,6 +860,13 @@ function diffCommand(context) {
  */
 function hashCommand(context) {
   const algorithm = value(context.args, '--algorithm') ?? 'sha256';
+  const requested = context.args.positional.filter((entry) => !entry.startsWith('-'));
+
+  // `collectFiles` falls back to walking the whole working directory when it
+  // gets no path, so `hash` with no argument used to checksum the entire tree
+  // instead of failing. The explicit check keeps the command honest.
+  if (requested.length === 0) throw new EditError('You must inform at least one file.');
+
   const files = collectFiles(context);
 
   if (files.length === 0) throw new EditError('You must inform at least one file.');
@@ -755,6 +890,19 @@ function hashCommand(context) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Reads an existing file using `--encoding`, or returns `''` when missing.
+ *
+ * @param {string} file
+ * @param {string | undefined} encoding
+ * @returns {string}
+ */
+function readExisting(file, encoding) {
+  const absolute = resolve(file);
+  if (!existsSync(absolute)) return '';
+  return readFileSync(absolute, { encoding: normalizeEncoding(encoding) });
+}
+
+/**
  * `write <file>` — writes the file, creating it when needed.
  *
  * @param {any} context
@@ -771,8 +919,10 @@ function writeCommand(context) {
     throw new EditError(`File already exists: ${file} (--no-clobber).`);
   }
 
-  const before = exists ? readFileSync(absolute, 'utf8') : '';
-  return commit(context, file, before, readContent(context), exists ? 'overwritten' : 'created');
+  const before = readExisting(file, value(context.args, '--encoding'));
+  return commit(context, file, before, readContent(context), exists ? 'overwritten' : 'created', {
+    create: !exists,
+  });
 }
 
 /**
@@ -786,28 +936,16 @@ function createCommand(context) {
   if (!file) throw new EditError('You must inform a file.');
 
   const absolute = resolve(file);
-  if (existsSync(absolute) && !has(context.args, '--force')) {
+  const exists = existsSync(absolute);
+
+  if (exists && !has(context.args, '--force')) {
     throw new EditError(`File already exists: ${file} (use --force to overwrite).`);
   }
 
-  const content = readContent(context);
-  const { style, json } = context;
-
-  if (has(context.args, '--dry-run')) {
-    if (json) console.log(JSON.stringify({ file: absolute, created: false, dryRun: true }));
-    else console.log(style.status('warning', `Would create ${file}`));
-    return EXIT.OK;
-  }
-
-  writeFileAtomic(absolute, postProcess(content, context), {
-    encoding: value(context.args, '--encoding'),
-    createDirs: true,
+  const before = readExisting(file, value(context.args, '--encoding'));
+  return commit(context, file, before, readContent(context), exists ? 'overwritten' : 'created', {
+    create: !exists,
   });
-
-  if (json) console.log(JSON.stringify({ file: absolute, created: true, bytes: content.length }));
-  else if (!context.quiet) console.log(style.status('success', `Created ${style.bold(file)}`));
-
-  return EXIT.OK;
 }
 
 /**
@@ -820,10 +958,9 @@ function appendCommand(context) {
   const file = context.args.positional[0];
   if (!file) throw new EditError('You must inform a file.');
 
-  const absolute = resolve(file);
-  const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
+  const before = readExisting(file, value(context.args, '--encoding'));
   const content = readContent(context);
-  const separator = before !== '' && !before.endsWith('\n') ? '\n' : '';
+  const separator = before !== '' && !before.endsWith('\n') ? detectEol(before) : '';
 
   return commit(context, file, before, `${before}${separator}${content}`, 'appended');
 }
@@ -838,10 +975,9 @@ function prependCommand(context) {
   const file = context.args.positional[0];
   if (!file) throw new EditError('You must inform a file.');
 
-  const absolute = resolve(file);
-  const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
+  const before = readExisting(file, value(context.args, '--encoding'));
   const content = readContent(context);
-  const separator = content !== '' && !content.endsWith('\n') ? '\n' : '';
+  const separator = content !== '' && !content.endsWith('\n') ? detectEol(before) : '';
 
   return commit(context, file, before, `${content}${separator}${before}`, 'prepended');
 }
@@ -861,20 +997,25 @@ function replaceCommand(context) {
     value(context.args, '--replacement') ?? value(context.args, '--replace') ?? '',
   );
   const count = value(context.args, '--count');
-  const expect = value(context.args, '--expect');
+  const expect = parseExpect(value(context.args, '--expect'));
 
   // `--first` stops after the first match, `--all` (the default) replaces every
   // one of them. `--regex` is accepted for symmetry with `--literal`.
-  const limit = has(context.args, '--first') ? 1 : count === undefined ? undefined : Number(count);
+  const limit = has(context.args, '--first') ? 1 : parseCount(count);
 
   const result = replaceOp(source, pattern, replacement, {
     flags: value(context.args, '--flags'),
     literal: has(context.args, '--literal'),
     count: limit,
-    expect: expect === undefined ? undefined : Number(expect),
+    expect,
   });
 
-  if (result.replacements === 0 && !has(context.args, '--allow-empty')) {
+  // `--expect 0` means "this pattern must not match": zero replacements is the
+  // expected outcome, not a failure, so the "pattern not found" guard is
+  // skipped. Any other count already threw inside `replace`.
+  const expectedZero = expect === 0;
+
+  if (result.replacements === 0 && !expectedZero && !has(context.args, '--allow-empty')) {
     throw new EditError(`Pattern not found: ${pattern}`);
   }
 
@@ -1026,8 +1167,11 @@ function bulkCommand(context) {
   }
 
   const dryRun = has(context.args, '--dry-run');
+  const check = has(context.args, '--check');
+  const encoding = value(context.args, '--encoding');
   const { style } = context;
-  const pending = [];
+  /** @type {Map<string, { file: string, absolute: string, existed: boolean, before: string, after: string }>} */
+  const byPath = new Map();
 
   // Phase 1: compute everything. A single failure aborts before any write.
   for (const entry of entries) {
@@ -1035,44 +1179,78 @@ function bulkCommand(context) {
       throw new EditError('Every plan entry needs a "file".');
     }
 
-    const absolute = resolve(entry.file);
-    const before = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
+    const absolute = guard(context, entry.file)(entry.file);
+    const previous = byPath.get(absolute);
+    const existed = previous ? previous.existed : existsSync(absolute);
+    const before = previous ? previous.before : readExisting(entry.file, encoding);
+    const base = previous ? previous.after : before;
     const after = Array.isArray(entry.edits)
-      ? applyOperations(before, entry.edits).source
+      ? applyOperations(base, entry.edits).source
       : String(entry.content ?? '');
 
-    pending.push({ file: entry.file, absolute, before, after });
+    byPath.set(absolute, { file: entry.file, absolute, existed, before, after });
   }
+
+  const pending = [...byPath.values()].map((entry) => ({
+    ...entry,
+    after: postProcess(entry.after, context),
+  }));
 
   // Phase 2: write. Reached only when every entry was computed.
   let changed = 0;
+  const written = [];
   for (const entry of pending) {
-    if (entry.before === entry.after) continue;
+    const isChanged = !entry.existed || entry.before !== entry.after;
+    if (!isChanged) continue;
     changed += 1;
 
-    if (!dryRun) {
+    if (!dryRun && !check) {
       writeFileAtomic(entry.absolute, entry.after, {
-        backup: has(context.args, '--backup'),
+        backup: backupOption(context),
+        encoding,
         createDirs: true,
       });
+      written.push(entry);
     }
 
-    if (!context.quiet) {
-      const verb = dryRun ? 'would update' : 'updated';
-      console.log(style.status(dryRun ? 'warning' : 'success', `${verb} ${entry.file}`));
+    if (!context.quiet && !context.json) {
+      const verb = check ? 'would change' : dryRun ? 'would update' : 'updated';
+      console.log(style.status(dryRun || check ? 'warning' : 'success', `${verb} ${entry.file}`));
+    }
+  }
+
+  if (!dryRun && !check && written.length > 0) {
+    for (const entry of written) {
+      const failure = validate(context, entry.absolute);
+      if (failure) {
+        for (const rollback of written) {
+          if (rollback.existed) {
+            writeFileAtomic(rollback.absolute, rollback.before, { encoding });
+          } else {
+            rmSync(rollback.absolute, { force: true });
+          }
+        }
+        throw new EditError(failure);
+      }
+    }
+
+    for (const entry of written) {
+      recordHistory(context, entry.absolute, entry.before, entry.after, 'bulk');
     }
   }
 
   if (context.json) {
-    console.log(JSON.stringify({ files: pending.length, changed, dryRun }, null, 2));
+    console.log(JSON.stringify({ files: pending.length, changed, dryRun, check }, null, 2));
   } else if (!context.quiet) {
     console.log(
       style.status(
         'success',
-        `${changed} of ${pending.length} file(s) ${dryRun ? 'would change' : 'changed'}.`,
+        `${changed} of ${pending.length} file(s) ${dryRun || check ? 'would change' : 'changed'}.`,
       ),
     );
   }
+
+  if (check) return changed > 0 ? EXIT.DIFFERENT : EXIT.OK;
 
   return EXIT.OK;
 }
@@ -1088,7 +1266,10 @@ function bulkCommand(context) {
  * @returns {number}
  */
 function searchCommand(context) {
-  const pattern = value(context.args, '--pattern') ?? context.args.positional.shift();
+  const pattern =
+    value(context.args, '--pattern') ??
+    value(context.args, '--find') ??
+    context.args.positional.shift();
   if (!pattern) throw new EditError('You must inform --pattern.');
 
   // `--glob` is sugar for a positional filter, so `search --glob '*.js'` and
@@ -1101,12 +1282,15 @@ function searchCommand(context) {
     literal: has(context.args, '--literal'),
   });
 
-  const before = Number(value(context.args, '--context') ?? 0);
+  const context_ = parseContext(value(context.args, '--context'), 0);
   const files = collectFiles(context);
   const matches = [];
+  /** @type {Map<string, string[]>} */
+  const cache = new Map();
 
   for (const file of files) {
     const lines = splitLines(readFileSync(file, 'utf8'));
+    cache.set(file, lines);
 
     lines.forEach((line, index) => {
       if (new RegExp(regexp.source, regexp.flags).test(line)) {
@@ -1128,18 +1312,37 @@ function searchCommand(context) {
   }
 
   const { style } = context;
+  // A line can be the trailing context of one match and the leading context of
+  // the next one, so the highest line already printed per file is tracked and
+  // never printed twice.
+  const lastPrinted = new Map();
+  const printContext = (file, lines, lineNumber) => {
+    if ((lastPrinted.get(file) ?? 0) >= lineNumber) return;
+    lastPrinted.set(file, lineNumber);
+    console.log(style.dim(`${file}-${lineNumber}- ${lines[lineNumber - 1]}`));
+  };
+
   for (const match of matches) {
-    if (before > 0) {
-      const lines = splitLines(readFileSync(match.file, 'utf8'));
-      const from = Math.max(0, match.line - 1 - before);
+    const lines = cache.get(match.file) ?? [];
+
+    if (context_ > 0) {
+      const from = Math.max(0, match.line - 1 - context_);
       for (let index = from; index < match.line - 1; index += 1) {
-        console.log(style.dim(`${match.file}-${index + 1}- ${lines[index]}`));
+        printContext(match.file, lines, index + 1);
       }
     }
 
     console.log(
       `${style.cyan(`${match.file}:${match.line}`)}:${style.dim('|')} ${match.text.trim()}`,
     );
+    lastPrinted.set(match.file, match.line);
+
+    if (context_ > 0) {
+      const to = Math.min(lines.length, match.line + context_);
+      for (let index = match.line; index < to; index += 1) {
+        printContext(match.file, lines, index + 1);
+      }
+    }
   }
 
   if (!context.quiet) {
@@ -1160,7 +1363,13 @@ function replaceAllCommand(context) {
   // `replace-many <pattern> <replacement> <files...>` is the positional form of
   // `replace-all --pattern <p> --replacement <r> <files...>`.
   const positional = context.args.positional;
-  const positionalForm = !value(context.args, '--pattern') && positional.length >= 2;
+  // The positional form is `replace-all <pattern> <replacement> <files...>`.
+  // It only applies when the pattern was NOT already given by a flag: with
+  // `--find foo --replacement bar a.txt b.txt` the two positionals are the
+  // files to edit, and treating them as pattern/replacement used to drop them
+  // and rewrite every file of the tree.
+  const positionalForm =
+    !value(context.args, '--pattern') && !value(context.args, '--find') && positional.length >= 2;
 
   const pattern =
     value(context.args, '--pattern') ?? value(context.args, '--find') ?? positional[0];
@@ -1174,16 +1383,21 @@ function replaceAllCommand(context) {
   );
 
   if (positionalForm) context.args.positional = positional.slice(2);
+  for (const glob of values(context.args, '--glob')) context.args.positional.push(glob);
 
   const files = collectFiles(context);
   const dryRun = has(context.args, '--dry-run');
   const check = has(context.args, '--check');
+  const encoding = value(context.args, '--encoding');
+  const showDiff = has(context.args, '--diff') && !context.json;
   const { style } = context;
   let touched = 0;
   let total = 0;
 
+  /** @type {Array<{ file: string, before: string, after: string, replacements: number }>} */
+  const pending = [];
   for (const file of files) {
-    const source = readFileSync(file, 'utf8');
+    const source = readFileSync(file, { encoding: normalizeEncoding(encoding) });
     const result = replaceOp(source, pattern, replacement, {
       flags: value(context.args, '--flags'),
       literal: has(context.args, '--literal'),
@@ -1191,17 +1405,48 @@ function replaceAllCommand(context) {
 
     if (result.replacements === 0) continue;
 
-    touched += 1;
-    total += result.replacements;
+    guard(context, file)(file);
+    pending.push({
+      file,
+      before: source,
+      after: postProcess(result.source, context),
+      replacements: result.replacements,
+    });
+  }
 
-    if (!dryRun && !check) {
-      writeFileAtomic(file, result.source, { backup: has(context.args, '--backup') });
+  for (const item of pending) {
+    touched += 1;
+    total += item.replacements;
+
+    if (showDiff) {
+      console.log(unifiedDiff(item.before, item.after, { from: item.file, to: item.file }));
     }
 
-    if (!context.quiet) {
+    if (!dryRun && !check) {
+      writeFileAtomic(item.file, item.after, {
+        backup: backupOption(context),
+        encoding,
+      });
+
+      const failure = validate(context, item.file);
+      if (failure) {
+        writeFileAtomic(item.file, item.before, { encoding });
+        throw new EditError(failure);
+      }
+
+      recordHistory(
+        context,
+        item.file,
+        item.before,
+        item.after,
+        `${item.replacements} replacement(s)`,
+      );
+    }
+
+    if (!context.quiet && !context.json) {
       const verb = check ? 'would change' : dryRun ? 'would update' : 'updated';
       console.log(
-        `${style.status(dryRun || check ? 'warning' : 'success', verb)} ${style.bold(file)} ${style.dim(`(${result.replacements})`)}`,
+        `${style.status(dryRun || check ? 'warning' : 'success', verb)} ${style.bold(item.file)} ${style.dim(`(${item.replacements})`)}`,
       );
     }
   }
@@ -1234,20 +1479,27 @@ function replaceAllCommand(context) {
 function copyCommand(context) {
   const [source, target] = context.args.positional;
   if (!source || !target) throw new EditError('You must inform a source and a target.');
+  if (!existsSync(resolve(source))) throw new EditError(`File not found: ${source}`);
 
-  guard(context)(target);
+  guard(context, target)(target);
 
   if (has(context.args, '--no-clobber') && existsSync(target)) {
     throw new EditError(`File already exists: ${target} (--no-clobber).`);
   }
 
   if (has(context.args, '--dry-run')) {
-    console.log(context.style.status('warning', `Would copy ${source} -> ${target}`));
+    if (context.json) console.log(JSON.stringify({ source, target, copied: false, dryRun: true }));
+    else console.log(context.style.status('warning', `Would copy ${source} -> ${target}`));
     return EXIT.OK;
   }
 
-  writeFileAtomic(target, readFileSync(resolve(source), 'utf8'), { createDirs: true });
-  if (!context.quiet) {
+  // `copyFileSync` keeps the bytes intact, which a utf8 round trip does not.
+  mkdirSync(dirname(resolve(target)), { recursive: true });
+  copyFileSync(resolve(source), resolve(target));
+
+  if (context.json) {
+    console.log(JSON.stringify({ source, target, copied: true }));
+  } else if (!context.quiet) {
     console.log(context.style.status('success', `Copied ${source} -> ${target}`));
   }
 
@@ -1263,27 +1515,56 @@ function copyCommand(context) {
 function moveCommand(context) {
   const [source, target] = context.args.positional;
   if (!source || !target) throw new EditError('You must inform a source and a target.');
+  if (!existsSync(resolve(source))) throw new EditError(`File not found: ${source}`);
 
-  guard(context)(source);
-  guard(context)(target);
+  guard(context, source)(source);
+  guard(context, target)(target);
 
   if (has(context.args, '--no-clobber') && existsSync(target)) {
     throw new EditError(`File already exists: ${target} (--no-clobber).`);
   }
 
   if (has(context.args, '--dry-run')) {
-    console.log(context.style.status('warning', `Would move ${source} -> ${target}`));
+    if (context.json) console.log(JSON.stringify({ source, target, moved: false, dryRun: true }));
+    else console.log(context.style.status('warning', `Would move ${source} -> ${target}`));
     return EXIT.OK;
   }
 
-  writeFileAtomic(target, readFileSync(resolve(source), 'utf8'), { createDirs: true });
-  rmSync(resolve(source), { force: true });
+  const from = resolve(source);
+  const to = resolve(target);
 
-  if (!context.quiet) {
+  mkdirSync(dirname(to), { recursive: true });
+
+  try {
+    renameSync(from, to);
+  } catch {
+    // `rename` fails across devices, so fall back to copy + unlink.
+    copyFileSync(from, to);
+    rmSync(from, { force: true });
+  }
+
+  if (context.json) {
+    console.log(JSON.stringify({ source, target, moved: true }));
+  } else if (!context.quiet) {
     console.log(context.style.status('success', `Moved ${source} -> ${target}`));
   }
 
   return EXIT.OK;
+}
+
+/**
+ * `true` when the path exists on disk, including broken symlinks.
+ *
+ * @param {string} target
+ * @returns {boolean}
+ */
+function pathExists(target) {
+  try {
+    lstatSync(target);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -1296,19 +1577,33 @@ function removeCommand(context) {
   const targets = context.args.positional.filter((entry) => !entry.startsWith('-'));
   if (targets.length === 0) throw new EditError('You must inform at least one path.');
 
+  const results = [];
   for (const target of targets) {
-    guard(context)(target);
+    guard(context, target)(target);
 
     const absolute = resolve(target);
-    if (!existsSync(absolute)) throw new EditError(`File not found: ${target}`);
+    if (!pathExists(absolute)) throw new EditError(`File not found: ${target}`);
 
     if (has(context.args, '--dry-run')) {
-      console.log(context.style.status('warning', `Would remove ${target}`));
+      if (context.json) results.push({ path: target, removed: false, dryRun: true });
+      else console.log(context.style.status('warning', `Would remove ${target}`));
       continue;
     }
 
-    rmSync(absolute, { recursive: has(context.args, '--recursive'), force: true });
-    if (!context.quiet) console.log(context.style.status('success', `Removed ${target}`));
+    try {
+      rmSync(absolute, { recursive: has(context.args, '--recursive'), force: true });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      const hint = has(context.args, '--recursive') ? '' : ' Pass --recursive to remove a folder.';
+      throw new EditError(`Could not remove ${target}: ${reason}.${hint}`);
+    }
+
+    if (context.json) results.push({ path: target, removed: true });
+    else if (!context.quiet) console.log(context.style.status('success', `Removed ${target}`));
+  }
+
+  if (context.json) {
+    console.log(JSON.stringify(results.length === 1 ? results[0] : results));
   }
 
   return EXIT.OK;
@@ -1331,27 +1626,38 @@ function collectLines(context, source) {
   const range = value(context.args, '--range');
   const lines = new Set();
 
+  // A range is clamped to the file (`1:999` on a 3 line file is `1:3`), while
+  // an explicit line number past the end is a usage error: the caller asked for
+  // a line that does not exist, so silently doing nothing would hide a typo.
+  const addRange = (parsed) => {
+    const end = parsed.end === null ? total : Math.min(parsed.end, total);
+    for (let line = parsed.start; line <= end; line += 1) lines.add(line);
+  };
+
   for (const entry of list) {
-    // `--lines 1,2` and `--lines 1:2` are both accepted.
-    if (entry.includes(':')) {
-      const parsed = parseRange(entry);
-      const end = parsed.end === null ? total : parsed.end;
-      for (let line = parsed.start; line <= end; line += 1) lines.add(line);
+    // `--lines 1,2`, `--lines 1:2` and `--lines 1-2` are all accepted.
+    if (/:|\.\.|\+|\d-/.test(entry)) {
+      addRange(parseRange(entry));
       continue;
     }
 
     const parsed = Number(entry);
     if (!Number.isInteger(parsed) || parsed < 1) throw new EditError(`Invalid line: ${entry}`);
+    if (parsed > total) {
+      throw new EditError(`Line ${parsed} is out of range (file has ${total} line(s)).`);
+    }
     lines.add(parsed);
   }
 
-  if (range) {
-    const parsed = parseRange(range);
-    const end = parsed.end === null ? total : parsed.end;
-    for (let line = parsed.start; line <= end; line += 1) lines.add(line);
-  }
+  if (range) addRange(parseRange(range));
 
-  if (lines.size === 0) throw new EditError('You must inform --lines or --range.');
+  if (lines.size === 0) {
+    if (list.length > 0 || range) {
+      throw new EditError(`Line range is out of range (file has ${total} line(s)).`);
+    }
+
+    throw new EditError('You must inform --lines or --range.');
+  }
 
   return [...lines].sort((a, b) => a - b);
 }
@@ -1369,7 +1675,13 @@ function collectFiles(context) {
   // A pattern with a wildcard is a filter, anything else is a path that the
   // user pointed at. Keeping the two apart is what makes `tiny-edit search src`
   // and `tiny-edit search 'src/**/*.js'` both do the obvious thing.
-  const globs = patterns.filter((entry) => /[*?]/.test(entry)).map(globToRegExp);
+  const globPatterns = patterns.filter((entry) => /[*?]/.test(entry));
+  const pathGlobs = globPatterns
+    .filter((entry) => entry.replace(/\\/g, '/').includes('/'))
+    .map(globToRegExp);
+  const nameGlobs = globPatterns
+    .filter((entry) => !entry.replace(/\\/g, '/').includes('/'))
+    .map(globToRegExp);
   const roots = patterns.filter((entry) => !/[*?]/.test(entry));
 
   const ignore = resolveIgnore(context);
@@ -1392,9 +1704,14 @@ function collectFiles(context) {
     for (const file of walk(resolve('.'), ignore)) files.add(file);
   }
 
-  return [...files].filter((file) =>
-    matchesAny(relative(process.cwd(), file).split('\\').join('/'), globs),
-  );
+  return [...files].filter((file) => {
+    if (globPatterns.length === 0) return true;
+    const rel = relative(process.cwd(), file).split('\\').join('/');
+    return (
+      (pathGlobs.length > 0 && matchesAny(rel, pathGlobs)) ||
+      (nameGlobs.length > 0 && matchesAny(basename(file), nameGlobs))
+    );
+  });
 }
 
 /**
@@ -1487,7 +1804,7 @@ Inspect:
 
 Edit one file:
   write <file> [--no-clobber]             Write the file from stdin/--content.
-  create <file> --content <t> [--force]   Create a new file.
+  create <file> --content <t> [--force]   Create a new file. --check previews.
   append <file> --content <t>             Append to a file (creates it).
   prepend <file> --content <t>            Insert at the top of a file.
   replace <file> --pattern <p> --replacement <r> [--literal] [--count <n>] [--expect <n>]

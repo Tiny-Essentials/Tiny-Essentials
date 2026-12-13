@@ -76,17 +76,29 @@ export function hasTrailingNewline(source) {
  * @since — v1.30.9
  */
 export function parseRange(value) {
-  const match = String(value)
-    .trim()
-    .match(/^(\d*)\s*(?::|\.\.|-|\+)?\s*(\d*)$/);
+  const text = String(value).trim();
+  const match = /^(\d*)\s*(?:(-{1,2}|\.\.|\+|:)\s*(\d*))?$/.exec(text);
 
   if (!match) {
     throw new Error(`Invalid line range: ${value}`);
   }
 
-  const [, rawStart, rawEnd] = match;
-  const start = rawStart ? Number(rawStart) : 1;
-  const end = rawEnd === '' ? (rawStart ? start : null) : Number(rawEnd);
+  const [, rawStart, separator, rawEnd] = match;
+
+  // A bare number is a single line: `10` means `10:10`, not `10:`.
+  if (separator === undefined) {
+    const line = Number(rawStart);
+
+    if (!Number.isInteger(line) || line < 1) {
+      throw new Error(`Invalid line range: ${value}`);
+    }
+
+    return { start: line, end: line };
+  }
+
+  // `10:` is open ended, `:10` starts at the first line.
+  const start = rawStart === '' ? 1 : Number(rawStart);
+  const end = rawEnd === '' ? null : Number(rawEnd);
 
   if (!Number.isInteger(start) || start < 1) {
     throw new Error(`Invalid line range: ${value}`);
@@ -168,7 +180,7 @@ export function toRegExp(pattern, options = {}) {
  * @since — v1.30.9
  */
 export function parsePattern(value) {
-  const match = /^\/(.*)\/([a-z]*)$/s.exec(value);
+  const match = /^\/(.*)\/([dgimsuvy]*)$/s.exec(value);
   if (!match) return { source: value, flags: '', isRegExp: false };
 
   return { source: match[1], flags: match[2], isRegExp: true };
@@ -271,12 +283,44 @@ export function unifiedDiff(before, after, options = {}) {
   const { from = 'a', to = 'b', context = 3 } = options;
   if (before === after) return '';
 
-  const oldLines = splitLines(before);
-  const newLines = splitLines(after);
-  const ops = diffLines(oldLines, newLines);
-  const hunks = buildHunks(ops, context);
+  let oldLines = splitLines(before);
+  let newLines = splitLines(after);
+  let ops = diffLines(oldLines, newLines);
+  let hunks = buildHunks(ops, context);
+
+  // When line endings (`\r\n` vs `\n`) are the only difference, `splitLines`
+  // strips `\r` and yields no hunks. Re-diff while preserving `\r` so the
+  // output shows the real EOL mismatch instead of a fake trailing-newline hunk.
+  if (hunks.length === 0 && (before.includes('\r') || after.includes('\r'))) {
+    const splitRaw = (value) => {
+      if (value === '') return [];
+      const raw = value.split('\n');
+      if (raw[raw.length - 1] === '') raw.pop();
+      return raw;
+    };
+    oldLines = splitRaw(before);
+    newLines = splitRaw(after);
+    ops = diffLines(oldLines, newLines);
+    hunks = buildHunks(ops, context);
+  }
 
   const output = [`--- ${from}`, `+++ ${to}`];
+
+  // The two sides differ only in the trailing newline, which `splitLines`
+  // normalizes away. An empty hunk would hide the change, so the last line is
+  // spelled out with the usual marker instead.
+  if (hunks.length === 0) {
+    const line = oldLines.length > 0 ? oldLines[oldLines.length - 1] : '';
+    const start = Math.max(1, oldLines.length);
+
+    output.push(`@@ -${start},1 +${start},1 @@`);
+    output.push(`-${line}`);
+    if (!before.endsWith('\n')) output.push('\\ No newline at end of file');
+    output.push(`+${line}`);
+    if (!after.endsWith('\n')) output.push('\\ No newline at end of file');
+
+    return output.join('\n');
+  }
 
   for (const hunk of hunks) {
     output.push(`@@ -${hunk.oldStart},${hunk.oldCount} +${hunk.newStart},${hunk.newCount} @@`);
@@ -419,34 +463,47 @@ function buildHunks(ops, context) {
     for (let cursor = from; cursor <= to; cursor += 1) keep[cursor] = true;
   });
 
-  /** @type {{ oldStart: number, oldCount: number, newStart: number, newCount: number, lines: any[] }[]} */
+  /** @type {{ lines: any[], oldBefore: number, newBefore: number }[]} */
   const hunks = [];
-  /** @type {any[] | null} */
+  /** @type {{ lines: any[], oldBefore: number, newBefore: number } | null} */
   let current = null;
+  // How many old/new lines were emitted before the current position. A hunk
+  // with no old lines (a pure insertion) records the line *before* the
+  // insertion point, which is exactly this counter.
+  let oldBefore = 0;
+  let newBefore = 0;
 
   annotated.forEach((entry, index) => {
     if (!keep[index]) {
       current = null;
-      return;
+    } else {
+      if (!current) {
+        current = { lines: [], oldBefore, newBefore };
+        hunks.push(current);
+      }
+
+      current.lines.push(entry);
     }
 
-    if (!current) {
-      current = [];
-      hunks.push({ oldStart: 0, oldCount: 0, newStart: 0, newCount: 0, lines: current });
-    }
-
-    current.push(entry);
+    if (entry.type !== 'add') oldBefore += 1;
+    if (entry.type !== 'del') newBefore += 1;
   });
 
-  for (const hunk of hunks) {
+  return hunks.map((hunk) => {
     const oldLines = hunk.lines.filter((line) => line.type !== 'add');
     const newLines = hunk.lines.filter((line) => line.type !== 'del');
 
-    hunk.oldCount = oldLines.length;
-    hunk.newCount = newLines.length;
-    hunk.oldStart = oldLines.length > 0 ? oldLines[0].oldLine : 0;
-    hunk.newStart = newLines.length > 0 ? newLines[0].newLine : 0;
-  }
-
-  return hunks;
+    // A hunk with no old lines is a pure insertion: the header points at the
+    // line before the insertion point (0 at the top of the file). The same
+    // rule applies to `newStart` for a pure deletion. Emitting 0 for both
+    // produced a header that `patch` and `git apply` reject, so the running
+    // counters are used instead.
+    return {
+      oldStart: oldLines.length > 0 ? oldLines[0].oldLine : hunk.oldBefore,
+      oldCount: oldLines.length,
+      newStart: newLines.length > 0 ? newLines[0].newLine : hunk.newBefore,
+      newCount: newLines.length,
+      lines: hunk.lines,
+    };
+  });
 }

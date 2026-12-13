@@ -92,7 +92,11 @@ export function parseArgs(argv, options = {}) {
     }
 
     const next = argv[index + 1];
-    if (next === undefined || (next.startsWith('-') && next !== '-')) {
+    const nextIsFlag =
+      next === undefined ||
+      next === '--' ||
+      (knownFlags ? knownFlags.has(next.split('=')[0]) : next.startsWith('-') && next !== '-');
+    if (nextIsFlag) {
       flags.add(name);
       continue;
     }

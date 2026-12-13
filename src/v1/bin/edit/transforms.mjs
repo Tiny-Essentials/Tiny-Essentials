@@ -15,7 +15,7 @@
  * @version 1.0.0
  */
 
-import { detectEol, splitLines } from './text.mjs';
+import { detectEol, hasTrailingNewline, joinLines, splitLines } from './text.mjs';
 
 /**
  * @typedef {(source: string, argument?: string) => string} Transform
@@ -31,15 +31,30 @@ function trimTrailing(source) {
 }
 
 /**
+ * Parses a positive integer indent size argument.
+ *
+ * @param {string | undefined} argument
+ * @param {number} [fallback=2]
+ * @returns {number}
+ */
+function parseIndentSize(argument, fallback = 2) {
+  if (argument === undefined || argument === '') return fallback;
+  const size = Number(argument);
+  if (!Number.isInteger(size) || size < 1) {
+    throw new Error(`Invalid indent size: ${argument}`);
+  }
+  return size;
+}
+
+/**
  * Removes the whitespace at the start and the end of every line.
  *
  * @type {Transform}
  */
 function trimLines(source) {
-  return source
-    .split('\n')
-    .map((line) => line.trim())
-    .join('\n');
+  const eol = detectEol(source);
+  const lines = splitLines(source).map((line) => line.trim());
+  return joinLines(lines, eol, hasTrailingNewline(source));
 }
 
 /**
@@ -48,7 +63,7 @@ function trimLines(source) {
  * @type {Transform}
  */
 function tabsToSpaces(source, argument) {
-  const size = Number(argument) || 2;
+  const size = parseIndentSize(argument);
   return source.replace(/\t/g, ' '.repeat(size));
 }
 
@@ -58,7 +73,7 @@ function tabsToSpaces(source, argument) {
  * @type {Transform}
  */
 function spacesToTabs(source, argument) {
-  const size = Number(argument) || 2;
+  const size = parseIndentSize(argument);
   const pattern = new RegExp(`^(?: {${size}})+`, 'gm');
   return source.replace(pattern, (match) => '\t'.repeat(match.length / size));
 }
@@ -81,7 +96,7 @@ function normalizeEol(source, argument) {
 function sortLines(source) {
   const eol = detectEol(source);
   const lines = splitLines(source).sort((a, b) => a.localeCompare(b));
-  return lines.length === 0 ? '' : lines.join(eol) + eol;
+  return joinLines(lines, eol, hasTrailingNewline(source));
 }
 
 /**
@@ -98,7 +113,7 @@ function uniqueLines(source) {
     return true;
   });
 
-  return kept.length === 0 ? '' : kept.join(eol) + eol;
+  return joinLines(kept, eol, hasTrailingNewline(source));
 }
 
 /**
@@ -117,7 +132,10 @@ function dedupe(source) {
  */
 function trimBlankLines(source) {
   if (source === '') return '';
-  return `${source.replace(/(?:\r?\n)+$/, '')}\n`;
+  const eol = detectEol(source);
+  const stripped = source.replace(/(?:\r?\n)+$/, '');
+  if (stripped === '') return '';
+  return hasTrailingNewline(source) ? `${stripped}${eol}` : stripped;
 }
 
 /**
@@ -126,7 +144,17 @@ function trimBlankLines(source) {
  * @type {Transform}
  */
 function formatJson(source, argument) {
-  const size = argument === 'tab' ? '\t' : Number(argument) || 2;
+  /** @type {string | number} */
+  let size = 2;
+  if (argument === 'tab') {
+    size = '\t';
+  } else if (argument !== undefined && argument !== '') {
+    const parsed = Number(argument);
+    if (!Number.isInteger(parsed) || parsed < 0) {
+      throw new Error(`Invalid indent size: ${argument}`);
+    }
+    size = parsed;
+  }
   return `${JSON.stringify(JSON.parse(source), null, size)}\n`;
 }
 
@@ -160,7 +188,9 @@ function sortJson(source) {
  * @type {Transform}
  */
 function ensureNewline(source) {
-  return `${source.replace(/\s*$/, '')}\n`;
+  if (source === '') return '';
+  const eol = detectEol(source);
+  return `${source.replace(/(?:\r?\n)+$/, '')}${eol}`;
 }
 
 /**
@@ -169,7 +199,7 @@ function ensureNewline(source) {
  * @type {Transform}
  */
 function stripNewline(source) {
-  return source.replace(/\s*$/, '');
+  return source.replace(/(?:\r?\n)+$/, '');
 }
 
 /**

@@ -15,6 +15,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -747,6 +748,915 @@ const testEdit = async () => {
 
     const removed = await run(['rm', 'nested', '--recursive'], multi);
     t.equal(removed.code, 0, 'remove deletes the folder');
+
+    section('edit - regressions', 'BUG');
+    const regressions = createProject({ 'a.txt': 'alpha\nbeta\ngamma\n' });
+    dirs.push(regressions);
+
+    // D1: `--matching` is a documented option of `delete`.
+    const matching = await run(['delete', 'a.txt', '--matching', 'beta'], regressions);
+    t.equal(matching.code, 0, 'delete accepts --matching');
+    t.equal(
+      readFileSync(join(regressions, 'a.txt'), 'utf8'),
+      'alpha\ngamma\n',
+      'delete --matching removes the line',
+    );
+
+    // D2: `--backup=<suffix>` keeps the custom suffix.
+    writeFileSync(join(regressions, 'b.txt'), 'x\n');
+    await run(
+      ['replace', 'b.txt', '--pattern', 'x', '--replacement', 'y', '--backup=.orig'],
+      regressions,
+    );
+    t.ok(existsSync(join(regressions, 'b.txt.orig')), '--backup=<suffix> writes the backup');
+    t.equal(
+      readFileSync(join(regressions, 'b.txt.orig'), 'utf8'),
+      'x\n',
+      '--backup=<suffix> keeps the previous content',
+    );
+
+    // D3: `write` creates the missing folders.
+    const nested = await run(['write', 'deep/dir/x.txt', '--content', 'hi'], regressions);
+    t.equal(nested.code, 0, 'write creates the missing folders');
+    t.equal(
+      readFileSync(join(regressions, 'deep/dir/x.txt'), 'utf8'),
+      'hi',
+      'write writes the file',
+    );
+
+    // D4: a dry run never writes the history.
+    writeFileSync(join(regressions, 'c.txt'), 'q\n');
+    await run(
+      [
+        'replace',
+        'c.txt',
+        '--pattern',
+        'q',
+        '--replacement',
+        'r',
+        '--dry-run',
+        '--history',
+        '.dry',
+      ],
+      regressions,
+    );
+    t.ok(!existsSync(join(regressions, '.dry')), '--dry-run does not write the history');
+
+    // D5: `--json` stays parseable when `--diff` is also passed.
+    const jsonDiff = await run(
+      ['replace', 'c.txt', '--pattern', 'q', '--replacement', 'r', '--diff', '--json'],
+      regressions,
+    );
+    t.equal(jsonDiff.code, 0, '--diff --json exits with 0');
+    let parsedJson = null;
+    try {
+      parsedJson = JSON.parse(jsonDiff.stdout);
+    } catch {
+      parsedJson = null;
+    }
+    t.ok(parsedJson !== null, '--diff --json prints only JSON');
+
+    // D6: `write` creates an empty file instead of reporting no change.
+    const empty = await run(['write', 'empty.txt', '--content', ''], regressions);
+    t.equal(empty.code, 0, 'write with empty content exits with 0');
+    t.ok(existsSync(join(regressions, 'empty.txt')), 'write creates an empty file');
+
+    // D8: `copy` keeps the bytes of a binary file.
+    const binary = Buffer.from([0x00, 0x01, 0xff, 0xfe, 0x80, 0x0a, 0x00]);
+    writeFileSync(join(regressions, 'bin.dat'), binary);
+    await run(['copy', 'bin.dat', 'bin2.dat'], regressions);
+    t.ok(
+      readFileSync(join(regressions, 'bin2.dat')).equals(binary),
+      'copy keeps a binary file intact',
+    );
+
+    // D9: `insert` accepts the first line of an empty file and rejects line 0.
+    writeFileSync(join(regressions, 'e.txt'), '');
+    const intoEmpty = await run(['insert', 'e.txt', '--line', '1', '--content', 'hi'], regressions);
+    t.equal(intoEmpty.code, 0, 'insert works on an empty file');
+    t.equal(readFileSync(join(regressions, 'e.txt'), 'utf8'), 'hi', 'insert writes the content');
+    const lineZero = await run(['insert', 'e.txt', '--line', '0', '--content', 'x'], regressions);
+    t.equal(lineZero.code, 2, 'insert rejects line 0');
+
+    // D10: a file without a trailing newline keeps it that way.
+    writeFileSync(join(regressions, 'n.txt'), 'a\nb');
+    await run(['delete', 'n.txt', '--lines', '1'], regressions);
+    t.equal(
+      readFileSync(join(regressions, 'n.txt'), 'utf8'),
+      'b',
+      'delete keeps the missing trailing newline',
+    );
+
+    // D11: `$1` expands to the group and `$2` stays literal when it is missing.
+    writeFileSync(join(regressions, 'g.txt'), 'foo(1)\n');
+    await run(
+      ['replace', 'g.txt', '--pattern', 'foo\\((\\d+)\\)', '--replacement', 'x$1y'],
+      regressions,
+    );
+    t.equal(readFileSync(join(regressions, 'g.txt'), 'utf8'), 'x1y\n', '$1 expands to the group');
+
+    // D12: the history listing shows the added/removed counts.
+    writeFileSync(join(regressions, 'h.js'), 'a\nb\n');
+    await run(
+      ['replace', 'h.js', '--pattern', 'a', '--replacement', 'A', '--history', '.h'],
+      regressions,
+    );
+    const listedRegression = await run(['history', '--history', '.h'], regressions);
+    t.ok(listedRegression.stdout.includes('+1 -1'), 'history list shows the added/removed counts');
+
+    section('edit - range and json regressions', '🧪');
+    const ranges = createProject({ 'r.txt': '1\n2\n3\n4\n5\n' });
+    dirs.push(ranges);
+
+    // E1: `10:` is open ended, `:2` starts at the first line.
+    const openEnded = await run(['read', 'r.txt', '--range', '3:'], ranges);
+    t.equal(openEnded.stdout, '3\n4\n5\n', 'read --range 3: is open ended');
+
+    const openStart = await run(['read', 'r.txt', '--range', ':2'], ranges);
+    t.equal(openStart.stdout, '1\n2\n', 'read --range :2 starts at the first line');
+
+    const single = await run(['read', 'r.txt', '--range', '2'], ranges);
+    t.equal(single.stdout, '2\n', 'read --range 2 is a single line');
+
+    const viewOpen = await run(['view', 'r.txt', '--range', '4:'], ranges);
+    t.ok(viewOpen.stdout.includes('5 | 5'), 'view --range 4: reaches the last line');
+
+    // E2: `create --check` never writes and exits with 1.
+    const createCheck = await run(['create', 'never.txt', '--content', 'x', '--check'], ranges);
+    t.equal(createCheck.code, 1, 'create --check exits with 1');
+    t.ok(!existsSync(join(ranges, 'never.txt')), 'create --check does not write');
+
+    // E3: `replace-all --json` prints only JSON.
+    writeFileSync(join(ranges, 'j.js'), 'foo\n');
+    const replaceAllJson = await run(
+      ['replace-all', '.', '--pattern', 'foo', '--replacement', 'bar', '--json'],
+      ranges,
+    );
+    t.equal(JSON.parse(replaceAllJson.stdout).replacements, 1, 'replace-all --json is parseable');
+
+    // E4: `replace-all --backup=<suffix>` keeps the custom suffix.
+    writeFileSync(join(ranges, 'b.js'), 'foo\n');
+    await run(
+      ['replace-all', '.', '--pattern', 'foo', '--replacement', 'bar', '--backup=.orig'],
+      ranges,
+    );
+    t.ok(existsSync(join(ranges, 'b.js.orig')), 'replace-all --backup=<suffix> writes the backup');
+
+    // E5: `search --context` prints the lines after the match too.
+    writeFileSync(join(ranges, 'ctx.txt'), 'A\nNEEDLE\nB\nC\n');
+    const context = await run(
+      ['search', 'ctx.txt', '--pattern', 'NEEDLE', '--context', '1'],
+      ranges,
+    );
+    t.ok(context.stdout.includes('A'), 'search --context prints the line before');
+    t.ok(context.stdout.includes('B'), 'search --context prints the line after');
+    t.ok(!context.stdout.includes('C'), 'search --context stops after the window');
+
+    // E6: a change that only touches the trailing newline is still a diff.
+    writeFileSync(join(ranges, 'nl-a.txt'), 'a\n');
+    writeFileSync(join(ranges, 'nl-b.txt'), 'a');
+    const newlineDiff = await run(['diff', 'nl-a.txt', 'nl-b.txt'], ranges);
+    t.equal(newlineDiff.code, 1, 'diff detects a trailing newline change');
+    t.ok(
+      newlineDiff.stdout.includes('No newline at end of file'),
+      'diff marks the missing newline',
+    );
+
+    // E7: `--count` must be a positive integer.
+    writeFileSync(join(ranges, 'c.txt'), 'aaa\n');
+    const badCount = await run(
+      ['replace', 'c.txt', '--pattern', 'a', '--replacement', 'b', '--count', '0'],
+      ranges,
+    );
+    t.equal(badCount.code, 2, 'replace --count 0 is a usage error');
+
+    // E8: `copy`, `move` and `remove` keep `--json` parseable.
+    writeFileSync(join(ranges, 'src.txt'), 'x\n');
+    const copyJson = await run(['copy', 'src.txt', 'dst.txt', '--json'], ranges);
+    t.equal(JSON.parse(copyJson.stdout).copied, true, 'copy --json is parseable');
+    const moveJson = await run(['move', 'dst.txt', 'dst2.txt', '--json'], ranges);
+    t.equal(JSON.parse(moveJson.stdout).moved, true, 'move --json is parseable');
+    const removeJson = await run(['remove', 'dst2.txt', '--json'], ranges);
+    t.equal(JSON.parse(removeJson.stdout).removed, true, 'remove --json is parseable');
+
+    // E9: `history show` without an id is a usage error.
+    const noId = await run(['history', 'show', '--history', '.missing'], ranges);
+    t.equal(noId.code, 2, 'history show without an id fails');
+
+    // E10: the config is read from the folder of the edited file.
+    const nestedConfig = createProject({ 'pkg/a.txt': 'q\n' });
+    dirs.push(nestedConfig);
+    writeFileSync(
+      join(nestedConfig, 'pkg', '.tiny-edit.json'),
+      JSON.stringify({ history: '.hist' }),
+    );
+    await run(['replace', 'pkg/a.txt', '--pattern', 'q', '--replacement', 'Q'], nestedConfig);
+    t.ok(existsSync(join(nestedConfig, '.hist')), 'the config next to the edited file is used');
+
+    section('edit - newline and eol regressions', '\u{1F9F5}');
+    const eol = createProject({ 'a.txt': 'a\nb' });
+    dirs.push(eol);
+
+    // F1: `--ensure-newline` must use the EOL requested by `--eol`.
+    await run(
+      [
+        'replace',
+        'a.txt',
+        '--pattern',
+        'a',
+        '--replacement',
+        'A',
+        '--eol',
+        'crlf',
+        '--ensure-newline',
+      ],
+      eol,
+    );
+    t.equal(
+      readFileSync(join(eol, 'a.txt'), 'utf8'),
+      'A\r\nb\r\n',
+      '--eol crlf --ensure-newline ends with CRLF, not a lone LF',
+    );
+
+    // F2: `transform sort` keeps a file without a trailing newline that way.
+    writeFileSync(join(eol, 'sort.txt'), 'b\na');
+    await run(['transform', 'sort.txt', '--op', 'sort'], eol);
+    t.equal(
+      readFileSync(join(eol, 'sort.txt'), 'utf8'),
+      'a\nb',
+      'transform sort keeps the missing trailing newline',
+    );
+
+    // F3: `transform unique` keeps a file without a trailing newline that way.
+    writeFileSync(join(eol, 'unique.txt'), 'b\na\nb');
+    await run(['transform', 'unique.txt', '--op', 'unique'], eol);
+    t.equal(
+      readFileSync(join(eol, 'unique.txt'), 'utf8'),
+      'b\na',
+      'transform unique keeps the missing trailing newline',
+    );
+
+    // F4: `transform sort` still adds the newline when the file had one.
+    writeFileSync(join(eol, 'sort2.txt'), 'b\na\n');
+    await run(['transform', 'sort2.txt', '--op', 'sort'], eol);
+    t.equal(
+      readFileSync(join(eol, 'sort2.txt'), 'utf8'),
+      'a\nb\n',
+      'transform sort keeps the trailing newline',
+    );
+
+    // F5: `search --context` never prints the same line twice.
+    writeFileSync(join(eol, 'ctx.txt'), 'A\nN1\nB\nN2\nC\n');
+    const overlap = await run(['search', 'ctx.txt', '--pattern', 'N[12]', '--context', '1'], eol);
+    t.equal(
+      overlap.stdout.split('\n').filter((line) => line.includes('-3- B')).length,
+      1,
+      'search --context prints a shared context line once',
+    );
+
+    // F6: `view --range` past the end of the file prints nothing at all.
+    writeFileSync(join(eol, 'short.txt'), 'a\nb\n');
+    const pastEnd = await run(['view', 'short.txt', '--range', '5:10'], eol);
+    t.equal(pastEnd.code, 0, 'view --range past the end exits with 0');
+    t.equal(pastEnd.stdout, '', 'view --range past the end prints no blank line');
+
+    // F7: `copy` and `move` report a missing source without a stack trace.
+    const copyMissing = await run(['copy', 'nope.txt', 'x.txt'], eol);
+    t.equal(copyMissing.code, 2, 'copy of a missing source fails');
+    t.ok(copyMissing.stderr.includes('File not found'), 'copy explains the missing source');
+    const moveMissing = await run(['move', 'nope.txt', 'x.txt'], eol);
+    t.equal(moveMissing.code, 2, 'move of a missing source fails');
+    t.ok(moveMissing.stderr.includes('File not found'), 'move explains the missing source');
+
+    section('edit - audit regressions', '🔎');
+    const audit = createProject({ 'a.txt': 'a\nb\nc\n' });
+    dirs.push(audit);
+
+    // G1: `hash` with no path must not walk (and hash) the whole tree.
+    const hashNoArgs = await run(['hash'], audit);
+    t.equal(hashNoArgs.code, 2, 'hash with no file is a usage error');
+    t.equal(hashNoArgs.stdout, '', 'hash with no file prints nothing');
+
+    // G2: `delete` must reject a line that does not exist instead of a no-op.
+    const deleteOutOfRange = await run(['delete', 'a.txt', '--lines', '99'], audit);
+    t.equal(deleteOutOfRange.code, 2, 'delete --lines out of range is a usage error');
+    t.equal(
+      readFileSync(join(audit, 'a.txt'), 'utf8'),
+      'a\nb\nc\n',
+      'delete --lines out of range does not touch the file',
+    );
+
+    const deleteRangeOutOfRange = await run(['delete', 'a.txt', '--range', '50:60'], audit);
+    t.equal(deleteRangeOutOfRange.code, 2, 'delete --range out of range is a usage error');
+
+    // G3: `bulk --check` must never write and must exit with 1.
+    writeFileSync(join(audit, 'bulk.txt'), 'foo\n');
+    writeFileSync(
+      join(audit, 'plan.json'),
+      JSON.stringify([{ file: 'bulk.txt', content: 'bar\n' }]),
+    );
+    const bulkCheck = await run(['bulk', 'plan.json', '--check'], audit);
+    t.equal(bulkCheck.code, 1, 'bulk --check exits with 1 when a file would change');
+    t.equal(readFileSync(join(audit, 'bulk.txt'), 'utf8'), 'foo\n', 'bulk --check does not write');
+
+    // G4: `replace-all` honours --eol like every other write.
+    writeFileSync(join(audit, 'eol.txt'), 'foo\nbar\n');
+    await run(
+      ['replace-all', '.', '--pattern', 'foo', '--replacement', 'x', '--eol', 'crlf'],
+      audit,
+    );
+    t.equal(
+      readFileSync(join(audit, 'eol.txt'), 'utf8'),
+      'x\r\nbar\r\n',
+      'replace-all honours --eol crlf',
+    );
+
+    // G5: the documented `..` and `+` range separators are accepted.
+    const dotRange = await run(['read', 'a.txt', '--range', '1..2'], audit);
+    t.equal(dotRange.stdout, 'a\nb\n', 'read --range 1..2 uses the .. separator');
+    const plusRange = await run(['read', 'a.txt', '--range', '1+2'], audit);
+    t.equal(plusRange.stdout, 'a\nb\n', 'read --range 1+2 uses the + separator');
+
+    section('edit - diff hunk headers', '🧵');
+    const hunks = createProject({});
+    dirs.push(hunks);
+
+    // H1: a pure insertion must not emit `@@ -0,0 +N @@` for the old side; the
+    // old start is the line *before* the insertion point, so `patch` and
+    // `git apply` accept the header. A regression here used to print `-0,0`
+    // for every insertion, which no other tool could apply.
+    writeFileSync(join(hunks, 'base.txt'), 'a\nc\n');
+    writeFileSync(join(hunks, 'next.txt'), 'a\nb\nc\n');
+    const insertDiff = await run(['diff', 'base.txt', 'next.txt', '--context', '0'], hunks);
+    t.equal(insertDiff.code, 1, 'diff of a pure insertion exits with 1');
+    t.ok(
+      insertDiff.stdout.includes('@@ -1,0 +2,1 @@'),
+      'a pure insertion points the old side at the line before it',
+    );
+    t.ok(
+      !insertDiff.stdout.includes('@@ -0,0'),
+      'a pure insertion never emits the invalid -0,0 header',
+    );
+
+    // H2: the header of a pure deletion is symmetric.
+    const deleteDiff = await run(['diff', 'next.txt', 'base.txt', '--context', '0'], hunks);
+    t.ok(
+      deleteDiff.stdout.includes('@@ -2,1 +1,0 @@'),
+      'a pure deletion points the new side at the line before it',
+    );
+
+    // H3: a pure insertion round-trips through `patch`.
+    writeFileSync(join(hunks, 'round.diff'), insertDiff.stdout);
+    writeFileSync(join(hunks, 'apply.txt'), 'a\nc\n');
+    const applied = await run(['patch', 'apply.txt', '--patch', 'round.diff'], hunks);
+    t.equal(applied.code, 0, 'the pure-insertion diff applies');
+    t.equal(
+      readFileSync(join(hunks, 'apply.txt'), 'utf8'),
+      'a\nb\nc\n',
+      'the pure-insertion diff inserts the line in the right place',
+    );
+
+    // H4: a pure deletion round-trips through `patch`.
+    writeFileSync(join(hunks, 'del.diff'), deleteDiff.stdout);
+    writeFileSync(join(hunks, 'del.txt'), 'a\nb\nc\n');
+    const deleted = await run(['patch', 'del.txt', '--patch', 'del.diff'], hunks);
+    t.equal(deleted.code, 0, 'the pure-deletion diff applies');
+    t.equal(
+      readFileSync(join(hunks, 'del.txt'), 'utf8'),
+      'a\nc\n',
+      'the pure-deletion diff removes the line',
+    );
+
+    section('edit - audit round two', '\u{1F50E}');
+    const audit2 = createProject({
+      'a.txt': 'foo\n',
+      'b.txt': 'foo\n',
+      'c.txt': 'foo\n',
+    });
+    dirs.push(audit2);
+
+    // I1: `replace-all --find <p> --replacement <r> <files...>` must only touch
+    // the files it was given. The positional form used to be detected from the
+    // file list, so the files were consumed as pattern/replacement and the whole
+    // working tree was rewritten.
+    const scoped = await run(
+      ['replace-all', '--find', 'foo', '--replacement', 'bar', 'a.txt', 'b.txt'],
+      audit2,
+    );
+    t.equal(scoped.code, 0, 'replace-all --find <files> exits with 0');
+    t.equal(
+      readFileSync(join(audit2, 'a.txt'), 'utf8'),
+      'bar\n',
+      'replace-all --find rewrites a.txt',
+    );
+    t.equal(
+      readFileSync(join(audit2, 'b.txt'), 'utf8'),
+      'bar\n',
+      'replace-all --find rewrites b.txt',
+    );
+    t.equal(
+      readFileSync(join(audit2, 'c.txt'), 'utf8'),
+      'foo\n',
+      'replace-all --find leaves an unlisted file alone',
+    );
+
+    // I2: the positional form still works.
+    writeFileSync(join(audit2, 'd.txt'), 'foo\n');
+    await run(['replace-all', 'foo', 'baz', 'd.txt'], audit2);
+    t.equal(
+      readFileSync(join(audit2, 'd.txt'), 'utf8'),
+      'baz\n',
+      'replace-all keeps the positional <pattern> <replacement> <file> form',
+    );
+
+    // I3: a hunk that deletes a line starting with `--` must apply. The parser
+    // used to mistake it for a `---` file header and drop it.
+    writeFileSync(join(audit2, 'sql.txt'), 'SELECT 1;\n-- comment\nSELECT 2;\n');
+    writeFileSync(
+      join(audit2, 'sql.diff'),
+      '--- sql.txt\n+++ sql.txt\n@@ -1,3 +1,3 @@\n SELECT 1;\n--- comment\n+-- updated\n SELECT 2;\n',
+    );
+    const sqlPatch = await run(['patch', 'sql.txt', '--patch', 'sql.diff'], audit2);
+    t.equal(sqlPatch.code, 0, 'patch applies a hunk that removes a line starting with --');
+    t.equal(
+      readFileSync(join(audit2, 'sql.txt'), 'utf8'),
+      'SELECT 1;\n-- updated\nSELECT 2;\n',
+      'patch keeps the surrounding lines when the removed line starts with --',
+    );
+
+    // I4: the same for a line starting with `++`.
+    writeFileSync(join(audit2, 'plus.txt'), 'a\n++x\nb\n');
+    writeFileSync(
+      join(audit2, 'plus.diff'),
+      '--- plus.txt\n+++ plus.txt\n@@ -1,3 +1,3 @@\n a\n-++x\n+++y\n b\n',
+    );
+    const plusPatch = await run(['patch', 'plus.txt', '--patch', 'plus.diff'], audit2);
+    t.equal(plusPatch.code, 0, 'patch applies a hunk that removes a line starting with ++');
+    t.equal(
+      readFileSync(join(audit2, 'plus.txt'), 'utf8'),
+      'a\n++y\nb\n',
+      'patch keeps the surrounding lines when the removed line starts with ++',
+    );
+
+    // I5: an invalid --context is a usage error, not a garbage diff.
+    const badContext = await run(
+      ['diff', 'a.txt', '--content', 'bar\n', '--context', 'abc'],
+      audit2,
+    );
+    t.equal(badContext.code, 2, 'diff --context <non-numeric> is a usage error');
+    const badSearchContext = await run(
+      ['search', 'a.txt', '--pattern', 'bar', '--context', 'abc'],
+      audit2,
+    );
+    t.equal(badSearchContext.code, 2, 'search --context <non-numeric> is a usage error');
+
+    // I6: `--expect 0` means "must not match".
+    writeFileSync(join(audit2, 'expect.txt'), 'abc\n');
+    const expectZero = await run(
+      ['replace', 'expect.txt', '--pattern', 'zzz', '--replacement', 'x', '--expect', '0'],
+      audit2,
+    );
+    t.equal(expectZero.code, 0, 'replace --expect 0 succeeds when the pattern is absent');
+    t.equal(
+      readFileSync(join(audit2, 'expect.txt'), 'utf8'),
+      'abc\n',
+      'replace --expect 0 leaves the file untouched',
+    );
+    const expectZeroMatch = await run(
+      ['replace', 'expect.txt', '--pattern', 'a', '--replacement', 'x', '--expect', '0'],
+      audit2,
+    );
+    t.equal(expectZeroMatch.code, 2, 'replace --expect 0 still fails when the pattern matches');
+
+    section('edit - analysis new cases', '🔬');
+    const edge = createProject({});
+    dirs.push(edge);
+
+    // J1: `--literal` must not parse `/.../` as regex flags or crash on path segments.
+    writeFileSync(join(edge, 'urls.txt'), 'GET /api/users\n');
+    const literalPath = await run(
+      ['replace', 'urls.txt', '--pattern', '/api/users', '--replacement', '/v2/users', '--literal'],
+      edge,
+    );
+    t.equal(literalPath.code, 0, 'replace --literal accepts slash-delimited paths');
+    t.equal(
+      readFileSync(join(edge, 'urls.txt'), 'utf8'),
+      'GET /v2/users\n',
+      'replace --literal replaces a slash-delimited path',
+    );
+
+    writeFileSync(join(edge, 'case.txt'), 'GET /API/IS\n');
+    const literalFlags = await run(
+      ['replace', 'case.txt', '--pattern', '/api/is', '--replacement', 'X', '--literal'],
+      edge,
+    );
+    t.equal(
+      literalFlags.code,
+      2,
+      'replace --literal stays case-sensitive when pattern ends with /is',
+    );
+    t.equal(
+      readFileSync(join(edge, 'case.txt'), 'utf8'),
+      'GET /API/IS\n',
+      'replace --literal does not leak /is into RegExp flags',
+    );
+
+    // J2: Values starting with `-` must be accepted by value-taking flags.
+    writeFileSync(join(edge, 'neg.txt'), 'x = 1\n');
+    const dashVal = await run(
+      ['replace', 'neg.txt', '--pattern', '1', '--replacement', '-1'],
+      edge,
+    );
+    t.equal(dashVal.code, 0, 'replace accepts a replacement starting with -');
+    t.equal(
+      readFileSync(join(edge, 'neg.txt'), 'utf8'),
+      'x = -1\n',
+      'replace writes the negative replacement value',
+    );
+
+    // J3: `unescape` must preserve escaped backslashes like `\\n`.
+    writeFileSync(join(edge, 'esc.txt'), 'X\n');
+    await run(['replace', 'esc.txt', '--pattern', 'X', '--replacement', '\\\\n'], edge);
+    t.equal(
+      readFileSync(join(edge, 'esc.txt'), 'utf8'),
+      '\\n\n',
+      'replace keeps \\\\n as literal \\n instead of \\<newline>',
+    );
+
+    // J4: `--expect` must reject non-integer and empty values as usage errors.
+    writeFileSync(join(edge, 'ex.txt'), 'abc\n');
+    const badExpect = await run(
+      ['replace', 'ex.txt', '--pattern', 'a', '--replacement', 'b', '--expect', 'abc'],
+      edge,
+    );
+    t.equal(badExpect.code, 2, 'replace --expect <non-numeric> fails');
+    t.ok(!badExpect.stderr.includes('NaN'), 'replace --expect <non-numeric> does not print NaN');
+    const emptyExpect = await run(
+      ['replace', 'ex.txt', '--pattern', 'z', '--replacement', 'b', '--expect='],
+      edge,
+    );
+    t.equal(emptyExpect.code, 2, 'replace --expect= (empty) is rejected as a usage error');
+
+    // J5: `replace-all` must enforce sandbox, --deny, --validate, --history and --glob.
+    const raRepo = createProject({
+      'secret.env': 'TOKEN=old\n',
+      'a.js': 'foo\n',
+      'b.txt': 'foo\n',
+    });
+    const raOutside = createProject({ 'ext.txt': 'old\n' });
+    dirs.push(raRepo, raOutside);
+    mkdirSync(join(raRepo, '.git'), { recursive: true });
+
+    const raEscaped = await run(
+      ['replace-all', join(raOutside, 'ext.txt'), '--pattern', 'old', '--replacement', 'new'],
+      raRepo,
+    );
+    t.equal(raEscaped.code, 2, 'replace-all refuses paths outside the git root');
+    t.equal(
+      readFileSync(join(raOutside, 'ext.txt'), 'utf8'),
+      'old\n',
+      'replace-all leaves the outside file untouched',
+    );
+
+    const raDenied = await run(
+      [
+        'replace-all',
+        'secret.env',
+        '--pattern',
+        'old',
+        '--replacement',
+        'new',
+        '--deny',
+        '**/*.env',
+      ],
+      raRepo,
+    );
+    t.equal(raDenied.code, 2, 'replace-all honours --deny');
+    t.equal(
+      readFileSync(join(raRepo, 'secret.env'), 'utf8'),
+      'TOKEN=old\n',
+      'replace-all does not rewrite a denied file',
+    );
+
+    const raValidated = await run(
+      [
+        'replace-all',
+        'a.js',
+        '--pattern',
+        'foo',
+        '--replacement',
+        'BAD',
+        '--validate',
+        'sh -c "false"',
+        '--history',
+        '.hist',
+      ],
+      raRepo,
+    );
+    t.equal(raValidated.code, 2, 'replace-all runs --validate and rejects failed edits');
+    t.equal(
+      readFileSync(join(raRepo, 'a.js'), 'utf8'),
+      'foo\n',
+      'replace-all rolls back on failure',
+    );
+    t.ok(!existsSync(join(raRepo, '.hist')), 'replace-all does not record failed edits in history');
+
+    await run(
+      ['replace-all', '--glob', '*.js', '--pattern', 'foo', '--replacement', 'bar'],
+      raRepo,
+    );
+    t.equal(
+      readFileSync(join(raRepo, 'b.txt'), 'utf8'),
+      'foo\n',
+      'replace-all --glob *.js leaves non-matching .txt files untouched',
+    );
+
+    // J6: `create` must honour --validate, --history, --backup and --dry-run --quiet.
+    const createDir = createProject({ 'exist.txt': 'orig\n' });
+    dirs.push(createDir);
+    const createVal = await run(
+      [
+        'create',
+        'exist.txt',
+        '--content',
+        'BAD',
+        '--force',
+        '--validate',
+        'sh -c "false"',
+        '--history',
+        '.hist',
+        '--backup',
+      ],
+      createDir,
+    );
+    t.equal(createVal.code, 2, 'create --force runs --validate and rejects invalid writes');
+    t.equal(
+      readFileSync(join(createDir, 'exist.txt'), 'utf8'),
+      'orig\n',
+      'create --force rolls back when --validate fails',
+    );
+    t.ok(!existsSync(join(createDir, '.hist')), 'create does not record rolled back history');
+
+    const createDryQuiet = await run(
+      ['create', 'dryq.txt', '--content', 'hi', '--dry-run', '--quiet'],
+      createDir,
+    );
+    t.equal(createDryQuiet.stdout, '', 'create --dry-run --quiet prints nothing to stdout');
+
+    // J7: `bulk` must support empty files, --validate, --history, --eol and sequential edits to the same file.
+    const bulkDir = createProject({ 'b1.txt': 'a\n', 'dup.txt': 'a\nb\n' });
+    dirs.push(bulkDir);
+    writeFileSync(
+      join(bulkDir, 'empty-plan.json'),
+      JSON.stringify([{ file: 'empty-bulk.txt', content: '' }]),
+    );
+    const bulkEmpty = await run(['bulk', 'empty-plan.json'], bulkDir);
+    t.equal(bulkEmpty.code, 0, 'bulk with empty content exits with 0');
+    t.ok(existsSync(join(bulkDir, 'empty-bulk.txt')), 'bulk creates an empty file');
+
+    writeFileSync(
+      join(bulkDir, 'val-plan.json'),
+      JSON.stringify([{ file: 'b1.txt', content: 'BAD\n' }]),
+    );
+    const bulkVal = await run(
+      ['bulk', 'val-plan.json', '--validate', 'sh -c "false"', '--history', '.hist'],
+      bulkDir,
+    );
+    t.equal(bulkVal.code, 2, 'bulk runs --validate and fails when rejected');
+    t.equal(
+      readFileSync(join(bulkDir, 'b1.txt'), 'utf8'),
+      'a\n',
+      'bulk rolls back on validation failure',
+    );
+    t.ok(!existsSync(join(bulkDir, '.hist')), 'bulk skips history on rolled back edits');
+
+    writeFileSync(
+      join(bulkDir, 'dup-plan.json'),
+      JSON.stringify([
+        { file: 'dup.txt', edits: [{ op: 'replace', pattern: 'a', replacement: 'A' }] },
+        { file: 'dup.txt', edits: [{ op: 'replace', pattern: 'b', replacement: 'B' }] },
+      ]),
+    );
+    await run(['bulk', 'dup-plan.json'], bulkDir);
+    t.equal(
+      readFileSync(join(bulkDir, 'dup.txt'), 'utf8'),
+      'A\nB\n',
+      'bulk chains sequential entries targeting the same file',
+    );
+
+    // J8: `delete --lines` must support the documented `a-b` range separator.
+    writeFileSync(join(edge, 'del-dash.txt'), '1\n2\n3\n');
+    const delDash = await run(['delete', 'del-dash.txt', '--lines', '1-2'], edge);
+    t.equal(delDash.code, 0, 'delete --lines 1-2 exits with 0');
+    t.equal(
+      readFileSync(join(edge, 'del-dash.txt'), 'utf8'),
+      '3\n',
+      'delete --lines 1-2 removes lines 1 through 2',
+    );
+
+    // J9: `patch` must accept CRLF diff files and trailing-newline markers, and `diff` must distinguish LF vs CRLF cleanly.
+    writeFileSync(join(edge, 'p-crlf.txt'), 'a\nb\nc\n');
+    writeFileSync(
+      join(edge, 'crlf.diff'),
+      '--- p-crlf.txt\r\n+++ p-crlf.txt\r\n@@ -1,3 +1,3 @@\r\n a\r\n-b\r\n+B\r\n c\r\n',
+    );
+    const patchCrlf = await run(['patch', 'p-crlf.txt', '--patch', 'crlf.diff'], edge);
+    t.equal(patchCrlf.code, 0, 'patch applies a CRLF diff file');
+    t.equal(
+      readFileSync(join(edge, 'p-crlf.txt'), 'utf8'),
+      'a\nB\nc\n',
+      'patch updates the file from a CRLF diff',
+    );
+
+    writeFileSync(join(edge, 'nl1.txt'), 'a\nb');
+    writeFileSync(join(edge, 'nl2.txt'), 'a\nb\n');
+    const nlDiff = await run(['diff', 'nl1.txt', 'nl2.txt'], edge);
+    writeFileSync(join(edge, 'nl.diff'), nlDiff.stdout);
+    await run(['patch', 'nl1.txt', '--patch', 'nl.diff'], edge);
+    t.equal(
+      readFileSync(join(edge, 'nl1.txt'), 'utf8'),
+      'a\nb\n',
+      'patch applies a trailing-newline addition',
+    );
+
+    writeFileSync(join(edge, 'lf.txt'), 'a\nb\n');
+    writeFileSync(join(edge, 'crlf.txt'), 'a\r\nb\r\n');
+    const eolDiff = await run(['diff', 'lf.txt', 'crlf.txt'], edge);
+    t.equal(eolDiff.code, 1, 'diff detects LF vs CRLF');
+    t.ok(
+      !eolDiff.stdout.includes('-b\n+b'),
+      'diff does not emit an identical -b/+b hunk when only line endings differ',
+    );
+
+    // J10: `transform` must preserve CRLF in trim-lines/trim-blank-lines and preserve trailing spaces in ensure-newline/strip-newline.
+    writeFileSync(join(edge, 'tl.txt'), ' a \r\n b \r\n');
+    await run(['transform', 'tl.txt', '--op', 'trim-lines'], edge);
+    t.equal(
+      readFileSync(join(edge, 'tl.txt'), 'utf8'),
+      'a\r\nb\r\n',
+      'transform trim-lines preserves CRLF line endings',
+    );
+
+    writeFileSync(join(edge, 'tbl.txt'), 'a\r\nb\r\n\r\n');
+    await run(['transform', 'tbl.txt', '--op', 'trim-blank-lines'], edge);
+    t.equal(
+      readFileSync(join(edge, 'tbl.txt'), 'utf8'),
+      'a\r\nb\r\n',
+      'transform trim-blank-lines preserves CRLF line endings',
+    );
+
+    writeFileSync(join(edge, 'en.txt'), 'hello   ');
+    await run(['transform', 'en.txt', '--op', 'ensure-newline'], edge);
+    t.equal(
+      readFileSync(join(edge, 'en.txt'), 'utf8'),
+      'hello   \n',
+      'transform ensure-newline preserves trailing spaces on the line',
+    );
+
+    writeFileSync(join(edge, 'sn.txt'), 'hello   \n');
+    await run(['transform', 'sn.txt', '--op', 'strip-newline'], edge);
+    t.equal(
+      readFileSync(join(edge, 'sn.txt'), 'utf8'),
+      'hello   ',
+      'transform strip-newline preserves trailing spaces on the line',
+    );
+
+    // J11: `apply` operations must guard missing `content` on `prepend` and missing `pattern` on `replace`.
+    writeFileSync(join(edge, 'op-prep.txt'), 'body\n');
+    writeFileSync(join(edge, 'op-prep.json'), JSON.stringify([{ op: 'prepend' }]));
+    await run(['apply', 'op-prep.txt', '--ops', 'op-prep.json'], edge);
+    t.equal(
+      readFileSync(join(edge, 'op-prep.txt'), 'utf8'),
+      'body\n',
+      'apply prepend without content does not insert literal undefined',
+    );
+
+    writeFileSync(join(edge, 'op-rep.txt'), 'hello\n');
+    writeFileSync(join(edge, 'op-rep.json'), JSON.stringify([{ op: 'replace', replacement: 'X' }]));
+    const missingPatternOp = await run(['apply', 'op-rep.txt', '--ops', 'op-rep.json'], edge);
+    t.equal(missingPatternOp.code, 2, 'apply replace without pattern fails with exit 2');
+    t.equal(
+      readFileSync(join(edge, 'op-rep.txt'), 'utf8'),
+      'hello\n',
+      'apply replace without pattern leaves the file untouched',
+    );
+
+    // J12: `append` and `prepend` must respect CRLF and `--encoding`.
+    writeFileSync(join(edge, 'crlf-app.txt'), 'a\r\nb');
+    await run(['append', 'crlf-app.txt', '--content', 'c'], edge);
+    t.equal(
+      readFileSync(join(edge, 'crlf-app.txt'), 'utf8'),
+      'a\r\nb\r\nc',
+      'append uses CRLF separator on CRLF files',
+    );
+
+    writeFileSync(join(edge, 'crlf-pre.txt'), 'a\r\nb\r\n');
+    await run(['prepend', 'crlf-pre.txt', '--content', 'top'], edge);
+    t.equal(
+      readFileSync(join(edge, 'crlf-pre.txt'), 'utf8'),
+      'top\r\na\r\nb\r\n',
+      'prepend uses CRLF separator on CRLF files',
+    );
+
+    writeFileSync(join(edge, 'latin.txt'), Buffer.from('caf\xe9\n', 'latin1'));
+    await run(['append', 'latin.txt', '--content', 'ok\n', '--encoding', 'latin1'], edge);
+    t.equal(
+      readFileSync(join(edge, 'latin.txt')).toString('latin1'),
+      'caf\xe9\nok\n',
+      'append reads the existing file using --encoding',
+    );
+
+    // J13: `remove` with multiple files and `--json` must emit valid JSON, and must remove broken symlinks.
+    writeFileSync(join(edge, 'r1.txt'), '1');
+    writeFileSync(join(edge, 'r2.txt'), '2');
+    const rmMultiJson = await run(['remove', 'r1.txt', 'r2.txt', '--json'], edge);
+    let rmParsed = null;
+    try {
+      rmParsed = JSON.parse(rmMultiJson.stdout);
+    } catch {
+      rmParsed = null;
+    }
+    t.ok(rmParsed !== null, 'remove <multiple> --json emits valid JSON');
+
+    symlinkSync(join(edge, 'does-not-exist'), join(edge, 'broken-link'));
+    const rmBroken = await run(['remove', 'broken-link'], edge);
+    t.equal(rmBroken.code, 0, 'remove deletes a broken symlink');
+
+    // J14: Sandbox CLI `--root` must resolve relative to cwd even when `.tiny-edit.json` sets `sandbox.root`,
+    // and `copy` must check `.tiny-edit.json` next to the destination.
+    const mono = createProject({
+      'pkgA/.tiny-edit.json': JSON.stringify({ sandbox: { root: '.' } }),
+      'pkgA/a.txt': 'old\n',
+      'pkg/.tiny-edit.json': JSON.stringify({ sandbox: { deny: ['**/*.secret'] } }),
+      'src.txt': 'secret\n',
+    });
+    dirs.push(mono);
+    mkdirSync(join(mono, '.git'), { recursive: true });
+
+    const cliRoot = await run(
+      ['replace', 'pkgA/a.txt', '--pattern', 'old', '--replacement', 'new', '--root', 'pkgA'],
+      mono,
+    );
+    t.equal(cliRoot.code, 0, 'CLI --root resolves relative to cwd despite config sandbox.root');
+
+    const copyDenied = await run(['copy', 'src.txt', 'pkg/out.secret'], mono);
+    t.equal(copyDenied.code, 2, 'copy enforces .tiny-edit.json sandbox rules at destination');
+    t.ok(!existsSync(join(mono, 'pkg/out.secret')), 'copy does not write to denied destination');
+
+    // J15: Validation rollback on a newly created file must remove the file instead of leaving it empty.
+    const writeNewVal = await run(
+      ['write', 'brand-new.txt', '--content', 'BAD', '--validate', 'sh -c "false"'],
+      edge,
+    );
+    t.equal(writeNewVal.code, 2, 'write rejects new file when --validate fails');
+    t.ok(!existsSync(join(edge, 'brand-new.txt')), 'write removes newly created file on rollback');
+
+    // J16: `search` must honour `--find` and `<dir> <glob>` filters.
+    const searchDir = createProject({ 'sub/x.js': 'NEEDLE\n', 's.txt': 'FINDME\n' });
+    dirs.push(searchDir);
+
+    const searchSubGlob = await run(['search', 'sub', '*.js', '--pattern', 'NEEDLE'], searchDir);
+    t.equal(searchSubGlob.code, 0, 'search <dir> <glob> matches files inside <dir>');
+
+    const searchFind = await run(['search', 's.txt', '--find', 'FINDME'], searchDir);
+    t.equal(searchFind.code, 0, 'search accepts --find as an alias for --pattern');
+
+    // J17: `history` must honour `.tiny-edit.json` `history` directory and reject invalid `--limit`.
+    const histCfg = createProject({
+      '.tiny-edit.json': JSON.stringify({ history: '.my-hist' }),
+      'f.txt': 'a\n',
+    });
+    dirs.push(histCfg);
+    await run(['replace', 'f.txt', '--pattern', 'a', '--replacement', 'b'], histCfg);
+    const histReadCfg = await run(['history', '--json'], histCfg);
+    t.equal(
+      JSON.parse(histReadCfg.stdout).length,
+      1,
+      'history reads the directory configured in .tiny-edit.json',
+    );
+    const histBadLimit = await run(['history', '--limit', 'abc'], histCfg);
+    t.equal(histBadLimit.code, 2, 'history --limit <non-numeric> is a usage error');
+
+    // J18: `insert` and `replace-block` with `--content-from` ending in `\n` must not insert an extra blank line.
+    writeFileSync(join(edge, 'ins-file.txt'), 'a\nc\n');
+    writeFileSync(join(edge, 'snip.txt'), 'b\n');
+    await run(['insert', 'ins-file.txt', '--line', '1', '--content-from', 'snip.txt'], edge);
+    t.equal(
+      readFileSync(join(edge, 'ins-file.txt'), 'utf8'),
+      'a\nb\nc\n',
+      'insert --content-from with trailing newline does not add an extra blank line',
+    );
+
+    writeFileSync(join(edge, 'rb-file.txt'), 'a\nold\nc\n');
+    await run(
+      ['replace-block', 'rb-file.txt', '--range', '2:2', '--content-from', 'snip.txt'],
+      edge,
+    );
+    t.equal(
+      readFileSync(join(edge, 'rb-file.txt'), 'utf8'),
+      'a\nb\nc\n',
+      'replace-block --content-from with trailing newline does not add an extra blank line',
+    );
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }

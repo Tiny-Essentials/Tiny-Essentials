@@ -25,6 +25,8 @@
  * @version 1.0.0
  */
 
+import { detectEol, hasTrailingNewline, joinLines, splitLines } from './text.mjs';
+
 /** How far from the recorded line a hunk may be found. */
 const FUZZ = 200;
 
@@ -35,6 +37,8 @@ const FUZZ = 200;
  * @property {number} newStart
  * @property {number} newCount
  * @property {string[]} lines Raw lines, prefix included.
+ * @property {boolean} [oldNoNewline]
+ * @property {boolean} [newNoNewline]
  */
 
 /**
@@ -49,8 +53,17 @@ export function parsePatch(diff) {
   const hunks = [];
   /** @type {Hunk | null} */
   let current = null;
+  // How many old/new lines the open hunk still expects. The header declares
+  // them, so the hunk is over as soon as both reach zero. Without this a
+  // deletion of a line that starts with `--` (a SQL comment, a Markdown rule,
+  // ...) was mistaken for a `---` file header and silently dropped.
+  let oldLeft = 0;
+  let newLeft = 0;
+  /** @type {' '|'+'|'-'|null} */
+  let lastMarker = null;
 
-  for (const line of diff.split('\n')) {
+  for (const rawLine of diff.split('\n')) {
+    const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
     const header = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
 
     if (header) {
@@ -60,17 +73,64 @@ export function parsePatch(diff) {
         newStart: Number(header[3]),
         newCount: header[4] === undefined ? 1 : Number(header[4]),
         lines: [],
+        oldNoNewline: false,
+        newNoNewline: false,
       };
+      oldLeft = current.oldCount;
+      newLeft = current.newCount;
+      lastMarker = null;
       hunks.push(current);
       continue;
     }
 
     if (!current) continue;
-    if (line.startsWith('---') || line.startsWith('+++')) continue;
-    if (line === '' && current.lines.length === 0) continue;
-    if (!/^[ +\-\\]/.test(line) && line !== '') continue;
 
-    current.lines.push(line);
+    // `\ No newline at end of file` belongs to the immediately preceding line,
+    // even when both line counters have already reached zero.
+    if (line.startsWith('\\')) {
+      if (lastMarker === '-') current.oldNoNewline = true;
+      else if (lastMarker === '+') current.newNoNewline = true;
+      else if (lastMarker === ' ') {
+        current.oldNoNewline = true;
+        current.newNoNewline = true;
+      }
+      continue;
+    }
+
+    // The declared amount of lines was consumed: the hunk is complete, so a
+    // following `---`/`+++` is a file header again, not a change.
+    if (oldLeft <= 0 && newLeft <= 0) {
+      current = null;
+      lastMarker = null;
+      continue;
+    }
+
+    // A blank line inside an open hunk is a context line whose trailing space
+    // was stripped by an editor.
+    if (line === '') {
+      current.lines.push(' ');
+      oldLeft -= 1;
+      newLeft -= 1;
+      lastMarker = ' ';
+      continue;
+    }
+
+    const marker = line[0];
+
+    if (marker === ' ') {
+      current.lines.push(line);
+      oldLeft -= 1;
+      newLeft -= 1;
+      lastMarker = ' ';
+    } else if (marker === '-') {
+      current.lines.push(line);
+      oldLeft -= 1;
+      lastMarker = '-';
+    } else if (marker === '+') {
+      current.lines.push(line);
+      newLeft -= 1;
+      lastMarker = '+';
+    }
   }
 
   return hunks;
@@ -125,15 +185,19 @@ export function applyPatch(source, diff, options = {}) {
     throw new Error('The patch does not contain any hunk.');
   }
 
-  const eol = source.includes('\r\n') ? '\r\n' : '\n';
-  const lines = source.split('\n').map((line) => (line.endsWith('\r') ? line.slice(0, -1) : line));
+  const eol = detectEol(source);
+  const lines = splitLines(source);
+  let trailingNewline = source === '' ? true : hasTrailingNewline(source);
   const output = [];
   let cursor = 0;
   let applied = 0;
 
   for (const hunk of hunks) {
     const expected = body(hunk);
-    const wanted = hunk.oldStart - 1;
+    // A hunk with no old lines is a pure insertion: `oldStart` is the line the
+    // insertion goes *after* (0 at the top of the file), so it is already the
+    // 0-based index. Every other hunk starts *at* `oldStart`.
+    const wanted = hunk.oldCount === 0 ? hunk.oldStart : hunk.oldStart - 1;
     let target = -1;
 
     // The recorded position wins; then the neighbourhood, which is what makes a
@@ -166,10 +230,14 @@ export function applyPatch(source, diff, options = {}) {
       }
     }
 
+    if (cursor === lines.length && (hunk.oldNoNewline || hunk.newNoNewline)) {
+      trailingNewline = !hunk.newNoNewline;
+    }
+
     applied += 1;
   }
 
   output.push(...lines.slice(cursor));
 
-  return { source: output.join(eol), applied };
+  return { source: joinLines(output, eol, trailingNewline), applied };
 }

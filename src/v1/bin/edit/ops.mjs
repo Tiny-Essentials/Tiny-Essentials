@@ -16,6 +16,8 @@ import {
   detectEol,
   escapeRegExp,
   expandRange,
+  hasTrailingNewline,
+  joinLines,
   parsePattern,
   parseRange,
   splitLines,
@@ -47,11 +49,12 @@ export class EditError extends Error {
  * @returns {RegExp}
  */
 export function buildRegExp(pattern, options = {}) {
-  const parsed = parsePattern(pattern);
+  const parsed = options.literal ? null : parsePattern(pattern);
   // A pattern is a regular expression unless the caller asked for a literal
   // string. `/.../` is still accepted so a pattern can carry its own flags.
   const source = options.literal ? escapeRegExp(pattern) : parsed.source;
-  const flags = new Set(`${parsed.flags}${options.flags ?? ''}`.replace(/[gy]/g, '').split(''));
+  const parsedFlags = parsed ? parsed.flags : '';
+  const flags = new Set(`${parsedFlags}${options.flags ?? ''}`.replace(/[gy]/g, '').split(''));
 
   if (options.global !== false) flags.add('g');
 
@@ -122,16 +125,35 @@ export function replace(source, pattern, replacement, options = {}) {
  * @returns {string}
  */
 function expandReplacement(replacement, args) {
-  const [match, ...rest] = args;
-  const groups = rest.filter((value) => typeof value === 'string');
+  const match = args[0];
+
+  // The callback receives `(match, ...groups, offset, input, groups?)`, so the
+  // amount of capturing groups is derived from the length instead of guessed:
+  // filtering by `typeof` would also keep `input` and turn `$2` into the file.
+  const named = typeof args[args.length - 1] === 'object';
+  const groups = args.slice(1, args.length - (named ? 3 : 2));
 
   return replacement.replace(/\$(\$|&|\d+)/g, (token, group) => {
     if (group === '$') return '$';
     if (group === '&') return String(match);
 
     const index = Number(group) - 1;
-    return index >= 0 && index < groups.length ? groups[index] : token;
+    return index >= 0 && index < groups.length ? String(groups[index] ?? '') : token;
   });
+}
+
+/**
+ * Splits replacement/inserted content into lines, normalizing CRLF and ignoring
+ * a single trailing newline so `--content-from` snippets do not add a blank line.
+ *
+ * @param {string} content
+ * @returns {string[]}
+ */
+function splitContentLines(content) {
+  if (content === '') return [];
+  const normalized = content.replace(/\r\n/g, '\n');
+  const trimmed = normalized.endsWith('\n') ? normalized.slice(0, -1) : normalized;
+  return trimmed.split('\n');
 }
 
 /**
@@ -147,8 +169,18 @@ export function insert(source, options) {
   const position = options.position ?? 'after';
   const total = lines.length;
 
-  if (!Number.isInteger(options.line) || options.line < 0) {
+  if (!Number.isInteger(options.line) || options.line < 1) {
     throw new EditError(`Invalid line: ${options.line}`);
+  }
+
+  // An empty file has no line to anchor to: `--line 1` is the only position
+  // that makes sense and it means "the whole content".
+  if (total === 0) {
+    if (options.line !== 1) {
+      throw new EditError(`Line ${options.line} is out of range (file has 0 lines).`);
+    }
+
+    return { source: options.content, line: 1 };
   }
 
   const max = position === 'before' ? total + 1 : total;
@@ -157,7 +189,7 @@ export function insert(source, options) {
   }
 
   const index = position === 'before' ? options.line - 1 : options.line;
-  const block = options.content.split('\n');
+  const block = options.content === '' ? [''] : splitContentLines(options.content);
 
   lines.splice(index, 0, ...block);
 
@@ -181,7 +213,7 @@ export function removeLines(source, options) {
   const kept = lines.filter((_line, index) => !remove.has(index + 1));
 
   return {
-    source: kept.length > 0 ? kept.join(eol) + eol : '',
+    source: joinLines(kept, eol, hasTrailingNewline(source)),
     removed: lines.length - kept.length,
   };
 }
@@ -205,11 +237,15 @@ export function replaceBlock(source, options) {
 
   const start = targets[0] - 1;
   const end = targets[targets.length - 1];
-  const block = options.content === '' ? [] : options.content.split('\n');
+  const block = splitContentLines(options.content);
 
   lines.splice(start, end - start, ...block);
 
-  return { source: lines.length > 0 ? lines.join(eol) + eol : '', from: start + 1, to: end };
+  return {
+    source: joinLines(lines, eol, hasTrailingNewline(source)),
+    from: start + 1,
+    to: end,
+  };
 }
 
 /**
@@ -229,7 +265,7 @@ export function removeMatchingLines(source, options) {
   });
 
   return {
-    source: kept.length > 0 ? kept.join(eol) + eol : '',
+    source: joinLines(kept, eol, hasTrailingNewline(source)),
     removed: lines.length - kept.length,
   };
 }
@@ -268,6 +304,9 @@ export function applyOperation(source, operation) {
 
   switch (op) {
     case 'replace': {
+      if (typeof operation.pattern !== 'string' || operation.pattern === '') {
+        throw new EditError('replace: missing "pattern".');
+      }
       const result = replace(source, operation.pattern, operation.replacement ?? '', operation);
       if (result.replacements === 0 && !operation.optional) {
         throw new EditError(`replace: pattern not found: ${operation.pattern}`);
@@ -276,6 +315,9 @@ export function applyOperation(source, operation) {
     }
 
     case 'insert': {
+      if (operation.line === undefined || operation.line === null) {
+        throw new EditError('insert: missing "line".');
+      }
       return insert(source, {
         line: Number(operation.line),
         content: operation.content ?? '',
@@ -296,8 +338,11 @@ export function applyOperation(source, operation) {
     }
 
     case 'delete-matching': {
+      if (typeof operation.pattern !== 'string' || operation.pattern === '') {
+        throw new EditError('delete-matching: missing "pattern".');
+      }
       return removeMatchingLines(source, {
-        pattern: String(operation.pattern),
+        pattern: operation.pattern,
         flags: operation.flags,
         literal: operation.literal,
         invert: operation.invert,
@@ -312,7 +357,7 @@ export function applyOperation(source, operation) {
     }
 
     case 'prepend':
-      return operation.content + source;
+      return `${operation.content ?? ''}${source}`;
 
     case 'append':
       return source + (operation.content ?? '');

@@ -51,34 +51,48 @@ tiny-edit diff <file> --content "$(cat <file>)"      # 4. confirm
 | `diff <file> [other] [--content <t>]` | Unified diff against another file or inline content.            |
 | `hash <file...> [--algorithm <name>]` | Checksum of every file. Default: `sha256`.                      |
 
+### Line ranges
+
+`--range` and `--lines` accept the same syntax everywhere:
+
+| Value   | Means                                     |
+| :------ | :---------------------------------------- |
+| `10`    | Only line 10.                             |
+| `10:20` | Lines 10 to 20, inclusive.                |
+| `10:`   | From line 10 to the end of the file.      |
+| `:20`   | From the first line to line 20.           |
+| `10-20` | Same as `10:20` (`..` and `+` also work). |
+
+An out of range value is a usage error (exit `2`), never a silent no-op.
+
 ### Edit one file
 
-| Command                                          | Description                                                           |
-| :----------------------------------------------- | :-------------------------------------------------------------------- |
-| `write <file> [--no-clobber]`                    | Write the file from stdin/`--content`.                                |
-| `create <file> --content <t> [--force]`          | Create a new file. Refuses to overwrite without `--force`.            |
-| `append <file> --content <t>`                    | Append to a file, creating it if needed.                              |
-| `prepend <file> --content <t>`                   | Insert at the top of a file.                                          |
-| `replace <file> --pattern <p> --replacement <r>` | Regex replace. `--literal`, `--count <n>`, `--expect <n>`, `--first`. |
-| `insert <file> --line <n> --content <t>`         | Insert before/after a line (`--before`).                              |
-| `delete <file> --lines 1,2`                      | Remove specific lines.                                                |
-| `delete <file> --range 1:5`                      | Remove a range.                                                       |
-| `delete <file> --matching <re>`                  | Remove every line that matches (`--invert` keeps only the matches).   |
-| `replace-block <file> --range 1:5 --content <t>` | Replace a block of lines (alias: `splice`).                           |
-| `patch <file> --patch <file.diff>`               | Apply a unified diff.                                                 |
-| `transform <file> --op <name>`                   | Apply a named transform (see below).                                  |
-| `apply <file> --ops <file.json>`                 | Apply a JSON array of operations.                                     |
+| Command                                          | Description                                                                    |
+| :----------------------------------------------- | :----------------------------------------------------------------------------- |
+| `write <file> [--no-clobber]`                    | Write the file from stdin/`--content`, creating the parent folders.            |
+| `create <file> --content <t> [--force]`          | Create a new file. Refuses to overwrite without `--force`. `--check` previews. |
+| `append <file> --content <t>`                    | Append to a file, creating it if needed.                                       |
+| `prepend <file> --content <t>`                   | Insert at the top of a file.                                                   |
+| `replace <file> --pattern <p> --replacement <r>` | Regex replace. `--literal`, `--count <n>`, `--expect <n>`, `--first`.          |
+| `insert <file> --line <n> --content <t>`         | Insert before/after a line (`--before`).                                       |
+| `delete <file> --lines 1,2`                      | Remove specific lines.                                                         |
+| `delete <file> --range 1:5`                      | Remove a range.                                                                |
+| `delete <file> --matching <re>`                  | Remove every line that matches (`--invert` keeps only the matches).            |
+| `replace-block <file> --range 1:5 --content <t>` | Replace a block of lines (alias: `splice`).                                    |
+| `patch <file> --patch <file.diff>`               | Apply a unified diff.                                                          |
+| `transform <file> --op <name>`                   | Apply a named transform (see below).                                           |
+| `apply <file> --ops <file.json>`                 | Apply a JSON array of operations.                                              |
 
 ### Multiple files
 
-| Command                                                 | Description                                                |
-| :------------------------------------------------------ | :--------------------------------------------------------- |
-| `search <path...> --pattern <p>`                        | Grep like search (alias: `grep`).                          |
-| `replace-all <path...> --pattern <p> --replacement <r>` | Replace across every matched file (alias: `replace-many`). |
-| `bulk <plan.json>`                                      | Apply a multi file plan atomically.                        |
-| `copy <source> <target>`                                | Copy a file, creating the folders (alias: `cp`).           |
-| `move <source> <target>`                                | Move a file, creating the folders (alias: `mv`).           |
-| `remove <path...> [--recursive]`                        | Remove files and folders (alias: `rm`).                    |
+| Command                                                 | Description                                                    |
+| :------------------------------------------------------ | :------------------------------------------------------------- |
+| `search <path...> --pattern <p>`                        | Grep like search (alias: `grep`).                              |
+| `replace-all <path...> --pattern <p> --replacement <r>` | Replace across every matched file (alias: `replace-many`).     |
+| `bulk <plan.json>`                                      | Apply a multi file plan atomically.                            |
+| `copy <source> <target>`                                | Copy a file byte for byte, creating the folders (alias: `cp`). |
+| `move <source> <target>`                                | Move a file, creating the folders (alias: `mv`).               |
+| `remove <path...> [--recursive]`                        | Remove files and folders (alias: `rm`).                        |
 
 ---
 
@@ -115,6 +129,10 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 The file is looked up from the file being edited, so a monorepo can give each
 package its own settings. Every key is optional and the command line always wins.
+The search starts at the folder of the file passed on the command line, so
+`tiny-edit replace packages/api/src/a.js ...` picks up
+`packages/api/.tiny-edit.json` even when the command runs from the repository
+root.
 
 ```json
 {
@@ -283,6 +301,9 @@ The name sorts chronologically, so `ls` is already a timeline:
 
 ### Reading it back
 
+Each line is `timestamp  path  command  +added -removed  note`, so the added and
+removed line counts come straight from the diff.
+
 ```bash
 # Newest first
 tiny-edit history --history .tiny-edit-history
@@ -290,7 +311,7 @@ tiny-edit history --history .tiny-edit-history
 # Only the last 5
 tiny-edit history --history .tiny-edit-history --limit 5
 
-# The diff of one entry (the id may be a prefix)
+# The diff of one entry (the id may be a prefix, but it is required)
 tiny-edit history show 2026-12-12T09-14 --history .tiny-edit-history
 
 # Machine readable
@@ -332,6 +353,8 @@ tiny-edit history --history .hist --command replace --limit 3
 
 - The entry is written **after** the file and **after** the validator, so a
   rolled back edit is never recorded.
+- `--dry-run` writes neither the file nor the history, so a preview never shows
+  up in the audit log.
 - A failure to write the history is a warning on stderr, never a failed edit.
 - Each file is written through a temporary file and a rename, so a reader never
   sees a half written entry.
@@ -448,11 +471,11 @@ than `read` because it numbers the lines, which is what `insert`, `delete` and
 `replace-block` expect.
 
 ```bash
+# Orient. What is this file, how big is it, does it use CRLF?
+tiny-edit info src/router/index.mjs
+
 # The 20 lines around the function I am about to touch
 tiny-edit view src/router/index.mjs --range 40:60
-
-# How big is this file, and does it use CRLF?
-tiny-edit info src/router/index.mjs
 ```
 
 ### Create a file from scratch
@@ -678,7 +701,8 @@ tiny-edit search src --pattern 'a.b' --literal
 ### Checking a change without writing it
 
 `--check` is the CI switch: it exits `1` when the file would change and never
-touches the disk. `--diff` shows what would be written.
+touches the disk. `--diff` shows what would be written; combine it with `--json`
+to get the diff as the `diff` field of the report instead of a separate block.
 
 ```bash
 # Fail the build when a file is not formatted.
@@ -692,51 +716,60 @@ tiny-edit transform src/app.js --op trim-trailing --diff --dry-run
 
 ## Options
 
-| Option                    | Description                                               |
-| :------------------------ | --------------------------------------------------------- |
-| `--content <text>`        | New content. `\n` and `\t` are expanded.                  |
-| `--content-file <f>`      | Read the new content from a file.                         |
-| `--stdin`                 | Read the new content from stdin.                          |
-| `--flags <flags>`         | Extra regular expression flags.                           |
-| `--literal`               | Treat the pattern as a literal string.                    |
-| `--expect <n>`            | Fail unless the pattern matched exactly `n` times.        |
-| `--first`                 | Replace only the first match.                             |
-| `--all`                   | Replace every match (the default).                        |
-| `--regex`                 | Accepted for symmetry with `--literal`.                   |
-| `--glob <g>`              | `search` only: filter the files by glob.                  |
-| `--ignore-file <p>`       | Use this file instead of the closest `.gitignore`.        |
-| `--no-ignore`             | Walk every file, ignoring `.gitignore` entirely.          |
-| `--root <dir>`            | Anchor the sandbox at this folder.                        |
-| `--allow <glob>`          | Re-enable a path the sandbox would reject.                |
-| `--deny <glob>`           | Block a path the sandbox would accept.                    |
-| `--no-sandbox`            | Disable the sandbox.                                      |
-| `--validate <cmd>`        | Run this command after writing. Non zero rolls back.      |
-| `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.      |
-| `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.       |
-| `--history <dir>`         | Append every edit to this folder as JSON. Off by default. |
-| `--history-note <t>`      | Note stored with the history entry.                       |
-| `--limit <n>`             | `history` only: how many entries to print.                |
-| `--file <path>`           | `history` only: filter by path.                           |
-| `--since <when>`          | `history` only: entries at or after this time.            |
-| `--until <when>`          | `history` only: entries at or before this time.           |
-| `--grep <text>`           | `history` only: filter by note, path or diff.             |
-| `--command <name>`        | `history` only: filter by the command that edited.        |
-| `--content-from <f>`      | Read the new content from a file (`-` for stdin).         |
-| `--ignore-case`           | `search` only: case insensitive (the default).            |
-| `--encoding <name>`       | File encoding. Default: `utf8`.                           |
-| `--eol <lf\|crlf>`        | Rewrite the end of line.                                  |
-| `--ensure-newline`        | Ensure the file ends with a newline.                      |
-| `--check`                 | Exit `1` when the file would change. Writes nothing.      |
-| `--diff`                  | Print a unified diff of the change.                       |
-| `--force`                 | `create` overwrites an existing file.                     |
-| `--no-clobber`            | `write`/`copy`/`move` refuse an existing target.          |
-| `--dry-run`               | Do not write anything.                                    |
-| `--backup [suffix]`       | Write a backup before editing. Default suffix: `.bak`.    |
-| `--json`                  | Print a machine readable report.                          |
-| `--quiet`                 | Only print errors.                                        |
-| `--no-color`              | Disable ANSI colors.                                      |
-| `--help`, `-h`            | Show the help message.                                    |
-| `--version`, `-v`         | Show the version.                                         |
+| Option                    | Description                                                                                                               |
+| :------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `--content <text>`        | New content. `\n` and `\t` are expanded.                                                                                  |
+| `--content-file <f>`      | Read the new content from a file.                                                                                         |
+| `--stdin`                 | Read the new content from stdin.                                                                                          |
+| `--flags <flags>`         | Extra regular expression flags.                                                                                           |
+| `--algorithm <name>`      | `hash` only: digest to use. Default: `sha256`.                                                                            |
+| `--context <n>`           | `diff`/`search`: lines of context. Default: `3` / `0`.                                                                    |
+| `--matching <re>`         | `delete` only: remove every line that matches.                                                                            |
+| `--invert`                | `delete --matching`: keep only the matches.                                                                               |
+| `--before`                | `insert` only: write above the line instead of below.                                                                     |
+| `--recursive`             | `remove` only: remove a folder and its content.                                                                           |
+| `--plan <file>`           | `bulk` only: the plan to apply (same as the positional).                                                                  |
+| `--literal`               | Treat the pattern as a literal string.                                                                                    |
+| `--expect <n>`            | Fail unless the pattern matched exactly `n` times.                                                                        |
+| `--count <n>`             | Replace at most `n` matches. Must be a positive integer.                                                                  |
+| `--first`                 | Replace only the first match.                                                                                             |
+| `--all`                   | Replace every match (the default).                                                                                        |
+| `--regex`                 | Accepted for symmetry with `--literal`.                                                                                   |
+| `--glob <g>`              | `search` only: filter the files by glob.                                                                                  |
+| `--ignore-file <p>`       | Use this file instead of the closest `.gitignore`.                                                                        |
+| `--no-ignore`             | Walk every file, ignoring `.gitignore` entirely.                                                                          |
+| `--root <dir>`            | Anchor the sandbox at this folder.                                                                                        |
+| `--allow <glob>`          | Re-enable a path the sandbox would reject.                                                                                |
+| `--deny <glob>`           | Block a path the sandbox would accept.                                                                                    |
+| `--no-sandbox`            | Disable the sandbox.                                                                                                      |
+| `--validate <cmd>`        | Run this command after writing. Non zero rolls back.                                                                      |
+| `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.                                                                      |
+| `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.                                                                       |
+| `--history <dir>`         | Append every edit to this folder as JSON. Off by default.                                                                 |
+| `--history-note <t>`      | Note stored with the history entry.                                                                                       |
+| `--limit <n>`             | `history` only: how many entries to print.                                                                                |
+| `--file <path>`           | `history` only: filter by path.                                                                                           |
+| `--since <when>`          | `history` only: entries at or after this time.                                                                            |
+| `--until <when>`          | `history` only: entries at or before this time.                                                                           |
+| `--grep <text>`           | `history` only: filter by note, path or diff.                                                                             |
+| `--command <name>`        | `history` only: filter by the command that edited.                                                                        |
+| `--content-from <f>`      | Read the new content from a file (`-` for stdin).                                                                         |
+| `--ignore-case`           | `search` only: case insensitive (the default).                                                                            |
+| `--no-ignore-case`        | `search` only: make the pattern case sensitive.                                                                           |
+| `--encoding <name>`       | File encoding. Default: `utf8`.                                                                                           |
+| `--eol <lf\|crlf>`        | Rewrite the end of line.                                                                                                  |
+| `--ensure-newline`        | Ensure the file ends with a newline.                                                                                      |
+| `--check`                 | Exit `1` when the file would change. Writes nothing. Also accepted by `create`.                                           |
+| `--diff`                  | Print a unified diff of the change.                                                                                       |
+| `--force`                 | `create` overwrites an existing file.                                                                                     |
+| `--no-clobber`            | `write`/`copy`/`move` refuse an existing target.                                                                          |
+| `--dry-run`               | Do not write anything.                                                                                                    |
+| `--backup [suffix]`       | Write a backup before editing. Default suffix: `.bak`.                                                                    |
+| `--json`                  | Print a machine readable report. Honoured by every command, including `copy`, `move`, `remove`, `bulk` and `replace-all`. |
+| `--quiet`                 | Only print errors.                                                                                                        |
+| `--no-color`              | Disable ANSI colors.                                                                                                      |
+| `--help`, `-h`            | Show the help message.                                                                                                    |
+| `--version`, `-v`         | Show the version.                                                                                                         |
 
 ## Exit codes
 
@@ -753,7 +786,8 @@ tiny-edit transform src/app.js --op trim-trailing --diff --dry-run
 - The mode of an existing file is preserved, so a `chmod +x` survives the edit.
 - `--dry-run` prints what would change and exits with `0`.
 - `--check` prints what would change and exits with `1`, without writing.
-- `--backup` keeps the previous content in `<file>.bak`.
+- `--backup` keeps the previous content in `<file>.bak`; `--backup=.orig` uses
+  that suffix instead.
 - `create` refuses to overwrite unless `--force` is given.
 - `bulk` computes the whole plan before writing, so a bad entry never leaves the
   tree half edited.
