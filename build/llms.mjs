@@ -109,6 +109,30 @@ const CLI_METADATA = {
       },
     ],
   },
+  'tiny-edit': {
+    summary: 'Inspect files, preview edits with `--dry-run`, then apply and verify changes.',
+    usage: 'npx tiny-edit <command> [arguments] [options]',
+    description:
+      'Check existing changes and project configuration. Read the target with `view`. ' +
+      'Preview a unique text replacement with `--literal --expect 1 --dry-run --diff`. ' +
+      'Review every hunk, then remove `--dry-run` and apply once. Read back the file, ' +
+      'inspect the resulting diff and run relevant tests.',
+    audience:
+      'For agents, check replacement totals even on success with `replace-all`. ' +
+      'Use `--dry-run` for `copy`, `move` and `remove`. These commands can write with `--check`.',
+    docs: 'docs/v1/bin/Edit.md',
+    examples: [
+      {
+        comment: 'Read the target with line numbers',
+        command: 'npx tiny-edit view src/app.mjs --range 1:40 --json',
+      },
+      {
+        comment: 'Preview exactly one substitution',
+        command:
+          "npx tiny-edit replace src/app.mjs --literal --expect 1 --pattern 'const timeout = 1000;' --replacement 'const timeout = 5000;' --dry-run --diff",
+      },
+    ],
+  },
   'tiny-verify-hash': {
     summary: 'Compare two folders file by file and show exactly where they diverge.',
     usage: 'npx tiny-verify-hash <referenceDir> <targetDir> [options]',

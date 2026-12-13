@@ -22,6 +22,9 @@ same checks run the same way locally and in CI.
   static methods you use into your project, tracing every internal dependency. **Only for
   people publishing a module or library** — an application should import the package
   normally. In this repository: `node TinyFork.mjs <target>`.
+- [`tiny-edit` agent workflow](./docs/v1/bin/Edit.md#workflow-for-ai-agents) covers reading,
+  previewing, applying and verifying file edits. Start with `npm run edit -- view <file>`
+  in this repository. Use `--dry-run --diff` to review a replacement before applying it.
 - [`tiny-verify-hash`](./docs/v1/bin/VerifyHash.md) `<referenceDir> <targetDir>`: compares
   two folders file by file. In this repository: `npm run verify:hash -- <referenceDir>`
   (the target is always `dist`).

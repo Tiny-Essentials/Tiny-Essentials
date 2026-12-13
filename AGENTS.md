@@ -87,20 +87,26 @@ compiled by their own project ([`src/v1/bin/tsconfig.json`](./src/v1/bin/tsconfi
 package. They are **excluded** from the root `tsconfig.json` and from the Rollup input
 (they use top-level `await`, which the CJS bundle cannot represent).
 
-| Binary               | Source                            | Published as                   | In this repository       | Docs                                                             |
-| :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :--------------------------------------------------------------- |
-| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md)   |
-| `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md)     |
-| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)       |
-| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md) |
-| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md)     |
-| `tiny-trace-usage`   | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)       |
-| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)       |
+| Binary               | Source                            | Published as                   | In this repository       | Docs                                                                  |
+| :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :-------------------------------------------------------------------- |
+| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md)        |
+| `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md)          |
+| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)            |
+| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md)      |
+| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md)          |
+| `tiny-trace-usage`   | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)            |
+| `tiny-edit`          | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents) |
+| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)            |
 
 Every binary has a matching entry in `package.json#scripts`, so nothing has to be run through
 `npx` while developing: `npm run <script> -- <args>` reaches the same entry point the published
 command uses. `tiny-essentials-fork` is the exception — it is not compiled, so it runs with
 `node TinyFork.mjs`.
+
+When using `tiny-edit`, follow the [AI workflow](./docs/v1/bin/Edit.md#workflow-for-ai-agents).
+Inspect existing changes, read the target and preview text edits with `--dry-run --diff`.
+For a unique replacement use `--literal --expect 1`. Review the preview, apply once and
+verify the diff and tests. For `copy`, `move` and `remove`, only `--dry-run` previews safely.
 
 Four of them (`tiny-jsdoc`, `tiny-check-since`, `tiny-remove-since`, `tiny-trace-usage`) share
 one selection language: `--kind`, `--not-kind`, `--name`, `--in` and `--modifier`. Only
