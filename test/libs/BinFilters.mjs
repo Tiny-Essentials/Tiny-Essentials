@@ -106,6 +106,41 @@ const checkSinceNames = async (dir, args) => {
   );
 };
 
+export const testSinceIndentation = async (t) => {
+  const source = [
+    '/**',
+    ' * Finds a `/**` marker.',
+    ' * @returns {void}',
+    ' */',
+    'export function scan() {}',
+    'export class Parser {',
+    '\t/**',
+    '\t * @param {number} offset Position of `/**`.',
+    '\t */',
+    '\tparse(offset) {}',
+    '}',
+    '',
+  ].join('\r\n');
+  const dir = createGitFixture(source);
+  try {
+    const args = [dir, '--members', '--fix', '--name', '/^(scan|parse)$/'];
+    const result = await run(CHECK_SINCE, args);
+    t.equal(result.code, 0, 'Fix handles JSDoc delimiters in prose and parameters');
+    const file = join(dir, 'fixture.mjs');
+    const fixed = readFileSync(file, 'utf8');
+    const tags = fixed.split('\r\n').filter((line) => line.includes('@since'));
+    t.deepEqual(
+      tags.map((line) => line.split('@since')[0]),
+      [' * ', '\t * '],
+      'Tags align with the surrounding JSDoc stars, preserving tabs and CRLF',
+    );
+    await run(CHECK_SINCE, args);
+    t.equal(readFileSync(file, 'utf8'), fixed, 'A second fix leaves indentation unchanged');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
 export const testSinceHistory = async (t) => {
   section('since - public names and release history', '🔎');
   const dir = createGitFixture('/** Older. */\nexport function reader() {}\n');
@@ -436,6 +471,7 @@ const testBinFilters = async () => {
     // -------------------------------------------------------------------
     section('bin filters - tiny-remove-since', '🧹');
     // -------------------------------------------------------------------
+    await testSinceIndentation(t);
     await testSinceHistory(t);
     const removable = createFixture(
       [

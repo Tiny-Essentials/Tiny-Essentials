@@ -546,6 +546,20 @@ function findClassBody(stripped, from) {
 }
 
 /**
+ * Locate a standalone comment opener, ignoring delimiters quoted in JSDoc prose.
+ * @param {string[]} lines
+ * @param {number} end
+ * @returns {number} Opening line or -1 when the block cannot be identified.
+ */
+function blockStartAbove(lines, end) {
+  for (let i = end; i >= 0; i -= 1) {
+    if (i !== end && lines[i].includes('*/')) break;
+    if (lines[i].trimStart().startsWith('/*')) return i;
+  }
+  return -1;
+}
+
+/**
  * `true` when the declaration at `index` is preceded by a `force check`
  * marker.
  *
@@ -578,8 +592,7 @@ function isForced(lines, index) {
     // A block comment: check it and keep walking up, the marker may be in a
     // comment that sits above the JSDoc of the declaration.
     if (trimmed.endsWith('*/')) {
-      let start = cursor;
-      while (start >= 0 && !lines[start].includes('/*')) start -= 1;
+      const start = blockStartAbove(lines, cursor);
       if (start < 0) return false;
       if (hasForceDirective(lines.slice(start, cursor + 1).join('\n'))) return true;
       cursor = start - 1;
@@ -617,8 +630,7 @@ function findJsdocAbove(lines, index) {
 
   if (cursor < 0 || !lines[cursor].trim().endsWith('*/')) return null;
 
-  let start = cursor;
-  while (start >= 0 && !lines[start].includes('/*')) start -= 1;
+  const start = blockStartAbove(lines, cursor);
   if (start < 0) return null;
 
   return { start, end: cursor };
