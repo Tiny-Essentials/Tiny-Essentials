@@ -70,6 +70,7 @@ import testSyncExports from './libs/SyncExports.mjs';
 import testTinyDebugger from './libs/TinyDebugger.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
 import testTraceUsage from './libs/TraceUsage.mjs';
+import testVerifyHash from './libs/VerifyHash.mjs';
 import testEdit from './libs/Edit.mjs';
 
 const suites = {
@@ -135,6 +136,7 @@ const suites = {
   tinyDebugger: testTinyDebugger,
   jsdocManager: testJsdocManager,
   traceUsage: testTraceUsage,
+  verifyHash: testVerifyHash,
   edit: testEdit,
 };
 

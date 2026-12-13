@@ -21,9 +21,11 @@ npx tiny-verify-hash ../clone/dist ./dist --json > report.json
 
 1. Every file of both trees is hashed (`sha256` by default).
 2. Files that exist on only one side are reported as `missing-in-reference` or `missing-in-dist`.
-3. Files whose hash differs are inspected: text files are reported as a line based diff, and only
-   files that really look binary (they contain `NUL` bytes) fall back to a hexadecimal preview
-   around the first differing byte.
+3. Changed files use a line diff. The CLI shows a hexadecimal preview at the first differing
+   byte if either file exceeds 5 MiB, contains a NUL in the first 8,000 bytes, or the decoded
+   and normalized lines are identical. This includes changes to the final newline.
+4. Terminal output replaces control characters in diff lines. JSON retains the original line
+   content up to the display length limit.
 
 Any directory named `build` (for example `v1/build`) is always skipped on both sides, because it
 is never part of the published output. Minified bundles (`*.min.js`) are ignored by default; use
@@ -44,6 +46,9 @@ is never part of the published output. Minified bundles (`*.min.js`) are ignored
 | `--quiet`             | Only print the summary and the problems.                       |
 | `--no-color`          | Disable ANSI colors.                                           |
 | `--help`, `-h`        | Show the help message.                                         |
+
+The CLI validates the hash algorithm even for empty directories. Use a positive safe integer
+for concurrency and nonnegative safe integers for both context options.
 
 ## Exit codes
 

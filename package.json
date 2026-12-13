@@ -85,6 +85,7 @@
     "test:mjs:debugger": "npm run test:resolver test/index.mjs tinyDebugger",
     "test:mjs:jsdocManager": "npm run test:resolver test/index.mjs jsdocManager",
     "test:mjs:traceusage": "npm run test:resolver test/index.mjs traceUsage",
+    "test:mjs:verifyhash": "npm run test:resolver test/index.mjs verifyHash",
     "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:tiny_fork && npm run prettier:check_exports && npm run prettier:markdown && npm run prettier:jsdoc && npm run check-since:fix",
     "prettier:src": "prettier --write ./src/*",
     "prettier:build": "prettier --write ./build/*",

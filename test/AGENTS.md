@@ -42,8 +42,7 @@ npm run test:mjs -- array        # or: npm run test:mjs:array
 ```
 
 With no argument **every** suite runs. The `--` is required, otherwise npm eats
-the flag. There are 62 registered suites; `npm run test:mjs:<name>` is a
-one-line alias for the ones you run often.
+the flag. Use `npm run test:mjs:verifyhash` to run the CLI comparison suite.
 
 ## Test layout
 

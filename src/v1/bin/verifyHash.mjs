@@ -287,7 +287,7 @@ function truncate(value, max = 160) {
  */
 function sanitize(value) {
   // eslint-disable-next-line no-control-regex
-  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '·');
+  return value.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '·');
 }
 
 /**
@@ -389,16 +389,22 @@ function parseArgs(argv) {
 
   if (positional.length > 2) usageError(`Unexpected arguments: ${positional.slice(2).join(' ')}`);
 
-  if (!Number.isFinite(options.concurrency) || options.concurrency < 1) {
-    usageError('--concurrency must be a positive number.');
+  if (!Number.isSafeInteger(options.concurrency) || options.concurrency < 1) {
+    usageError('--concurrency must be a positive integer.');
   }
 
-  if (!Number.isFinite(options.context) || options.context < 0) {
-    usageError('--context must be zero or a positive number.');
+  if (!Number.isSafeInteger(options.context) || options.context < 0) {
+    usageError('--context must be zero or a positive integer.');
   }
 
-  if (!Number.isFinite(options.contextLines) || options.contextLines < 0) {
-    usageError('--context-lines must be zero or a positive number.');
+  if (!Number.isSafeInteger(options.contextLines) || options.contextLines < 0) {
+    usageError('--context-lines must be zero or a positive integer.');
+  }
+
+  try {
+    createHash(options.algorithm);
+  } catch {
+    usageError(`Unsupported hash algorithm: ${options.algorithm}`);
   }
 
   options.reference = positional[0];
@@ -426,8 +432,8 @@ of the same folder and reports which files are different and where.
 Both folders are required. There is no default, so the command behaves the same
 in every project.
 
-Text files are reported as a line based diff. Only files that really look
-binary (they contain NUL bytes) fall back to a hexadecimal preview.
+Text changes use a line diff. Binary files, files over 5 MiB and differences
+hidden by text normalization use a hexadecimal preview.
 
 Options:
   --algorithm <name>    Hash algorithm. Default: sha256
@@ -655,7 +661,7 @@ function computeLineDiff(oldLines, newLines) {
     for (const text of middleOld) ops.push({ type: 'del', text });
     for (const text of middleNew) ops.push({ type: 'add', text });
   } else {
-    ops.push(...lcsDiff(middleOld, middleNew));
+    for (const op of lcsDiff(middleOld, middleNew)) ops.push(op);
   }
 
   for (let index = oldEnd; index < oldLines.length; index++) {
@@ -690,43 +696,45 @@ function buildHunks(ops, context) {
   });
 
   const keep = new Array(annotated.length).fill(false);
-
+  let covered = 0;
   annotated.forEach((entry, index) => {
     if (entry.type === 'equal') return;
-
-    const from = Math.max(0, index - context);
-    const to = Math.min(annotated.length - 1, index + context);
-
-    for (let cursor = from; cursor <= to; cursor++) keep[cursor] = true;
+    const from = Math.max(covered, index - context);
+    covered = Math.min(annotated.length, index + context + 1);
+    keep.fill(true, from, covered);
   });
 
   /** @type {Hunk[]} */
   const hunks = [];
-  /** @type {DiffLine[] | null} */
+  /** @type {Hunk | null} */
   let current = null;
-
-  annotated.forEach((entry, index) => {
+  oldLine = 0;
+  newLine = 0;
+  for (const [index, entry] of annotated.entries()) {
     if (!keep[index]) {
       current = null;
-      return;
+    } else {
+      // Empty ranges point to the line immediately before the edit.
+      current ??= {
+        oldStart: oldLine,
+        oldCount: 0,
+        newStart: newLine,
+        newCount: 0,
+        lines: [],
+      };
+      if (!current.lines.length) hunks.push(current);
+      current.lines.push(entry);
+      if (entry.oldLine) {
+        if (!current.oldCount) current.oldStart = entry.oldLine;
+        current.oldCount++;
+      }
+      if (entry.newLine) {
+        if (!current.newCount) current.newStart = entry.newLine;
+        current.newCount++;
+      }
     }
-
-    if (!current) {
-      current = [];
-      hunks.push({ oldStart: 0, oldCount: 0, newStart: 0, newCount: 0, lines: current });
-    }
-
-    current.push(entry);
-  });
-
-  for (const hunk of hunks) {
-    const oldLines = hunk.lines.filter((line) => line.type !== 'add');
-    const newLines = hunk.lines.filter((line) => line.type !== 'del');
-
-    hunk.oldCount = oldLines.length;
-    hunk.newCount = newLines.length;
-    hunk.oldStart = oldLines.length > 0 ? oldLines[0].oldLine : 0;
-    hunk.newStart = newLines.length > 0 ? newLines[0].newLine : 0;
+    if (entry.oldLine) oldLine = entry.oldLine;
+    if (entry.newLine) newLine = entry.newLine;
   }
 
   return hunks;
@@ -807,6 +815,8 @@ async function readWindow(absolutePath, offset, length) {
   const handle = await fs.open(absolutePath, 'r');
 
   try {
+    const { size } = await handle.stat();
+    length = Math.min(length, Math.max(0, size - offset));
     const buffer = Buffer.alloc(length);
     const { bytesRead } = await handle.read(buffer, 0, length, offset);
     return buffer.subarray(0, bytesRead);
@@ -894,7 +904,7 @@ async function describeBinaryDifference(distPath, referencePath, context, reason
   if (offset === -1) return null;
 
   const start = Math.max(0, offset - context);
-  const length = context * 2 + 1;
+  const length = offset - start + context + 1;
 
   const [distWindow, referenceWindow, distLocation, referenceLocation] = await Promise.all([
     readWindow(distPath, start, length),
@@ -957,7 +967,20 @@ async function describeDifference(distFile, referenceFile, options) {
     );
   }
 
-  return describeTextDifference(distFile.absolute, referenceFile.absolute, options.contextLines);
+  const detail = await describeTextDifference(
+    distFile.absolute,
+    referenceFile.absolute,
+    options.contextLines,
+  );
+  if (detail.hunks.length) return detail;
+
+  // UTF-8 decoding and newline normalization can hide a byte-level change.
+  return describeBinaryDifference(
+    distFile.absolute,
+    referenceFile.absolute,
+    options.context,
+    'bytes differ after text normalization',
+  );
 }
 
 /**
@@ -981,11 +1004,17 @@ function renderHunks(hunks, paint) {
 
     for (const line of hunk.lines) {
       if (line.type === 'equal') {
-        output.push(paint('dim', `       ${String(line.oldLine).padStart(5)} | ${line.text}`));
+        output.push(
+          paint('dim', `       ${String(line.oldLine).padStart(5)} | ${sanitize(line.text)}`),
+        );
       } else if (line.type === 'del') {
-        output.push(paint('red', `     - ${String(line.oldLine).padStart(5)} | ${line.text}`));
+        output.push(
+          paint('red', `     - ${String(line.oldLine).padStart(5)} | ${sanitize(line.text)}`),
+        );
       } else {
-        output.push(paint('green', `     + ${String(line.newLine).padStart(5)} | ${line.text}`));
+        output.push(
+          paint('green', `     + ${String(line.newLine).padStart(5)} | ${sanitize(line.text)}`),
+        );
       }
     }
   }
