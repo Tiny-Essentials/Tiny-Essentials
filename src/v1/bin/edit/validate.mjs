@@ -21,7 +21,10 @@
 import { spawnSync } from 'node:child_process';
 import { dirname } from 'node:path';
 
-/** How long the validator may run before it is killed. */
+/**
+ * How long the validator may run before it is killed.
+ * @since — v1.30.8
+ */
 export const DEFAULT_TIMEOUT = 120_000;
 
 /**

@@ -28,6 +28,7 @@ import {
  *
  * The CLI turns it into a non-zero exit code, so a script can tell a no-op from
  * a real edit without parsing the output.
+ * @since — v1.30.8
  */
 export class EditError extends Error {
   /**
@@ -47,6 +48,7 @@ export class EditError extends Error {
  * @param {string} pattern
  * @param {{ flags?: string, literal?: boolean, global?: boolean }} [options]
  * @returns {RegExp}
+ * @since — v1.30.8
  */
 export function buildRegExp(pattern, options = {}) {
   const parsed = options.literal ? null : parsePattern(pattern);
@@ -71,6 +73,7 @@ export function buildRegExp(pattern, options = {}) {
  * @param {string} source
  * @param {RegExp} regexp
  * @returns {number}
+ * @since — v1.30.8
  */
 export function countMatches(source, regexp) {
   const flags = regexp.flags.includes('g') ? regexp.flags : `${regexp.flags}g`;
@@ -93,6 +96,7 @@ export function countMatches(source, regexp) {
  * @param {string} replacement
  * @param {{ flags?: string, literal?: boolean, count?: number, expect?: number }} [options]
  * @returns {{ source: string, replacements: number }}
+ * @since — v1.30.8
  */
 export function replace(source, pattern, replacement, options = {}) {
   const regexp = buildRegExp(pattern, options);
@@ -162,6 +166,7 @@ function splitContentLines(content) {
  * @param {string} source
  * @param {{ line: number, content: string, position?: 'before'|'after' }} options
  * @returns {{ source: string, line: number }}
+ * @since — v1.30.8
  */
 export function insert(source, options) {
   const eol = detectEol(source);
@@ -205,6 +210,7 @@ export function insert(source, options) {
  * @param {string} source
  * @param {{ lines: number[] }} options
  * @returns {{ source: string, removed: number }}
+ * @since — v1.30.8
  */
 export function removeLines(source, options) {
   const eol = detectEol(source);
@@ -224,6 +230,7 @@ export function removeLines(source, options) {
  * @param {string} source
  * @param {{ range: string, content: string }} options
  * @returns {{ source: string, from: number, to: number }}
+ * @since — v1.30.8
  */
 export function replaceBlock(source, options) {
   const eol = detectEol(source);
@@ -254,6 +261,7 @@ export function replaceBlock(source, options) {
  * @param {string} source
  * @param {{ pattern: string, flags?: string, literal?: boolean, invert?: boolean }} options
  * @returns {{ source: string, removed: number }}
+ * @since — v1.30.8
  */
 export function removeMatchingLines(source, options) {
   const eol = detectEol(source);
@@ -279,6 +287,7 @@ export function removeMatchingLines(source, options) {
  * @param {string} source
  * @param {Array<Record<string, any>>} operations
  * @returns {{ source: string, applied: number }}
+ * @since — v1.30.8
  */
 export function applyOperations(source, operations) {
   let current = source;
@@ -298,6 +307,7 @@ export function applyOperations(source, operations) {
  * @param {string} source
  * @param {Record<string, any>} operation
  * @returns {string}
+ * @since — v1.30.8
  */
 export function applyOperation(source, operation) {
   const op = operation.op ?? operation.operation;

@@ -24,6 +24,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
  * `.gitignore` can un-ignore it.
  *
  * @type {ReadonlySet<string>}
+ * @since — v1.30.8
  */
 export const ALWAYS_SKIP = Object.freeze(new Set(['.git']));
 

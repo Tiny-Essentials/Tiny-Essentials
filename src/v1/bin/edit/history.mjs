@@ -36,10 +36,16 @@ import { join, relative, resolve } from 'node:path';
 
 import { unifiedDiff } from './text.mjs';
 
-/** Version of the on disk format, so a reader can migrate an old entry. */
+/**
+ * Version of the on disk format, so a reader can migrate an old entry.
+ * @since — v1.30.8
+ */
 export const HISTORY_VERSION = 1;
 
-/** Default folder, relative to the working directory. */
+/**
+ * Default folder, relative to the working directory.
+ * @since — v1.30.8
+ */
 export const DEFAULT_HISTORY_DIR = '.tiny-edit-history';
 
 /**

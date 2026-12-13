@@ -206,6 +206,7 @@ function stripNewline(source) {
  * Every transform, indexed by the name accepted by `--op`.
  *
  * @type {Record<string, Transform>}
+ * @since — v1.30.8
  */
 export const TRANSFORMS = Object.freeze({
   'trim-trailing': trimTrailing,

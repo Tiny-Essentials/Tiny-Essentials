@@ -8,7 +8,10 @@
  * @version 1.0.0
  */
 
-/** Version of the command, printed by `--version`. */
+/**
+ * Version of the command, printed by `--version`.
+ * @since — v1.30.8
+ */
 export const VERSION = '1.0.0';
 
 /**
@@ -17,6 +20,7 @@ export const VERSION = '1.0.0';
  * `DIFFERENT` is only returned by the read-only commands (`diff`, `search`,
  * `replace-all --dry-run`), so a shell can branch on it without parsing the
  * output.
+ * @since — v1.30.8
  */
 export const EXIT = Object.freeze({
   OK: 0,
@@ -24,16 +28,28 @@ export const EXIT = Object.freeze({
   ERROR: 2,
 });
 
-/** Lines of context used by `diff` when `--context` is omitted. */
+/**
+ * Lines of context used by `diff` when `--context` is omitted.
+ * @since — v1.30.8
+ */
 export const DEFAULT_CONTEXT = 3;
 
-/** Files bigger than this are never loaded by `search`/`replace-all`. */
+/**
+ * Files bigger than this are never loaded by `search`/`replace-all`.
+ * @since — v1.30.8
+ */
 export const DEFAULT_MAX_BYTES = 10 * 1024 * 1024;
 
-/** Commands that only read the file system. */
+/**
+ * Commands that only read the file system.
+ * @since — v1.30.8
+ */
 export const READ_ONLY_COMMANDS = new Set(['view', 'read', 'info', 'diff', 'search']);
 
-/** Every command the binary understands, in the order `--help` prints them. */
+/**
+ * Every command the binary understands, in the order `--help` prints them.
+ * @since — v1.30.8
+ */
 export const COMMANDS = Object.freeze([
   'view',
   'read',

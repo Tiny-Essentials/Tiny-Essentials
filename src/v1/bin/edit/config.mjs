@@ -30,7 +30,10 @@ import { resolve } from 'node:path';
 
 import { findUp } from './ignore.mjs';
 
-/** Name of the file, looked up from the edited file up to the filesystem root. */
+/**
+ * Name of the file, looked up from the edited file up to the filesystem root.
+ * @since — v1.30.8
+ */
 export const CONFIG_NAME = '.tiny-edit.json';
 
 /**
