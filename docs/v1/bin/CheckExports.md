@@ -30,6 +30,12 @@ used in CI and in a `prepublishOnly` hook.
 The folder is optional and defaults to the current working directory, so the command behaves the
 same whether it runs from the repository root or from a sub-package.
 
+Both `--cwd` and `--package` require nonempty values. Use the inline form for paths
+starting with a dash, such as `--package=-custom.json`. The manifest must be a JSON object.
+
+With `--quiet`, validation errors go to stderr. Combining it with `--json` produces
+only the JSON validation report on stdout.
+
 ## JSON output
 
 `--json` prints a single object with `ok`, `root`, `packageJson`, `project` and the raw

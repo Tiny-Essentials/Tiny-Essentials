@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'fs/promises';
 import { resolve } from 'path';
+import { isJsonObject } from '../../basics/objChecker.mjs';
 
 /**
  * @typedef {Object} ConsoleColors - The color configuration object.
@@ -513,9 +514,9 @@ class TinyPkgExportValidator {
     try {
       const packageRaw = await readFile(this.#packageJsonPath, 'utf-8');
       const packageData = JSON.parse(packageRaw);
-      if (typeof packageData !== 'object' || packageData === null) {
+      if (!isJsonObject(packageData)) {
         this.#started = false;
-        throw new TypeError('The "packageData" argument must be a non-null object.');
+        throw new TypeError('The package manifest must be a JSON object.');
       }
       this.#packageData = packageData;
     } catch (error) {
@@ -774,12 +775,12 @@ class TinyPkgExportValidator {
    * @since — v1.29.2
    */
   #patternToRegExp(pattern) {
-    const source = pattern
+    const [prefix, ...parts] = pattern
       .split('*')
-      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('.*');
-
-    return new RegExp(`^${source}$`);
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    // Every star in a target uses the same subpath substitution.
+    const suffix = parts.join('\\k<subpath>');
+    return new RegExp(`^${prefix}(?<subpath>.+)${suffix}$`, 's');
   }
 
   /**
@@ -791,39 +792,51 @@ class TinyPkgExportValidator {
    * @since — v1.29.2
    */
   async #checkPatternTarget(target, context) {
-    const lastSlash = target.lastIndexOf('/');
-    const directory = lastSlash === 0 ? '.' : target.slice(0, lastSlash);
-    const filePattern = target.slice(lastSlash + 1);
+    const slash = target.lastIndexOf('/', target.indexOf('*'));
+    const base = resolve(this.#rootDir, target.slice(0, slash));
+    const matcher = this.#patternToRegExp(target.slice(slash + 1));
+    const pending = [''];
+    let hasMatch = false;
+    let directoryFound = false;
 
-    // When the wildcard lives in a directory segment, fall back to the static prefix.
-    const staticDirectory = directory.includes('*')
-      ? directory.slice(0, directory.indexOf('*')).replace(/\/[^/]*$/, '') || '.'
-      : directory;
+    while (pending.length && !hasMatch) {
+      const prefix = pending.pop() ?? '';
+      let entries;
+      try {
+        entries = await readdir(resolve(base, prefix), { withFileTypes: true });
+        directoryFound = true;
+      } catch {
+        continue;
+      }
 
-    let entries;
-
-    try {
-      entries = await readdir(resolve(this.#rootDir, staticDirectory));
-    } catch {
-      this.#results.push({
-        path: context,
-        valid: false,
-        kind: 'invalid',
-        errorPath: target,
-        reason: 'DIRECTORY_NOT_FOUND',
-      });
-      return;
+      for (const entry of entries) {
+        if (entry.name.toLowerCase() === 'node_modules') continue;
+        const path = prefix + entry.name;
+        if (entry.isDirectory()) {
+          pending.push(path + '/');
+        } else if (matcher.test(path)) {
+          // Follow file symlinks without descending into directory symlink cycles.
+          if (
+            entry.isFile() ||
+            (entry.isSymbolicLink() &&
+              (await stat(resolve(base, path)).then(
+                (info) => info.isFile(),
+                () => false,
+              )))
+          ) {
+            hasMatch = true;
+            break;
+          }
+        }
+      }
     }
-
-    const matcher = this.#patternToRegExp(filePattern);
-    const hasMatch = entries.some((entry) => matcher.test(entry));
 
     this.#results.push({
       path: context,
       valid: hasMatch,
       kind: hasMatch ? 'pattern' : 'invalid',
       errorPath: target,
-      reason: hasMatch ? undefined : 'PATTERN_NO_MATCH',
+      reason: hasMatch ? undefined : directoryFound ? 'PATTERN_NO_MATCH' : 'DIRECTORY_NOT_FOUND',
     });
   }
 

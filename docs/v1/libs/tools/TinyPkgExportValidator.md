@@ -334,6 +334,11 @@ A target that contains `*` is expanded against the file system. The validation s
 }
 ```
 
+The substitution can span directories. Every `*` in the same target uses the same value,
+so `./plugins/*/*.mjs` matches `./plugins/a/a.mjs` but excludes `./plugins/a/b.mjs`.
+Only files count as matches. The search skips `node_modules` and does not descend into
+symbolic links to directories.
+
 ### `null` targets
 
 A `null` target excludes a subpath from a broader pattern. It is reported as `itemSkipped` and never fails the validation:

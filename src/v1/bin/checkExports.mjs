@@ -82,7 +82,8 @@ function parseArgs(argv) {
     const [name, inline] = arg.includes('=') ? arg.split(/=(.*)/s, 2) : [arg, undefined];
     if (withValue.has(name)) {
       const value = inline ?? argv[++i];
-      if (value === undefined) fail(`Missing value for ${name}.`);
+      if (!value || (inline === undefined && value.startsWith('-')))
+        fail(`Missing value for ${name}.`);
       values.set(name, value);
       continue;
     }
@@ -215,6 +216,12 @@ async function main() {
         2,
       ),
     );
+  } else if (quiet && !isValid) {
+    for (const result of validator.results) {
+      if (!result.valid) {
+        console.error(`${result.path}: ${result.reason} (${result.errorPath ?? result.path})`);
+      }
+    }
   } else if (!quiet) {
     console.log(style.divider());
     console.log(
