@@ -286,12 +286,12 @@ function exportedNames(source) {
     names.add(match[1]);
   }
 
-  for (const match of source.matchAll(/^export\s*\{([^}]*)\}/gm)) {
+  for (const match of source.matchAll(/^export\s*\{([^}]*)\}(?!\s*from\b)/gm)) {
     for (const part of match[1].split(',')) {
       const name = part
         .trim()
         .split(/\s+as\s+/)
-        .pop()
+        .shift()
         .trim();
       if (name) names.add(name);
     }
@@ -860,9 +860,9 @@ function inspectFile(file, options = {}) {
   const lines = source.split(EOL);
   const found = [];
 
-  const stripped = options.members ? stripNonCode(source) : null;
-  const strippedLines = stripped === null ? null : stripped.split(EOL);
-  const starts = stripped === null ? null : computeLineStarts(source);
+  const stripped = stripNonCode(source);
+  const strippedLines = stripped.split(EOL);
+  const starts = options.members ? computeLineStarts(source) : null;
 
   // First pass: every top-level declaration, so the `extends` chain can be
   // resolved before deciding what is public.
@@ -871,7 +871,7 @@ function inspectFile(file, options = {}) {
   const classes = new Set();
 
   for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
+    const line = strippedLines[i];
     if (!line || /^\s/.test(line)) continue;
     const match = line.match(DECL);
     if (!match) continue;
@@ -889,7 +889,7 @@ function inspectFile(file, options = {}) {
     if (extended) parents.set(extended[1], extended[2]);
   }
 
-  const reachable = reachableNames(exportedNames(source), parents, classes);
+  const reachable = reachableNames(exportedNames(stripped), parents, classes);
 
   // Second pass: keep only what the module actually publishes, plus whatever the
   // author explicitly opted into with `@force-tiny-check-since`.
@@ -909,7 +909,7 @@ function inspectFile(file, options = {}) {
       forced,
     });
 
-    if (kind !== 'class' || !stripped || !strippedLines || !starts) continue;
+    if (kind !== 'class' || !starts) continue;
 
     const body = findClassBody(stripped, starts[index]);
     if (!body) continue;
@@ -993,7 +993,16 @@ function pickaxeCommits(git, rel, needle) {
   const run = (follow) => {
     const args = ['log'];
     if (follow) args.push('--follow');
-    args.push('--format=%H', `-S${needle}`, '--', rel);
+    // Match complete declaration names, including identifiers containing dollars.
+    const declaration = /^(class|function|const|let|var) ([\w$]+)$/.exec(needle);
+    if (declaration) {
+      const name = declaration[2].replaceAll('$', '[$]');
+      const pattern = `(^|[^[:alnum:]_$])${declaration[1]}[[:space:]]+${name}([^[:alnum:]_$]|$)`;
+      args.push('--pickaxe-regex', `-S${pattern}`);
+    } else {
+      args.push(`-S${needle}`);
+    }
+    args.push('--format=%H', '--', rel);
 
     return git(args).trim().split('\n').filter(Boolean);
   };
@@ -1023,20 +1032,8 @@ function resolveVersion(context, file, kind, name) {
   const { git, root, fallbackVersion } = context;
   const rel = relative(root, file);
 
-  let commits = pickaxeCommits(git, rel, `${kind} ${name}`);
-
-  if (commits.length === 0) {
-    try {
-      commits = git(['log', '--follow', '--diff-filter=A', '--format=%H', '--', rel])
-        .trim()
-        .split('\n')
-        .filter(Boolean);
-    } catch {
-      return null;
-    }
-  }
-
-  // A file that was never committed is brand new: it ships in the next release.
+  // A new declaration can be added to a file that shipped years ago.
+  const commits = pickaxeCommits(git, rel, `${kind} ${name}`);
   return (commits.length > 0 ? firstTagFor(context, commits[0]) : null) || fallbackVersion;
 }
 
@@ -1400,7 +1397,7 @@ function main() {
   // fact that stdout is not a TTY, so a piped report stays plain text.
   const style = createStyle(args.flags.has('--no-color') ? false : undefined);
   const log = (...values) => {
-    if (!quiet) console.log(...values);
+    if (!quiet && !asJson) console.log(...values);
   };
 
   const root = resolveRoot(args);
@@ -1433,7 +1430,16 @@ function main() {
   }
 
   if (missing.length === 0) {
-    if (asJson) console.log(JSON.stringify({ ok: true, missing: [] }, null, 2));
+    if (asJson)
+      console.log(
+        JSON.stringify(
+          fix
+            ? { ok: true, dryRun, changes: [], skipped: 0, unresolved: [] }
+            : { ok: true, missing: [] },
+          null,
+          2,
+        ),
+      );
     else
       log(
         style.status(
@@ -1496,6 +1502,7 @@ function main() {
   let written = 0;
   let skipped = 0;
   const unresolved = [];
+  const changes = [];
 
   for (const [file, entries] of byFile) {
     const source = readFileSync(file, 'utf8');
@@ -1524,6 +1531,14 @@ function main() {
         continue;
       }
       changed = true;
+      if (asJson)
+        changes.push({
+          file: relative(root, file),
+          line: entry.line,
+          symbol: entry.name,
+          parent: entry.parent,
+          version,
+        });
       log(
         `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would add' : 'added')} ${style.bold(`@since \u2014 v${version}`)}  ${style.cyan(`${relative(root, entry.file)}:${entry.line}`)} ${style.dim(`(${describe(entry)})`)}`,
       );
@@ -1533,6 +1548,29 @@ function main() {
       writeFileSync(file, lines.join(eol));
       written += 1;
     }
+  }
+
+  if (asJson) {
+    const ok = unresolved.length === 0;
+    console.log(
+      JSON.stringify(
+        {
+          ok,
+          dryRun,
+          changes,
+          skipped,
+          unresolved: unresolved.map((entry) => ({
+            file: relative(root, entry.file),
+            line: entry.line,
+            symbol: entry.name,
+            parent: entry.parent,
+          })),
+        },
+        null,
+        2,
+      ),
+    );
+    return ok ? 0 : 1;
   }
 
   if (unresolved.length > 0) {

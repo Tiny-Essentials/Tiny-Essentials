@@ -106,6 +106,73 @@ const checkSinceNames = async (dir, args) => {
   );
 };
 
+export const testSinceHistory = async (t) => {
+  section('since - public names and release history', '🔎');
+  const dir = createGitFixture('/** Older. */\nexport function reader() {}\n');
+  const file = join(dir, 'fixture.mjs');
+  const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+  try {
+    git('tag', 'v1.0.0');
+    const source = [
+      readFileSync(file, 'utf8'),
+      '/** Shorter name. */',
+      'export function read() {}',
+      '/** Local implementation. */',
+      'function local() {}',
+      'export { local as publicName };',
+      'const remote = 1;',
+      "export { remote } from './other.mjs';",
+      '',
+    ].join('\n');
+    writeFileSync(file, source);
+    git('commit', '-am', 'publish read and publicName');
+    git('tag', 'v1.1.0');
+
+    const report = await run(CHECK_SINCE, [dir, '--json']);
+    t.equal(report.code, 1, 'Missing exports fail report mode');
+    const names = JSON.parse(report.stdout).missing.map((entry) => entry.symbol);
+    t.ok(names.includes('local'), 'An export alias documents its local declaration');
+    t.ok(!names.includes('remote'), 'A re-export does not publish an unrelated local');
+
+    const args = [dir, '--fix', '--name', '/^read$/'];
+    const preview = await run(CHECK_SINCE, [...args, '--dry-run', '--json']);
+    t.equal(preview.code, 0, 'Preview resolves the release');
+    t.equal(readFileSync(file, 'utf8'), source, 'Preview leaves the source unchanged');
+    const plan = JSON.parse(preview.stdout);
+    t.equal(plan.dryRun, true, 'JSON identifies a preview');
+    t.deepEqual(
+      plan.changes.map(({ symbol, version }) => [symbol, version]),
+      [['read', '1.1.0']],
+      'Preview lists only the selected declaration and its release',
+    );
+
+    const fix = await run(CHECK_SINCE, [...args, '--json']);
+    t.deepEqual(
+      JSON.parse(fix.stdout),
+      { ...plan, dryRun: false },
+      'Applied changes match the preview',
+    );
+    t.equal(fix.code, 0, 'Filtered fix succeeds');
+    t.match(
+      readFileSync(file, 'utf8'),
+      /v1\.1\.0\n \*\/\nexport function read\(/,
+      'read does not inherit the earlier release of reader',
+    );
+
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ version: '1.2.0' }));
+    writeFileSync(file, source + '/** Upcoming. */\nexport function upcoming() {}\n');
+    const upcoming = await run(CHECK_SINCE, [dir, '--fix', '--name', 'upcoming']);
+    t.equal(upcoming.code, 0, 'Fix resolves a new declaration in an existing file');
+    t.match(
+      readFileSync(file, 'utf8'),
+      /v1\.2\.0\n \*\/\nexport function upcoming/,
+      'An uncommitted addition does not inherit the file creation release',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
 /**
  * Runs the `bin/filters` test-suite.
  *
@@ -369,6 +436,7 @@ const testBinFilters = async () => {
     // -------------------------------------------------------------------
     section('bin filters - tiny-remove-since', '🧹');
     // -------------------------------------------------------------------
+    await testSinceHistory(t);
     const removable = createFixture(
       [
         '/** Documented. */',

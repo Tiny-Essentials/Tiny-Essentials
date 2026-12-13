@@ -51,6 +51,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 
+import { findBlocks } from './jsdoc/parser.mjs';
 import { matchesQuery } from './shared/query.mjs';
 import { createStyle } from './shared/style.mjs';
 import { sinceTags } from './shared/symbols.mjs';
@@ -170,6 +171,9 @@ function walk(dir, extensions, out = []) {
 function removeSince(source, shouldRemove = (/** @type {number} */ _line) => true) {
   const lines = source.split(EOL);
   const kept = [];
+  const blocks = findBlocks(source);
+  let blockIndex = 0;
+  let offset = 0;
   let removed = 0;
 
   const isBlankComment = (line) => line !== undefined && line.trim() === '*';
@@ -177,7 +181,12 @@ function removeSince(source, shouldRemove = (/** @type {number} */ _line) => tru
   const isClose = (line) => line !== undefined && line.trim() === '*/';
 
   for (let i = 0; i < lines.length; i += 1) {
-    if (!SINCE_LINE.test(lines[i])) {
+    const start = offset;
+    offset += lines[i].length + 1;
+    while (blockIndex < blocks.length && blocks[blockIndex].end <= start) blockIndex++;
+    const block = blocks[blockIndex];
+    // Only remove whole lines inside JSDoc, preserving the closing delimiter.
+    if (!block || start <= block.start || offset > block.end - 2 || !SINCE_LINE.test(lines[i])) {
       kept.push(lines[i]);
       continue;
     }
@@ -195,6 +204,7 @@ function removeSince(source, shouldRemove = (/** @type {number} */ _line) => tru
     // `/**\n * @since — v1.0.0\n */` with nothing else in it: drop the block.
     if (isOpen(kept[kept.length - 1]) && isClose(lines[i + 1])) {
       kept.pop();
+      offset += lines[i + 1].length + 1;
       i += 1;
     }
   }

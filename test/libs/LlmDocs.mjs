@@ -1,8 +1,77 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { TestRunner, section } from './_helpers.mjs';
 import { buildLlmDocs } from '../../build/llms.mjs';
+
+export const testSinceExamples = (t, bins) => {
+  section('llms - run the documented since commands on embedded examples', '📖');
+  const dir = mkdtempSync(join(tmpdir(), 'tiny-since-examples-'));
+  const file = join(dir, 'example.mjs');
+  const run = (name, ...args) =>
+    execFileSync(
+      process.execPath,
+      [resolve(import.meta.dirname, '../..', bins[name].target), dir, ...args],
+      { encoding: 'utf8' },
+    );
+  try {
+    execFileSync('git', ['init', '--quiet'], { cwd: dir });
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ version: '2.0.0' }));
+    const example = '/** Sample. */\nexport function sample() {}\n';
+    writeFileSync(file, example);
+    const initial = spawnSync(
+      process.execPath,
+      [
+        resolve(import.meta.dirname, '../..', bins['tiny-check-since'].target),
+        dir,
+        '--fix',
+        '--dry-run',
+      ],
+      { encoding: 'utf8' },
+    );
+    t.ok(
+      initial.status === 0 && initial.stdout.includes('v2.0.0'),
+      'Before the first commit, preview uses the package version',
+    );
+
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.com',
+        'commit',
+        '--quiet',
+        '--allow-empty',
+        '-m',
+        'initialize',
+      ],
+      { cwd: dir },
+    );
+    run('tiny-check-since', '--fix');
+    const tagged = readFileSync(file, 'utf8');
+    t.ok(tagged.includes('@since'), 'The documented fix generates a tagged example');
+
+    const embedded = (code) => 'const snippet = `\n' + code + '`;\n';
+    writeFileSync(file, embedded(example));
+    run('tiny-check-since', '--fix');
+    t.equal(readFileSync(file, 'utf8'), embedded(example), 'Fix ignores exports in template text');
+
+    const mixed = embedded(tagged) + tagged;
+    writeFileSync(file, mixed);
+    run('tiny-remove-since', '--dry-run');
+    t.equal(readFileSync(file, 'utf8'), mixed, 'Removal preview preserves both copies');
+    run('tiny-remove-since');
+    const expected = embedded(tagged) + '/**\n * Sample.\n */\nexport function sample() {}\n';
+    t.equal(readFileSync(file, 'utf8'), expected, 'Removal only changes the real JSDoc block');
+    run('tiny-remove-since');
+    t.equal(readFileSync(file, 'utf8'), expected, 'Repeating removal preserves the example');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
 
 /**
  * Covers `build/llms.mjs`, the generator behind `npm run docs:llm`.
@@ -148,6 +217,7 @@ const testLlmDocs = async () => {
     t.ok(syncExports.usage.includes('--check'), 'Documents the --check flag');
     t.ok(syncExports.examples.length > 0, 'Documents tiny-sync-exports examples');
 
+    testSinceExamples(t, api.bins);
     const checkSince = api.bins['tiny-check-since'];
     t.ok(!!checkSince, 'Describes tiny-check-since');
     t.ok(checkSince.usage.includes('[dir]'), 'Documents that the folder is optional');

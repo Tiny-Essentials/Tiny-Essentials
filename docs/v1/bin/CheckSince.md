@@ -57,6 +57,13 @@ belong to any release yet receives the version being prepared, exactly like a to
 | `--help`, `-h`                            | Show the help message.                                                                                                                                     |
 | `--version`, `-v`                         | Show the version of the command.                                                                                                                           |
 
+## JSON reports
+
+Report mode returns `ok` and `missing`. With `--fix --json`, the result contains `ok`, `dryRun`,
+`changes`, `skipped` (a count) and `unresolved`. Each change includes the relative file path,
+original line number, symbol, parent and version. Add `--dry-run` to preview the same changes
+without writing files.
+
 ## Filtering the symbols
 
 `--kind`, `--not-kind`, `--name`, `--in` and `--modifier` accept the same query language as
