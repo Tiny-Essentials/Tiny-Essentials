@@ -820,6 +820,8 @@ class BootstrapDialogs {
 export { BootstrapDialogs };
 
 /**
+ * Shows an alert dialog and resolves when it closes.
+ *
  * @param {string} msg - The message to display.
  * @param {ModalOptions} [options] - Configuration options for the alert.
  * @returns {Promise<void>}
@@ -828,6 +830,8 @@ export { BootstrapDialogs };
 export const alert = (msg, options) => BootstrapDialogs.alert(msg, options);
 
 /**
+ * Shows a prompt dialog and resolves with the typed value.
+ *
  * @param {string} msg - The message to display.
  * @param {string} [def] - The default value for the input field.
  * @param {ModalOptions} [options] - Configuration options for the prompt.
@@ -837,6 +841,8 @@ export const alert = (msg, options) => BootstrapDialogs.alert(msg, options);
 export const prompt = (msg, def, options) => BootstrapDialogs.prompt(msg, def, options);
 
 /**
+ * Shows a confirmation dialog and resolves with the answer.
+ *
  * @param {string} msg - The message to display.
  * @param {ModalOptions} [options] - Configuration options for the confirmation.
  * @returns {Promise<boolean>}
@@ -845,6 +851,8 @@ export const prompt = (msg, def, options) => BootstrapDialogs.prompt(msg, def, o
 export const confirm = (msg, options) => BootstrapDialogs.confirm(msg, options);
 
 /**
+ * Shows the loading overlay with an optional message.
+ *
  * @param {string} msg - The message to display.
  * @param {CustomElementConfig} [config] - Customization for the loading message.
  * @returns {void}

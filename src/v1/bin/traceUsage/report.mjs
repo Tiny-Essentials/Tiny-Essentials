@@ -31,6 +31,8 @@ const COLORS = {
 };
 
 /**
+ * Creates a function that colors a value when the terminal supports it.
+ *
  * @param {boolean} enabled
  * @returns {(color: keyof typeof COLORS, value: string) => string}
  * @since — v1.30.6
@@ -50,6 +52,8 @@ function toDisplay(file, root) {
 }
 
 /**
+ * Resolves the sections to render, defaulting to every section.
+ *
  * @param {string[]} sections
  * @returns {Set<string>}
  * @since — v1.30.6
@@ -99,6 +103,8 @@ function renderSource(node, paint) {
 }
 
 /**
+ * Renders the trace result as a human readable report.
+ *
  * @param {import('./tracer.mjs').TraceResult} result
  * @param {string} root
  * @param {{
@@ -201,6 +207,8 @@ export function renderReport(result, root, options = {}) {
 }
 
 /**
+ * Returns the JSON friendly view of the trace result.
+ *
  * @param {import('./tracer.mjs').TraceResult} result
  * @param {string} root
  * @returns {unknown}

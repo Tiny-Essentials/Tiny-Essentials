@@ -19,6 +19,8 @@ import { isValidObj } from './objChecker.mjs';
  */
 
 /**
+ * Returns a new object with only the entries accepted by the predicate.
+ *
  * @template {Record<any, any>} T
  * @param {T} value - The source object to be filtered.
  * @param {JsonFilterCallback<T>} filterContent - Predicate function used to filter the object's entries.
@@ -213,6 +215,8 @@ export function jsonFilterRecursive(value, filter) {
  */
 
 /**
+ * Returns a new object with only the given keys, optionally validating each value.
+ *
  * @template {Record<any, any>} T
  * @param {T} item - The source object to be filtered.
  * @param {(RecordKey|[any, any|ValueTypeValidator])[]} keys - An array of keys or [key, value/validator] tuples to keep.

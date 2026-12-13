@@ -466,6 +466,8 @@ export const revokeContentUrls = (content) => {
 };
 
 /**
+ * Validates the fetch data of a media content, throwing or returning a boolean.
+ *
  * @param {MediaContentFetchData<PictureDataType>|null} [fetchData] - The fetch object to be validated.
  * @param {boolean} [returnsBoolean=false] - Ignores the throw error to return a boolean.
  * @returns {boolean}
