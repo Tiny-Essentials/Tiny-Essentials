@@ -49,6 +49,7 @@
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
+import { isJsonObject } from '../basics/objChecker.mjs';
 import { createStyle, supportsColor } from './shared/style.mjs';
 
 /** Version of this command, printed by `--version`. */
@@ -120,7 +121,8 @@ const MODULE_EXTENSION = /\.(?:js|mjs|cjs)$/;
  * @since — v1.30.7
  */
 export function toAliasKey(key, extension) {
-  if (key === '.' || key.endsWith('/') || MODULE_EXTENSION.test(key)) return null;
+  if (key === '.' || key.includes('*') || key.endsWith('/') || MODULE_EXTENSION.test(key))
+    return null;
   return `${key}${extension}`;
 }
 
@@ -206,11 +208,22 @@ function parseArgs(argv) {
   const flags = new Set();
   const values = new Map();
   const positional = [];
+  const switches = new Set([
+    '--stdout',
+    '--check',
+    '--quiet',
+    '--no-color',
+    '--help',
+    '-h',
+    '--version',
+    '-v',
+  ]);
   const withValue = new Set(['--source', '--package']);
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (!arg.startsWith('-')) {
+      if (positional.length) fail('Expected at most one directory.');
       positional.push(arg);
       continue;
     }
@@ -221,12 +234,14 @@ function parseArgs(argv) {
 
     if (withValue.has(name)) {
       const value = inline ?? argv[++i];
-      if (value === undefined) fail(`Missing value for ${name}.`);
+      if (!value || (inline === undefined && value.startsWith('-')))
+        fail(`Missing value for ${name}.`);
       values.set(name, value);
       continue;
     }
 
-    flags.add(name);
+    if (!switches.has(arg)) fail(`Unknown option: ${arg}`);
+    flags.add(arg);
   }
 
   return { flags, values, positional };
@@ -278,6 +293,7 @@ function main() {
     : join(root, 'package.json');
 
   const source = readJson(sourcePath, 'Source file');
+  if (!isJsonObject(source)) fail(`Expected an exports object in ${sourcePath}.`);
   const expanded = expandExports(source);
 
   if (args.flags.has('--stdout')) {
@@ -285,8 +301,16 @@ function main() {
     return 0;
   }
 
+  // Compare file identities so links cannot redirect a write to the source.
+  const input = statSync(sourcePath, { bigint: true });
+  const output = statSync(packagePath, { bigint: true });
+  if (input.dev === output.dev && input.ino === output.ino) {
+    fail('Source and package must be different files.');
+  }
+
   const raw = readFileSync(packagePath, 'utf8');
   const pkg = JSON.parse(raw);
+  if (!isJsonObject(pkg)) fail(`Expected a package object in ${packagePath}.`);
   const serialized = `${JSON.stringify({ ...pkg, exports: expanded }, null, 2)}\n`;
 
   if (raw === serialized) {

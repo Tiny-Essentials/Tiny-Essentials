@@ -82,6 +82,12 @@ becomes
 | `--help`, `-h`     | Show the help message.                                                     |
 | `--version`, `-v`  | Show the version of the command.                                           |
 
+Both JSON files must contain objects. When checking or updating a manifest, the source and
+destination must refer to different files, including through links. Unknown options, extra
+directories and missing option values cause exit code 2 before any write. For a filename
+starting with a dash, use an explicit path such as `--source ./-exports.json` or the inline
+form `--source=-exports.json`.
+
 ## Exit codes
 
 | Code | Meaning                                                      |

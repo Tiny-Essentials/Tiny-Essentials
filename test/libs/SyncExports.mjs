@@ -7,7 +7,7 @@
  */
 
 import { execFile } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { TestRunner, section } from './_helpers.mjs';
@@ -144,6 +144,80 @@ const testSyncExports = async () => {
     rmSync(missing.source);
     const failed = await run([missing.dir]);
     t.equal(failed.code, 2, 'Exits with 2 when the source does not exist');
+
+    section('sync-exports - conditional patterns and explicit aliases', '🔗');
+    const patterns = {
+      './features/*': { types: './*.d.mts', import: './*.mjs' },
+      './themes/*.css': { types: './*.d.ts', require: './*.cjs', import: './*.mjs' },
+    };
+    const wildcard = createProject(patterns);
+    dirs.push(wildcard.dir);
+    const preview = await run([wildcard.dir, '--stdout']);
+    t.equal(preview.code, 0, 'Accepts conditional wildcard entries');
+    t.deepEqual(JSON.parse(preview.stdout), patterns, 'Leaves conditional wildcard keys unchanged');
+
+    const explicit = {
+      './feature': { types: './feature.d.mts', import: './feature.mjs' },
+      './feature.mjs': null,
+      './legacy.cjs': { types: './legacy.d.cts', require: './legacy.cjs' },
+    };
+    const custom = createProject(explicit);
+    dirs.push(custom.dir);
+    const output = join(custom.dir, 'custom.json');
+    writeFileSync(output, '{}');
+    const original = readFileSync(custom.pkg, 'utf8');
+    const saved = await run([
+      custom.dir,
+      '--source=build/exports.json',
+      '--package',
+      output,
+      '--quiet',
+    ]);
+    t.equal(saved.code, 0, 'Accepts a relative source and absolute destination');
+    t.equal(saved.stdout, '', 'Suppresses success output in quiet mode');
+    t.deepEqual(
+      JSON.parse(readFileSync(output, 'utf8')).exports,
+      explicit,
+      'Respects explicit exclusions and existing extensions',
+    );
+    t.equal(readFileSync(custom.pkg, 'utf8'), original, 'Leaves the default manifest untouched');
+
+    section('sync-exports - invalid inputs must leave files intact', '🚫');
+    const linked = createProject({ './entry': './entry.mjs' });
+    dirs.push(linked.dir);
+    const beforeLink = readFileSync(linked.source, 'utf8');
+    linkSync(linked.source, join(linked.dir, 'linked.json'));
+    const collision = await run([linked.dir, '--package', 'linked.json']);
+    t.equal(collision.code, 2, 'Rejects a hard link to the source');
+    t.equal(readFileSync(linked.source, 'utf8'), beforeLink, 'Preserves the linked source');
+
+    for (const [label, args, sourceText, packageText] of [
+      ['Malformed source JSON', [], '{'],
+      ['Malformed manifest JSON', [], '{}', '{'],
+      ['Empty package option', ['--package=']],
+      ['Package option followed by --check', ['--package', '--check']],
+      ['Array source', [], '[]'],
+      ['Null manifest', [], '{}', 'null'],
+      ['Numeric source', [], '42'],
+      ['Array manifest', [], '{}', '[]'],
+      ['Unknown check flag', ['--chek']],
+      ['Extra directory', ['another-directory']],
+      ['Source option consumes --check', ['--source', '--check']],
+      ['Identical source and destination', ['--package=build/exports.json']],
+    ]) {
+      const fixture = createProject({ './item': './item.mjs' });
+      dirs.push(fixture.dir);
+      if (sourceText !== undefined) writeFileSync(fixture.source, sourceText);
+      if (packageText !== undefined) writeFileSync(fixture.pkg, packageText);
+      // An existing file exposes accidental consumption of a read-only flag as a path.
+      writeFileSync(join(fixture.dir, '--check'), '{}');
+      const beforePkg = readFileSync(fixture.pkg, 'utf8');
+      const beforeSource = readFileSync(fixture.source, 'utf8');
+      const result = await run([fixture.dir, ...args]);
+      t.equal(result.code, 2, `${label} is rejected`);
+      t.equal(readFileSync(fixture.pkg, 'utf8'), beforePkg, `${label} preserves the manifest`);
+      t.equal(readFileSync(fixture.source, 'utf8'), beforeSource, `${label} preserves the source`);
+    }
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }
