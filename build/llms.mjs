@@ -178,7 +178,7 @@ const CLI_METADATA = {
     usage:
       'npx tiny-sync-exports [dir] [--source file] [--package file] [--stdout | --check] [--quiet]',
     description:
-      'Merges the `$include` tree and generates aliases for eligible typed subpaths. ' +
+      'Merges `$include` files and directories (recursive, sorted `.json` files) before aliasing. ' +
       'Preview with `--stdout` and parse JSON only on exit 0. Run `--check` separately ' +
       'because preview skips the manifest. Check exits 0 for a match and 1 for a difference ' +
       'including formatting. On exit 2, inspect stderr.',

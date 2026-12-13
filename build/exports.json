@@ -1,32 +1,9 @@
 {
-  "$include": [
-    "./exports/webTemplates.json", 
-    "./exports/regexp.json", 
-    "./exports/basics.json", 
-    "./exports/fileManager.json",
-    "./exports/libs/fs.json",
-    "./exports/libs/utils.json",
-    "./exports/libs/color.json",
-    "./exports/libs/media.json",
-    "./exports/libs/plugin.json",
-    "./exports/libs/tools.json",
-    "./exports/libs/html.json",
-    "./exports/libs/math.json",
-    "./exports/libs/storage.json",
-    "./exports/libs/text.json",
-    "./exports/libs/game.json",
-    "./exports/libs/sw.json",
-    "./exports/libs/worker.json",
-    "./exports/libs/router.json",
-    "./exports/libs/array.json",
-    "./exports/jsdoc.json",
-    "./exports/bin.json",
-    "./exports/libs/html/TinyHtmlElems.json"
-  ],
   "./css/*.css": "./dist/v1/css/*.css",
   ".": {
     "types": "./dist/v1/index.d.mts",
     "require": "./dist/v1/index.cjs",
     "import": "./dist/v1/index.mjs"
-  }
+  },
+  "$include": ["./exports/"]
 }

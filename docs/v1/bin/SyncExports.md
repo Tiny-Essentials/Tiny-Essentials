@@ -96,6 +96,29 @@ from the result. Use `--check` to detect changes at any depth. Cycles, duplicate
 keys across files, unreadable or invalid maps and destinations pointing to any input
 file stop the command with exit code 2 before writing.
 
+### Including whole directories
+
+To load every JSON map under `build/exports/`, put this in `build/exports.json`.
+Keep any local export entries alongside `$include`.
+
+```json
+{ "$include": "./exports/" }
+```
+
+You can mix files and directories, for example
+`{ "$include": ["./exports/basics.json", "./exports/libs/"] }`.
+A trailing slash is optional. The root `--source` still points to a file.
+
+- Each directory is visited depth-first, sorting file and directory names together by
+  UTF-16 code unit order at each level. Explicit lists keep their declared order.
+- Discovery includes regular files ending in `.json` and skips symbolic links and other
+  files. Empty directories contribute no entries. Use dedicated directories because
+  every matching file is treated as an export map.
+- Overlapping paths are processed once. Including a directory containing the current
+  map creates a cycle. Separate files declaring the same export key cause an error.
+- When replacing an explicit list, compare the preview with the current map, including
+  key order. Review additions and removals whenever files move into or out of the tree.
+
 ## Which extension the alias receives
 
 An eligible entry has a string `types` target and at least one string `import` or

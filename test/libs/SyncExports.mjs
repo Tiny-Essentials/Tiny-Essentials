@@ -145,6 +145,51 @@ const testSyncExports = async () => {
     const failed = await run([missing.dir]);
     t.equal(failed.code, 2, 'Exits with 2 when the source does not exist');
 
+    section('sync-exports - directory includes', '📂');
+    const directory = createProject({ $include: './maps/' });
+    dirs.push(directory.dir);
+    const maps = join(directory.dir, 'build', 'maps');
+    const nested = join(maps, 'middle');
+    mkdirSync(nested, { recursive: true });
+    mkdirSync(join(maps, 'empty'));
+    writeFileSync(join(maps, 'z.json'), JSON.stringify({ './last': null }));
+    writeFileSync(join(maps, 'notes.txt'), 'not a map');
+    const child = join(nested, 'item.json');
+    const target = { types: './item.d.mts', import: './item.mjs' };
+    writeFileSync(child, JSON.stringify({ './item': target }));
+    writeFileSync(join(maps, 'a.json'), JSON.stringify({ './first': './first.js' }));
+    const directoryWrite = await run([directory.dir]);
+    t.equal(directoryWrite.code, 0, 'Accepts a single directory and ignores non-JSON files');
+    const snapshot = readFileSync(directory.pkg, 'utf8');
+    const entries = JSON.parse(snapshot).exports;
+    t.deepEqual(
+      Object.keys(entries),
+      ['./first', './item.mjs', './item', './last'],
+      'Sorts each level before descending into directories',
+    );
+    t.deepEqual(entries['./item.mjs'], target, 'Generates aliases for nested maps');
+    writeFileSync(
+      directory.source,
+      JSON.stringify({
+        $include: ['./maps/a.json', './maps', './maps/middle'],
+      }),
+    );
+    t.equal((await run([directory.dir, '--check'])).code, 0, 'Deduplicates overlapping includes');
+    const added = join(nested, 'added.json');
+    writeFileSync(added, JSON.stringify({ './new': null }));
+    t.equal((await run([directory.dir, '--check'])).code, 1, 'Discovers new nested files');
+    t.equal((await run([directory.dir, '--package', child])).code, 2, 'Protects discovered files');
+    for (const [label, content] of [
+      ['Invalid JSON', '{'],
+      ['Duplicate export', JSON.stringify({ './last': './other.mjs' })],
+      ['Directory cycle', JSON.stringify({ $include: '..' })],
+    ]) {
+      writeFileSync(added, content);
+      const rejectedTree = await run([directory.dir]);
+      t.equal(rejectedTree.code, 2, `${label} in a discovered map is rejected`);
+      t.equal(readFileSync(directory.pkg, 'utf8'), snapshot, `${label} preserves the manifest`);
+    }
+
     section('sync-exports - nested file tree', '🌳');
     const tree = createProject({
       $include: ['./example/file1.json', './example/file3.json'],

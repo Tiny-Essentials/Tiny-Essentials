@@ -20,6 +20,7 @@
  * Wildcards, the root (`.`) and entries without `types` are copied untouched.
  *
  * Use "$include" with a path or list of paths to merge nested maps before aliasing.
+ * Directories include .json files recursively in sorted order, skipping symbolic links.
  * Each path is relative to the JSON file that declares it.
  *
  * Usage:
@@ -50,7 +51,7 @@
  * @version 1.0.0
  */
 
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { isJsonObject } from '../basics/objChecker.mjs';
 import { createStyle, supportsColor } from './shared/style.mjs';
@@ -215,15 +216,26 @@ function readExportsTree(rootFile) {
   function visit(file) {
     if (!existsSync(file)) fail(`Source file not found: ${file}`);
     const stat = statSync(file, { bigint: true });
-    if (!stat.isFile()) fail(`Source file is not a file: ${file}`);
     const { dev, ino } = stat;
     const id = `${dev}:${ino}`;
     if (active.has(id)) fail(`Circular $include: ${[...active.values(), file].join(' -> ')}`);
     if (inputs.has(id)) return;
 
+    active.set(id, file);
+    if (stat.isDirectory() && file !== rootFile) {
+      const children = readdirSync(file, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() || (entry.isFile() && entry.name.endsWith('.json')))
+        .map((entry) => entry.name)
+        .sort();
+      for (const name of children) visit(join(file, name));
+      active.delete(id);
+      inputs.add(id);
+      return;
+    }
+
+    if (!stat.isFile()) fail(`Expected a source file: ${file}`);
     const map = readJson(file, 'Source file');
     if (!isJsonObject(map)) fail(`Expected an exports object in ${file}.`);
-    active.set(id, file);
     if (Object.hasOwn(map, '$include')) {
       for (const path of [map.$include].flat()) {
         if (typeof path !== 'string' || !path.trim()) {
