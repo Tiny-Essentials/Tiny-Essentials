@@ -91,9 +91,9 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 | :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :------------------------------------------------------------------------------------ |
 | `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents) |
 | `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md#workflow-for-ai-agents)   |
-| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)                            |
+| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md#workflow-for-ai-agents)     |
 | `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md)                      |
-| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md)                          |
+| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents)   |
 | `tiny-trace-usage`   | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)                            |
 | `tiny-edit`          | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents)                 |
 | `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)                            |
@@ -113,6 +113,16 @@ Preview with `npm run --silent sync-exports -- --stdout` and parse stdout only o
 Run `npm run check:sync-exports` separately. Exit 1 means the manifest would change.
 On exit 2, inspect stderr. For reviews, stop before writing. For requested updates, edit
 the owning source map, preview again, run `npm run sync-exports`, inspect the diff and recheck.
+
+Follow the [checker workflow](./docs/v1/bin/CheckSince.md#workflow-for-ai-agents).
+Run `npm run --silent check-since -- --json`. Parse stdout on exit 0 or 1. Inspect stderr on
+exit 2. Preview requested fixes with `npm run --silent check-since:fix -- --dry-run --json`.
+Check versions, skipped declarations and unresolved entries. Apply once, review the diff and recheck.
+
+Follow the [removal workflow](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents).
+Removal writes by default. Preview with `npm run --silent remove-since -- --dry-run --no-color`
+and the intended filters. Check paths and counts. Only remove tags when explicitly requested.
+For missing tags, use the checker directly.
 
 When using `tiny-trace-usage`, follow the [AI workflow](./docs/v1/bin/TraceUsage.md#workflow-for-ai-agents).
 Start with an explicit file and an exact top-level name. Use
@@ -135,8 +145,8 @@ one selection language: `--kind`, `--not-kind`, `--name`, `--in` and `--modifier
 (`--depth`, `--min-depth`, `--max-depth`, `--top-level`, `--nested`); the other three silently
 ignore them. It is documented once, in [`docs/v1/bin/Filters.md`](./docs/v1/bin/Filters.md) —
 read it before changing a filter. `tiny-check-since` needs `--members` to find methods.
-`tiny-jsdoc` and `tiny-remove-since` include methods by default. Repeated `--kind` values
-use OR and repeated `--modifier` values use AND.
+`tiny-jsdoc` and `tiny-remove-since` include methods by default. For both since commands, supply each option once.
+Use `--kind class,function` for either kind and `--modifier async,export` for both modifiers.
 
 The consumer facing page of every command lives in [`docs/v1/bin/`](./docs/v1/bin) and is
 indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). `TinyFork.mjs` is

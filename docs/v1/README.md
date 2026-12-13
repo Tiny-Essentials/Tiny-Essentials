@@ -289,7 +289,7 @@ Command line tools published by the package (`package.json#bin`). Every command 
 - 🧾 **[Check Exports](./bin/CheckExports.md)** — `tiny-check-exports` fails the build when a path in `package.json#exports` does not exist on disk.
 - 🔄 **[Sync Exports](./bin/SyncExports.md)** — `tiny-sync-exports` expands `build/exports.json` into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution needs.
 - 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` fails the build when a public symbol is missing its `@since` tag, and backfills it from the git history with `--fix`.
-- 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` strips every `@since` tag, the inverse of `tiny-check-since --fix`.
+- 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` removes standalone `@since` lines from JSDoc. [Preview before writing](./bin/RemoveSince.md#workflow-for-ai-agents).
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares included files in two folders. See the [AI workflow](./bin/VerifyHash.md#workflow-for-ai-agents).
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).
 - ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files. The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.

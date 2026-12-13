@@ -1,61 +1,88 @@
 # Check Since (`tiny-check-since`)
 
-`tiny-check-since` verifies that every public symbol carries a `@since` tag and, when asked,
-writes the missing ones back using the git history.
+`tiny-check-since` reports missing `@since` tags in a Git work tree. It checks for a tag
+on recognized declarations. It does not verify the version in an existing tag. Only
+`--fix` can write files.
 
-The `@since` tag records the first release that shipped a symbol. It is the only way a consumer
-can tell whether a helper exists in the version they have installed, so it is mandatory for every
-exported class, function and constant.
+## Workflow for AI agents
 
-```bash
-npx tiny-check-since <dir>                 # report the symbols that are missing @since
-npx tiny-check-since <dir> --json          # machine readable report
-npx tiny-check-since <dir> --fix           # backfill the missing tags from git history
-npx tiny-check-since <dir> --fix --dry-run # show what --fix would change
-npx tiny-check-since <dir> --members       # also check class methods and accessors
-```
+1. Check the working directory, existing edits and intended source folder. The examples
+   assume a project with source in `src`. Use a narrower directory when possible.
+2. Run the report and capture stdout, stderr and the exit code separately.
 
-In any project, the command defaults to the current working directory.
+   ```bash
+   npx tiny-check-since src --members --json
+   ```
+
+   Parse stdout as JSON on exit 0 or 1. On exit 2, inspect stderr and stop. Check
+   `missing` against the source using `file`, `line` (one-based), `symbol`, `kind` and
+   `parent`. An empty list can mean that the filters matched nothing. For an audit,
+   report the findings and stop here.
+
+3. For requested corrections, keep the same directory and filters. Preview first.
+
+   ```bash
+   npx tiny-check-since src --members --fix --dry-run --json
+   ```
+
+   Review the proposed versions in `changes` against release history. Investigate
+   `unresolved` and any nonzero `skipped` count. Ordinary top-level declarations need
+   an existing documentation block. Members and explicitly forced declarations can
+   receive a new block. Add missing documentation within scope, then preview again.
+
+4. Apply the reviewed changes once. Inspect the diff and rerun the original report.
+
+   ```bash
+   npx tiny-check-since src --members --fix --json
+   git diff -- src
+   npx tiny-check-since src --members --json
+   ```
+
+   Check untracked files separately. If a write fails, inspect the working tree before
+   retrying because earlier files may already have changed. Never guess a release or
+   remove existing tags to resolve a missing-tag report.
 
 ## How the version is resolved
 
-The version of a symbol is the first release tag that contains the commit that introduced it.
-This is the same rule described in
-[`@since` (Release Provenance)](<../../../.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
+The checker searches Git history for the declaration and chooses the lowest numeric
+`X.Y.Z` or `vX.Y.Z` tag containing its first matching commit. Local export aliases
+use the local name. For a re-export, inspect the module that declares the symbol.
+Member versions cannot predate the owning class when both releases are known.
 
-Class members follow one extra rule: a member can never be older than the class that owns it.
-When the member and the class were introduced by the same commit (or when the member is older
-than the class, which happens after a rename) the class version wins. A member that does not
-belong to any release yet receives the version being prepared, exactly like a top-level symbol.
+When no release is found, the checker tries the version in the nearest `package.json`
+from the scan root up to the Git root, then `git describe --tags --abbrev=0`, then
+`0.0.0`. This also applies before the first commit. In a monorepo, choose the package
+directory as the root, for example `--cwd packages/api --src src`. Incomplete history,
+missing tags or renamed declarations can affect the result.
 
 ## Options
 
-| Option                                    | Description                                                                                                                                                |
-| :---------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                                                                                                    |
-| `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                                                                                                      |
-| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.                                                                                        |
-| `--members`                               | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Class fields are ignored. |
-| `--kind <kind>`                           | Only symbols of this kind. Repeatable, comma separated, aliases accepted.                                                                                  |
-| `--not-kind <k>`                          | Exclude this kind. Repeatable.                                                                                                                             |
-| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.                                                                                                    |
-| `--in <name>`                             | Only symbols nested in this scope.                                                                                                                         |
-| `--modifier <m>`                          | The symbol must carry this modifier (`export`, `async`, `static`, ...).                                                                                    |
-| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                                                                                                           |
-| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.                                                                                                      |
-| `--tag-has-description <tag>`             | The tag must exist and have a description. Repeatable.                                                                                                     |
-| `--tag-no-description <tag>`              | The tag must exist and have no description. Repeatable.                                                                                                    |
-| `--description-length <range>`            | Range over the description length (`10`, `10..20`, `>=10`).                                                                                                |
-| `--tag-description-length <tag=range>`    | Range over a tag description length. Repeatable.                                                                                                           |
-| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                                                                                                                |
-| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Repeatable.                                                                                               |
-| `--fix`                                   | Insert the missing tags using the git history.                                                                                                             |
-| `--dry-run`                               | With `--fix`, report without writing anything.                                                                                                             |
-| `--json`                                  | Print the report as JSON.                                                                                                                                  |
-| `--quiet`                                 | Only print errors.                                                                                                                                         |
-| `--no-color`                              | Disable ANSI colors.                                                                                                                                       |
-| `--help`, `-h`                            | Show the help message.                                                                                                                                     |
-| `--version`, `-v`                         | Show the version of the command.                                                                                                                           |
+| Option                                    | Description                                                                                                                                                      |
+| :---------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                                                                                                          |
+| `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                                                                                                            |
+| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.                                                                                              |
+| `--members`                               | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Fields require explicit opt-in. |
+| `--kind <kind>`                           | Only symbols of this kind. Use a comma-separated list.                                                                                                           |
+| `--not-kind <k>`                          | Exclude this kind. Accepts a comma-separated list.                                                                                                               |
+| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.                                                                                                          |
+| `--in <name>`                             | Only symbols nested in this scope.                                                                                                                               |
+| `--modifier <m>`                          | The symbol must carry this modifier (`export`, `async`, `static`, ...).                                                                                          |
+| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                                                                                                                 |
+| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.                                                                                                            |
+| `--tag-has-description <tag>`             | The tag must exist and have a description. Accepts a comma-separated list.                                                                                       |
+| `--tag-no-description <tag>`              | The tag must exist and have no description. Accepts a comma-separated list.                                                                                      |
+| `--description-length <range>`            | Range over the description length (`10`, `10..20`, `>=10`).                                                                                                      |
+| `--tag-description-length <tag=range>`    | Range over a tag description length. Accepts a comma-separated list.                                                                                             |
+| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                                                                                                                      |
+| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Accepts a comma-separated list.                                                                                 |
+| `--fix`                                   | Insert the missing tags using the git history.                                                                                                                   |
+| `--dry-run`                               | With `--fix`, report without writing anything.                                                                                                                   |
+| `--json`                                  | Print the report as JSON.                                                                                                                                        |
+| `--quiet`                                 | Only print errors.                                                                                                                                               |
+| `--no-color`                              | Disable ANSI colors.                                                                                                                                             |
+| `--help`, `-h`                            | Show the help message.                                                                                                                                           |
+| `--version`, `-v`                         | Show the version of the command.                                                                                                                                 |
 
 ## JSON reports
 
@@ -72,15 +99,15 @@ without writing files.
 or one name:
 
 ```bash
-npx tiny-check-since src --kind class       # only classes
-npx tiny-check-since src --in TinyRouter    # only the members of a class
-npx tiny-check-since src --name '/^_/'      # only the private helpers
-npx tiny-check-since src --not-kind const   # everything but constants
+npx tiny-check-since src --kind class
+npx tiny-check-since src --members --in TinyRouter
+npx tiny-check-since src --kind function,const --name '/^parse$/'
 ```
 
-`--kind` accepts the aliases `fn`, `func`, `ctor`, `getter`, `setter`, `property`, `constant`
-and `type`, and is case insensitive. The filters apply to **both** the report and `--fix`, so
-`--kind class --fix` only writes the tags of the classes.
+Pass each value option once. The last occurrence wins. Use a comma-separated list for
+multiple kinds or modifiers. Unknown flags can be ignored. Do not use `--file` or
+`--line` to restrict a fix. The positional directory defaults to the current directory,
+and `--cwd` takes precedence over it.
 
 ### Methods are opt-in
 
@@ -95,26 +122,28 @@ npx tiny-check-since src --kind method --members  # the methods are reported
 The same is true for `get`, `set` and `field`. See
 [`--members`](./Filters.md#members-seeing-inside-a-class) for the exact rules.
 
-## Opting a symbol in or out
+## Explicit opt-in
 
-A declaration is only checked when it is part of the public API. When a symbol is not exported
-but still needs a `@since`, mark it with `@force-tiny-check-since` on the line above the
-declaration to force the check.
+The directive `@force-tiny-check-since` above a declaration opts it into checking.
+With `--members`, it can also include normally skipped fields or constructors.
 
 ## Exit codes
 
-| Code | Meaning                                                                     |
-| :--: | :-------------------------------------------------------------------------- |
-| `0`  | Every public symbol has a `@since` tag (or `--fix` wrote the missing ones). |
-| `1`  | At least one symbol is missing `@since` (report mode only).                 |
-| `2`  | The command could not run (not a git checkout, unreadable file, ...).       |
+| Code | Report                          | Fix or preview                                                  |
+| :--: | :------------------------------ | :-------------------------------------------------------------- |
+|  0   | No selected missing tags.       | No unresolved versions. Check `skipped` even when `ok` is true. |
+|  1   | Selected tags are missing.      | A version could not be resolved.                                |
+|  2   | Command failed. Inspect stderr. | Command failed. Check stderr and any partial edits.             |
 
 ## Inside the Tiny Essentials repository
 
 ```bash
-npm run check-since       # node src/v1/bin/checkSince.mjs src --members
-npm run check-since:fix   # backfill the missing tags from git history
+npm run --silent check-since -- --json
+npm run --silent check-since:fix -- --dry-run --json
 ```
 
-`check-since` is part of `npm test`, and `npm run prettier` runs `check-since:fix` so a new
-symbol never reaches a commit without its provenance.
+For a requested fix, apply the reviewed plan with `npm run --silent check-since:fix -- --json`,
+inspect the diff and repeat the report.
+
+These scripts already select `src` and include `--members`. Use `--silent` to keep npm
+banners out of JSON. For a review, run only the report or preview.

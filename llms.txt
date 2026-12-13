@@ -34,11 +34,12 @@ the root of the Tiny Essentials repository (see [`package.json`](./package.json)
   `build/exports.json` tree and generates aliases. Preview with
   `npm run --silent sync-exports -- --stdout`, then run `npm run check:sync-exports`
   separately. Only run `npm run sync-exports` for requested updates. Review the diff and recheck.
-- [`tiny-check-since`](./docs/v1/bin/CheckSince.md) `[dir]`: reports or backfills the
-  `@since` tag of every public symbol. Use `npm run check-since` (report)
-  or `npm run check-since:fix` (backfill).
-- [`tiny-remove-since`](./docs/v1/bin/RemoveSince.md) `[dir]`: strips every `@since` tag,
-  so the pipeline can be replayed. Use `npm run remove-since`.
+- [`tiny-check-since`](./docs/v1/bin/CheckSince.md#workflow-for-ai-agents).
+  Report with `npm run --silent check-since -- --json`. Preview requested fixes with
+  `npm run --silent check-since:fix -- --dry-run --json`. Verify versions and skipped entries.
+- [`tiny-remove-since`](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents) writes by default.
+  Preview with `npm run --silent remove-since -- --dry-run --no-color` and the intended filters.
+  Verify paths and counts. Only apply requested removals, then inspect the diff and preview again.
 - [`tiny-jsdoc` agent workflow](./docs/v1/bin/JsDoc-Manager.md#workflow-for-ai-agents).
   Start with `npm run --silent jsdoc -- <file> list --json` for existing blocks or
   `coverage --no-jsdoc --json` for missing documentation. Inspect `order --json` before
@@ -51,8 +52,8 @@ the root of the Tiny Essentials repository (see [`package.json`](./package.json)
   `--in` and `--modifier` flags shared by every command above. Only `tiny-jsdoc` also
   understands `--all-kinds`, `--file`, `--line` and the depth family (`--depth`,
   `--min-depth`, `--max-depth`, `--top-level`, `--nested`); the other three ignore them.
-  Only `tiny-check-since` requires `--members` to match methods. Repeated `--kind` values
-  use OR and repeated `--modifier` values use AND.
+  Only `tiny-check-since` requires `--members` to match methods. For both since commands, supply each option once.
+  Use `--kind class,function` for either kind and `--modifier async,export` for both modifiers.
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-sync-exports`,
 `tiny-check-since`, `tiny-remove-since` and `tiny-jsdoc` default to the

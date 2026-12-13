@@ -12,8 +12,8 @@ alone and are silently ignored by the other three.
 ```bash
 # The same query, three commands
 npx tiny-jsdoc       src list     --kind method --in TinyRouter
-npx tiny-check-since src          --kind method --in TinyRouter
-npx tiny-remove-since src         --kind method --in TinyRouter
+npx tiny-check-since src --members --kind method --in TinyRouter
+npx tiny-remove-since src --dry-run --kind method --in TinyRouter
 ```
 
 ## The mental model
@@ -22,11 +22,14 @@ A filter describes **one declaration**: a name, a kind, where it lives and which
 carries. The command walks the tree, builds one subject per declaration (or per JSDoc block) and
 keeps the ones that match.
 
-Two rules explain almost everything:
+For `tiny-check-since` and `tiny-remove-since`, pass each value option once. Only the
+last occurrence is retained. Use `--kind class,function` for either kind and
+`--modifier async,export` for both modifiers. The repeatable column below describes
+`tiny-jsdoc`.
 
 1. **Different flags are combined with `AND`.** `--kind function --name parse` means _a function
    **and** whose name contains `parse`_.
-2. **Repeating a flag is `OR`, unless the flag says otherwise.** `--kind class --kind typedef`
+2. **In `tiny-jsdoc`, repeating a flag is `OR`, unless the flag says otherwise.** `--kind class --kind typedef`
    keeps the classes **or** the typedefs, but `--modifier async --modifier export` requires the
    declaration to be **both** `async` **and** `export` (see [modifiers](#modifiers)).
 
@@ -192,7 +195,7 @@ npx tiny-jsdoc src list --modifier export --kind class    # exported classes
 `tiny-check-since` only looks at **top-level** declarations by default, so a method is invisible
 until you ask for it. `--members` extends the walk to every function declared inside a `class`
 body: methods, `static` methods and `get`/`set` accessors, private (`#name`) included. Class
-**fields** are ignored (a property is not callable) and so is the `constructor`.
+**fields** and the `constructor` are skipped unless explicitly forced.
 
 ```bash
 # Nothing to report: the method is not a top-level declaration
@@ -468,8 +471,8 @@ npx tiny-jsdoc src list --in TinyRouter --kind method --not-kind get
 # The @since of the methods that are still missing it
 npx tiny-check-since src --members --kind method
 
-# Wipe the @since of a single class before replaying the pipeline
-npx tiny-remove-since src --in TinyRouter
+# Preview removal from the members of one class
+npx tiny-remove-since src --in TinyRouter --dry-run
 
 # Which functions of the entry point pull in the router?
 npx tiny-trace-usage src/index.mjs --kind function --name router

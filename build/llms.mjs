@@ -196,36 +196,39 @@ const CLI_METADATA = {
     summary: 'Fail the build when a public symbol is missing its `@since` tag.',
     usage: 'npx tiny-check-since [dir] [--members] [--fix] [--dry-run] [--json]',
     description:
-      'Resolves the release that introduced each exported symbol from the git history and reports ' +
-      'the ones without a `@since` tag. With `--fix` the missing tags are written back. The ' +
-      'folder defaults to the current working directory.',
+      'Choose a source directory in a Git work tree. Include `--members` for methods. ' +
+      'Parse JSON stdout on exit 0 or 1 and inspect stderr on exit 2. Verify `missing` against the source. ' +
+      'For requested fixes, preview with `--fix --dry-run --json` and check versions, `skipped` and `unresolved`.',
     audience:
-      'Useful in **any** project that publishes a versioned API. Applications use it to keep a ' +
-      'changelog honest; libraries use it to document when each symbol first appeared.',
+      'For a review, stop before writing. Apply the verified command once without `--dry-run`, ' +
+      'inspect the diff and rerun the report. An empty selection can pass. Existing versions are not validated.',
     docs: 'docs/v1/bin/CheckSince.md',
     examples: [
-      { comment: 'Report the symbols without @since', command: 'npx tiny-check-since' },
-      { comment: 'Backfill from the git history', command: 'npx tiny-check-since --fix' },
+      { comment: 'Report missing tags', command: 'npx tiny-check-since src --members --json' },
       {
-        comment: 'Also check class methods and accessors',
-        command: 'npx tiny-check-since --members',
+        comment: 'Preview changes',
+        command: 'npx tiny-check-since src --members --fix --dry-run --json',
       },
     ],
   },
   'tiny-remove-since': {
-    summary: 'Strip every `@since` tag from a tree, the inverse of `tiny-check-since --fix`.',
+    summary:
+      'Remove standalone `@since` lines from JSDoc. Preview with `--dry-run` before writing.',
     usage: 'npx tiny-remove-since [dir] [--dry-run] [--quiet]',
     description:
-      'Removes every `@since` tag from the JSDoc blocks under a folder. It exists so the ' +
-      'provenance pipeline can be replayed from scratch: wipe the tags, run the checker again ' +
-      'and compare the result. The folder defaults to the current working directory.',
+      'Writes by default. Start with an explicit directory and `--dry-run --no-color`. ' +
+      'Check file paths and counts against the source. Exit 0 includes zero matches. ' +
+      'On exit 2, inspect stderr and check for partial edits. There is no JSON mode. ' +
+      'Unknown options such as `--file` can be ignored.',
     audience:
-      'Useful in **any** project that adopted the `@since` convention and needs to rebuild the ' +
-      'tags from the git history.',
+      'Stop after preview for reviews. Only for requested removals, repeat the verified command ' +
+      'without `--dry-run`, inspect the diff and preview again. A later checker run may not restore every tag.',
     docs: 'docs/v1/bin/RemoveSince.md',
     examples: [
-      { comment: 'Show what would be removed', command: 'npx tiny-remove-since --dry-run' },
-      { comment: 'Remove every tag', command: 'npx tiny-remove-since' },
+      {
+        comment: 'Preview removal from Widget methods',
+        command: 'npx tiny-remove-since src --in Widget --kind method --dry-run --no-color',
+      },
     ],
   },
   'tiny-jsdoc': {
