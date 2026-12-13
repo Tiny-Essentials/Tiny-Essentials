@@ -15,6 +15,52 @@ The folder is optional and defaults to the current working directory, so the com
 same whether it runs from the repository root or from a sub folder. `--source` and `--package`
 are resolved relative to that folder.
 
+## Splitting exports across files
+
+Use `$include` at the top level of any source map. It accepts one path or an ordered list
+of paths. Relative paths start from the directory containing that map. Export targets
+such as `./dist/one.mjs` stay relative to the package root.
+
+**`build/exports.json`**
+
+```json
+{
+  "$include": ["./example/file1.json", "./example/file3.json"],
+  ".": "./dist/index.mjs"
+}
+```
+
+**`build/example/file1.json`**
+
+```json
+{ "./one": "./dist/one.mjs" }
+```
+
+**`build/example/file3.json`**
+
+```json
+{
+  "$include": "./file2.json",
+  "./three": "./dist/three.mjs"
+}
+```
+
+**`build/example/file2.json`**
+
+```json
+{ "./two": { "types": "./dist/two.d.mts", "import": "./dist/two.mjs" } }
+```
+
+Run `npx tiny-sync-exports --stdout` to preview the combined map. The command visits
+children in order before adding local entries and reads shared files once. It generates
+aliases after merging, so an explicit alias anywhere in the tree takes precedence.
+Here the result contains `./one`, `./two.mjs`, `./two`, `./three` and `.`.
+
+Only the manifest is updated. Source files remain unchanged and `$include` is omitted
+from the result. Use `--check` to detect changes at any depth. Cycles, duplicate export
+keys across files, unreadable or invalid maps and destinations pointing to any input
+file stop the command with exit code 2 before writing.
+
 ## Which extension the alias receives
 
 The extension follows the runtime conditions the entry declares, so the alias never shadows a

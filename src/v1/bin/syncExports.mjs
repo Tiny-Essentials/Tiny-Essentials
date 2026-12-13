@@ -19,6 +19,9 @@
  *
  * Wildcards, the root (`.`) and entries without `types` are copied untouched.
  *
+ * Use "$include" with a path or list of paths to merge nested maps before aliasing.
+ * Each path is relative to the JSON file that declares it.
+ *
  * Usage:
  *   tiny-sync-exports                     # use the current directory
  *   tiny-sync-exports ./packages/api      # use another folder
@@ -48,7 +51,7 @@
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { isJsonObject } from '../basics/objChecker.mjs';
 import { createStyle, supportsColor } from './shared/style.mjs';
 
@@ -188,14 +191,60 @@ function fromRoot(root, value) {
  * @returns {any} The parsed JSON.
  */
 function readJson(file, label) {
-  if (!existsSync(file)) fail(`${label} not found: ${file}`);
-  if (!statSync(file).isFile()) fail(`${label} is not a file: ${file}`);
-
   try {
     return JSON.parse(readFileSync(file, 'utf8'));
   } catch (error) {
     fail(`Could not parse ${label} (${file}): ${error instanceof Error ? error.message : error}`);
   }
+}
+
+/**
+ * Visit included maps before local entries, reading shared files once.
+ * Track file identities for cycle detection and destination protection.
+ *
+ * @param {string} rootFile
+ * @returns {{ source: Record<string, unknown>, inputs: Set<string> }}
+ */
+function readExportsTree(rootFile) {
+  const inputs = new Set();
+  const active = new Map();
+  const owners = new Map();
+  const source = Object.create(null);
+
+  /** @param {string} file */
+  function visit(file) {
+    if (!existsSync(file)) fail(`Source file not found: ${file}`);
+    const stat = statSync(file, { bigint: true });
+    if (!stat.isFile()) fail(`Source file is not a file: ${file}`);
+    const { dev, ino } = stat;
+    const id = `${dev}:${ino}`;
+    if (active.has(id)) fail(`Circular $include: ${[...active.values(), file].join(' -> ')}`);
+    if (inputs.has(id)) return;
+
+    const map = readJson(file, 'Source file');
+    if (!isJsonObject(map)) fail(`Expected an exports object in ${file}.`);
+    active.set(id, file);
+    if (Object.hasOwn(map, '$include')) {
+      for (const path of [map.$include].flat()) {
+        if (typeof path !== 'string' || !path.trim()) {
+          fail(`Expected a path or list of paths for $include in ${file}.`);
+        }
+        visit(resolve(dirname(file), path));
+      }
+    }
+
+    for (const [key, value] of Object.entries(map)) {
+      if (key === '$include') continue;
+      if (owners.has(key)) fail(`Duplicate export "${key}" in ${owners.get(key)} and ${file}.`);
+      owners.set(key, file);
+      source[key] = value;
+    }
+    active.delete(id);
+    inputs.add(id);
+  }
+
+  visit(rootFile);
+  return { source, inputs };
 }
 
 /**
@@ -292,8 +341,7 @@ function main() {
     ? fromRoot(root, /** @type {string} */ (args.values.get('--package')))
     : join(root, 'package.json');
 
-  const source = readJson(sourcePath, 'Source file');
-  if (!isJsonObject(source)) fail(`Expected an exports object in ${sourcePath}.`);
+  const { source, inputs } = readExportsTree(sourcePath);
   const expanded = expandExports(source);
 
   if (args.flags.has('--stdout')) {
@@ -302,9 +350,8 @@ function main() {
   }
 
   // Compare file identities so links cannot redirect a write to the source.
-  const input = statSync(sourcePath, { bigint: true });
   const output = statSync(packagePath, { bigint: true });
-  if (input.dev === output.dev && input.ino === output.ino) {
+  if (inputs.has(`${output.dev}:${output.ino}`)) {
     fail('Source and package must be different files.');
   }
 

@@ -145,6 +145,64 @@ const testSyncExports = async () => {
     const failed = await run([missing.dir]);
     t.equal(failed.code, 2, 'Exits with 2 when the source does not exist');
 
+    section('sync-exports - nested file tree', '🌳');
+    const tree = createProject({
+      $include: ['./example/file1.json', './example/file3.json'],
+      './root': './root.mjs',
+    });
+    dirs.push(tree.dir);
+    const folder = join(tree.dir, 'build', 'example');
+    mkdirSync(folder);
+    const file1 = join(folder, 'file1.json');
+    const file2 = join(folder, 'file2.json');
+    const file3 = join(folder, 'file3.json');
+    const leaf = { types: './dist/b.d.mts', import: './dist/b.mjs' };
+    writeFileSync(file1, JSON.stringify({ './a': './a.mjs', './b.mjs': null }));
+    writeFileSync(file2, JSON.stringify({ './b': leaf }));
+    writeFileSync(file3, JSON.stringify({ $include: './file2.json', './c': leaf }));
+    const expected = {
+      './a': './a.mjs',
+      './b.mjs': null,
+      './b': leaf,
+      './c.mjs': leaf,
+      './c': leaf,
+      './root': './root.mjs',
+    };
+    const treePreview = await run([tree.dir, '--stdout']);
+    t.equal(treePreview.code, 0, 'Resolves includes relative to each declaring file');
+    t.deepEqual(
+      JSON.parse(treePreview.stdout),
+      expected,
+      'Merges the tree before generating aliases',
+    );
+    const treeWrite = await run([tree.dir]);
+    t.equal(treeWrite.code, 0, 'Writes a composed manifest');
+    const composed = readFileSync(tree.pkg, 'utf8');
+    t.deepEqual(JSON.parse(composed).exports, expected, 'Writes only export entries');
+    writeFileSync(file3, JSON.stringify({ $include: ['file2.json', 'file1.json'], './c': leaf }));
+    t.equal((await run([tree.dir, '--check'])).code, 0, 'Visits a shared dependency once');
+    const leafText = readFileSync(file2, 'utf8');
+    const overwrite = await run([tree.dir, '--package', file2]);
+    t.equal(overwrite.code, 2, 'Rejects writing to a nested source');
+    t.equal(readFileSync(file2, 'utf8'), leafText, 'Preserves the nested source');
+    writeFileSync(file2, '{}');
+    t.equal((await run([tree.dir, '--check'])).code, 1, 'Detects a change in a nested source');
+    t.equal(readFileSync(tree.pkg, 'utf8'), composed, 'Tree check is read-only');
+
+    for (const [label, contents, diagnostic] of [
+      ['Cycle', { $include: '../exports.json' }, 'Circular'],
+      ['Missing child', { $include: 'missing.json' }, 'missing.json'],
+      ['Invalid include', { $include: [42] }, '$include'],
+      ['Duplicate key', { './a': './different.mjs' }, './a'],
+      ['Invalid child map', [], 'exports object'],
+    ]) {
+      writeFileSync(file2, JSON.stringify(contents));
+      const rejected = await run([tree.dir]);
+      t.equal(rejected.code, 2, `${label} stops expansion`);
+      t.ok(rejected.stderr.includes(diagnostic), `${label} reports the cause`);
+      t.equal(readFileSync(tree.pkg, 'utf8'), composed, `${label} leaves package.json intact`);
+    }
+
     section('sync-exports - conditional patterns and explicit aliases', '🔗');
     const patterns = {
       './features/*': { types: './*.d.mts', import: './*.mjs' },
