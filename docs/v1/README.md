@@ -291,7 +291,7 @@ Command line tools published by the package (`package.json#bin`). Every command 
 - 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` fails the build when a public symbol is missing its `@since` tag, and backfills it from the git history with `--fix`.
 - 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` strips every `@since` tag, the inverse of `tiny-check-since --fix`.
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares two folders file by file and shows exactly where they diverge.
-- 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` queries, edits and reports the JSDoc of a tree as if it were a database.
+- 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).
 - ✏️ **[Edit](./bin/Edit.md)** — `tiny-edit` is the file editing tool: view, create, replace, insert, delete, patch, diff and batch replace, with atomic writes, `.gitignore` awareness and `--dry-run` everywhere.
 - 🔎 **[Trace Usage](./bin/TraceUsage.md)** — `tiny-trace-usage` reports every file, import and external module a function needs to run.
 - 🧲 **[The filter language](./bin/Filters.md)** — the `--kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command above, with the full kind table and the `--members` rules.

@@ -58,8 +58,9 @@ Two rules explain almost everything:
 | `--has-tag <name>`                     | the block has this tag.                                         |     ✅     |
 | `--lacks-tag <name>`                   | the block does not have this tag.                               |     ✅     |
 
-Every value is **case insensitive** and every list flag accepts `--kind a,b` and
-`--kind a --kind b` interchangeably.
+For `tiny-jsdoc`, use `--kind a,b` or repeat `--kind`. Repeat `--tag`, `--any-tag`,
+`--missing-tag` and `--tag-value` separately for each value. A comma in those
+values is literal. See [command-specific selection](./JsDoc-Manager.md#which-selection-applies).
 
 > **Not every command understands every flag.** Only `--kind`, `--not-kind`, `--name`, `--in`
 > and `--modifier` are shared by the four commands. `--all-kinds`, `--file`, `--line` and the
@@ -80,7 +81,7 @@ export const arrow = () => 1; // ["function", "const"]
 export const plain = 1; // ["const"]
 
 /** Decl. */
-export function fn {} // ["function"]
+export function fn() {} // ["function"]
 ```
 
 ```bash
@@ -134,8 +135,8 @@ insensitive and are resolved **before** the comparison.
 | `--not-kind <kind>` | The declaration has **none** of these kinds.              |
 
 ```bash
-npx tiny-jsdoc src list --kind function --not-kind const  # named functions only
-npx tiny-jsdoc src list --all-kinds function,const        # arrow functions only
+npx tiny-jsdoc src list --kind function --not-kind const  # exclude const bindings
+npx tiny-jsdoc src list --all-kinds function,const        # function-valued constants
 ```
 
 ## Names
@@ -300,7 +301,7 @@ Asking how many blocks have no description returns a number big enough to close 
 editor and go for a walk:
 
 ```bash
-$ npx tiny-jsdoc src list --no-description --no-color | grep -c ':\d'
+$ npx tiny-jsdoc src list --no-description --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).length'
 2631
 ```
 
@@ -326,7 +327,7 @@ Never triage a total. Split it first:
 ```bash
 $ for k in class function method constructor get set; do
     printf '%-12s ' "$k"
-    npx tiny-jsdoc src list --no-description --kind "$k" --no-color | grep -c ':\d'
+    npx tiny-jsdoc src list --no-description --kind "$k" --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).length'
   done
 
 class        0
@@ -351,7 +352,7 @@ $ npx tiny-jsdoc src list --no-description --max-tags 0 --no-color
 No JSDoc block matched.
 
 # Has tags, just no prose above them
-$ npx tiny-jsdoc src list --no-description --min-tags 1 --no-color | grep -c ':\d'
+$ npx tiny-jsdoc src list --no-description --min-tags 1 --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).length'
 2631
 ```
 
@@ -366,11 +367,11 @@ only has `@returns` is not:
 
 ```bash
 # Documents a parameter but never a return value
-$ npx tiny-jsdoc src list --has-tag param --lacks-tag returns --no-color | grep -c ':\d'
+$ npx tiny-jsdoc src list --has-tag param --lacks-tag returns --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).length'
 1117
 
 # A getter whose only tag is @returns — almost always fine as is
-$ npx tiny-jsdoc src list --no-description --kind get --has-tag returns --no-color | grep -c ':\d'
+$ npx tiny-jsdoc src list --no-description --kind get --has-tag returns --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).length'
 512
 ```
 
@@ -451,9 +452,9 @@ The other commands ignore them instead of failing, so the same command line can 
 
 ## Exit codes
 
-A filter that matches nothing is **not** an error: the command prints `OK: every public symbol …`
-and exits with `0`. Only a real failure (unreadable file, not a git checkout, …) changes the exit
-code — see the page of each command.
+For `tiny-jsdoc`, an empty `list --json` returns `[]` with exit code 0. Check the
+number of results before editing. `add` returns 1 when there are no eligible targets.
+See [the exit codes for each operation](./JsDoc-Manager.md#exit-codes).
 
 ## Recipes
 

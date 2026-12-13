@@ -37,8 +37,11 @@ same checks run the same way locally and in CI.
   or `npm run check-since:fix` (backfill).
 - [`tiny-remove-since`](./docs/v1/bin/RemoveSince.md) `[dir]`: strips every `@since` tag,
   so the pipeline can be replayed. In this repository: `npm run remove-since`.
-- [`tiny-jsdoc`](./docs/v1/bin/JsDoc-Manager.md) `[path...] <command>`: queries, edits and
-  reports the JSDoc blocks of a tree. In this repository: `npm run jsdoc -- <command>`.
+- [`tiny-jsdoc` agent workflow](./docs/v1/bin/JsDoc-Manager.md#workflow-for-ai-agents).
+  Start with `npm run --silent jsdoc -- <file> list --json` for existing blocks or
+  `coverage --no-jsdoc --json` for missing documentation. Inspect `order --json` before
+  moving tags. Verify matches, preview without `--fix`, then check the diff after writing.
+  Use `npm run check-since:fix` for release provenance in this repository.
 - [`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md) `<file...> [--function <name>]`: reports
   every file, import and external module a function needs in order to run. In this
   repository: `npm run trace-usage -- <file>`.
@@ -46,9 +49,8 @@ same checks run the same way locally and in CI.
   `--in` and `--modifier` flags shared by every command above. Only `tiny-jsdoc` also
   understands `--all-kinds`, `--file`, `--line` and the depth family (`--depth`,
   `--min-depth`, `--max-depth`, `--top-level`, `--nested`); the other three ignore them.
-  Read it before writing a query: `--kind method` needs `--members` to see a method (and
-  `tiny-remove-since` has no `--members`, it always walks the class body), and repeating a
-  flag is `OR` for `--kind` but `AND` for `--modifier`.
+  Only `tiny-check-since` requires `--members` to match methods. Repeated `--kind` values
+  use OR and repeated `--modifier` values use AND.
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-sync-exports`,
 `tiny-check-since`, `tiny-remove-since`, `tiny-jsdoc` and `tiny-trace-usage` default to the

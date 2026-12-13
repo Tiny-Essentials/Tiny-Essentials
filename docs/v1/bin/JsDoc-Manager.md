@@ -4,9 +4,9 @@
 > still change in a backwards incompatible way. `tiny-jsdoc --version` prints
 > `1.0.0-beta` while the beta lasts.
 
-`tiny-jsdoc` is the command line tool that keeps the JSDoc of the repository healthy. It parses every
-`/** ... */` block, lets you query them like a database and writes the result back without ever
-touching the code around the block.
+`tiny-jsdoc` finds JSDoc blocks, checks coverage and edits documentation in JavaScript
+and TypeScript files. Its scanners use heuristics. Verify the source when a result is
+ambiguous or a declaration is missing from a report.
 
 ```bash
 npx tiny-jsdoc src list                 # every block under src/
@@ -14,15 +14,52 @@ npx tiny-jsdoc src coverage --check     # fail the build when a declaration is u
 npx tiny-jsdoc src search 'cache'       # free text search
 ```
 
-## Why
+## Workflow for AI agents
 
-The repository has hundreds of public symbols and a `@since` on every one of them. Keeping that
-in sync by hand is error prone, so the manager treats the documentation as data: a block is a
-record, a tag is a field and every command is a query.
+Use the project's installed `tiny-jsdoc` binary. The examples use `npx` from a project
+with `tiny-essentials` installed. Inside Tiny Essentials, use `npm run jsdoc --` instead.
+For machine-readable output in this repository, use `npm run --silent jsdoc --` so npm
+does not prepend its script banner. Parse stdout only. The beta notice goes to stderr.
+
+1. **Read the source first.** Identify the declaration, its contract and any existing
+   local changes. Choose an explicit file path. Omitting the path scans the working directory.
+2. **Check the selection.** Use `list --json` for existing blocks. For missing documentation,
+   use `coverage --no-jsdoc --json`. A plain name is a substring. Use an anchored pattern
+   such as `--name '/^sum$/'` and check the file, scope, line and match count. For a
+   single-target task, resolve zero or multiple matches before writing.
+3. **Preview the intended operation.** Omit `--fix`. Check the selected files and counts.
+   `order` shows the proposed indexes. Other previews may only summarize the change.
+   Use `--help` to check flag spellings because unsupported flags can be ignored.
+4. **Apply the verified operation once.** Keep the path, filters and operation unchanged
+   and append `--fix`. Only do this for requested edits. For a review, report findings
+   without modifying files.
+5. **Read back and verify.** Query by stable name and scope, inspect the diff, and run
+   relevant checks. Re-read line numbers and tag indexes after each change. A successful
+   exit can mean zero matches. If a command fails, inspect the files before retrying.
+
+For example, place the parameters of `sum` before its return tag in one file.
+Replace the example path and name with the actual target.
+
+```bash
+npx tiny-jsdoc src/math.mjs list --name '/^sum$/' --json
+npx tiny-jsdoc src/math.mjs order --name '/^sum$/' --json
+npx tiny-jsdoc src/math.mjs order --name '/^sum$/' --priority param,returns
+# After verifying the preview
+npx tiny-jsdoc src/math.mjs order --name '/^sum$/' --priority param,returns --fix
+npx tiny-jsdoc src/math.mjs order --name '/^sum$/' --priority param,returns --check
+git diff -- src/math.mjs
+```
+
+Priority moves all listed groups ahead of unlisted tags. To keep other positions
+fixed, inspect the indexes and use `--swap` instead. Never replay a swap to verify it.
+
+Follow the repository's release policy. In Tiny Essentials, use `npm run check-since`
+and `npm run check-since:fix` for release provenance. Never assign a version with
+`tiny-jsdoc edit` or the JavaScript API.
 
 ## Argument order
 
-The path is optional and comes **first**; the command comes after it:
+Place optional paths **before** the command.
 
 ```text
 tiny-jsdoc [path...] <command> [arguments] [options]
@@ -51,8 +88,7 @@ tiny-jsdoc src                 # no command: `list` is used
 | `templates`     | Reports `@template` parameters that no type uses.         |
 | `describe`      | Moves a description written below the first tag above it. |
 
-`list`, `search`, `edit`, `remove`, `order` and `tags` accept the same selection flags, so a query can be
-built once and reused. `coverage` and `templates` inspect the whole tree instead.
+See [which selection applies](#which-selection-applies) before reusing filters across commands.
 
 ## Selecting blocks
 
@@ -121,7 +157,7 @@ getter of the tree (see [The filter language](./Filters.md#kinds) for the full t
 kinds and aliases):
 
 ```bash
-npx tiny-jsdoc src list --kind function          # only functions
+npx tiny-jsdoc src list --kind function          # function declarations and values
 npx tiny-jsdoc src list --kind class             # only classes
 npx tiny-jsdoc src list --kind method,get,set    # comma separated
 npx tiny-jsdoc src list --kind class --kind typedef  # or repeated
@@ -144,7 +180,7 @@ export const arrow = () => 1; // ["function", "const"]
 export const plain = 1; // ["const"]
 
 /** Decl. */
-export function fn {} // ["function"]
+export function fn() {} // ["function"]
 ```
 
 ```bash
@@ -180,8 +216,8 @@ A declaration that spans several lines is joined before it is classified, so
 | `--not-kind <kind>` | The declaration has **none** of these kinds.              |
 
 ```bash
-npx tiny-jsdoc src list --kind function --not-kind const  # named functions only
-npx tiny-jsdoc src list --all-kinds function,const        # arrow functions only
+npx tiny-jsdoc src list --kind function --not-kind const  # exclude const bindings
+npx tiny-jsdoc src list --all-kinds function,const        # function-valued constants
 ```
 
 Every kind accepts the aliases `fn`, `func`, `ctor`, `getter`, `setter`, `property`,
@@ -220,7 +256,7 @@ The known modifiers are `export`, `default`, `async`, `static`, `get`, `set`, `g
 
 ### The JSON output
 
-`--json` reports everything the filters know about a block:
+`list --json` and `search --json` return an array. An empty result is `[]`. Each match looks like this example.
 
 ```json
 {
@@ -239,45 +275,29 @@ The known modifiers are `export`, `default`, `async`, `static`, `get`, `set`, `g
 }
 ```
 
-### Every command speaks the same query language
+### Which selection applies?
 
-The filters are not a feature of `list`: every command that walks the tree accepts the
-same flags, so a query you build once works everywhere.
+| Command                                                          | Unit selected                          | How to target it                                                            |
+| :--------------------------------------------------------------- | :------------------------------------- | :-------------------------------------------------------------------------- |
+| `list`, `search`, `tags`, `templates`, `order`, `edit`, `remove` | Existing blocks                        | Use block filters. A one-based `--line` can be anywhere inside the block.   |
+| `coverage`                                                       | Recognized declarations                | Use declaration filters. `--line` selects the declaration line.             |
+| `add` without `--line`                                           | Undocumented declarations              | Preview with `coverage --no-jsdoc --json` and the same declaration filters. |
+| `add --line N`                                                   | Insertion point                        | Use one explicit file. Other query filters do not narrow this operation.    |
+| `describe`                                                       | All eligible blocks in the input files | Restrict paths. Block filters such as `--name` and `--line` are ignored.    |
+
+Declaration filters include `--kind`, `--name`, `--in` and `--modifier`. Block-only
+conditions such as `--tag`, `--text` and `--no-description` cannot constrain a
+declaration scan. Use `list --no-description` to find existing blocks without prose.
+Use `coverage --no-jsdoc` for declarations missing the entire block.
 
 ```bash
-# Which functions are still undocumented inside the router?
-npx tiny-jsdoc src coverage --in TinyRouter --kind function
-
-# The same question, but only the methods of the class
-npx tiny-jsdoc src coverage --in TinyRouter --kind method --check
-
-# Are there unused @template parameters in the new code only?
-npx tiny-jsdoc src templates --name '/^_/'
-
-# Document every function that has no block yet
-npx tiny-jsdoc src add --kind function --description 'TODO' --fix
+npx tiny-jsdoc src coverage --in TinyRouter --kind method --no-jsdoc --json
+npx tiny-jsdoc src templates --name '/^_/' --json
 ```
-
-| Command     | Honours the query | Notes                                                       |
-| :---------- | :---------------- | :---------------------------------------------------------- |
-| `list`      | ✅                | The reference implementation.                               |
-| `search`    | ✅                | `list` with a positional `--text`.                          |
-| `order`     | ✅                | Each selected block has its own indexes.                    |
-| `tags`      | ✅                | Counts the tags of the selected blocks.                     |
-| `coverage`  | ✅                | The summary is computed over the selection.                 |
-| `templates` | ✅                | Only the selected blocks are inspected.                     |
-| `edit`      | ✅                | Only the selected blocks are rewritten.                     |
-| `remove`    | ✅                | Only the selected blocks are removed.                       |
-| `add`       | ✅                | Without `--line`, documents every declaration that matches. |
-| `edit`      | ✅                | `--description` rewrites the prose of every match.          |
-
-Because `coverage` and `templates` work on declarations instead of blocks, the filters
-that only make sense for a block (`--tag`, `--since`, `--text`, `--regex`, `--empty`,
-`--no-tags`, `--tag-value`) are ignored there instead of failing.
 
 ### Filtering by version
 
-`--since` accepts the same ranges as `semver`, without the dependency:
+`--since` reads the first `@since` value in each block. The built-in matcher supports the following range forms, including inclusive hyphen ranges such as `1.2.0 - 1.8.0`. It implements a subset of SemVer range syntax.
 
 ```bash
 npx tiny-jsdoc src list --since '1.30.0'          # exactly 1.30.0
@@ -347,14 +367,16 @@ a swap or move acts on the positions present at each run.
 import { load, sortTags } from 'tiny-essentials/bin/jsdoc';
 
 const manager = await load(['src/math.mjs']);
-const query = { name: 'sum' };
+const query = { name: '/^sum$/' };
 const order = { op: 'move', indexes: [0, 2] };
-for (const { block } of manager.query(query)) {
+const selected = manager.query(query);
+if (selected.length !== 1) throw new Error('Expected one sum block');
+for (const { block } of selected) {
   console.table(block.tags.map(({ tag, name, line }, index) => ({ index, tag, name, line })));
   console.log(sortTags(block.tags, order).map((tag) => tag.raw));
 }
 manager.edit(query, [], { order });
-await manager.save();
+console.log(await manager.save({ dryRun: true }));
 ```
 
 Use `op: 'swap'`, `'move'` or `'permutation'` with `indexes`, or pass a priority
@@ -364,32 +386,38 @@ Use an empty operation list for a formatting-preserving reorder.
 
 ## Adding and editing
 
-Every mutation is a dry run until `--fix` is passed.
+Omit `--fix` to preview. Append it after checking the selection. Use tag names without
+the leading `@` in edit flags. The CLI processes all `--set` operations first, then
+`--add-tag`, then `--remove-tag`.
+
+- `--set` replaces the first matching tag and removes other occurrences of that name.
+  Using `--set param=...` can discard other parameters.
+- `--add-tag` appends a new occurrence. Repeating the command can create duplicates.
+- `--remove-tag` removes every occurrence of the name. `remove` deletes whole blocks.
+- `--description` alone replaces the prose. Tag edits may normalize formatting.
+  Use `order` for position-only changes.
+- `add --line` inserts above the specified line. Verify the declaration there first.
+  With multiple input files it can insert at the same line in each file.
 
 ```bash
-# Add a tag to every block that matches the query
-npx tiny-jsdoc src edit --text 'rate limit' --set 'since=1.31.0' --fix
+# Preview a single-valued tag replacement
+npx tiny-jsdoc src/math.mjs edit --name '/^sum$/' --set 'deprecated=Use add instead.'
 
-# Add a tag without replacing the existing ones
-npx tiny-jsdoc src edit --tag internal --add-tag 'deprecated' --fix
+# Append a parameter only after checking existing parameter names
+npx tiny-jsdoc src/math.mjs edit --name '/^sum$/' --add-tag 'param={number} right - Second value.'
 
-# Remove a tag
-npx tiny-jsdoc src edit --missing-tag since --remove-tag todo --fix
+# Remove all todo tags from the selected block
+npx tiny-jsdoc src/math.mjs edit --name '/^sum$/' --remove-tag todo
 
-# Add a block above line 42
-npx tiny-jsdoc src/file.mjs add --line 42 \
-  --description 'Does the thing.' \
-  --add-tag 'since=1.31.0' --fix
+# Add a block above the declaration on line 42
+npx tiny-jsdoc src/math.mjs add --line 42 --description 'Adds two numbers.'
 
-# Replace the description of every match, keeping the tags
-npx tiny-jsdoc src edit --kind function --no-description \
-  --description 'Explains what the function does.' --fix
+# Fill in missing prose or clear it
+npx tiny-jsdoc src/math.mjs edit --name '/^sum$/' --no-description --description 'Adds two numbers.'
+npx tiny-jsdoc src/math.mjs edit --name '/^sum$/' --description ''
 
-# Clear the description of a single block
-npx tiny-jsdoc src/file.mjs edit --line 42 --description '' --fix
-
-# Remove every block that matches
-npx tiny-jsdoc src remove --text 'obsolete' --fix
+# Preview removal of the entire block
+npx tiny-jsdoc src/math.mjs remove --name '/^sum$/'
 ```
 
 ## Fixing a misplaced description
@@ -448,8 +476,7 @@ npx tiny-jsdoc src templates
 
 ## Output
 
-Each result is printed as `file:start-end`, where `start` is the line of the opening
-`/**` and `end` the line of the closing `*/`:
+The default text report for `list` and `search` uses `file:start-end` for multiline blocks and `file:line` for single-line blocks.
 
 ```text
 src/v1/libs/math/TinyRateLimiter.mjs:12-28 — A token bucket rate limiter.
@@ -458,13 +485,15 @@ src/v1/libs/math/TinyRateLimiter.mjs:12-28 — A token bucket rate limiter.
 `list` and `search` speak three formats:
 
 ```bash
-npx tiny-jsdoc src list              # text, colored when stdout is a TTY
+npx tiny-jsdoc src list              # text, use --no-color to disable ANSI
 npx tiny-jsdoc src list --json       # JSON
 npx tiny-jsdoc src list --markdown   # Markdown, one fenced block per match
 ```
 
-`coverage`, `tags` and `templates` support `--json`; `--markdown` is only
-implemented by `list` and `search`.
+`coverage --json` returns `{ summary, missing }`. `tags --json` maps tag names to counts.
+`templates --json` lists unused template parameters. `order --json` reports current
+and proposed positions. Only `list` and `search` support `--markdown`.
+`--quiet` suppresses normal output unless `--json` is explicit.
 
 ## Exit codes
 
@@ -519,23 +548,22 @@ console.log(parsed.blocks[0].description); // "Hi."
 
 ### `JsdocManager`
 
-| Member                                   | Description                                                 |
-| :--------------------------------------- | :---------------------------------------------------------- |
-| `load(targets?)`                         | Loads the files. Returns the manager.                       |
-| `reload(file)`                           | Re-reads a single file from the disk.                       |
-| `parsed`                                 | `ParsedFile[]` with the current state.                      |
-| `query(query?)`                          | Blocks that match the query.                                |
-| `matches(block, query)`                  | Tests a single block.                                       |
-| `tags(query?)`                           | `[{ tag, count }]`, most used first.                        |
-| `coverage(options?)`                     | `{ summary, missing }`.                                     |
-| `templates()`                            | `@template` parameters that no type uses.                   |
-| `edit(query, operations, options?)`      | Applies tag operations. Returns how many blocks changed.    |
-| `remove(query)`                          | Removes the matching blocks. Returns how many were removed. |
-| `add({ file, line, description, tags })` | Inserts a block above `line`.                               |
-| `changed()`                              | Files whose source changed since `load()`.                  |
-| `save({ dryRun })`                       | Writes the changed files. Returns the paths.                |
-| `source(file)`                           | Current source of a file, or `undefined`.                   |
-| `source(file)`                           | Current source of a file.                                   |
+| Member                                   | Description                                                   |
+| :--------------------------------------- | :------------------------------------------------------------ |
+| `load(targets?)`                         | Loads the files. Returns the manager.                         |
+| `reload(file)`                           | Re-reads a single file from the disk.                         |
+| `parsed`                                 | `ParsedFile[]` with the current state.                        |
+| `query(query?)`                          | Blocks that match the query.                                  |
+| `matches(block, query)`                  | Tests a single block.                                         |
+| `tags(query?)`                           | `[{ tag, count }]`, most used first.                          |
+| `coverage(options?)`                     | `{ summary, missing }`.                                       |
+| `templates()`                            | `@template` parameters that no type uses.                     |
+| `edit(query, operations, options?)`      | Applies tag operations. Returns the number of matched blocks. |
+| `remove(query)`                          | Removes the matching blocks. Returns how many were removed.   |
+| `add({ file, line, description, tags })` | Inserts a block above `line`.                                 |
+| `changed()`                              | Files whose source changed since `load()`.                    |
+| `save({ dryRun })`                       | Writes the changed files. Returns the paths.                  |
+| `source(file)`                           | Current source of a file, or `undefined`.                     |
 
 ### Editing
 
@@ -543,29 +571,27 @@ Nothing is written until `save()` is called, and `save({ dryRun: true })` return
 files that _would_ change:
 
 ```js
-const manager = await load(['src']);
+import { load } from 'tiny-essentials/bin/jsdoc';
 
-// Add @since to every block that does not have one.
-manager.edit({ missingTag: ['since'] }, [{ op: 'set', tag: 'since', description: '1.31.0' }]);
+const manager = await load(['src/math.mjs']);
+const query = { name: '/^sum$/' };
+const matches = manager.query(query);
+if (matches.length !== 1) throw new Error('Expected one sum block');
 
-// Remove the blocks that only say "deprecated".
-manager.remove({ text: 'deprecated' });
-
-// Insert a block above line 42 of a file.
-manager.add({
-  file: 'src/foo.mjs',
-  line: 42,
-  description: 'Does the thing.',
-  tags: [{ tag: 'since', description: '1.31.0' }],
-});
-
-console.log(manager.changed()); // files that would change
-await manager.save(); // write them
+const path = matches[0].file.file;
+manager.edit(query, [], { description: 'Adds two numbers.' });
+console.log(manager.source(path));
+console.log(await manager.save({ dryRun: true }));
+// After reviewing the proposed source, call await manager.save().
 ```
+
+Use absolute paths for `manager.add({ file, line, description })`, `reload(file)` and
+`source(file)`. For an undocumented declaration, get the path from
+`manager.coverage().missing` and the line from its `declaration.line`.
 
 ### Low level building blocks
 
-Every helper is exported, so a consumer can use only the part it needs:
+Import individual helpers from the public entry point as needed.
 
 ```js
 import {
@@ -581,16 +607,14 @@ import {
 
 ### Query object
 
-The query object is the same one the CLI builds from the flags:
+Combine only the conditions needed for the task. All conditions below apply together.
 
 ```js
 manager.query({
   text: 'cache', // free text
   tag: ['param'], // every tag must be present
   anyTag: ['deprecated'], // at least one must be present
-  missingTag: ['since'], // none may be present
-  noTags: false, // block has no tags at all
-  empty: false, // no description and no tags
+  missingTag: ['internal'], // none may be present
   hasDescription: true, // has (or has no) description
   since: '>=1.20.0 <2.0.0', // version range for @since
   tagValue: ['param=name'], // tag contains the value
@@ -602,24 +626,26 @@ manager.query({
 
 ## Architecture
 
-The command is a thin dispatcher; each responsibility lives in its own file under
+The CLI dispatches commands to modules under
 [`src/v1/bin/jsdoc/`](../../../src/v1/bin/jsdoc):
 
-| File            | Responsibility                                       |
-| :-------------- | :--------------------------------------------------- |
-| `constants.mjs` | Tags, extensions and folders that are never scanned. |
-| `parser.mjs`    | Turns a file into a list of JSDoc blocks.            |
-| `files.mjs`     | Resolves the paths and walks the tree.               |
-| `filter.mjs`    | The query engine used by every command.              |
-| `writer.mjs`    | Safe rewriting of a block.                           |
-| `coverage.mjs`  | Finds the declarations without a block.              |
-| `report.mjs`    | Text, JSON and Markdown output.                      |
-| `version.mjs`   | Semver parsing and the `--since` range matcher.      |
-| `args.mjs`      | The dependency-free command line parser.             |
-| `api.mjs`       | `JsdocManager`, `load()` and `parseSource()`.        |
-| `index.mjs`     | Public entry point that re-exports the API.          |
-| `cli.mjs`       | The commands themselves.                             |
+| File              | Responsibility                                       |
+| :---------------- | :--------------------------------------------------- |
+| `declaration.mjs` | Classifies declarations, names and modifiers.        |
+| `scope.mjs`       | Identifies enclosing declarations.                   |
+| `describe.mjs`    | Detects misplaced prose.                             |
+| `constants.mjs`   | Tags, extensions and folders that are never scanned. |
+| `parser.mjs`      | Turns a file into a list of JSDoc blocks.            |
+| `files.mjs`       | Resolves the paths and walks the tree.               |
+| `filter.mjs`      | The query engine used by every command.              |
+| `writer.mjs`      | Safe rewriting of a block.                           |
+| `coverage.mjs`    | Finds the declarations without a block.              |
+| `report.mjs`      | Text, JSON and Markdown output.                      |
+| `version.mjs`     | Semver parsing and the `--since` range matcher.      |
+| `args.mjs`        | The dependency-free command line parser.             |
+| `api.mjs`         | `JsdocManager`, `load()` and `parseSource()`.        |
+| `index.mjs`       | Public entry point that re-exports the API.          |
+| `cli.mjs`         | The commands themselves.                             |
 
-Because the parser keeps the absolute offset of every block, a write is always a `slice` of the
-original string: the code around the block is never re-printed, so formatting, comments and
-line endings survive untouched.
+The parser records block offsets. The writer uses those offsets to replace selected
+ranges. Inspect the diff after edits because tag operations can reformat the block.

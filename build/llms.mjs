@@ -205,25 +205,35 @@ const CLI_METADATA = {
     ],
   },
   'tiny-jsdoc': {
-    summary: 'Query, edit and report the JSDoc blocks of a tree as if they were a database.',
+    summary:
+      'Inspect JSDoc blocks, find undocumented declarations and preview tag edits or reordering.',
     usage: 'npx tiny-jsdoc [path...] <command> [arguments] [options]',
     description:
-      'Parses every `/** ... */` block of a tree and exposes it as a queryable collection: list, ' +
-      'search, coverage, tags and templates. Mutations are dry runs until `--fix` is passed, and ' +
-      'the writer only rewrites the block, never the code around it.',
+      'Start with an explicit file. Read the declaration and inspect `list --json` for existing blocks ' +
+      'or `coverage --no-jsdoc --json` for missing documentation. Verify the path, scope and match count ' +
+      'on stdout. A successful exit can include zero matches. Preview edits without `--fix`. ' +
+      'For requested edits, repeat the verified command once with `--fix`, then re-query and inspect the diff.',
     audience:
-      'Useful in **any** project that documents its public API with JSDoc. Applications use it to ' +
-      'find the undocumented declarations; libraries use it to keep `@since` and `@param` honest.',
+      'Use `order --json` before moving tags. Indexes start at zero per block. Source lines start at one. ' +
+      'Use a single file with `add --line`. The `describe` command ignores block filters. ' +
+      'Avoid `--set` for repeated tags because it removes duplicates. Follow the project’s release policy.',
     docs: 'docs/v1/bin/JsDoc-Manager.md',
     examples: [
-      { comment: 'List every block under src/', command: 'npx tiny-jsdoc src list' },
       {
-        comment: 'Fail the build when a declaration is undocumented',
-        command: 'npx tiny-jsdoc src coverage --check',
+        comment: 'Inspect a declaration by anchored name (substitute the real file and name)',
+        command: "npx tiny-jsdoc src/math.mjs list --name '/^sum$/' --json",
       },
       {
-        comment: 'Filter by the release that introduced the symbol',
-        command: 'npx tiny-jsdoc src list --since ">=1.30.0"',
+        comment: 'Read tag positions before a move or swap',
+        command: "npx tiny-jsdoc src/math.mjs order --name '/^sum$/' --json",
+      },
+      {
+        comment: 'Preview a stable priority order',
+        command: "npx tiny-jsdoc src/math.mjs order --name '/^sum$/' --priority param,returns",
+      },
+      {
+        comment: 'Fail the build when a recognized declaration is undocumented',
+        command: 'npx tiny-jsdoc src coverage --check',
       },
     ],
   },

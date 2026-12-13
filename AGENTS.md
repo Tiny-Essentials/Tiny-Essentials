@@ -107,9 +107,9 @@ one selection language: `--kind`, `--not-kind`, `--name`, `--in` and `--modifier
 `tiny-jsdoc` also understands `--all-kinds`, `--file`, `--line` and the depth family
 (`--depth`, `--min-depth`, `--max-depth`, `--top-level`, `--nested`); the other three silently
 ignore them. It is documented once, in [`docs/v1/bin/Filters.md`](./docs/v1/bin/Filters.md) —
-read it before changing a filter, because the two rules that bite are not obvious: `--kind
-method` only matches with `--members` (and `tiny-remove-since` has no `--members`, it always
-walks the class body), and a repeated flag is `OR` for `--kind` but `AND` for `--modifier`.
+read it before changing a filter. `tiny-check-since` needs `--members` to find methods.
+`tiny-jsdoc` and `tiny-remove-since` include methods by default. Repeated `--kind` values
+use OR and repeated `--modifier` values use AND.
 
 The consumer facing page of every command lives in [`docs/v1/bin/`](./docs/v1/bin) and is
 indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). `TinyFork.mjs` is
@@ -225,25 +225,27 @@ Reusable procedures live in [`.agents/skills`](./.agents/skills):
 
 ## 8. Managing the JSDoc of the project
 
-`src/v1/bin/jsdoc.mjs` (installed as **`tiny-jsdoc`**) is the tool that keeps the JSDoc of the
-repository healthy. It parses every `/** ... */` block, lets you query them like a database
-and writes the result back without touching the code around the block.
+Use the [AI workflow](./docs/v1/bin/JsDoc-Manager.md#workflow-for-ai-agents) when inspecting
+or changing documentation. Run the local source with `npm run jsdoc --`. For JSON, use
+`npm run --silent jsdoc --` and parse stdout separately from stderr.
+
+1. Read the declaration and check existing edits. Start with a file and a narrow query.
+   Verify the name, scope and match count. An empty JSON array can still mean exit code 0.
+2. Use `list` for existing blocks and `coverage --no-jsdoc` for missing blocks.
+   `--line` is one-based. For `add --line`, give one file and the declaration line.
+   For `describe`, restrict the paths because the command ignores block filters.
+3. Preview requested edits without `--fix`. For tag order, inspect `order --json`
+   and use zero-based indexes per block. Avoid `--set` on repeated tags such as
+   `param` because it collapses all occurrences into one.
+4. Apply the verified command once with `--fix`, then re-query and inspect the diff.
+   For a review only, stop after the preview. Never assign release versions through
+   this CLI or its API. Follow [section 5.1](#51-never-edit-since-manually).
 
 ```bash
-npm run jsdoc -- src list                    # every block
-npm run jsdoc -- src coverage --check        # fail when a declaration is undocumented
-npm run jsdoc -- src list --since ">=1.30.0" # filter by @since
-npm run jsdoc -- src edit --missing-tag since --set since=1.31.0 --fix
-```
-
-The same engine is available from JavaScript:
-
-```js
-import { load } from 'tiny-essentials/bin/jsdoc';
-
-const manager = await load(['src']);
-manager.edit({ missingTag: ['since'] }, [{ op: 'set', tag: 'since', description: '1.31.0' }]);
-await manager.save();
+npm run --silent jsdoc -- src/v1/bin/jsdoc/parser.mjs list --name '/^parseTag$/' --json
+npm run --silent jsdoc -- src/v1/bin/jsdoc/parser.mjs order --name '/^parseTag$/' --json
+npm run jsdoc -- src/v1/bin/jsdoc/parser.mjs order --name '/^parseTag$/' --sort
+npm run jsdoc -- src/v1/bin/jsdoc/parser.mjs coverage --check
 ```
 
 The implementation lives in [`src/v1/bin/jsdoc/`](./src/v1/bin/jsdoc): `parser.mjs`, `filter.mjs`,
