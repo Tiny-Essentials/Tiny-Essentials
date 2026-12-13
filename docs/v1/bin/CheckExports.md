@@ -1,8 +1,10 @@
 # Check Exports (`tiny-check-exports`)
 
-`tiny-check-exports` verifies that every path declared in the `exports` field of a
-`package.json` really exists on disk. It is the guard that catches a renamed file, a
-forgotten build step or a typo in the export map before the package is published.
+After building the package, use `tiny-check-exports` to check declared export targets
+on disk. It checks each condition and array entry. A wildcard needs at least one matching
+file. The command does not import modules or inspect the contents of an npm tarball.
+
+With `tiny-essentials` installed locally, run the binary from the project root.
 
 ```bash
 npx tiny-check-exports                     # validate the package.json of the current folder
@@ -14,6 +16,37 @@ npx tiny-check-exports --json              # machine readable report
 The command is a thin wrapper around [`TinyPkgExportValidator`](../libs/tools/TinyPkgExportValidator.md):
 it resolves the folder, loads the validator and turns the result into an exit code, so it can be
 used in CI and in a `prepublishOnly` hook.
+
+## Workflow for AI agents
+
+1. **Identify the package.** Locate its manifest and expected build outputs. If the targets
+   are generated, run the package’s build first or record that the artifacts may be stale.
+   In a monorepo, select the package explicitly. Run one check per manifest.
+2. **Request JSON.** Capture stdout and stderr separately and preserve the exit code.
+   Choose the command for your environment. Replace the example directory with the package path.
+
+   ```bash
+   # Project with tiny-essentials installed locally
+   npx tiny-check-exports --cwd ./packages/api --json
+
+   # Tiny Essentials repository, checking its own package with the local source
+   npm run --silent check-exports -- --cwd . --json
+   ```
+
+3. **Check the exit code before parsing stdout.** For validation runs with `--json`,
+   parse stdout on `0` and `1`. On `2`, read stderr and resolve the invocation, manifest
+   or I/O error before retrying. Treat any other status, missing JSON or a mismatch
+   between `ok` and the exit code as inconclusive.
+4. **Verify coverage.** Confirm `packageJson` points to the intended manifest. Count
+   `file`, `pattern`, `null` and `invalid` results separately. If `results` is empty or
+   contains only exclusions, report that no files were checked. If specific files are
+   required under a wildcard, verify them individually.
+5. **Diagnose failures.** For each entry with `valid: false`, report `path`, `reason` and
+   `errorPath` when present. Compare the manifest with the actual build output. For
+   example, `NOT_A_FILE` means the target exists but is not a regular file.
+6. **Verify any correction.** If asked to fix the issue, update the source map or build
+   configuration as appropriate, regenerate affected outputs and rerun the same command.
+   Report the manifest path, exit code, counts and any unresolved failures.
 
 ## Options
 
@@ -27,8 +60,14 @@ used in CI and in a `prepublishOnly` hook.
 | `--help`, `-h`     | Show the help message.                                                   |
 | `--version`, `-v`  | Show the version of the command.                                         |
 
-The folder is optional and defaults to the current working directory, so the command behaves the
-same whether it runs from the repository root or from a sub-package.
+`--cwd` takes precedence over the positional directory. A relative `--package` path
+is resolved from that directory. An absolute path is used directly. Export targets
+are always relative to the directory containing the selected manifest.
+
+```bash
+# Checks targets relative to ./packages/api/release/
+npx tiny-check-exports --cwd ./packages/api --package release/package.json --json
+```
 
 Both `--cwd` and `--package` require nonempty values. Use the inline form for paths
 starting with a dash, such as `--package=-custom.json`. The manifest must be a JSON object.
@@ -38,26 +77,35 @@ only the JSON validation report on stdout.
 
 ## JSON output
 
-`--json` prints a single object with `ok`, `root`, `packageJson`, `project` and the raw
-`results` of the validator, so the report can be piped into another tool:
+A completed validation with `--json` writes one object to stdout.
 
-```bash
-npx tiny-check-exports --json > export-report.json
-```
+| Field         | Meaning                                                                               |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `ok`          | `true` on exit 0 and `false` on exit 1.                                               |
+| `root`        | Absolute directory selected by `--cwd`, the positional argument or the default.       |
+| `packageJson` | Absolute path to the manifest actually checked.                                       |
+| `project`     | Manifest name or, if unavailable, the basename of `root`.                             |
+| `results`     | Validator entries with `path`, `valid`, `kind` and optional `errorPath` and `reason`. |
+
+`path` identifies a place in the export map, such as `exports -> ./x -> import`.
+A `file` entry confirms a regular file. A `pattern` entry confirms at least one match
+without listing files. A `null` entry marks an excluded target. An `invalid` entry
+describes a failed check. See [validator details](../libs/tools/TinyPkgExportValidator.md)
+for reason codes.
 
 ## Exit codes
 
-| Code | Meaning                                                              |
-| :--: | :------------------------------------------------------------------- |
-| `0`  | Every path in `exports` exists.                                      |
-| `1`  | At least one path is missing or invalid.                             |
-| `2`  | The command could not run (no `package.json`, unreadable file, ...). |
+| Code | Meaning during validation                                                                                        |
+| :--: | ---------------------------------------------------------------------------------------------------------------- |
+| `0`  | No failed checks. An absent or null `exports` field produces an empty results array.                             |
+| `1`  | Validation completed with at least one missing or invalid entry.                                                 |
+| `2`  | Validation could not complete. Examples include malformed JSON or mixing subpath and condition keys at the root. |
+
+`--help` and `--version` also return 0 and bypass validation. Omit them from JSON checks.
 
 ## In this repository
 
-```bash
-npm run check-exports   # node src/v1/bin/checkExports.mjs
-```
-
-`check-exports` is part of `npm test`: a green build with a red `check-exports` means a file was
-not emitted by `tsc`/Rollup/Webpack.
+`npm test` includes `npm run check-exports`. If a check fails after building, inspect
+`build/exports.json` and the emitted files. Use `npm run check:sync-exports` to detect
+a stale generated map. After changing the source map, run `npm run sync-exports`,
+rebuild and repeat the validation. Never edit `dist/` by hand.

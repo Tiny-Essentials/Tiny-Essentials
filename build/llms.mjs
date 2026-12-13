@@ -157,12 +157,12 @@ const CLI_METADATA = {
     ],
   },
   'tiny-check-exports': {
-    summary: 'Fail the build when a path in `package.json#exports` does not exist.',
-    usage: 'npx tiny-check-exports [dir] [--json] [--quiet]',
+    summary: 'Check export targets after building. Use `--cwd . --json` for automation.',
+    usage: 'npx tiny-check-exports [dir] [--cwd <dir>] [--package <file>] [--json] [--quiet]',
     description:
-      'Reads the `exports` field of a `package.json` and checks that every target exists on ' +
-      'disk, including the wildcard patterns. The folder defaults to the current working ' +
-      'directory, so it can be pointed at any project.',
+      'After building, select the package with `--cwd` and request `--json`. Parse stdout on ' +
+      'exit 0 or 1. On exit 2, inspect stderr. Verify `packageJson` and `results` before reporting ' +
+      'coverage. Empty or null-only results check no files. A wildcard needs just one match.',
     audience:
       'Useful in **any** project that publishes a `package.json#exports` map. Run it after the ' +
       'build to catch a path that was renamed or never emitted.',
@@ -170,7 +170,7 @@ const CLI_METADATA = {
     examples: [
       { comment: 'Validate the current project', command: 'npx tiny-check-exports' },
       { comment: 'Validate another folder', command: 'npx tiny-check-exports ./packages/api' },
-      { comment: 'Machine readable report', command: 'npx tiny-check-exports --json' },
+      { comment: 'Machine readable report', command: 'npx tiny-check-exports --cwd . --json' },
     ],
   },
   'tiny-sync-exports': {

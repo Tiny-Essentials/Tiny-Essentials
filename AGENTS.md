@@ -89,7 +89,7 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 
 | Binary               | Source                            | Published as                   | In this repository       | Docs                                                                  |
 | :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :-------------------------------------------------------------------- |
-| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md)        |
+| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents)        |
 | `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md)          |
 | `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md)            |
 | `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md)      |
@@ -102,6 +102,11 @@ Every binary has a matching entry in `package.json#scripts`, so nothing has to b
 `npx` while developing: `npm run <script> -- <args>` reaches the same entry point the published
 command uses. `tiny-essentials-fork` is the exception — it is not compiled, so it runs with
 `node TinyFork.mjs`.
+
+When using `tiny-check-exports`, follow the [AI workflow](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents).
+After building, run `npm run --silent check-exports -- --cwd . --json` from the repository root.
+Parse stdout on exit 0 or 1. On exit 2, inspect stderr. Verify `packageJson` and the result
+kinds before reporting coverage. An empty report checks no files.
 
 When using `tiny-trace-usage`, follow the [AI workflow](./docs/v1/bin/TraceUsage.md#workflow-for-ai-agents).
 Start with an explicit file and an exact top-level name. Use
@@ -154,9 +159,9 @@ Short version:
 7. Add `changelog/1/<minor>/<patch>.md`.
 8. Run `npm run build && npm test`.
 
-`npm run check-exports` (part of `npm test`) validates that every path in
-`package.json#exports` exists on disk — a green build with a red `check-exports` means a
-file was not emitted. `npm run check:sync-exports` fails when `package.json#exports` was
+`npm run check-exports` (part of `npm test`) checks declared export targets on disk.
+Inspect both the export map and build outputs when validation fails.
+`npm run check:sync-exports` fails when `package.json#exports` was
 not regenerated from `build/exports.json` with `npm run sync-exports`.
 
 ---
@@ -213,7 +218,7 @@ npm test                # mjs + cjs + js + check-exports + check-since
 npm run test:mjs        # Node ESM suite only
 npm run test:mjs:color  # a single module
 npm run dev             # browser playground on test/html
-npm run check-exports   # every path in package.json#exports exists
+npm run check-exports   # validate export targets on disk
 npm run check-since     # every public symbol has @since
 npm run check-since:fix # backfill @since from git history
 npm run remove-since    # strip every @since (inverse of the two above)
