@@ -64,7 +64,10 @@ the root of the Tiny Essentials repository (see [`package.json`](./package.json)
   Use `npm run check-since:fix` for release provenance.
 - [`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md#workflow-for-ai-agents) requires an entry file.
   Trace dependencies with `npm run --silent trace-usage -- <file> -f <name> --json`.
-  Add `--tree` for an array of roots with `name`, `type`, `file` and `tree` grouped by file.
+  Use `--json --tree` for roots with `name`, `type`, `file` and children grouped by file in `tree`.
+  Package imports end the trace by default. Add [`--follow-external`](./docs/v1/bin/TraceUsage.md#following-external-packages)
+  to text, full JSON or tree commands to follow installed packages. The JavaScript equivalent
+  is `traceUsage(files, { followExternal: true })`.
   Check the exit code, parse stdout separately from stderr and verify matches against the source.
 - [The filter language](./docs/v1/bin/Filters.md): the `--kind`, `--not-kind`, `--name`,
   `--in` and `--modifier` flags shared by the four commands listed below. Only `tiny-jsdoc` also

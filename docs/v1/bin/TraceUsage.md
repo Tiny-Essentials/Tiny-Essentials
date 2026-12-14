@@ -18,7 +18,8 @@ console.log(result.files, result.missing);
 
 Paths resolve from `cwd`. Omit `functions` to start from all top-level declarations.
 Use `extensions` and `maxDepth` to control resolution and `query` to filter the declarations
-reached. Missing names appear in `missing`. The module also exports `trace`, `parseModule`,
+reached. Set [`followExternal: true`](#following-external-packages) on `traceUsage()` to
+include installed packages before formatting the result. Missing names appear in `missing`. The module also exports `trace`, `parseModule`,
 `tokenize`, `renderReport` and `toJson(result, root, options)`. Pass the original trace result to
 `toJson`. The formatter uses `root` for relative paths and returns a JavaScript value.
 Use `JSON.stringify` to serialize it.
@@ -101,11 +102,12 @@ Shared dependencies expand independently on each path, so large graphs can produ
 
 ## Following external packages
 
-By default, the tracer records package imports without reading their source. In tree mode, a package import ends the branch. For example, `import { run } from 'tools'`
+By default, the tracer records package imports without reading their source. In tree
+mode, a package import ends the branch. For example, `import { run } from 'tools'`
 produces `{ "name": "run", "type": "external", "file": "tools", "tree": [] }` when
 the selected declaration uses `run`. To inspect installed packages, enable traversal
 when collecting the trace. `--follow-external` works with text, full JSON and JSON trees.
-Section selection and declaration filters apply to package files too.
+Declaration filters apply to package files too. Use `--only` and `--hide` to select text sections.
 
 ```bash
 npx tiny-trace-usage src/orders.mjs -f submitOrder --follow-external --only files,imports
@@ -126,8 +128,11 @@ const tree = toJson(result, process.cwd(), { tree: true });
 
 The tracer reads installed files without executing them. Text and full JSON reports list
 reached package files alongside project files. The internal file count excludes package
-files, and the external module count tracks distinct packages. In a tree, when it finds a matching
-declaration, the node shows its declaration type and path relative to the report root.
+files, and the external module count tracks distinct package names. For example, one
+project file importing two files from one package can produce three entries in `files`
+with `summary.internalFiles` equal to 1 and `summary.externalModules` equal to 1.
+
+In a tree, a resolved declaration shows its type and path relative to the report root.
 Traversal continues through its dependencies, including other packages. Node builtins,
 missing packages and bindings without a matching declaration remain leaves. Complex
 conditional exports and CommonJS modules may prevent expansion. Set `maxDepth` in the
@@ -149,7 +154,12 @@ Use the local binary in a project with `tiny-essentials` installed. The examples
    npx tiny-trace-usage src/orders.mjs -f submitOrder --only files,imports --no-color
    ```
 
-3. **Capture structured evidence.** For automation, capture stdout and stderr separately.
+3. **Choose whether to follow packages.** If the investigation depends on installed code,
+   repeat the trace with `--follow-external`. Check the package path and declaration in the
+   files section. A package label can appear even when the package is missing. Keep the
+   same traversal option when switching formats or comparing results.
+
+4. **Capture structured evidence.** For automation, capture stdout and stderr separately.
    Check the exit code before parsing stdout. With code `1`, verify the missing names against
    the entry files. With code `2`, check paths, option values and section names. With code
    `0`, verify the expected file and declaration in `files[].declarations[]` before relying
@@ -162,13 +172,13 @@ Use the local binary in a project with `tiny-essentials` installed. The examples
    The full JSON report includes source even without `--source`. Keep it local and extract only
    the fields needed for the task. Avoid `--quiet` when collecting JSON. It suppresses stdout.
 
-4. **Verify the dependency path.** Run the same command with `--json --tree` to follow
+5. **Verify the dependency path.** Run the same command with `--json --tree` to follow
    individual declarations. Check each root's `file`, `name` and `type`, then descend through
    `tree[][]`. For source and line numbers, return to the full JSON report. Read `files[].via` for one route to each file and inspect
    `files[].imports[].bindings` for local aliases. Compare the reported lines with the current
    source. Check unresolved relative imports, dynamic loading and indirect calls manually.
    A missing edge alone cannot establish that code is unused or safe to remove.
-5. **Report or verify changes.** For a review, cite the entry, relevant files and lines, and
+6. **Report or verify changes.** For a review, cite the entry, relevant files and lines, and
    any uncertainty. If an edit was requested, rerun the same trace after editing, compare
    declarations and imports, then run the relevant tests.
 

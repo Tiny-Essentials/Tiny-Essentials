@@ -117,6 +117,8 @@ All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ES
 `tiny-check-since`, `tiny-remove-since` and `tiny-jsdoc` default to the current directory.
 [`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md#json-dependency-tree) requires an entry file.
 Use `--json --tree` to group direct dependencies by file and see each item's type.
+By default, the tracer stops at package imports. Add [`--follow-external`](./docs/v1/bin/TraceUsage.md#following-external-packages)
+to inspect installed packages in text, full JSON or tree output.
 
 ```bash
 npx tiny-verify-hash ../clone/dist ./dist
@@ -126,6 +128,7 @@ npx tiny-check-since --members
 npx tiny-remove-since --dry-run
 npx tiny-jsdoc src coverage --check
 npx tiny-trace-usage src/index.mjs --function example1 --json --tree
+npx tiny-trace-usage src/index.mjs --function example1 --follow-external --only files,imports
 ```
 
 ## 🧪 Module Versions

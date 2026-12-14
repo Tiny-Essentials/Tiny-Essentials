@@ -474,6 +474,13 @@ npx tiny-check-since src --members --kind method
 # Preview removal from the members of one class
 npx tiny-remove-since src --in TinyRouter --dry-run
 
-# Which functions of the entry point pull in the router?
+# Show reached functions whose names contain router
 npx tiny-trace-usage src/index.mjs --kind function --name router
+
+# Apply the same filters to project files and installed dependencies
+npx tiny-trace-usage src/index.mjs --follow-external --kind function --name router
 ```
+
+For `tiny-trace-usage`, [`--follow-external`](./TraceUsage.md#following-external-packages)
+extends traversal to installed packages before declaration filters run. It works in every
+output format. In a JSON tree, filtering out a parent also removes its descendants.

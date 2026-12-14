@@ -129,6 +129,12 @@ For missing tags, use the checker directly.
 When using `tiny-trace-usage`, follow the [AI workflow](./docs/v1/bin/TraceUsage.md#workflow-for-ai-agents).
 Start with an explicit file and an exact top-level name. Use
 `npm run --silent trace-usage -- <file> -f <name> --json` and parse stdout only after exit code 0.
+Use `--json --tree` for dependency paths grouped by file. Each node has `name`, `type`, `file` and
+`tree`. By default, the trace records package imports and stops there. Following installed
+packages is optional. The CLI offers [`--follow-external`](./docs/v1/bin/TraceUsage.md#following-external-packages)
+for text, full JSON and tree output. In JavaScript, `traceUsage()` accepts the optional
+`followExternal` flag, which defaults to `false`. An external label alone
+does not establish that the package was installed or its source was traced.
 Verify the entry and dependencies against the source before editing. Search separately for callers.
 
 When using `tiny-verify-hash`, follow the [AI workflow](./docs/v1/bin/VerifyHash.md#workflow-for-ai-agents).

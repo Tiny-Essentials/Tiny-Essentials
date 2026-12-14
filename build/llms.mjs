@@ -303,15 +303,18 @@ const CLI_METADATA = {
     ],
   },
   'tiny-trace-usage': {
-    summary: 'Trace static dependencies of top-level JavaScript declarations.',
-    usage: 'npx tiny-trace-usage <file...> [--function <name>] [options]',
+    summary: 'Trace static dependencies. Add --follow-external to inspect installed packages.',
+    usage: 'npx tiny-trace-usage <file...> [--function <name>] [--follow-external] [options]',
     description:
       'Start with an explicit entry file and an exact top-level name. The tracer reads source ' +
-      'without executing it. It follows dependencies. Search separately for callers.',
+      'without executing it. By default, traversal stops at package imports. Use --follow-external ' +
+      'with text, full JSON or JSON trees, or pass followExternal: true to traceUsage(). ' +
+      'Search separately for callers.',
     audience:
       'For AI agents, check the exit code before parsing JSON stdout. Keep stderr separate. ' +
       'Use --json for source and ranges or --json --tree for nested dependencies grouped by file. ' +
       'Tree nodes contain name, type, file and tree. Verify unresolved imports before editing. ' +
+      'Check files[] for package declarations. The internal file count excludes package files. ' +
       'An incomplete graph cannot prove that code is unused.',
     docs: 'docs/v1/bin/TraceUsage.md',
     examples: [
@@ -326,6 +329,10 @@ const CLI_METADATA = {
       {
         comment: 'Machine readable report',
         command: 'npx tiny-trace-usage src/index.mjs -f example1 --json',
+      },
+      {
+        comment: 'Inspect installed package dependencies in a text report',
+        command: 'npx tiny-trace-usage src/index.mjs -f example1 --follow-external --only files,imports',
       },
       {
         comment: 'Trace typed dependencies grouped by file',
