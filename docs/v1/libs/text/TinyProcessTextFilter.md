@@ -105,12 +105,12 @@ input boundaries. Markup is measured even when included in the counted text.
 Each entry in `results` retains its own offsets and can be passed directly to `unprocess()`.
 An empty array keeps zero counts for every category and returns an empty results list.
 
-| Batch field | Meaning |
-| --- | --- |
-| `totalCharacters` | Sum of counted code points across all inputs, including unmatched gaps |
-| `totalSegments` | Length of the combined `vectorData`, including separate unmatched runs |
-| `totalTagCharacters` | Sum of `tagCharacters`, including markup retained by `includeTags` |
-| `results` | One complete `process()` result per input, including empty strings |
+| Batch field          | Meaning                                                                |
+| -------------------- | ---------------------------------------------------------------------- |
+| `totalCharacters`    | Sum of counted code points across all inputs, including unmatched gaps |
+| `totalSegments`      | Length of the combined `vectorData`, including separate unmatched runs |
+| `totalTagCharacters` | Sum of `tagCharacters`, including markup retained by `includeTags`     |
+| `results`            | One complete `process()` result per input, including empty strings     |
 
 Use `results` to preserve input boundaries. Reconstructing the whole batch produces one string.
 When `includeTags` is enabled, adding the two character totals would count retained markup twice.
@@ -123,8 +123,8 @@ console.log(batch.totalTagCharacters); // 5
 console.log(batch.stats); // { unfiltered: 0, tag: 1, strong: 1 }
 console.log(batch.characterStats); // { unfiltered: 0, tag: 3, strong: 5 }
 console.log(filter.unprocess(batch)); // '**Hello**#art'
-const original = batch.results.map(item => filter.unprocess(item));
-const content = batch.results.map(item => filter.unprocess(item, 'text'));
+const original = batch.results.map((item) => filter.unprocess(item));
+const content = batch.results.map((item) => filter.unprocess(item, 'text'));
 // original = ['**Hello**', '', '#art']
 // content = ['Hello', '', 'art']
 ```

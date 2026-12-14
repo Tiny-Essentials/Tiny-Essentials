@@ -62,7 +62,7 @@ const PATHS = {
  *
  * @param {string} rawTarget - The raw string input from CLI.
  * @returns {ForkTarget} Target descriptors.
- * @since — v1.30.9
+ * @since — v1.26.0
  */
 export function parseTarget(rawTarget) {
   return observe('fork', 'parseTarget', Array.from(arguments), () => {
@@ -126,7 +126,7 @@ export function parseTarget(rawTarget) {
  * @param {number|null} targetVersion - The optional hardcoded version.
  * @param {string} basePath - The module path.
  * @returns {Promise<{ filePath: string, ext: string, versionDir: string, interceptedFunction?: string }>} Resolved file info.
- * @since — v1.30.9
+ * @since — v1.26.0
  */
 export async function resolveSourceFile(targetVersion, basePath) {
   return observe('fork', 'resolveSourceFile', Array.from(arguments), async () => {

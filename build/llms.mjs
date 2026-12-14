@@ -332,7 +332,8 @@ const CLI_METADATA = {
       },
       {
         comment: 'Inspect installed package dependencies in a text report',
-        command: 'npx tiny-trace-usage src/index.mjs -f example1 --follow-external --only files,imports',
+        command:
+          'npx tiny-trace-usage src/index.mjs -f example1 --follow-external --only files,imports',
       },
       {
         comment: 'Trace typed dependencies grouped by file',

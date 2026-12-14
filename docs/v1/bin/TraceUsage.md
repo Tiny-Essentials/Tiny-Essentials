@@ -218,27 +218,27 @@ An external package label does not confirm installation.
 
 ## Options
 
-| Option             | Description                                                                                                          |
-| :----------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `--function`, `-f` | Exact top-level name. Repeat or separate names with commas. Omit to trace all declarations.                          |
-| `--only <list>`    | Text sections. Default excludes source. Values: `files`, `counts`, `imports`, `externals`, `builtins`, `source`.     |
-| `--hide <list>`    | Hide text sections after applying `--only` and `--source`.                                                           |
-| `--ext <list>`     | Extensions tried when an import has no extension. Comma separated. Default: `.mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx`. |
-| `--kind <kind>`    | Only declarations of this kind. Repeatable, comma separated, aliases accepted.                                       |
-| `--not-kind <k>`   | Exclude this kind. Repeatable.                                                                                       |
-| `--name <pat>`     | Substring or `/regex/` matched against the declaration name.                                                         |
-| `--in <name>`      | Match the declaration’s own name exactly, ignoring case.                                                             |
-| `--modifier <m>`   | The declaration must carry this modifier.                                                                            |
-| `--source`         | Also print the source of every detected item. Off by default.                                                        |
-| `--no-ranges`      | Do not print the line range of each declaration.                                                                     |
-| `--follow-external` | Follow installed packages recursively in any output format. |
-| `--tree`           | Return an array of typed dependency trees without source, ranges or summary. Requires `--json`.                      |
-| `--json`           | Print the full JSON report with source and ranges by default. Add `--tree` for nested dependencies.                  |
-| `--quiet`          | Only print errors.                                                                                                   |
-| `--no-color`       | Disable ANSI colors.                                                                                                 |
-| `--cwd <dir>`      | Display paths relative to this folder. Input files resolve from the working directory.                               |
-| `--help`, `-h`     | Show the help message.                                                                                               |
-| `--version`, `-v`  | Show the version of the command.                                                                                     |
+| Option              | Description                                                                                                          |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------- |
+| `--function`, `-f`  | Exact top-level name. Repeat or separate names with commas. Omit to trace all declarations.                          |
+| `--only <list>`     | Text sections. Default excludes source. Values: `files`, `counts`, `imports`, `externals`, `builtins`, `source`.     |
+| `--hide <list>`     | Hide text sections after applying `--only` and `--source`.                                                           |
+| `--ext <list>`      | Extensions tried when an import has no extension. Comma separated. Default: `.mjs,.js,.cjs,.mts,.cts,.ts,.jsx,.tsx`. |
+| `--kind <kind>`     | Only declarations of this kind. Repeatable, comma separated, aliases accepted.                                       |
+| `--not-kind <k>`    | Exclude this kind. Repeatable.                                                                                       |
+| `--name <pat>`      | Substring or `/regex/` matched against the declaration name.                                                         |
+| `--in <name>`       | Match the declaration’s own name exactly, ignoring case.                                                             |
+| `--modifier <m>`    | The declaration must carry this modifier.                                                                            |
+| `--source`          | Also print the source of every detected item. Off by default.                                                        |
+| `--no-ranges`       | Do not print the line range of each declaration.                                                                     |
+| `--follow-external` | Follow installed packages recursively in any output format.                                                          |
+| `--tree`            | Return an array of typed dependency trees without source, ranges or summary. Requires `--json`.                      |
+| `--json`            | Print the full JSON report with source and ranges by default. Add `--tree` for nested dependencies.                  |
+| `--quiet`           | Only print errors.                                                                                                   |
+| `--no-color`        | Disable ANSI colors.                                                                                                 |
+| `--cwd <dir>`       | Display paths relative to this folder. Input files resolve from the working directory.                               |
+| `--help`, `-h`      | Show the help message.                                                                                               |
+| `--version`, `-v`   | Show the version of the command.                                                                                     |
 
 ## Filtering the declarations
 
