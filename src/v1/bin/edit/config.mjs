@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Find project settings and resolve command overrides.
+ *
  * @fileoverview `.tiny-edit.json` support.
  *
  * The file is looked up from the file being edited, so a monorepo can give each
@@ -10,6 +12,8 @@
  * {
  *   "validate": "npx tsc --noEmit",
  *   "validateTimeout": 300000,
+ *   "comments": ".tiny-edit-comments",
+ *   "tasks": ".tiny-edit-tasks",
  *   "history": ".tiny-edit-history",
  *   "sandbox": {
  *     "root": ".",
@@ -37,15 +41,18 @@ import { findUp } from './ignore.mjs';
 export const CONFIG_NAME = '.tiny-edit.json';
 
 /**
- * @typedef {Object} EditConfig
+ * Project defaults read from the nearest configuration file.
+ * @typedef {Object} EditConfig - Optional settings supported by .tiny-edit.json.
  * @property {string} [validate] Command that validates a write.
  * @property {number} [validateTimeout] Milliseconds before the validator is killed.
+ * @property {string} [comments] Folder for comments.
+ * @property {string} [tasks] Folder for task lists.
  * @property {string} [history] Folder that receives the audit log.
  * @property {string} [historyNote] Default note for the history entry.
  * @property {string} [encoding] Default encoding.
  * @property {string} [eol] Default end of line (`lf` or `crlf`).
  * @property {boolean} [ensureNewline] Ensure the file ends with a newline.
- * @property {{ root?: string, allow?: string[], deny?: string[] }} [sandbox]
+ * @property {{ root?: string, allow?: string[], deny?: string[] }} [sandbox] - Root directory and path rules for the sandbox.
  */
 
 /**

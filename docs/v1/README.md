@@ -294,7 +294,7 @@ All nine commands have [Node.js APIs](./Exports.md#command-apis) with ESM import
 - 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` removes standalone `@since` lines from JSDoc. [Preview before writing](./bin/RemoveSince.md#workflow-for-ai-agents).
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares included files in two folders. See the [AI workflow](./bin/VerifyHash.md#workflow-for-ai-agents).
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).
-- ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files. The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.
+- ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files, review [edit history](./bin/Edit.md#edit-history-audit-log) and manage [comments and task lists](./bin/Edit.md#comments-and-task-lists). The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.
 - 🔎 **[Trace Usage](./bin/TraceUsage.md)** — `tiny-trace-usage` traces static dependencies of top-level declarations. See the [AI workflow](./bin/TraceUsage.md#workflow-for-ai-agents).
 - 🧲 **[The filter language](./bin/Filters.md)** — the `--kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command above, with the full kind table and the `--members` rules.
 - 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` copies only the modules, classes and functions you use into your own project.

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Check resolved paths against the project root and access rules.
+ *
  * @fileoverview Optional write sandbox for `tiny-edit`.
  *
  * The sandbox answers one question: *is this path allowed to be touched?* The

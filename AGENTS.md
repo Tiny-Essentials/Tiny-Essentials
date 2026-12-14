@@ -139,6 +139,15 @@ Inspect existing changes, read the target and preview text edits with `--dry-run
 For a unique replacement use `--literal --expect 1`. Review the preview, apply once and
 verify the diff and tests. For `copy`, `move` and `remove`, only `--dry-run` previews safely.
 
+For [comments and task lists](./docs/v1/bin/Edit.md#comments-and-task-lists), start with
+`npm run --silent edit -- comments list --json` or `npm run --silent edit -- tasks list --json`.
+Keep the working directory and any `--comments` or `--tasks` override consistent.
+Use full IDs from saved records. Preview deletions with `--dry-run` and verify with
+`show` or `list`. Use `tasks remove <list> <item>` for one item and `tasks delete <list>`
+for the whole file. These operations have no automatic history or backup.
+For [JavaScript](./docs/v1/bin/Edit.md#comments-and-task-lists-in-javascript), import
+`comments` and `tasks` from `tiny-essentials/bin/edit`. Pass `write: true` to persist changes.
+
 Four of them (`tiny-jsdoc`, `tiny-check-since`, `tiny-remove-since`, `tiny-trace-usage`) share
 one selection language: `--kind`, `--not-kind`, `--name`, `--in` and `--modifier`. Only
 `tiny-jsdoc` also understands `--all-kinds`, `--file`, `--line` and the depth family

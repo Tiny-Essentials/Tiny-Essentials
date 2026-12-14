@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Separate positional arguments from flags and their values.
+ *
  * @fileoverview Argument parser used by `tiny-edit`.
  *
  * The parser is deliberately declarative: every command lists the flags it
@@ -13,7 +15,8 @@
  */
 
 /**
- * @typedef {Object} ParsedArgs
+ * Result of parsing a command line.
+ * @typedef {Object} ParsedArgs - Command name, positional arguments and option values.
  * @property {string} command The command, or an empty string.
  * @property {string[]} positional Positional arguments after the command.
  * @property {Map<string, string[]>} values Flags that take a value.
@@ -36,11 +39,20 @@ export function parseArgs(argv, options = {}) {
   const booleanFlags = new Set(options.booleanFlags ?? []);
   const knownFlags = options.knownFlags ? new Set(options.knownFlags) : null;
 
-  /** @type {Map<string, string[]>} */
+  /**
+   * Collect values in command-line order.
+   * @type {Map<string, string[]>} - All values supplied for each option.
+   */
   const values = new Map();
-  /** @type {Set<string>} */
+  /**
+   * Track options used as switches.
+   * @type {Set<string>} - Flag names without values.
+   */
   const flags = new Set();
-  /** @type {string[]} */
+  /**
+   * Preserve the order of command operands.
+   * @type {string[]} - Arguments left after option parsing.
+   */
   const positional = [];
 
   let command = '';

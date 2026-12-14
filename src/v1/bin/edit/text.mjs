@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Handle line ranges, newline conventions and diff output.
+ *
  * @fileoverview Pure text helpers used by `tiny-edit`.
  *
  * Nothing here touches the file system: every function takes a string (or a
@@ -359,7 +361,10 @@ export function diffLines(oldLines, newLines) {
     newEnd -= 1;
   }
 
-  /** @type {{ type: 'equal'|'add'|'del', text: string }[]} */
+  /**
+   * Combine unchanged edges with the middle diff.
+   * @type {{ type: 'equal'|'add'|'del', text: string }[]} - Line operations for the complete input.
+   */
   const ops = [];
 
   for (let index = 0; index < start; index += 1) {
@@ -409,7 +414,10 @@ function lcsDiff(oldLines, newLines) {
     }
   }
 
-  /** @type {{ type: 'equal'|'add'|'del', text: string }[]} */
+  /**
+   * Trace the common subsequence through the table.
+   * @type {{ type: 'equal'|'add'|'del', text: string }[]} - Ordered edits between the two line arrays.
+   */
   const ops = [];
   let row = 0;
   let column = 0;
@@ -461,9 +469,15 @@ function buildHunks(ops, context) {
     for (let cursor = from; cursor <= to; cursor += 1) keep[cursor] = true;
   });
 
-  /** @type {{ lines: any[], oldBefore: number, newBefore: number }[]} */
+  /**
+   * Group adjacent changes and their context.
+   * @type {{ lines: any[], oldBefore: number, newBefore: number }[]} - Diff hunks with original and target offsets.
+   */
   const hunks = [];
-  /** @type {{ lines: any[], oldBefore: number, newBefore: number } | null} */
+  /**
+   * Accumulate lines until the next gap in context.
+   * @type {{ lines: any[], oldBefore: number, newBefore: number } | null} - Open hunk or null between groups.
+   */
   let current = null;
   // How many old/new lines were emitted before the current position. A hunk
   // with no old lines (a pure insertion) records the line *before* the

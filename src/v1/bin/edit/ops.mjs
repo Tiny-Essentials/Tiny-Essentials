@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Apply individual edits or ordered batches to source text.
+ *
  * @fileoverview Pure editing operations used by `tiny-edit`.
  *
  * Every function takes a source string and returns a new source string. Nothing

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Dispatch commands and coordinate file access, validation and reporting.
+ *
  * @fileoverview Implementation of the `tiny-edit` commands.
  *
  * The module is a thin layer on top of `ops.mjs`: it parses the arguments,
@@ -27,6 +29,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 
+import { collectionCommand } from './collections.mjs';
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
 import { normalizeEncoding, readSource, writeFileAtomic } from './io.mjs';
 import {
@@ -132,6 +135,11 @@ const KNOWN_FLAGS = new Set([
   '--ignore-file',
   '--validate',
   '--validate-timeout',
+  '--comments',
+  '--tasks',
+  '--title',
+  '--description',
+  '--author',
   '--history',
   '--history-note',
   '--limit',
@@ -255,6 +263,9 @@ function dispatch(command, context) {
       return applyCommand(context);
     case 'bulk':
       return bulkCommand(context);
+    case 'comments':
+    case 'tasks':
+      return collectionCommand(context, configFor(context)[command], guard(context, undefined));
     case 'history':
       return historyCommand(context);
     case 'search':
@@ -1174,7 +1185,10 @@ function bulkCommand(context) {
   const check = has(context.args, '--check');
   const encoding = value(context.args, '--encoding');
   const { style } = context;
-  /** @type {Map<string, { file: string, absolute: string, existed: boolean, before: string, after: string }>} */
+  /**
+   * Group bulk edits by absolute path.
+   * @type {Map<string, { file: string, absolute: string, existed: boolean, before: string, after: string }>} - Original and proposed contents for each file.
+   */
   const byPath = new Map();
 
   // Phase 1: compute everything. A single failure aborts before any write.
@@ -1289,7 +1303,10 @@ function searchCommand(context) {
   const context_ = parseContext(value(context.args, '--context'), 0);
   const files = collectFiles(context);
   const matches = [];
-  /** @type {Map<string, string[]>} */
+  /**
+   * Reuse file contents when printing search context.
+   * @type {Map<string, string[]>} - Lines indexed by file path.
+   */
   const cache = new Map();
 
   for (const file of files) {
@@ -1398,7 +1415,10 @@ function replaceAllCommand(context) {
   let touched = 0;
   let total = 0;
 
-  /** @type {Array<{ file: string, before: string, after: string, replacements: number }>} */
+  /**
+   * Stage replacements before writing files.
+   * @type {Array<{ file: string, before: string, after: string, replacements: number }>} - Changed files with replacement counts and both versions.
+   */
   const pending = [];
   for (const file of files) {
     const source = readFileSync(file, { encoding: normalizeEncoding(encoding) });
@@ -1749,7 +1769,10 @@ function resolveIgnore(context) {
  */
 function walk(
   dir,
-  ignore = /** @type {(path: string, isDirectory?: boolean) => boolean} */ (() => false),
+  ignore = /**
+   * Allow traversal when no ignore rules apply.
+   * @type {(path: string, isDirectory?: boolean) => boolean} - Default matcher that excludes nothing.
+   */ (() => false),
   out = [],
 ) {
   let entries;
@@ -1820,6 +1843,10 @@ Edit one file:
   apply <file> --ops <file.json>          Apply a JSON list of operations.
 
 Multiple files:
+  comments [list|show <id>|add <text>|edit <id> <text>|delete <id>]
+  tasks [list|show <id>|create|delete <id>]
+  tasks add <id> <text> | tasks edit <id> <item> <text>
+  tasks done|undone|remove <id> <item>
   history [list|show|diff] [id] [--history <dir>] [--limit <n>]
   search <glob...> --pattern <p> [--context <n>] [--files-with-matches] [--json]
   replace-all <glob...> --pattern <p> --replacement <r> [--dry-run]
@@ -1842,6 +1869,11 @@ Common options:
   --allow <glob>        Re-enable a path the sandbox would reject. Repeatable.
   --deny <glob>         Block a path the sandbox would accept. Repeatable.
   --no-sandbox          Disable the sandbox.
+  --comments <dir>      Comment folder (default .tiny-edit-comments).
+  --tasks <dir>         Task list folder (default .tiny-edit-tasks).
+  --title <title>       Required for tasks create.
+  --description <text>  Optional description for tasks create.
+  --author <name>       Author for comments add and tasks create.
   --history <dir>       Append every edit to this folder as JSON (audit log).
   --history-note <t>    Note stored with the history entry.
   --file <path>         history: only entries whose path contains this.

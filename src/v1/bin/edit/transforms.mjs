@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Apply reusable formatting operations to source text.
+ *
  * @fileoverview Named text transforms used by `tiny-edit transform`.
  *
  * A transform is a pure `(source, argument) => string` function. The name is the
@@ -18,7 +20,8 @@
 import { detectEol, hasTrailingNewline, joinLines, splitLines } from './text.mjs';
 
 /**
- * @typedef {(source: string, argument?: string) => string} Transform
+ * Signature shared by named text transformations.
+ * @typedef {(source: string, argument?: string) => string} Transform - Maps source text and an optional argument to the resulting text.
  */
 
 /**
@@ -144,7 +147,10 @@ function trimBlankLines(source) {
  * @type {Transform} - Type of the `formatJson` function.
  */
 function formatJson(source, argument) {
-  /** @type {string | number} */
+  /**
+   * Choose the indentation for JSON output.
+   * @type {string | number} - Space count or a tab character.
+   */
   let size = 2;
   if (argument === 'tab') {
     size = '\t';
@@ -176,7 +182,15 @@ function sortJson(source) {
     return Object.fromEntries(
       Object.keys(value)
         .sort((a, b) => a.localeCompare(b))
-        .map((key) => [key, sort(/** @type {any} */ (value)[key])]),
+        .map((key) => [
+          key,
+          sort(
+            /**
+             * Look up the current JSON property.
+             * @type {any} - Object indexed by the sorted key.
+             */ (value)[key],
+          ),
+        ]),
     );
   };
 
@@ -206,7 +220,7 @@ function stripNewline(source) {
 /**
  * Every transform, indexed by the name accepted by `--op`.
  *
- * @type {Record<string, Transform>}
+ * @type {Record<string, Transform>} - Map from operation names to transform functions.
  * @since — v1.30.8
  */
 export const TRANSFORMS = Object.freeze({

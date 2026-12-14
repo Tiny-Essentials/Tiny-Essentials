@@ -8,7 +8,7 @@ import checkExports from '../../dist/v1/bin/checkExports.mjs';
 import syncExports from '../../dist/v1/bin/syncExports.mjs';
 import checkSince from '../../dist/v1/bin/checkSince.mjs';
 import removeSince from '../../dist/v1/bin/removeSince.mjs';
-import edit from '../../dist/v1/bin/edit/index.mjs';
+import edit, { comments, tasks } from '../../dist/v1/bin/edit/index.mjs';
 import traceUsage from '../../dist/v1/bin/traceUsage/index.mjs';
 import verifyHash from '../../dist/v1/bin/verifyHash.mjs';
 import fork from '../../dist/v1/bin/fork.mjs';
@@ -143,6 +143,48 @@ export default async function runTests() {
       1,
       'detects change',
     );
+
+    section('tiny-edit comments and tasks', '📝');
+    const dir = join(cwd, 'records');
+    const optionsForRecords = { dir, author: 'Ana', write: true };
+    const notes = comments(optionsForRecords);
+    const lists = tasks(optionsForRecords);
+    comments({ dir }).add('Preview');
+    tasks({ dir }).create('Preview');
+    t.ok(!existsSync(dir), 'previews create no files');
+    const note = notes.add('Review');
+    t.equal(notes.edit(note.id, 'Reviewed').author, 'Ana', 'editing preserves attribution');
+    comments({ dir }).delete(note.id);
+    t.equal(notes.show(note.id).text, 'Reviewed', 'preview preserves comment');
+    const list = lists.create('Release', 'QA');
+    t.equal(lists.list().length, 1, 'list ignores comments in the same directory');
+    const item = lists.add(list.id, 'Build').items[0];
+    t.ok(tasks({ dir }).done(list.id, item.id).items[0].done, 'preview returns updated item');
+    t.ok(!lists.show(list.id).items[0].done, 'preview leaves saved item unchecked');
+    const taskOutput = execFileSync(
+      process.execPath,
+      [
+        fileURLToPath(new URL('dist/v1/bin/edit.mjs', root)),
+        'tasks',
+        'done',
+        list.id,
+        item.id,
+        '--tasks',
+        dir,
+        '--quiet',
+        '--json',
+      ],
+      { cwd, encoding: 'utf8' },
+    );
+    t.ok(JSON.parse(taskOutput).record.items[0].done, 'CLI reads lists created by the API');
+    t.ok(lists.edit(list.id, item.id, 'Rebuild').items[0].done, 'API sees CLI changes');
+    t.ok(!lists.undone(list.id, item.id).items[0].done, 'API reopens item');
+    t.equal(lists.remove(list.id, item.id).items.length, 0, 'API removes item');
+    lists.delete(list.id);
+    t.equal(lists.list().length, 0, 'API deletes list');
+    t.equal(notes.list().length, 1, 'list deletion preserves comments');
+    notes.delete(note.id);
+    t.equal(notes.list().length, 0, 'API deletes comment');
 
     const outDir = join(cwd, 'vendor');
     const targets = ['v1/basics/objChecker'];

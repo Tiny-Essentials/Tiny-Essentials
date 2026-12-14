@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Read text with the selected encoding and replace files atomically.
+ *
  * @fileoverview File system access for `tiny-edit`.
  *
  * Every write goes through {@link writeFileAtomic}, so an interrupted command
@@ -53,7 +55,12 @@ export function normalizeEncoding(encoding = 'utf8') {
     );
   }
 
-  return /** @type {BufferEncoding} */ (normalized);
+  return (
+    /**
+     * Return the validated encoding.
+     * @type {BufferEncoding} - Node encoding name from the alias table.
+     */ (normalized)
+  );
 }
 
 /**

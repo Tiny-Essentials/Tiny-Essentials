@@ -110,13 +110,19 @@ const CLI_METADATA = {
     ],
   },
   'tiny-edit': {
-    summary: 'Inspect files, preview edits with `--dry-run`, then apply and verify changes.',
+    summary: 'Inspect files, preview edits with `--dry-run`, and manage comments and task lists.',
     usage: 'npx tiny-edit <command> [arguments] [options]',
     description:
       'Check existing changes and project configuration. Read the target with `view`. ' +
       'Preview a unique text replacement with `--literal --expect 1 --dry-run --diff`. ' +
       'Review every hunk, then remove `--dry-run` and apply once. Read back the file, ' +
-      'inspect the resulting diff and run relevant tests.',
+      'inspect the resulting diff and run relevant tests. ' +
+      'For comments and task lists, set `comments` and `tasks` in `.tiny-edit.json` or pass ' +
+      '`--comments <dir>` and `--tasks <dir>`. Use full IDs from saved records. ' +
+      'Preview deletions with `--dry-run`. Use `tasks remove <list> <item>` for one item ' +
+      'and `tasks delete <list>` for the entire file. Verify with `show` or `list`. ' +
+      'In JavaScript, import `comments` and `tasks` from `tiny-essentials/bin/edit`. ' +
+      'Both factories preview mutations unless passed `{ write: true }`.',
     audience:
       'For agents, check replacement totals even on success with `replace-all`. ' +
       'Use `--dry-run` for `copy`, `move` and `remove`. These commands can write with `--check`.',
@@ -125,6 +131,14 @@ const CLI_METADATA = {
       {
         comment: 'Read the target with line numbers',
         command: 'npx tiny-edit view src/app.mjs --range 1:40 --json',
+      },
+      {
+        comment: 'List project comments with their IDs',
+        command: 'npx tiny-edit comments list --json',
+      },
+      {
+        comment: 'Read task lists and their item IDs',
+        command: 'npx tiny-edit tasks list --json',
       },
       {
         comment: 'Preview exactly one substitution',

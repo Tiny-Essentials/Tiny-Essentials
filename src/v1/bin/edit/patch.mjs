@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Parse patch hunks and match them against the original lines.
+ *
  * @fileoverview Applies a unified diff to a source string.
  *
  * The parser understands the format `git diff` and `diff -u` produce, which is
@@ -31,14 +33,15 @@ import { detectEol, hasTrailingNewline, joinLines, splitLines } from './text.mjs
 const FUZZ = 200;
 
 /**
- * @typedef {Object} Hunk
- * @property {number} oldStart
- * @property {number} oldCount
- * @property {number} newStart
- * @property {number} newCount
+ * One contiguous change in a unified diff.
+ * @typedef {Object} Hunk - Source and target ranges with their prefixed lines.
+ * @property {number} oldStart - First line in the original range.
+ * @property {number} oldCount - Number of original lines covered.
+ * @property {number} newStart - First line in the updated range.
+ * @property {number} newCount - Number of updated lines covered.
  * @property {string[]} lines Raw lines, prefix included.
- * @property {boolean} [oldNoNewline]
- * @property {boolean} [newNoNewline]
+ * @property {boolean} [oldNoNewline] - Original file ends without a newline.
+ * @property {boolean} [newNoNewline] - Updated file ends without a newline.
  */
 
 /**
@@ -49,9 +52,15 @@ const FUZZ = 200;
  * @since — v1.30.8
  */
 export function parsePatch(diff) {
-  /** @type {Hunk[]} */
+  /**
+   * Collect parsed changes in patch order.
+   * @type {Hunk[]} - Hunks from the current diff.
+   */
   const hunks = [];
-  /** @type {Hunk | null} */
+  /**
+   * Track the hunk receiving new lines.
+   * @type {Hunk | null} - Open hunk or null before its header.
+   */
   let current = null;
   // How many old/new lines the open hunk still expects. The header declares
   // them, so the hunk is over as soon as both reach zero. Without this a
@@ -59,7 +68,10 @@ export function parsePatch(diff) {
   // ...) was mistaken for a `---` file header and silently dropped.
   let oldLeft = 0;
   let newLeft = 0;
-  /** @type {' '|'+'|'-'|null} */
+  /**
+   * Remember which side a newline marker affects.
+   * @type {' '|'+'|'-'|null} - Previous line prefix, or null before any lines.
+   */
   let lastMarker = null;
 
   for (const rawLine of diff.split('\n')) {
@@ -145,7 +157,14 @@ export function parsePatch(diff) {
 function body(hunk) {
   return hunk.lines
     .filter((line) => line !== '' && !line.startsWith('\\'))
-    .map((line) => ({ type: /** @type {' '|'+'|'-'} */ (line[0]), text: line.slice(1) }));
+    .map((line) => ({
+      type:
+        /**
+         * Separate the prefix from the line body.
+         * @type {' '|'+'|'-'} - Context, addition or removal marker.
+         */ (line[0]),
+      text: line.slice(1),
+    }));
 }
 
 /**

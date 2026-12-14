@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Run a configured command to check edited files.
+ *
  * @fileoverview Optional validator hook for `tiny-edit`.
  *
  * When `--validate <command>` is given, the command runs after the new content

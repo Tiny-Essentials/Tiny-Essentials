@@ -4,6 +4,8 @@
 > Commands print a beta notice to stderr unless you pass `--quiet`.
 
 `tiny-edit` inspects files, previews text edits and applies changes from the command line.
+It also records [edit history](#edit-history-audit-log) and manages local
+[comments and task lists](#comments-and-task-lists).
 Use `tiny-edit` on PATH or `npx tiny-edit` with Tiny Essentials installed locally.
 From the root of the Tiny Essentials repository, use `npm run edit -- <command> ...`.
 For JSON, use
@@ -26,6 +28,43 @@ This helper does not load CLI configuration, sandbox rules, validators or histor
 For custom workflows import `createSandbox`, `readConfig`, `applyOperations`, `applyPatch`,
 `applyTransform`, `unifiedDiff`, `runValidator` or `readHistory`.
 
+### Comments and task lists in JavaScript
+
+```js
+import { comments, tasks } from 'tiny-essentials/bin/edit';
+
+const notes = comments({ dir: '.tiny-edit-comments', author: 'Ana', write: true });
+const note = notes.add('Review the release notes');
+notes.edit(note.id, 'Release notes reviewed');
+
+const lists = tasks({ dir: '.tiny-edit-tasks', author: 'Ana', write: true });
+const list = lists.create('Release', 'Before publishing');
+const item = lists.add(list.id, 'Run tests').items[0];
+lists.done(list.id, item.id);
+console.log(lists.show(list.id));
+```
+
+Both factories accept optional `{ dir, author, write, guard }` settings. They use the
+[CLI folder and author defaults](#comments-and-task-lists). Pass a directory explicitly
+to match a configured CLI folder. Use `readConfig()?.config.tasks` or
+`readConfig()?.config.comments` for `dir` to load a project setting. Pass a
+`createSandbox(...)` function as `guard` to enforce path rules.
+
+Each call reads from disk. **Writes require `write: true`** on the factory. A preview
+returns the proposed record without saving it, so subsequent calls cannot use IDs
+created by a preview. Methods are synchronous and throw on invalid IDs or missing records.
+
+| Available on | Methods                                                                  |
+| :----------- | :----------------------------------------------------------------------- |
+| Both         | `list()`, `show(id)`, `delete(id)`                                       |
+| Comments     | `add(text)`, `edit(id, text)`                                            |
+| Task lists   | `create(title, description?)`, `add(id, text)`, `edit(id, itemId, text)` |
+| Task items   | `done(id, itemId)`, `undone(id, itemId)`, `remove(id, itemId)`           |
+
+`list()` returns an array. Other methods return a comment or a complete task list,
+including the removed record for `delete(id)`. The module exports the types
+`CollectionOptions`, `Comment`, `TaskList` and `TaskItem`.
+
 ## Workflow for AI agents
 
 1. **Establish scope.** Check the working directory, project instructions, existing edits
@@ -44,6 +83,19 @@ For custom workflows import `createSandbox`, `readConfig`, `applyOperations`, `a
 5. **Verify the result.** Read back the affected lines, compare against the initial
    changes and run relevant tests. Report the files changed and any checks that failed
    or could not run. Preserve unrelated changes and backups.
+
+### Working with comments and tasks
+
+1. Check the current folder and the `comments` or `tasks` setting. Keep any directory
+   override on every command. Start with `comments list --json` or `tasks list --json`.
+2. Select a record by its full ID. Use `tasks show <list> --json` to check the item ID,
+   text and completion state. Titles and item positions can change.
+3. Preview the intended action with `--dry-run --json`. Check the returned `record`.
+   For deletion this is the record being removed. For creation or addition the preview
+   generates temporary IDs. Take the permanent IDs from the actual write.
+4. Apply once. Verify with `show` or, after deleting a record, with `list`. On exit 2,
+   inspect stderr before retrying. The [command examples](#comments-and-task-lists)
+   cover individual items and whole lists.
 
 ### Example for an existing file
 
@@ -186,6 +238,8 @@ root.
   "validate": "npx tsc --noEmit",
   "validateTimeout": 300000,
   "history": ".tiny-edit-history",
+  "comments": ".tiny-edit-comments",
+  "tasks": ".tiny-edit-tasks",
   "sandbox": {
     "root": ".",
     "allow": ["../shared/**"],
@@ -198,6 +252,8 @@ root.
 | :---------------- | :--------- | :------------------- |
 | `validate`        | `string`   | `--validate`         |
 | `validateTimeout` | `number`   | `--validate-timeout` |
+| `comments`        | `string`   | `--comments`         |
+| `tasks`           | `string`   | `--tasks`            |
 | `history`         | `string`   | `--history`          |
 | `sandbox.root`    | `string`   | `--root`             |
 | `sandbox.allow`   | `string[]` | `--allow`            |
@@ -285,6 +341,49 @@ backup and history locations separately. Validators can run shell commands.
 | `bulk`                                                                        | every file in the plan         |
 
 ---
+
+## Comments and task lists
+
+Use `comments` for project notes and `tasks` for checklists. Each command accepts a
+directory flag that overrides the matching key in `.tiny-edit.json`. Relative paths
+start at the working directory, as with `--history`. The defaults are
+`.tiny-edit-comments` and `.tiny-edit-tasks`. The first write creates the folder.
+
+```bash
+tiny-edit comments add "Check the migration" --author Ana
+tiny-edit comments list
+tiny-edit comments show "$comment"
+tiny-edit comments edit "$comment" "Migration verified"
+tiny-edit comments delete "$comment" --dry-run
+```
+
+Use the full IDs printed by the commands for `$comment`, `$list` and `$item`.
+Each comment and each list has its own JSON file, with an ID, author and ISO
+creation time (`createdAt`). The author defaults to `USER`, then `USERNAME`, then
+`anonymous`. A list requires a title and defaults to an empty description.
+
+```bash
+tiny-edit tasks create --title "Release" --description "Before publishing" --author Ana
+tiny-edit tasks list
+tiny-edit tasks add "$list" "Run tests"
+tiny-edit tasks show "$list"
+tiny-edit tasks edit "$list" "$item" "Run all tests"
+tiny-edit tasks done "$list" "$item"
+tiny-edit tasks undone "$list" "$item"
+tiny-edit tasks remove "$list" "$item"
+tiny-edit tasks delete "$list"
+```
+
+Items start unchecked. Editing text preserves the item ID and completion state.
+`remove` deletes one item. `delete` deletes the entire file, including all items.
+Use `--dry-run` to preview either operation. The sandbox applies to both folders and their files.
+These commands skip text validators, backups and edit history. Deleting a record
+cannot be undone through `history`. For a valid mutation, `--check` skips the write
+and exits with code 1 even if the requested state already matches.
+
+With `--json`, the default action (`list`) returns an array ordered newest first,
+`show` returns one record, and mutations return `{ action, dryRun, check, record }`.
+Read `record.id` after creation and `record.items` after adding an item.
 
 ## Edit history (audit log)
 
@@ -672,6 +771,11 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 | `--validate <cmd>`        | Run this command after writing. Non zero rolls back.                           |
 | `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.                           |
 | `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.                            |
+| `--comments <dir>`        | Override the comment folder for this invocation.                               |
+| `--tasks <dir>`           | Override the task list folder for this invocation.                             |
+| `--title <text>`          | Required title for `tasks create`.                                             |
+| `--description <text>`    | Optional description for `tasks create`.                                       |
+| `--author <name>`         | Author for `comments add` or `tasks create`.                                   |
 | `--history <dir>`         | Record text edits as JSON.                                                     |
 | `--history-note <t>`      | Note stored with the history entry.                                            |
 | `--limit <n>`             | `history` only: how many entries to print.                                     |
@@ -686,7 +790,7 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 | `--encoding <name>`       | File encoding. Default: `utf8`.                                                |
 | `--eol <lf\|crlf>`        | Rewrite the end of line.                                                       |
 | `--ensure-newline`        | Ensure the file ends with a newline.                                           |
-| `--check`                 | Preview text edits only. Unsafe as a preview for `copy`, `move` or `remove`.   |
+| `--check`                 | Preview text, comment or task changes. Unsafe for `copy`, `move` or `remove`.  |
 | `--diff`                  | Show a unified diff for single-file text edits and `replace-all` in text mode. |
 | `--force`                 | `create` overwrites an existing file.                                          |
 | `--no-clobber`            | `write`/`copy`/`move` refuse an existing target.                               |

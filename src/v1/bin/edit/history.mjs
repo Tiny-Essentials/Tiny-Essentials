@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Record and query individual text edits as JSON files.
+ *
  * @fileoverview Append only edit history for `tiny-edit`.
  *
  * The history is a folder of JSON files, one per edit, named so that a plain

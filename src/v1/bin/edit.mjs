@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Launch the file editor and return its exit status to the shell.
+ *
  * @fileoverview Entry point of `tiny-edit`, the file editing tool.
  *
  * The implementation lives in `src/v1/bin/edit/`, one file per responsibility:
@@ -9,6 +11,7 @@
  * - `text.mjs` — pure text helpers (ranges, globs, unified diff).
  * - `io.mjs` — atomic reads and writes.
  * - `ops.mjs` — the pure editing operations.
+ * - `collections.mjs` — comment and checklist operations.
  * - `cli.mjs` — the commands themselves.
  *
  * Usage:

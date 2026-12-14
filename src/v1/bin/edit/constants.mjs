@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Define command names, exit codes and limits.
+ *
  * @fileoverview Constants shared by the `tiny-edit` binary.
  *
  * This module is internal: it is not listed in `package.json#exports` and it is
@@ -62,6 +64,8 @@ export const COMMANDS = Object.freeze([
   'replace-block',
   'transform',
   'apply',
+  'comments',
+  'tasks',
   'search',
   'replace-all',
 ]);

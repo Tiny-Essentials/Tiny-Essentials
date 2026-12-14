@@ -415,6 +415,77 @@ const testEdit = async () => {
     );
     t.equal(fromConfig.code, 2, '.tiny-edit.json configures the validator');
 
+    section('edit - comments and task lists', '📝');
+    const workspace = createProject({
+      '.tiny-edit.json': JSON.stringify({ comments: 'notes', tasks: 'lists' }),
+    });
+    dirs.push(workspace);
+    const collection = async (...args) => {
+      const result = await run([...args, '--json'], workspace);
+      t.equal(result.code, 0, args.join(' ') + result.stderr);
+      return JSON.parse(result.stdout);
+    };
+    await collection('comments', 'add', 'Preview', '--dry-run');
+    t.equal(existsSync(join(workspace, 'notes')), false, 'preview creates no directory');
+    const note = (await collection('comments', 'add', 'Review', '--author', 'Ana')).record;
+    t.equal((await collection('comments'))[0].author, 'Ana', 'comment has an author');
+    await collection('comments', 'edit', note.id, 'Reviewed');
+    t.equal((await collection('comments', 'show', note.id)).text, 'Reviewed', 'updated comment');
+    await collection('comments', 'delete', note.id);
+    t.equal((await collection('comments')).length, 0, 'comment removed');
+
+    const list = (
+      await collection(
+        'tasks',
+        'create',
+        '--title',
+        'Release',
+        '--description',
+        'QA',
+        '--author',
+        'Ana',
+      )
+    ).record;
+    t.equal(list.author, 'Ana', 'list author');
+    t.equal(list.description, 'QA', 'list description');
+    t.equal(new Date(list.createdAt).toISOString(), list.createdAt, 'ISO creation date');
+    await collection('tasks', 'create', '--title', 'Other');
+    t.equal(readdirSync(join(workspace, 'lists')).length, 2, 'one file per list');
+    t.equal(
+      (await collection('tasks', '--tasks', 'elsewhere')).length,
+      0,
+      'flag overrides configuration',
+    );
+    const item = (await collection('tasks', 'add', list.id, 'Build')).record.items[0];
+    await collection('tasks', 'add', list.id, 'Publish');
+    await collection('tasks', 'done', list.id, item.id);
+    await collection('tasks', 'edit', list.id, item.id, 'Rebuild');
+    const updated = (await collection('tasks', 'show', list.id)).items[0];
+    t.equal(updated.text, 'Rebuild', 'edited item');
+    t.equal(updated.done, true, 'editing preserves completion');
+    t.equal(
+      (await collection('tasks', 'undone', list.id, item.id)).record.items[0].done,
+      false,
+      'reopen item',
+    );
+    await collection('tasks', 'remove', list.id, item.id);
+    t.equal(
+      (await collection('tasks', 'show', list.id)).items[0].text,
+      'Publish',
+      'other item retained',
+    );
+    t.equal(
+      (await run(['tasks', 'delete', list.id, item.id], workspace)).code,
+      2,
+      'reject ambiguous deletion',
+    );
+    t.equal((await run(['tasks', 'delete', '../other'], workspace)).code, 2, 'reject path as ID');
+    await collection('tasks', 'delete', list.id, '--dry-run');
+    t.equal((await collection('tasks')).length, 2, 'preview preserves both lists');
+    await collection('tasks', 'delete', list.id);
+    t.equal((await collection('tasks'))[0].title, 'Other', 'other list retained');
+    t.equal(readdirSync(join(workspace, 'lists')).length, 1, 'deleted file removed');
+
     section('edit - history', '📚');
     const history = createProject({ 'app.js': 'alpha\nbeta\n' });
     dirs.push(history);

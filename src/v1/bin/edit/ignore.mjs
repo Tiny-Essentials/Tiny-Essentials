@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Find ignore files and match directory entries against their rules.
+ *
  * @fileoverview `.gitignore` support for `tiny-edit`.
  *
  * The commands that walk a tree (`search`, `replace-all`, `bulk`) must skip the
@@ -23,7 +25,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
  * `.git` is not part of the working tree, so git itself never lists it and no
  * `.gitignore` can un-ignore it.
  *
- * @type {ReadonlySet<string>}
+ * @type {ReadonlySet<string>} - Directory names excluded from every traversal.
  * @since — v1.30.8
  */
 export const ALWAYS_SKIP = Object.freeze(new Set(['.git']));
