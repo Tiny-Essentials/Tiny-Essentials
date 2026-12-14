@@ -436,7 +436,7 @@ function markdownRanges(text, spec, tokens, code, rules, paired) {
 
 /**
  * Classify regular expression matches and measure their coverage.
- * @since — v1.30.10
+ * @since — v1.30.11
  */
 class TinyProcessTextFilter {
   /** @type {RegisteredRule[]} */
@@ -456,7 +456,7 @@ class TinyProcessTextFilter {
   /**
    * Return a copy of the active processing rules and category overrides.
    * @returns {ProcessingRules} Instance settings.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   get rules() {
     return resolveRules({}, this.#rules);
@@ -465,7 +465,7 @@ class TinyProcessTextFilter {
   /**
    * Return a detached snapshot of registered filters in registration order.
    * @returns {RegisteredRule[]} Cloned patterns, template options and category settings.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   get filters() {
     return this.#filters.map((rule) => {
@@ -484,7 +484,7 @@ class TinyProcessTextFilter {
    * @param {boolean} [includeTags=false] Count and return the entire match as text.
    * @param {RegistrationOptions} [options] Priority and nesting controls.
    * @returns {this} This filter for chaining.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   register(id, patterns, includeTags = false, options = {}) {
     if (
@@ -522,7 +522,7 @@ class TinyProcessTextFilter {
    * Forget all expressions registered under one category.
    * @param {string} id Category name.
    * @returns {boolean} Whether the category existed.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   unregister(id) {
     const size = this.#filters.length;
@@ -532,7 +532,7 @@ class TinyProcessTextFilter {
 
   /**
    * Remove all registered categories.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   clear() {
     this.#filters.length = 0;
@@ -543,7 +543,7 @@ class TinyProcessTextFilter {
    * @param {string} tag Element name without brackets.
    * @param {boolean} [standalone=false] Match opening tags alone. Void tags always stand alone.
    * @returns {RegExp} Case-insensitive element pattern.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   static htmlTag(tag, standalone = false) {
     if (
@@ -572,7 +572,7 @@ class TinyProcessTextFilter {
    * @param {string} [close] Closing marker. Defaults to the opening marker.
    * @param {MarkdownOptions} [options] Controls used when registered.
    * @returns {RegExp} Literal pattern with a content capture.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   static markdown(open, close = open, options = {}) {
     if (!isValidObj(options)) throw new TypeError('Expected Markdown options.');
@@ -612,7 +612,7 @@ class TinyProcessTextFilter {
    * @param {string} text Source text.
    * @param {ProcessingOptions} [options] Rule overrides for this call only.
    * @returns {TextFilterResult} Counts, ranges and groups.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   process(text, options) {
     return this.#process(
@@ -625,7 +625,7 @@ class TinyProcessTextFilter {
    * @param {string} text Source text.
    * @param {ProcessingRules} rules Effective settings for this input.
    * @returns {TextFilterResult} Counts, ranges and groups.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   #process(text, rules) {
     if (typeof text !== 'string') throw new TypeError('Expected a string.');
@@ -785,7 +785,7 @@ class TinyProcessTextFilter {
    * @param {ProcessingOptions} [options] Overrides shared by every input in this batch.
    * @returns {TextFilterResult & {totalSegments: number, totalTagCharacters: number, results: TextFilterResult[]}}
    * Combined counts and groups, offsets relative to the joined source, and individual results.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   processMany(texts, options) {
     const rules = options === undefined ? this.#rules : resolveRules(options, this.#rules);
@@ -833,7 +833,7 @@ class TinyProcessTextFilter {
    * @param {TextFilterResult} result Output of process().
    * @param {'rawText'|'text'} [field='rawText'] Original source or counted content.
    * @returns {string} Reconstructed string.
-   * @since — v1.30.10
+   * @since — v1.30.11
    */
   unprocess(result, field = 'rawText') {
     if (field !== 'rawText' && field !== 'text') {
