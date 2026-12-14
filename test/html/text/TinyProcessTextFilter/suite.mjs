@@ -246,4 +246,38 @@ export function testFilter(Filter, t) {
     2,
     'non-Unicode RegExp code units',
   );
+
+  const registry = new Filter();
+  t.deepEqual(registry.filters, [], 'new registries have no filters');
+  registry
+    .register('tag', /#(\w+)/i, true, { priority: 3 })
+    .register('markup', [Filter.htmlTag('b'), Filter.markdown('[', ']', { suffix: ['(', ')'] })]);
+  const snapshot = registry.filters;
+  t.deepEqual(
+    snapshot.map((item) => item.id),
+    ['tag', 'markup', 'markup'],
+    'registration order and repeated IDs',
+  );
+  const [tag, element, link] = snapshot;
+  t.ok(tag.pattern.ignoreCase && tag.includeTags && tag.priority === 3, 'registration flags');
+  snapshot.pop();
+  tag.id = 'edited';
+  tag.pattern.lastIndex = 5;
+  element.template.tag = 'i';
+  link.template.options.suffix[0] = '{';
+  const fresh = registry.filters;
+  t.equal(fresh.length, 3, 'array edits stay local');
+  t.equal(fresh[0].id, 'tag', 'entry edits stay local');
+  t.equal(fresh[0].pattern.lastIndex, 0, 'pattern state stays local');
+  t.equal(fresh[1].template.tag, 'b', 'HTML options stay local');
+  t.deepEqual(fresh[2].template.options.suffix, ['(', ')'], 'Markdown options stay local');
+  const restored = new Filter().register('copy', [element.pattern, link.pattern]);
+  const sample = '<b>A<b>B</b></b> [go](url)';
+  t.equal(
+    restored.unprocess(restored.process(sample), 'text'),
+    'AB go',
+    'cloned patterns retain scanning behavior',
+  );
+  registry.clear();
+  t.equal(fresh.length, 3, 'snapshot survives clear');
 }

@@ -78,6 +78,19 @@ template and registration options. Unknown switches and non-boolean values throw
 
 ## Categories
 
+Read `filter.filters` to inspect a deep copy of the registry in registration order.
+Each entry contains `id`, `pattern`, `includeTags`, `priority`, `nested` and `template`.
+An array of patterns produces one entry per expression. Disabled categories remain
+in the list. Editing the snapshot leaves the instance unchanged.
+
+```js
+const snapshot = filter.filters;
+const copy = new TinyProcessTextFilter();
+for (const { id, pattern, includeTags, priority, nested } of snapshot) {
+  copy.register(id, pattern, includeTags, { priority, nested });
+}
+```
+
 - `register(id, patterns, includeTags = false, options = {})` accepts a RegExp or a nonempty array of expressions and returns the instance. Registering the same ID again appends patterns. Use a nonblank string other than `unfiltered`.
 - `unregister(id)` removes all expressions for that ID and returns whether it existed.
 - `clear()` removes every category.
@@ -112,7 +125,7 @@ Adjacent fragments of the same category within a single outer match are combined
 ## Optional templates
 
 Pass the RegExp returned by each helper directly to `register()` on the same class.
-The registry associates the original object with its scanning rules. Cloning a pattern,
+The registry associates the original object with its scanning rules. The `filters` getter preserves this association. Manually cloning a pattern,
 serializing its source or using it directly with `exec()` gives only the basic regular
 expression. Calling a helper alone leaves the registry empty.
 

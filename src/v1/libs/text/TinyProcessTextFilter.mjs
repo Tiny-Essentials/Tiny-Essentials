@@ -463,6 +463,21 @@ class TinyProcessTextFilter {
   }
 
   /**
+   * Return a detached snapshot of registered filters in registration order.
+   * @returns {RegisteredRule[]} Cloned patterns, template options and category settings.
+   * @since — v1.30.10
+   */
+  get filters() {
+    return this.#filters.map((rule) => {
+      const copy = structuredClone(rule);
+      // WeakMap associations do not survive cloning. Keep the template private
+      // so editing the snapshot cannot change a subsequent registration.
+      if (rule.template) templates.set(copy.pattern, rule.template);
+      return copy;
+    });
+  }
+
+  /**
    * Append one or more expressions to a category in registration order.
    * @param {string} id Category name.
    * @param {RegExp|RegExp[]} patterns Expressions to scan across the source.
