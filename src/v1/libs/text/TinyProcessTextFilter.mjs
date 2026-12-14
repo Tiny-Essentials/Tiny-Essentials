@@ -24,7 +24,7 @@ import { isValidObj } from '../../basics/objChecker.mjs';
  * Classify regular expression matches and measure their coverage.
  * @since — v1.30.10
  */
-export default class TinyProcessTextFilter {
+class TinyProcessTextFilter {
   /** @type {Array<{id: string, pattern: RegExp, includeTags: boolean}>} */
   #filters = [];
 
@@ -241,3 +241,5 @@ export default class TinyProcessTextFilter {
     return result.vectorData.map((segment) => segment[field]).join('');
   }
 }
+
+export default TinyProcessTextFilter;

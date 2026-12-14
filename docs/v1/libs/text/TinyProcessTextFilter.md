@@ -1,6 +1,11 @@
 # TinyProcessTextFilter
 
-Each instance starts with no registered expressions. Register categories before scanning the full source string.
+TinyProcessTextFilter counts captured text by category in one string or a batch. Register regular expressions, use process() or processMany(), then call unprocess() to restore the original source or join the counted content.
+
+## Getting started
+
+Each instance starts empty. Register expressions in priority order before processing.
+The examples below share the same `filter` unless they create a separate instance.
 
 ```js
 import TinyProcessTextFilter from 'tiny-essentials/libs/text/TinyProcessTextFilter';
@@ -61,9 +66,24 @@ The third argument applies to that registration only. It includes markup in the 
 - `vectorData` lists segments in source order. Each segment includes `filterId`, `rawText` (the original match), `text` (the counted content), `characters` (code points in `text`) and `tagCharacters` (code points outside the capture). The UTF-16 offsets `start` and `end` satisfy `source.slice(start, end) === rawText`.
 - `separatedTexts` groups segments into `{ id, segments }` entries, including unused categories.
 
+Processing `**😀**` with the first example's filter gives the following segment.
+The emoji occupies two UTF-16 positions and counts as one code point.
+
+```json
+{
+  "rawText": "**😀**",
+  "text": "😀",
+  "characters": 1,
+  "tagCharacters": 4,
+  "filterId": "strong",
+  "start": 0,
+  "end": 6
+}
+```
+
 ## Reconstructing text
 
-Pass the result of `process()` to `unprocess()` to restore the original string.
+Pass the result of `process()` or `processMany()` to `unprocess()` to restore the original string.
 Select `'text'` to join the counted content instead. This preserves markup for
 registrations with `includeTags` enabled. Both modes read `vectorData` in order
 and work even after clearing the filters.
@@ -85,6 +105,16 @@ input boundaries. Markup is measured even when included in the counted text.
 Each entry in `results` retains its own offsets and can be passed directly to `unprocess()`.
 An empty array keeps zero counts for every category and returns an empty results list.
 
+| Batch field | Meaning |
+| --- | --- |
+| `totalCharacters` | Sum of counted code points across all inputs, including unmatched gaps |
+| `totalSegments` | Length of the combined `vectorData`, including separate unmatched runs |
+| `totalTagCharacters` | Sum of `tagCharacters`, including markup retained by `includeTags` |
+| `results` | One complete `process()` result per input, including empty strings |
+
+Use `results` to preserve input boundaries. Reconstructing the whole batch produces one string.
+When `includeTags` is enabled, adding the two character totals would count retained markup twice.
+
 ```js
 const batch = filter.processMany(['**Hello**', '', '#art']);
 console.log(batch.totalCharacters); // 8
@@ -105,4 +135,10 @@ Load `dist/v1/TinyProcessTextFilter.min.js` with a classic script tag to access
 `window.TinyProcessTextFilter`.
 
 Run `npm run dev` and open the [playground](http://localhost:3145/text/TinyProcessTextFilter/).
-Select **Load examples** to try HTML, Markdown and custom patterns. Edit the JSON to change categories or select **Clear categories** to reset the registry.
+Select **Load examples** to try HTML, Markdown and custom patterns. Each JSON rule specifies
+an `id` and one of `pattern` (with optional `flags`), `htmlTag` or `markdown` (with optional `close`).
+Set `includeTags` per rule. **Clear categories** resets the registry.
+
+The single-string panel compares the restored source with the input and displays the counted content.
+The batch panel accepts a JSON array of strings and shows combined totals, per-category counts,
+both reconstructed arrays and the full result. Both panels use the same rules.
