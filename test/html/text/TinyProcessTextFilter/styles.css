@@ -119,3 +119,41 @@ button:hover {
   margin-top: 0.4rem;
   font-size: 0.9rem;
 }
+.switch-grid:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.switch-grid label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: baseline;
+  font-weight: 400;
+  cursor: pointer;
+}
+.switch-grid input {
+  accent-color: #3049a0;
+}
+#categorySwitches {
+  border: 1px solid #bbc5db;
+  border-radius: 0.5rem;
+}
+.marathon {
+  margin-top: 1rem;
+}
+.marathon h2 {
+  margin: 0;
+}
+.marathon label {
+  display: block;
+  font-weight: 400;
+  margin: 0.5rem 0;
+}
+.marathon progress {
+  width: 100%;
+}
+.marathon button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

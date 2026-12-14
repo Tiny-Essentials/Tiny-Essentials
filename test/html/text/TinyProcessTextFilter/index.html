@@ -11,8 +11,9 @@
     <main>
       <h1>TinyProcessTextFilter</h1>
       <section class="checks">
-        <button id="runChecks">Run all checks</button>
+        <button id="runChecks">Run quick checks</button>
         <strong role="status" id="checkSummary"></strong>
+        <p id="domChecks"></p>
         <details>
           <summary>Explore test cases</summary>
           <p>
@@ -32,6 +33,23 @@
             </table>
           </div>
         </details>
+      </section>
+      <section class="checks marathon">
+        <h2>Capacity tests</h2>
+        <p>
+          Run the full suite, both matrices of 65,536 settings and 20,000 generated inputs in a
+          background worker. Your editor contents stay unchanged.
+        </p>
+        <label><input type="checkbox" id="bench" checked /> Include timing and load tests</label>
+        <label
+          ><input type="checkbox" id="bundles" /> Also check compiled ESM and Webpack (run
+          <code>npm run build</code> first)</label
+        >
+        <button id="runMarathon">Run marathon</button>
+        <button id="cancelMarathon" disabled>Cancel</button>
+        <p role="status" id="marathonStatus">Ready</p>
+        <progress hidden id="marathonProgress" aria-label="Current stage"></progress>
+        <pre hidden id="marathonLog"></pre>
       </section>
       <p>
         Start with an empty registry. The earliest match wins, with ties resolved by priority and
@@ -62,6 +80,22 @@ Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</te
         <code>ignoreCode</code>, <code>lineStart</code>, <code>lineEnd</code> and
         <code>suffix</code>.
       </p>
+      <details id="processing" class="checks" open>
+        <summary>Processing rules</summary>
+        <p>
+          Uncheck a rule or category to disable it for both editors. Loading an example restores its
+          settings.
+        </p>
+        <div class="switch-grid" id="switches"></div>
+        <fieldset id="categorySwitches" class="switch-grid">
+          <legend>Registered categories</legend>
+        </fieldset>
+        <button id="resetRules">Enable all</button>
+        <details>
+          <summary>Constructor options (JSON)</summary>
+          <pre id="settingsJson"></pre>
+        </details>
+      </details>
       <p role="alert" id="error"></p>
       <section id="results">
         <h2>Coverage</h2>

@@ -60,11 +60,63 @@ import { isValidObj } from '../../basics/objChecker.mjs';
 /** @type {WeakMap<RegExp, Template>} */
 const templates = new WeakMap();
 
+/** Processing switches. Omitted keys inherit the current settings. */
+const defaults = Object.freeze({
+  html: true,
+  markdown: true,
+  regexp: true,
+  htmlComments: true,
+  htmlRawText: true,
+  htmlVoidElements: true,
+  htmlSelfClosing: true,
+  htmlImplicitEnds: true,
+  markdownEscapes: true,
+  markdownExact: true,
+  markdownSkipHtml: true,
+  ignoreCode: true,
+  nested: true,
+  priority: true,
+  captures: true,
+  mergeNested: true,
+});
+
+/** @typedef {Record<keyof typeof defaults, boolean> & {categories: Record<string, boolean>}} ProcessingRules */
+/** @typedef {Partial<ProcessingRules>} ProcessingOptions */
+
+/**
+ * Resolve a detached configuration without changing other calls or instances.
+ * @param {ProcessingOptions} options Requested switches.
+ * @param {ProcessingRules} [base] Inherited switches.
+ * @returns {ProcessingRules} Effective settings.
+ */
+function resolveRules(options, base = { ...defaults, categories: {} }) {
+  if (!isValidObj(options)) throw new TypeError('Expected a processing options object.');
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'categories') {
+      if (
+        !isValidObj(value) ||
+        Object.values(value).some((enabled) => typeof enabled !== 'boolean')
+      ) {
+        throw new TypeError('Expected category IDs mapped to booleans.');
+      }
+    } else if (!Object.hasOwn(defaults, name) || typeof value !== 'boolean') {
+      throw new TypeError(`Invalid processing switch: ${name}`);
+    }
+  }
+  return { ...base, ...options, categories: { ...base.categories, ...options.categories } };
+}
+
 const voidElements = new Set(
   'area base br col embed hr img input link meta param source track wbr'.split(' '),
 );
+// In HTML a trailing slash does not close normal, non-void elements.
+const pairedHtml = new Set(
+  'a abbr address article aside audio b bdi bdo blockquote body button canvas caption cite code colgroup data datalist dd del details dfn dialog div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup html i iframe ins kbd label legend li main map mark menu meter nav noscript object ol optgroup option output p picture pre progress q rp rt ruby s samp script search section select slot small span strong style sub summary sup table tbody td template textarea tfoot th thead time title tr u ul var video'.split(
+    ' ',
+  ),
+);
 const paragraphBreaks = new Set(
-  'address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr main menu nav ol p pre search section table ul'.split(
+  'address article aside blockquote details div dl dt dd li fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr main menu nav ol p pre search section table td th tr ul'.split(
     ' ',
   ),
 );
@@ -90,23 +142,40 @@ const optionalEnds = new Map([
 /**
  * Skip quoted attribute values, comments and raw element bodies before pairing tags.
  * @param {string} text Original source.
- * @param {{start:number,end:number}[]} code Protected code ranges in mixed documents.
+ * @param {boolean} scanCode Protect Markdown code outside HTML tokens.
+ * @param {ProcessingRules} rules Effective settings.
  */
-function tokenizeHtml(text, code) {
-  let codeIndex = 0;
+function tokenizeHtml(text, scanCode, rules) {
+  const code = [];
   /** @type {HtmlToken[]} */
   const tokens = [];
   const tag = /<\/?([a-z][^\s/<>"']*)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/iy;
-  const starts = /<!--|<!\[CDATA\[|<\/?[a-z]/gi;
+  // A tag, comment or code span owns its contents until its closing boundary.
+  const starts = scanCode
+    ? /<!--|<!\[CDATA\[|<\/?[a-z]|`+|~{3,}/gi
+    : /<!--|<!\[CDATA\[|<\/?[a-z]/gi;
   let match;
   while ((match = starts.exec(text))) {
     const start = match.index;
-    while (code[codeIndex]?.end <= start) codeIndex++;
-    if (code[codeIndex]?.start <= start) {
-      starts.lastIndex = code[codeIndex].end;
+    if (match[0][0] !== '<') {
+      const marker = match[0];
+      if (escaped(text, start, '\\')) continue;
+      const fenced =
+        marker.length >= 3 &&
+        /^ {0,3}$/.test(text.slice(text.lastIndexOf('\n', start - 1) + 1, start));
+      if (!fenced && marker[0] !== '`') continue;
+      const close = fenced
+        ? new RegExp('^ {0,3}' + marker + '+[ \\t]*$', 'gm')
+        : new RegExp('(?<!`)' + marker + '(?!`)', 'g');
+      close.lastIndex = starts.lastIndex;
+      const end = close.exec(text);
+      if (!end && !fenced) continue;
+      starts.lastIndex = end ? close.lastIndex : text.length;
+      code.push({ start, end: starts.lastIndex, marker });
       continue;
     }
     if (match[0].startsWith('<!')) {
+      if (!rules.htmlComments) continue;
       const stop = match[0] === '<!--' ? '-->' : ']]>';
       const last = text.indexOf(stop, starts.lastIndex);
       starts.lastIndex = last < 0 ? text.length : last + stop.length;
@@ -118,10 +187,16 @@ function tokenizeHtml(text, code) {
     if (!token) continue;
     const name = token[1].toLowerCase();
     const closing = token[0].startsWith('</');
-    const standalone = voidElements.has(name) || token[0].endsWith('/>');
+    const standalone =
+      (rules.htmlVoidElements && voidElements.has(name)) ||
+      (rules.htmlSelfClosing &&
+        token[0].endsWith('/>') &&
+        !/\s[^\s=]+\s*=\s*[^\s"'<>]*\/>$/.test(token[0]) &&
+        !pairedHtml.has(name));
     tokens.push({ start, end: tag.lastIndex, name, closing, standalone });
     starts.lastIndex = tag.lastIndex;
     if (
+      rules.htmlRawText &&
       !closing &&
       !standalone &&
       /^(script|style|textarea|title|xmp|iframe|noembed|noframes)$/.test(name)
@@ -134,59 +209,73 @@ function tokenizeHtml(text, code) {
       starts.lastIndex = to;
     }
   }
-  return tokens;
+  return {
+    tokens: rules.htmlImplicitEnds ? closeOptionalElements(tokens, text.length) : tokens,
+    code,
+  };
 }
 
 /**
- * Pair matching names with a stack. Optional HTML end tags close at a sibling or parent boundary.
+ * Close optional children before a new sibling or an explicit parent end.
+ * Synthetic tokens are zero-width so original source positions never change.
  * @param {HtmlToken[]} tokens Source tokens.
  * @param {number} length Source length.
+ */
+function closeOptionalElements(tokens, length) {
+  /** @type {string[]} */
+  const stack = [];
+  /** @type {HtmlToken[]} */
+  const result = [];
+  /** @param {number} pos Position of the implied closing tag. */
+  function close(pos) {
+    const name = stack.pop();
+    if (name && (name === 'p' || optionalEnds.has(name))) {
+      result.push({ start: pos, end: pos, name, closing: true, standalone: false });
+    }
+  }
+  for (const token of tokens) {
+    const { name, start } = token;
+    if (name && token.closing) {
+      const index = stack.lastIndexOf(name);
+      if (index >= 0) {
+        while (stack.length > index + 1) close(start);
+        stack.pop();
+      }
+    } else if (name) {
+      while (stack.length) {
+        const top = stack[stack.length - 1];
+        if (!(top === 'p' ? paragraphBreaks.has(name) : optionalEnds.get(top)?.includes(name)))
+          break;
+        close(start);
+      }
+      if (!token.standalone) stack.push(name);
+    }
+    result.push(token);
+  }
+  while (stack.length) close(length);
+  return result;
+}
+
+/**
+ * @param {HtmlToken[]} tokens Source tokens.
  * @param {string} name Requested element.
  * @param {boolean} standalone Treat opening tags alone as matches.
  */
-function htmlRanges(tokens, length, name, standalone) {
+function htmlRanges(tokens, name, standalone) {
   /** @type {TemplateRange[]} */
   const ranges = [];
-  /** @type {Array<{token: HtmlToken, depth: number}>} */
+  /** @type {HtmlToken[]} */
   const stack = [];
-  const optional = name === 'p' || optionalEnds.has(name);
-  let depth = 0;
-  /**
-   * @param {number} to Content end.
-   * @param {number} end Match end.
-   */
-  function finish(to, end) {
-    const entry = stack.pop();
-    if (entry) ranges.push({ start: entry.token.start, from: entry.token.end, to, end });
-  }
   for (const token of tokens) {
-    if (!token.name) continue;
-    if (token.closing) {
-      if (token.name === name) finish(token.start, token.end);
-      else if (optional && stack.length && depth <= stack[stack.length - 1].depth) {
-        finish(token.start, token.start);
-        depth--;
-      }
-      depth = Math.max(0, depth - 1);
-      continue;
-    }
-    const top = stack[stack.length - 1];
-    if (
-      top &&
-      (name === 'p'
-        ? paragraphBreaks.has(token.name)
-        : depth <= top.depth && optionalEnds.get(name)?.includes(token.name))
-    ) {
-      finish(token.start, token.start);
-      depth = top.depth - 1;
-    }
-    if (!token.standalone) depth++;
     if (token.name !== name) continue;
-    if (standalone || token.standalone)
+    if (token.closing) {
+      const entry = stack.pop();
+      if (entry)
+        ranges.push({ start: entry.start, from: entry.end, to: token.start, end: token.end });
+    } else if (standalone || token.standalone) {
       ranges.push({ start: token.start, from: token.end, to: token.end, end: token.end });
-    else stack.push({ token, depth });
+    } else stack.push(token);
   }
-  if (optional) while (stack.length) finish(length, length);
   return ranges;
 }
 
@@ -203,30 +292,37 @@ function escaped(text, pos, escape) {
 }
 
 /**
- * Find code spans and fenced blocks once per input.
+ * Index balanced suffixes once. An unmatched outer pair does not invalidate inner pairs.
  * @param {string} text Source.
+ * @param {[string,string]} suffix Opening and closing strings.
+ * @param {string|false} escape Escape character.
  */
-function codeRanges(text) {
-  const ranges = [];
-  const runs = /`+|~{3,}/g;
-  let match;
-  while ((match = runs.exec(text))) {
-    if (escaped(text, match.index, '\\')) continue;
-    const marker = match[0];
-    const fenced =
-      marker.length >= 3 &&
-      /^ {0,3}$/.test(text.slice(text.lastIndexOf('\n', match.index - 1) + 1, match.index));
-    if (!fenced && marker[0] !== '`') continue;
-    const close = fenced
-      ? new RegExp('^ {0,3}' + marker + '+[ \\t]*$', 'gm')
-      : new RegExp('(?<!`)' + marker + '(?!`)', 'g');
-    close.lastIndex = runs.lastIndex;
-    const end = close.exec(text);
-    if (!end && !fenced) continue;
-    runs.lastIndex = end ? close.lastIndex : text.length;
-    ranges.push({ start: match.index, end: runs.lastIndex, marker });
+function suffixEnds(text, [left, right], escape) {
+  /** @type {Map<number,number>} */
+  const ends = new Map();
+  /** @type {number[]} */
+  const stack = [];
+  for (let i = 0; i < text.length;) {
+    if (escape && text[i] === escape) {
+      i += 2;
+      continue;
+    }
+    if (stack.length && text.startsWith(right, i)) {
+      const start = stack.pop();
+      i += right.length;
+      if (start !== undefined) ends.set(start, i);
+    } else if (text.startsWith(left, i)) {
+      stack.push(i);
+      i += left.length;
+    } else if (stack.length && (text[i] === '"' || text[i] === "'") && /\s/.test(text[i - 1])) {
+      const quote = text[i++];
+      while (i < text.length && text[i] !== quote && !/[\r\n]/.test(text[i])) {
+        i += escape && text[i] === escape ? 2 : 1;
+      }
+      if (text[i] === quote) i++;
+    } else i++;
   }
-  return ranges;
+  return ends;
 }
 
 /**
@@ -234,10 +330,15 @@ function codeRanges(text) {
  * @param {Extract<Template,{open:string}>} spec Literal markers.
  * @param {HtmlToken[]} tokens HTML syntax to skip.
  * @param {{start:number,end:number,marker:string}[]} code Code spans.
+ * @param {ProcessingRules} rules Effective settings.
+ * @param {Set<number>} paired Positions claimed by wider paired markers.
  */
-function markdownRanges(text, spec, tokens, code) {
+function markdownRanges(text, spec, tokens, code, rules, paired) {
   const { open, close, options } = spec;
-  const { escape = '\\', exact = true, lineStart = false, lineEnd = false, suffix } = options;
+  const { lineStart = false, lineEnd = false, suffix } = options;
+  const escape = rules.markdownEscapes ? (options.escape ?? '\\') : false;
+  const ends = suffix && suffixEnds(text, suffix, escape);
+  const exact = rules.markdownExact && options.exact !== false;
   /** @type {TemplateRange[]} */
   const ranges = [];
   /** @type {number[]} */
@@ -276,6 +377,10 @@ function markdownRanges(text, spec, tokens, code) {
       !lineStart &&
       !suffix &&
       text.startsWith(open + open, i) &&
+      !paired.has(i) &&
+      // A doubled run next to whitespace can open or close a wider nested marker.
+      !/\s/.test(text[i - 1]) &&
+      !/\s/.test(text[i + 2 * open.length]) &&
       text[i - 1] !== open[0] &&
       text[i + 2 * open.length] !== open[0] &&
       !escaped(text, i, escape)
@@ -310,34 +415,13 @@ function markdownRanges(text, spec, tokens, code) {
       if (start === undefined) break;
       const from = start + open.length;
       let end = i + close.length;
-      if (suffix) {
-        const [left, right] = suffix;
-        if (!text.startsWith(left, end)) {
+      if (ends) {
+        const suffixEnd = ends.get(end);
+        if (suffixEnd === undefined) {
           i = end;
           continue;
         }
-        let depth = 1;
-        end += left.length;
-        while (end < text.length && depth) {
-          if (
-            (text.startsWith(left, end) || text.startsWith(right, end)) &&
-            escaped(text, end, escape)
-          ) {
-            end++;
-            continue;
-          }
-          if (text.startsWith(right, end)) {
-            depth--;
-            end += right.length;
-          } else if (text.startsWith(left, end)) {
-            depth++;
-            end += left.length;
-          } else end++;
-        }
-        if (depth) {
-          i += close.length;
-          continue;
-        }
+        end = suffixEnd;
       }
       if (i > from) ranges.push({ start, from, to: i, end });
       i = end;
@@ -357,6 +441,26 @@ function markdownRanges(text, spec, tokens, code) {
 class TinyProcessTextFilter {
   /** @type {RegisteredRule[]} */
   #filters = [];
+
+  /** @type {ProcessingRules} */
+  #rules;
+
+  /**
+   * Start with no registered categories and all processing switches enabled.
+   * @param {ProcessingOptions} [rules] Defaults for this instance.
+   */
+  constructor(rules = {}) {
+    this.#rules = resolveRules(rules);
+  }
+
+  /**
+   * Return a copy of the active processing rules and category overrides.
+   * @returns {ProcessingRules} Instance settings.
+   * @since — v1.30.10
+   */
+  get rules() {
+    return resolveRules({}, this.#rules);
+  }
 
   /**
    * Append one or more expressions to a category in registration order.
@@ -491,27 +595,73 @@ class TinyProcessTextFilter {
   /**
    * Analyze a string without modifying it.
    * @param {string} text Source text.
+   * @param {ProcessingOptions} [options] Rule overrides for this call only.
    * @returns {TextFilterResult} Counts, ranges and groups.
    * @since — v1.30.10
    */
-  process(text) {
+  process(text, options) {
+    return this.#process(
+      text,
+      options === undefined ? this.#rules : resolveRules(options, this.#rules),
+    );
+  }
+
+  /**
+   * @param {string} text Source text.
+   * @param {ProcessingRules} rules Effective settings for this input.
+   * @returns {TextFilterResult} Counts, ranges and groups.
+   * @since — v1.30.10
+   */
+  #process(text, rules) {
     if (typeof text !== 'string') throw new TypeError('Expected a string.');
     /** @type {Map<string, string[]>} */
     const groups = new Map([['unfiltered', []]]);
     /** @type {Hit[]} */
     const matches = [];
-    const code = this.#filters.some((rule) => rule.template && 'open' in rule.template)
-      ? codeRanges(text)
-      : [];
-    const tokens = this.#filters.some((rule) => rule.template) ? tokenizeHtml(text, code) : [];
-    for (const rule of this.#filters) {
-      const { id, pattern, template } = rule;
+    const active = this.#filters.filter(({ id, template }) => {
       if (!groups.has(id)) groups.set(id, []);
+      if (rules.categories[id] === false) return false;
+      return !template ? rules.regexp : 'tag' in template ? rules.html : rules.markdown;
+    });
+    const markdown = active.flatMap(({ template }) =>
+      template && 'open' in template ? [template] : [],
+    );
+    const hasMarkdown = markdown.length > 0;
+    const hasHtml = active.some(({ template }) => template && 'tag' in template);
+    const { tokens, code } =
+      hasHtml || hasMarkdown
+        ? tokenizeHtml(text, rules.ignoreCode && hasMarkdown, rules)
+        : { tokens: [], code: [] };
+    // Resolve wider markers first, but emit their matches in registration order.
+    /** @type {Map<Template,TemplateRange[]>} */
+    const scanned = new Map();
+    /** @type {Set<number>} */
+    const paired = new Set();
+    for (const spec of markdown.sort((a, b) => b.open.length - a.open.length)) {
+      if (scanned.has(spec)) continue;
+      const ranges = markdownRanges(
+        text,
+        spec,
+        rules.markdownSkipHtml ? tokens : [],
+        code,
+        rules,
+        paired,
+      );
+      scanned.set(spec, ranges);
+      if (spec.open === spec.close && spec.open.length > 1 && !spec.options.lineEnd) {
+        for (const range of ranges) {
+          paired.add(range.start);
+          paired.add(range.to);
+        }
+      }
+    }
+    for (const rule of active) {
+      const { pattern, template } = rule;
       if (template) {
         const ranges =
           'tag' in template
-            ? htmlRanges(tokens, text.length, template.tag, template.standalone)
-            : markdownRanges(text, template, tokens, code);
+            ? htmlRanges(tokens, template.tag, template.standalone)
+            : (scanned.get(template) ?? []);
         for (const range of ranges) matches.push({ ...range, rule });
         continue;
       }
@@ -525,7 +675,9 @@ class TinyProcessTextFilter {
         matches.push({ start, end, from, to, rule });
       }
     }
-    matches.sort((a, b) => a.start - b.start || b.rule.priority - a.rule.priority);
+    matches.sort(
+      (a, b) => a.start - b.start || (rules.priority ? b.rule.priority - a.rule.priority : 0),
+    );
     /** @type {Hit[]} */
     const stack = [];
     /** @type {TextFilterSegment[]} */
@@ -545,11 +697,17 @@ class TinyProcessTextFilter {
       const content = owner
         ? text.slice(Math.max(offset, owner.from), Math.min(end, owner.to))
         : rawText;
-      const value = owner?.rule.includeTags ? rawText : content;
+      const value = !rules.captures || owner?.rule.includeTags ? rawText : content;
       const characters = [...value].length;
       const tagCharacters = rawText === content ? 0 : [...rawText].length - [...content].length;
       const previous = vectorData.at(-1);
-      if (owner && previous && previousRoot === stack[0] && previous.filterId === filterId) {
+      if (
+        rules.mergeNested &&
+        owner &&
+        previous &&
+        previousRoot === stack[0] &&
+        previous.filterId === filterId
+      ) {
         previous.rawText += rawText;
         previous.text += value;
         previous.characters += characters;
@@ -577,7 +735,8 @@ class TinyProcessTextFilter {
       const parent = stack.at(-1);
       if (
         parent &&
-        (!parent.rule.nested ||
+        (!rules.nested ||
+          !parent.rule.nested ||
           parent.rule.includeTags ||
           hit.start === parent.start ||
           hit.start < parent.from ||
@@ -608,11 +767,13 @@ class TinyProcessTextFilter {
   /**
    * Process independent strings in input order without adding separators.
    * @param {readonly string[]} texts Source strings.
+   * @param {ProcessingOptions} [options] Overrides shared by every input in this batch.
    * @returns {TextFilterResult & {totalSegments: number, totalTagCharacters: number, results: TextFilterResult[]}}
    * Combined counts and groups, offsets relative to the joined source, and individual results.
    * @since — v1.30.10
    */
-  processMany(texts) {
+  processMany(texts, options) {
+    const rules = options === undefined ? this.#rules : resolveRules(options, this.#rules);
     if (!Array.isArray(texts)) throw new TypeError('Expected an array of strings.');
     const results = [];
     const vectorData = [];
@@ -625,7 +786,7 @@ class TinyProcessTextFilter {
     let totalTagCharacters = 0;
     let offset = 0;
     for (const text of texts) {
-      const result = this.process(text);
+      const result = this.#process(text, rules);
       results.push(result);
       totalCharacters += result.totalCharacters;
       for (const segment of result.vectorData) {

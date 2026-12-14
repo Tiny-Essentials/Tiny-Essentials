@@ -57,6 +57,7 @@
     "test:mjs:router": "npm run test:resolver test/index.mjs router",
     "test:mjs:ipfshasher": "npm run test:resolver test/index.mjs ipfsHasher",
     "test:mjs:browsermonitor": "npm run test:resolver test/index.mjs browserMonitor",
+    "test:mjs:processtextfilter:marathon": "node --expose-gc test/reports/TinyProcessTextFilter.mjs --bench",
     "test:mjs:processtextfilter": "npm run test:resolver test/index.mjs processTextFilter",
     "test:mjs:textrangeeditor": "npm run test:resolver test/index.mjs textRangeEditor",
     "test:mjs:clipboard": "npm run test:resolver test/index.mjs clipboard",

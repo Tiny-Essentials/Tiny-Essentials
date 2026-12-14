@@ -1,6 +1,6 @@
 // Shared fixtures run against the browser source and the compiled Node entrypoint.
-export function createFilter(Filter, rules) {
-  const filter = new Filter();
+export function createFilter(Filter, rules, settings) {
+  const filter = new Filter(settings);
   for (const rule of rules) {
     let pattern;
     if (rule.htmlTag !== undefined) pattern = Filter.htmlTag(rule.htmlTag, rule.standalone);
@@ -21,7 +21,179 @@ const b = html('b');
 const strong = md('**');
 const link = md('[', { suffix: ['(', ')'] }, ']');
 
+const digits = { id: 'digits', pattern: '[0-9]+' };
+// Inputs compared with DOMParser in the playground. Expected segments retain source spelling.
+export const htmlSamples = [
+  ['b', '<b data-url=https://site/>ok</b>', ['ok']],
+  ['b', '<b title="1 > 0">ok</b>', ['ok']],
+  ['b', '<b data-url="https://site/">ok</b>', ['ok']],
+  ['p', '<p>one<p>two', ['one', 'two']],
+  ['li', '<ul><li>one<p>two<li>three</ul>', ['one<p>two', 'three']],
+  ['li', '<ul><li>a<li>b</ul>', ['a', 'b']],
+  ['b', '<b/>ok</b>', ['ok']],
+  ['b', '<b a=1/>ok</b>', ['ok']],
+  ['b', '<b>abc<br>def</b>', ['abc<br>def']],
+  ['td', '<table><tr><td>a<td>b</tr></table>', ['a', 'b']],
+];
+
 export const cases = [
+  [
+    'Markdown · nested widths without spaces',
+    [md('*'), strong],
+    '*A**B**C*',
+    'ABC',
+    { '*': 2, '**': 1 },
+  ],
+  ['Markdown · adjacent narrow spans', [strong, md('*')], '*a**b*', 'ab', { '*': 2, '**': 0 }],
+  [
+    'HTML · custom URL ending in slash',
+    [html('x-card')],
+    '<x-card src=https://site/>ok</x-card>',
+    'ok',
+  ],
+  [
+    'HTML · explicit custom closing slash',
+    [html('x-card')],
+    '<x-card src=https://site/ />tail',
+    'tail',
+  ],
+
+  ['HTML · unquoted URL ending in slash', [b], '<b data-url=https://site/>ok</b>', 'ok', { b: 1 }],
+  ['HTML · slash in unquoted attribute', [b], '<b a=1/>ok</b>', 'ok', { b: 1 }],
+  ['HTML · non-void slash', [b], '<b/>ok</b>', 'ok', { b: 1 }],
+  [
+    'HTML · paragraph in an implicit item',
+    [html('li')],
+    '<ul><li>one<p>two<li>three</ul>',
+    '<ul>one<p>twothree</ul>',
+    { li: 2 },
+  ],
+  [
+    'HTML · combined implicit ends',
+    [html('li'), html('p')],
+    '<ul><li>one<p>two<li>three</ul>',
+    '<ul>onetwothree</ul>',
+  ],
+  [
+    'Mixed · backtick inside an attribute',
+    [b, strong],
+    '<b title="`">x</b> and `y`',
+    'x and `y`',
+    { b: 1 },
+  ],
+  [
+    'Mixed · code outside attributes',
+    [b, strong],
+    '`<b>ignore</b>` <b title="`">ok</b>',
+    '`<b>ignore</b>` ok',
+    { b: 1 },
+  ],
+  [
+    'Markdown · nested marker widths',
+    [md('*'), strong],
+    '*A **B** C*',
+    'A B C',
+    { '*': 2, '**': 1 },
+  ],
+  [
+    'Markdown · double outer marker',
+    [md('*'), strong],
+    '**A *B* C**',
+    'A B C',
+    { '*': 1, '**': 2 },
+  ],
+  ['Markdown · double quoted link title', [link], '[x](url "a)b")', 'x', { '[': 1 }],
+  ['Markdown · single quoted link title', [link], "[x](url 'a(b')", 'x', { '[': 1 }],
+  ['Markdown · escaped link close', [link], '[x](a\\)b)', 'x', { '[': 1 }],
+  [
+    'Markdown · multiple links after missing end',
+    [link],
+    '[bad](oops [a](url) [b](more)',
+    '[bad](oops a b',
+    { '[': 2 },
+  ],
+
+  ['Switches · HTML off', [b, strong], '<b>x</b> **y**', '<b>x</b> y', { b: 0 }, { html: false }],
+  [
+    'Switches · Markdown off',
+    [b, strong],
+    '<b>x</b> **y**',
+    'x **y**',
+    { '**': 0 },
+    { markdown: false },
+  ],
+  ['Switches · RegExp off', [digits], '12', '12', { digits: 0 }, { regexp: false }],
+  ['Switches · HTML comments', [b], '<!-- <b>x</b> -->', '<!-- x -->', {}, { htmlComments: false }],
+  [
+    'Switches · HTML raw text',
+    [b],
+    '<script><b>x</b></script>',
+    '<script>x</script>',
+    {},
+    { htmlRawText: false },
+  ],
+  [
+    'Switches · HTML void elements',
+    [html('br')],
+    'a<br>b',
+    'a<br>b',
+    {},
+    { htmlVoidElements: false },
+  ],
+  [
+    'Switches · self-closing tags',
+    [html('x-card')],
+    '<x-card/>',
+    '<x-card/>',
+    {},
+    { htmlSelfClosing: false },
+  ],
+  [
+    'Switches · implicit ends',
+    [html('p')],
+    '<p>x<p>y',
+    '<p>x<p>y',
+    {},
+    { htmlImplicitEnds: false },
+  ],
+  ['Switches · escapes', [strong], '\\**ok**', '\\ok', {}, { markdownEscapes: false }],
+  ['Switches · marker width', [md('==')], '===abc===', '=abc=', {}, { markdownExact: false }],
+  [
+    'Switches · Markdown inside attributes',
+    [strong],
+    '<a title="**x**">',
+    '<a title="x">',
+    {},
+    { markdownSkipHtml: false },
+  ],
+  ['Switches · code protection', [strong], '`**x**`', '`x`', {}, { ignoreCode: false }],
+  ['Switches · nested matches', [b, strong], '<b>**x**</b>', '**x**', {}, { nested: false }],
+  [
+    'Switches · priority',
+    [digits, { id: 'high', pattern: '[0-9]+', priority: 1 }],
+    '12',
+    '12',
+    { digits: 1, high: 0 },
+    { priority: false },
+  ],
+  ['Switches · include markup', [strong], '**x**', '**x**', {}, { captures: false }],
+  [
+    'Switches · separate nested fragments',
+    [b],
+    '<b>a<b>b</b>c</b>',
+    'abc',
+    { b: 3 },
+    { mergeNested: false },
+  ],
+  [
+    'Switches · one category',
+    [b, html('i')],
+    '<b>x</b><i>y</i>',
+    '<b>x</b>y',
+    { b: 0, i: 1 },
+    { categories: { b: false } },
+  ],
+
   ['Mixed · HTML in code', [b, strong], '`<b>x</b>` <b>y</b>', '`<b>x</b>` y'],
   [
     'HTML · nested lists',
@@ -153,8 +325,8 @@ export const cases = [
   ],
 ];
 
-export function checkCase(Filter, [name, rules, source, expected, counts = {}]) {
-  const filter = createFilter(Filter, rules);
+export function checkCase(Filter, [name, rules, source, expected, counts = {}, settings]) {
+  const filter = createFilter(Filter, rules, settings);
   const result = filter.process(source);
   const actual = filter.unprocess(result, 'text');
   if (actual !== expected)

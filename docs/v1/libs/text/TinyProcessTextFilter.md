@@ -23,6 +23,59 @@ console.log(result.totalCharacters); // 21
 console.log(result.stats); // { unfiltered: 2, tag: 1, strong: 2 }
 ```
 
+## Processing rules
+
+All 16 switches start enabled. The registry starts empty, so enabling a feature alone
+does not register any categories. Pass only the settings you want to change.
+
+```js
+const configured = new TinyProcessTextFilter({ nested: false });
+configured.register('bold', TinyProcessTextFilter.markdown('**'));
+configured.register('italic', TinyProcessTextFilter.htmlTag('i'));
+
+const input = '**A<i>B</i>**';
+const normal = configured.process(input);
+configured.unprocess(normal, 'text'); // 'A<i>B</i>'
+
+const once = configured.process(input, { nested: true });
+configured.unprocess(once, 'text'); // 'AB'
+
+const paused = configured.processMany([input], { categories: { bold: false } });
+configured.unprocess(paused, 'text'); // '**AB**'
+console.log(configured.rules.nested); // false
+```
+
+The constructor copies its options. `filter.rules` returns a detached snapshot.
+The second argument to `process()` or `processMany()` overrides the instance for one
+call. Category settings merge by ID. Use `true` to restore a disabled rule or category
+for that call. Disabled registrations remain in the totals with zero matches unless
+another enabled rule shares their ID. Unmatched text falls through to `unfiltered`.
+
+| Switch | Effect when false |
+| --- | --- |
+| `html` | Skip registered HTML templates |
+| `markdown` | Skip registered Markdown templates |
+| `regexp` | Skip ordinary regular expressions |
+| `htmlComments` | Scan inside comments and CDATA |
+| `htmlRawText` | Scan inside raw element bodies such as scripts |
+| `htmlVoidElements` | Stop automatically treating void names as standalone |
+| `htmlSelfClosing` | Ignore the self-closing slash when pairing elements |
+| `htmlImplicitEnds` | Require explicit closing tags for optional-end elements |
+| `markdownEscapes` | Treat escape characters literally |
+| `markdownExact` | Allow a marker to match within a longer punctuation run |
+| `markdownSkipHtml` | Allow Markdown markers inside HTML syntax |
+| `ignoreCode` | Allow templates inside Markdown code spans and fences |
+| `nested` | Keep the outer match without processing contained matches |
+| `priority` | Break same-start ties by registration order alone |
+| `captures` | Count and return complete matches while retaining markup sizes |
+| `mergeNested` | Keep nested fragments of the same category separate |
+
+`categories` maps category IDs to booleans. Disabling a category skips all of its
+registrations. The family switches control matching independently of scanner protections.
+For example, to process Markdown inside HTML attributes, set `markdownSkipHtml: false`.
+A switch set to true permits the corresponding behavior while respecting individual
+template and registration options. Unknown switches and non-boolean values throw a TypeError.
+
 ## Categories
 
 - `register(id, patterns, includeTags = false, options = {})` accepts a RegExp or a nonempty array of expressions and returns the instance. Registering the same ID again appends patterns. Use a nonblank string other than `unfiltered`.
@@ -69,7 +122,9 @@ expression. Calling a helper alone leaves the registry empty.
 Use a bare name such as `strong`, `x-card` or `svg:path`. The scanner skips comments,
 quoted attribute values and apparent tags inside raw text such as script bodies.
 It pairs nested elements using a stack. Void elements such as `br` and `img` and
-self-closing tags have empty content. Set `standalone` to match a custom opening tag
+self-closing custom tags have empty content. A trailing slash on a normal paired HTML
+element such as `<b/>` does not close it. A slash touching an unquoted attribute
+value belongs to that value. Separate it with a space when closing a custom tag. Set `standalone` to match a custom opening tag
 alone, or use the registration's `includeTags` flag to count the original markup.
 
 The scanner recognizes common omitted ends such as adjacent paragraphs, list items
@@ -100,6 +155,11 @@ custom.register('link', TinyProcessTextFilter.markdown('[', ']', { suffix: ['(',
 const linked = custom.process('## Read [this](docs/v1/example(a))');
 console.log(custom.unprocess(linked, 'text')); // 'Read this'
 ```
+
+When both `*` and `**` are registered, `*A **B** C*` assigns only B to the
+double marker. The suffix scanner indexes pairs once per template and input.
+Parentheses inside single- or double-quoted link titles following whitespace
+do not terminate the destination. An incomplete link can precede a valid one.
 
 Use either `suffix` or `lineEnd` for a given rule. Escapes prevent matching and stay
 in the original text. These literal rules do not implement the full CommonMark grammar.
@@ -192,3 +252,17 @@ const content = batch.results.map((item) => filter.unprocess(item, 'text'));
 // original = ['**Hello**', '', '#art']
 // content = ['Hello', '', 'art']
 ```
+
+## Testing in the repository
+
+Run `npm run build` and `npm run test:mjs:processtextfilter` for the class suite.
+Use `npm run test:mjs:processtextfilter:marathon` for the compiled ESM, CommonJS and
+Webpack checks, two exhaustive matrices of boolean settings, deterministic generated
+inputs and load tests. Each timing is the median of five runs after a warm-up.
+
+Run `npm run dev` and open the [playground](http://localhost:3145/text/TinyProcessTextFilter/).
+**Run quick checks** verifies the examples and compares HTML boundaries with the browser DOM.
+**Explore test cases** loads individual fixtures. **Run marathon** runs the shared suite
+and both matrices in a worker. Load tests and compiled ESM/Webpack checks are selectable.
+**Cancel** stops the worker without changing the editor. CommonJS and process memory
+measurements are specific to Node.

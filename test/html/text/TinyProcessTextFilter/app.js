@@ -1,6 +1,6 @@
 import TinyProcessTextFilter from '/src/v1/libs/text/TinyProcessTextFilter.mjs';
 
-import { cases, checkCase, createFilter } from './cases.mjs';
+import { cases, checkCase, createFilter, htmlSamples } from './cases.mjs';
 
 const source = document.querySelector('#source');
 const rules = document.querySelector('#rules');
@@ -12,6 +12,81 @@ const body = document.querySelector('#results tbody');
 
 const examples = document.querySelector('#examples');
 const batchInput = document.querySelector('#batchInput');
+const switchLabels = {
+  html: 'HTML templates',
+  markdown: 'Markdown templates',
+  regexp: 'Custom regular expressions',
+  htmlComments: 'Skip comments and CDATA',
+  htmlRawText: 'Protect raw HTML bodies',
+  htmlVoidElements: 'Recognize void elements',
+  htmlSelfClosing: 'Recognize self-closing tags',
+  htmlImplicitEnds: 'Allow omitted closing tags',
+  markdownEscapes: 'Respect Markdown escapes',
+  markdownExact: 'Match exact marker widths',
+  markdownSkipHtml: 'Skip HTML syntax in Markdown',
+  ignoreCode: 'Protect code spans and fences',
+  nested: 'Allow nested matches',
+  priority: 'Use category priorities',
+  captures: 'Count captured content only',
+  mergeNested: 'Merge nested fragments of the same category',
+};
+const optionsPanel = document.querySelector('#processing');
+const categoryPanel = document.querySelector('#categorySwitches');
+const optionInputs = new Map();
+const categoryInputs = new Map();
+
+function checkbox(container, label, name) {
+  const wrapper = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.name = name;
+  input.checked = true;
+  wrapper.append(input, label);
+  container.append(wrapper);
+  return input;
+}
+
+for (const [key, label] of Object.entries(switchLabels)) {
+  optionInputs.set(key, checkbox(document.querySelector('#switches'), label, key));
+}
+
+function syncCategories(definitions) {
+  const ids = new Set(definitions.map((rule) => rule.id));
+  for (const [id, input] of categoryInputs) {
+    if (!ids.has(id)) {
+      input.parentElement.remove();
+      categoryInputs.delete(id);
+    }
+  }
+  for (const id of ids) {
+    if (!categoryInputs.has(id)) categoryInputs.set(id, checkbox(categoryPanel, id, id));
+  }
+  categoryPanel.hidden = !categoryInputs.size;
+}
+
+function applySettings(settings = {}) {
+  for (const [key, input] of optionInputs) input.checked = settings[key] !== false;
+  for (const [id, input] of categoryInputs) input.checked = settings.categories?.[id] !== false;
+}
+
+function selectedSettings() {
+  const disabled = (inputs) =>
+    Object.fromEntries(
+      [...inputs].filter(([, input]) => !input.checked).map(([id]) => [id, false]),
+    );
+  return { ...disabled(optionInputs), categories: disabled(categoryInputs) };
+}
+
+optionsPanel.onchange = () => {
+  examples.value = '';
+  render();
+};
+document.querySelector('#resetRules').onclick = () => {
+  applySettings();
+  examples.value = '';
+  render();
+};
+
 const mixedRules = [
   { id: 'strong', htmlTag: 'strong' },
   { id: 'strong', markdown: '**' },
@@ -45,7 +120,8 @@ const presets = [
     definitions: mixedRules,
     batch: ['**one', 'two**'],
   },
-  ...cases.map(([name, definitions, input]) => ({
+  ...cases.map(([name, definitions, input, , , settings]) => ({
+    settings,
     name,
     definitions,
     input,
@@ -69,6 +145,8 @@ function loadExample(name) {
   const preset = presets.find((item) => item.name === name);
   if (!preset) return;
   examples.value = name;
+  syncCategories(preset.definitions);
+  applySettings(preset.settings);
   source.value = preset.input;
   rules.value = JSON.stringify(preset.definitions, null, 2);
   batchInput.value = JSON.stringify(preset.batch);
@@ -124,7 +202,12 @@ function renderBatch(filter) {
 
 function render() {
   try {
-    const filter = createFilter(TinyProcessTextFilter, JSON.parse(rules.value));
+    const definitions = JSON.parse(rules.value);
+    if (!Array.isArray(definitions)) throw new TypeError('Expected an array of categories.');
+    syncCategories(definitions);
+    const settings = selectedSettings();
+    document.querySelector('#settingsJson').textContent = JSON.stringify(settings, null, 2);
+    const filter = createFilter(TinyProcessTextFilter, definitions, settings);
     const text = source.value;
     const result = filter.process(text);
     document.querySelector('#total').textContent = result.totalCharacters;
@@ -160,6 +243,41 @@ for (const editor of [source, rules, batchInput]) {
 }
 render();
 
+function checkDom() {
+  const parser = new DOMParser();
+  const template = document.createElement('template');
+  for (const [tag, sourceText] of htmlSamples) {
+    const doc = parser.parseFromString(sourceText, 'text/html');
+    const expected = Array.from(doc.querySelectorAll(tag), (el) => el.innerHTML);
+    const filter = new TinyProcessTextFilter().register(tag, TinyProcessTextFilter.htmlTag(tag));
+    const raw = filter.process(sourceText).separatedTexts[1].segments;
+    // Normalize omitted end tags for DOM comparison only. The shared suite checks raw offsets.
+    const actual = raw.map((value) => {
+      template.innerHTML = value;
+      return template.innerHTML;
+    });
+    if (JSON.stringify(expected) !== JSON.stringify(actual))
+      throw new Error('DOM mismatch for ' + sourceText);
+  }
+}
+
+function checkPresets() {
+  const names = new Set();
+  for (const preset of presets) {
+    if (names.has(preset.name)) throw new Error('Duplicate example ' + preset.name);
+    names.add(preset.name);
+    const { definitions, settings, input, batch } = JSON.parse(JSON.stringify(preset));
+    const filter = createFilter(TinyProcessTextFilter, definitions, settings);
+    const originals = filter.processMany(batch).results.map((item) => filter.unprocess(item));
+    if (
+      filter.unprocess(filter.process(input)) !== input ||
+      JSON.stringify(originals) !== JSON.stringify(batch)
+    ) {
+      throw new Error('Example round trip failed for ' + preset.name);
+    }
+  }
+}
+
 function runChecks() {
   const rows = document.querySelector('#checks');
   rows.replaceChildren();
@@ -187,7 +305,71 @@ function runChecks() {
     }
   }
   document.querySelector('#checkSummary').textContent = passed + ' / ' + cases.length + ' passed';
+  const dom = document.querySelector('#domChecks');
+  try {
+    checkDom();
+    checkPresets();
+    dom.textContent =
+      htmlSamples.length + ' DOM comparisons and ' + presets.length + ' example round trips passed';
+    dom.className = 'pass';
+    return passed === cases.length;
+  } catch (err) {
+    dom.className = 'fail';
+    dom.textContent = err.message;
+    return false;
+  }
 }
 
 document.querySelector('#runChecks').onclick = runChecks;
 runChecks();
+
+const runButton = document.querySelector('#runMarathon');
+const stopButton = document.querySelector('#cancelMarathon');
+const status = document.querySelector('#marathonStatus');
+const progress = document.querySelector('#marathonProgress');
+const log = document.querySelector('#marathonLog');
+let worker;
+
+function finish(message, state) {
+  worker?.terminate();
+  worker = undefined;
+  status.textContent = message;
+  status.className = state;
+  progress.hidden = true;
+  runButton.disabled = false;
+  stopButton.disabled = true;
+}
+
+stopButton.onclick = () => finish('Cancelled', '');
+runButton.onclick = () => {
+  log.textContent = '';
+  log.hidden = false;
+  status.className = '';
+  status.textContent = 'Starting…';
+  runButton.disabled = true;
+  stopButton.disabled = false;
+  try {
+    if (!runChecks()) throw new Error('Quick checks failed. Inspect the cases above.');
+    worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
+    worker.onerror = (event) => finish(event.message || 'Worker failed to load', 'fail');
+    worker.onmessage = ({ data }) => {
+      if (data.error) return finish(data.error, 'fail');
+      if (data.finished) return finish('Marathon passed', 'pass');
+      if (data.log) {
+        log.append(data.log + '\n');
+      }
+      if (data.stage) {
+        progress.hidden = false;
+        progress.max = data.total;
+        progress.value = data.done;
+        status.textContent = data.stage + ' · ' + data.done + ' / ' + data.total;
+      }
+    };
+    worker.postMessage({
+      bench: document.querySelector('#bench').checked,
+      bundles: document.querySelector('#bundles').checked,
+    });
+  } catch (err) {
+    finish(err.message, 'fail');
+  }
+};
