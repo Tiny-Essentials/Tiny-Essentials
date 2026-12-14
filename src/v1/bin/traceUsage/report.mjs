@@ -257,7 +257,8 @@ function dependencyTree(result, root) {
       const internal = resolved.kind === 'internal';
       const file = internal ? toDisplay(resolved.file, root) : record.specifier;
       const type = internal ? 'import' : resolved.kind;
-      const target = result.modules.get(resolved.file);
+      const target =
+        internal || result.followExternal ? result.modules.get(resolved.file) : undefined;
 
       if (!record.bindings.length) {
         add({ name: record.specifier, type: internal ? 'module' : type, file, tree: [] });

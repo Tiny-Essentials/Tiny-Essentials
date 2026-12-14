@@ -30,6 +30,7 @@
  *   --no-ranges            Do not print the line range of each declaration.
  *   --json                 Print JSON with source and ranges. Parse stdout only.
  *   --tree                 Group direct dependencies by file. Requires --json.
+ *   --follow-external      Trace installed packages in any output format.
  *   --quiet                Suppress reports, including JSON.
  *   --no-color             Disable ANSI colors.
  *   --cwd <dir>            Base for displayed paths only. Inputs use the working directory.
@@ -194,6 +195,8 @@ function main() {
   const tree = args.flags.has('--tree');
   if (tree && !args.flags.has('--json')) fail('--tree requires --json.');
 
+  const followExternal = args.flags.has('--follow-external');
+
   const cwd = resolve(process.cwd(), args.values.get('--cwd')?.[0] ?? '.');
   const files = args.positional.map((file) => resolve(process.cwd(), file));
 
@@ -235,7 +238,7 @@ function main() {
     modifier: list(args.values, '--modifier'),
   };
 
-  const result = traceUsage(files, { functions, extensions, query });
+  const result = traceUsage(files, { functions, extensions, query, followExternal });
 
   if (result.missing.length) {
     console.error(`No function matched: ${result.missing.join(', ')}`);

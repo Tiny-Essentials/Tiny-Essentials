@@ -15,8 +15,9 @@
  */
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { builtinModules } from 'node:module';
+import { builtinModules, createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
+import { isJsonObject } from '../../basics/objChecker.mjs';
 
 /**
  * Extensions tried when the specifier has none.
@@ -188,6 +189,42 @@ export function isNodeModulePath(file) {
 }
 
 /**
+ * Look for explicit ESM entries before falling back to Node's require resolver.
+ * Resolution reads manifests only and never loads package code.
+ * @param {string} specifier
+ * @param {string} fromFile
+ * @param {string[]} extensions
+ * @returns {string | null}
+ */
+function resolvePackage(specifier, fromFile, extensions) {
+  const lookup = createRequire(fromFile).resolve;
+  const name = packageName(specifier);
+  const key = '.' + specifier.slice(name.length);
+  try {
+    for (const directory of lookup.paths(specifier) ?? []) {
+      const folder = join(directory, name);
+      if (!isDirectory(folder)) continue;
+      const manifest = join(folder, 'package.json');
+      const pkg = isFile(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : {};
+      let entry = pkg.exports?.[key] ?? (key === '.' ? pkg.exports : undefined);
+      while (isJsonObject(entry)) entry = entry.node ?? entry.import ?? entry.default;
+      if (pkg.exports == null) {
+        entry = key === '.' ? (pkg.module ?? pkg.main ?? './index') : key;
+        if (entry && !entry.startsWith('.')) entry = './' + entry;
+      }
+      if (entry?.startsWith('./') && !entry.split('/').includes('..')) {
+        const file = resolveSpecifier(entry, manifest, extensions);
+        if (file) return file;
+      }
+      break;
+    }
+    return lookup(specifier);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Describes how a specifier should be reported.
  *
  * @typedef {Object} ResolvedImport
@@ -203,10 +240,16 @@ export function isNodeModulePath(file) {
  * @param {string} specifier - Module specifier to resolve.
  * @param {string} fromFile - From file used by `describeSpecifier`.
  * @param {string[]} [extensions] Extensions tried when the specifier has none.
+ * @param {boolean} [followExternal] Resolve bare imports from the importing file.
  * @returns {ResolvedImport} - Description of the module reference.
  * @since — v1.30.6
  */
-export function describeSpecifier(specifier, fromFile, extensions = RESOLVE_EXTENSIONS) {
+export function describeSpecifier(
+  specifier,
+  fromFile,
+  extensions = RESOLVE_EXTENSIONS,
+  followExternal = false,
+) {
   if (isBuiltin(specifier)) {
     return {
       specifier,
@@ -218,7 +261,8 @@ export function describeSpecifier(specifier, fromFile, extensions = RESOLVE_EXTE
 
   if (isBareSpecifier(specifier)) {
     const name = packageName(specifier);
-    return { specifier, kind: 'external', file: null, display: `@node_modules/${name}` };
+    const file = followExternal ? resolvePackage(specifier, fromFile, extensions) : null;
+    return { specifier, kind: 'external', file, display: `@node_modules/${name}` };
   }
 
   const file = resolveSpecifier(specifier, fromFile, extensions);

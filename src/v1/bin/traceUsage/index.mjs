@@ -21,6 +21,7 @@ export { trace };
  * @property {string} [cwd] Root for entry file paths.
  * @property {string[]} [functions] Entry names. Defaults to all declarations.
  * @property {string[]} [extensions] Extensions for resolving imports.
+ * @property {boolean} [followExternal] Follow installed package imports. Defaults to false.
  * @property {number} [maxDepth] Maximum traversal depth.
  * @property {import('../shared/query.mjs').Query} [query] Filter reached declarations.
  */
@@ -34,14 +35,14 @@ export { trace };
  */
 export function traceUsage(
   files,
-  { cwd = '.', functions = [], extensions = [], query = {}, maxDepth } = {},
+  { cwd = '.', functions = [], extensions = [], query = {}, followExternal = false, maxDepth } = {},
 ) {
   return observe('traceUsage', 'traceUsage', Array.from(arguments), () => {
     if (!files.length) throw new Error('At least one entry file is required.');
     const result = trace(
       files.map((file) => resolve(cwd, file)),
       functions,
-      { extensions: normalizeExtensions(extensions), maxDepth },
+      { extensions: normalizeExtensions(extensions), followExternal, maxDepth },
     );
     if (!isEmptyQuery(query)) {
       // The tracer only reports top-level declarations, so a declaration has no
@@ -74,7 +75,7 @@ export function traceUsage(
       }
 
       result.files = result.files.filter((node) => node.declarations.length > 0);
-      result.internalCount = result.files.length;
+      result.internalCount = result.files.filter((node) => !node.external).length;
     }
 
     return result;

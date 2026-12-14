@@ -179,6 +179,78 @@ const testTraceUsage = async () => {
         'Includes typed local and imported values, module loads and opaque bindings',
       );
     }
+    {
+      const cwd = createProject({
+        'main.mjs': `import { run } from '@scope/lib/api';
+          export function start() { run(); }`,
+        'node_modules/@scope/lib/package.json': JSON.stringify({
+          exports: { './api': { import: './api.mjs', require: './unused.cjs' } },
+        }),
+        'node_modules/@scope/lib/api.mjs': `import { helper } from './helper.mjs';
+          throw new Error('Package code must never run');
+          export function run() { helper(); }`,
+        'node_modules/@scope/lib/helper.mjs': `import { join } from 'node:path';
+          import { missing } from 'absent-pkg';
+          export function helper() { join(missing); }`,
+      });
+      dirs.push(cwd);
+      const args = [join(cwd, 'main.mjs'), '-f', 'start', '--cwd', cwd];
+      const options = { cwd, functions: ['start'] };
+      const basic = traceUsage(['main.mjs'], options);
+      t.equal(basic.files.length, 1, 'Packages are skipped during default traversal');
+      const boundary = [
+        {
+          name: 'start',
+          type: 'function',
+          file: 'main.mjs',
+          tree: [[{ name: 'run', type: 'external', file: '@scope/lib/api', tree: [] }]],
+        },
+      ];
+      t.deepEqual(
+        toJson(basic, cwd, { tree: true }),
+        boundary,
+        'Default tree stops at package imports',
+      );
+      const followed = traceUsage(['main.mjs'], { ...options, followExternal: true });
+      const tree = toJson(followed, cwd, { tree: true });
+      const helper = tree[0].tree[0][0].tree[0][0];
+      t.equal(
+        helper.file,
+        'node_modules/@scope/lib/helper.mjs',
+        'Follows relative imports inside an installed package',
+      );
+      t.deepEqual(
+        helper.tree.flat().map((child) => child.type),
+        ['builtin', 'external'],
+        'Builtins and missing packages remain leaves',
+      );
+      const cli = await run([...args, '--json', '--tree', '--follow-external']);
+      t.equal(cli.code, 0, 'CLI follows packages on request');
+      if (!cli.code)
+        t.deepEqual(JSON.parse(cli.stdout), tree, 'CLI and API expand the same packages');
+      const full = await run([...args, '--follow-external', '--json']);
+      t.equal(full.code, 0, 'Full JSON supports package traversal');
+      if (!full.code) {
+        const report = JSON.parse(full.stdout);
+        t.deepEqual(report, toJson(followed, cwd), 'Full JSON matches the API');
+        t.equal(report.files.length, 3, 'Lists both package files and the entry');
+        t.equal(report.summary.internalFiles, 1, 'Package files stay out of the internal count');
+      }
+      const text = await run([
+        ...args,
+        '--follow-external',
+        '--only',
+        'files,counts',
+        '--name',
+        'helper',
+        '--no-color',
+      ]);
+      t.equal(text.code, 0, 'Text reports support package traversal');
+      t.ok(text.stdout.includes(helper.file), 'Filters match declarations inside packages');
+      t.ok(text.stdout.includes('internal files: 0'), 'Counts only visible internal files');
+      const standard = await run([...args, '--only', 'files']);
+      t.ok(!standard.stdout.includes(helper.file), 'Text reports skip packages by default');
+    }
     section('trace-usage - help', '🖥️');
     const help = await run(['--help']);
     t.equal(help.code, 0, 'Exits with 0 for --help');

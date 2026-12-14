@@ -99,6 +99,40 @@ Named bindings appear only under declarations that reference them.
 Filters prune branches. Leaves and references back to an ancestor have an empty `tree`.
 Shared dependencies expand independently on each path, so large graphs can produce large reports.
 
+## Following external packages
+
+By default, the tracer records package imports without reading their source. In tree mode, a package import ends the branch. For example, `import { run } from 'tools'`
+produces `{ "name": "run", "type": "external", "file": "tools", "tree": [] }` when
+the selected declaration uses `run`. To inspect installed packages, enable traversal
+when collecting the trace. `--follow-external` works with text, full JSON and JSON trees.
+Section selection and declaration filters apply to package files too.
+
+```bash
+npx tiny-trace-usage src/orders.mjs -f submitOrder --follow-external --only files,imports
+npx tiny-trace-usage src/orders.mjs -f submitOrder --follow-external --json
+npx tiny-trace-usage src/orders.mjs -f submitOrder --follow-external --json --tree
+```
+
+```js
+import { traceUsage, toJson } from 'tiny-essentials/bin/traceUsage';
+
+const result = traceUsage(['src/orders.mjs'], {
+  functions: ['submitOrder'],
+  followExternal: true,
+});
+const report = toJson(result, process.cwd());
+const tree = toJson(result, process.cwd(), { tree: true });
+```
+
+The tracer reads installed files without executing them. Text and full JSON reports list
+reached package files alongside project files. The internal file count excludes package
+files, and the external module count tracks distinct packages. In a tree, when it finds a matching
+declaration, the node shows its declaration type and path relative to the report root.
+Traversal continues through its dependencies, including other packages. Node builtins,
+missing packages and bindings without a matching declaration remain leaves. Complex
+conditional exports and CommonJS modules may prevent expansion. Set `maxDepth` in the
+JavaScript API to limit import traversal on large projects.
+
 ## Workflow for AI agents
 
 Use the local binary in a project with `tiny-essentials` installed. The examples below assume
@@ -155,7 +189,7 @@ which appears as a `builtin` leaf.
 
 ## What the report shows
 
-1. **Files** — internal files reached by the trace, with the declarations
+1. **Files** — files reached by the trace, with the declarations
    that were reached and the line range each one occupies. When a declaration has a JSDoc block the
    range starts at the `/**` of the block and the entry is marked `(with JSDoc)`.
 2. **Summary** — how many internal files, external modules and Node builtins feed the script.
@@ -187,6 +221,7 @@ An external package label does not confirm installation.
 | `--modifier <m>`   | The declaration must carry this modifier.                                                                            |
 | `--source`         | Also print the source of every detected item. Off by default.                                                        |
 | `--no-ranges`      | Do not print the line range of each declaration.                                                                     |
+| `--follow-external` | Follow installed packages recursively in any output format. |
 | `--tree`           | Return an array of typed dependency trees without source, ranges or summary. Requires `--json`.                      |
 | `--json`           | Print the full JSON report with source and ranges by default. Add `--tree` for nested dependencies.                  |
 | `--quiet`          | Only print errors.                                                                                                   |

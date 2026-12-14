@@ -25,6 +25,7 @@ import { describeSpecifier } from './resolver.mjs';
 /**
  * @typedef {Object} TraceNode
  * @property {string} file Absolute path.
+ * @property {boolean} external Reached through a package import.
  * @property {string} source Full source of the file, used by the `source` report.
  * @property {import('./parser.mjs').Declaration[]} declarations Declarations that
  *   were reached inside the file.
@@ -35,11 +36,12 @@ import { describeSpecifier } from './resolver.mjs';
 
 /**
  * @typedef {Object} TraceResult
+ * @property {boolean} followExternal Whether the trace follows package imports.
  * @property {Set<import('./parser.mjs').Declaration>} entries Selected roots before filtering.
  * @property {Map<import('./parser.mjs').ImportRecord, import('./resolver.mjs').ResolvedImport>} targets Import resolutions.
  * @property {Map<string, TraceNode>} modules Reached modules before query filtering.
  * @property {string[]} missing Requested names absent from all entry files.
- * @property {TraceNode[]} files Internal files, in discovery order.
+ * @property {TraceNode[]} files Traced files, in discovery order.
  * @property {Map<string, { specifier: string, from: string }>} externals
  *   External modules, indexed by their display path (`@node_modules/name`).
  * @property {Map<string, { specifier: string, from: string }>} builtins
@@ -68,7 +70,7 @@ function safeParse(file) {
  * @param {string[]} entryFiles Files the user selected.
  * @param {string[]} functionNames Names to start from. When empty every
  *   top-level declaration of the entry files is used.
- * @param {{ maxDepth?: number, extensions?: string[] }} [options] - Configuration for `trace`.
+ * @param {{ maxDepth?: number, extensions?: string[], followExternal?: boolean }} [options] - Configuration for `trace`.
  * @returns {TraceResult} - Dependencies of the selected declaration.
  * @since — v1.30.6
  */
@@ -79,6 +81,7 @@ export function trace(entryFiles, functionNames, options = {}) {
 
   /** @type {TraceResult} */
   const result = {
+    followExternal: options.followExternal ?? false,
     entries: new Set(),
     targets: new Map(),
     modules: new Map(),
@@ -112,8 +115,9 @@ export function trace(entryFiles, functionNames, options = {}) {
    * @param {Set<string> | null} wanted - Wanted used by `visit`.
    * @param {string[]} via - Via used by `visit`.
    * @param {number} depth - Depth used by `visit`.
+   * @param {boolean} [external] Whether this file belongs to an external package.
    */
-  const visit = (file, wanted, via, depth) => {
+  const visit = (file, wanted, via, depth, external = false) => {
     if (depth > maxDepth) return;
     const previous = requests.get(file);
     if (previous === null) return;
@@ -156,7 +160,7 @@ export function trace(entryFiles, functionNames, options = {}) {
 
     let node = nodes.get(file);
     if (!node) {
-      node = { file, source: module.source, declarations, imports, via };
+      node = { file, external, source: module.source, declarations, imports, via };
       nodes.set(file, node);
       result.files.push(node);
     } else {
@@ -165,7 +169,12 @@ export function trace(entryFiles, functionNames, options = {}) {
     }
 
     for (const record of imports) {
-      const resolved = describeSpecifier(record.specifier, file, extensions);
+      const resolved = describeSpecifier(
+        record.specifier,
+        file,
+        extensions,
+        options.followExternal,
+      );
 
       result.targets.set(record, resolved);
       if (resolved.kind === 'builtin') {
@@ -179,10 +188,10 @@ export function trace(entryFiles, functionNames, options = {}) {
         if (!result.externals.has(resolved.display)) {
           result.externals.set(resolved.display, { specifier: record.specifier, from: file });
         }
-        continue;
+        if (!options.followExternal) continue;
       }
 
-      if (resolved.kind === 'internal' && resolved.file) {
+      if (resolved.file) {
         // The names the target has to expose are the ones this file imported.
         const names = new Set();
         for (const binding of record.bindings) {
@@ -193,7 +202,13 @@ export function trace(entryFiles, functionNames, options = {}) {
             }
         }
         if (names.has('*')) names.clear();
-        visit(resolved.file, names.size > 0 ? names : null, [...via, file], depth + 1);
+        visit(
+          resolved.file,
+          names.size > 0 ? names : null,
+          [...via, file],
+          depth + 1,
+          resolved.kind === 'external',
+        );
       }
     }
   };
@@ -217,7 +232,7 @@ export function trace(entryFiles, functionNames, options = {}) {
   }
   result.missing = [...missing];
 
-  result.internalCount = result.files.length;
+  result.internalCount = result.files.filter((node) => !node.external).length;
   result.externalCount = result.externals.size;
   result.builtinCount = result.builtins.size;
 
