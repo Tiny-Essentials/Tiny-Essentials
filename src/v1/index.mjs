@@ -149,6 +149,7 @@ import TinyHtml from './libs/html/TinyHtml.mjs';
 import TinyAfterScrollWatcher from './libs/html/scroll/TinyAfterScrollWatcher.mjs';
 import UltraRandomMsgGen from './libs/utils/UltraRandomMsgGen.mjs';
 import TinySmartScroller from './libs/html/scroll/TinySmartScroller.mjs';
+import TinyProcessTextFilter from './libs/text/TinyProcessTextFilter.mjs';
 import TinyTextRangeEditor from './libs/text/TinyTextRangeEditor.mjs';
 import TinyClipboard from './libs/text/TinyClipboard.mjs';
 import TinyColorConverter from './libs/color/TinyColorConverter.mjs';
@@ -323,6 +324,7 @@ export {
   TinyTimeout,
   TinyColorConverter,
   TinyClipboard,
+  TinyProcessTextFilter,
   TinyTextRangeEditor,
   TinySmartScroller,
   UltraRandomMsgGen,

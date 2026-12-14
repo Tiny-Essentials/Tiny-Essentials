@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TinyProcessTextFilter playground</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>TinyProcessTextFilter</h1>
+      <p>
+        Start with an empty registry. The earliest match wins, with ties resolved in registration
+        order.
+      </p>
+      <label
+        >Text<textarea id="source" rows="4">
+Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</textarea>
+      </label>
+      <button id="examples">Load examples</button> <button id="clear">Clear categories</button>
+      <label style="display: block"
+        >Categories (JSON)<textarea id="rules" rows="10" spellcheck="false">[]</textarea>
+      </label>
+      <p>
+        Give each category an id and one of pattern (with optional flags), htmlTag or markdown. Use
+        a Markdown marker like ** or ~~ and optionally a different close marker. Set
+        <code>"includeTags": true</code> on a rule to count its full match.
+      </p>
+      <p role="alert" id="error"></p>
+      <section id="results">
+        <h2>Coverage</h2>
+        <p>Total characters <strong id="total"></strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Segments</th>
+              <th>Characters</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <h2>Classified text</h2>
+        <pre id="preview"></pre>
+        <details>
+          <summary>Full result (JSON)</summary>
+          <pre id="json"></pre>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

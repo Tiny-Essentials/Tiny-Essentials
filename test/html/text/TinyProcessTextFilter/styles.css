@@ -1,0 +1,59 @@
+body {
+  margin: 0;
+  background: #f4f6fc;
+  color: #1b2540;
+  font: 1rem/1.5 system-ui;
+}
+main {
+  max-width: 48rem;
+  margin: auto;
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(1.3rem, 5vw, 2rem);
+}
+label,
+summary {
+  font-weight: 600;
+}
+summary {
+  cursor: pointer;
+}
+textarea,
+select,
+pre {
+  background: white;
+  color: inherit;
+  border: 1px solid #bbc5db;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.4rem 0 1rem;
+  resize: vertical;
+  font: 1rem/1.5 monospace;
+}
+table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  background: white;
+}
+td,
+th {
+  padding: 0.5rem;
+  border-bottom: 1px solid #dce1ef;
+}
+pre {
+  white-space: pre-wrap;
+  max-height: 26rem;
+  overflow: auto;
+  font-size: 1rem;
+}
+#error {
+  color: #a51b39;
+}

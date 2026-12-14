@@ -57,6 +57,7 @@
     "test:mjs:router": "npm run test:resolver test/index.mjs router",
     "test:mjs:ipfshasher": "npm run test:resolver test/index.mjs ipfsHasher",
     "test:mjs:browsermonitor": "npm run test:resolver test/index.mjs browserMonitor",
+    "test:mjs:processtextfilter": "npm run test:resolver test/index.mjs processTextFilter",
     "test:mjs:textrangeeditor": "npm run test:resolver test/index.mjs textRangeEditor",
     "test:mjs:clipboard": "npm run test:resolver test/index.mjs clipboard",
     "test:mjs:gamepad": "npm run test:resolver test/index.mjs gamepad",
@@ -1651,6 +1652,16 @@
       "types": "./dist/v1/libs/sw/browser/TinyServiceWorker.d.mts",
       "require": "./dist/v1/libs/sw/browser/TinyServiceWorker.cjs",
       "import": "./dist/v1/libs/sw/browser/TinyServiceWorker.mjs"
+    },
+    "./libs/text/TinyProcessTextFilter.js": {
+      "types": "./dist/v1/libs/text/TinyProcessTextFilter.d.mts",
+      "require": "./dist/v1/libs/text/TinyProcessTextFilter.cjs",
+      "import": "./dist/v1/libs/text/TinyProcessTextFilter.mjs"
+    },
+    "./libs/text/TinyProcessTextFilter": {
+      "types": "./dist/v1/libs/text/TinyProcessTextFilter.d.mts",
+      "require": "./dist/v1/libs/text/TinyProcessTextFilter.cjs",
+      "import": "./dist/v1/libs/text/TinyProcessTextFilter.mjs"
     },
     "./libs/text/TinyTextRangeEditor.js": {
       "types": "./dist/v1/libs/text/TinyTextRangeEditor.d.mts",

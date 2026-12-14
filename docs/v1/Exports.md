@@ -159,6 +159,7 @@ Each library can be imported separately:
     - `libs/math/TinyMamdaniInferenceSystem`
 
   - **Text**
+    - `libs/text/TinyProcessTextFilter`
     - `libs/text/TinyTextRangeEditor`
     - `libs/text/TinyTextarea`
     - `libs/text/TinyI18`

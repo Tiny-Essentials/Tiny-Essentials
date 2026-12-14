@@ -103,6 +103,7 @@ Here, you can navigate through different sections of the project. Below are the 
 ### 2.6. **`libs/text`**
 
 - 📋 **[TinyClipboard](./libs/text/TinyClipboard.md)** — A clipboard management utility with support for modern APIs, legacy fallbacks, and custom copy handlers for text and blobs, plus flexible read operations and clipboard item filtering.
+- **[TinyProcessTextFilter](./libs/text/TinyProcessTextFilter.md)** — Register regular expressions by category and measure text coverage.
 - ✍️ **[TinyTextRangeEditor](./libs/text/TinyTextRangeEditor.md)** — A flexible text range manipulation utility for `input` and `textarea` elements. Supports selection, cursor control, tag insertion, attribute handling, inline editing, formatting, and advanced wrap/toggle logic with optional spacing auto-completion.
 - ✨ **[TinyTextarea](./libs/text/TinyTextarea.md)** — A minimal auto-expanding `<textarea>` manager with configurable row limits, extra height padding, and real-time resize/input event hooks.
 - 🌐 **[TinyI18](./libs/text/TinyI18.md)** — A flexible i18n manager supporting local and file modes, regex-based keys, function-based entries, string interpolation, and safe helper functions for advanced rendering.
