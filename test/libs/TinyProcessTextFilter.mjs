@@ -111,5 +111,53 @@ export default async function testProcessTextFilter() {
   t.equal(filter.unprocess(html), '<b>😀</b><b></b>', 'preserves empty tags');
   t.equal(filter.unprocess(filter.process('')), '', 'empty round trip');
   t.throws(() => filter.unprocess(result, 'unknown'), 'rejects unknown field');
+  const batchFilter = new Filter().register('bold', Filter.markdown('**'));
+  const inputs = ['**Hi**', '', '😀', '**Hi**'];
+  const batch = batchFilter.processMany(inputs);
+  t.equal(batch.totalCharacters, 5, 'combined content count without separators');
+  t.deepEqual(
+    batch.results,
+    inputs.map((value) => batchFilter.process(value)),
+    'individual results',
+  );
+  t.deepEqual(
+    batch.results.map((item) => batchFilter.unprocess(item)),
+    inputs,
+    'batch round trip',
+  );
+  t.deepEqual(
+    batch.results.map((item) => batchFilter.unprocess(item, 'text')),
+    ['Hi', '', '😀', 'Hi'],
+    'batch content',
+  );
+  t.equal(batchFilter.processMany(['**a', 'b**']).totalCharacters, 6, 'matches cannot span inputs');
+  t.deepEqual(batch.stats, { unfiltered: 1, bold: 2 }, 'aggregate segment counts');
+  t.deepEqual(batch.characterStats, { unfiltered: 1, bold: 4 }, 'aggregate code points');
+  t.equal(batch.totalSegments, 3, 'total segments');
+  t.equal(batch.totalTagCharacters, 8, 'total markup');
+  t.deepEqual(
+    batch.separatedTexts,
+    [
+      { id: 'unfiltered', segments: ['😀'] },
+      { id: 'bold', segments: ['Hi', 'Hi'] },
+    ],
+    'ordered groups',
+  );
+  t.deepEqual(
+    batch.vectorData.map(({ start, end }) => [start, end]),
+    [
+      [0, 6],
+      [6, 8],
+      [8, 14],
+    ],
+    'global source offsets',
+  );
+  t.equal(batchFilter.unprocess(batch), inputs.join(''), 'whole batch round trip');
+  t.equal(batchFilter.unprocess(batch, 'text'), 'Hi😀Hi', 'whole batch content');
+  const { totalSegments, totalTagCharacters, results, ...empty } = batchFilter.processMany([]);
+  t.deepEqual(empty, batchFilter.process(''), 'empty batch retains categories');
+  t.deepEqual([totalSegments, totalTagCharacters, results], [0, 0, []], 'empty totals');
+  t.throws(() => batchFilter.processMany('abc'), 'rejects non-arrays');
+  t.throws(() => batchFilter.processMany(['abc', null]), 'rejects non-string entries');
   return t.summary();
 }

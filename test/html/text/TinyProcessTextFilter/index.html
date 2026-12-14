@@ -57,6 +57,37 @@ Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</te
           <summary>Full result (JSON)</summary>
           <pre id="json"></pre>
         </details>
+        <h2>Test processMany()</h2>
+        <label
+          >Strings (JSON array, using the categories above)
+          <textarea id="batchInput" rows="3" spellcheck="false">["**Hello**", "", "#art"]</textarea>
+        </label>
+        <p id="batchError" role="alert"></p>
+        <div id="batchOutput">
+          <p>
+            Total characters <strong id="batchTotal"></strong> · Segments
+            <strong id="batchSegments"></strong> · Markup characters
+            <strong id="batchTags"></strong>
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Segments</th>
+                <th>Characters</th>
+              </tr>
+            </thead>
+            <tbody id="batchCounts"></tbody>
+          </table>
+          <p>Reconstructed strings · <code>unprocess(result)</code></p>
+          <pre id="batchRaw"></pre>
+          <p>Counted content · <code>unprocess(result, 'text')</code></p>
+          <pre id="batchText"></pre>
+          <details>
+            <summary>Full batch result (JSON)</summary>
+            <pre id="batchJson"></pre>
+          </details>
+        </div>
       </section>
     </main>
   </body>

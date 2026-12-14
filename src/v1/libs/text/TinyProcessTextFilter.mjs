@@ -181,6 +181,53 @@ export default class TinyProcessTextFilter {
   }
 
   /**
+   * Process independent strings in input order without adding separators.
+   * @param {readonly string[]} texts Source strings.
+   * @returns {TextFilterResult & {totalSegments: number, totalTagCharacters: number, results: TextFilterResult[]}}
+   * Combined counts and groups, offsets relative to the joined source, and individual results.
+   * @since — v1.30.10
+   */
+  processMany(texts) {
+    if (!Array.isArray(texts)) throw new TypeError('Expected an array of strings.');
+    const results = [];
+    const vectorData = [];
+    const ids = new Set(['unfiltered', ...this.#filters.map(({ id }) => id)]);
+    const stats = Object.fromEntries(Array.from(ids, (id) => [id, 0]));
+    const characterStats = { ...stats };
+    /** @type {Map<string, string[]>} */
+    const groups = new Map(Array.from(ids, (id) => [id, []]));
+    let totalCharacters = 0;
+    let totalTagCharacters = 0;
+    let offset = 0;
+    for (const text of texts) {
+      const result = this.process(text);
+      results.push(result);
+      totalCharacters += result.totalCharacters;
+      for (const segment of result.vectorData) {
+        const { filterId, start, end } = segment;
+        stats[filterId]++;
+        characterStats[filterId] += segment.characters;
+        totalTagCharacters += segment.tagCharacters;
+        groups.get(filterId)?.push(segment.text);
+        vectorData.push({ ...segment, start: offset + start, end: offset + end });
+      }
+      // Source offsets are UTF-16 positions and include markup.
+      offset += text.length;
+    }
+    const separatedTexts = Array.from(groups, ([id, segments]) => ({ id, segments }));
+    return {
+      totalCharacters,
+      totalSegments: vectorData.length,
+      totalTagCharacters,
+      stats,
+      characterStats,
+      vectorData,
+      separatedTexts,
+      results,
+    };
+  }
+
+  /**
    * Join the ordered segments of a processed result without running filters again.
    * @param {TextFilterResult} result Output of process().
    * @param {'rawText'|'text'} [field='rawText'] Original source or counted content.

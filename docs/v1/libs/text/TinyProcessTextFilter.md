@@ -74,6 +74,31 @@ filter.unprocess(parsed); // 'Hello **world**!'
 filter.unprocess(parsed, 'text'); // 'Hello world!'
 ```
 
+## Processing multiple strings
+
+`processMany(texts)` applies the same registered filters independently to every string.
+The batch includes every field returned by `process()` plus `results`, `totalSegments` and
+`totalTagCharacters`. Both `stats` and `characterStats` sum counts by category.
+`separatedTexts` groups all segments by category in input order, preserving duplicates.
+Offsets in the combined `vectorData` refer to `texts.join('')`. Matches never cross
+input boundaries. Markup is measured even when included in the counted text.
+Each entry in `results` retains its own offsets and can be passed directly to `unprocess()`.
+An empty array keeps zero counts for every category and returns an empty results list.
+
+```js
+const batch = filter.processMany(['**Hello**', '', '#art']);
+console.log(batch.totalCharacters); // 8
+console.log(batch.totalSegments); // 2
+console.log(batch.totalTagCharacters); // 5
+console.log(batch.stats); // { unfiltered: 0, tag: 1, strong: 1 }
+console.log(batch.characterStats); // { unfiltered: 0, tag: 3, strong: 5 }
+console.log(filter.unprocess(batch)); // '**Hello**#art'
+const original = batch.results.map(item => filter.unprocess(item));
+const content = batch.results.map(item => filter.unprocess(item, 'text'));
+// original = ['**Hello**', '', '#art']
+// content = ['Hello', '', 'art']
+```
+
 ## Browser
 
 Load `dist/v1/TinyProcessTextFilter.min.js` with a classic script tag to access
