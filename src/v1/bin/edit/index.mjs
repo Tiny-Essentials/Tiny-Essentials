@@ -2,6 +2,13 @@
  * Expose file edits, project comments and task lists to JavaScript callers.
  * @fileoverview Public API of `tiny-essentials/bin/edit`.
  */
+import { observe, binEvents } from '../BinEvents.mjs';
+
+/**
+ * EventEmitter for edit plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.edit;
 import { readSource, writeFileAtomic } from './io.mjs';
 import { applyOperations } from './ops.mjs';
 export * from './ops.mjs';
@@ -49,11 +56,13 @@ export { createSandbox, resolveRoot, realpathLoose, isInside } from './sandbox.m
  * @since — v1.30.9
  */
 export function edit(file, operations, { write = false, encoding, backup } = {}) {
-  const original = readSource(file, { encoding });
-  const result = applyOperations(original, operations);
-  const changed = result.source !== original;
-  const written = changed && write === true;
-  const saved = written ? writeFileAtomic(file, result.source, { encoding, backup }) : null;
-  return { ...result, changed, written, backup: saved?.backup ?? null };
+  return observe('edit', 'edit', Array.from(arguments), () => {
+    const original = readSource(file, { encoding });
+    const result = applyOperations(original, operations);
+    const changed = result.source !== original;
+    const written = changed && write === true;
+    const saved = written ? writeFileAtomic(file, result.source, { encoding, backup }) : null;
+    return { ...result, changed, written, backup: saved?.backup ?? null };
+  });
 }
 export default edit;

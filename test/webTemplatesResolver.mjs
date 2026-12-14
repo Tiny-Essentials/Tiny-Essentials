@@ -52,7 +52,12 @@ const SRC_WEB_TEMPLATES = fileURLToPath(new URL('../src/v1/webTemplates/', impor
  * @returns {boolean}
  */
 function isBareSpecifier(specifier) {
-  return !specifier.startsWith('.') && !specifier.startsWith('/') && !path.isAbsolute(specifier);
+  return (
+    !specifier.startsWith('.') &&
+    !specifier.startsWith('#') &&
+    !/^[a-z][a-z0-9+.-]*:/i.test(specifier) &&
+    !path.isAbsolute(specifier)
+  );
 }
 
 /**
@@ -148,6 +153,9 @@ function resolveFromWebTemplates(specifier) {
   return null;
 }
 
+// With registerHooks, createRequire().resolve() re-enters this hook synchronously.
+const pendingLookups = new Set();
+
 /**
  * Tries to resolve a bare specifier from a `webTemplates` project.
  *
@@ -155,9 +163,14 @@ function resolveFromWebTemplates(specifier) {
  * @returns {{ url: string, shortCircuit: true } | null}
  */
 function resolveBareSpecifier(specifier) {
-  if (!isBareSpecifier(specifier)) return null;
-  const url = resolveFromWebTemplates(specifier);
-  return url ? { url, shortCircuit: true } : null;
+  if (!isBareSpecifier(specifier) || pendingLookups.has(specifier)) return null;
+  pendingLookups.add(specifier);
+  try {
+    const url = resolveFromWebTemplates(specifier);
+    return url ? { url, shortCircuit: true } : null;
+  } finally {
+    pendingLookups.delete(specifier);
+  }
 }
 
 /**

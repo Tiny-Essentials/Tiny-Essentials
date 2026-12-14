@@ -51,6 +51,13 @@
  * @version 1.0.0
  */
 
+import { observe, binEvents } from './BinEvents.mjs';
+
+/**
+ * EventEmitter for syncExports plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.syncExports;
 import { isMain } from './shared/isMain.mjs';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -350,14 +357,16 @@ export function syncExports({
   package: manifest = 'package.json',
   write = false,
 } = {}) {
-  const root = resolveRoot(cwd);
-  const tree = readExportsTree(fromRoot(root, source));
-  return updateManifest(
-    fromRoot(root, manifest),
-    tree.inputs,
-    expandExports(tree.source),
-    write === true,
-  );
+  return observe('syncExports', 'syncExports', Array.from(arguments), () => {
+    const root = resolveRoot(cwd);
+    const tree = readExportsTree(fromRoot(root, source));
+    return updateManifest(
+      fromRoot(root, manifest),
+      tree.inputs,
+      expandExports(tree.source),
+      write === true,
+    );
+  });
 }
 
 export default syncExports;
@@ -457,7 +466,7 @@ if (isMain(import.meta)) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = main();
+    process.exitCode = observe('syncExports', 'cli', process.argv.slice(2), () => main());
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;

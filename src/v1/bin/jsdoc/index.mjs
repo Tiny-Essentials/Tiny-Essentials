@@ -19,6 +19,13 @@
  * @version 1.0.0
  */
 
+import { binEvents } from '../BinEvents.mjs';
+
+/**
+ * EventEmitter for jsdoc plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.jsdoc;
 export { JsdocManager, load, parseSource } from './api.mjs';
 export { default } from './api.mjs';
 

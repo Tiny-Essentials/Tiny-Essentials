@@ -25,6 +25,7 @@
  * @version 1.0.0
  */
 
+import { observe } from './BinEvents.mjs';
 import { isMain } from './shared/isMain.mjs';
 import { run } from './edit/cli.mjs';
 
@@ -34,7 +35,9 @@ if (isMain(import.meta)) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = run(process.argv.slice(2));
+    process.exitCode = observe('edit', 'cli', process.argv.slice(2), () =>
+      run(process.argv.slice(2)),
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;

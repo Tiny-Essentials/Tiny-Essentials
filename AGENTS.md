@@ -100,8 +100,8 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 
 Every binary has a matching entry in `package.json#scripts`, so nothing has to be run through
 `npx` while developing: `npm run <script> -- <args>` reaches the same entry point the published
-command uses. `tiny-essentials-fork` is the exception — it is not compiled, so it runs with
-`node TinyFork.mjs`.
+command uses. `tiny-essentials-fork` is the exception — run it after building with
+`npm run tinyfork`.
 
 When using `tiny-check-exports`, follow the [AI workflow](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents).
 After building, run `npm run --silent check-exports -- --cwd . --json` from the repository root.
@@ -158,8 +158,8 @@ read it before changing a filter. `tiny-check-since` needs `--members` to find m
 Use `--kind class,function` for either kind and `--modifier async,export` for both modifiers.
 
 The consumer facing page of every command lives in [`docs/v1/bin/`](./docs/v1/bin) and is
-indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). `TinyFork.mjs` is
-the only binary kept outside `src/`, so its page is [`docs/TinyFork.md`](./docs/TinyFork.md).
+indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). The page for
+`src/v1/bin/TinyFork.mjs` is [`docs/TinyFork.md`](./docs/TinyFork.md).
 
 ---
 

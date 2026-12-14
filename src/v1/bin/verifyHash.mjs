@@ -41,6 +41,13 @@
  *   tiny-verify-hash ../clone/dist ./dist --ignore "**\/*.map"
  *   tiny-verify-hash ../clone/dist ./dist --json > report.json
  */
+import { observe, binEvents } from './BinEvents.mjs';
+
+/**
+ * EventEmitter for verifyHash plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.verifyHash;
 import { isMain } from './shared/isMain.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -1091,7 +1098,9 @@ async function mapLimit(items, limit, worker) {
  * @since — v1.30.9
  */
 export function verifyHash(reference, dist, settings = {}) {
-  return compareDirectories({ ...defaultOptions(), ...settings, reference, dist });
+  return observe('verifyHash', 'verifyHash', Array.from(arguments), () => {
+    return compareDirectories({ ...defaultOptions(), ...settings, reference, dist });
+  });
 }
 
 export default verifyHash;
@@ -1309,13 +1318,16 @@ if (isMain(import.meta)) {
   let exitCode = 0;
 
   try {
-    const options = parseArgs(process.argv.slice(2));
+    exitCode = await observe('verifyHash', 'cli', process.argv.slice(2), async () => {
+      const options = parseArgs(process.argv.slice(2));
 
-    if (options.help) {
-      printHelp();
-    } else {
-      exitCode = await main(options);
-    }
+      if (options.help) {
+        printHelp();
+      } else {
+        return main(options);
+      }
+      return 0;
+    });
   } catch (error) {
     const isUsageError = error instanceof Error && error.name === 'UsageError';
     console.error(

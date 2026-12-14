@@ -14,13 +14,13 @@
 ## Command line
 
 In a project with `tiny-essentials` installed, run the commands through `npx`.
-The `npm run` and `node TinyFork.mjs` examples below assume you are working from
+The `npm run` and `npm run tinyfork` examples below assume you are working from
 the root of the Tiny Essentials repository (see [`package.json`](./package.json)).
 
 - [`tiny-essentials-fork`](./docs/TinyFork.md): copies only the modules, functions or
   static methods you use into your project, tracing every internal dependency. **Only for
   people publishing a module or library** — an application should import the package
-  normally. Run `node TinyFork.mjs <target>`.
+  normally. Run `npm run tinyfork <target>`.
 - [`tiny-edit` agent workflow](./docs/v1/bin/Edit.md#workflow-for-ai-agents) covers reading,
   previewing, applying and verifying file edits. Start with `npm run edit -- view <file>`.
   Use `--dry-run --diff` to review a replacement before applying it.
@@ -75,7 +75,7 @@ npx tiny-jsdoc src coverage --check
 npx tiny-trace-usage src/index.mjs --function example1
 
 # Same commands inside the Tiny Essentials repository
-node TinyFork.mjs basics/array
+npm run tinyfork basics/array
 npm run verify:hash -- ../clone/dist
 npm run check-exports
 npm run --silent sync-exports -- --stdout

@@ -42,6 +42,7 @@
  * @version 1.0.0
  */
 
+import { observe } from './BinEvents.mjs';
 import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -262,7 +263,7 @@ if (isMain(import.meta)) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = main();
+    process.exitCode = observe('traceUsage', 'cli', process.argv.slice(2), main);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;

@@ -5,6 +5,25 @@ import { existsSync, realpathSync } from 'fs';
 import { createRequire } from 'node:module';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+// npm packages only contain dist. A checkout can also run before the first build.
+const packageRoot = new URL('../../../', import.meta.url);
+const sourceEvents = new URL('src/v1/bin/BinEvents.mjs', packageRoot);
+const builtEvents = new URL('dist/v1/bin/BinEvents.mjs', packageRoot);
+const useSource =
+  process.env.NODE_ENV !== 'production' &&
+  (process.env.NODE_ENV === 'development' || !existsSync(builtEvents)) &&
+  existsSync(sourceEvents);
+
+/** @type {typeof import('./BinEvents.mjs')} */
+const { observe, binEvents } = await import((useSource ? sourceEvents : builtEvents).href);
+
+/**
+ * EventEmitter for fork plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.fork;
+
 const LATEST_VERSION = 1;
 
 /**
@@ -14,7 +33,7 @@ const LATEST_VERSION = 1;
  * @property {string} userProjectRoot - The root directory of the user's project invoking the CLI.
  */
 const PATHS = {
-  cliRoot: path.dirname(fileURLToPath(import.meta.url)),
+  cliRoot: fileURLToPath(packageRoot),
   get userProjectRoot() {
     return process.cwd();
   },
@@ -31,66 +50,73 @@ const PATHS = {
 };
 
 /**
- * Parses a single user input target into resolving segments.
- *
- * @param {string} rawTarget - The raw string input from CLI.
- * @returns {Object} Target descriptors.
+ * @typedef {Object} ForkTarget
  * @property {number|null} targetVersion - The explicit version if provided.
  * @property {string} basePath - The relative path requested.
  * @property {string[]} functionsToExtract - The specific functions to pull via Babel.
  */
+
+/**
+ * Parses a single user input target into resolving segments.
+ *
+ * @param {string} rawTarget - The raw string input from CLI.
+ * @returns {ForkTarget} Target descriptors.
+ * @since — v1.30.9
+ */
 export function parseTarget(rawTarget) {
-  /**
-   * Extracted version from the target string.
-   * @type {number|null}
-   */
-  let targetVersion = null;
+  return observe('fork', 'parseTarget', Array.from(arguments), () => {
+    /**
+     * Extracted version from the target string.
+     * @type {number|null}
+     */
+    let targetVersion = null;
 
-  /**
-   * The target string without the version prefix.
-   * @type {string}
-   */
-  let cleanTarget = rawTarget;
+    /**
+     * The target string without the version prefix.
+     * @type {string}
+     */
+    let cleanTarget = rawTarget;
 
-  /**
-   * Regex match result for versioning.
-   * @type {RegExpMatchArray|null}
-   */
-  const versionMatch = rawTarget.match(/^v(\d+)\//);
+    /**
+     * Regex match result for versioning.
+     * @type {RegExpMatchArray|null}
+     */
+    const versionMatch = rawTarget.match(/^v(\d+)\//);
 
-  if (versionMatch) {
-    targetVersion = parseInt(versionMatch[1], 10);
-    cleanTarget = rawTarget.replace(versionMatch[0], '');
-  }
-
-  /**
-   * Indicates if specific functions are requested.
-   * @type {boolean}
-   */
-  const hasFunctions = cleanTarget.includes(',');
-
-  /**
-   * List of specific function names to extract.
-   * @type {string[]}
-   */
-  let functionsToExtract = [];
-
-  /**
-   * The base file path to search for.
-   * @type {string}
-   */
-  let basePath = cleanTarget;
-
-  if (hasFunctions) {
-    const parts = cleanTarget.split('/');
-    const lastPart = parts.pop();
-    if (lastPart) {
-      functionsToExtract = lastPart.split(',').map((f) => f.trim());
-      basePath = parts.join('/');
+    if (versionMatch) {
+      targetVersion = parseInt(versionMatch[1], 10);
+      cleanTarget = rawTarget.replace(versionMatch[0], '');
     }
-  }
 
-  return { targetVersion, basePath, functionsToExtract };
+    /**
+     * Indicates if specific functions are requested.
+     * @type {boolean}
+     */
+    const hasFunctions = cleanTarget.includes(',');
+
+    /**
+     * List of specific function names to extract.
+     * @type {string[]}
+     */
+    let functionsToExtract = [];
+
+    /**
+     * The base file path to search for.
+     * @type {string}
+     */
+    let basePath = cleanTarget;
+
+    if (hasFunctions) {
+      const parts = cleanTarget.split('/');
+      const lastPart = parts.pop();
+      if (lastPart) {
+        functionsToExtract = lastPart.split(',').map((f) => f.trim());
+        basePath = parts.join('/');
+      }
+    }
+
+    return { targetVersion, basePath, functionsToExtract };
+  });
 }
 
 /**
@@ -99,78 +125,81 @@ export function parseTarget(rawTarget) {
  * @param {number|null} targetVersion - The optional hardcoded version.
  * @param {string} basePath - The module path.
  * @returns {Promise<{ filePath: string, ext: string, versionDir: string, interceptedFunction?: string }>} Resolved file info.
+ * @since — v1.30.9
  */
 export async function resolveSourceFile(targetVersion, basePath) {
-  if (basePath.split(/[\\/]/).includes('..') || path.isAbsolute(basePath))
-    throw new Error('Expected a relative module path within a version.');
-  if (basePath.includes('/build/')) {
-    throw new Error('Forbidden extraction: Cannot export files from the build directory.');
-  }
+  return observe('fork', 'resolveSourceFile', Array.from(arguments), async () => {
+    if (basePath.split(/[\\/]/).includes('..') || path.isAbsolute(basePath))
+      throw new Error('Expected a relative module path within a version.');
+    if (basePath.includes('/build/')) {
+      throw new Error('Forbidden extraction: Cannot export files from the build directory.');
+    }
 
-  /**
-   * Supported file extensions.
-   * @type {string[]}
-   */
-  const extensions = ['.mjs', '.js'];
+    /**
+     * Supported file extensions.
+     * @type {string[]}
+     */
+    const extensions = ['.mjs', '.js'];
 
-  /**
-   * The starting version for the resolution search.
-   * @type {number}
-   */
-  const startVersion = targetVersion || LATEST_VERSION;
+    /**
+     * The starting version for the resolution search.
+     * @type {number}
+     */
+    const startVersion = targetVersion || LATEST_VERSION;
 
-  /**
-   * The ending version for the resolution search limit.
-   * @type {number}
-   */
-  const endVersion = targetVersion ? targetVersion : 1;
+    /**
+     * The ending version for the resolution search limit.
+     * @type {number}
+     */
+    const endVersion = targetVersion ? targetVersion : 1;
 
-  for (let v = startVersion; v >= endVersion; v--) {
-    const versionDir = path.join(PATHS.cliRoot, 'dist', `v${v}`);
+    for (let v = startVersion; v >= endVersion; v--) {
+      const versionDir = path.join(PATHS.cliRoot, 'dist', `v${v}`);
 
-    for (const ext of extensions) {
-      // 1. Exact file match (path/to/folder/file.mjs)
-      const exactPathFile = path.join(versionDir, `${basePath}${ext}`);
-      if (existsSync(exactPathFile)) {
-        return { filePath: exactPathFile, ext, versionDir };
-      }
-
-      // 2. Exact file match for directory index (path/to/folder/index.mjs)
-      const exactPathFolder = path.join(versionDir, basePath, `index${ext}`);
-      if (existsSync(exactPathFolder)) {
-        return { filePath: exactPathFolder, ext, versionDir };
-      }
-
-      // 3. Intercepted function match (path/to/module/function -> path/to/module.mjs or path/to/folder/index.mjs)
-      const parts = basePath.split('/');
-      if (parts.length > 1) {
-        const funcNameCandidate = parts.pop();
-        const modulePath = parts.join('/');
-
-        const nestedPathFile = path.join(versionDir, `${modulePath}${ext}`);
-        if (existsSync(nestedPathFile)) {
-          return {
-            filePath: nestedPathFile,
-            ext,
-            versionDir,
-            interceptedFunction: funcNameCandidate,
-          };
+      for (const ext of extensions) {
+        // 1. Exact file match (path/to/folder/file.mjs)
+        const exactPathFile = path.join(versionDir, `${basePath}${ext}`);
+        if (existsSync(exactPathFile)) {
+          return { filePath: exactPathFile, ext, versionDir };
         }
 
-        const nestedPathFolder = path.join(versionDir, modulePath, `index${ext}`);
-        if (existsSync(nestedPathFolder)) {
-          return {
-            filePath: nestedPathFolder,
-            ext,
-            versionDir,
-            interceptedFunction: funcNameCandidate,
-          };
+        // 2. Exact file match for directory index (path/to/folder/index.mjs)
+        const exactPathFolder = path.join(versionDir, basePath, `index${ext}`);
+        if (existsSync(exactPathFolder)) {
+          return { filePath: exactPathFolder, ext, versionDir };
+        }
+
+        // 3. Intercepted function match (path/to/module/function -> path/to/module.mjs or path/to/folder/index.mjs)
+        const parts = basePath.split('/');
+        if (parts.length > 1) {
+          const funcNameCandidate = parts.pop();
+          const modulePath = parts.join('/');
+
+          const nestedPathFile = path.join(versionDir, `${modulePath}${ext}`);
+          if (existsSync(nestedPathFile)) {
+            return {
+              filePath: nestedPathFile,
+              ext,
+              versionDir,
+              interceptedFunction: funcNameCandidate,
+            };
+          }
+
+          const nestedPathFolder = path.join(versionDir, modulePath, `index${ext}`);
+          if (existsSync(nestedPathFolder)) {
+            return {
+              filePath: nestedPathFolder,
+              ext,
+              versionDir,
+              interceptedFunction: funcNameCandidate,
+            };
+          }
         }
       }
     }
-  }
 
-  throw new Error(`Module not found: ${basePath}`);
+    throw new Error(`Module not found: ${basePath}`);
+  });
 }
 
 /**
@@ -671,33 +700,36 @@ class MultiFileExtractor {
  * @param {string[]} targets Module paths with optional version and export names.
  * @param {ForkOptions} [options]
  * @returns {Promise<{outDir:string,files:Array<{path:string,code:string}>,written:boolean}>}
+ * @since — v1.30.9
  */
 export async function fork(targets, { outDir, write = false } = {}) {
-  if (!targets.length) throw new Error('At least one module is required.');
-  const finalVendorDir = PATHS.getVendorDir(outDir);
-  const extractor = new MultiFileExtractor(finalVendorDir);
-  for (const rawTarget of targets) {
-    let { targetVersion, basePath, functionsToExtract } = parseTarget(rawTarget);
-    const resolved = await resolveSourceFile(targetVersion, basePath);
+  return observe('fork', 'fork', Array.from(arguments), async () => {
+    if (!targets.length) throw new Error('At least one module is required.');
+    const finalVendorDir = PATHS.getVendorDir(outDir);
+    const extractor = new MultiFileExtractor(finalVendorDir);
+    for (const rawTarget of targets) {
+      let { targetVersion, basePath, functionsToExtract } = parseTarget(rawTarget);
+      const resolved = await resolveSourceFile(targetVersion, basePath);
 
-    if (resolved.interceptedFunction && functionsToExtract.length === 0) {
-      functionsToExtract.push(resolved.interceptedFunction);
+      if (resolved.interceptedFunction && functionsToExtract.length === 0) {
+        functionsToExtract.push(resolved.interceptedFunction);
+      }
+
+      extractor.requestExtraction(resolved.filePath, functionsToExtract, resolved.versionDir);
     }
 
-    extractor.requestExtraction(resolved.filePath, functionsToExtract, resolved.versionDir);
-  }
-
-  await extractor.processQueue();
-  const files = extractor.files();
-  if (write === true) {
-    for (const file of files) {
-      const dest = path.join(finalVendorDir, file.path);
-      await mkdir(path.dirname(dest), { recursive: true });
-      await writeFile(dest, file.code, 'utf-8');
+    await extractor.processQueue();
+    const files = extractor.files();
+    if (write === true) {
+      for (const file of files) {
+        const dest = path.join(finalVendorDir, file.path);
+        await mkdir(path.dirname(dest), { recursive: true });
+        await writeFile(dest, file.code, 'utf-8');
+      }
+      await copyLicense(finalVendorDir);
     }
-    await copyLicense(finalVendorDir);
-  }
-  return { outDir: finalVendorDir, files, written: write === true };
+    return { outDir: finalVendorDir, files, written: write === true };
+  });
 }
 export default fork;
 
@@ -728,8 +760,7 @@ async function runCLI() {
     );
     console.error('Example: npx tiny-essentials-fork v1/basics/example/func1 v1/lib/TinyHtml');
     // `process.exit()` would drop whatever is still buffered in a piped stderr.
-    process.exitCode = 1;
-    return;
+    return 1;
   }
 
   try {
@@ -741,8 +772,9 @@ async function runCLI() {
   } catch (error) {
     console.error('\nError extracting modules:');
     console.error(error.message);
-    process.exitCode = 1;
+    return 1;
   }
+  return 0;
 }
 
 // TinyFork also runs before dist exists, so keep the Node 20 fallback local.
@@ -752,4 +784,4 @@ if (
     existsSync(process.argv[1]) &&
     realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
 )
-  await runCLI();
+  process.exitCode = await observe('fork', 'cli', process.argv.slice(2), runCLI);

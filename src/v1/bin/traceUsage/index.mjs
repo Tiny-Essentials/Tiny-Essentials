@@ -1,4 +1,11 @@
 import { resolve } from 'node:path';
+import { observe, binEvents } from '../BinEvents.mjs';
+
+/**
+ * EventEmitter for traceUsage plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.traceUsage;
 import { isEmptyQuery, matchesQuery } from '../shared/query.mjs';
 import { trace } from './tracer.mjs';
 import { normalizeExtensions } from './resolver.mjs';
@@ -29,45 +36,47 @@ export function traceUsage(
   files,
   { cwd = '.', functions = [], extensions = [], query = {}, maxDepth } = {},
 ) {
-  if (!files.length) throw new Error('At least one entry file is required.');
-  const result = trace(
-    files.map((file) => resolve(cwd, file)),
-    functions,
-    { extensions: normalizeExtensions(extensions), maxDepth },
-  );
-  if (!isEmptyQuery(query)) {
-    // The tracer only reports top-level declarations, so a declaration has no
-    // enclosing scope to match against. `--in <name>` therefore keeps the
-    // declarations whose own name is one of the requested scopes, which is the
-    // only useful meaning of the flag for a flat list.
-    const scopes = (query.in ?? []).map((entry) => entry.toLowerCase());
-    const inScope = (declaration) =>
-      scopes.length === 0 || scopes.includes(declaration.name.toLowerCase());
-    const rest = { ...query, in: undefined };
+  return observe('traceUsage', 'traceUsage', Array.from(arguments), () => {
+    if (!files.length) throw new Error('At least one entry file is required.');
+    const result = trace(
+      files.map((file) => resolve(cwd, file)),
+      functions,
+      { extensions: normalizeExtensions(extensions), maxDepth },
+    );
+    if (!isEmptyQuery(query)) {
+      // The tracer only reports top-level declarations, so a declaration has no
+      // enclosing scope to match against. `--in <name>` therefore keeps the
+      // declarations whose own name is one of the requested scopes, which is the
+      // only useful meaning of the flag for a flat list.
+      const scopes = (query.in ?? []).map((entry) => entry.toLowerCase());
+      const inScope = (declaration) =>
+        scopes.length === 0 || scopes.includes(declaration.name.toLowerCase());
+      const rest = { ...query, in: undefined };
 
-    for (const node of result.files) {
-      node.declarations = node.declarations.filter((declaration) => {
-        if (!inScope(declaration)) return false;
+      for (const node of result.files) {
+        node.declarations = node.declarations.filter((declaration) => {
+          if (!inScope(declaration)) return false;
 
-        return matchesQuery(
-          {
-            name: declaration.name,
-            kind: declaration.kind,
-            file: node.file,
-            line: declaration.startLine,
-            modifiers: declaration.modifiers ?? (declaration.exported ? ['export'] : []),
-            scope: [],
-            depth: 0,
-          },
-          rest,
-        );
-      });
+          return matchesQuery(
+            {
+              name: declaration.name,
+              kind: declaration.kind,
+              file: node.file,
+              line: declaration.startLine,
+              modifiers: declaration.modifiers ?? (declaration.exported ? ['export'] : []),
+              scope: [],
+              depth: 0,
+            },
+            rest,
+          );
+        });
+      }
+
+      result.files = result.files.filter((node) => node.declarations.length > 0);
+      result.internalCount = result.files.length;
     }
 
-    result.files = result.files.filter((node) => node.declarations.length > 0);
-    result.internalCount = result.files.length;
-  }
-
-  return result;
+    return result;
+  });
 }
 export default traceUsage;

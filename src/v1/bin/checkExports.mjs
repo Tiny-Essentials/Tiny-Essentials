@@ -32,6 +32,13 @@
  * @version 1.0.0
  */
 
+import { observe, binEvents } from './BinEvents.mjs';
+
+/**
+ * EventEmitter for checkExports plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.checkExports;
 import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
@@ -175,8 +182,10 @@ function printHelp() {
  * @since — v1.30.9
  */
 export function checkExports({ cwd = '.', package: manifest } = {}) {
-  const root = resolveRoot(cwd);
-  return validatePackage(root, resolvePackageJson(root, manifest), true, false);
+  return observe('checkExports', 'checkExports', Array.from(arguments), () => {
+    const root = resolveRoot(cwd);
+    return validatePackage(root, resolvePackageJson(root, manifest), true, false);
+  });
 }
 
 export default checkExports;
@@ -266,7 +275,7 @@ if (isMain(import.meta)) {
   // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
-  main().then(
+  observe('checkExports', 'cli', process.argv.slice(2), () => main()).then(
     (code) => {
       process.exitCode = code;
     },

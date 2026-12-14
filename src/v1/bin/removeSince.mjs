@@ -48,6 +48,13 @@
  * @version 1.0.0
  */
 
+import { observe, binEvents } from './BinEvents.mjs';
+
+/**
+ * EventEmitter for removeSince plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.removeSince;
 import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -175,48 +182,50 @@ function walk(dir, extensions, out = []) {
  * @since — v1.30.9
  */
 export function stripSince(source, shouldRemove = (/** @type {number} */ _line) => true) {
-  const eol = source.includes('\r\n') ? '\r\n' : EOL;
-  const lines = source.split(eol);
-  const kept = [];
-  const blocks = findBlocks(source);
-  let blockIndex = 0;
-  let offset = 0;
-  let removed = 0;
+  return observe('removeSince', 'stripSince', Array.from(arguments), () => {
+    const eol = source.includes('\r\n') ? '\r\n' : EOL;
+    const lines = source.split(eol);
+    const kept = [];
+    const blocks = findBlocks(source);
+    let blockIndex = 0;
+    let offset = 0;
+    let removed = 0;
 
-  const isBlankComment = (line) => line !== undefined && line.trim() === '*';
-  const isOpen = (line) => line !== undefined && line.trim() === '/**';
-  const isClose = (line) => line !== undefined && line.trim() === '*/';
+    const isBlankComment = (line) => line !== undefined && line.trim() === '*';
+    const isOpen = (line) => line !== undefined && line.trim() === '/**';
+    const isClose = (line) => line !== undefined && line.trim() === '*/';
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const start = offset;
-    offset += lines[i].length + eol.length;
-    while (blockIndex < blocks.length && blocks[blockIndex].end <= start) blockIndex++;
-    const block = blocks[blockIndex];
-    // Only remove whole lines inside JSDoc, preserving the closing delimiter.
-    if (!block || start <= block.start || offset > block.end - 2 || !SINCE_LINE.test(lines[i])) {
-      kept.push(lines[i]);
-      continue;
+    for (let i = 0; i < lines.length; i += 1) {
+      const start = offset;
+      offset += lines[i].length + eol.length;
+      while (blockIndex < blocks.length && blocks[blockIndex].end <= start) blockIndex++;
+      const block = blocks[blockIndex];
+      // Only remove whole lines inside JSDoc, preserving the closing delimiter.
+      if (!block || start <= block.start || offset > block.end - 2 || !SINCE_LINE.test(lines[i])) {
+        kept.push(lines[i]);
+        continue;
+      }
+
+      if (!shouldRemove(i + 1)) {
+        kept.push(lines[i]);
+        continue;
+      }
+
+      removed += 1;
+
+      // Drop the ` *` that separated the description from the tag.
+      if (isBlankComment(kept[kept.length - 1])) kept.pop();
+
+      // `/**\n * @since — v1.0.0\n */` with nothing else in it: drop the block.
+      if (isOpen(kept[kept.length - 1]) && isClose(lines[i + 1])) {
+        kept.pop();
+        offset += lines[i + 1].length + eol.length;
+        i += 1;
+      }
     }
 
-    if (!shouldRemove(i + 1)) {
-      kept.push(lines[i]);
-      continue;
-    }
-
-    removed += 1;
-
-    // Drop the ` *` that separated the description from the tag.
-    if (isBlankComment(kept[kept.length - 1])) kept.pop();
-
-    // `/**\n * @since — v1.0.0\n */` with nothing else in it: drop the block.
-    if (isOpen(kept[kept.length - 1]) && isClose(lines[i + 1])) {
-      kept.pop();
-      offset += lines[i + 1].length + eol.length;
-      i += 1;
-    }
-  }
-
-  return { source: kept.join(eol), removed };
+    return { source: kept.join(eol), removed };
+  });
 }
 
 /**
@@ -291,69 +300,71 @@ export function removeSinceFiles({
   query = {},
   write = false,
 } = {}) {
-  const changes = [];
-  const root = resolveRoot(cwd);
-  const sourceDir = resolveSourceDir(root, src);
-  const hasQuery = !isEmptyQuery(query);
-  /**
-   * Tests whether the declaration matches the active filters.
-   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol - Declaration being inspected.
-   * @param {string} file - Path of the file being processed.
-   */
-  const keep = (symbol, file) =>
-    !hasQuery ||
-    matchesQuery(
-      {
-        file,
-        text: symbol.description ?? '',
-        name: symbol.name,
-        kind: symbol.kind,
-        line: symbol.line,
-        modifiers: symbol.modifiers ?? [],
-        scope: symbol.parent ? [symbol.parent] : [],
-        depth: symbol.parent ? 1 : 0,
-        hasJsdoc: symbol.hasJsdoc,
-        description: symbol.description ?? '',
-        tags: symbol.tags ?? [],
-      },
-      query,
+  return observe('removeSince', 'removeSinceFiles', Array.from(arguments), () => {
+    const changes = [];
+    const root = resolveRoot(cwd);
+    const sourceDir = resolveSourceDir(root, src);
+    const hasQuery = !isEmptyQuery(query);
+    /**
+     * Tests whether the declaration matches the active filters.
+     * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol - Declaration being inspected.
+     * @param {string} file - Path of the file being processed.
+     */
+    const keep = (symbol, file) =>
+      !hasQuery ||
+      matchesQuery(
+        {
+          file,
+          text: symbol.description ?? '',
+          name: symbol.name,
+          kind: symbol.kind,
+          line: symbol.line,
+          modifiers: symbol.modifiers ?? [],
+          scope: symbol.parent ? [symbol.parent] : [],
+          depth: symbol.parent ? 1 : 0,
+          hasJsdoc: symbol.hasJsdoc,
+          description: symbol.description ?? '',
+          tags: symbol.tags ?? [],
+        },
+        query,
+      );
+
+    const extensions = new Set(
+      ext
+        .map((value) => value.trim())
+        .filter(Boolean)
+        .map((value) => (value.startsWith('.') ? value : '.' + value)),
     );
+    const files = walk(sourceDir, extensions);
+    let touched = 0;
+    let total = 0;
 
-  const extensions = new Set(
-    ext
-      .map((value) => value.trim())
-      .filter(Boolean)
-      .map((value) => (value.startsWith('.') ? value : '.' + value)),
-  );
-  const files = walk(sourceDir, extensions);
-  let touched = 0;
-  let total = 0;
+    for (const file of files) {
+      const source = readFileSync(file, 'utf8');
+      const eol = source.includes('\r\n') ? '\r\n' : EOL;
+      const normalized = eol === EOL ? source : source.split(eol).join(EOL);
+      // Map every `@since` line to the symbol it documents, so the query can
+      // decide whether the tag is in scope.
+      const tags = hasQuery ? sinceTags(normalized) : [];
+      const allowed = new Set(
+        tags.filter((tag) => tag.symbol && keep(tag.symbol, file)).map((tag) => tag.line),
+      );
 
-  for (const file of files) {
-    const source = readFileSync(file, 'utf8');
-    const eol = source.includes('\r\n') ? '\r\n' : EOL;
-    const normalized = eol === EOL ? source : source.split(eol).join(EOL);
-    // Map every `@since` line to the symbol it documents, so the query can
-    // decide whether the tag is in scope.
-    const tags = hasQuery ? sinceTags(normalized) : [];
-    const allowed = new Set(
-      tags.filter((tag) => tag.symbol && keep(tag.symbol, file)).map((tag) => tag.line),
-    );
+      const result = stripSince(normalized, (line) => !hasQuery || allowed.has(line));
 
-    const result = stripSince(normalized, (line) => !hasQuery || allowed.has(line));
+      if (result.removed === 0) continue;
 
-    if (result.removed === 0) continue;
+      touched += 1;
+      total += result.removed;
+      changes.push({ file: relative(root, file), removed: result.removed });
+      if (write !== true) continue;
 
-    touched += 1;
-    total += result.removed;
-    changes.push({ file: relative(root, file), removed: result.removed });
-    if (write !== true) continue;
+      const output = eol === EOL ? result.source : result.source.split(EOL).join(eol);
+      writeFileSync(file, output);
+    }
 
-    const output = eol === EOL ? result.source : result.source.split(EOL).join(eol);
-    writeFileSync(file, output);
-  }
-
-  return { total, touched, changes };
+    return { total, touched, changes };
+  });
 }
 export { removeSinceFiles as default, removeSinceFiles as removeSince };
 
@@ -462,7 +473,7 @@ if (isMain(import.meta)) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = main();
+    process.exitCode = observe('removeSince', 'cli', process.argv.slice(2), () => main());
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;

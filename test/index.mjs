@@ -69,6 +69,7 @@ import testCheckExports from './libs/CheckExports.mjs';
 import testSyncExports from './libs/SyncExports.mjs';
 import testTinyDebugger from './libs/TinyDebugger.mjs';
 import testBinApis from './libs/BinApis.mjs';
+import testBinEvents from './libs/BinEvents.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
 import testTraceUsage from './libs/TraceUsage.mjs';
 import testVerifyHash from './libs/VerifyHash.mjs';
@@ -136,6 +137,7 @@ const suites = {
   binFilters: testBinFilters,
   tinyDebugger: testTinyDebugger,
   binApis: testBinApis,
+  binEvents: testBinEvents,
   jsdocManager: testJsdocManager,
   traceUsage: testTraceUsage,
   verifyHash: testVerifyHash,

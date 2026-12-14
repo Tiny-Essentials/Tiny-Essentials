@@ -29,6 +29,7 @@
  * @version 1.0.0
  */
 
+import { observe } from '../BinEvents.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -82,16 +83,18 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   async load(targets = []) {
-    const list = Array.isArray(targets) ? targets : [targets];
-    const files = resolveFiles(list, { cwd: this.cwd, extensions: this.extensions });
+    return observe('jsdoc', 'load', Array.from(arguments), async () => {
+      const list = Array.isArray(targets) ? targets : [targets];
+      const files = resolveFiles(list, { cwd: this.cwd, extensions: this.extensions });
 
-    for (const file of files) {
-      const source = readFileSync(file, 'utf8');
-      this.original.set(file, source);
-      this.files.set(file, parseFile(file, source));
-    }
+      for (const file of files) {
+        const source = readFileSync(file, 'utf8');
+        this.original.set(file, source);
+        this.files.set(file, parseFile(file, source));
+      }
 
-    return this;
+      return this;
+    });
   }
 
   /**
@@ -102,10 +105,12 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   reload(file) {
-    const source = readFileSync(file, 'utf8');
-    this.original.set(file, source);
-    this.files.set(file, parseFile(file, source));
-    return this;
+    return observe('jsdoc', 'reload', Array.from(arguments), () => {
+      const source = readFileSync(file, 'utf8');
+      this.original.set(file, source);
+      this.files.set(file, parseFile(file, source));
+      return this;
+    });
   }
 
   /**
@@ -126,7 +131,9 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   query(query = {}) {
-    return filterFiles(this.parsed, query);
+    return observe('jsdoc', 'query', Array.from(arguments), () => {
+      return filterFiles(this.parsed, query);
+    });
   }
 
   /**
@@ -139,7 +146,9 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   matches(block, query, context) {
-    return matchesQuery(block, query, context);
+    return observe('jsdoc', 'matches', Array.from(arguments), () => {
+      return matchesQuery(block, query, context);
+    });
   }
 
   /**
@@ -150,18 +159,20 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   tags(query = {}) {
-    /** @type {Map<string, number>} */
-    const counter = new Map();
+    return observe('jsdoc', 'tags', Array.from(arguments), () => {
+      /** @type {Map<string, number>} */
+      const counter = new Map();
 
-    for (const { block } of this.query(query)) {
-      for (const tag of block.tags) {
-        counter.set(tag.tag, (counter.get(tag.tag) || 0) + 1);
+      for (const { block } of this.query(query)) {
+        for (const tag of block.tags) {
+          counter.set(tag.tag, (counter.get(tag.tag) || 0) + 1);
+        }
       }
-    }
 
-    return [...counter.entries()]
-      .map(([tag, count]) => ({ tag, count }))
-      .sort((a, b) => b.count - a.count);
+      return [...counter.entries()]
+        .map(([tag, count]) => ({ tag, count }))
+        .sort((a, b) => b.count - a.count);
+    });
   }
 
   /**
@@ -172,20 +183,22 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   coverage(options = {}) {
-    const { members = true } = options;
-    /** @type {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} */
-    const all = [];
+    return observe('jsdoc', 'coverage', Array.from(arguments), () => {
+      const { members = true } = options;
+      /** @type {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} */
+      const all = [];
 
-    for (const [file, parsed] of this.files) {
-      for (const declaration of collectDeclarations(parsed.source, { members })) {
-        all.push({ file, declaration });
+      for (const [file, parsed] of this.files) {
+        for (const declaration of collectDeclarations(parsed.source, { members })) {
+          all.push({ file, declaration });
+        }
       }
-    }
 
-    return {
-      summary: summarize(all.map((entry) => entry.declaration)),
-      missing: all.filter((entry) => !entry.declaration.documented),
-    };
+      return {
+        summary: summarize(all.map((entry) => entry.declaration)),
+        missing: all.filter((entry) => !entry.declaration.documented),
+      };
+    });
   }
 
   /**
@@ -195,19 +208,21 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   templates() {
-    /** @type {Array<{ file: string, line: number, name: string }>} */
-    const unused = [];
+    return observe('jsdoc', 'templates', Array.from(arguments), () => {
+      /** @type {Array<{ file: string, line: number, name: string }>} */
+      const unused = [];
 
-    for (const [file, parsed] of this.files) {
-      for (const block of parsed.blocks) {
-        for (const name of new Set(templateNames(block))) {
-          const used = isTemplateUsed(block, name);
-          if (!used) unused.push({ file, line: block.startLine, name });
+      for (const [file, parsed] of this.files) {
+        for (const block of parsed.blocks) {
+          for (const name of new Set(templateNames(block))) {
+            const used = isTemplateUsed(block, name);
+            if (!used) unused.push({ file, line: block.startLine, name });
+          }
         }
       }
-    }
 
-    return unused;
+      return unused;
+    });
   }
 
   /**
@@ -218,14 +233,16 @@ export class JsdocManager {
    * @since — v1.30.9
    */
   describe() {
-    let total = 0;
-    for (const file of this.files.values()) {
-      const { source, changed } = fixSource(file.source, file.blocks);
-      if (changed === 0) continue;
-      this.#setSource(file.file, source);
-      total += changed;
-    }
-    return total;
+    return observe('jsdoc', 'describe', Array.from(arguments), () => {
+      let total = 0;
+      for (const file of this.files.values()) {
+        const { source, changed } = fixSource(file.source, file.blocks);
+        if (changed === 0) continue;
+        this.#setSource(file.file, source);
+        total += changed;
+      }
+      return total;
+    });
   }
 
   /**
@@ -238,18 +255,20 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   edit(query, operations, options = {}) {
-    const matches = this.query(query);
-    /** @type {Map<string, Array<{ start: number, end: number, text: string }>>} */
-    const byFile = new Map();
+    return observe('jsdoc', 'edit', Array.from(arguments), () => {
+      const matches = this.query(query);
+      /** @type {Map<string, Array<{ start: number, end: number, text: string }>>} */
+      const byFile = new Map();
 
-    for (const { file, block } of matches) {
-      const text = applyTagOperations(block, operations, options);
-      if (!byFile.has(file.file)) byFile.set(file.file, []);
-      byFile.get(file.file).push({ start: block.start, end: block.end, text });
-    }
+      for (const { file, block } of matches) {
+        const text = applyTagOperations(block, operations, options);
+        if (!byFile.has(file.file)) byFile.set(file.file, []);
+        byFile.get(file.file).push({ start: block.start, end: block.end, text });
+      }
 
-    for (const [file, edits] of byFile) this.#applyEdits(file, edits);
-    return matches.length;
+      for (const [file, edits] of byFile) this.#applyEdits(file, edits);
+      return matches.length;
+    });
   }
 
   /**
@@ -260,17 +279,19 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   remove(query) {
-    const matches = this.query(query);
-    /** @type {Map<string, Array<{ start: number, end: number, text: string }>>} */
-    const byFile = new Map();
+    return observe('jsdoc', 'remove', Array.from(arguments), () => {
+      const matches = this.query(query);
+      /** @type {Map<string, Array<{ start: number, end: number, text: string }>>} */
+      const byFile = new Map();
 
-    for (const { file, block } of matches) {
-      if (!byFile.has(file.file)) byFile.set(file.file, []);
-      byFile.get(file.file).push({ start: block.start, end: block.end, text: '' });
-    }
+      for (const { file, block } of matches) {
+        if (!byFile.has(file.file)) byFile.set(file.file, []);
+        byFile.get(file.file).push({ start: block.start, end: block.end, text: '' });
+      }
 
-    for (const [file, edits] of byFile) this.#applyEdits(file, edits, { remove: true });
-    return matches.length;
+      for (const [file, edits] of byFile) this.#applyEdits(file, edits, { remove: true });
+      return matches.length;
+    });
   }
 
   /**
@@ -285,32 +306,34 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   add({ file, line, description = '', tags = [] }) {
-    const parsed = this.files.get(file);
-    if (!parsed) return false;
-    if (!Number.isInteger(line)) return false;
+    return observe('jsdoc', 'add', Array.from(arguments), () => {
+      const parsed = this.files.get(file);
+      if (!parsed) return false;
+      if (!Number.isInteger(line)) return false;
 
-    const eol = parsed.source.includes('\r\n') ? '\r\n' : '\n';
-    const lines = parsed.source.split(/\r?\n/);
-    if (line < 1 || line > lines.length + 1) return false;
+      const eol = parsed.source.includes('\r\n') ? '\r\n' : '\n';
+      const lines = parsed.source.split(/\r?\n/);
+      if (line < 1 || line > lines.length + 1) return false;
 
-    let previous = line - 1;
-    while (previous > 0 && /^\s*(?:\/\/.*)?$/.test(lines[previous - 1])) previous -= 1;
-    if (
-      parsed.blocks.some(
-        (block) =>
-          block.startLine <= line &&
-          block.endLine >= previous &&
-          (block.endLine >= line || /\*\/\s*$/.test(lines[previous - 1])),
+      let previous = line - 1;
+      while (previous > 0 && /^\s*(?:\/\/.*)?$/.test(lines[previous - 1])) previous -= 1;
+      if (
+        parsed.blocks.some(
+          (block) =>
+            block.startLine <= line &&
+            block.endLine >= previous &&
+            (block.endLine >= line || /\*\/\s*$/.test(lines[previous - 1])),
+        )
       )
-    )
-      return false;
+        return false;
 
-    const indent = (lines[line - 1] || '').match(/^[ \t]*/)[0];
-    const block = renderBlock({ indent, description, tags });
-    lines.splice(line - 1, 0, ...block.split('\n'));
+      const indent = (lines[line - 1] || '').match(/^[ \t]*/)[0];
+      const block = renderBlock({ indent, description, tags });
+      lines.splice(line - 1, 0, ...block.split('\n'));
 
-    this.#setSource(file, lines.join(eol));
-    return true;
+      this.#setSource(file, lines.join(eol));
+      return true;
+    });
   }
 
   /**
@@ -320,9 +343,11 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   changed() {
-    return [...this.files.entries()]
-      .filter(([file, parsed]) => this.original.get(file) !== parsed.source)
-      .map(([file]) => file);
+    return observe('jsdoc', 'changed', Array.from(arguments), () => {
+      return [...this.files.entries()]
+        .filter(([file, parsed]) => this.original.get(file) !== parsed.source)
+        .map(([file]) => file);
+    });
   }
 
   /**
@@ -333,18 +358,20 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   async save(options = {}) {
-    const { dryRun = false } = options;
-    const changed = this.changed();
+    return observe('jsdoc', 'save', Array.from(arguments), async () => {
+      const { dryRun = false } = options;
+      const changed = this.changed();
 
-    if (dryRun) return changed;
+      if (dryRun) return changed;
 
-    for (const file of changed) {
-      const parsed = this.files.get(file);
-      writeFileSync(file, parsed.source);
-      this.original.set(file, parsed.source);
-    }
+      for (const file of changed) {
+        const parsed = this.files.get(file);
+        writeFileSync(file, parsed.source);
+        this.original.set(file, parsed.source);
+      }
 
-    return changed;
+      return changed;
+    });
   }
 
   /**
@@ -355,7 +382,9 @@ export class JsdocManager {
    * @since — v1.30.3
    */
   source(file) {
-    return this.files.get(file)?.source;
+    return observe('jsdoc', 'source', Array.from(arguments), () => {
+      return this.files.get(file)?.source;
+    });
   }
 
   /**
@@ -404,7 +433,9 @@ export class JsdocManager {
  * @since — v1.30.3
  */
 export function parseSource(source, file = '<source>') {
-  return parseFile(file, source);
+  return observe('jsdoc', 'parseSource', Array.from(arguments), () => {
+    return parseFile(file, source);
+  });
 }
 
 /**

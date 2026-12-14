@@ -66,6 +66,13 @@
  * @version 1.2.1
  */
 
+import { observe, binEvents } from './BinEvents.mjs';
+
+/**
+ * EventEmitter for checkSince plugin callbacks.
+ * @since — v1.30.9
+ */
+export const events = binEvents.checkSince;
 import { isMain } from './shared/isMain.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -874,76 +881,78 @@ function reachableNames(exported, parents, classes) {
  * @since — v1.30.0
  */
 export function inspectFile(file, options = {}) {
-  const source = readFileSync(file, 'utf8');
-  const lines = source.split(EOL);
-  const found = [];
+  return observe('checkSince', 'inspectFile', Array.from(arguments), () => {
+    const source = readFileSync(file, 'utf8');
+    const lines = source.split(EOL);
+    const found = [];
 
-  const stripped = stripNonCode(source);
-  const strippedLines = stripped.split(EOL);
-  const starts = options.members ? computeLineStarts(source) : null;
+    const stripped = stripNonCode(source);
+    const strippedLines = stripped.split(EOL);
+    const starts = options.members ? computeLineStarts(source) : null;
 
-  // First pass: every top-level declaration, so the `extends` chain can be
-  // resolved before deciding what is public.
-  const declarations = [];
-  const parents = new Map();
-  const classes = new Set();
+    // First pass: every top-level declaration, so the `extends` chain can be
+    // resolved before deciding what is public.
+    const declarations = [];
+    const parents = new Map();
+    const classes = new Set();
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = strippedLines[i];
-    if (!line || /^\s/.test(line)) continue;
-    const match = line.match(DECL);
-    if (!match) continue;
-    if (IGNORED_DECLARATIONS.some((pattern) => pattern.test(line))) continue;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = strippedLines[i];
+      if (!line || /^\s/.test(line)) continue;
+      const match = line.match(DECL);
+      if (!match) continue;
+      if (IGNORED_DECLARATIONS.some((pattern) => pattern.test(line))) continue;
 
-    const kind = match[4];
-    const name = match[5];
-    declarations.push({ index: i, kind, name });
+      const kind = match[4];
+      const name = match[5];
+      declarations.push({ index: i, kind, name });
 
-    if (kind !== 'class') continue;
+      if (kind !== 'class') continue;
 
-    classes.add(name);
+      classes.add(name);
 
-    const extended = line.match(EXTENDS);
-    if (extended) parents.set(extended[1], extended[2]);
-  }
+      const extended = line.match(EXTENDS);
+      if (extended) parents.set(extended[1], extended[2]);
+    }
 
-  const reachable = reachableNames(exportedNames(stripped), parents, classes);
+    const reachable = reachableNames(exportedNames(stripped), parents, classes);
 
-  // Second pass: keep only what the module actually publishes, plus whatever the
-  // author explicitly opted into with `@force-tiny-check-since`.
-  for (const { index, kind, name } of declarations) {
-    const forced = isForced(lines, index);
-    if (!reachable.has(name) && !forced) continue;
+    // Second pass: keep only what the module actually publishes, plus whatever the
+    // author explicitly opted into with `@force-tiny-check-since`.
+    for (const { index, kind, name } of declarations) {
+      const forced = isForced(lines, index);
+      if (!reachable.has(name) && !forced) continue;
 
-    found.push({
-      name,
-      kind,
-      line: index + 1,
-      hasSince: hasSinceAbove(lines, index),
-      parent: null,
-      needle: `${kind} ${name}`,
-      modifiers: modifiersOf(lines[index]),
-      ...jsdocInfoAbove(lines, index),
-      forced,
-    });
+      found.push({
+        name,
+        kind,
+        line: index + 1,
+        hasSince: hasSinceAbove(lines, index),
+        parent: null,
+        needle: `${kind} ${name}`,
+        modifiers: modifiersOf(lines[index]),
+        ...jsdocInfoAbove(lines, index),
+        forced,
+      });
 
-    if (kind !== 'class' || !starts) continue;
+      if (kind !== 'class' || !starts) continue;
 
-    const body = findClassBody(stripped, starts[index]);
-    if (!body) continue;
+      const body = findClassBody(stripped, starts[index]);
+      if (!body) continue;
 
-    found.push(
-      ...inspectMembers({
-        lines,
-        strippedLines,
-        body,
-        className: name,
-        lineOf: (offset) => lineOfOffset(starts, offset),
-      }),
-    );
-  }
+      found.push(
+        ...inspectMembers({
+          lines,
+          strippedLines,
+          body,
+          className: name,
+          lineOf: (offset) => lineOfOffset(starts, offset),
+        }),
+      );
+    }
 
-  return found;
+    return found;
+  });
 }
 
 /**
@@ -1337,7 +1346,9 @@ function printHelp() {
  * @since — v1.30.9
  */
 export function checkSince(options = {}) {
-  return scanSince(options).report;
+  return observe('checkSince', 'checkSince', Array.from(arguments), () => {
+    return scanSince(options).report;
+  });
 }
 
 export default checkSince;
@@ -1658,7 +1669,7 @@ if (isMain(import.meta)) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = main();
+    process.exitCode = observe('checkSince', 'cli', process.argv.slice(2), () => main());
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;

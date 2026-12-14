@@ -203,7 +203,7 @@ const testLlmDocs = async () => {
 
     const fork = api.bins['tiny-essentials-fork'];
     t.ok(!!fork, 'Describes every binary in api.json');
-    t.equal(fork.target, 'TinyFork.mjs', 'Points at the executable');
+    t.equal(fork.target, 'dist/v1/bin/TinyFork.mjs', 'Points at the executable');
     t.ok(fork.usage.includes('tiny-essentials-fork'), 'Exposes the usage line');
     t.ok(fork.examples.length > 0, 'Exposes the examples');
     t.ok(

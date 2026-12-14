@@ -18,6 +18,28 @@ export default async function runTests() {
   const cwd = mkdtempSync(join(tmpdir(), 'tiny-bin-api-'));
   try {
     section('package imports', '📦');
+    const missingImports = spawnSync(
+      process.execPath,
+      [
+        '--import',
+        './test/registerWebTemplatesResolver.mjs',
+        '--input-type=module',
+        '-e',
+        `
+          import assert from 'node:assert/strict';
+          for (const name of ['tiny-missing-test-package', new URL('./missing.mjs', import.meta.url)]) {
+            await assert.rejects(import(name), { code: 'ERR_MODULE_NOT_FOUND' });
+          }
+        `,
+      ],
+      { cwd: new URL('../../', import.meta.url), timeout: 5000, encoding: 'utf8' },
+    );
+    t.equal(
+      missingImports.status,
+      0,
+      'missing packages and file URLs fail without recursive lookup',
+    );
+
     const imports = spawnSync(
       process.execPath,
       [
@@ -110,9 +132,35 @@ export default async function runTests() {
     t.equal(checkSince(options).missing.length, 1, 'removal visible on next scan');
 
     section('TinyFork dependencies', '📦');
-    const cli = join(cwd, 'TinyFork.mjs');
-    writeFileSync(cli, readFileSync(new URL('TinyFork.mjs', root)));
-    mkdirSync(join(cwd, 'dist/v1'), { recursive: true });
+    const executable = 'dist/v1/bin/TinyFork.mjs';
+    const cli = join(cwd, executable);
+    for (const dir of ['src', 'dist']) {
+      mkdirSync(join(cwd, dir, 'v1/bin'), { recursive: true });
+      writeFileSync(
+        join(cwd, dir, 'v1/bin/BinEvents.mjs'),
+        readFileSync(new URL('dist/v1/bin/BinEvents.mjs', root)),
+      );
+    }
+    writeFileSync(cli, readFileSync(new URL(executable, root)));
+    for (const [mode, dir] of [
+      ['development', 'src'],
+      ['production', 'dist'],
+    ]) {
+      const probe = spawnSync(
+        process.execPath,
+        [
+          '--input-type=module',
+          '-e',
+          `
+        import { events } from './${executable}';
+        import { binEvents } from './${dir}/v1/bin/BinEvents.mjs';
+        if (events !== binEvents.fork) process.exitCode = 1;
+      `,
+        ],
+        { cwd, env: { ...process.env, NODE_ENV: mode }, encoding: 'utf8' },
+      );
+      t.equal(probe.status, 0, mode + ' loads the ' + dir + ' emitter');
+    }
     writeFileSync(join(cwd, 'dist/v1/sample.mjs'), original);
     const parser = join(cwd, 'node_modules/@babel/parser');
     mkdirSync(parser, { recursive: true });
