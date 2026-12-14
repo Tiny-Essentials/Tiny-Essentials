@@ -7,6 +7,20 @@ to its dependencies. To find callers, search for references separately.
 > **Beta.** The interface may change. Normal traces print a beta notice to stderr unless
 > `--quiet` is set. Check the exit code to distinguish a warning from a failure.
 
+## JavaScript API
+
+```js
+import { traceUsage } from 'tiny-essentials/bin/traceUsage';
+
+const result = traceUsage(['src/orders.mjs'], { functions: ['submitOrder'] });
+console.log(result.files, result.missing);
+```
+
+Paths resolve from `cwd`. Omit `functions` to start from all top-level declarations.
+Use `extensions` and `maxDepth` to control resolution and `query` to filter the declarations
+reached. Missing names appear in `missing`. The module also exports `trace`, `parseModule`,
+`tokenize`, `renderReport` and `toJson(result, root)`.
+
 ## Workflow for AI agents
 
 Use the local binary in a project with `tiny-essentials` installed. The examples below assume

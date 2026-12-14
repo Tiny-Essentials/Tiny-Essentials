@@ -41,6 +41,7 @@
  *   tiny-verify-hash ../clone/dist ./dist --ignore "**\/*.map"
  *   tiny-verify-hash ../clone/dist ./dist --json > report.json
  */
+import { isMain } from './shared/isMain.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -305,23 +306,7 @@ function usageError(message) {
  * @returns {Options}
  */
 function parseArgs(argv) {
-  /** @type {Options} */
-  const options = {
-    reference: '',
-    dist: '',
-    algorithm: 'sha256',
-    ignore: [],
-    includeMinJs: false,
-    concurrency: 8,
-    context: 24,
-    contextLines: 3,
-    diff: true,
-    json: false,
-    quiet: false,
-    color: supportsColor(),
-    help: false,
-  };
-
+  const options = defaultOptions();
   /** @type {string[]} */
   const positional = [];
 
@@ -389,6 +374,34 @@ function parseArgs(argv) {
 
   if (positional.length > 2) usageError(`Unexpected arguments: ${positional.slice(2).join(' ')}`);
 
+  options.reference = positional[0];
+  options.dist = positional[1];
+  return options;
+}
+
+function defaultOptions() {
+  /** @type {Options} */
+  const options = {
+    reference: '',
+    dist: '',
+    algorithm: 'sha256',
+    ignore: [],
+    includeMinJs: false,
+    concurrency: 8,
+    context: 24,
+    contextLines: 3,
+    diff: true,
+    json: false,
+    quiet: false,
+    color: supportsColor(),
+    help: false,
+  };
+
+  return options;
+}
+
+/** @param {Options} options */
+function prepare(options) {
   if (!Number.isSafeInteger(options.concurrency) || options.concurrency < 1) {
     usageError('--concurrency must be a positive integer.');
   }
@@ -406,9 +419,6 @@ function parseArgs(argv) {
   } catch {
     usageError(`Unsupported hash algorithm: ${options.algorithm}`);
   }
-
-  options.reference = positional[0];
-  options.dist = positional[1];
 
   options.ignore = options.ignore.map((pattern) => pattern.replace(/\\/g, '/'));
 
@@ -509,6 +519,7 @@ async function listFiles(baseDir, ignore) {
  * @param {string} absolutePath
  * @param {string} algorithm
  * @returns {Promise<string>} The hex digest of the file.
+ * @since — v1.29.14
  */
 function hashFile(absolutePath, algorithm) {
   return new Promise((resolve, reject) => {
@@ -546,6 +557,7 @@ async function readHead(absolutePath, size = SNIFF_SIZE) {
  *
  * @param {Buffer} buffer
  * @returns {boolean}
+ * @since — v1.29.14
  */
 function isBinaryBuffer(buffer) {
   return buffer.includes(0);
@@ -627,6 +639,7 @@ function lcsDiff(oldLines, newLines) {
  * @param {string[]} oldLines
  * @param {string[]} newLines
  * @returns {{ type: 'equal' | 'add' | 'del', text: string }[]}
+ * @since — v1.29.14
  */
 function computeLineDiff(oldLines, newLines) {
   let start = 0;
@@ -677,6 +690,7 @@ function computeLineDiff(oldLines, newLines) {
  * @param {{ type: 'equal' | 'add' | 'del', text: string }[]} ops
  * @param {number} context - Amount of context lines.
  * @returns {Hunk[]}
+ * @since — v1.29.14
  */
 function buildHunks(ops, context) {
   let oldLine = 0;
@@ -1050,11 +1064,26 @@ async function mapLimit(items, limit, worker) {
 }
 
 /**
- * @param {Options} options
- * @returns {Promise<number>} The exit code.
+ * @typedef {Partial<Pick<Options,'algorithm'|'ignore'|'includeMinJs'|'concurrency'|'context'|'contextLines'|'diff'>>} VerifyHashOptions
  */
-async function main(options) {
-  const paint = createPainter(options.color);
+
+/**
+ * Compares a target directory with the reference, including optional diff details.
+ * @param {string} reference Reference directory.
+ * @param {string} dist Target directory.
+ * @param {VerifyHashOptions} [settings]
+ * @returns {ReturnType<typeof compareDirectories>}
+ * @since — v1.30.9
+ */
+export function verifyHash(reference, dist, settings = {}) {
+  return compareDirectories({ ...defaultOptions(), ...settings, reference, dist });
+}
+
+export default verifyHash;
+
+/** @param {Options} options */
+async function compareDirectories(options) {
+  prepare(options);
   const distDir = path.resolve(options.dist);
   const referenceDir = path.resolve(options.reference);
 
@@ -1137,6 +1166,17 @@ async function main(options) {
     missingInDist: results.filter((result) => result.status === STATUS.missingInDist).length,
   };
 
+  return { summary, files: results };
+}
+
+/**
+ * @param {Options} options
+ * @returns {Promise<number>} The exit code.
+ */
+async function main(options) {
+  const paint = createPainter(options.color);
+  const { summary, files: results } = await compareDirectories(options);
+  const { dist: distDir, reference: referenceDir } = summary;
   const problems = results.filter((result) => result.status !== STATUS.identical);
 
   if (options.json) {
@@ -1246,23 +1286,27 @@ async function main(options) {
   return 0;
 }
 
-let exitCode = 0;
+if (isMain(import.meta)) {
+  let exitCode = 0;
 
-try {
-  const options = parseArgs(process.argv.slice(2));
+  try {
+    const options = parseArgs(process.argv.slice(2));
 
-  if (options.help) {
-    printHelp();
-  } else {
-    exitCode = await main(options);
+    if (options.help) {
+      printHelp();
+    } else {
+      exitCode = await main(options);
+    }
+  } catch (error) {
+    const isUsageError = error instanceof Error && error.name === 'UsageError';
+    console.error(
+      `${isUsageError ? '' : 'Unexpected error: '}${error instanceof Error ? error.message : error}`,
+    );
+    if (isUsageError) console.error('\nRun with --help to see the available options.');
+    exitCode = 2;
   }
-} catch (error) {
-  const isUsageError = error instanceof Error && error.name === 'UsageError';
-  console.error(
-    `${isUsageError ? '' : 'Unexpected error: '}${error instanceof Error ? error.message : error}`,
-  );
-  if (isUsageError) console.error('\nRun with --help to see the available options.');
-  exitCode = 2;
+
+  process.exitCode = exitCode;
 }
 
-process.exitCode = exitCode;
+export { hashFile, computeLineDiff, buildHunks, isBinaryBuffer };

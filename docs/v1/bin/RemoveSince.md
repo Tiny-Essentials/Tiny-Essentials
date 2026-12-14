@@ -4,6 +4,20 @@
 blocks. Use `--dry-run` to preview. For missing tags, use
 [`tiny-check-since`](./CheckSince.md#workflow-for-ai-agents) directly.
 
+## JavaScript API
+
+```js
+import { removeSince } from 'tiny-essentials/bin/removeSince';
+
+const preview = removeSince({ cwd: '.', src: 'src', query: { name: '/^read$/' } });
+console.log(preview.total, preview.touched, preview.changes);
+```
+
+The API previews by default, even though the CLI writes by default. Pass `write: true`
+to remove the selected tags. Set `extensions` to an array of extensions to restrict files.
+`stripSince(source, shouldRemove?)` returns `{ source, removed }` in memory. The optional
+predicate receives the one-based tag line.
+
 ## Workflow for AI agents
 
 1. Confirm the requested scope and inspect existing edits. Use an explicit directory.

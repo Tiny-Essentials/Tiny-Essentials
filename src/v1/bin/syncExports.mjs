@@ -51,6 +51,7 @@
  * @version 1.0.0
  */
 
+import { isMain } from './shared/isMain.mjs';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { isJsonObject } from '../basics/objChecker.mjs';
@@ -205,6 +206,7 @@ function readJson(file, label) {
  *
  * @param {string} rootFile
  * @returns {{ source: Record<string, unknown>, inputs: Set<string> }}
+ * @since — v1.30.8
  */
 function readExportsTree(rootFile) {
   const inputs = new Set();
@@ -325,6 +327,56 @@ function printHelp() {
 }
 
 /**
+ * @typedef {Object} SyncExportsOptions
+ * @property {string} [cwd] Project directory.
+ * @property {string} [source] Source map path.
+ * @property {string} [package] Destination manifest path.
+ * @property {boolean} [write] Write a changed manifest. Defaults to preview.
+ */
+
+/**
+ * Expands the source map and compares it with the package manifest.
+ * @param {SyncExportsOptions} [options]
+ * @returns {{changed:boolean, written:boolean, exports:ReturnType<typeof expandExports>}}
+ * @since — v1.30.9
+ */
+export function syncExports({
+  cwd = '.',
+  source = 'build/exports.json',
+  package: manifest = 'package.json',
+  write = false,
+} = {}) {
+  const root = resolveRoot(cwd);
+  const tree = readExportsTree(fromRoot(root, source));
+  return updateManifest(
+    fromRoot(root, manifest),
+    tree.inputs,
+    expandExports(tree.source),
+    write === true,
+  );
+}
+
+export default syncExports;
+
+function updateManifest(packagePath, inputs, expanded, write) {
+  // Compare file identities so links cannot redirect a write to the source.
+  const output = statSync(packagePath, { bigint: true });
+  if (inputs.has(`${output.dev}:${output.ino}`)) {
+    fail('Source and package must be different files.');
+  }
+
+  const raw = readFileSync(packagePath, 'utf8');
+  const pkg = JSON.parse(raw);
+  if (!isJsonObject(pkg)) fail(`Expected a package object in ${packagePath}.`);
+  const serialized = `${JSON.stringify({ ...pkg, exports: expanded }, null, 2)}\n`;
+
+  const changed = raw !== serialized;
+  const written = changed && write;
+  if (written) writeFileSync(packagePath, serialized);
+  return { changed, written, exports: expanded };
+}
+
+/**
  * Runs the command line interface and returns the process exit code.
  *
  * @returns {number} `0` when the file is up to date, `1` when `--check` found a stale file.
@@ -361,18 +413,8 @@ function main() {
     return 0;
   }
 
-  // Compare file identities so links cannot redirect a write to the source.
-  const output = statSync(packagePath, { bigint: true });
-  if (inputs.has(`${output.dev}:${output.ino}`)) {
-    fail('Source and package must be different files.');
-  }
-
-  const raw = readFileSync(packagePath, 'utf8');
-  const pkg = JSON.parse(raw);
-  if (!isJsonObject(pkg)) fail(`Expected a package object in ${packagePath}.`);
-  const serialized = `${JSON.stringify({ ...pkg, exports: expanded }, null, 2)}\n`;
-
-  if (raw === serialized) {
+  const { changed } = updateManifest(packagePath, inputs, expanded, !args.flags.has('--check'));
+  if (!changed) {
     if (!quiet) console.log(style.status('success', `${style.bold(packagePath)} is up to date.`));
     return 0;
   }
@@ -383,8 +425,6 @@ function main() {
     );
     return 1;
   }
-
-  writeFileSync(packagePath, serialized);
 
   if (!quiet) {
     const aliases = Object.keys(expanded).length - Object.keys(source).length;
@@ -399,13 +439,17 @@ function main() {
   return 0;
 }
 
-// `process.exit()` would terminate the process before Node flushes a piped
-// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
-// Assigning `process.exitCode` lets the process end on its own, after the
-// stream is drained, while still reporting the right code to the shell.
-try {
-  process.exitCode = main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 2;
+if (isMain(import.meta)) {
+  // `process.exit()` would terminate the process before Node flushes a piped
+  // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+  // Assigning `process.exitCode` lets the process end on its own, after the
+  // stream is drained, while still reporting the right code to the shell.
+  try {
+    process.exitCode = main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 2;
+  }
 }
+
+export { readExportsTree };

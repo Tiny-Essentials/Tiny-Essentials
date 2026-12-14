@@ -83,6 +83,7 @@
     "test:mjs:checkexports": "npm run test:resolver test/index.mjs checkExports",
     "test:mjs:syncexports": "npm run test:resolver test/index.mjs syncExports",
     "test:mjs:debugger": "npm run test:resolver test/index.mjs tinyDebugger",
+    "test:mjs:binApis": "npm run test:resolver test/index.mjs binApis",
     "test:mjs:jsdocManager": "npm run test:resolver test/index.mjs jsdocManager",
     "test:mjs:traceusage": "npm run test:resolver test/index.mjs traceUsage",
     "test:mjs:verifyhash": "npm run test:resolver test/index.mjs verifyHash",
@@ -327,6 +328,70 @@
     "./bin/jsdoc": {
       "types": "./dist/v1/bin/jsdoc/index.d.mts",
       "import": "./dist/v1/bin/jsdoc/index.mjs"
+    },
+    "./bin/checkExports.mjs": {
+      "types": "./dist/v1/bin/checkExports.d.mts",
+      "import": "./dist/v1/bin/checkExports.mjs"
+    },
+    "./bin/checkExports": {
+      "types": "./dist/v1/bin/checkExports.d.mts",
+      "import": "./dist/v1/bin/checkExports.mjs"
+    },
+    "./bin/syncExports.mjs": {
+      "types": "./dist/v1/bin/syncExports.d.mts",
+      "import": "./dist/v1/bin/syncExports.mjs"
+    },
+    "./bin/syncExports": {
+      "types": "./dist/v1/bin/syncExports.d.mts",
+      "import": "./dist/v1/bin/syncExports.mjs"
+    },
+    "./bin/checkSince.mjs": {
+      "types": "./dist/v1/bin/checkSince.d.mts",
+      "import": "./dist/v1/bin/checkSince.mjs"
+    },
+    "./bin/checkSince": {
+      "types": "./dist/v1/bin/checkSince.d.mts",
+      "import": "./dist/v1/bin/checkSince.mjs"
+    },
+    "./bin/removeSince.mjs": {
+      "types": "./dist/v1/bin/removeSince.d.mts",
+      "import": "./dist/v1/bin/removeSince.mjs"
+    },
+    "./bin/removeSince": {
+      "types": "./dist/v1/bin/removeSince.d.mts",
+      "import": "./dist/v1/bin/removeSince.mjs"
+    },
+    "./bin/traceUsage.mjs": {
+      "types": "./dist/v1/bin/traceUsage/index.d.mts",
+      "import": "./dist/v1/bin/traceUsage/index.mjs"
+    },
+    "./bin/traceUsage": {
+      "types": "./dist/v1/bin/traceUsage/index.d.mts",
+      "import": "./dist/v1/bin/traceUsage/index.mjs"
+    },
+    "./bin/edit.mjs": {
+      "types": "./dist/v1/bin/edit/index.d.mts",
+      "import": "./dist/v1/bin/edit/index.mjs"
+    },
+    "./bin/edit": {
+      "types": "./dist/v1/bin/edit/index.d.mts",
+      "import": "./dist/v1/bin/edit/index.mjs"
+    },
+    "./bin/verifyHash.mjs": {
+      "types": "./dist/v1/bin/verifyHash.d.mts",
+      "import": "./dist/v1/bin/verifyHash.mjs"
+    },
+    "./bin/verifyHash": {
+      "types": "./dist/v1/bin/verifyHash.d.mts",
+      "import": "./dist/v1/bin/verifyHash.mjs"
+    },
+    "./bin/fork.mjs": {
+      "types": "./dist/v1/bin/fork.d.mts",
+      "import": "./dist/v1/bin/fork.mjs"
+    },
+    "./bin/fork": {
+      "types": "./dist/v1/bin/fork.d.mts",
+      "import": "./dist/v1/bin/fork.mjs"
     },
     "./fileManager.js": {
       "types": "./dist/v1/fileManager/index.d.mts",

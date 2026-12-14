@@ -436,10 +436,12 @@ function listFiles(dir, extensions) {
  * Extracts the exported symbol names from a source file.
  *
  * @param {string|null} filePath - Absolute path to the source file.
+ * @param {Set<string>} [seen] Files already visited through wildcard re-exports.
  * @returns {string[]} The exported symbol names.
  */
-function readSymbols(filePath) {
-  if (!filePath || !existsSync(filePath)) return [];
+function readSymbols(filePath, seen = new Set()) {
+  if (!filePath || seen.has(filePath) || !existsSync(filePath)) return [];
+  seen.add(filePath);
 
   let source = '';
   try {
@@ -449,14 +451,32 @@ function readSymbols(filePath) {
   }
 
   const symbols = new Set();
-  const exportedRegex =
-    /export\s+(?:default\s+)?(?:abstract\s+)?(?:class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/g;
+  const commandApi = filePath.includes(join('v1', 'bin') + sep);
+  const exportedRegex = commandApi
+    ? /^export\s+(?:default\s+)?(?:async\s+)?(?:class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/gm
+    : /export\s+(?:default\s+)?(?:abstract\s+)?(?:class|function|const|let|var)\s+([A-Za-z_$][\w$]*)/g;
   let match = exportedRegex.exec(source);
   while (match) {
     symbols.add(match[1]);
     match = exportedRegex.exec(source);
   }
 
+  // Include named re-exports from the command API barrels.
+  if (commandApi) {
+    for (const match of source.matchAll(/^export\s+\*\s+from ['"](\.\/[^'"]+)['"]/gm)) {
+      const target = resolve(filePath, '..', match[1]);
+      for (const name of readSymbols(target, seen)) symbols.add(name);
+    }
+    for (const match of source.matchAll(/^export\s*\{([^}]+)\}/gm)) {
+      for (const item of match[1].split(',')) {
+        const name = item
+          .trim()
+          .split(/\s+as\s+/)
+          .pop();
+        if (name && name !== 'default') symbols.add(name);
+      }
+    }
+  }
   if (symbols.size) return [...symbols];
 
   // Fall back to the top level declarations when the file has no `export` keyword
@@ -520,6 +540,15 @@ function resolveDocFile(docsRoot, subpath) {
   if (subpath === '.') {
     const readme = join(docsRoot, 'README.md');
     return existsSync(readme) ? readme : null;
+  }
+  if (subpath.startsWith('./bin/')) {
+    const name = subpath.slice(6).replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+    const command = name === 'fork' ? 'tiny-essentials-fork' : 'tiny-' + name;
+    const doc = CLI_METADATA[command]?.docs;
+    if (doc) {
+      const file = join(docsRoot, '../..', doc);
+      if (existsSync(file)) return file;
+    }
   }
   const candidate = join(docsRoot, `${subpath.replace(/^\.\//, '')}.md`);
   return existsSync(candidate) ? candidate : null;

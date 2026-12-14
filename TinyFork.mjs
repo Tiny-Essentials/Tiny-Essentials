@@ -1,18 +1,10 @@
 #!/usr/bin/env node
 
 import { copyFile, readFile, mkdir, writeFile } from 'fs/promises';
-import { existsSync } from 'fs';
+import { existsSync, realpathSync } from 'fs';
+import { createRequire } from 'node:module';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parse } from '@babel/parser';
-import _traverse from '@babel/traverse';
-import _generate from '@babel/generator';
-import * as t from '@babel/types';
-
-// Workaround for Babel ESM compatibility
-const traverse = _traverse.default || _traverse;
-const generate = _generate.default || _generate;
-
 const LATEST_VERSION = 1;
 
 /**
@@ -23,7 +15,9 @@ const LATEST_VERSION = 1;
  */
 const PATHS = {
   cliRoot: path.dirname(fileURLToPath(import.meta.url)),
-  userProjectRoot: process.cwd(),
+  get userProjectRoot() {
+    return process.cwd();
+  },
   /**
    * Resolves the output directory.
    * @param {string|null} customPath - Optional custom path provided by the user.
@@ -45,7 +39,7 @@ const PATHS = {
  * @property {string} basePath - The relative path requested.
  * @property {string[]} functionsToExtract - The specific functions to pull via Babel.
  */
-function parseTarget(rawTarget) {
+export function parseTarget(rawTarget) {
   /**
    * Extracted version from the target string.
    * @type {number|null}
@@ -106,7 +100,9 @@ function parseTarget(rawTarget) {
  * @param {string} basePath - The module path.
  * @returns {Promise<{ filePath: string, ext: string, versionDir: string, interceptedFunction?: string }>} Resolved file info.
  */
-async function resolveSourceFile(targetVersion, basePath) {
+export async function resolveSourceFile(targetVersion, basePath) {
+  if (basePath.split(/[\\/]/).includes('..') || path.isAbsolute(basePath))
+    throw new Error('Expected a relative module path within a version.');
   if (basePath.includes('/build/')) {
     throw new Error('Forbidden extraction: Cannot export files from the build directory.');
   }
@@ -196,16 +192,7 @@ async function copyLicense(destDir) {
    */
   const licenseDest = path.join(destDir, 'LICENSE');
 
-  try {
-    if (existsSync(licenseSrc)) {
-      await copyFile(licenseSrc, licenseDest);
-      console.log('> Copied: LICENSE');
-    } else {
-      console.warn('> Warning: LICENSE file not found in the root directory.');
-    }
-  } catch (error) {
-    console.error(`> Error copying LICENSE: ${error.message}`);
-  }
+  await copyFile(licenseSrc, licenseDest);
 }
 
 /**
@@ -280,8 +267,6 @@ class MultiFileExtractor {
         processedCount++;
       }
     }
-
-    await this.writeFiles();
   }
 
   /**
@@ -292,6 +277,29 @@ class MultiFileExtractor {
    * @returns {Promise<string>} The minified and formatted generated source code.
    */
   async parseAndPrune(filePath, req) {
+    const packages = ['@babel/parser', '@babel/traverse', '@babel/generator', '@babel/types'];
+    const [{ parse }, { default: walker }, { default: printer }, t] = await Promise.all(
+      packages.map((name) => import(name)),
+    ).catch((error) => {
+      if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+      const require = createRequire(import.meta.url);
+      const missing = packages.filter((name) => {
+        try {
+          require.resolve(name);
+          return false;
+        } catch (cause) {
+          return cause.code === 'MODULE_NOT_FOUND';
+        }
+      });
+      if (!missing.length) throw error;
+      throw new Error(
+        `TinyFork is missing required Babel packages. Install them in your project and try again.\n` +
+          `npm install ${missing.join(' ')}`,
+        { cause: error },
+      );
+    });
+    const traverse = walker.default || walker;
+    const generate = printer.default || printer;
     const sourceCode = await readFile(filePath, 'utf-8');
     const ast = parse(sourceCode, { sourceType: 'module', plugins: ['classProperties'] });
 
@@ -640,23 +648,58 @@ class MultiFileExtractor {
     return generate(ast).code;
   }
 
-  /**
-   * Flushes processed files mapping onto the filesystem maintaining origin structure.
-   */
-  async writeFiles() {
-    let filesSaved = 0;
-    for (const [filePath, data] of this.processedFiles.entries()) {
-      const relativeToVersion = path.relative(data.versionDir, filePath);
-      const destPath = path.join(this.outDir, relativeToVersion);
-
-      await mkdir(path.dirname(destPath), { recursive: true });
-      await writeFile(destPath, data.code, 'utf-8');
-      console.log(`> Created: ${relativeToVersion}`);
-      filesSaved++;
-    }
-    console.log(`\nSuccessfully orchestrated and bundled ${filesSaved} isolated files!`);
+  /** Returns paths relative to the selected version and their generated source. */
+  files() {
+    return Array.from(this.processedFiles, ([file, data]) => {
+      const relative = path.relative(data.versionDir, file);
+      if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+        throw new Error(`Module outside the selected version: ${file}`);
+      }
+      return { path: relative, code: data.code };
+    });
   }
 }
+
+/**
+ * @typedef {Object} ForkOptions
+ * @property {string} [outDir] Destination relative to the current working directory.
+ * @property {boolean} [write] Save generated files and LICENSE. Defaults to preview.
+ */
+
+/**
+ * Extract modules and their dependencies from the compiled library.
+ * @param {string[]} targets Module paths with optional version and export names.
+ * @param {ForkOptions} [options]
+ * @returns {Promise<{outDir:string,files:Array<{path:string,code:string}>,written:boolean}>}
+ */
+export async function fork(targets, { outDir, write = false } = {}) {
+  if (!targets.length) throw new Error('At least one module is required.');
+  const finalVendorDir = PATHS.getVendorDir(outDir);
+  const extractor = new MultiFileExtractor(finalVendorDir);
+  for (const rawTarget of targets) {
+    let { targetVersion, basePath, functionsToExtract } = parseTarget(rawTarget);
+    const resolved = await resolveSourceFile(targetVersion, basePath);
+
+    if (resolved.interceptedFunction && functionsToExtract.length === 0) {
+      functionsToExtract.push(resolved.interceptedFunction);
+    }
+
+    extractor.requestExtraction(resolved.filePath, functionsToExtract, resolved.versionDir);
+  }
+
+  await extractor.processQueue();
+  const files = extractor.files();
+  if (write === true) {
+    for (const file of files) {
+      const dest = path.join(finalVendorDir, file.path);
+      await mkdir(path.dirname(dest), { recursive: true });
+      await writeFile(dest, file.code, 'utf-8');
+    }
+    await copyLicense(finalVendorDir);
+  }
+  return { outDir: finalVendorDir, files, written: write === true };
+}
+export default fork;
 
 /**
  * Main execution function for the CLI tool.
@@ -690,25 +733,11 @@ async function runCLI() {
   }
 
   try {
-    const finalVendorDir = PATHS.getVendorDir(customOutDir);
-    const extractor = new MultiFileExtractor(finalVendorDir);
-
-    for (const rawTarget of rawTargets) {
-      let { targetVersion, basePath, functionsToExtract } = parseTarget(rawTarget);
-      const resolved = await resolveSourceFile(targetVersion, basePath);
-
-      if (resolved.interceptedFunction && functionsToExtract.length === 0) {
-        functionsToExtract.push(resolved.interceptedFunction);
-      }
-
-      extractor.requestExtraction(resolved.filePath, functionsToExtract, resolved.versionDir);
-    }
-
-    console.log(`Starting extraction to: ${finalVendorDir}\n`);
-    await extractor.processQueue();
-
-    // Copy the license file explicitly at the very end of processing
-    await copyLicense(finalVendorDir);
+    console.log(`Starting extraction to: ${PATHS.getVendorDir(customOutDir)}\n`);
+    const { files } = await fork(rawTargets, { outDir: customOutDir, write: true });
+    for (const file of files) console.log(`> Created: ${file.path}`);
+    console.log(`\nSuccessfully orchestrated and bundled ${files.length} isolated files!`);
+    console.log('> Copied: LICENSE');
   } catch (error) {
     console.error('\nError extracting modules:');
     console.error(error.message);
@@ -716,4 +745,11 @@ async function runCLI() {
   }
 }
 
-runCLI();
+// TinyFork also runs before dist exists, so keep the Node 20 fallback local.
+if (
+  import.meta.main ??
+  (process.argv[1] &&
+    existsSync(process.argv[1]) &&
+    realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
+)
+  await runCLI();

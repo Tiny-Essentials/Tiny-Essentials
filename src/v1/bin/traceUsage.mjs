@@ -42,6 +42,7 @@
  * @version 1.0.0
  */
 
+import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -54,8 +55,7 @@ import {
   toJson,
 } from './traceUsage/report.mjs';
 import { normalizeExtensions } from './traceUsage/resolver.mjs';
-import { matchesQuery } from './shared/query.mjs';
-import { trace } from './traceUsage/tracer.mjs';
+import { traceUsage } from './traceUsage/index.mjs';
 
 /** @param {string} message */
 function fail(message) {
@@ -215,7 +215,6 @@ function main() {
   for (const section of hide) sections.delete(section);
 
   const extensions = normalizeExtensions(list(args.values, '--ext'));
-  const result = trace(files, functions, { extensions });
 
   // The same query language as `tiny-jsdoc`, applied to the declarations the
   // trace reached. A declaration without a filter is kept.
@@ -227,46 +226,7 @@ function main() {
     modifier: list(args.values, '--modifier'),
   };
 
-  const hasQuery = Boolean(
-    query.kind.length ||
-    query.notKind.length ||
-    query.name ||
-    query.in.length ||
-    query.modifier.length,
-  );
-
-  if (hasQuery) {
-    // The tracer only reports top-level declarations, so a declaration has no
-    // enclosing scope to match against. `--in <name>` therefore keeps the
-    // declarations whose own name is one of the requested scopes, which is the
-    // only useful meaning of the flag for a flat list.
-    const scopes = query.in.map((entry) => entry.toLowerCase());
-    const inScope = (declaration) =>
-      scopes.length === 0 || scopes.includes(declaration.name.toLowerCase());
-    const rest = { ...query, in: undefined };
-
-    for (const node of result.files) {
-      node.declarations = node.declarations.filter((declaration) => {
-        if (!inScope(declaration)) return false;
-
-        return matchesQuery(
-          {
-            name: declaration.name,
-            kind: declaration.kind,
-            file: node.file,
-            line: declaration.startLine,
-            modifiers: declaration.modifiers ?? (declaration.exported ? ['export'] : []),
-            scope: [],
-            depth: 0,
-          },
-          rest,
-        );
-      });
-    }
-
-    result.files = result.files.filter((node) => node.declarations.length > 0);
-    result.internalCount = result.files.length;
-  }
+  const result = traceUsage(files, { functions, extensions, query });
 
   if (result.missing.length) {
     console.error(`No function matched: ${result.missing.join(', ')}`);
@@ -292,13 +252,15 @@ function main() {
   return 0;
 }
 
-// `process.exit()` would terminate the process before Node flushes a piped
-// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
-// Assigning `process.exitCode` lets the process end on its own, after the
-// stream is drained, while still reporting the right code to the shell.
-try {
-  process.exitCode = main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 2;
+if (isMain(import.meta)) {
+  // `process.exit()` would terminate the process before Node flushes a piped
+  // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+  // Assigning `process.exitCode` lets the process end on its own, after the
+  // stream is drained, while still reporting the right code to the shell.
+  try {
+    process.exitCode = main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 2;
+  }
 }

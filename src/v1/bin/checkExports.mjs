@@ -32,6 +32,7 @@
  * @version 1.0.0
  */
 
+import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -96,11 +97,10 @@ function parseArgs(argv) {
 /**
  * Resolves the folder that will be validated.
  *
- * @param {{ values: Map<string, string>, positional: string[] }} args
+ * @param {string} target Project directory.
  * @returns {string}
  */
-function resolveRoot(args) {
-  const target = args.values.get('--cwd') || args.positional[0] || '.';
+function resolveRoot(target) {
   const root = resolve(process.cwd(), target);
 
   if (!existsSync(root)) fail(`Directory not found: ${root}`);
@@ -162,6 +162,46 @@ function printHelp() {
 }
 
 /**
+ * @typedef {Object} CheckExportsOptions
+ * @property {string} [cwd] Project directory.
+ * @property {string} [package] Manifest relative to the project directory.
+ */
+
+/**
+ * Checks declared export targets and returns the CLI JSON report.
+ * @param {CheckExportsOptions} [options]
+ * @returns {Promise<{ok:boolean, root:string, packageJson:string, project:string, results:TinyPkgExportValidator['results']}>}
+ * @since — v1.30.9
+ */
+export function checkExports({ cwd = '.', package: manifest } = {}) {
+  const root = resolveRoot(cwd);
+  return validatePackage(root, resolvePackageJson(root, manifest), true, false);
+}
+
+export default checkExports;
+
+async function validatePackage(root, packageJsonPath, silent, color) {
+  const projectName = readProjectName(packageJsonPath);
+
+  const validator = new TinyPkgExportValidator(packageJsonPath, dirname(packageJsonPath), {
+    projectName: projectName ? `${projectName} export validation` : undefined,
+    silent,
+  });
+
+  if (!color) validator.COLORS = NO_COLORS;
+
+  await validator.start();
+  const ok = await validator.validate();
+  return {
+    ok,
+    root,
+    packageJson: packageJsonPath,
+    project: projectName ?? basename(root),
+    results: validator.results,
+  };
+}
+
+/**
  * Runs the command line interface and returns the process exit code.
  *
  * @returns {Promise<number>} `0` when every export exists, `1` otherwise.
@@ -183,41 +223,19 @@ async function main() {
   const color = !args.flags.has('--no-color') && !process.env.NO_COLOR;
   const style = createStyle(color);
 
-  const root = resolveRoot(args);
+  const root = resolveRoot(args.values.get('--cwd') || args.positional[0] || '.');
   const packageJsonPath = resolvePackageJson(root, args.values.get('--package'));
-  const projectName = readProjectName(packageJsonPath);
-
-  const validator = new TinyPkgExportValidator(packageJsonPath, dirname(packageJsonPath), {
-    projectName: projectName ? `${projectName} export validation` : undefined,
-    silent: quiet || asJson,
-  });
-
-  if (!color) validator.COLORS = NO_COLORS;
-
   if (!quiet && !asJson) {
     console.log(style.heading('tiny-check-exports', `checking ${style.cyan(packageJsonPath)}`));
     console.log(style.divider());
   }
 
-  await validator.start();
-  const isValid = await validator.validate();
-
+  const report = await validatePackage(root, packageJsonPath, quiet || asJson, color);
+  const { ok: isValid, project, results } = report;
   if (asJson) {
-    console.log(
-      JSON.stringify(
-        {
-          ok: isValid,
-          root,
-          packageJson: packageJsonPath,
-          project: projectName ?? basename(root),
-          results: validator.results,
-        },
-        null,
-        2,
-      ),
-    );
+    console.log(JSON.stringify(report, null, 2));
   } else if (quiet && !isValid) {
-    for (const result of validator.results) {
+    for (const result of results) {
       if (!result.valid) {
         console.error(`${result.path}: ${result.reason} (${result.errorPath ?? result.path})`);
       }
@@ -226,24 +244,26 @@ async function main() {
     console.log(style.divider());
     console.log(
       isValid
-        ? style.status('success', `${style.bold(projectName ?? basename(root))} is consistent.`)
-        : style.status('error', `${style.bold(projectName ?? basename(root))} has broken exports.`),
+        ? style.status('success', `${style.bold(project)} is consistent.`)
+        : style.status('error', `${style.bold(project)} has broken exports.`),
     );
   }
 
   return isValid ? 0 : 1;
 }
 
-// `process.exit()` would terminate the process before Node flushes a piped
-// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
-// Assigning `process.exitCode` lets the process end on its own, after the
-// stream is drained, while still reporting the right code to the shell.
-main().then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (error) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 2;
-  },
-);
+if (isMain(import.meta)) {
+  // `process.exit()` would terminate the process before Node flushes a piped
+  // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+  // Assigning `process.exitCode` lets the process end on its own, after the
+  // stream is drained, while still reporting the right code to the shell.
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error) => {
+      console.error(error instanceof Error ? error.message : error);
+      process.exitCode = 2;
+    },
+  );
+}

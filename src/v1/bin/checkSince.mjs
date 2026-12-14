@@ -66,11 +66,12 @@
  * @version 1.2.1
  */
 
+import { isMain } from './shared/isMain.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 
-import { matchesQuery } from './shared/query.mjs';
+import { isEmptyQuery, matchesQuery } from './shared/query.mjs';
 import { createStyle } from './shared/style.mjs';
 
 /** Version of this command, printed by `--version`. */
@@ -866,8 +867,9 @@ function reachableNames(exported, parents, classes) {
  * @param {string} file Absolute path.
  * @param {{ members?: boolean }} [options]
  * @returns {SymbolInfo[]}
+ * @since — v1.30.0
  */
-function inspectFile(file, options = {}) {
+export function inspectFile(file, options = {}) {
   const source = readFileSync(file, 'utf8');
   const lines = source.split(EOL);
   const found = [];
@@ -1249,11 +1251,10 @@ function readFallbackVersion(root, git) {
 /**
  * Resolves the folder that will be scanned.
  *
- * @param {{ flags: Set<string>, values: Map<string, string>, positional: string[] }} args
+ * @param {string} target Project directory.
  * @returns {string}
  */
-function resolveRoot(args) {
-  const target = args.values.get('--cwd') || args.positional[0] || '.';
+function resolveRoot(target) {
   const root = resolve(process.cwd(), target);
 
   if (!existsSync(root)) fail(`Directory not found: ${root}`);
@@ -1269,11 +1270,10 @@ function resolveRoot(args) {
  * `src` fallback: a project that keeps the sources in `src` says so.
  *
  * @param {string} root
- * @param {Map<string, string>} values
+ * @param {string} [explicit]
  * @returns {string}
  */
-function resolveSourceDir(root, values) {
-  const explicit = values.get('--src');
+function resolveSourceDir(root, explicit) {
   if (!explicit) return root;
 
   const dir = isAbsolute(explicit) ? explicit : join(root, explicit);
@@ -1303,6 +1303,208 @@ function printHelp() {
     .join('\n')
     .trim();
   console.log(body);
+}
+
+/**
+ * @typedef {Object} CheckSinceOptions
+ * @property {string} [cwd] Project root.
+ * @property {string} [src] Directory relative to cwd.
+ * @property {string[]} [extensions] Source extensions.
+ * @property {import('./shared/query.mjs').Query} [query] Symbol filters.
+ * @property {boolean} [write] Apply changes to disk. Defaults to preview.
+ * @property {boolean} [members] Include class members.
+ * @property {boolean} [fix] Resolve missing versions from Git before applying or previewing.
+ */
+
+/**
+ * @typedef {{file:string, line:number, symbol:string, parent:string|null}} SinceLocation
+ * @typedef {{ok:boolean, missing:Array<SinceLocation & {kind:string}>}} SinceReport
+ * @typedef {{ok:boolean, dryRun:boolean, changes:Array<SinceLocation & {version:string}>, skipped:number, unresolved:SinceLocation[]}} SinceFixReport
+ */
+
+/**
+ * Finds undocumented release versions. Writing requires both fix and write.
+ * @param {CheckSinceOptions} [options]
+ * @returns {SinceReport | SinceFixReport}
+ * @since — v1.30.9
+ */
+export function checkSince(options = {}) {
+  return scanSince(options).report;
+}
+
+export default checkSince;
+
+/**
+ * @param {CheckSinceOptions} options
+ * @param {(total: number) => void} [onStart] Called before looking up release versions.
+ * @param {(entry: SymbolInfo, file: string, version: string) => void} [onChange] Report each insertion immediately.
+ */
+function scanSince(
+  {
+    cwd = '.',
+    src = '',
+    extensions: ext = DEFAULT_EXTENSIONS,
+    query = {},
+    members = false,
+    fix = false,
+    write = false,
+  },
+  onStart,
+  onChange,
+) {
+  const dryRun = write !== true;
+  const root = resolveRoot(cwd);
+  const sourceDir = resolveSourceDir(root, src);
+  const hasQuery = !isEmptyQuery(query);
+  /**
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
+   * @param {string} file
+   */
+  const keep = (symbol, file) =>
+    !hasQuery ||
+    matchesQuery(
+      {
+        file,
+        text: symbol.description ?? '',
+        name: symbol.name,
+        kind: symbol.kind,
+        line: symbol.line,
+        modifiers: symbol.modifiers ?? [],
+        scope: symbol.parent ? [symbol.parent] : [],
+        depth: symbol.parent ? 1 : 0,
+        // Every symbol reported by this command is missing `@since`, so the
+        // JSDoc filters are answered from the block that *is* there, if any.
+        hasJsdoc: symbol.hasJsdoc,
+        description: symbol.description ?? '',
+        tags: symbol.tags ?? [],
+      },
+      query,
+    );
+  const extensions = new Set(
+    ext
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .map((value) => (value.startsWith('.') ? value : '.' + value)),
+  );
+  const git = createGit(root);
+  try {
+    git(['rev-parse', '--is-inside-work-tree']);
+  } catch {
+    fail(`${root} is not inside a git repository.`);
+  }
+
+  const files = walk(sourceDir, extensions);
+  /** @type {Array<SymbolInfo & {file:string}>} */
+  const missing = [];
+
+  for (const file of files) {
+    for (const symbol of inspectFile(file, { members })) {
+      if (symbol.hasSince) continue;
+      if (!keep(symbol, file)) continue;
+      missing.push({ file, ...symbol });
+    }
+  }
+
+  const location = (entry) => ({
+    file: relative(root, entry.file),
+    line: entry.line,
+    symbol: entry.name,
+    parent: entry.parent,
+  });
+  const base = {
+    missing,
+    files,
+    root,
+    sourceDir,
+    written: 0,
+    skipped: 0,
+    unresolved: [],
+  };
+  if (!fix)
+    return {
+      ...base,
+      report: {
+        ok: missing.length === 0,
+        missing: missing.map((entry) => ({ ...location(entry), kind: entry.kind })),
+      },
+    };
+  if (!missing.length)
+    return { ...base, report: { ok: true, dryRun, changes: [], skipped: 0, unresolved: [] } };
+  onStart?.(missing.length);
+  const context = {
+    git,
+    root,
+    fallbackVersion: readFallbackVersion(root, git),
+    tagCache: new Map(),
+    commitCache: new Map(),
+  };
+
+  // Group by file: the line numbers of a file are only valid until the first
+  // insertion, so every file is edited once, from the bottom up.
+  /** @type {Map<string, typeof missing>} */
+  const byFile = new Map();
+  for (const entry of missing) {
+    if (!byFile.has(entry.file)) byFile.set(entry.file, []);
+    byFile.get(entry.file).push(entry);
+  }
+
+  let written = 0;
+  let skipped = 0;
+  const unresolved = [];
+  /** @type {SinceFixReport['changes']} */
+  const changes = [];
+
+  for (const [file, entries] of byFile) {
+    const source = readFileSync(file, 'utf8');
+    const eol = source.includes('\r\n') ? '\r\n' : EOL;
+    const lines = source.split(eol);
+    let changed = false;
+
+    const ordered = [...entries].sort((a, b) => b.line - a.line);
+    for (const entry of ordered) {
+      const version = entry.parent
+        ? resolveMemberVersion(
+            context,
+            entry.file,
+            entry,
+            resolveVersion(context, entry.file, 'class', entry.parent),
+          )
+        : resolveVersion(context, entry.file, entry.kind, entry.name);
+
+      if (!version) {
+        unresolved.push(entry);
+        continue;
+      }
+      const create = Boolean(entry.parent) || Boolean(entry.forced);
+      if (!insertSince(lines, entry.line, version, { create })) {
+        skipped += 1;
+        continue;
+      }
+      changed = true;
+      const change = { ...location(entry), version };
+      changes.push(change);
+      onChange?.(entry, change.file, version);
+    }
+
+    if (changed && !dryRun) {
+      writeFileSync(file, lines.join(eol));
+      written += 1;
+    }
+  }
+
+  return {
+    ...base,
+    written,
+    skipped,
+    unresolved,
+    report: {
+      ok: !unresolved.length,
+      dryRun,
+      changes,
+      skipped,
+      unresolved: unresolved.map(location),
+    },
+  };
 }
 
 /**
@@ -1366,45 +1568,6 @@ function main() {
     lacksTag: toList('--lacks-tag'),
   };
 
-  const hasQuery = Boolean(
-    query.kind.length ||
-    query.notKind.length ||
-    query.name ||
-    query.in.length ||
-    query.modifier.length ||
-    query.hasJsdoc !== undefined ||
-    query.hasDescription !== undefined ||
-    query.tagHasDescription.length ||
-    query.tagNoDescription.length ||
-    query.descriptionLength ||
-    query.tagDescriptionLength.length ||
-    query.minTags !== undefined ||
-    query.maxTags !== undefined ||
-    query.hasTag.length ||
-    query.lacksTag.length,
-  );
-
-  /**
-   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
-   */
-  const keep = (symbol) =>
-    !hasQuery ||
-    matchesQuery(
-      {
-        name: symbol.name,
-        kind: symbol.kind,
-        line: symbol.line,
-        modifiers: symbol.modifiers ?? [],
-        scope: symbol.parent ? [symbol.parent] : [],
-        depth: symbol.parent ? 1 : 0,
-        // Every symbol reported by this command is missing `@since`, so the
-        // JSDoc filters are answered from the block that *is* there, if any.
-        hasJsdoc: symbol.hasJsdoc,
-        description: symbol.description ?? '',
-        tags: symbol.tags ?? [],
-      },
-      query,
-    );
   // `--no-color` wins; otherwise `createStyle` also honours `NO_COLOR` and the
   // fact that stdout is not a TTY, so a piped report stays plain text.
   const style = createStyle(args.flags.has('--no-color') ? false : undefined);
@@ -1412,177 +1575,49 @@ function main() {
     if (!quiet && !asJson) console.log(...values);
   };
 
-  const root = resolveRoot(args);
-  const sourceDir = resolveSourceDir(root, args.values);
-
-  const git = createGit(root);
-  try {
-    git(['rev-parse', '--is-inside-work-tree']);
-  } catch {
-    fail(`${root} is not inside a git repository.`);
-  }
-
-  const extensions = new Set(
-    (args.values.get('--ext') || DEFAULT_EXTENSIONS.join(','))
-      .split(',')
-      .map((ext) => ext.trim())
-      .filter(Boolean)
-      .map((ext) => (ext.startsWith('.') ? ext : `.${ext}`)),
-  );
-
-  const files = walk(sourceDir, extensions);
-  const missing = [];
-
-  for (const file of files) {
-    for (const symbol of inspectFile(file, { members })) {
-      if (symbol.hasSince) continue;
-      if (!keep(symbol)) continue;
-      missing.push({ file, ...symbol });
-    }
-  }
-
-  if (missing.length === 0) {
-    if (asJson)
-      console.log(
-        JSON.stringify(
-          fix
-            ? { ok: true, dryRun, changes: [], skipped: 0, unresolved: [] }
-            : { ok: true, missing: [] },
-          null,
-          2,
-        ),
-      );
-    else
+  const extensions = (args.values.get('--ext') || DEFAULT_EXTENSIONS.join(',')).split(',');
+  const { root, sourceDir, files, missing, report, written, unresolved, skipped } = scanSince(
+    {
+      cwd: args.values.get('--cwd') || args.positional[0],
+      src: args.values.get('--src'),
+      extensions,
+      query,
+      members,
+      fix,
+      write: !dryRun,
+    },
+    (total) => log(style.dim(`Resolving release versions for ${total} public symbol(s)...`)),
+    (entry, file, version) => {
       log(
-        style.status(
-          'success',
-          `every public symbol in ${style.cyan(relative(process.cwd(), sourceDir) || '.')} has a ${style.bold('@since')} tag ${style.dim(`(${files.length} files)`)}`,
-        ),
+        `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would add' : 'added')} ${style.bold(`@since \u2014 v${version}`)}  ${style.cyan(`${file}:${entry.line}`)} ${style.dim(`(${describe(entry)})`)}`,
       );
+    },
+  );
+  if (asJson) {
+    console.log(JSON.stringify(report, null, 2));
+    return report.ok ? 0 : 1;
+  }
+  if (!missing.length) {
+    log(
+      style.status(
+        'success',
+        `every public symbol in ${style.cyan(relative(process.cwd(), sourceDir) || '.')} has a ${style.bold('@since')} tag ${style.dim(`(${files.length} files)`)}`,
+      ),
+    );
     return 0;
   }
 
   if (!fix) {
-    if (asJson) {
-      console.log(
-        JSON.stringify(
-          {
-            ok: false,
-            missing: missing.map((entry) => ({
-              file: relative(root, entry.file),
-              line: entry.line,
-              symbol: entry.name,
-              kind: entry.kind,
-              parent: entry.parent,
-            })),
-          },
-          null,
-          2,
-        ),
-      );
-    } else {
-      for (const entry of missing) {
-        console.error(
-          `${style.dim(`${relative(root, entry.file)}:${entry.line}`)}  ${style.yellow(describe(entry))}`,
-        );
-      }
+    for (const entry of missing) {
       console.error(
-        `\n${style.status('error', `${style.bold(String(missing.length))} public symbol(s) without ${style.bold('@since')}.`)}`,
-      );
-      console.error(style.dim('Run with --fix to backfill them from git history.'));
-    }
-    return 1;
-  }
-
-  const context = {
-    git,
-    root,
-    fallbackVersion: readFallbackVersion(root, git),
-    tagCache: new Map(),
-    commitCache: new Map(),
-  };
-
-  // Group by file: the line numbers of a file are only valid until the first
-  // insertion, so every file is edited once, from the bottom up.
-  /** @type {Map<string, typeof missing>} */
-  const byFile = new Map();
-  for (const entry of missing) {
-    if (!byFile.has(entry.file)) byFile.set(entry.file, []);
-    byFile.get(entry.file).push(entry);
-  }
-
-  let written = 0;
-  let skipped = 0;
-  const unresolved = [];
-  const changes = [];
-
-  for (const [file, entries] of byFile) {
-    const source = readFileSync(file, 'utf8');
-    const eol = source.includes('\r\n') ? '\r\n' : EOL;
-    const lines = source.split(eol);
-    let changed = false;
-
-    const ordered = [...entries].sort((a, b) => b.line - a.line);
-    for (const entry of ordered) {
-      const version = entry.parent
-        ? resolveMemberVersion(
-            context,
-            entry.file,
-            entry,
-            resolveVersion(context, entry.file, 'class', entry.parent),
-          )
-        : resolveVersion(context, entry.file, entry.kind, entry.name);
-
-      if (!version) {
-        unresolved.push(entry);
-        continue;
-      }
-      const create = Boolean(entry.parent) || Boolean(entry.forced);
-      if (!insertSince(lines, entry.line, version, { create })) {
-        skipped += 1;
-        continue;
-      }
-      changed = true;
-      if (asJson)
-        changes.push({
-          file: relative(root, file),
-          line: entry.line,
-          symbol: entry.name,
-          parent: entry.parent,
-          version,
-        });
-      log(
-        `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would add' : 'added')} ${style.bold(`@since \u2014 v${version}`)}  ${style.cyan(`${relative(root, entry.file)}:${entry.line}`)} ${style.dim(`(${describe(entry)})`)}`,
+        `${style.dim(`${relative(root, entry.file)}:${entry.line}`)}  ${style.yellow(describe(entry))}`,
       );
     }
-
-    if (changed && !dryRun) {
-      writeFileSync(file, lines.join(eol));
-      written += 1;
-    }
-  }
-
-  if (asJson) {
-    const ok = unresolved.length === 0;
-    console.log(
-      JSON.stringify(
-        {
-          ok,
-          dryRun,
-          changes,
-          skipped,
-          unresolved: unresolved.map((entry) => ({
-            file: relative(root, entry.file),
-            line: entry.line,
-            symbol: entry.name,
-            parent: entry.parent,
-          })),
-        },
-        null,
-        2,
-      ),
+    console.error(
+      `\n${style.status('error', `${style.bold(String(missing.length))} public symbol(s) without ${style.bold('@since')}.`)}`,
     );
-    return ok ? 0 : 1;
+    console.error(style.dim('Run with --fix to backfill them from git history.'));
+    return 1;
   }
 
   if (unresolved.length > 0) {
@@ -1607,13 +1642,15 @@ function main() {
   return 0;
 }
 
-// `process.exit()` would terminate the process before Node flushes a piped
-// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
-// Assigning `process.exitCode` lets the process end on its own, after the
-// stream is drained, while still reporting the right code to the shell.
-try {
-  process.exitCode = main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 2;
+if (isMain(import.meta)) {
+  // `process.exit()` would terminate the process before Node flushes a piped
+  // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+  // Assigning `process.exitCode` lets the process end on its own, after the
+  // stream is drained, while still reporting the right code to the shell.
+  try {
+    process.exitCode = main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 2;
+  }
 }

@@ -7,6 +7,19 @@ Use `tiny-verify-hash` to compare a known reference with a target build. In a pr
 npx tiny-verify-hash <referenceDir> <targetDir> [options]
 ```
 
+## JavaScript API
+
+```js
+import { verifyHash } from 'tiny-essentials/bin/verifyHash';
+
+const { summary, files } = await verifyHash('./reference', './dist', { diff: false });
+console.log(summary.identical, summary.total);
+```
+
+The promise resolves to the same summary and file records as the JSON report, including
+differences. Options include `algorithm`, `ignore`, `includeMinJs`, `concurrency`, `context`,
+`contextLines` and `diff`. For individual files use `hashFile(absolutePath, algorithm)`.
+
 ## Workflow for AI agents
 
 1. **Identify the two builds.** Use the expected artifact as the reference and the build under

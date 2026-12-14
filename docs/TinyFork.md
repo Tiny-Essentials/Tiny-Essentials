@@ -6,11 +6,25 @@ Welcome to TinyFork! This is a friendly command-line interface (CLI) designed to
 
 ### 📦 Prerequisites
 
-Before running TinyFork, make sure you have the required Babel core packages installed in your project so the AST parsing can work its magic:
+Install the Babel packages TinyFork uses for extraction. If any are missing, TinyFork prints an `npm install` command listing only the missing packages.
 
 ```bash
-npm install @babel/core @babel/parser @babel/traverse @babel/generator @babel/types
+npm install @babel/parser @babel/traverse @babel/generator @babel/types
 ```
+
+## JavaScript API
+
+```js
+import { fork } from 'tiny-essentials/bin/fork';
+
+const targets = ['v1/basics/objChecker'];
+const preview = await fork(targets, { outDir: './vendor' });
+console.log(preview.files.map((file) => file.path));
+```
+
+Extraction requires the Babel packages listed above. The API returns `outDir`, `written`
+and generated files with relative `path` and `code`. Pass `write: true` to save the files
+and copy the license. The module also exports `parseTarget` and `resolveSourceFile`.
 
 ## ✨ Key Features
 

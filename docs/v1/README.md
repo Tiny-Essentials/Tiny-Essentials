@@ -286,6 +286,8 @@ Here, you can navigate through different sections of the project. Below are the 
 Command line tools published by the package (`package.json#bin`). Every command is installed by
 `npm install` and can be run with `npx`.
 
+All nine commands have [Node.js APIs](./Exports.md#command-apis) with ESM imports and TypeScript declarations.
+
 - 🧾 **[Check Exports](./bin/CheckExports.md)** — `tiny-check-exports` fails the build when a path in `package.json#exports` does not exist on disk.
 - 🔄 **[Sync Exports](./bin/SyncExports.md)** — `tiny-sync-exports` expands `build/exports.json` into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution needs.
 - 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` fails the build when a public symbol is missing its `@since` tag, and backfills it from the git history with `--fix`.

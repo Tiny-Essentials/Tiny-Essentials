@@ -94,6 +94,8 @@ npx tiny-essentials-fork --out-dir=src/assets/tiny-modules libs/html/TinyHtml ba
 Targets are resolved from the newest version down to `v1`; prefix the path with `v1/` to pin
 one. Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
 
+All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ESM imports and TypeScript declarations.
+
 ### 🧰 Other commands
 
 | Command                                           | What it does                                                     |

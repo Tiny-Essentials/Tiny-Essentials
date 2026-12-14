@@ -9,6 +9,23 @@ From the root of the Tiny Essentials repository, use `npm run edit -- <command> 
 For JSON, use
 `npm run --silent edit -- <command> ... --json` and capture stderr separately.
 
+## JavaScript API
+
+```js
+import { edit } from 'tiny-essentials/bin/edit';
+
+const operations = [{ op: 'replace', pattern: 'oldName', replacement: 'newName', literal: true }];
+const preview = edit('src/app.mjs', operations);
+console.log(preview.applied, preview.source);
+```
+
+`edit(file, operations, options?)` reads one explicit path and applies the batch in memory.
+With `{ write: true, backup: true }` it atomically replaces a changed file after all operations
+succeed. The result includes `changed`, `written` and the backup path or `null`.
+This helper does not load CLI configuration, sandbox rules, validators or history automatically.
+For custom workflows import `createSandbox`, `readConfig`, `applyOperations`, `applyPatch`,
+`applyTransform`, `unifiedDiff`, `runValidator` or `readHistory`.
+
 ## Workflow for AI agents
 
 1. **Establish scope.** Check the working directory, project instructions, existing edits

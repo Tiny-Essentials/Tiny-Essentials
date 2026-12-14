@@ -17,6 +17,22 @@ The command is a thin wrapper around [`TinyPkgExportValidator`](../libs/tools/Ti
 it resolves the folder, loads the validator and turns the result into an exit code, so it can be
 used in CI and in a `prepublishOnly` hook.
 
+## JavaScript API
+
+```js
+import { checkExports } from 'tiny-essentials/bin/checkExports';
+
+const report = await checkExports({ cwd: '.' });
+console.log(
+  report.ok,
+  report.results.filter((item) => !item.valid),
+);
+```
+
+The promise resolves to the [JSON report](#json-output), including invalid targets.
+Set `package` to select another manifest relative to `cwd`. For custom validation use
+the named export `TinyPkgExportValidator`.
+
 ## Workflow for AI agents
 
 1. **Identify the package.** Locate its manifest and expected build outputs. If the targets

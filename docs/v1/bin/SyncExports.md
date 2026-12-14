@@ -4,6 +4,19 @@
 aliases for eligible subpaths and replaces the entire `exports` field in an existing
 `package.json`. Running it without a mode flag can write to disk.
 
+## JavaScript API
+
+```js
+import { syncExports } from 'tiny-essentials/bin/syncExports';
+
+const preview = syncExports({ cwd: '.' });
+console.log(preview.changed, preview.exports);
+```
+
+The result includes `changed`, `written` and the expanded `exports`. Pass `write: true` to
+update the manifest. The `source` and `package` paths resolve from `cwd`.
+Use `readExportsTree(absolutePath)` and `expandExports(tree.source)` to work without a manifest.
+
 ## Workflow for AI agents
 
 1. **Identify the package and the task.** Inspect pending changes, the manifest and the

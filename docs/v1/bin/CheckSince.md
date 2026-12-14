@@ -4,6 +4,21 @@
 on recognized declarations. It does not verify the version in an existing tag. Only
 `--fix` can write files.
 
+## JavaScript API
+
+```js
+import { checkSince } from 'tiny-essentials/bin/checkSince';
+
+const options = { cwd: '.', src: 'src', members: true };
+const report = checkSince(options);
+if (!report.ok) console.log(checkSince({ ...options, fix: true }));
+```
+
+Run inside a Git repository. A check returns `{ ok, missing }`. With `fix: true`, inspect
+`changes`, `skipped` and `unresolved` before adding `write: true` to apply the resolved changes.
+Use `extensions: ['.mjs']` or `query: { kind: ['function'] }` to narrow the scan.
+`inspectFile(absolutePath, { members: true })` inspects one file without running Git.
+
 ## Workflow for AI agents
 
 1. Check the working directory, existing edits and intended source folder. The examples

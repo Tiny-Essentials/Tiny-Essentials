@@ -48,11 +48,12 @@
  * @version 1.0.0
  */
 
+import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 
 import { findBlocks } from './jsdoc/parser.mjs';
-import { matchesQuery } from './shared/query.mjs';
+import { isEmptyQuery, matchesQuery } from './shared/query.mjs';
 import { createStyle } from './shared/style.mjs';
 import { sinceTags } from './shared/symbols.mjs';
 
@@ -166,10 +167,13 @@ function walk(dir, extensions, out = []) {
  * A block that only had the tag is removed as a whole.
  *
  * @param {string} source
+ * @param {(line:number)=>boolean} [shouldRemove] Select a one-based tag line.
  * @returns {{ source: string, removed: number }}
+ * @since — v1.30.9
  */
-function removeSince(source, shouldRemove = (/** @type {number} */ _line) => true) {
-  const lines = source.split(EOL);
+export function stripSince(source, shouldRemove = (/** @type {number} */ _line) => true) {
+  const eol = source.includes('\r\n') ? '\r\n' : EOL;
+  const lines = source.split(eol);
   const kept = [];
   const blocks = findBlocks(source);
   let blockIndex = 0;
@@ -182,7 +186,7 @@ function removeSince(source, shouldRemove = (/** @type {number} */ _line) => tru
 
   for (let i = 0; i < lines.length; i += 1) {
     const start = offset;
-    offset += lines[i].length + 1;
+    offset += lines[i].length + eol.length;
     while (blockIndex < blocks.length && blocks[blockIndex].end <= start) blockIndex++;
     const block = blocks[blockIndex];
     // Only remove whole lines inside JSDoc, preserving the closing delimiter.
@@ -204,22 +208,21 @@ function removeSince(source, shouldRemove = (/** @type {number} */ _line) => tru
     // `/**\n * @since — v1.0.0\n */` with nothing else in it: drop the block.
     if (isOpen(kept[kept.length - 1]) && isClose(lines[i + 1])) {
       kept.pop();
-      offset += lines[i + 1].length + 1;
+      offset += lines[i + 1].length + eol.length;
       i += 1;
     }
   }
 
-  return { source: kept.join(EOL), removed };
+  return { source: kept.join(eol), removed };
 }
 
 /**
  * Resolves the folder that will be scanned.
  *
- * @param {{ values: Map<string, string>, positional: string[] }} args
+ * @param {string} target Project directory.
  * @returns {string}
  */
-function resolveRoot(args) {
-  const target = args.values.get('--cwd') || args.positional[0] || '.';
+function resolveRoot(target) {
   const root = resolve(process.cwd(), target);
 
   if (!existsSync(root)) fail(`Directory not found: ${root}`);
@@ -235,11 +238,10 @@ function resolveRoot(args) {
  * `src` fallback: a project that keeps the sources in `src` says so.
  *
  * @param {string} root
- * @param {Map<string, string>} values
+ * @param {string} [explicit]
  * @returns {string}
  */
-function resolveSourceDir(root, values) {
-  const explicit = values.get('--src');
+function resolveSourceDir(root, explicit) {
   if (!explicit) return root;
 
   const dir = isAbsolute(explicit) ? explicit : join(root, explicit);
@@ -263,6 +265,93 @@ function printHelp() {
     .trim();
   console.log(body);
 }
+
+/**
+ * @typedef {Object} RemoveSinceOptions
+ * @property {string} [cwd] Project root.
+ * @property {string} [src] Directory relative to cwd.
+ * @property {string[]} [extensions] Source extensions.
+ * @property {import('./shared/query.mjs').Query} [query] Symbol filters.
+ * @property {boolean} [write] Apply changes to disk. Defaults to preview.
+ */
+
+/**
+ * Previews or applies removal of release tags in a source tree.
+ * @param {RemoveSinceOptions} [options]
+ * @returns {{total:number,touched:number,changes:Array<{file:string,removed:number}>}}
+ * @since — v1.30.9
+ */
+export function removeSinceFiles({
+  cwd = '.',
+  src = '',
+  extensions: ext = DEFAULT_EXTENSIONS,
+  query = {},
+  write = false,
+} = {}) {
+  const changes = [];
+  const root = resolveRoot(cwd);
+  const sourceDir = resolveSourceDir(root, src);
+  const hasQuery = !isEmptyQuery(query);
+  /**
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
+   * @param {string} file
+   */
+  const keep = (symbol, file) =>
+    !hasQuery ||
+    matchesQuery(
+      {
+        file,
+        text: symbol.description ?? '',
+        name: symbol.name,
+        kind: symbol.kind,
+        line: symbol.line,
+        modifiers: symbol.modifiers ?? [],
+        scope: symbol.parent ? [symbol.parent] : [],
+        depth: symbol.parent ? 1 : 0,
+        hasJsdoc: symbol.hasJsdoc,
+        description: symbol.description ?? '',
+        tags: symbol.tags ?? [],
+      },
+      query,
+    );
+
+  const extensions = new Set(
+    ext
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .map((value) => (value.startsWith('.') ? value : '.' + value)),
+  );
+  const files = walk(sourceDir, extensions);
+  let touched = 0;
+  let total = 0;
+
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    const eol = source.includes('\r\n') ? '\r\n' : EOL;
+    const normalized = eol === EOL ? source : source.split(eol).join(EOL);
+    // Map every `@since` line to the symbol it documents, so the query can
+    // decide whether the tag is in scope.
+    const tags = hasQuery ? sinceTags(normalized) : [];
+    const allowed = new Set(
+      tags.filter((tag) => tag.symbol && keep(tag.symbol, file)).map((tag) => tag.line),
+    );
+
+    const result = stripSince(normalized, (line) => !hasQuery || allowed.has(line));
+
+    if (result.removed === 0) continue;
+
+    touched += 1;
+    total += result.removed;
+    changes.push({ file: relative(root, file), removed: result.removed });
+    if (write !== true) continue;
+
+    const output = eol === EOL ? result.source : result.source.split(EOL).join(eol);
+    writeFileSync(file, output);
+  }
+
+  return { total, touched, changes };
+}
+export { removeSinceFiles as default, removeSinceFiles as removeSince };
 
 /**
  * Runs the command line interface and returns the process exit code.
@@ -319,44 +408,6 @@ function main() {
     lacksTag: toList('--lacks-tag'),
   };
 
-  const hasQuery = Boolean(
-    query.kind.length ||
-    query.notKind.length ||
-    query.name ||
-    query.in.length ||
-    query.modifier.length ||
-    query.hasJsdoc !== undefined ||
-    query.hasDescription !== undefined ||
-    query.tagHasDescription.length ||
-    query.tagNoDescription.length ||
-    query.descriptionLength ||
-    query.tagDescriptionLength.length ||
-    query.minTags !== undefined ||
-    query.maxTags !== undefined ||
-    query.hasTag.length ||
-    query.lacksTag.length,
-  );
-
-  /**
-   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
-   */
-  const keep = (symbol) =>
-    !hasQuery ||
-    matchesQuery(
-      {
-        name: symbol.name,
-        kind: symbol.kind,
-        line: symbol.line,
-        modifiers: symbol.modifiers ?? [],
-        scope: symbol.parent ? [symbol.parent] : [],
-        depth: symbol.parent ? 1 : 0,
-        hasJsdoc: symbol.hasJsdoc,
-        description: symbol.description ?? '',
-        tags: symbol.tags ?? [],
-      },
-      query,
-    );
-
   const dryRun = args.flags.has('--dry-run');
   const quiet = args.flags.has('--quiet');
   // `--no-color` wins; otherwise `createStyle` also honours `NO_COLOR` and the
@@ -366,48 +417,22 @@ function main() {
     if (!quiet) console.log(...values);
   };
 
-  const root = resolveRoot(args);
-  const sourceDir = resolveSourceDir(root, args.values);
+  const root = resolveRoot(args.values.get('--cwd') || args.positional[0] || '.');
+  const sourceDir = resolveSourceDir(root, args.values.get('--src'));
 
-  const extensions = new Set(
-    (args.values.get('--ext') || DEFAULT_EXTENSIONS.join(','))
-      .split(',')
-      .map((ext) => ext.trim())
-      .filter(Boolean)
-      .map((ext) => (ext.startsWith('.') ? ext : `.${ext}`)),
-  );
-
-  const files = walk(sourceDir, extensions);
-  let touched = 0;
-  let total = 0;
-
-  for (const file of files) {
-    const source = readFileSync(file, 'utf8');
-    const eol = source.includes('\r\n') ? '\r\n' : EOL;
-    const normalized = eol === EOL ? source : source.split(eol).join(EOL);
-    // Map every `@since` line to the symbol it documents, so the query can
-    // decide whether the tag is in scope.
-    const tags = hasQuery ? sinceTags(normalized) : [];
-    const allowed = new Set(
-      tags.filter((tag) => tag.symbol && keep(tag.symbol)).map((tag) => tag.line),
-    );
-
-    const result = removeSince(normalized, (line) => !hasQuery || allowed.has(line));
-
-    if (result.removed === 0) continue;
-
-    touched += 1;
-    total += result.removed;
+  const extensions = (args.values.get('--ext') || DEFAULT_EXTENSIONS.join(',')).split(',');
+  const { total, touched, changes } = removeSinceFiles({
+    cwd: root,
+    src: sourceDir,
+    extensions,
+    query,
+    write: !dryRun,
+  });
+  for (const result of changes) {
     log(
-      `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would remove' : 'removed')} ${style.bold(String(result.removed))} ${style.bold('@since')}  ${style.cyan(relative(root, file))}`,
+      `${style.status(dryRun ? 'warning' : 'success', dryRun ? 'would remove' : 'removed')} ${style.bold(String(result.removed))} ${style.bold('@since')}  ${style.cyan(result.file)}`,
     );
-
-    if (dryRun) continue;
-
-    const output = eol === EOL ? result.source : result.source.split(EOL).join(eol);
-    writeFileSync(file, output);
   }
-
   if (total === 0) {
     log(
       style.status(
@@ -427,13 +452,15 @@ function main() {
   return 0;
 }
 
-// `process.exit()` would terminate the process before Node flushes a piped
-// stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
-// Assigning `process.exitCode` lets the process end on its own, after the
-// stream is drained, while still reporting the right code to the shell.
-try {
-  process.exitCode = main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 2;
+if (isMain(import.meta)) {
+  // `process.exit()` would terminate the process before Node flushes a piped
+  // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
+  // Assigning `process.exitCode` lets the process end on its own, after the
+  // stream is drained, while still reporting the right code to the shell.
+  try {
+    process.exitCode = main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 2;
+  }
 }

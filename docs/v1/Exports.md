@@ -1,7 +1,7 @@
 # 📦 Package Exports Map
 
 This package provides multiple entry points depending on what you need.
-You can `import` (ESM) or `require` (CommonJS) each module individually.
+Most modules support both ESM and CommonJS. The command APIs use Node.js ESM.
 
 ---
 
@@ -19,6 +19,7 @@ You can `import` (ESM) or `require` (CommonJS) each module individually.
   - [🎞️ Media Validator](#️-media-validator)
   - [🧬 Multiformats 14.0](#-multiformats-140)
   - [🖼️ ag-psd 31.0](#️-ag-psd-310)
+- [Command APIs](#command-apis)
 - [✅ Import Examples](#-import-examples)
 
 ---
@@ -391,6 +392,27 @@ Each library can be imported separately:
 - `webTemplates/socket.io/4.8/stream/Server`
 
 ---
+
+## Command APIs
+
+Import these modules in Node.js. Each path also accepts the `.mjs` suffix.
+Running an executable prints its normal report, including when output is redirected.
+The command's quiet and machine-readable options still apply.
+Imports do not run commands or change the process exit code. The eight functions below
+are both named and default exports. They return reports and throw or reject on execution errors.
+File changes require `write: true` on these high-level functions. The JSDoc manager uses `save()`.
+
+| ESM import                         | API reference                                           |
+| ---------------------------------- | ------------------------------------------------------- |
+| `tiny-essentials/bin/jsdoc`        | [JsdocManager](./bin/JsDoc-Manager.md#programmatic-api) |
+| `tiny-essentials/bin/checkExports` | [checkExports](./bin/CheckExports.md#javascript-api)    |
+| `tiny-essentials/bin/syncExports`  | [syncExports](./bin/SyncExports.md#javascript-api)      |
+| `tiny-essentials/bin/checkSince`   | [checkSince](./bin/CheckSince.md#javascript-api)        |
+| `tiny-essentials/bin/removeSince`  | [removeSince](./bin/RemoveSince.md#javascript-api)      |
+| `tiny-essentials/bin/traceUsage`   | [traceUsage](./bin/TraceUsage.md#javascript-api)        |
+| `tiny-essentials/bin/edit`         | [edit](./bin/Edit.md#javascript-api)                    |
+| `tiny-essentials/bin/verifyHash`   | [verifyHash](./bin/VerifyHash.md#javascript-api)        |
+| `tiny-essentials/bin/fork`         | [fork](../TinyFork.md#javascript-api)                   |
 
 ## ✅ Import Examples
 

@@ -1,0 +1,162 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { TestRunner, section } from './_helpers.mjs';
+import checkExports from '../../dist/v1/bin/checkExports.mjs';
+import syncExports from '../../dist/v1/bin/syncExports.mjs';
+import checkSince from '../../dist/v1/bin/checkSince.mjs';
+import removeSince from '../../dist/v1/bin/removeSince.mjs';
+import edit from '../../dist/v1/bin/edit/index.mjs';
+import traceUsage from '../../dist/v1/bin/traceUsage/index.mjs';
+import verifyHash from '../../dist/v1/bin/verifyHash.mjs';
+import fork from '../../dist/v1/bin/fork.mjs';
+
+export default async function runTests() {
+  const t = new TestRunner('bin APIs');
+  const cwd = mkdtempSync(join(tmpdir(), 'tiny-bin-api-'));
+  try {
+    section('package imports', '📦');
+    const imports = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const { entrypoints } = JSON.parse(readFileSync('dist/api.json', 'utf8'));
+          const names = [
+            'checkExports', 'syncExports', 'checkSince', 'removeSince',
+            'edit', 'traceUsage', 'verifyHash', 'fork', 'jsdoc',
+          ];
+          for (const name of names) {
+            const path = 'tiny-essentials/bin/' + name;
+            const api = await import(path);
+            assert.ok(api.default);
+            assert.equal(api.default, api[name === 'jsdoc' ? 'JsdocManager' : name]);
+            assert.equal(api, await import(path + '.mjs'));
+            const entry = entrypoints['./bin/' + name];
+            assert.ok(entry.doc);
+            const symbols = Object.keys(api).filter(key => key !== 'default');
+            assert.deepEqual(entry.symbols.sort(), symbols.sort());
+          }
+          const { bin } = JSON.parse(readFileSync('package.json', 'utf8'));
+          for (const script of Object.values(bin)) await import('./' + script);
+          const { checkExports } = await import('tiny-essentials/bin/checkExports');
+          assert.ok((await checkExports()).ok);
+          assert.equal(process.exitCode, undefined);
+        `,
+      ],
+      { encoding: 'utf8', cwd: new URL('../../', import.meta.url) },
+    );
+    t.equal(imports.status, 0, 'imports leave the process exit code alone');
+    t.equal(imports.stdout, '', 'imports and API calls produce no terminal output');
+    t.equal(imports.stderr, '', 'imports and API calls produce no diagnostics');
+
+    const file = join(cwd, 'sample.mjs');
+    const original = '/** Reads a value. */\nexport function read() { return 1; }\n';
+    writeFileSync(file, original);
+    const manifest = join(cwd, 'package.json');
+    writeFileSync(
+      manifest,
+      JSON.stringify({ name: 'fixture', version: '1.0.0', exports: { '.': './missing.mjs' } }),
+    );
+    mkdirSync(join(cwd, 'build'));
+    writeFileSync(
+      join(cwd, 'build', 'exports.json'),
+      JSON.stringify({ '.': { import: './sample.mjs' } }),
+    );
+    t.ok(syncExports({ cwd }).changed, 'detects stale exports');
+    t.equal((await checkExports({ cwd })).ok, false, 'preview leaves broken manifest intact');
+    t.ok(syncExports({ cwd, write: true }).written, 'updates manifest');
+    t.ok((await checkExports({ cwd })).ok, 'validates written exports');
+    t.equal(syncExports({ cwd }).changed, false, 'second pass is clean');
+
+    section('release tags', '🔎');
+    execFileSync('git', ['init', '--quiet'], { cwd });
+    const options = { cwd, query: { name: 'read' } };
+    t.equal(checkSince(options).missing.length, 1, 'reports undocumented declaration');
+    t.equal(checkSince({ ...options, fix: true }).changes.length, 1, 'previews fix');
+    t.equal(readFileSync(file, 'utf8'), original, 'fix preview leaves source intact');
+    checkSince({ ...options, fix: true, write: true });
+    t.ok(checkSince(options).ok, 'written tag satisfies checker');
+    t.equal(removeSince({ cwd, query: { name: 'other' } }).total, 0, 'removal respects filters');
+    t.equal(removeSince(options).total, 1, 'previews removal');
+    t.ok(checkSince(options).ok, 'preview preserves tag');
+    section('terminal output', '📣');
+    const root = new URL('../../', import.meta.url);
+    const { bin } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+    const commands = {
+      'tiny-check-exports': [],
+      'tiny-sync-exports': ['--check'],
+      'tiny-check-since': [],
+      'tiny-remove-since': ['--dry-run'],
+      'tiny-jsdoc': ['sample.mjs', 'list'],
+      'tiny-trace-usage': ['sample.mjs', '-f', 'read'],
+      'tiny-edit': ['view', 'sample.mjs'],
+      'tiny-verify-hash': ['build', 'build'],
+      'tiny-essentials-fork': ['--out-dir=vendor-cli', 'v1/basics/objChecker'],
+    };
+    for (const [command, args] of Object.entries(commands)) {
+      const script = fileURLToPath(new URL(bin[command], root));
+      const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
+      t.equal(result.status, 0, command + ' succeeds with redirected output');
+      t.ok(result.stdout.trim().length > 0, command + ' prints its normal report');
+    }
+
+    t.equal(removeSince({ ...options, write: true }).total, 1, 'removes selected tag');
+    t.equal(checkSince(options).missing.length, 1, 'removal visible on next scan');
+
+    section('TinyFork dependencies', '📦');
+    const cli = join(cwd, 'TinyFork.mjs');
+    writeFileSync(cli, readFileSync(new URL('TinyFork.mjs', root)));
+    mkdirSync(join(cwd, 'dist/v1'), { recursive: true });
+    writeFileSync(join(cwd, 'dist/v1/sample.mjs'), original);
+    const parser = join(cwd, 'node_modules/@babel/parser');
+    mkdirSync(parser, { recursive: true });
+    writeFileSync(join(parser, 'index.js'), 'exports.parse = () => {};');
+    const missing = spawnSync(process.execPath, [cli, 'v1/sample'], { cwd, encoding: 'utf8' });
+    t.equal(missing.status, 1, 'missing dependencies fail extraction');
+    t.ok(
+      missing.stderr.trim().endsWith('npm install @babel/traverse @babel/generator @babel/types'),
+      'suggests installing only missing Babel packages',
+    );
+
+    section('source and files', '📄');
+    const trace = traceUsage(['sample.mjs'], { cwd, functions: ['read'] });
+    t.equal(trace.files[0].declarations[0].name, 'read', 'traces named entry');
+    const reference = join(cwd, 'reference');
+    const target = join(cwd, 'target');
+    mkdirSync(reference);
+    mkdirSync(target);
+    const copy = join(target, 'sample.mjs');
+    writeFileSync(join(reference, 'sample.mjs'), original);
+    writeFileSync(copy, original);
+    const ops = [{ op: 'replace', pattern: 'return 1', replacement: 'return 2', literal: true }];
+    t.ok(edit(copy, ops).source.includes('return 2'), 'previews replacement');
+    t.equal((await verifyHash(reference, target)).summary.identical, 1, 'preview preserves hash');
+    t.ok(edit(copy, ops, { write: true }).written, 'writes edits');
+    t.equal(
+      (await verifyHash(reference, target, { diff: false })).summary.different,
+      1,
+      'detects change',
+    );
+
+    const outDir = join(cwd, 'vendor');
+    const targets = ['v1/basics/objChecker'];
+    const preview = await fork(targets, { outDir });
+    t.ok(preview.files.length > 0 && !existsSync(outDir), 'fork preview generates code in memory');
+    const saved = await fork(targets, { outDir, write: true });
+    t.equal(
+      readFileSync(join(outDir, saved.files[0].path), 'utf8'),
+      preview.files[0].code,
+      'fork saves generated code',
+    );
+    t.ok(existsSync(join(outDir, 'LICENSE')), 'fork includes license');
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+  return t.summary();
+}

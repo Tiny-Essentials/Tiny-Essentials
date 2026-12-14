@@ -124,7 +124,14 @@ export const testSinceIndentation = async (t) => {
   const dir = createGitFixture(source);
   try {
     const args = [dir, '--members', '--fix', '--name', '/^(scan|parse)$/'];
-    const result = await run(CHECK_SINCE, args);
+    const quiet = await run(CHECK_SINCE, [...args, '--dry-run', '--quiet']);
+    t.equal(quiet.stdout, '', 'Quiet fix previews omit progress');
+    const result = await run(CHECK_SINCE, [...args, '--no-color']);
+    t.match(
+      result.stdout,
+      /Resolving release versions for 2 .*\n.*added .*parse.*\n.*added .*scan.*\n[\s\S]*1 file\(s\) updated/,
+      'Fix reports pending work, each insertion and the final file count',
+    );
     t.equal(result.code, 0, 'Fix handles JSDoc delimiters in prose and parameters');
     const file = join(dir, 'fixture.mjs');
     const fixed = readFileSync(file, 'utf8');
