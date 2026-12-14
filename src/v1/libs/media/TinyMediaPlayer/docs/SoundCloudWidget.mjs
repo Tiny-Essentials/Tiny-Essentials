@@ -406,7 +406,7 @@ class SoundCloudWidget {
   /**
    * Triggers an event and notifies listeners.
    * @param {string} eventName - Event name used by `_triggerEvent`.
-   * @param {any} data - Data for `_triggerEvent`.
+   * @param {any} data - Payload forwarded to event listeners.
    * @private
    * @since — v1.28.6
    */

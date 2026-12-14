@@ -143,7 +143,7 @@ export function resolveSpecifier(specifier, fromFile, extensions = RESOLVE_EXTEN
  * Finds the `package.json` of the package that owns `file`, walking up until the
  * `node_modules` boundary.
  *
- * @param {string} file - File path for `findPackageJson`.
+ * @param {string} file - Path of the file being processed.
  * @returns {string | null} - Nearest owning manifest path or `null` if none was found.
  * @since — v1.30.6
  */
@@ -179,7 +179,7 @@ export function readPackageName(packageJson) {
 /**
  * `true` when the path lives inside a `node_modules` folder.
  *
- * @param {string} file - File path for `isNodeModulePath`.
+ * @param {string} file - Path of the file being processed.
  * @returns {boolean} - `true` when the path lives inside a `node_modules` folder.
  * @since — v1.30.6
  */
@@ -244,7 +244,7 @@ export function describeSpecifier(specifier, fromFile, extensions = RESOLVE_EXTE
 /**
  * `true` when the file exists and can be read as a module.
  *
- * @param {string} file - File path for `exists`.
+ * @param {string} file - Path of the file being processed.
  * @returns {boolean} - `true` when the file exists and can be read as a module.
  * @since — v1.30.6
  */
@@ -255,7 +255,7 @@ export function exists(file) {
 /**
  * Extension of a file, used to decide whether it can be parsed.
  *
- * @param {string} file - File path for `extensionOf`.
+ * @param {string} file - Path of the file being processed.
  * @returns {string} - File extension extracted from the path.
  * @since — v1.30.6
  */

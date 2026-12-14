@@ -252,7 +252,7 @@ class TinyNotifyCenter {
 
   /**
    * Get rendering mode ('text' or 'html') by index.
-   * @param {number} index - Index for `getItemMode`.
+   * @param {number} index - Position of the target entry.
    * @returns {'text' | 'html' | null} - The requested item mode.
    * @since — v1.11.0
    */
@@ -264,7 +264,7 @@ class TinyNotifyCenter {
 
   /**
    * Get a notify element by index.
-   * @param {number} index - Index for `getItem`.
+   * @param {number} index - Position of the target entry.
    * @returns {HTMLElement} - The requested item.
    * @since — v1.11.0
    */
@@ -278,7 +278,7 @@ class TinyNotifyCenter {
 
   /**
    * Check if a notify exists at the given index.
-   * @param {number} index - Index for `hasItem`.
+   * @param {number} index - Position of the target entry.
    * @returns {boolean} - Whether a notify exists at the given index.
    * @since — v1.11.0
    */
@@ -388,7 +388,7 @@ class TinyNotifyCenter {
 
   /**
    * Remove a notify by index.
-   * @param {number} index - Index for `remove`.
+   * @param {number} index - Position of the target entry.
    * @since — v1.11.0
    */
   remove(index) {

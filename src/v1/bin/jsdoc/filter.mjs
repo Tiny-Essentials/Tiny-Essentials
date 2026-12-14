@@ -195,7 +195,7 @@ export function normalizeKinds(kinds) {
  * A value wrapped in slashes is a regular expression, anything else is a case
  * insensitive substring.
  *
- * @param {string} name - Name for `matchesName`.
+ * @param {string} name - Declaration name to match against the filter.
  * @param {string} pattern - Pattern for `matchesName`.
  * @returns {boolean} - Whether the name matches the supplied pattern.
  */
@@ -208,7 +208,7 @@ function matchesName(name, pattern) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
  * @param {Query} query - Selection criteria for matching declarations.
- * @param {{ file?: string, source?: string }} [context] - Context for `matches`.
+ * @param {{ file?: string, source?: string }} [context] - Source location used to evaluate file filters.
  * @returns {boolean} - Whether the supplied criteria match.
  * @since — v1.30.3
  */
@@ -430,7 +430,7 @@ export function matches(block, query, context = {}) {
  *
  * @param {import('./coverage.mjs').Declaration} declaration - Declaration used by `matchesDeclaration`.
  * @param {Query} query - Selection criteria for matching declarations.
- * @param {{ file?: string }} [context] - Context for `matchesDeclaration`.
+ * @param {{ file?: string }} [context] - Source location used to evaluate file filters.
  * @returns {boolean} - Whether the declaration satisfies the filters.
  * @since — v1.30.6
  */

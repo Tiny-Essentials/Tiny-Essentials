@@ -277,7 +277,7 @@ class TinyWebWorker extends TypedPluginCore {
   /**
    * Internal sender method.
    * @param {string} type - Type for `emitMessage`.
-   * @param {MessagePayload} [data] - Data for `emitMessage`.
+   * @param {MessagePayload} [data] - Payload sent with the message.
    * @param {boolean} strictMode - Whether to enable `strictMode`.
    * @since — v1.29.0
    */
@@ -300,7 +300,7 @@ class TinyWebWorker extends TypedPluginCore {
   /**
    * Sends a message to the active Web Worker.
    * @param {string} type - Type for `emitMessage`.
-   * @param {MessagePayload} [data] - Data for `emitMessage`.
+   * @param {MessagePayload} [data] - Payload sent with the message.
    * @since — v1.29.0
    */
   emitMessage(type, data) {
@@ -310,7 +310,7 @@ class TinyWebWorker extends TypedPluginCore {
   /**
    * Registers a handler for API calls coming from the Worker.
    * @param {string} type - Type for `onApi`.
-   * @param {ApiHandlerCallback} callback - Callback for `onApi`.
+   * @param {ApiHandlerCallback} callback - Handler for incoming API requests.
    * @since — v1.29.0
    */
   onApi(type, callback) {

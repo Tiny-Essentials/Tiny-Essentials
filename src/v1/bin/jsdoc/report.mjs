@@ -44,7 +44,7 @@ export function createColors(enabled) {
  * Formats a block location as `file:line`.
  *
  * @param {string} cwd - Working directory for relative paths.
- * @param {string} file - File path for `location`.
+ * @param {string} file - Path of the file being processed.
  * @param {number} line - Line being processed.
  * @returns {string} - Source location formatted for display.
  * @since — v1.30.3
@@ -88,7 +88,7 @@ export function lineRange(block) {
  * Formats a block location as `file:start-end`.
  *
  * @param {string} cwd - Working directory for relative paths.
- * @param {string} file - File path for `blockLocation`.
+ * @param {string} file - Path of the file being processed.
  * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
  * @returns {string} - File and line identifying the block.
  * @since — v1.30.3

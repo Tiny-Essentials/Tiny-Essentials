@@ -137,7 +137,7 @@ export function readJsonBlob(file) {
 /**
  * Saves a JSON object as a downloadable file.
  * @param {string} filename - Name of the file.
- * @param {any} data - Data for `saveJsonFile`.
+ * @param {any} data - Content to serialize as JSON.
  * @param {number} [spaces=2] - Spaces used by `saveJsonFile`.
  * @throws {TypeError} - If arguments do not match expected types.
  * @since — v1.12.0

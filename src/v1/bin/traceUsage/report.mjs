@@ -43,7 +43,7 @@ export function createPainter(enabled) {
 
 /**
  * Formats a path for display in the report.
- * @param {string} file - File path for `toDisplay`.
+ * @param {string} file - Path of the file being processed.
  * @param {string} root - Root directory for path resolution.
  * @returns {string} - Path formatted for display.
  */

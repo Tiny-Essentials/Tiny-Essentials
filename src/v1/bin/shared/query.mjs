@@ -131,7 +131,7 @@ export function normalizeKinds(kinds) {
  * A value wrapped in slashes is a regular expression, anything else is a case
  * insensitive substring.
  *
- * @param {string} name - Name for `matchesName`.
+ * @param {string} name - Declaration name to match against the filter.
  * @param {string} pattern - Pattern for `matchesName`.
  * @returns {boolean} - Whether the name matches the supplied pattern.
  * @since — v1.30.6

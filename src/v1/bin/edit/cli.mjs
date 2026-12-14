@@ -216,7 +216,7 @@ function alias(command) {
  * Dispatches a command to its implementation.
  *
  * @param {string} command - Command to execute.
- * @param {any} context - Context for `dispatch`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function dispatch(command, context) {
@@ -282,7 +282,7 @@ function dispatch(command, context) {
  * The root is resolved once per call: `--root` wins, then the git root, then
  * the current folder. `--no-sandbox` returns a no-op guard.
  *
- * @param {any} context - Context for `guard`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {(target: string) => string} - The sandbox guard for the current command.
  */
 function guard(context, file) {
@@ -309,7 +309,7 @@ function guard(context, file) {
  * package its own settings. The result is cached per folder, because a single
  * command may touch files that live in different packages.
  *
- * @param {any} context - Context for `configFor`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @param {string} [file] File being edited, when there is one.
  * @returns {any} - The parsed `.tiny-edit.json`, cached on the context.
  */
@@ -329,7 +329,7 @@ function configFor(context, file) {
 /**
  * Folder the config was read from, used to resolve a relative `sandbox.root`.
  *
- * @param {any} context - Context for `configDir`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @param {string} [file] File being edited, when there is one.
  * @returns {string} - Configuration directory path.
  */
@@ -343,7 +343,7 @@ function configDir(context, file) {
 /**
  * Reads the file informed as the first positional argument.
  *
- * @param {any} context - Context for `readTarget`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {{ file: string, source: string }} - The file informed as the first positional argument.
  */
 function readTarget(context) {
@@ -356,7 +356,7 @@ function readTarget(context) {
 /**
  * Reads the new content from `--content`, `--content-file` or stdin.
  *
- * @param {any} context - Context for `readContent`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {string} - The new content from `--content`, `--content-file` or stdin.
  */
 function readContent(context) {
@@ -464,7 +464,7 @@ function parseContext(value, fallback) {
  * Applies the post-processing options shared by every write.
  *
  * @param {string} source - Source text to inspect.
- * @param {any} context - Context for `postProcess`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {string} - Content after applying the shared write options.
  */
 function postProcess(source, context) {
@@ -488,8 +488,8 @@ function postProcess(source, context) {
 /**
  * Writes the result, honouring `--dry-run`, `--check`, `--diff` and `--backup`.
  *
- * @param {any} context - Context for `commit`.
- * @param {string} file - File path for `commit`.
+ * @param {any} context - Parsed command arguments and execution settings.
+ * @param {string} file - Path of the file being processed.
  * @param {string} before - Before used by `commit`.
  * @param {string} after - After used by `commit`.
  * @param {string} summary - Summary used by `commit`.
@@ -580,7 +580,7 @@ function commit(context, file, before, after, summary, options = {}) {
  * a bare `--backup` lands in the flag set. Both mean "keep a copy"; only the
  * first one carries a suffix.
  *
- * @param {any} context - Context for `backupOption`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {boolean | string} - `--backup[=suffix]` into the value `writeFileAtomic` expects.
  */
 function backupOption(context) {
@@ -597,8 +597,8 @@ function backupOption(context) {
  * otherwise valid edit fail, so a failure is reported on stderr and the edit is
  * kept.
  *
- * @param {any} context - Context for `recordHistory`.
- * @param {string} file - File path for `recordHistory`.
+ * @param {any} context - Parsed command arguments and execution settings.
+ * @param {string} file - Path of the file being processed.
  * @param {string} before - Before used by `recordHistory`.
  * @param {string} after - After used by `recordHistory`.
  * @param {string} summary - Summary used by `recordHistory`.
@@ -636,7 +636,7 @@ function recordHistory(context, file, before, after, summary) {
 /**
  * `history <dir>` — lists, shows or diffs the recorded edits.
  *
- * @param {any} context - Context for `historyCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function historyCommand(context) {
@@ -714,8 +714,8 @@ function historyCommand(context) {
  * `.tiny-edit.json` next to the file. `--no-validate` skips it entirely, which
  * is what a caller that already validated the whole tree wants.
  *
- * @param {any} context - Context for `validate`.
- * @param {string} file - File path for `validate`.
+ * @param {any} context - Parsed command arguments and execution settings.
+ * @param {string} file - Path of the file being processed.
  * @returns {string | null} The failure message, or `null` when the file is valid.
  */
 function validate(context, file) {
@@ -743,7 +743,7 @@ function validate(context, file) {
 /**
  * `view <file>` — prints the file with line numbers.
  *
- * @param {any} context - Context for `viewCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function viewCommand(context) {
@@ -770,7 +770,7 @@ function viewCommand(context) {
 /**
  * `read <file>` — prints the raw content.
  *
- * @param {any} context - Context for `readCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function readCommand(context) {
@@ -793,7 +793,7 @@ function readCommand(context) {
 /**
  * `info <file>` — prints statistics about the file.
  *
- * @param {any} context - Context for `infoCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function infoCommand(context) {
@@ -832,7 +832,7 @@ function infoCommand(context) {
 /**
  * `diff <file> [other]` — prints a unified diff.
  *
- * @param {any} context - Context for `diffCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function diffCommand(context) {
@@ -859,7 +859,7 @@ function diffCommand(context) {
 /**
  * `hash <file...>` — prints the checksum of every file.
  *
- * @param {any} context - Context for `hashCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function hashCommand(context) {
@@ -896,7 +896,7 @@ function hashCommand(context) {
 /**
  * Reads an existing file using `--encoding`, or returns `''` when missing.
  *
- * @param {string} file - File path for `readExisting`.
+ * @param {string} file - Path of the file being processed.
  * @param {string | undefined} encoding - Character encoding for the file contents.
  * @returns {string} - Decoded file contents or `''` when missing.
  */
@@ -909,7 +909,7 @@ function readExisting(file, encoding) {
 /**
  * `write <file>` — writes the file, creating it when needed.
  *
- * @param {any} context - Context for `writeCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function writeCommand(context) {
@@ -932,7 +932,7 @@ function writeCommand(context) {
 /**
  * `create <file>` — creates a new file, refusing to overwrite.
  *
- * @param {any} context - Context for `createCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function createCommand(context) {
@@ -955,7 +955,7 @@ function createCommand(context) {
 /**
  * `append <file>` — appends to a file, creating it if needed.
  *
- * @param {any} context - Context for `appendCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function appendCommand(context) {
@@ -972,7 +972,7 @@ function appendCommand(context) {
 /**
  * `prepend <file>` — inserts content at the top of a file.
  *
- * @param {any} context - Context for `prependCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function prependCommand(context) {
@@ -989,7 +989,7 @@ function prependCommand(context) {
 /**
  * `replace <file> --pattern <p> --replacement <r>`
  *
- * @param {any} context - Context for `replaceCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function replaceCommand(context) {
@@ -1029,7 +1029,7 @@ function replaceCommand(context) {
 /**
  * `insert <file> --line <n> --content <text>`
  *
- * @param {any} context - Context for `insertCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function insertCommand(context) {
@@ -1049,7 +1049,7 @@ function insertCommand(context) {
 /**
  * `delete <file> (--lines 1,2 | --range 1:5 | --matching <re>)`
  *
- * @param {any} context - Context for `deleteCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function deleteCommand(context) {
@@ -1076,7 +1076,7 @@ function deleteCommand(context) {
 /**
  * `replace-block <file> --range 1:5 --content <text>`
  *
- * @param {any} context - Context for `replaceBlockCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function replaceBlockCommand(context) {
@@ -1092,7 +1092,7 @@ function replaceBlockCommand(context) {
 /**
  * `patch <file> --patch <file.diff>` — applies a unified diff.
  *
- * @param {any} context - Context for `patchCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function patchCommand(context) {
@@ -1110,7 +1110,7 @@ function patchCommand(context) {
 /**
  * `transform <file> --op <name>` — applies named transforms.
  *
- * @param {any} context - Context for `transformCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function transformCommand(context) {
@@ -1133,7 +1133,7 @@ function transformCommand(context) {
 /**
  * `apply <file> --ops <file.json>` — applies a JSON list of operations.
  *
- * @param {any} context - Context for `applyCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function applyCommand(context) {
@@ -1156,7 +1156,7 @@ function applyCommand(context) {
  * file is read and every edit is applied in memory first; the disk is only
  * touched once the whole plan succeeded, which is what makes it atomic.
  *
- * @param {any} context - Context for `bulkCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function bulkCommand(context) {
@@ -1266,7 +1266,7 @@ function bulkCommand(context) {
 /**
  * `search <path...> --pattern <p>` — grep like search.
  *
- * @param {any} context - Context for `searchCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function searchCommand(context) {
@@ -1360,7 +1360,7 @@ function searchCommand(context) {
 /**
  * `replace-all <path...> --pattern <p> --replacement <r>`
  *
- * @param {any} context - Context for `replaceAllCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function replaceAllCommand(context) {
@@ -1477,7 +1477,7 @@ function replaceAllCommand(context) {
 /**
  * `copy <source...> <target>` — copies files, creating the folders.
  *
- * @param {any} context - Context for `copyCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function copyCommand(context) {
@@ -1513,7 +1513,7 @@ function copyCommand(context) {
 /**
  * `move <source> <target>` — moves a file, creating the folders.
  *
- * @param {any} context - Context for `moveCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function moveCommand(context) {
@@ -1574,7 +1574,7 @@ function pathExists(target) {
 /**
  * `remove <path...>` — removes files and folders.
  *
- * @param {any} context - Context for `removeCommand`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function removeCommand(context) {
@@ -1620,7 +1620,7 @@ function removeCommand(context) {
 /**
  * Expands `--lines`/`--range` into a sorted list of 1-based lines.
  *
- * @param {any} context - Context for `collectLines`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @param {string} source - Source text to inspect.
  * @returns {number[]} - Line numbers matching the selection.
  */
@@ -1669,7 +1669,7 @@ function collectLines(context, source) {
 /**
  * Resolves the files matched by the positional globs.
  *
- * @param {any} context - Context for `collectFiles`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {string[]} - Paths of the discovered files.
  */
 function collectFiles(context) {
@@ -1724,7 +1724,7 @@ function collectFiles(context) {
  * `--no-ignore` disables the file entirely, `--ignore-file` points at a custom
  * one, and without either the closest `.gitignore` is used.
  *
- * @param {any} context - Context for `resolveIgnore`.
+ * @param {any} context - Parsed command arguments and execution settings.
  * @returns {(path: string, isDirectory?: boolean) => boolean} - Resolved exclusion rules.
  */
 function resolveIgnore(context) {

@@ -140,7 +140,7 @@ class TinyCookieConsent {
   /**
    * Validates a single category object
    * @param {Category} cat - Cat used by `validateCategory`.
-   * @param {number} index - Index for `validateCategory`.
+   * @param {number} index - Position of the target entry.
    * @since — v1.21.0
    */
   validateCategory(cat, index) {

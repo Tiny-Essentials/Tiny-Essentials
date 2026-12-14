@@ -142,8 +142,8 @@ export function parseArgs(argv) {
 /**
  * Reads the last value of a flag.
  *
- * @param {ParsedArgs} args - Args for `value`.
- * @param {string} name - Name for `value`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {string|undefined} - The last value of a flag.
  * @since — v1.30.3
  */
@@ -155,8 +155,8 @@ export function value(args, name) {
 /**
  * Reads every value of a flag.
  *
- * @param {ParsedArgs} args - Args for `values`.
- * @param {string} name - Name for `values`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {string[]} - Values supplied for the option.
  * @since — v1.30.3
  */
@@ -167,8 +167,8 @@ export function values(args, name) {
 /**
  * `true` when the flag is present.
  *
- * @param {ParsedArgs} args - Args for `has`.
- * @param {string} name - Name for `has`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {boolean} - `true` when the flag is present.
  * @since — v1.30.3
  */
@@ -182,8 +182,8 @@ export function has(args, name) {
  * Used to implement last-wins for pairs like `--no-description` and
  * `--has-description`: the one that appears last is the one that wins.
  *
- * @param {ParsedArgs} args - Args for `flagIndex`.
- * @param {string} name - Name for `flagIndex`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {number} - The position of a flag on the command line, or `-1`.
  * @since — v1.30.8
  */

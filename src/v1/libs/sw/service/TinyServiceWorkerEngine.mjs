@@ -2872,7 +2872,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
 
             /**
              * Constructs a response for the incoming message.
-             * @param {number} code - Code used by `buildReply`.
+             * @param {number} code - Status code included in the reply.
              * @param {string} [customMsg] - Custom msg used by `buildReply`.
              * @param {string} [customPath] - Custom path used by `buildReply`.
              */

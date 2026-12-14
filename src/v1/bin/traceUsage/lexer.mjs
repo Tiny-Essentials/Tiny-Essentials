@@ -75,7 +75,7 @@ const PUNCTUATORS = [
  * division. The heuristic looks at the previous non-space character.
  *
  * @param {string} source - Source text to inspect.
- * @param {number} index - Index for `isRegexStart`.
+ * @param {number} index - Position of the potential regular expression delimiter.
  * @returns {boolean} - `true` when the `/` at `index` starts a regular expression instead of a division.
  */
 function isRegexStart(source, index) {

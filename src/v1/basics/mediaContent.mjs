@@ -384,7 +384,7 @@ export const generateSimpleHash = async (str) => {
 
 /**
  * Helper to convert Uint8Array or Base64 string directly into a high performance Blob URL.
- * @param {PictureDataType} data - Data for `convertToBlobUrl`.
+ * @param {PictureDataType} data - Image data to expose through a blob URL.
  * @param {string} format - Format used by `convertToBlobUrl`.
  * @returns {string} The generated Blob URL or original string if already valid.
  * @since — v1.27.0

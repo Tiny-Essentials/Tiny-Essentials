@@ -240,7 +240,7 @@ class TinyElementObserver {
 
   /**
    * Insert a detector at a specific index.
-   * @param {number} index - Index for `insertAt`.
+   * @param {number} index - Position of the target entry.
    * @param {string} name - Name for `insertAt`.
    * @param {ElementDetectorsFn} handler - Event handler to register.
    * @param {'before'|'after'} position - Position relative to the index
@@ -257,7 +257,7 @@ class TinyElementObserver {
 
   /**
    * Remove a detector at a specific index.
-   * @param {number} index - Index for `removeAt`.
+   * @param {number} index - Position of the target entry.
    * @since — v1.22.1
    */
   removeAt(index) {
@@ -285,7 +285,7 @@ class TinyElementObserver {
 
   /**
    * Check if a detector exists at a specific index.
-   * @param {number} index - Index for `isIndexUsed`.
+   * @param {number} index - Position of the target entry.
    * @returns {boolean} - Whether a detector exists at a specific index.
    * @since — v1.22.1
    */

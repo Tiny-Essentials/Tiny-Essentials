@@ -298,7 +298,7 @@ export function removeSinceFiles({
   /**
    * Tests whether the declaration matches the active filters.
    * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol - Declaration being inspected.
-   * @param {string} file - File path for `keep`.
+   * @param {string} file - Path of the file being processed.
    */
   const keep = (symbol, file) =>
     !hasQuery ||

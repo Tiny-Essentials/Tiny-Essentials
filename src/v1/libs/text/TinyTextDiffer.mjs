@@ -102,7 +102,7 @@ class TinyTextDiffer {
 
   /**
    * Retrieves the text string at the specified index.
-   * @param {number} index - Index for `get`.
+   * @param {number} index - Position of the target entry.
    * @returns {string} - Value associated with the requested entry.
    * @since — v1.25.1
    */
@@ -117,7 +117,7 @@ class TinyTextDiffer {
 
   /**
    * Checks if a text string exists at the specified index.
-   * @param {number} index - Index for `has`.
+   * @param {number} index - Position of the target entry.
    * @returns {boolean} - Whether a text string exists at the specified index.
    * @since — v1.25.1
    */
@@ -151,7 +151,7 @@ class TinyTextDiffer {
 
   /**
    * Inserts a text string at the specified index position.
-   * @param {number} index - Index for `addAt`.
+   * @param {number} index - Position of the target entry.
    * @param {string} text - Text for `addAt`.
    * @returns {void} - No return value.
    * @since — v1.25.1
@@ -165,7 +165,7 @@ class TinyTextDiffer {
 
   /**
    * Removes the text string at the specified index position.
-   * @param {number} index - Index for `removeAt`.
+   * @param {number} index - Position of the target entry.
    * @returns {boolean} - Whether an entry was removed at the requested index.
    * @since — v1.25.1
    */

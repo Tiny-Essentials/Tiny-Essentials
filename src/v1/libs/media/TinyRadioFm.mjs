@@ -1613,7 +1613,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Hydrates class state from an exported JSON object.
-   * @param {TinyRadioFmImport} data - Data for `hydrate`.
+   * @param {TinyRadioFmImport} data - Saved state to restore.
    * @since — v1.27.0
    */
   #hydrate(data) {

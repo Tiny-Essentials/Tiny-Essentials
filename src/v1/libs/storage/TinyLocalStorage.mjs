@@ -490,8 +490,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Stores a Date in localStorage.
-   * @param {string} name - Name for `setDate`.
-   * @param {Date} data - Data for `setDate`.
+   * @param {string} name - Storage key for the serialized value.
+   * @param {Date} data - Value to serialize before storage.
    * @since — v1.19.0
    */
   setDate(name, data) {
@@ -505,7 +505,7 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a Date from localStorage.
-   * @param {string} name - Name for `getDate`.
+   * @param {string} name - Storage key for the serialized value.
    * @returns {Date|null} - A Date from localStorage.
    * @since — v1.19.0
    */
@@ -517,8 +517,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Stores a RegExp in localStorage.
-   * @param {string} name - Name for `setRegExp`.
-   * @param {RegExp} data - Data for `setRegExp`.
+   * @param {string} name - Storage key for the serialized value.
+   * @param {RegExp} data - Value to serialize before storage.
    * @since — v1.19.0
    */
   setRegExp(name, data) {
@@ -532,7 +532,7 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a RegExp from localStorage.
-   * @param {string} name - Name for `getRegExp`.
+   * @param {string} name - Storage key for the serialized value.
    * @returns {RegExp|null} - A RegExp from localStorage.
    * @since — v1.19.0
    */
@@ -544,8 +544,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Stores a BigInt in localStorage.
-   * @param {string} name - Name for `setBigInt`.
-   * @param {bigint} data - Data for `setBigInt`.
+   * @param {string} name - Storage key for the serialized value.
+   * @param {bigint} data - Value to serialize before storage.
    * @since — v1.19.0
    */
   setBigInt(name, data) {
@@ -559,7 +559,7 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a BigInt from localStorage.
-   * @param {string} name - Name for `getBigInt`.
+   * @param {string} name - Storage key for the serialized value.
    * @returns {bigint|null} - A BigInt from localStorage.
    * @since — v1.19.0
    */
@@ -572,8 +572,8 @@ class TinyLocalStorage extends TypedEventEmitter {
   /**
    * Stores a Symbol in localStorage.
    * Only global symbols (`Symbol.for`) will preserve the key.
-   * @param {string} name - Name for `setSymbol`.
-   * @param {symbol} data - Data for `setSymbol`.
+   * @param {string} name - Storage key for the serialized value.
+   * @param {symbol} data - Value to serialize before storage.
    * @since — v1.19.0
    */
   setSymbol(name, data) {
@@ -587,7 +587,7 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a Symbol from localStorage.
-   * @param {string} name - Name for `getSymbol`.
+   * @param {string} name - Storage key for the serialized value.
    * @returns {symbol|null} - A Symbol from localStorage.
    * @since — v1.19.0
    */

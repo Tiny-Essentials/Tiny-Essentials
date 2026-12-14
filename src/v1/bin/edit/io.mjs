@@ -59,7 +59,7 @@ export function normalizeEncoding(encoding = 'utf8') {
 /**
  * Reads a file, with a friendly error when it is missing.
  *
- * @param {string} file - File path for `readSource`.
+ * @param {string} file - Path of the file being processed.
  * @param {{ encoding?: string }} [options] - Configuration for `readSource`.
  * @returns {string} - Contents of the requested file.
  * @since — v1.30.8
@@ -78,7 +78,7 @@ export function readSource(file, options = {}) {
  *
  * The mode of an existing file is preserved, so a `chmod +x` survives the edit.
  *
- * @param {string} file - File path for `writeFileAtomic`.
+ * @param {string} file - Path of the file being processed.
  * @param {string} content - Content used by `writeFileAtomic`.
  * @param {{ backup?: boolean|string, encoding?: string, mode?: number, createDirs?: boolean }} [options] - Configuration for `writeFileAtomic`.
  * @returns {{ path: string, bytes: number, backup: string | null }} - Status of the atomic file update.
@@ -117,7 +117,7 @@ export function writeFileAtomic(file, content, options = {}) {
 /**
  * `true` when the path exists and is a file.
  *
- * @param {string} file - File path for `isFile`.
+ * @param {string} file - Path of the file being processed.
  * @returns {boolean} - `true` when the path exists and is a file.
  * @since — v1.30.8
  */
@@ -128,7 +128,7 @@ export function isFile(file) {
 /**
  * Size of a file in bytes, or `0` when it does not exist.
  *
- * @param {string} file - File path for `sizeOf`.
+ * @param {string} file - Path of the file being processed.
  * @returns {number} - Size of the supplied value.
  * @since — v1.30.8
  */

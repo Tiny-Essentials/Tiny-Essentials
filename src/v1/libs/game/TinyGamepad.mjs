@@ -1516,7 +1516,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped key is activated (pressed down)
-   * @param {MappedInputCallback} callback - Callback for `onMappedKeyStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key activation.
    * @since — v1.21.0
    */
   onMappedKeyStart(callback) {
@@ -1527,7 +1527,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-key-start" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback - Callback for `onceMappedKeyStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key activation.
    * @since — v1.21.0
    */
   onceMappedKeyStart(callback) {
@@ -1537,7 +1537,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-key-start" event.
-   * @param {MappedInputCallback} callback - Callback for `prependMappedKeyStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key activation.
    * @since — v1.21.0
    */
   prependMappedKeyStart(callback) {
@@ -1547,7 +1547,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-key-start" event.
-   * @param {MappedInputCallback} callback - Callback for `offMappedKeyStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key activation.
    * @since — v1.21.0
    */
   offMappedKeyStart(callback) {
@@ -1568,7 +1568,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped key is deactivated (released)
-   * @param {MappedInputCallback} callback - Callback for `onMappedKeyEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key release.
    * @since — v1.21.0
    */
   onMappedKeyEnd(callback) {
@@ -1579,7 +1579,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-key-end" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback - Callback for `onceMappedKeyEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key release.
    * @since — v1.21.0
    */
   onceMappedKeyEnd(callback) {
@@ -1589,7 +1589,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-key-end" event.
-   * @param {MappedInputCallback} callback - Callback for `prependMappedKeyEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key release.
    * @since — v1.21.0
    */
   prependMappedKeyEnd(callback) {
@@ -1599,7 +1599,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-key-end" event.
-   * @param {MappedInputCallback} callback - Callback for `offMappedKeyEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped key release.
    * @since — v1.21.0
    */
   offMappedKeyEnd(callback) {
@@ -1620,7 +1620,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped input is activated (pressed down)
-   * @param {MappedInputCallback} callback - Callback for `onMappedInputStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input activation.
    * @since — v1.21.0
    */
   onMappedInputStart(callback) {
@@ -1631,7 +1631,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-input-start" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback - Callback for `onceMappedInputStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input activation.
    * @since — v1.21.0
    */
   onceMappedInputStart(callback) {
@@ -1641,7 +1641,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-input-start" event.
-   * @param {MappedInputCallback} callback - Callback for `prependMappedInputStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input activation.
    * @since — v1.21.0
    */
   prependMappedInputStart(callback) {
@@ -1651,7 +1651,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-input-start" event.
-   * @param {MappedInputCallback} callback - Callback for `offMappedInputStart`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input activation.
    * @since — v1.21.0
    */
   offMappedInputStart(callback) {
@@ -1672,7 +1672,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped input is deactivated (released)
-   * @param {MappedInputCallback} callback - Callback for `onMappedInputEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input release.
    * @since — v1.21.0
    */
   onMappedInputEnd(callback) {
@@ -1683,7 +1683,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-input-end" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback - Callback for `onceMappedInputEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input release.
    * @since — v1.21.0
    */
   onceMappedInputEnd(callback) {
@@ -1693,7 +1693,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-input-end" event.
-   * @param {MappedInputCallback} callback - Callback for `prependMappedInputEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input release.
    * @since — v1.21.0
    */
   prependMappedInputEnd(callback) {
@@ -1703,7 +1703,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-input-end" event.
-   * @param {MappedInputCallback} callback - Callback for `offMappedInputEnd`.
+   * @param {MappedInputCallback} callback - Listener for the mapped input release.
    * @since — v1.21.0
    */
   offMappedInputEnd(callback) {
@@ -2198,7 +2198,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "connected" event
-   * @param {ConnectionCallback} callback - Callback for `onConnected`.
+   * @param {ConnectionCallback} callback - Listener for device connection.
    * @since — v1.21.0
    */
   onConnected(callback) {
@@ -2209,7 +2209,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "connected" event.
    * The callback will be automatically removed after it runs once.
-   * @param {ConnectionCallback} callback - Callback for `onceConnected`.
+   * @param {ConnectionCallback} callback - Listener for device connection.
    * @since — v1.21.0
    */
   onceConnected(callback) {
@@ -2219,7 +2219,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "connected" event.
-   * @param {ConnectionCallback} callback - Callback for `prependConnected`.
+   * @param {ConnectionCallback} callback - Listener for device connection.
    * @since — v1.21.0
    */
   prependConnected(callback) {
@@ -2229,7 +2229,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "connected" event.
-   * @param {ConnectionCallback} callback - Callback for `offConnected`.
+   * @param {ConnectionCallback} callback - Listener for device connection.
    * @since — v1.21.0
    */
   offConnected(callback) {
@@ -2248,7 +2248,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "disconnected" event
-   * @param {ConnectionCallback} callback - Callback for `onDisconnected`.
+   * @param {ConnectionCallback} callback - Listener for device disconnection.
    * @since — v1.21.0
    */
   onDisconnected(callback) {
@@ -2259,7 +2259,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "disconnected" event.
    * The callback will be automatically removed after it runs once.
-   * @param {ConnectionCallback} callback - Callback for `onceDisconnected`.
+   * @param {ConnectionCallback} callback - Listener for device disconnection.
    * @since — v1.21.0
    */
   onceDisconnected(callback) {
@@ -2269,7 +2269,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "disconnected" event.
-   * @param {ConnectionCallback} callback - Callback for `prependDisconnected`.
+   * @param {ConnectionCallback} callback - Listener for device disconnection.
    * @since — v1.21.0
    */
   prependDisconnected(callback) {
@@ -2279,7 +2279,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "disconnected" event.
-   * @param {ConnectionCallback} callback - Callback for `offDisconnected`.
+   * @param {ConnectionCallback} callback - Listener for device disconnection.
    * @since — v1.21.0
    */
   offDisconnected(callback) {

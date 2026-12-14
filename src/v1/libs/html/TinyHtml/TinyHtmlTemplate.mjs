@@ -143,7 +143,7 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Add one or more CSS classes to the element.
-   * @param {...string|string[]} tags - Tags used by `addClass`.
+   * @param {...string|string[]} tags - JSDoc tags in source order.
    * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
@@ -159,7 +159,7 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Remove one or more CSS classes from the element.
-   * @param {...string|string[]} tags - Tags used by `removeClass`.
+   * @param {...string|string[]} tags - JSDoc tags in source order.
    * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */

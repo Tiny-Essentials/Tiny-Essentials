@@ -327,7 +327,7 @@ class TinyNeedBar {
 
   /**
    * Restores a need bar from a serialized object.
-   * @param {SerializedData} data - Data for `fromJSON`.
+   * @param {SerializedData} data - Serialized state to restore.
    * @returns {TinyNeedBar} - Instance restored from serialized data.
    * @since — v1.21.1
    */

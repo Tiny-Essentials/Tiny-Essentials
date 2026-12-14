@@ -136,7 +136,7 @@ export function resolveFiles(targets, options) {
  * Formats a path relative to the cwd, for display.
  *
  * @param {string} cwd - Working directory for relative paths.
- * @param {string} file - File path for `display`.
+ * @param {string} file - Path of the file being processed.
  * @returns {string} - Text formatted for display.
  * @since — v1.30.3
  */

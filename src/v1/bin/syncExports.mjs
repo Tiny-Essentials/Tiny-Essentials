@@ -217,7 +217,7 @@ function readExportsTree(rootFile) {
 
   /**
    * Visits the current path and processes its descendants.
-   * @param {string} file - File path for `visit`.
+   * @param {string} file - Path of the file being processed.
    */
   function visit(file) {
     if (!existsSync(file)) fail(`Source file not found: ${file}`);

@@ -4470,7 +4470,7 @@ class TinyHtml {
 
   /**
    * Get a deep-cloned style effect by name.
-   * @param {string} name - Name for `getStyleEffect`.
+   * @param {string} name - Registered style effect name.
    * @returns {StyleEffects|undefined} - The requested style effect.
    * @since — v1.22.1
    */
@@ -4482,7 +4482,7 @@ class TinyHtml {
 
   /**
    * Set or replace a style effect.
-   * @param {string} name - Name for `setStyleEffect`.
+   * @param {string} name - Registered style effect name.
    * @param {StyleEffects} value - New style effect.
    * @since — v1.22.1
    */
@@ -4510,7 +4510,7 @@ class TinyHtml {
 
   /**
    * Delete a style effect.
-   * @param {string} name - Name for `deleteStyleEffect`.
+   * @param {string} name - Registered style effect name.
    * @returns {boolean} True if deleted.
    * @since — v1.22.1
    */
@@ -4521,7 +4521,7 @@ class TinyHtml {
 
   /**
    * Check if a style effect exists.
-   * @param {string} name - Name for `hasStyleEffect`.
+   * @param {string} name - Registered style effect name.
    * @returns {boolean} - Whether a style effect exists.
    * @since — v1.22.1
    */
@@ -5108,7 +5108,7 @@ class TinyHtml {
   /**
    * Show animation (slideDown).
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideDown`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5123,7 +5123,7 @@ class TinyHtml {
 
   /**
    * Show animation (slideDown).
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideDown`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5134,7 +5134,7 @@ class TinyHtml {
   /**
    * Hide animation (slideUp).
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideUp`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5149,7 +5149,7 @@ class TinyHtml {
 
   /**
    * Hide animation (slideUp).
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideUp`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5160,7 +5160,7 @@ class TinyHtml {
   /**
    * Toggle slide animation.
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideToggle`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5176,7 +5176,7 @@ class TinyHtml {
 
   /**
    * Toggle slide animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideToggle`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5187,7 +5187,7 @@ class TinyHtml {
   /**
    * Fade in animation.
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeIn`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5197,7 +5197,7 @@ class TinyHtml {
 
   /**
    * Fade in animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeIn`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5208,7 +5208,7 @@ class TinyHtml {
   /**
    * Fade out animation.
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeOut`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5218,7 +5218,7 @@ class TinyHtml {
 
   /**
    * Fade out animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeOut`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5229,7 +5229,7 @@ class TinyHtml {
   /**
    * Fade toggle animation.
    * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeToggle`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -5245,7 +5245,7 @@ class TinyHtml {
 
   /**
    * Fade toggle animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeToggle`.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Animation duration, preset or keyframe timing options.
    * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
@@ -6482,7 +6482,7 @@ class TinyHtml {
   /**
    * Get the innerHTML of the element.
    * @param {TinyElement} el - Target DOM element.
-   * @param {GetHTMLOptions} [ops] - Operations for `html`.
+   * @param {GetHTMLOptions} [ops] - Options controlling how HTML is retrieved.
    * @returns {string} - HTML markup for the selected content.
    * @since — v1.16.0
    */
@@ -6493,7 +6493,7 @@ class TinyHtml {
 
   /**
    * Get the innerHTML of the element.
-   * @param {GetHTMLOptions} [ops] - Operations for `html`.
+   * @param {GetHTMLOptions} [ops] - Options controlling how HTML is retrieved.
    * @returns {string} - HTML markup for the selected content.
    * @since — v1.16.0
    */
@@ -7935,7 +7935,7 @@ class TinyHtml {
   /**
    * Check if a property exists.
    * @param {TinyElement} el - Target DOM element.
-   * @param {string} name - Name for `hasProp`.
+   * @param {string} name - DOM property name to check.
    * @returns {boolean} - Whether a property exists.
    * @since — v1.16.0
    */
@@ -7948,7 +7948,7 @@ class TinyHtml {
 
   /**
    * Check if a property exists.
-   * @param {string} name - Name for `hasProp`.
+   * @param {string} name - DOM property name to check.
    * @returns {boolean} - Whether a property exists.
    * @since — v1.16.0
    */

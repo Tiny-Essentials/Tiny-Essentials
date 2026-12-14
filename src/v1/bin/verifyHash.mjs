@@ -295,7 +295,7 @@ function sanitize(value) {
 
 /**
  * Throws a usage error for invalid command-line input.
- * @param {string} message - Message for `usageError`.
+ * @param {string} message - Diagnostic explaining the invalid invocation.
  * @returns {never} - Never returns because it throws an error.
  */
 function usageError(message) {
@@ -319,7 +319,7 @@ function parseArgs(argv) {
 
     /**
      * Reads the argument associated with the current option.
-     * @param {string} name - Name for `readValue`.
+     * @param {string} name - Option whose argument should be consumed.
      * @returns {string} - The argument associated with the current option.
      */
     const readValue = (name) => {
@@ -411,7 +411,7 @@ function defaultOptions() {
 
 /**
  * Validates the comparison options and resolves the input paths.
- * @param {Options} options - Configuration for `prepare`.
+ * @param {Options} options - Comparison settings to validate and normalize.
  */
 function prepare(options) {
   if (!Number.isSafeInteger(options.concurrency) || options.concurrency < 1) {
@@ -494,7 +494,7 @@ async function listFiles(baseDir, ignore) {
 
   /**
    * Visits the current path and processes its descendants.
-   * @param {string} current - Current used by `visit`.
+   * @param {string} current - Directory currently being traversed.
    * @returns {Promise<void>} - A promise that settles when `visit` completes.
    */
   const visit = async (current) => {
@@ -531,7 +531,7 @@ async function listFiles(baseDir, ignore) {
 
 /**
  * Computes a digest of the file contents.
- * @param {string} absolutePath - Absolute path used by `hashFile`.
+ * @param {string} absolutePath - Absolute path of the file to inspect.
  * @param {string} algorithm - Hash algorithm used for comparison.
  * @returns {Promise<string>} The hex digest of the file.
  * @since — v1.29.14
@@ -550,7 +550,7 @@ function hashFile(absolutePath, algorithm) {
 /**
  * Reads the first bytes of a file, used to sniff its content.
  *
- * @param {string} absolutePath - Absolute path used by `readHead`.
+ * @param {string} absolutePath - Absolute path of the file to inspect.
  * @param {number} [size=SNIFF_SIZE] - Size used by `readHead`.
  * @returns {Promise<Buffer>} - The first bytes of a file, used to sniff its content.
  */
@@ -582,7 +582,7 @@ function isBinaryBuffer(buffer) {
  * Splits a text into lines, dropping the trailing empty entry caused by the
  * final newline and normalizing CRLF.
  *
- * @param {string} text - Text for `splitLines`.
+ * @param {string} text - File contents to split into lines.
  * @returns {string[]} - Individual lines of the input.
  */
 function splitLines(text) {
@@ -702,7 +702,7 @@ function computeLineDiff(oldLines, newLines) {
 /**
  * Groups the edit script into hunks, keeping `context` lines around each change.
  *
- * @param {{ type: 'equal' | 'add' | 'del', text: string }[]} ops - Operations for `buildHunks`.
+ * @param {{ type: 'equal' | 'add' | 'del', text: string }[]} ops - Line edits to group into diff hunks.
  * @param {number} context - Amount of context lines.
  * @returns {Hunk[]} - Changes grouped into diff hunks.
  * @since — v1.29.14
@@ -772,9 +772,9 @@ function buildHunks(ops, context) {
 /**
  * Builds the line based diff of two text files.
  *
- * @param {string} distPath - Dist path used by `describeTextDifference`.
- * @param {string} referencePath - Reference path used by `describeTextDifference`.
- * @param {number} contextLines - Context lines used by `describeTextDifference`.
+ * @param {string} distPath - Path of the local build file.
+ * @param {string} referencePath - Path of the corresponding reference file.
+ * @param {number} contextLines - Number of unchanged lines to show around each change.
  * @returns {Promise<TextDifference>} - The line based diff of two text files.
  */
 async function describeTextDifference(distPath, referencePath, contextLines) {
@@ -796,8 +796,8 @@ async function describeTextDifference(distPath, referencePath, contextLines) {
 /**
  * Finds the offset of the first byte that differs between two files.
  *
- * @param {string} firstPath - First path used by `findFirstDifference`.
- * @param {string} secondPath - Second path used by `findFirstDifference`.
+ * @param {string} firstPath - Path of the first file to compare.
+ * @param {string} secondPath - Path of the second file to compare.
  * @returns {Promise<number>} The offset or -1 when both files are identical.
  */
 async function findFirstDifference(firstPath, secondPath) {
@@ -833,9 +833,9 @@ async function findFirstDifference(firstPath, secondPath) {
 /**
  * Reads a small window of the file, used to preview the difference.
  *
- * @param {string} absolutePath - Absolute path used by `readWindow`.
+ * @param {string} absolutePath - Absolute path of the file to inspect.
  * @param {number} offset - Starting offset in the input.
- * @param {number} length - Length used by `readWindow`.
+ * @param {number} length - Maximum number of bytes to read.
  * @returns {Promise<Buffer>} - A small window of the file, used to preview the difference.
  */
 async function readWindow(absolutePath, offset, length) {
@@ -857,7 +857,7 @@ async function readWindow(absolutePath, offset, length) {
 /**
  * Resolves the line/column of a byte offset and returns the line content.
  *
- * @param {string} absolutePath - Absolute path used by `locate`.
+ * @param {string} absolutePath - Absolute path of the file to inspect.
  * @param {number} offset - Starting offset in the input.
  * @returns {Promise<{ line: number, column: number, text: string | null }>} - Line number, column and available text at the byte offset.
  */
@@ -901,7 +901,7 @@ async function locate(absolutePath, offset) {
 /**
  * Reads a single line starting at the given offset.
  *
- * @param {import('node:fs/promises').FileHandle} handle - Handle used by `readLine`.
+ * @param {import('node:fs/promises').FileHandle} handle - Open file handle positioned for reading.
  * @param {number} start - Byte offset where the line starts.
  * @returns {Promise<string | null>} - A single line starting at the given offset.
  */
@@ -921,8 +921,8 @@ async function readLine(handle, start) {
 /**
  * Builds the hexadecimal description used for binary files.
  *
- * @param {string} distPath - Dist path used by `describeBinaryDifference`.
- * @param {string} referencePath - Reference path used by `describeBinaryDifference`.
+ * @param {string} distPath - Path of the local build file.
+ * @param {string} referencePath - Path of the corresponding reference file.
  * @param {number} context - Amount of bytes shown before/after the difference.
  * @param {string} reason - Why the file was treated as binary.
  * @returns {Promise<BinaryDifference | null>} - The hexadecimal description used for binary files.
@@ -965,10 +965,10 @@ async function describeBinaryDifference(distPath, referencePath, context, reason
  * Decides how the difference should be described: a line based diff for text
  * files, a hexadecimal preview for real binaries.
  *
- * @param {FileEntry} distFile - Dist file used by `describeDifference`.
- * @param {FileEntry} referenceFile - Reference file used by `describeDifference`.
- * @param {Options} options - Configuration for `describeDifference`.
- * @returns {Promise<DifferenceDetail | null>} - Details of the first differing bytes.
+ * @param {FileEntry} distFile - Local build entry being compared.
+ * @param {FileEntry} referenceFile - Matching entry in the reference tree.
+ * @param {Options} options - Limits for text and binary difference previews.
+ * @returns {Promise<DifferenceDetail | null>} - Text hunks or a binary preview, or `null` if no difference is available.
  */
 async function describeDifference(distFile, referenceFile, options) {
   const [distHead, referenceHead] = await Promise.all([
@@ -1015,8 +1015,8 @@ async function describeDifference(distFile, referenceFile, options) {
 /**
  * Renders the hunks of a text diff.
  *
- * @param {Hunk[]} hunks - Hunks used by `renderHunks`.
- * @param {(color: keyof typeof COLORS, value: string) => string} paint - Paint used by `renderHunks`.
+ * @param {Hunk[]} hunks - Groups of line edits to render.
+ * @param {(color: keyof typeof COLORS, value: string) => string} paint - Applies the requested terminal color to a string.
  * @returns {string[]} - Formatted diff hunks.
  */
 function renderHunks(hunks, paint) {
@@ -1054,10 +1054,10 @@ function renderHunks(hunks, paint) {
 /**
  * Runs the tasks with a limited amount of parallel executions.
  *
- * @template T, R
- * @param {T[]} items - Items used by `mapLimit`.
- * @param {number} limit - Maximum number of entries to process.
- * @param {(item: T) => Promise<R>} worker - Worker used by `mapLimit`.
+ * @template T, R - Input item type and resolved worker result type, respectively.
+ * @param {T[]} items - Inputs to process concurrently.
+ * @param {number} limit - Maximum number of simultaneous worker calls.
+ * @param {(item: T) => Promise<R>} worker - Asynchronous operation to run for each input.
  * @returns {Promise<R[]>} - Results of processing the input with bounded concurrency.
  */
 async function mapLimit(items, limit, worker) {
@@ -1086,7 +1086,7 @@ async function mapLimit(items, limit, worker) {
  * Compares a target directory with the reference, including optional diff details.
  * @param {string} reference Reference directory.
  * @param {string} dist Target directory.
- * @param {VerifyHashOptions} [settings] - Configuration for `verifyHash`.
+ * @param {VerifyHashOptions} [settings] - Overrides for hashing, file selection and diff reporting.
  * @returns {ReturnType<typeof compareDirectories>} - Comparison report for the two directory trees.
  * @since — v1.30.9
  */
@@ -1098,7 +1098,7 @@ export default verifyHash;
 
 /**
  * Compares files by relative path and content hash.
- * @param {Options} options - Configuration for `compareDirectories`.
+ * @param {Options} options - Directory paths, file filters and hashing settings.
  */
 async function compareDirectories(options) {
   prepare(options);
@@ -1189,7 +1189,7 @@ async function compareDirectories(options) {
 
 /**
  * Runs the directory comparison and reports the outcome.
- * @param {Options} options - Configuration for `main`.
+ * @param {Options} options - Comparison and console output settings.
  * @returns {Promise<number>} The exit code.
  */
 async function main(options) {

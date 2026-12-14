@@ -573,7 +573,7 @@ function blockStartAbove(lines, end) {
  * in a comment placed between the JSDoc and the declaration.
  *
  * @param {string[]} lines - Lines of source text.
- * @param {number} index - Index for `isForced`.
+ * @param {number} index - Source position of the declaration to inspect.
  * @returns {boolean} - `true` when the declaration at `index` is preceded by a `force check` marker.
  */
 function isForced(lines, index) {
@@ -618,7 +618,7 @@ function isForced(lines, index) {
  * hide it (and does not make `--fix` create a second block either).
  *
  * @param {string[]} lines - Lines of source text.
- * @param {number} index - Index for `findJsdocAbove`.
+ * @param {number} index - Source position of the declaration to inspect.
  * @returns {{ start: number, end: number } | null} - The JSDoc block that documents the declaration at `index`.
  */
 function findJsdocAbove(lines, index) {
@@ -645,7 +645,7 @@ function findJsdocAbove(lines, index) {
  * `true` when the JSDoc block right above `index` already has a `@since` tag.
  *
  * @param {string[]} lines - Lines of source text.
- * @param {number} index - Index for `hasSinceAbove`.
+ * @param {number} index - Source position of the declaration to inspect.
  * @returns {boolean} - `true` when the JSDoc block right above `index` already has a `@since` tag.
  */
 function hasSinceAbove(lines, index) {
@@ -695,7 +695,7 @@ function modifiersOf(line) {
  * `--no-description` is looking for.
  *
  * @param {string[]} lines - Lines of source text.
- * @param {number} index - Index for `jsdocInfoAbove`.
+ * @param {number} index - Source position of the declaration to inspect.
  * @returns {{ hasJsdoc: boolean, description: string, tags: Array<{ tag: string, description: string }> }} - The JSDoc block that documents the declaration at `index`.
  */
 function jsdocInfoAbove(lines, index) {
@@ -971,7 +971,7 @@ function createGit(cwd) {
 /**
  * First release tag that contains `commit`, cached per commit.
  *
- * @param {SinceContext} context - Context for `firstTagFor`.
+ * @param {SinceContext} context - Repository and release information used to resolve versions.
  * @param {string} commit - Commit used by `firstTagFor`.
  * @returns {string|null} - First release tag containing the commit.
  */
@@ -1041,7 +1041,7 @@ function pickaxeCommits(git, rel, needle) {
 /**
  * Resolves the release that introduced a declaration.
  *
- * @param {SinceContext} context - Context for `resolveVersion`.
+ * @param {SinceContext} context - Repository and release information used to resolve versions.
  * @param {string} file Absolute path.
  * @param {string} kind - Kind used by `resolveVersion`.
  * @param {string} name - Name for `resolveVersion`.
@@ -1067,7 +1067,7 @@ function resolveVersion(context, file, kind, name) {
  * not tagged) is part of the version being prepared, so it receives the fallback
  * version — the same rule applied to top-level symbols.
  *
- * @param {SinceContext} context - Context for `resolveMemberVersion`.
+ * @param {SinceContext} context - Repository and release information used to resolve versions.
  * @param {string} file Absolute path.
  * @param {{ name: string, parent: string, needle: string }} entry - Entry for `resolveMemberVersion`.
  * @param {string|null} classVersion - Class version used by `resolveMemberVersion`.
@@ -1368,7 +1368,7 @@ function scanSince(
   /**
    * Tests whether the declaration matches the active filters.
    * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol - Declaration being inspected.
-   * @param {string} file - File path for `keep`.
+   * @param {string} file - Path of the file being processed.
    */
   const keep = (symbol, file) =>
     !hasQuery ||

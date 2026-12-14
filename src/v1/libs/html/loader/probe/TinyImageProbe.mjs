@@ -188,7 +188,7 @@ function parseSvg(reader) {
   const attrs = match[0];
   /**
    * Reads a numeric attribute from the markup.
-   * @param {string} name - Name for `read`.
+   * @param {string} name - Attribute name to look up in the markup.
    */
   const read = (name) => {
     const found = attrs.match(new RegExp(`${name}\\s*=\\s*["']([^"']+)["']`, 'i'));

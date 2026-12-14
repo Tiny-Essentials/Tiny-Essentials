@@ -87,7 +87,7 @@ const isIdent = (token, value) => Boolean(token) && token.type === 'ident' && to
 /**
  * Parses a `{ a, b as c }` clause, returning the local names it binds.
  *
- * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseNamedClause`.
+ * @param {import('./lexer.mjs').Token[]} tokens - Source tokens in lexical order.
  * @param {number} index Index of the opening brace.
  * @returns {{ bindings: ImportBinding[], next: number }} - Bindings declared by the named clause.
  */
@@ -118,7 +118,7 @@ function parseNamedClause(tokens, index) {
 /**
  * Parses a single `import` statement.
  *
- * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseImport`.
+ * @param {import('./lexer.mjs').Token[]} tokens - Source tokens in lexical order.
  * @param {number} index Index of the `import` keyword.
  * @returns {{ record: ImportRecord | null, next: number }} - Imported names and module reference.
  */
@@ -200,8 +200,8 @@ const STATEMENT_KEYWORDS = new Set([...DECLARATION_KEYWORDS, 'export', 'import',
  * body of a function/class. A statement keyword that starts a new line also ends
  * the previous declaration, so semicolon-free code is handled too.
  *
- * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `findDeclarationEnd`.
- * @param {number} index - Index for `findDeclarationEnd`.
+ * @param {import('./lexer.mjs').Token[]} tokens - Source tokens in lexical order.
+ * @param {number} index - Source position of the declaration to inspect.
  * @param {string} source - Source text to inspect.
  * @returns {number} - The index just past the declaration that starts at `index`.
  */
@@ -352,7 +352,7 @@ function pushImport(context, specifier, bindings, token) {
  * Handles `export ...`: either a re-export (which behaves like an import) or a
  * declaration that happens to be exported.
  *
- * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseExport`.
+ * @param {import('./lexer.mjs').Token[]} tokens - Source tokens in lexical order.
  * @param {number} index Index of the `export` keyword.
  * @param {{
  *   declarations: Declaration[],
@@ -452,7 +452,7 @@ function findJsdocAbove(source, offset, lineOf) {
 /**
  * Parses a top-level declaration and pushes it into `context.declarations`.
  *
- * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseDeclaration`.
+ * @param {import('./lexer.mjs').Token[]} tokens - Source tokens in lexical order.
  * @param {number} index Index of the `function`/`class`/`const`/... keyword.
  * @param {{
  *   declarations: Declaration[],
@@ -572,7 +572,7 @@ function parseDeclaration(tokens, index, context) {
  * only thing that has to be inspected: `export`, `default`, `async` and the `*`
  * of a generator all sit between the previous statement and the keyword.
  *
- * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `collectModifiers`.
+ * @param {import('./lexer.mjs').Token[]} tokens - Source tokens in lexical order.
  * @param {number} index Index of the `function`/`class`/`const`/... keyword.
  * @param {{ exported: boolean }} context - Context for `collectModifiers`.
  * @returns {string[]} - The modifiers that apply to the declaration at `index`.

@@ -111,8 +111,8 @@ export function parseArgs(argv, options = {}) {
 /**
  * Reads the last value of a flag.
  *
- * @param {ParsedArgs} args - Args for `value`.
- * @param {string} name - Name for `value`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {string|undefined} - The last value of a flag.
  * @since — v1.30.3
  */
@@ -124,8 +124,8 @@ export function value(args, name) {
 /**
  * Reads every value of a flag.
  *
- * @param {ParsedArgs} args - Args for `values`.
- * @param {string} name - Name for `values`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {string[]} - Values supplied for the option.
  * @since — v1.30.3
  */
@@ -136,8 +136,8 @@ export function values(args, name) {
 /**
  * `true` when the flag is present.
  *
- * @param {ParsedArgs} args - Args for `has`.
- * @param {string} name - Name for `has`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {boolean} - `true` when the flag is present.
  * @since — v1.30.3
  */
@@ -148,8 +148,8 @@ export function has(args, name) {
 /**
  * Splits every value of a flag on a comma and drops the empty entries.
  *
- * @param {ParsedArgs} args - Args for `list`.
- * @param {string} name - Name for `list`.
+ * @param {ParsedArgs} args - Parsed command-line flags, values and positional arguments.
+ * @param {string} name - Command-line option name.
  * @returns {string[]} - Values supplied for the named option.
  * @since — v1.30.6
  */

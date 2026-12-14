@@ -302,7 +302,7 @@ export function parseCommand(positional) {
 
 /**
  * Builds the query object from the parsed command line.
- * @param {import('./args.mjs').ParsedArgs} args - Args for `buildQuery`.
+ * @param {import('./args.mjs').ParsedArgs} args - Parsed command-line flags, values and positional arguments.
  * @param {string} [positionalText] - Positional text used by `buildQuery`.
  * @returns {import('./filter.mjs').Query} - The query object from the parsed command line.
  */
@@ -428,7 +428,7 @@ function splitList(entries) {
 /**
  * Rejects a non-numeric value for a flag that only accepts a number.
  *
- * @param {import('./args.mjs').ParsedArgs} args - Args for `validateNumericFlags`.
+ * @param {import('./args.mjs').ParsedArgs} args - Parsed command-line flags, values and positional arguments.
  * @returns {string|null} An error message, or `null` when everything is valid.
  */
 function validateNumericFlags(args) {
@@ -461,7 +461,7 @@ function toDepth(entry) {
 
 /**
  * Lists the blocks that match the query.
- * @param {CommandContext} context - Context for `commandList`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandList({ args, cwd, parsed, query, colors }) {
@@ -522,7 +522,7 @@ function commandList({ args, cwd, parsed, query, colors }) {
 
 /**
  * Reports the declarations that have no JSDoc block.
- * @param {CommandContext} context - Context for `commandCoverage`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandCoverage({ args, cwd, files, query, colors }) {
@@ -582,7 +582,7 @@ function commandCoverage({ args, cwd, files, query, colors }) {
 
 /**
  * Counts how many times each tag is used.
- * @param {CommandContext} context - Context for `commandTags`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandTags({ args, cwd, parsed, query, colors }) {
@@ -612,7 +612,7 @@ function commandTags({ args, cwd, parsed, query, colors }) {
 
 /**
  * Reports `@template` parameters that no type uses.
- * @param {CommandContext} context - Context for `commandTemplates`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandTemplates({ args, cwd, parsed, query, colors }) {
@@ -660,7 +660,7 @@ function commandTemplates({ args, cwd, parsed, query, colors }) {
 
 /**
  * Adds a JSDoc block above a declaration.
- * @param {CommandContext} context - Context for `commandAdd`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandAdd({ args, cwd, parsed, query, colors }) {
@@ -760,7 +760,7 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
 
 /**
  * Inspect or reorder matched blocks. Validate the entire selection before writing.
- * @param {CommandContext} context - Context for `commandOrder`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandOrder({ args, cwd, parsed, query }) {
@@ -867,7 +867,7 @@ function commandOrder({ args, cwd, parsed, query }) {
 
 /**
  * Edits the tags of the matching blocks.
- * @param {CommandContext} context - Context for `commandEdit`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandEdit({ args, cwd, parsed, query, colors }) {
@@ -910,7 +910,7 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
 
 /**
  * Removes the matching blocks.
- * @param {CommandContext} context - Context for `commandRemove`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandRemove({ args, cwd, parsed, query, colors }) {
@@ -953,7 +953,7 @@ function commandRemove({ args, cwd, parsed, query, colors }) {
  * is what `--no-description` reports. This command rewrites the block; it never
  * invents text.
  *
- * @param {CommandContext} context - Context for `commandDescribe`.
+ * @param {CommandContext} context - Parsed command arguments and execution settings.
  * @returns {number} - Exit status for the command.
  */
 function commandDescribe({ args, cwd, parsed, colors }) {
@@ -985,7 +985,7 @@ function commandDescribe({ args, cwd, parsed, colors }) {
 /**
  * Converts `--set tag=value` and friends into writer operations.
  *
- * @param {import('./args.mjs').ParsedArgs} args - Args for `collectTagOperations`.
+ * @param {import('./args.mjs').ParsedArgs} args - Parsed command-line flags, values and positional arguments.
  * @returns {Array<object>} - Requested tag changes in execution order.
  */
 function collectTagOperations(args) {

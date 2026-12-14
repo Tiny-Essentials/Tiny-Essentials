@@ -134,7 +134,7 @@ export class JsdocManager {
    *
    * @param {JsdocBlock} block - JSDoc block to process.
    * @param {Query} query - Selection criteria for matching declarations.
-   * @param {{ file?: string }} [context] - Context for `matches`.
+   * @param {{ file?: string }} [context] - Source location used to evaluate file filters.
    * @returns {boolean} - `true` when `block` matches `query`.
    * @since — v1.30.3
    */
@@ -350,7 +350,7 @@ export class JsdocManager {
   /**
    * Returns the current source of a file.
    *
-   * @param {string} file - File path for `source`.
+   * @param {string} file - Path of the file being processed.
    * @returns {string|undefined} - The current source of a file.
    * @since — v1.30.3
    */
@@ -360,7 +360,7 @@ export class JsdocManager {
 
   /**
    * Applies the selected documentation changes to a file.
-   * @param {string} file - File path for `applyEdits`.
+   * @param {string} file - Path of the file being processed.
    * @param {Array<{ start: number, end: number, text: string }>} edits - Edits used by `applyEdits`.
    * @param {{ remove?: boolean }} [options] - Configuration for `applyEdits`.
    * @since — v1.30.3
@@ -386,7 +386,7 @@ export class JsdocManager {
 
   /**
    * Updates the source.
-   * @param {string} file - File path for `setSource`.
+   * @param {string} file - Path of the file being processed.
    * @param {string} source - Source text to inspect.
    * @since — v1.30.3
    */
@@ -399,7 +399,7 @@ export class JsdocManager {
  * Parses a source string without touching the file system.
  *
  * @param {string} source - Source text to inspect.
- * @param {string} [file] - File path for `parseSource`.
+ * @param {string} [file] - Path of the file being processed.
  * @returns {ParsedFile} - Parsed representation of the source.
  * @since — v1.30.3
  */

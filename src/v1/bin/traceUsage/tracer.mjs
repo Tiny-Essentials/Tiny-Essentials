@@ -48,7 +48,7 @@ import { describeSpecifier } from './resolver.mjs';
 
 /**
  * Attempts to parse the input while handling syntax errors.
- * @param {string} file - File path for `safeParse`.
+ * @param {string} file - Path of the file being processed.
  * @returns {import('./parser.mjs').ParsedModule | null} - Parsed value or the fallback on invalid input.
  */
 function safeParse(file) {
@@ -87,7 +87,7 @@ export function trace(entryFiles, functionNames, options = {}) {
 
   /**
    * Loads a source file for dependency tracing.
-   * @param {string} file - File path for `load`.
+   * @param {string} file - Path of the file being processed.
    * @returns {import('./parser.mjs').ParsedModule | null} - Parsed module or `null` if unavailable.
    */
   const load = (file) => {
@@ -102,7 +102,7 @@ export function trace(entryFiles, functionNames, options = {}) {
 
   /**
    * Merge requests before descending so cycles stop as soon as the set stabilizes.
-   * @param {string} file - File path for `visit`.
+   * @param {string} file - Path of the file being processed.
    * @param {Set<string> | null} wanted - Wanted used by `visit`.
    * @param {string[]} via - Via used by `visit`.
    * @param {number} depth - Depth used by `visit`.

@@ -39,7 +39,7 @@ export const isFullScreenMode = () => documentIsFullScreen() || isScreenFilled()
 /**
  * Requests fullscreen mode for the document.
  *
- * @param {FullscreenOptions} [ops] - Operations for `requestFullScreen`.
+ * @param {FullscreenOptions} [ops] - Display preferences for the fullscreen request.
  * @returns {Promise<void>} - A promise that settles when `requestFullScreen` completes.
  * @since — v1.12.0
  */
@@ -106,7 +106,7 @@ const fullScreenEvents = [
  * Attaches a listener to fullscreen change events.
  *
  * @param {EventListenerOrEventListenerObject} listener - Listener to invoke when the event fires.
- * @param {boolean|AddEventListenerOptions} [ops] - Operations for `onFullScreenChange`.
+ * @param {boolean|AddEventListenerOptions} [ops] - Capture flag or listener registration options.
  * @returns {void} - No return value.
  * @since — v1.12.0
  */
@@ -120,7 +120,7 @@ export const onFullScreenChange = (listener, ops) => {
  * Removes a listener from fullscreen change events.
  *
  * @param {EventListenerOrEventListenerObject} listener - Listener to invoke when the event fires.
- * @param {boolean|AddEventListenerOptions} [ops] - Operations for `offFullScreenChange`.
+ * @param {boolean|AddEventListenerOptions} [ops] - Capture flag or listener registration options.
  * @returns {void} - No return value.
  * @since — v1.12.0
  */

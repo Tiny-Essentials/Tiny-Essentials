@@ -87,7 +87,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Executes an API request, respecting the concurrency limit and optional rate limiting.
    *
-   * @param {Parameters<API>} args - Args for `exec`.
+   * @param {Parameters<API>} args - Arguments forwarded to the API method.
    * @returns {QueueResult<ReturnType<API>>} A promise that resolves with the API result.
    * @throws {TypeError} If the internal state is corrupted.
    * @since — v1.29.0
@@ -165,7 +165,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Internal method to handle the actual execution and counter management.
    *
-   * @param {Parameters<API>} args - Args for `performRequest`.
+   * @param {Parameters<API>} args - Arguments forwarded to the API method.
    * @returns {QueueResult<ReturnType<API>>} - Queued response from the API call.
    * @since — v1.29.0
    */

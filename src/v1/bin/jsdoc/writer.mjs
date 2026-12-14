@@ -74,7 +74,7 @@ export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
  *
  * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
  * @param {string} description - Description used by `renderAt`.
- * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} tags - Tags used by `renderAt`.
+ * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} tags - JSDoc tags in source order.
  * @returns {string} - Replacement block formatted with the original indentation.
  */
 function renderAt(block, description, tags) {
@@ -103,7 +103,7 @@ function renderAt(block, description, tags) {
  * Sorts tags using the canonical order, keeping unknown tags at the end in the
  * order they were declared.
  *
- * @param {import('./parser.mjs').JsdocTag[]} tags - Tags used by `sortTags`.
+ * @param {import('./parser.mjs').JsdocTag[]} tags - JSDoc tags in source order.
  * @param {string[]|IndexOrder} [order] Priority names or an explicit index operation.
  * @returns {import('./parser.mjs').JsdocTag[]} - Tags in the requested order.
  * @since — v1.30.3
@@ -407,7 +407,7 @@ export function typeExpressions(block) {
  * `true` when `name` is used by a type expression of the block.
  *
  * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
- * @param {string} name - Name for `isTemplateUsed`.
+ * @param {string} name - Type parameter name in the JSDoc block.
  * @returns {boolean} - `true` when `name` is used by a type expression of the block.
  * @since — v1.30.3
  */
@@ -420,7 +420,7 @@ export function isTemplateUsed(block, name) {
  * `true` when the block declares `@template name`.
  *
  * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
- * @param {string} name - Name for `hasTemplate`.
+ * @param {string} name - Type parameter name in the JSDoc block.
  * @returns {boolean} - `true` when the block declares `@template name`.
  * @since — v1.30.3
  */
@@ -433,7 +433,7 @@ export function hasTemplate(block, name) {
  * Adds a `@template` tag when it is missing.
  *
  * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
- * @param {string} name - Name for `addTemplate`.
+ * @param {string} name - Type parameter name in the JSDoc block.
  * @returns {string} - Block text with the template declaration added.
  * @since — v1.30.3
  */
@@ -446,7 +446,7 @@ export function addTemplate(block, name) {
  * Removes a `@template` tag.
  *
  * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
- * @param {string} name - Name for `removeTemplate`.
+ * @param {string} name - Type parameter name in the JSDoc block.
  * @returns {string} - Documentation without the selected template declaration.
  * @since — v1.30.3
  */

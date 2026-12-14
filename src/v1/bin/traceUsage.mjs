@@ -126,7 +126,7 @@ function parseArgs(argv) {
 /**
  * Collects the values supplied for a named option.
  * @param {Map<string, string[]>} values - Values used by `list`.
- * @param {string} name - Name for `list`.
+ * @param {string} name - Command-line option name.
  * @returns {string[]} - Values supplied for the named option.
  */
 function list(values, name) {

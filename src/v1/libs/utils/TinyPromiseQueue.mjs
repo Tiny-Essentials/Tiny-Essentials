@@ -39,7 +39,7 @@ class TinyPromiseQueue {
   /**
    * Processes the a normal task.
    *
-   * @param {QueuedTask} data - Data for `normalProcessQueue`.
+   * @param {QueuedTask} data - Pending task to execute.
    *
    * @returns {Promise<void>} - A promise that settles when `normalProcessQueue` completes.
    * @since — v1.6.0
