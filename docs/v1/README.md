@@ -298,7 +298,7 @@ All nine commands have [Node.js APIs](./Exports.md#command-apis) with ESM import
 - ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files, review [edit history](./bin/Edit.md#edit-history-audit-log) and manage [comments and task lists](./bin/Edit.md#comments-and-task-lists). The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.
 - 🔎 **[Trace Usage](./bin/TraceUsage.md)** — `tiny-trace-usage` traces static dependencies of top-level declarations. See the [AI workflow](./bin/TraceUsage.md#workflow-for-ai-agents).
 - 🧲 **[The filter language](./bin/Filters.md)** — the `--kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command above, with the full kind table and the `--members` rules.
-- 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` copies only the modules, classes and functions you use into your own project.
+- 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` writes selected ESM modules and a copy of the license to your project.
 
 ---
 
@@ -328,9 +328,9 @@ To get started, navigate to the appropriate directory and explore the files list
 
 ## 🍴 TinyFork CLI
 
-Want to extract only specific modules, classes, or functions into your project without carrying the whole library? We built a powerful AST-based CLI specifically for this!
-
-👉 Discover how to use our smart tree-shaking tool by visiting the [**TinyFork CLI Documentation**](../TinyFork.md) for important usage information and commands.
+Library authors can use [TinyFork](../TinyFork.md) to extract modules, named exports
+or self-contained static methods. See the [setup instructions](../TinyFork.md#setup)
+for Babel dependencies and the [JavaScript API](../TinyFork.md#javascript-api) for previews.
 
 ---
 

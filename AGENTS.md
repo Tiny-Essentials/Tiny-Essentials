@@ -89,6 +89,7 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 
 | Binary               | Source                            | Published as                   | In this repository       | Docs                                                                                  |
 | :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :------------------------------------------------------------------------------------ |
+| `tiny-essentials-fork` | `src/v1/bin/TinyFork.mjs` | `dist/v1/bin/TinyFork.mjs` | `npm run tinyfork --` | [`docs/TinyFork.md`](./docs/TinyFork.md#workflow-for-ai-agents) |
 | `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents) |
 | `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md#workflow-for-ai-agents)   |
 | `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md#workflow-for-ai-agents)     |
@@ -98,10 +99,10 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 | `tiny-edit`          | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents)                 |
 | `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)                            |
 
-Every binary has a matching entry in `package.json#scripts`, so nothing has to be run through
-`npx` while developing: `npm run <script> -- <args>` reaches the same entry point the published
-command uses. `tiny-essentials-fork` is the exception — run it after building with
-`npm run tinyfork`.
+Use the npm scripts above to run the source commands locally. TinyFork reads compiled
+modules from `dist/`, so run `npm run build` before extraction. Preview with `fork` from
+`tiny-essentials/bin/fork` before writing. The CLI writes immediately, for example
+`npm run tinyfork -- --out-dir=./vendor/example basics/array`.
 
 When using `tiny-check-exports`, follow the [AI workflow](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents).
 After building, run `npm run --silent check-exports -- --cwd . --json` from the repository root.
@@ -157,7 +158,7 @@ read it before changing a filter. `tiny-check-since` needs `--members` to find m
 `tiny-jsdoc` and `tiny-remove-since` include methods by default. For both since commands, supply each option once.
 Use `--kind class,function` for either kind and `--modifier async,export` for both modifiers.
 
-The consumer facing page of every command lives in [`docs/v1/bin/`](./docs/v1/bin) and is
+Most consumer guides live in [`docs/v1/bin/`](./docs/v1/bin) and are
 indexed by [section 6 of the documentation menu](./docs/v1/README.md#6-bin). The page for
 `src/v1/bin/TinyFork.mjs` is [`docs/TinyFork.md`](./docs/TinyFork.md).
 

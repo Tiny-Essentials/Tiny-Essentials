@@ -79,12 +79,13 @@ const PATH_LEGEND = {
  */
 const CLI_METADATA = {
   'tiny-essentials-fork': {
-    summary: 'Copy only the modules, classes and functions you use into your own project.',
-    usage: 'npx tiny-essentials-fork [--out-dir=custom/path] <target1> [target2] ...',
+    summary: 'Generate ESM files from selected modules, exports or standalone static methods.',
+    usage: 'npx tiny-essentials-fork [--out-dir=path] <target> [target ...]',
     description:
-      'AST powered tree-shaking extractor. Instead of installing the whole library, point it at the ' +
-      'modules you need and it copies them (plus every internal dependency) into `vendor/tiny-essentials`. ' +
-      'It understands whole files, single functions and static methods of a class.',
+      'Install @babel/parser, @babel/traverse, @babel/generator and @babel/types for extraction. ' +
+      'Use paths relative to `dist/v1/` without extensions. The CLI writes modules and `LICENSE` ' +
+      'to `./vendor/tiny-essentials` by default, overwriting matching files. Preview with ' +
+      '`fork` from `tiny-essentials/bin/fork`. Run `npx tiny-essentials-fork --help` for examples.',
     audience:
       'Only for developers **publishing a module or library** that must ship without a runtime ' +
       'dependency on this package. If you are building an application, import the module normally ' +
@@ -92,7 +93,7 @@ const CLI_METADATA = {
     docs: 'docs/TinyFork.md',
     examples: [
       {
-        comment: 'Copy a whole module (and everything it imports)',
+        comment: 'Copy a whole module and trace relative imports',
         command: 'npx tiny-essentials-fork basics/array',
       },
       {

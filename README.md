@@ -44,7 +44,7 @@ npm install tiny-essentials
   npm install --save-dev tiny-essentials
   ```
 
-  Additionally, utilize the **TinyFork** tool to inject the specific modules you require into your package development.
+  Use [TinyFork](./docs/TinyFork.md) to ship selected modules with your package. If your published code imports Tiny Essentials at runtime, declare it as a runtime dependency.
 
 - **For Application Developers:** If you are integrating `tiny-essentials` into a website or a standalone application, a standard installation is recommended.
 
@@ -73,11 +73,15 @@ need a global install.
 > rather vendor the source than take a runtime dependency. It copies files into your
 > repository — if you are writing an application, use the normal `import` instead.
 
-An AST powered extractor: point it at the modules, functions or static methods you want and
-it copies them **plus every internal dependency** into `vendor/tiny-essentials` (or any
-folder you choose). No bundler config, no dead code.
+TinyFork uses Babel to trace relative imports and generate ESM modules. The CLI writes
+to `./vendor/tiny-essentials` by default and overwrites matching files and `LICENSE`.
+Use the [JavaScript API](./docs/TinyFork.md#javascript-api) to preview files in memory.
 
 ```bash
+npm install --save-dev tiny-essentials @babel/parser @babel/traverse @babel/generator @babel/types
+npx tiny-essentials-fork --help
+
+# Run these examples independently.
 # a whole module
 npx tiny-essentials-fork basics/array
 
@@ -91,8 +95,7 @@ npx tiny-essentials-fork libs/array/TinyArrayComparator/generateHash
 npx tiny-essentials-fork --out-dir=src/assets/tiny-modules libs/html/TinyHtml basics/array
 ```
 
-Targets are resolved from the newest version down to `v1`; prefix the path with `v1/` to pin
-one. Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
+Paths are relative to the installed API directory (currently `dist/v1/`). Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
 
 All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ESM imports and TypeScript declarations.
 
