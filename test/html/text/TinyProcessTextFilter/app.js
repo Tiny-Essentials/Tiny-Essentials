@@ -60,6 +60,11 @@ function render() {
       mark.textContent = value;
       preview.append(mark);
     }
+    const raw = filter.unprocess(result);
+    document.querySelector('#rawOutput').value = raw;
+    document.querySelector('#textOutput').value = filter.unprocess(result, 'text');
+    document.querySelector('#roundTrip').textContent =
+      raw === text ? 'Original text restored exactly.' : 'Restored text differs from the input.';
     document.querySelector('#json').textContent = JSON.stringify(result, null, 2);
     error.textContent = '';
     results.hidden = false;

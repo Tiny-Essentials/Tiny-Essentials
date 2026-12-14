@@ -61,6 +61,19 @@ The third argument applies to that registration only. It includes markup in the 
 - `vectorData` lists segments in source order. Each segment includes `filterId`, `rawText` (the original match), `text` (the counted content), `characters` (code points in `text`) and `tagCharacters` (code points outside the capture). The UTF-16 offsets `start` and `end` satisfy `source.slice(start, end) === rawText`.
 - `separatedTexts` groups segments into `{ id, segments }` entries, including unused categories.
 
+## Reconstructing text
+
+Pass the result of `process()` to `unprocess()` to restore the original string.
+Select `'text'` to join the counted content instead. This preserves markup for
+registrations with `includeTags` enabled. Both modes read `vectorData` in order
+and work even after clearing the filters.
+
+```js
+const parsed = filter.process('Hello **world**!');
+filter.unprocess(parsed); // 'Hello **world**!'
+filter.unprocess(parsed, 'text'); // 'Hello world!'
+```
+
 ## Browser
 
 Load `dist/v1/TinyProcessTextFilter.min.js` with a classic script tag to access

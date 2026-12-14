@@ -105,5 +105,11 @@ export default async function testProcessTextFilter() {
     t.equal(item.tagCharacters, raw.length - content.length, marker + ' markup');
   }
   t.throws(() => filter.register('bad', /x/, 'yes'), 'boolean only');
+  t.equal(filter.unprocess(result), text, 'round trip after changing filters');
+  t.equal(filter.unprocess(result, 'text'), '😀 two\nwords bold text 42 42', 'counted text');
+  t.equal(filter.unprocess(mixed, 'text'), 'one@two', 'respects includeTags');
+  t.equal(filter.unprocess(html), '<b>😀</b><b></b>', 'preserves empty tags');
+  t.equal(filter.unprocess(filter.process('')), '', 'empty round trip');
+  t.throws(() => filter.unprocess(result, 'unknown'), 'rejects unknown field');
   return t.summary();
 }

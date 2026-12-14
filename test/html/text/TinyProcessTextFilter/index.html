@@ -43,6 +43,16 @@ Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</te
         </table>
         <h2>Classified text</h2>
         <pre id="preview"></pre>
+        <h2>Test unprocess()</h2>
+        <p id="roundTrip" role="status"></p>
+        <label
+          >Original markup · <code>unprocess(result)</code>
+          <textarea id="rawOutput" rows="3" readonly></textarea>
+        </label>
+        <label
+          >Counted content · <code>unprocess(result, 'text')</code>
+          <textarea id="textOutput" rows="3" readonly></textarea>
+        </label>
         <details>
           <summary>Full result (JSON)</summary>
           <pre id="json"></pre>

@@ -179,4 +179,18 @@ export default class TinyProcessTextFilter {
     const separatedTexts = Array.from(groups, ([id, segments]) => ({ id, segments }));
     return { totalCharacters, stats, characterStats, vectorData, separatedTexts };
   }
+
+  /**
+   * Join the ordered segments of a processed result without running filters again.
+   * @param {TextFilterResult} result Output of process().
+   * @param {'rawText'|'text'} [field='rawText'] Original source or counted content.
+   * @returns {string} Reconstructed string.
+   * @since — v1.30.10
+   */
+  unprocess(result, field = 'rawText') {
+    if (field !== 'rawText' && field !== 'text') {
+      throw new RangeError('Expected rawText or text.');
+    }
+    return result.vectorData.map((segment) => segment[field]).join('');
+  }
 }
