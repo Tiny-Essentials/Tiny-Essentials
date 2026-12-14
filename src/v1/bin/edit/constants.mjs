@@ -66,6 +66,7 @@ export const COMMANDS = Object.freeze([
   'apply',
   'comments',
   'tasks',
+  'attachments',
   'search',
   'replace-all',
 ]);

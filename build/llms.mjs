@@ -122,6 +122,8 @@ const CLI_METADATA = {
       '`--comments <dir>` and `--tasks <dir>`. Use full IDs from saved records. ' +
       'Preview deletions with `--dry-run`. Use `tasks remove <list> <item>` for one item ' +
       'and `tasks delete <list>` for the entire file. Verify with `show` or `list`. ' +
+      'Use `attachments list --json` with optional `--comment <id>` or `--task <list>`. ' +
+      'Set `attachments` in `.tiny-edit.json` or pass `--attachments <dir>`. ' +
       'In JavaScript, import `comments` and `tasks` from `tiny-essentials/bin/edit`. ' +
       'Both factories preview mutations unless passed `{ write: true }`.',
     audience:

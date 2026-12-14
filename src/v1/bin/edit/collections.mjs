@@ -3,8 +3,17 @@
  * @fileoverview Local comments and task lists managed by tiny-edit.
  */
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  constants,
+  copyFileSync,
+  mkdirSync,
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  unlinkSync,
+} from 'node:fs';
+import { basename, resolve } from 'node:path';
 import { has, value } from './args.mjs';
 import { writeFileAtomic } from './io.mjs';
 
@@ -40,11 +49,20 @@ function required(input, label) {
 
 /**
  * Format a record with the IDs needed for subsequent commands.
- * @param {Comment|TaskList} record - Comment or task list to display.
+ * @param {Comment|TaskList|Attachment} record - Comment or task list to display.
  * @returns {string} - Human-readable text with item checkboxes for lists.
  */
 function format(record) {
   const header = `${record.id}  ${record.createdAt}  ${record.author}`;
+  if ('target' in record)
+    return [
+      header,
+      record.name,
+      record.size + ' bytes',
+      ...Object.entries(record.target)
+        .filter(([, id]) => id)
+        .map(([key, id]) => key + '=' + id),
+    ].join('  ');
   if ('text' in record) return header + '  ' + record.text;
   return [
     header + '  ' + record.title,
@@ -96,13 +114,13 @@ function changeItem(list, action, params) {
 
 /**
  * Shared storage for one record type. Reads always reflect the current disk state.
- * @template {Comment|TaskList} T - Record shape stored in each file.
- * @param {'comments'|'tasks'} kind - Collection that determines the default folder and filename prefix.
+ * @template {Comment|TaskList|Attachment} T - Record shape stored in each file.
+ * @param {'comments'|'tasks'|'attachments'} kind - Collection that determines the default folder and filename prefix.
  * @param {CollectionOptions} options - Directory, author and access policy for this collection.
  */
 function storage(kind, { dir, write, author, guard = (path) => path }) {
   const folder = resolve(dir || '.tiny-edit-' + kind);
-  const prefix = kind === 'tasks' ? 'task-' : 'comment-';
+  const prefix = kind.slice(0, -1) + '-';
   /**
    * Resolve a record path through the configured guard.
    * @param {string} id - Full record ID.
@@ -122,7 +140,11 @@ function storage(kind, { dir, write, author, guard = (path) => path }) {
     const record = JSON.parse(readFileSync(path, 'utf8'));
     if (
       record?.id !== id ||
-      (kind === 'tasks' ? !Array.isArray(record.items) : !('text' in record))
+      (kind === 'attachments'
+        ? !record.target || !record.name || !Number.isSafeInteger(record.size)
+        : kind === 'tasks'
+          ? !Array.isArray(record.items)
+          : !('text' in record))
     )
       throw new Error('Invalid record: ' + path);
     return record;
@@ -171,7 +193,7 @@ function storage(kind, { dir, write, author, guard = (path) => path }) {
     if (write === true) unlinkSync(pathFor(id));
     return record;
   }
-  return { list, show, metadata, save, delete: remove };
+  return { folder, list, show, metadata, save, delete: remove };
 }
 
 /**
@@ -300,21 +322,154 @@ export function tasks(options = {}) {
 }
 
 /**
- * Run a comments or tasks command. Only generated names belong to the collection.
+ * Optional association with a comment, checklist or checklist item.
+ * @typedef {{comment?:string, task?:string, item?:string}} AttachmentTarget
+ */
+/**
+ * Metadata for a binary copy stored alongside its JSON record.
+ * @typedef {Metadata & {name:string, size:number, target:AttachmentTarget}} Attachment
+ */
+/**
+ * Directory overrides for resolving attachment targets.
+ * @typedef {CollectionOptions & {comments?:string,tasks?:string}} AttachmentOptions
+ */
+
+/**
+ * Manage file copies independently of the lifetime of their targets.
+ * @param {AttachmentOptions} [options] Storage and target directories. Writes default to false.
+ * @since — v1.30.9
+ */
+export function attachments(options = {}) {
+  const store = /** @type {ReturnType<typeof storage<Attachment>>} */ (
+    storage('attachments', options)
+  );
+  const { guard = (path) => path, write } = options;
+  /** @param {string} id Validated attachment ID. */
+  const payload = (id) => guard(resolve(guard(store.folder), 'attachment-' + id + '.bin'));
+
+  /** @param {AttachmentTarget} target Association to validate.
+   * @param {boolean} [verify] Require an existing parent when saving.
+   */
+  function validate({ comment, task, item }, verify = false) {
+    if ((comment !== undefined && task !== undefined) || (item !== undefined && task === undefined))
+      throw new Error('Use --comment or --task, and only use --item with --task.');
+    for (const id of [comment, task, item])
+      if (id !== undefined && !uuid.test(id)) throw new Error('Invalid target ID: ' + id);
+    if (!verify) return;
+    if (comment) comments({ dir: options.comments, guard }).show(comment);
+    if (task) {
+      const list = tasks({ dir: options.tasks, guard }).show(task);
+      if (item && !list.items.some((entry) => entry.id === item))
+        throw new Error('Item not found: ' + item);
+    }
+  }
+
+  return {
+    show: store.show,
+    /** List all attachments or filter by parent, including deleted parents.
+     * @param {AttachmentTarget} [filter] Parent IDs to match.
+     */
+    list(filter = {}) {
+      validate(filter);
+      return store
+        .list()
+        .filter(
+          ({ target }) =>
+            (!filter.comment || target.comment === filter.comment) &&
+            (!filter.task || target.task === filter.task) &&
+            (!filter.item || target.item === filter.item),
+        );
+    },
+    /** Copy a regular file and save its metadata.
+     * @param {string} file Source path.
+     * @param {AttachmentTarget} [target] Optional parent.
+     */
+    add(file, target = {}) {
+      validate(target, true);
+      const source = guard(resolve(required(file, 'file')));
+      const stat = lstatSync(source);
+      if (!stat.isFile()) throw new Error('Expected a regular file: ' + source);
+      const record = { ...store.metadata(), name: basename(source), size: stat.size, target };
+      const dest = payload(record.id);
+      if (write !== true) return store.save(record);
+      mkdirSync(guard(store.folder), { recursive: true });
+      copyFileSync(source, dest, constants.COPYFILE_EXCL);
+      try {
+        return store.save(record);
+      } catch (error) {
+        unlinkSync(dest);
+        throw error;
+      }
+    },
+    /** Replace the association without changing the file.
+     * @param {string} id Attachment ID.
+     * @param {AttachmentTarget} target Existing parent.
+     */
+    link(id, target) {
+      validate(target, true);
+      if (!target.comment && !target.task) throw new Error('Missing attachment target');
+      return store.save({ ...store.show(id), target });
+    },
+    /** Make the attachment independent.
+     * @param {string} id Attachment ID.
+     */
+    unlink(id) {
+      return store.save({ ...store.show(id), target: {} });
+    },
+    /** Copy to a new file without overwriting an existing path.
+     * @param {string} id Attachment ID.
+     * @param {string} file Destination filename.
+     */
+    export(id, file) {
+      const record = store.show(id);
+      const source = payload(id);
+      if (!lstatSync(source).isFile()) throw new Error('Invalid attachment file');
+      const dest = guard(resolve(required(file, 'destination')));
+      if (lstatSync(dest, { throwIfNoEntry: false }))
+        throw new Error('Destination exists: ' + dest);
+      if (write === true) copyFileSync(source, dest, constants.COPYFILE_EXCL);
+      return record;
+    },
+    /** Remove the managed copy and metadata.
+     * @param {string} id Attachment ID.
+     */
+    delete(id) {
+      const record = store.show(id);
+      const path = payload(id);
+      const stat = lstatSync(path, { throwIfNoEntry: false });
+      if (stat && !stat.isFile()) throw new Error('Invalid attachment file');
+      if (write === true && stat) unlinkSync(path);
+      return store.delete(record.id);
+    },
+  };
+}
+
+/**
+ * Run a collection command. Only generated names belong to the collection.
  * @param {{args:import('./args.mjs').ParsedArgs,json:boolean,quiet:boolean}} context - Parsed arguments and output preferences.
- * @param {string|undefined} configuredDir - Project directory setting before command-line overrides.
+ * @param {import("./config.mjs").EditConfig} config - Project directory setting before command-line overrides.
  * @param {(path:string)=>string} guard - Resolve and authorize a collection path.
  * @returns {number} Exit code.
  * @since — v1.30.9
  */
-export function collectionCommand({ args, json, quiet }, configuredDir, guard) {
+export function collectionCommand({ args, json, quiet }, config, guard) {
   const kind = args.command;
   const isTasks = kind === 'tasks';
+  const files = kind === 'attachments';
+  const selectors = ['--comment', '--task', '--item'];
   const flag = '--' + kind;
-  for (const name of [flag, '--title', '--description', '--author']) {
+  for (const name of [
+    '--comments',
+    '--tasks',
+    '--attachments',
+    ...selectors,
+    '--title',
+    '--description',
+    '--author',
+  ]) {
     if (args.flags.has(name)) throw new Error('Missing value for ' + name);
   }
-  const folder = value(args, flag) ?? configuredDir;
+  const folder = value(args, flag) ?? config[kind];
   const [action = 'list', ...params] = args.positional;
   const arity = new Map([
     ['list', 0],
@@ -323,6 +478,15 @@ export function collectionCommand({ args, json, quiet }, configuredDir, guard) {
     ['add', isTasks ? 2 : 1],
     ['edit', isTasks ? 3 : 2],
   ]);
+  if (files) {
+    arity.delete('edit');
+    arity.set('link', 1).set('unlink', 1).set('export', 2);
+  }
+  if (
+    selectors.some((name) => args.values.has(name)) &&
+    (!files || !['add', 'link', 'list'].includes(action))
+  )
+    throw new Error('Attachment targets require attachments add, link or list');
   if (isTasks) arity.set('create', 0).set('done', 2).set('undone', 2).set('remove', 2);
   if (arity.get(action) !== params.length)
     throw new Error(`Invalid ${kind} ${action} arguments. See --help.`);
@@ -330,17 +494,32 @@ export function collectionCommand({ args, json, quiet }, configuredDir, guard) {
   const check = mutation && has(args, '--check');
   const dryRun = mutation && has(args, '--dry-run');
   const options = { dir: folder, guard, author: value(args, '--author'), write: !dryRun && !check };
-  const collection = isTasks ? tasks(options) : comments(options);
+  const target = {
+    comment: value(args, '--comment'),
+    task: value(args, '--task'),
+    item: value(args, '--item'),
+  };
+  const collection = files
+    ? attachments({
+        ...options,
+        comments: value(args, '--comments') ?? config.comments,
+        tasks: value(args, '--tasks') ?? config.tasks,
+      })
+    : isTasks
+      ? tasks(options)
+      : comments(options);
   if (action === 'list') {
-    const records = collection.list();
+    const records = collection.list(target);
     if (json) console.log(JSON.stringify(records, null, 2));
     else if (!quiet) console.log(records.map(format).join('\n') || 'No ' + kind + '.');
     return 0;
   }
   const record =
-    action === 'create' && 'create' in collection
-      ? collection.create(value(args, '--title'), value(args, '--description'))
-      : collection[action](...params);
+    files && 'link' in collection && (action === 'add' || action === 'link')
+      ? collection[action](params[0], target)
+      : action === 'create' && 'create' in collection
+        ? collection.create(value(args, '--title'), value(args, '--description'))
+        : collection[action](...params);
   if (json)
     console.log(JSON.stringify(mutation ? { action, dryRun, check, record } : record, null, 2));
   else if (!quiet) console.log((check || dryRun ? 'Preview ' : '') + action + ' ' + format(record));

@@ -14,6 +14,7 @@
  *   "validateTimeout": 300000,
  *   "comments": ".tiny-edit-comments",
  *   "tasks": ".tiny-edit-tasks",
+ *   "attachments": ".tiny-edit-attachments",
  *   "history": ".tiny-edit-history",
  *   "sandbox": {
  *     "root": ".",
@@ -47,6 +48,7 @@ export const CONFIG_NAME = '.tiny-edit.json';
  * @property {number} [validateTimeout] Milliseconds before the validator is killed.
  * @property {string} [comments] Folder for comments.
  * @property {string} [tasks] Folder for task lists.
+ * @property {string} [attachments] Folder for attachment files and metadata.
  * @property {string} [history] Folder that receives the audit log.
  * @property {string} [historyNote] Default note for the history entry.
  * @property {string} [encoding] Default encoding.

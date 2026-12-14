@@ -342,6 +342,50 @@ backup and history locations separately. Validators can run shell commands.
 
 ---
 
+## Attachments
+
+`tiny-edit attachments add` copies a regular file, including binary files, into
+`.tiny-edit-attachments`. Set `"attachments": "project/files"` in `.tiny-edit.json`
+or override it with `--attachments <dir>`. Relative paths start at the working directory.
+Keep the same folder settings across commands, including `--comments` and `--tasks`
+when linking. The sandbox checks the source, managed files and export destination.
+
+```bash
+tiny-edit attachments add report.pdf --json
+tiny-edit attachments add screenshot.png --comment "$comment"
+tiny-edit attachments add log.txt --task "$list"
+tiny-edit attachments list --task "$list" --json
+tiny-edit attachments link "$id" --task "$list" --item "$item"
+tiny-edit attachments show "$id"
+tiny-edit attachments export "$id" restored.pdf
+tiny-edit attachments unlink "$id"
+tiny-edit attachments delete "$id" --dry-run
+```
+
+Use the saved `record.id` from `add --json`. Each ID owns a JSON record and a binary
+copy. Files with the same name can coexist. Export requires a new filename in an
+existing directory. Use `--check` or `--dry-run` to preview mutations.
+
+Each attachment has at most one target. Use the same selectors with `add`, `link`
+and `list`. Filtering by list includes its items. Linking validates the new target
+and replaces any previous association. Deleting a parent preserves the file and
+its target IDs. Use `unlink` to clear them. Only `attachments delete` removes
+the managed copy and metadata. There is no history or undo.
+
+```js
+import { attachments } from 'tiny-essentials/bin/edit';
+
+const files = attachments({ dir: 'project/files', comments: 'notes', tasks: 'lists', write: true });
+const file = files.add('report.pdf');
+files.link(file.id, { comment: commentId });
+const reports = files.list({ comment: commentId });
+files.export(file.id, 'restored.pdf');
+```
+
+The JavaScript API previews changes by default. Pass directories explicitly to
+match CLI overrides. Use `files.show(id)`, `files.unlink(id)` and `files.delete(id)`
+for the other operations.
+
 ## Comments and task lists
 
 Use `comments` for project notes and `tasks` for checklists. Each command accepts a
@@ -772,10 +816,11 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 | `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.                           |
 | `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.                            |
 | `--comments <dir>`        | Override the comment folder for this invocation.                               |
+| `--attachments <dir>` | Override the attachment folder. |
 | `--tasks <dir>`           | Override the task list folder for this invocation.                             |
 | `--title <text>`          | Required title for `tasks create`.                                             |
 | `--description <text>`    | Optional description for `tasks create`.                                       |
-| `--author <name>`         | Author for `comments add` or `tasks create`.                                   |
+| `--author <name>`         | Author for new comments, lists and attachments.                                   |
 | `--history <dir>`         | Record text edits as JSON.                                                     |
 | `--history-note <t>`      | Note stored with the history entry.                                            |
 | `--limit <n>`             | `history` only: how many entries to print.                                     |

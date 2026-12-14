@@ -17,7 +17,7 @@ export * from './patch.mjs';
 export * from './text.mjs';
 export * from './transforms.mjs';
 export * from './history.mjs';
-export { comments, tasks } from './collections.mjs';
+export { comments, tasks, attachments } from './collections.mjs';
 /**
  * Control how a collection reads and saves records.
  * @typedef {import('./collections.mjs').CollectionOptions} CollectionOptions - Directory, author, path guard and write policy.

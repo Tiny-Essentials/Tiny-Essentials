@@ -417,7 +417,11 @@ const testEdit = async () => {
 
     section('edit - comments and task lists', '📝');
     const workspace = createProject({
-      '.tiny-edit.json': JSON.stringify({ comments: 'notes', tasks: 'lists' }),
+      '.tiny-edit.json': JSON.stringify({
+        comments: 'notes',
+        tasks: 'lists',
+        attachments: 'files',
+      }),
     });
     dirs.push(workspace);
     const collection = async (...args) => {
@@ -431,7 +435,40 @@ const testEdit = async () => {
     t.equal((await collection('comments'))[0].author, 'Ana', 'comment has an author');
     await collection('comments', 'edit', note.id, 'Reviewed');
     t.equal((await collection('comments', 'show', note.id)).text, 'Reviewed', 'updated comment');
+    const source = join(workspace, 'sample.bin');
+    writeFileSync(source, Buffer.from([0, 255, 127]));
+    await collection('attachments', 'add', 'sample.bin', '--dry-run');
+    t.ok(!existsSync(join(workspace, 'files')), 'attachment preview creates no folder');
+    const file = (await collection('attachments', 'add', 'sample.bin', '--comment', note.id))
+      .record;
+    t.equal(
+      (await collection('attachments', 'list', '--comment', note.id))[0].id,
+      file.id,
+      'comment attachment',
+    );
+    t.equal(
+      (await collection('attachments', '--attachments', 'other')).length,
+      0,
+      'directory override',
+    );
+    writeFileSync(source, 'changed');
     await collection('comments', 'delete', note.id);
+    await collection('attachments', 'export', file.id, 'copy.bin');
+    t.equal(
+      readFileSync(join(workspace, 'copy.bin')).toString('hex'),
+      '00ff7f',
+      'independent binary copy',
+    );
+    t.equal(
+      (await run(['attachments', 'export', file.id, 'sample.bin'], workspace)).code,
+      2,
+      'reject overwrite',
+    );
+    t.equal(
+      (await run(['attachments', 'link', file.id, '--comment', note.id], workspace)).code,
+      2,
+      'reject missing parent',
+    );
     t.equal((await collection('comments')).length, 0, 'comment removed');
 
     const list = (
@@ -457,6 +494,22 @@ const testEdit = async () => {
       'flag overrides configuration',
     );
     const item = (await collection('tasks', 'add', list.id, 'Build')).record.items[0];
+    await collection('attachments', 'link', file.id, '--task', list.id, '--item', item.id);
+    t.equal(
+      (await collection('attachments', 'list', '--task', list.id))[0].target.item,
+      item.id,
+      'list includes item attachment',
+    );
+    await collection('attachments', 'unlink', file.id);
+    t.equal((await collection('attachments', 'list', '--task', list.id)).length, 0, 'detached');
+    await collection('attachments', 'delete', file.id, '--dry-run');
+    t.equal(
+      (await collection('attachments', 'show', file.id)).size,
+      3,
+      'delete preview preserves file',
+    );
+    await collection('attachments', 'delete', file.id);
+    t.equal(readdirSync(join(workspace, 'files')).length, 0, 'removed metadata and payload');
     await collection('tasks', 'add', list.id, 'Publish');
     await collection('tasks', 'done', list.id, item.id);
     await collection('tasks', 'edit', list.id, item.id, 'Rebuild');

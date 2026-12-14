@@ -9,7 +9,7 @@ import checkExports from '../../dist/v1/bin/checkExports.mjs';
 import syncExports from '../../dist/v1/bin/syncExports.mjs';
 import checkSince from '../../dist/v1/bin/checkSince.mjs';
 import removeSince from '../../dist/v1/bin/removeSince.mjs';
-import edit, { comments, tasks } from '../../dist/v1/bin/edit/index.mjs';
+import edit, { attachments, comments, tasks } from '../../dist/v1/bin/edit/index.mjs';
 import traceUsage from '../../dist/v1/bin/traceUsage/index.mjs';
 import verifyHash from '../../dist/v1/bin/verifyHash.mjs';
 import fork from '../../dist/v1/bin/fork.mjs';
@@ -252,6 +252,19 @@ export default async function runTests() {
     const item = lists.add(list.id, 'Build').items[0];
     t.ok(tasks({ dir }).done(list.id, item.id).items[0].done, 'preview returns updated item');
     t.ok(!lists.show(list.id).items[0].done, 'preview leaves saved item unchecked');
+    const files = attachments({ ...optionsForRecords, tasks: dir });
+    const sample = join(cwd, 'attachment.txt');
+    writeFileSync(sample, 'example');
+    attachments({ dir }).add(sample);
+    t.equal(files.list().length, 0, 'preview does not save attachments');
+    const attached = files.add(sample);
+    files.link(attached.id, { task: list.id });
+    t.equal(
+      files.list({ task: list.id })[0].name,
+      'attachment.txt',
+      'attach independent file to list',
+    );
+    files.delete(attached.id);
     const taskOutput = execFileSync(
       process.execPath,
       [

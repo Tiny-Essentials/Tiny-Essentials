@@ -137,6 +137,10 @@ const KNOWN_FLAGS = new Set([
   '--validate-timeout',
   '--comments',
   '--tasks',
+  '--attachments',
+  '--comment',
+  '--task',
+  '--item',
   '--title',
   '--description',
   '--author',
@@ -265,7 +269,8 @@ function dispatch(command, context) {
       return bulkCommand(context);
     case 'comments':
     case 'tasks':
-      return collectionCommand(context, configFor(context)[command], guard(context, undefined));
+    case 'attachments':
+      return collectionCommand(context, configFor(context), guard(context, undefined));
     case 'history':
       return historyCommand(context);
     case 'search':
@@ -1847,6 +1852,8 @@ Multiple files:
   tasks [list|show <id>|create|delete <id>]
   tasks add <id> <text> | tasks edit <id> <item> <text>
   tasks done|undone|remove <id> <item>
+  attachments [list|add <file>|link <id>] [--comment <id>|--task <list> [--item <id>]]
+  attachments show|unlink|delete <id> | attachments export <id> <file>
   history [list|show|diff] [id] [--history <dir>] [--limit <n>]
   search <glob...> --pattern <p> [--context <n>] [--files-with-matches] [--json]
   replace-all <glob...> --pattern <p> --replacement <r> [--dry-run]
@@ -1871,9 +1878,10 @@ Common options:
   --no-sandbox          Disable the sandbox.
   --comments <dir>      Comment folder (default .tiny-edit-comments).
   --tasks <dir>         Task list folder (default .tiny-edit-tasks).
+  --attachments <dir>   Attachment folder (default .tiny-edit-attachments).
   --title <title>       Required for tasks create.
   --description <text>  Optional description for tasks create.
-  --author <name>       Author for comments add and tasks create.
+  --author <name>       Author for new comments, lists and attachments.
   --history <dir>       Append every edit to this folder as JSON (audit log).
   --history-note <t>    Note stored with the history entry.
   --file <path>         history: only entries whose path contains this.
