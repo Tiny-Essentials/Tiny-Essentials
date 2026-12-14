@@ -25,21 +25,85 @@ console.log(result.stats); // { unfiltered: 2, tag: 1, strong: 2 }
 
 ## Categories
 
-- `register(id, patterns, includeTags = false)` accepts a RegExp or a nonempty array of expressions and returns the instance. Registering the same ID again appends patterns. Use a nonblank string other than `unfiltered`.
+- `register(id, patterns, includeTags = false, options = {})` accepts a RegExp or a nonempty array of expressions and returns the instance. Registering the same ID again appends patterns. Use a nonblank string other than `unfiltered`.
 - `unregister(id)` removes all expressions for that ID and returns whether it existed.
 - `clear()` removes every category.
 - `process(text)` scans the original text independently with each expression. It enables global matching and capture indices internally and preserves the caller's lastIndex. Use the Unicode flag for code point matching.
 
-The earliest starting match wins. Registration order breaks ties. Empty matches and matches overlapping an accepted range are skipped. Each contiguous gap, including whitespace, becomes one `unfiltered` segment. With no rules, a nonempty input produces one such segment.
+The earliest start wins. For ties, the higher numeric `options.priority` wins (default 0),
+then registration order. Empty matches and partially overlapping ranges are skipped.
+Each contiguous gap, including whitespace, becomes one `unfiltered` segment.
+
+### Nesting and ownership
+
+The fourth argument to `register(id, patterns, includeTags, options)` accepts `nested` and
+`priority`. Templates allow nested matches by default. For a custom RegExp, set
+`{ nested: true }` to let other matches inside its captured content claim their own ranges.
+Use `{ nested: false }` to keep a template's entire inner content as one string.
+An `includeTags` registration always retains its full match.
+
+```js
+const nested = new TinyProcessTextFilter();
+nested.register('outer', TinyProcessTextFilter.htmlTag('b'));
+nested.register('inner', TinyProcessTextFilter.htmlTag('i'), false, { priority: 1 });
+const formatted = nested.process('<b title="1 > 0">A<i>😀</i>B</b>');
+console.log(formatted.characterStats); // { unfiltered: 0, outer: 2, inner: 1 }
+console.log(nested.unprocess(formatted, 'text')); // 'A😀B'
+```
+
+Each source position belongs to one segment. Nested categories split their parents into
+fragments, which may include a markup-only fragment with zero counted characters.
+Adjacent fragments of the same category within a single outer match are combined.
+`stats` counts those output segments. Unregistered markup remains part of the text.
 
 ## Optional templates
 
-Both helpers return regular expressions. Calling a helper alone leaves the registry unchanged.
+Pass the RegExp returned by each helper directly to `register()` on the same class.
+The registry associates the original object with its scanning rules. Cloning a pattern,
+serializing its source or using it directly with `exec()` gives only the basic regular
+expression. Calling a helper alone leaves the registry empty.
 
-- `TinyProcessTextFilter.htmlTag('em')` matches paired elements case-insensitively, including attributes and multiline content.
-- `TinyProcessTextFilter.markdown(open, close?)` accepts literal markers such as `**`, `~~` or `==`. The closing marker defaults to the opening marker. Use `markdown('[[', ']]')` for distinct delimiters. All markers follow the same rule, including across line breaks. For example, `markdown('bold')` matches `boldhellobold` and captures `hello`. Use `markdown('**')` for `**hello**`.
+### HTML
 
-Templates capture the inner content. These templates target simple markup. Nested tags of the same name, escaped delimiters and complex Markdown can require a dedicated parser.
+`TinyProcessTextFilter.htmlTag(name, standalone = false)` matches names case-insensitively.
+Use a bare name such as `strong`, `x-card` or `svg:path`. The scanner skips comments,
+quoted attribute values and apparent tags inside raw text such as script bodies.
+It pairs nested elements using a stack. Void elements such as `br` and `img` and
+self-closing tags have empty content. Set `standalone` to match a custom opening tag
+alone, or use the registration's `includeTags` flag to count the original markup.
+
+The scanner recognizes common omitted ends such as adjacent paragraphs, list items
+and table cells. It preserves source characters, including HTML entities. It does
+not implement browser error recovery, sanitize HTML or compute rendered text.
+
+### Markdown
+
+`TinyProcessTextFilter.markdown(open, close = open, options = {})` uses literal markers.
+There are no named presets. `markdown('bold')` captures `hello` from `boldhellobold`.
+Use `markdown('**')` for `**hello**` and `markdown('[[', ']]')` for nested pairs.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `escape` | Backslash | One escape character, or `false` to disable escaping |
+| `exact` | `true` | Distinguish repeated punctuation markers such as single and double stars |
+| `ignoreCode` | `true` | Skip inline backtick spans and backtick or tilde fences for other markers |
+| `lineStart` | `false` | Require the opening marker at the start of a line |
+| `lineEnd` | `false` | Capture to the next line break or end of input |
+| `suffix` | Omitted | Require a balanced delimiter pair after the closing marker and exclude its contents from the capture |
+
+```js
+const custom = new TinyProcessTextFilter();
+custom.register('heading', TinyProcessTextFilter.markdown('## ', undefined, {
+  lineStart: true, lineEnd: true,
+}));
+custom.register('link', TinyProcessTextFilter.markdown('[', ']', { suffix: ['(', ')'] }));
+const linked = custom.process('## Read [this](docs/v1/example(a))');
+console.log(custom.unprocess(linked, 'text')); // 'Read this'
+```
+
+Use either `suffix` or `lineEnd` for a given rule. Escapes prevent matching and stay
+in the original text. These literal rules do not implement the full CommonMark grammar.
+For example, ambiguous combinations of several emphasis markers can require a custom rule.
 
 ## Captures and markup
 
@@ -128,17 +192,3 @@ const content = batch.results.map((item) => filter.unprocess(item, 'text'));
 // original = ['**Hello**', '', '#art']
 // content = ['Hello', '', 'art']
 ```
-
-## Browser
-
-Load `dist/v1/TinyProcessTextFilter.min.js` with a classic script tag to access
-`window.TinyProcessTextFilter`.
-
-Run `npm run dev` and open the [playground](http://localhost:3145/text/TinyProcessTextFilter/).
-Select **Load examples** to try HTML, Markdown and custom patterns. Each JSON rule specifies
-an `id` and one of `pattern` (with optional `flags`), `htmlTag` or `markdown` (with optional `close`).
-Set `includeTags` per rule. **Clear categories** resets the registry.
-
-The single-string panel compares the restored source with the input and displays the counted content.
-The batch panel accepts a JSON array of strings and shows combined totals, per-category counts,
-both reconstructed arrays and the full result. Both panels use the same rules.

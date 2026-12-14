@@ -1,4 +1,5 @@
 import Filter from '../../dist/v1/libs/text/TinyProcessTextFilter.mjs';
+import { cases, checkCase } from '../html/text/TinyProcessTextFilter/cases.mjs';
 import { TestRunner } from './_helpers.mjs';
 
 export default async function testProcessTextFilter() {
@@ -159,5 +160,24 @@ export default async function testProcessTextFilter() {
   t.deepEqual([totalSegments, totalTagCharacters, results], [0, 0, []], 'empty totals');
   t.throws(() => batchFilter.processMany('abc'), 'rejects non-arrays');
   t.throws(() => batchFilter.processMany(['abc', null]), 'rejects non-string entries');
+  for (const scenario of cases) {
+    try {
+      checkCase(Filter, scenario);
+      t.ok(true, scenario[0]);
+    } catch (error) {
+      t.ok(false, scenario[0], { error: error.message });
+    }
+  }
+  t.throws(() => Filter.markdown('**', undefined, { escape: 'xx' }), 'invalid escape');
+  t.throws(() => Filter.markdown('[', ']', { suffix: ['('] }), 'invalid suffix');
+  t.throws(() => Filter.htmlTag('a', 1), 'invalid standalone');
+  t.throws(() => filter.register('a', /a/, false, { priority: Infinity }), 'invalid priority');
+  t.throws(() => filter.register('a', /a/, false, { nested: 0 }), 'invalid nesting flag');
+  const deep = new Filter().register('b', Filter.htmlTag('b'));
+  const nestedSource = '<b>'.repeat(2000) + '😀' + '</b>'.repeat(2000);
+  const deepResult = deep.process(nestedSource);
+  t.equal(deep.unprocess(deepResult, 'text'), '😀', 'deep nesting is iterative');
+  t.equal(deepResult.vectorData[0].tagCharacters, 14000, 'nested tag count');
+  t.equal(deep.unprocess(deepResult), nestedSource, 'deep round trip');
   return t.summary();
 }

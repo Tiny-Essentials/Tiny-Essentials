@@ -57,3 +57,65 @@ pre {
 #error {
   color: #a51b39;
 }
+.checks {
+  background: white;
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+.checks details {
+  margin-top: 0.75rem;
+}
+.scroll {
+  overflow: auto;
+  max-height: 24rem;
+}
+.scroll th {
+  position: sticky;
+  top: 0;
+  background: #edf2ff;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #bbc5db;
+  background: white;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  border-radius: 0.4rem;
+}
+button:hover {
+  background: #edf2ff;
+}
+#runChecks {
+  background: #3049a0;
+  color: white;
+  margin-right: 0.75rem;
+}
+#checks button {
+  text-align: left;
+}
+#checks td:nth-child(2) {
+  font-family: monospace;
+  white-space: pre-wrap;
+}
+.pass {
+  color: #146140;
+}
+.fail,
+#batchError {
+  color: #a51b39;
+}
+.example-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+#examples {
+  flex: 1 1 20rem;
+  min-width: 0;
+  font: inherit;
+}
+#exampleHint {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}

@@ -1,26 +1,83 @@
 import TinyProcessTextFilter from '/src/v1/libs/text/TinyProcessTextFilter.mjs';
 
+import { cases, checkCase, createFilter } from './cases.mjs';
+
 const source = document.querySelector('#source');
 const rules = document.querySelector('#rules');
 
 const results = document.querySelector('#results');
 const error = document.querySelector('#error');
 const preview = document.querySelector('#preview');
-const body = document.querySelector('tbody');
+const body = document.querySelector('#results tbody');
 
-document.querySelector('#examples').onclick = () => {
-  rules.value = JSON.stringify(
-    [
-      { id: 'strong', htmlTag: 'strong' },
-      { id: 'strong', markdown: '**' },
-      { id: 'tag', pattern: '#([a-z]+)', flags: 'i' },
+const examples = document.querySelector('#examples');
+const batchInput = document.querySelector('#batchInput');
+const mixedRules = [
+  { id: 'strong', htmlTag: 'strong' },
+  { id: 'strong', markdown: '**' },
+  { id: 'tag', pattern: '#([a-z]+)', flags: 'i' },
+];
+const presets = [
+  {
+    name: 'Getting started · HTML, Markdown and hashtags',
+    input: source.defaultValue,
+    definitions: mixedRules,
+    batch: JSON.parse(batchInput.defaultValue),
+  },
+  {
+    name: 'Getting started · Keep markup for one category',
+    input: '**Hello** @Maria and #friends',
+    definitions: [
+      ...mixedRules,
+      { id: 'mention', pattern: '@([a-z]+)', flags: 'i', includeTags: true },
     ],
-    null,
-    2,
-  );
+    batch: ['**Hello**', '@Maria', '#friends'],
+  },
+  {
+    name: 'Batch · Unicode, duplicates and empty strings',
+    input: '**Hi** 😀',
+    definitions: mixedRules,
+    batch: ['**Hi**', '', '😀', '**Hi**'],
+  },
+  {
+    name: 'Batch · Matches stop at input boundaries',
+    input: '**one two**',
+    definitions: mixedRules,
+    batch: ['**one', 'two**'],
+  },
+  ...cases.map(([name, definitions, input]) => ({
+    name,
+    definitions,
+    input,
+    batch: [input, '', input],
+  })),
+];
+
+const groups = new Map();
+for (const { name } of presets) {
+  const group = name.includes(' · ') ? name.split(' · ')[0] : 'Getting started';
+  if (!groups.has(group)) {
+    const element = document.createElement('optgroup');
+    element.label = group;
+    groups.set(group, element);
+    examples.append(element);
+  }
+  groups.get(group).append(new Option(name, name));
+}
+
+function loadExample(name) {
+  const preset = presets.find((item) => item.name === name);
+  if (!preset) return;
+  examples.value = name;
+  source.value = preset.input;
+  rules.value = JSON.stringify(preset.definitions, null, 2);
+  batchInput.value = JSON.stringify(preset.batch);
   render();
-};
+}
+
+examples.onchange = () => loadExample(examples.value);
 document.querySelector('#clear').onclick = () => {
+  examples.value = '';
   rules.value = '[]';
   render();
 };
@@ -67,15 +124,7 @@ function renderBatch(filter) {
 
 function render() {
   try {
-    const filter = new TinyProcessTextFilter();
-    for (const rule of JSON.parse(rules.value)) {
-      let pattern;
-      if (rule.htmlTag !== undefined) pattern = TinyProcessTextFilter.htmlTag(rule.htmlTag);
-      else if (rule.markdown !== undefined)
-        pattern = TinyProcessTextFilter.markdown(rule.markdown, rule.close);
-      else if (rule.pattern !== undefined) pattern = new RegExp(rule.pattern, rule.flags);
-      filter.register(rule.id, pattern, rule.includeTags);
-    }
+    const filter = createFilter(TinyProcessTextFilter, JSON.parse(rules.value));
     const text = source.value;
     const result = filter.process(text);
     document.querySelector('#total').textContent = result.totalCharacters;
@@ -103,5 +152,42 @@ function render() {
   }
 }
 
-document.addEventListener('input', render);
+for (const editor of [source, rules, batchInput]) {
+  editor.addEventListener('input', () => {
+    examples.value = '';
+    render();
+  });
+}
 render();
+
+function runChecks() {
+  const rows = document.querySelector('#checks');
+  rows.replaceChildren();
+  let passed = 0;
+  for (const scenario of cases) {
+    const [name, , , expected] = scenario;
+    const row = rows.insertRow();
+    const load = document.createElement('button');
+    load.textContent = name;
+    load.onclick = () => {
+      loadExample(name);
+      source.focus();
+    };
+    row.insertCell().append(load);
+    row.insertCell().textContent = JSON.stringify(expected);
+    const status = row.insertCell();
+    try {
+      checkCase(TinyProcessTextFilter, scenario);
+      status.textContent = 'Passed';
+      status.className = 'pass';
+      passed++;
+    } catch (err) {
+      status.textContent = err.message;
+      status.className = 'fail';
+    }
+  }
+  document.querySelector('#checkSummary').textContent = passed + ' / ' + cases.length + ' passed';
+}
+
+document.querySelector('#runChecks').onclick = runChecks;
+runChecks();

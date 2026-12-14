@@ -10,22 +10,57 @@
   <body>
     <main>
       <h1>TinyProcessTextFilter</h1>
+      <section class="checks">
+        <button id="runChecks">Run all checks</button>
+        <strong role="status" id="checkSummary"></strong>
+        <details>
+          <summary>Explore test cases</summary>
+          <p>
+            Select a case to load its input and rules into both editors. This replaces the current
+            examples.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Load case</th>
+                  <th>Expected content</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="checks"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
       <p>
-        Start with an empty registry. The earliest match wins, with ties resolved in registration
-        order.
+        Start with an empty registry. The earliest match wins, with ties resolved by priority and
+        then registration order.
       </p>
+      <label for="examples">Examples</label>
+      <div class="example-picker">
+        <select id="examples" aria-describedby="exampleHint">
+          <option value="" disabled selected>Choose an example…</option>
+        </select>
+        <button id="clear">Clear categories</button>
+      </div>
+      <p id="exampleHint">Choosing an example replaces the text, categories and batch below.</p>
       <label
         >Text<textarea id="source" rows="4">
 Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</textarea>
       </label>
-      <button id="examples">Load examples</button> <button id="clear">Clear categories</button>
       <label style="display: block"
         >Categories (JSON)<textarea id="rules" rows="10" spellcheck="false">[]</textarea>
       </label>
       <p>
         Give each category an id and one of pattern (with optional flags), htmlTag or markdown. Use
         a Markdown marker like ** or ~~ and optionally a different close marker. Set
-        <code>"includeTags": true</code> on a rule to count its full match.
+        <code>"includeTags": true</code> on a rule to count its full match. Templates allow nested
+        matches by default. Override with <code>"nested": false</code>. Add a numeric
+        <code>priority</code> to break ties. HTML supports <code>standalone</code>. Markdown
+        <code>options</code> accepts <code>exact</code>, <code>escape</code>,
+        <code>ignoreCode</code>, <code>lineStart</code>, <code>lineEnd</code> and
+        <code>suffix</code>.
       </p>
       <p role="alert" id="error"></p>
       <section id="results">
