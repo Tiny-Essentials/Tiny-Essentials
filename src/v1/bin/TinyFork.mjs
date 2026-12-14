@@ -145,7 +145,9 @@ export async function resolveSourceFile(targetVersion, basePath) {
      * The starting version for the resolution search.
      * @type {number}
      */
-    const startVersion = targetVersion || LATEST_VERSION;
+    if (targetVersion !== null && (!Number.isSafeInteger(targetVersion) || targetVersion < 1))
+      throw new Error('Expected a positive version number.');
+    const startVersion = targetVersion ?? LATEST_VERSION;
 
     /**
      * The ending version for the resolution search limit.
@@ -236,6 +238,7 @@ class MultiFileExtractor {
     this.outDir = outDir;
     this.fileRequests = new Map();
     this.processedFiles = new Map();
+    this.targets = new Map();
   }
 
   /**
@@ -251,10 +254,16 @@ class MultiFileExtractor {
     }
     const req = this.fileRequests.get(filePath);
 
+    const previousSize = req.names.size;
+    const wasFull = req.full;
     if (names.length === 0) {
       req.full = true;
     } else {
       names.forEach((n) => req.names.add(n));
+    }
+    // A later dependency may expand a previously processed selection.
+    if (!wasFull && (req.full || previousSize !== req.names.size)) {
+      this.processedFiles.delete(filePath);
     }
   }
 
@@ -282,20 +291,15 @@ class MultiFileExtractor {
   }
 
   async processQueue() {
-    let processedCount = 0;
-
-    // Use a while loop because tracing dependencies will dynamically add new files to the Map
-    while (processedCount < this.fileRequests.size) {
-      const entries = Array.from(this.fileRequests.entries());
-
-      for (const [filePath, req] of entries) {
+    do {
+      for (const [filePath, req] of this.fileRequests) {
         if (this.processedFiles.has(filePath)) continue;
-
-        const finalCode = await this.parseAndPrune(filePath, req);
-        this.processedFiles.set(filePath, { code: finalCode, versionDir: req.versionDir });
-        processedCount++;
+        const selection = { ...req, names: new Set(req.names) };
+        const code = await this.parseAndPrune(filePath, selection);
+        if (selection.full === req.full && selection.names.size === req.names.size)
+          this.processedFiles.set(filePath, { code, versionDir: req.versionDir });
       }
-    }
+    } while (this.processedFiles.size < this.fileRequests.size);
   }
 
   /**
@@ -303,7 +307,7 @@ class MultiFileExtractor {
    *
    * @param {string} filePath - Target file path.
    * @param {Object} req - Request object containing required export names.
-   * @returns {Promise<string>} The minified and formatted generated source code.
+   * @returns {Promise<string>} The generated module source.
    */
   async parseAndPrune(filePath, req) {
     const packages = ['@babel/parser', '@babel/traverse', '@babel/generator', '@babel/types'];
@@ -437,7 +441,10 @@ class MultiFileExtractor {
             } else {
               const dec = expPath.node.declaration;
               if (dec) {
-                if (t.isFunctionDeclaration(dec) && (req.full || req.names.has(dec.id.name))) {
+                if (
+                  (t.isFunctionDeclaration(dec) || t.isClassDeclaration(dec)) &&
+                  (req.full || req.names.has(dec.id.name))
+                ) {
                   addToKeep(dec.id.name);
                 } else if (t.isVariableDeclaration(dec)) {
                   dec.declarations.forEach((d) => {
@@ -500,6 +507,7 @@ class MultiFileExtractor {
 
     // Trigger extraction of all found deep dependencies
     for (const [source, specs] of requiredImports.entries()) {
+      if (!specs.size) continue;
       const resolvedPath = this.resolveImportPath(filePath, source);
       if (resolvedPath) {
         // If it's a full export dependency (like side-effect imports or export *), request full extraction
@@ -674,6 +682,23 @@ class MultiFileExtractor {
       });
     }
 
+    // Validate user selections against the resulting exports before writing any files.
+    const requested = this.targets.get(filePath);
+    if (requested?.size && !ast.program.body.some((node) => t.isExportAllDeclaration(node))) {
+      const missing = new Set(requested);
+      for (const node of ast.program.body) {
+        if (t.isExportDefaultDeclaration(node)) missing.delete('default');
+        if (!t.isExportNamedDeclaration(node)) continue;
+        if (node.declaration) {
+          for (const name of Object.keys(t.getOuterBindingIdentifiers(node.declaration)))
+            missing.delete(name);
+        }
+        for (const spec of node.specifiers)
+          missing.delete(spec.exported.name ?? spec.exported.value);
+      }
+      if (missing.size)
+        throw new Error(`Missing exports in ${filePath}: ${[...missing].join(', ')}`);
+    }
     return generate(ast).code;
   }
 
@@ -711,10 +736,17 @@ export async function fork(targets, { outDir, write = false } = {}) {
       let { targetVersion, basePath, functionsToExtract } = parseTarget(rawTarget);
       const resolved = await resolveSourceFile(targetVersion, basePath);
 
-      if (resolved.interceptedFunction && functionsToExtract.length === 0) {
+      if (resolved.interceptedFunction !== undefined) {
+        if (!resolved.interceptedFunction || functionsToExtract.length)
+          throw new Error(`Invalid target: ${rawTarget}`);
         functionsToExtract.push(resolved.interceptedFunction);
       }
 
+      if (!basePath || functionsToExtract.includes(''))
+        throw new Error(`Invalid target: ${rawTarget}`);
+      const requested = extractor.targets.get(resolved.filePath) ?? new Set();
+      for (const name of functionsToExtract) requested.add(name);
+      extractor.targets.set(resolved.filePath, requested);
       extractor.requestExtraction(resolved.filePath, functionsToExtract, resolved.versionDir);
     }
 
@@ -739,27 +771,32 @@ export default fork;
 async function runCLI() {
   const args = process.argv.slice(2);
 
-  /**
-   * The explicit output directory argument if passed.
-   * @type {string|undefined}
-   */
-  const outDirArg = args.find((a) => a.startsWith('--out-dir='));
+  const usage = `Usage: npx tiny-essentials-fork [--out-dir=path] <target> [target ...]
+Targets: [v1/]module/path[/name[,name...]] (omit the file extension)
+  --out-dir=path  Write modules and LICENSE here (default: ./vendor/tiny-essentials)
+  -h, --help      Show this help without writing files
 
-  /**
-   * The formatted custom output directory.
-   * @type {string|null}
-   */
-  const customOutDir = outDirArg ? outDirArg.split('=')[1] : null;
-
-  // Filter out flags to get the raw target strings
-  const rawTargets = args.filter((a) => !a.startsWith('--'));
-
-  if (rawTargets.length === 0) {
-    console.error(
-      'Usage: npx tiny-essentials-fork [--out-dir=custom/path] <target1> [target2] ...',
-    );
-    console.error('Example: npx tiny-essentials-fork v1/basics/example/func1 v1/lib/TinyHtml');
-    // `process.exit()` would drop whatever is still buffered in a piped stderr.
+Examples:
+  npx tiny-essentials-fork basics/array
+  npx tiny-essentials-fork v1/basics/array/multiplyArrayBlocks,diffArrayList
+  npx tiny-essentials-fork --out-dir=vendor libs/array/TinyArrayComparator/generateHash`;
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(usage);
+    return 0;
+  }
+  let customOutDir = null;
+  const rawTargets = [];
+  for (const arg of args) {
+    if (!arg.startsWith('-')) rawTargets.push(arg);
+    else if (arg.startsWith('--out-dir=') && !customOutDir && arg.slice(10).trim()) {
+      customOutDir = arg.slice(10);
+    } else {
+      console.error(`Invalid or repeated option: ${arg}\n${usage}`);
+      return 1;
+    }
+  }
+  if (!rawTargets.length) {
+    console.error(usage);
     return 1;
   }
 
@@ -767,7 +804,7 @@ async function runCLI() {
     console.log(`Starting extraction to: ${PATHS.getVendorDir(customOutDir)}\n`);
     const { files } = await fork(rawTargets, { outDir: customOutDir, write: true });
     for (const file of files) console.log(`> Created: ${file.path}`);
-    console.log(`\nSuccessfully orchestrated and bundled ${files.length} isolated files!`);
+    console.log(`\nGenerated modules: ${files.length}`);
     console.log('> Copied: LICENSE');
   } catch (error) {
     console.error('\nError extracting modules:');

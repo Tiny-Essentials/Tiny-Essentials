@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TestRunner, section } from './_helpers.mjs';
 import checkExports from '../../dist/v1/bin/checkExports.mjs';
 import syncExports from '../../dist/v1/bin/syncExports.mjs';
@@ -130,6 +130,31 @@ export default async function runTests() {
 
     t.equal(removeSince({ ...options, write: true }).total, 1, 'removes selected tag');
     t.equal(checkSince(options).missing.length, 1, 'removal visible on next scan');
+
+    section('TinyFork CLI', '🍴');
+    const runFork = (...args) =>
+      spawnSync(process.execPath, [fileURLToPath(new URL(bin['tiny-essentials-fork'], root)), ...args],
+        { cwd, encoding: 'utf8' });
+    const help = runFork('--help', 'basics/array');
+    t.equal(help.status, 0, 'help succeeds');
+    t.ok(help.stdout.includes('basics/array'), 'help shows real targets');
+    for (const args of [
+      [], ['--out-dir=', 'basics/array'], ['--unknown', 'basics/array'],
+      ['basics/array/multiplyArrayBlocks,missing'], ['v0/basics/array'],
+    ]) {
+      t.equal(runFork(...args).status, 1, 'rejects invalid input ' + args.join(' '));
+    }
+    t.ok(!existsSync(join(cwd, 'vendor')), 'help and invalid inputs write nothing');
+    const combined = runFork('--out-dir=modules=test', 'v1/basics/array/multiplyArrayBlocks',
+      'libs/html/TinyHtml', 'libs/array/TinyArrayComparator/generateHash');
+    t.equal(combined.status, 0, 'extracts multiple targets');
+    const generated = (file) => import(pathToFileURL(join(cwd, 'modules=test', file)).href);
+    const array = await generated('basics/array.mjs');
+    t.deepEqual(Object.keys(array), ['diffArrayList', 'multiplyArrayBlocks'],
+      'later imports expand an earlier selection');
+    await generated('libs/html/TinyHtml.mjs');
+    const comparator = await generated('libs/array/TinyArrayComparator.mjs');
+    t.ok(comparator.generateHash([1]), 'detached static method runs');
 
     section('TinyFork dependencies', '📦');
     const executable = 'dist/v1/bin/TinyFork.mjs';
