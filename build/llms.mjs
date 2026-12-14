@@ -111,7 +111,8 @@ const CLI_METADATA = {
     ],
   },
   'tiny-edit': {
-    summary: 'Inspect files, preview edits with `--dry-run`, and manage comments, task lists and attachments.',
+    summary:
+      'Inspect files, preview edits with `--dry-run`, and manage comments, task lists and attachments.',
     usage: 'npx tiny-edit <command> [arguments] [options]',
     description:
       'Check existing changes and project configuration. Read the target with `view`. ' +

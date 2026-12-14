@@ -103,15 +103,15 @@ All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ES
 
 ### 🧰 Other commands
 
-| Command                                           | What it does                                                     |
-| :------------------------------------------------ | :--------------------------------------------------------------- |
-| `npx tiny-verify-hash <referenceDir> <targetDir>` | Compares two folders file by file and shows where they diverge.  |
-| `npx tiny-check-exports [dir]`                    | Fails when a path in `package.json#exports` does not exist.      |
-| `npx tiny-sync-exports [dir]`                     | Expands `build/exports.json` into `package.json#exports`.        |
-| `npx tiny-check-since [dir]`                      | Reports (or backfills) the `@since` tag of every public symbol.  |
-| `npx tiny-remove-since [dir]`                     | Strips every `@since` tag, so the pipeline can be replayed.      |
-| `npx tiny-jsdoc [path...] <command>`              | Queries, edits and reports the JSDoc blocks of a tree.           |
-| `npx tiny-trace-usage <file...>`                  | Traces dependencies of top-level declarations and imports. |
+| Command                                           | What it does                                                    |
+| :------------------------------------------------ | :-------------------------------------------------------------- |
+| `npx tiny-verify-hash <referenceDir> <targetDir>` | Compares two folders file by file and shows where they diverge. |
+| `npx tiny-check-exports [dir]`                    | Fails when a path in `package.json#exports` does not exist.     |
+| `npx tiny-sync-exports [dir]`                     | Expands `build/exports.json` into `package.json#exports`.       |
+| `npx tiny-check-since [dir]`                      | Reports (or backfills) the `@since` tag of every public symbol. |
+| `npx tiny-remove-since [dir]`                     | Strips every `@since` tag, so the pipeline can be replayed.     |
+| `npx tiny-jsdoc [path...] <command>`              | Queries, edits and reports the JSDoc blocks of a tree.          |
+| `npx tiny-trace-usage <file...>`                  | Traces dependencies of top-level declarations and imports.      |
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-sync-exports`,
 `tiny-check-since`, `tiny-remove-since` and `tiny-jsdoc` default to the current directory.

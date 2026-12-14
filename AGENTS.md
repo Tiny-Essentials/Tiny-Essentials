@@ -87,17 +87,17 @@ compiled by their own project ([`src/v1/bin/tsconfig.json`](./src/v1/bin/tsconfi
 package. They are **excluded** from the root `tsconfig.json` and from the Rollup input
 (they use top-level `await`, which the CJS bundle cannot represent).
 
-| Binary               | Source                            | Published as                   | In this repository       | Docs                                                                                  |
-| :------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :------------------------------------------------------------------------------------ |
-| `tiny-essentials-fork` | `src/v1/bin/TinyFork.mjs` | `dist/v1/bin/TinyFork.mjs` | `npm run tinyfork --` | [`docs/TinyFork.md`](./docs/TinyFork.md#workflow-for-ai-agents) |
-| `tiny-check-exports` | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents) |
-| `tiny-sync-exports`  | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md#workflow-for-ai-agents)   |
-| `tiny-check-since`   | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md#workflow-for-ai-agents)     |
-| `tiny-jsdoc`         | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md)                      |
-| `tiny-remove-since`  | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents)   |
-| `tiny-trace-usage`   | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)                            |
-| `tiny-edit`          | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents)                 |
-| `tiny-verify-hash`   | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)                            |
+| Binary                 | Source                            | Published as                   | In this repository       | Docs                                                                                  |
+| :--------------------- | :-------------------------------- | :----------------------------- | :----------------------- | :------------------------------------------------------------------------------------ |
+| `tiny-essentials-fork` | `src/v1/bin/TinyFork.mjs`         | `dist/v1/bin/TinyFork.mjs`     | `npm run tinyfork --`    | [`docs/TinyFork.md`](./docs/TinyFork.md#workflow-for-ai-agents)                       |
+| `tiny-check-exports`   | `src/v1/bin/checkExports.mjs`     | `dist/v1/bin/checkExports.mjs` | `npm run check-exports`  | [`docs/v1/bin/CheckExports.md`](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents) |
+| `tiny-sync-exports`    | `src/v1/bin/syncExports.mjs`      | `dist/v1/bin/syncExports.mjs`  | `npm run sync-exports`   | [`docs/v1/bin/SyncExports.md`](./docs/v1/bin/SyncExports.md#workflow-for-ai-agents)   |
+| `tiny-check-since`     | `src/v1/bin/checkSince.mjs`       | `dist/v1/bin/checkSince.mjs`   | `npm run check-since`    | [`docs/v1/bin/CheckSince.md`](./docs/v1/bin/CheckSince.md#workflow-for-ai-agents)     |
+| `tiny-jsdoc`           | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md)                      |
+| `tiny-remove-since`    | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents)   |
+| `tiny-trace-usage`     | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)                            |
+| `tiny-edit`            | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents)                 |
+| `tiny-verify-hash`     | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)                            |
 
 Use the npm scripts above to run the source commands locally. TinyFork reads compiled
 modules from `dist/`, so run `npm run build` before extraction. Preview with `fork` from

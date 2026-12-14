@@ -347,16 +347,16 @@ backup and history locations separately. Validators can run shell commands.
 
 ### What is protected
 
-| Command                                                                       | Checked                        |
-| :---------------------------------------------------------------------------- | :----------------------------- |
-| `write`, `create`, `append`, `prepend`                                        | the target                     |
-| `replace`, `insert`, `delete`, `replace-block`, `patch`, `transform`, `apply` | the target                     |
-| `copy`                                                                        | the destination                |
-| `move`                                                                        | the source and the destination |
-| `remove`                                                                      | every path                     |
-| `replace-all`                                                                 | every matched file             |
-| `bulk`                                                                        | every file in the plan         |
-| `comments`, `tasks`                                                           | collection and record paths    |
+| Command                                                                       | Checked                         |
+| :---------------------------------------------------------------------------- | :------------------------------ |
+| `write`, `create`, `append`, `prepend`                                        | the target                      |
+| `replace`, `insert`, `delete`, `replace-block`, `patch`, `transform`, `apply` | the target                      |
+| `copy`                                                                        | the destination                 |
+| `move`                                                                        | the source and the destination  |
+| `remove`                                                                      | every path                      |
+| `replace-all`                                                                 | every matched file              |
+| `bulk`                                                                        | every file in the plan          |
+| `comments`, `tasks`                                                           | collection and record paths     |
 | `attachments`                                                                 | storage, parent, source, export |
 
 ---
@@ -848,7 +848,7 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 | `--tasks <dir>`           | Override the task list folder for this invocation.                             |
 | `--title <text>`          | Required title for `tasks create`.                                             |
 | `--description <text>`    | Optional description for `tasks create`.                                       |
-| `--author <name>`         | Author for new comments, lists and attachments.                                   |
+| `--author <name>`         | Author for new comments, lists and attachments.                                |
 | `--history <dir>`         | Record text edits as JSON.                                                     |
 | `--history-note <t>`      | Note stored with the history entry.                                            |
 | `--limit <n>`             | `history` only: how many entries to print.                                     |

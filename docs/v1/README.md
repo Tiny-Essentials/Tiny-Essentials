@@ -282,6 +282,7 @@ Here, you can navigate through different sections of the project. Below are the 
 - 📁 **[Main](./fileManager/main.md)** — A Node.js file/directory utility module with support for JSON, backups, renaming, size analysis, and more.
 
 ### 6. **`bin/`**
+
 - [Binary plugins](./bin/events.md) — Observe CLI and JavaScript operations with EventEmitter.
 
 Command line tools published by the package (`package.json#bin`). Every command is installed by

@@ -42,17 +42,17 @@ try {
 }
 ```
 
-| Registry key | Main API operation |
-| --- | --- |
-| checkExports | checkExports |
-| syncExports | syncExports |
-| checkSince | checkSince |
-| removeSince | removeSinceFiles (also called via removeSince) |
-| edit | edit |
-| traceUsage | traceUsage |
-| verifyHash | verifyHash |
-| jsdoc | parseSource and JsdocManager methods including load and save |
-| fork | fork |
+| Registry key | Main API operation                                           |
+| ------------ | ------------------------------------------------------------ |
+| checkExports | checkExports                                                 |
+| syncExports  | syncExports                                                  |
+| checkSince   | checkSince                                                   |
+| removeSince  | removeSinceFiles (also called via removeSince)               |
+| edit         | edit                                                         |
+| traceUsage   | traceUsage                                                   |
+| verifyHash   | verifyHash                                                   |
+| jsdoc        | parseSource and JsdocManager methods including load and save |
+| fork         | fork                                                         |
 
 Each invocation creates a context with `binary`, `operation` and `args`.
 CLI invocations use operation `cli`, the command arguments and a numeric exit code.
@@ -61,11 +61,11 @@ The same context object identifies a call across events, including concurrent ca
 Nested operations can emit their own events. Filter by operation to count only CLI runs.
 Low-level helper exports have no general lifecycle guarantee.
 
-| Event | Listener arguments | Timing |
-| --- | --- | --- |
-| start | context | Before the operation body |
-| complete | context, result | Normal return, including a nonzero exit code or a report with findings |
-| failure | context, error | A throw or rejection escaping the operation, before propagation |
+| Event    | Listener arguments | Timing                                                                 |
+| -------- | ------------------ | ---------------------------------------------------------------------- |
+| start    | context            | Before the operation body                                              |
+| complete | context, result    | Normal return, including a nonzero exit code or a report with findings |
+| failure  | context, error     | A throw or rejection escaping the operation, before propagation        |
 
 Listeners run synchronously in registration order. Handle plugin errors locally.
 A thrown listener can interrupt the command and returned promises are ignored.

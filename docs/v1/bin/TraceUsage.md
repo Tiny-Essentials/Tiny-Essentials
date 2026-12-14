@@ -73,9 +73,7 @@ export const baseDir = 'orders';
         { "name": "Order", "type": "class", "file": "src/settings.mjs", "tree": [] },
         { "name": "baseDir", "type": "const", "file": "src/settings.mjs", "tree": [] }
       ],
-      [
-        { "name": "join", "type": "builtin", "file": "node:path", "tree": [] }
-      ]
+      [{ "name": "join", "type": "builtin", "file": "node:path", "tree": [] }]
     ]
   }
 ]
@@ -88,13 +86,13 @@ including values used without a call. For declarations, `type` is `function`, `c
 Imports without a matching declaration appear as leaves. Named imports use the original
 name. Default and whole namespace imports use the local binding name.
 
-| `type` | Meaning | `file` |
-| --- | --- | --- |
-| `builtin` | Node builtin | Original specifier, e.g. `node:path` |
-| `external` | Package dependency | Original specifier including subpath |
-| `unresolved` | Missing import target | Original specifier |
-| `import` | Internal binding without a traceable declaration | Relative path |
-| `module` | Internal import without bindings, such as a side effect | Relative path |
+| `type`       | Meaning                                                 | `file`                               |
+| ------------ | ------------------------------------------------------- | ------------------------------------ |
+| `builtin`    | Node builtin                                            | Original specifier, e.g. `node:path` |
+| `external`   | Package dependency                                      | Original specifier including subpath |
+| `unresolved` | Missing import target                                   | Original specifier                   |
+| `import`     | Internal binding without a traceable declaration        | Relative path                        |
+| `module`     | Internal import without bindings, such as a side effect | Relative path                        |
 
 Imports without bindings apply to the whole module and appear under its declarations.
 Named bindings appear only under declarations that reference them.
@@ -189,8 +187,8 @@ An external package label does not confirm installation.
 | `--modifier <m>`   | The declaration must carry this modifier.                                                                            |
 | `--source`         | Also print the source of every detected item. Off by default.                                                        |
 | `--no-ranges`      | Do not print the line range of each declaration.                                                                     |
-| `--tree`           | Return an array of typed dependency trees without source, ranges or summary. Requires `--json`. |
-| `--json`           | Print the full JSON report with source and ranges by default. Add `--tree` for nested dependencies.                                    |
+| `--tree`           | Return an array of typed dependency trees without source, ranges or summary. Requires `--json`.                      |
+| `--json`           | Print the full JSON report with source and ranges by default. Add `--tree` for nested dependencies.                  |
 | `--quiet`          | Only print errors.                                                                                                   |
 | `--no-color`       | Disable ANSI colors.                                                                                                 |
 | `--cwd <dir>`      | Display paths relative to this folder. Input files resolve from the working directory.                               |

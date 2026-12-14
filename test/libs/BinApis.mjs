@@ -146,27 +146,40 @@ export default async function runTests() {
     const help = runFork('--help', 'basics/array');
     t.equal(help.status, 0, 'help succeeds');
     t.ok(help.stdout.includes('basics/array'), 'help shows real targets');
-    for (const [arg, stream] of [['--help', 'stdout'], ['--unknown', 'stderr']]) {
+    for (const [arg, stream] of [
+      ['--help', 'stdout'],
+      ['--unknown', 'stderr'],
+    ]) {
       const styled = runFork(arg)[stream];
       const plain = stripVTControlCharacters(styled);
       t.ok(styled !== plain, arg + ' uses ANSI styles');
       t.equal(runFork(arg, '--no-color')[stream], plain, arg + ' supports plain text');
     }
     for (const args of [
-      [], ['--out-dir=', 'basics/array'], ['--unknown', 'basics/array'],
-      ['basics/array/multiplyArrayBlocks,missing'], ['v0/basics/array'],
+      [],
+      ['--out-dir=', 'basics/array'],
+      ['--unknown', 'basics/array'],
+      ['basics/array/multiplyArrayBlocks,missing'],
+      ['v0/basics/array'],
     ]) {
       t.equal(runFork(...args).status, 1, 'rejects invalid input ' + args.join(' '));
     }
     t.ok(!existsSync(join(cwd, 'vendor')), 'help and invalid inputs write nothing');
-    const combined = runFork('--out-dir=modules=test', 'v1/basics/array/multiplyArrayBlocks',
-      'libs/html/TinyHtml', 'libs/array/TinyArrayComparator/generateHash');
+    const combined = runFork(
+      '--out-dir=modules=test',
+      'v1/basics/array/multiplyArrayBlocks',
+      'libs/html/TinyHtml',
+      'libs/array/TinyArrayComparator/generateHash',
+    );
     t.equal(combined.status, 0, 'extracts multiple targets');
     t.ok(combined.stdout.includes('\x1b['), 'extraction report uses ANSI styles');
     const generated = (file) => import(pathToFileURL(join(cwd, 'modules=test', file)).href);
     const array = await generated('basics/array.mjs');
-    t.deepEqual(Object.keys(array), ['diffArrayList', 'multiplyArrayBlocks'],
-      'later imports expand an earlier selection');
+    t.deepEqual(
+      Object.keys(array),
+      ['diffArrayList', 'multiplyArrayBlocks'],
+      'later imports expand an earlier selection',
+    );
     await generated('libs/html/TinyHtml.mjs');
     const comparator = await generated('libs/array/TinyArrayComparator.mjs');
     t.ok(comparator.generateHash([1]), 'detached static method runs');

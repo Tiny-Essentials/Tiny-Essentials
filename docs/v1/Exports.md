@@ -404,7 +404,7 @@ File changes require `write: true` on these high-level functions. The JSDoc mana
 
 | ESM import                         | API reference                                           |
 | ---------------------------------- | ------------------------------------------------------- |
-| `tiny-essentials/bin/events` | [binEvents](./bin/events.md) |
+| `tiny-essentials/bin/events`       | [binEvents](./bin/events.md)                            |
 | `tiny-essentials/bin/jsdoc`        | [JsdocManager](./bin/JsDoc-Manager.md#programmatic-api) |
 | `tiny-essentials/bin/checkExports` | [checkExports](./bin/CheckExports.md#javascript-api)    |
 | `tiny-essentials/bin/syncExports`  | [syncExports](./bin/SyncExports.md#javascript-api)      |
