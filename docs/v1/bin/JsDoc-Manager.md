@@ -549,6 +549,10 @@ npx tiny-jsdoc src list --json       # JSON
 npx tiny-jsdoc src list --markdown   # Markdown, one fenced block per match
 ```
 
+Set `NO_COLOR=1` or pass `--no-color` to disable ANSI colors in both the report and
+the beta banner. Redirected output defaults to plain text. Use `FORCE_COLOR=1`
+to request colors unless either opt-out is active.
+
 `coverage --json` returns `{ summary, missing }`. `tags --json` maps tag names to counts.
 `templates --json` lists unused template parameters. `order --json` reports current
 and proposed positions. Only `list` and `search` support `--markdown`.

@@ -11,6 +11,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { supportsColor } from '../shared/style.mjs';
 import { flagIndex, has, parseArgs, value, values } from './args.mjs';
 import { BETA, VERSION, VERSION_SUFFIX } from './constants.mjs';
 import { collectDeclarations, summarize } from './coverage.mjs';
@@ -195,7 +196,7 @@ export function run(argv) {
     return 0;
   }
 
-  const colors = createColors(!has(args, '--no-color'));
+  const colors = createColors(!has(args, '--no-color') && supportsColor());
 
   if (BETA && !has(args, '--quiet')) {
     console.error(

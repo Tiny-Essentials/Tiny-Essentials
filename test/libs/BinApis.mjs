@@ -157,6 +157,16 @@ export default async function runTests() {
         spawnSync(process.execPath, [script, ...args, ...flags], { cwd, encoding: 'utf8', env });
       const plain = run('--no-color');
       const styled = run();
+      if (command === 'tiny-jsdoc') {
+        const disabled = spawnSync(process.execPath, ['--no-warnings', script, ...args], {
+          cwd,
+          encoding: 'utf8',
+          env: { ...env, NO_COLOR: '1' },
+        });
+        t.equal(disabled.status, 0, 'tiny-jsdoc succeeds with NO_COLOR');
+        t.equal(disabled.stdout, plain.stdout, 'NO_COLOR disables ANSI in the JSDoc report');
+        t.equal(disabled.stderr, plain.stderr, 'NO_COLOR disables ANSI in the beta banner');
+      }
       t.equal(plain.status, 0, command + ' succeeds without color');
       t.equal(styled.status, 0, command + ' succeeds with color');
       const output = plain.stdout + plain.stderr;
