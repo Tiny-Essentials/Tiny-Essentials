@@ -4,6 +4,10 @@
 blocks. Use `--dry-run` to preview. For missing tags, use
 [`tiny-check-since`](./CheckSince.md#workflow-for-ai-agents) directly.
 
+When stderr is a terminal, the CLI shows progress there.
+The percentage counts all files processed, including files without matching tags.
+It also appears during `--dry-run`. Use `--quiet` to hide the terminal indicator.
+
 ## JavaScript API
 
 ```js
@@ -17,6 +21,33 @@ The API previews by default, even though the CLI writes by default. Pass `write:
 to remove the selected tags. Set `extensions` to an array of extensions to restrict files.
 `stripSince(source, shouldRemove?)` returns `{ source, removed }` in memory. The optional
 predicate receives the one-based tag line.
+
+## Progress
+
+Pass `onProgress` for one call or subscribe to the binary's `progress` event across calls.
+Both receive the same updates stored in `report.progress`. `preview` and `remove` count files in preview and write mode respectively.
+
+```js
+import { removeSince, events } from 'tiny-essentials/bin/removeSince';
+
+const show = ({ phase, percentage }) => console.log(phase, percentage + '%');
+const report = removeSince({ cwd: '.', onProgress: show });
+
+// Alternatively, listen across calls and use context to distinguish invocations.
+const listener = (context, update) => console.log(context.operation, update);
+events.on('progress', listener);
+try {
+  removeSince({ cwd: '.' });
+} finally {
+  events.off('progress', listener);
+}
+```
+
+`--json` writes one JSON document to stdout. Its first field, `progress`, streams
+updates as the integer percentage changes. Each entry contains `phase`, `completed`,
+`total` and `percentage`. Each phase ends at 100%, including empty phases.
+Use a streaming parser for live updates or call `JSON.parse` after completion.
+Discard partial output on exit 2.
 
 ## Workflow for AI agents
 
@@ -46,9 +77,9 @@ predicate receives the one-based tag line.
    and the second preview finds no remaining matches. After an error, check for
    partial edits before retrying.
 
-**Option safety.** There is no JSON mode or `--fix` switch. Unknown flags can be
-ignored, so `--json`, `--file` and `--line` cannot prevent writes or reliably limit
-their scope. `--quiet` hides the preview. Supply every option value explicitly so
+**Option safety.** Use `--dry-run --json` for a JSON preview. With `--json` alone the CLI
+still writes changes. Unsupported flags such as `--fix`, `--file` and `--line` can be
+ignored. `--quiet` hides the text preview. Supply every option value explicitly so
 a missing value cannot consume `--dry-run`.
 
 ## Options
@@ -73,6 +104,7 @@ a missing value cannot consume `--dry-run`.
 | `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Accepts a comma-separated list. |
 | `--dry-run`                               | Report without writing anything.                                                 |
 | `--no-color`                              | Disable ANSI colors.                                                             |
+| `--json` | Stream progress and report `dryRun`, `total`, `touched` and `changes`. |
 | `--quiet`                                 | Only print errors.                                                               |
 | `--help`, `-h`                            | Show the help message.                                                           |
 | `--version`, `-v`                         | Show the version of the command.                                                 |

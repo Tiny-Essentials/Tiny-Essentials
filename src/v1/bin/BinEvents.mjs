@@ -14,6 +14,7 @@ import { isPromise } from 'node:util/types';
  * Lifecycle events shared by all CLI and API operations.
  * @typedef {import('../jsdoc/EventEmitter.mjs').ICustomEventEmitter<{
  *   start: (context: Invocation) => void,
+ *   progress: (context: Invocation, update: import('./shared/progress.mjs').ProgressUpdate) => void,
  *   complete: (context: Invocation, result: unknown) => void,
  *   failure: (context: Invocation, error: unknown) => void
  * }>} BinaryEmitter
@@ -42,7 +43,7 @@ export const binEvents = Object.freeze({
  * @param {Binary} binary
  * @param {string} operation
  * @param {unknown[]} args
- * @param {() => T} execute
+ * @param {(context: Invocation) => T} execute
  * @returns {T}
  * @since — v1.30.9
  */
@@ -70,7 +71,7 @@ export function observe(binary, operation, args, execute) {
   let result;
   try {
     channel.emit('start', context);
-    result = execute();
+    result = execute(context);
   } catch (error) {
     return fail(error);
   }

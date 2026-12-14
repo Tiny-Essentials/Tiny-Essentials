@@ -124,7 +124,40 @@ export const testSinceIndentation = async (t) => {
   const dir = createGitFixture(source);
   try {
     const args = [dir, '--members', '--fix', '--name', '/^(scan|parse)$/'];
-    const quiet = await run(CHECK_SINCE, [...args, '--dry-run', '--quiet']);
+    const terminal = (bin, flags) =>
+      run('--import', ['data:text/javascript,process.stderr.isTTY=true', bin, ...flags]);
+    const preview = await terminal(CHECK_SINCE, [...args, '--dry-run']);
+    t.match(preview.stderr, /Checking files 0%.*Checking files 100%/s, 'Tracks scanned files');
+    t.match(
+      preview.stderr,
+      /Resolving versions 0%.*Resolving versions 50%.*Resolving versions 100%/s,
+      'Tracks both version lookups',
+    );
+    const removal = await terminal(REMOVE_SINCE, [dir, '--dry-run']);
+    t.match(
+      removal.stderr,
+      /Previewing files 0%.*Previewing files 100%/s,
+      'Counts unchanged files',
+    );
+    const quiet = await terminal(CHECK_SINCE, [...args, '--dry-run', '--quiet']);
+    t.equal(quiet.stderr, '', 'Quiet previews hide terminal progress');
+    const json = await terminal(CHECK_SINCE, [...args, '--dry-run', '--json']);
+    t.equal(json.stderr, '', 'JSON previews hide terminal progress');
+    t.deepEqual(
+      JSON.parse(json.stdout)
+        .progress.filter((item) => item.phase === 'resolve')
+        .map((item) => item.percentage),
+      [0, 50, 100],
+      'JSON preserves intermediate version progress',
+    );
+    const removed = await terminal(REMOVE_SINCE, [dir, '--dry-run', '--json']);
+    t.equal(removed.stderr, '', 'Removal JSON suppresses terminal rendering');
+    t.deepEqual(
+      JSON.parse(removed.stdout).progress.at(-1),
+      { phase: 'preview', completed: 1, total: 1, percentage: 100 },
+      'Removal JSON includes file progress',
+    );
+    t.equal(JSON.parse(json.stdout).changes.length, 2, 'JSON preview stays readable');
     t.equal(quiet.stdout, '', 'Quiet fix previews omit progress');
     const result = await run(CHECK_SINCE, [...args, '--no-color']);
     t.match(

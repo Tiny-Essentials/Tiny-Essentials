@@ -7,8 +7,8 @@ import { stripVTControlCharacters } from 'node:util';
 import { TestRunner, section } from './_helpers.mjs';
 import checkExports from '../../dist/v1/bin/checkExports.mjs';
 import syncExports from '../../dist/v1/bin/syncExports.mjs';
-import checkSince from '../../dist/v1/bin/checkSince.mjs';
-import removeSince from '../../dist/v1/bin/removeSince.mjs';
+import checkSince, { events as checkEvents } from '../../dist/v1/bin/checkSince.mjs';
+import removeSince, { events as removeEvents } from '../../dist/v1/bin/removeSince.mjs';
 import edit, { attachments, comments, tasks } from '../../dist/v1/bin/edit/index.mjs';
 import traceUsage from '../../dist/v1/bin/traceUsage/index.mjs';
 import verifyHash from '../../dist/v1/bin/verifyHash.mjs';
@@ -124,6 +124,29 @@ export default async function runTests() {
     }
     execFileSync('git', ['init', '--quiet'], { cwd });
     const options = { cwd, query: { name: 'read' } };
+    for (const [run, channel, phase] of [
+      [checkSince, checkEvents, 'resolve'],
+      [removeSince, removeEvents, 'preview'],
+    ]) {
+      const callbacks = [];
+      const updates = [];
+      let start;
+      const listener = (context, update) => {
+        if (context === start) updates.push(update);
+      };
+      channel.once('start', (context) => { start = context; });
+      channel.on('progress', listener);
+      try {
+        const report = run({ ...options, fix: true, onProgress: (item) => callbacks.push(item) });
+        t.deepEqual(callbacks, report.progress, phase + ' callback matches report');
+        t.deepEqual(updates, callbacks, phase + ' events share the invocation context');
+        t.equal(updates[0].percentage, 0, phase + ' starts at zero');
+        t.equal(updates.at(-1).phase, phase, 'reports ' + phase + ' phase');
+        t.equal(updates.at(-1).percentage, 100, phase + ' completes');
+      } finally {
+        channel.off('progress', listener);
+      }
+    }
     t.equal(checkSince(options).missing.length, 1, 'reports undocumented declaration');
     t.equal(checkSince({ ...options, fix: true }).changes.length, 1, 'previews fix');
     t.equal(readFileSync(file, 'utf8'), original, 'fix preview leaves source intact');
@@ -173,7 +196,7 @@ export default async function runTests() {
       const ansi = styled.stdout + styled.stderr;
       t.equal(stripVTControlCharacters(output), output, command + ' disables ANSI');
       t.ok(stripVTControlCharacters(ansi) !== ansi, command + ' emits ANSI');
-      if (command === 'tiny-remove-since' || command === 'tiny-essentials-fork') continue;
+      if (command === 'tiny-essentials-fork') continue;
       const json = run(command === 'tiny-sync-exports' ? '--stdout' : '--json');
       t.equal(json.status, 0, command + ' succeeds in JSON mode');
       t.ok(JSON.parse(json.stdout), command + ' emits parseable JSON even with forced color');

@@ -4,6 +4,11 @@
 on recognized declarations. It does not verify the version in an existing tag. Only
 `--fix` can write files.
 
+When stderr is a terminal, the CLI shows progress there.
+The percentage tracks files checked. With `--fix`, a second percentage tracks
+version lookups by symbol, including skipped and unresolved symbols.
+Use `--quiet` or `--json` to hide the terminal indicator.
+
 ## JavaScript API
 
 ```js
@@ -14,10 +19,37 @@ const report = checkSince(options);
 if (!report.ok) console.log(checkSince({ ...options, fix: true }));
 ```
 
-Run inside a Git repository. A check returns `{ ok, missing }`. With `fix: true`, inspect
+Run inside a Git repository. A check returns `{ ok, missing, progress }`. With `fix: true`, inspect
 `changes`, `skipped` and `unresolved` before adding `write: true` to apply the resolved changes.
 Use `extensions: ['.mjs']` or `query: { kind: ['function'] }` to narrow the scan.
 `inspectFile(absolutePath, { members: true })` inspects one file without running Git.
+
+## Progress
+
+Pass `onProgress` for one call or subscribe to the binary's `progress` event across calls.
+Both receive the same updates stored in `report.progress`. `check` counts files and `resolve` counts symbols when a fix needs version lookups.
+
+```js
+import { checkSince, events } from 'tiny-essentials/bin/checkSince';
+
+const show = ({ phase, percentage }) => console.log(phase, percentage + '%');
+const report = checkSince({ cwd: '.', onProgress: show });
+
+// Alternatively, listen across calls and use context to distinguish invocations.
+const listener = (context, update) => console.log(context.operation, update);
+events.on('progress', listener);
+try {
+  checkSince({ cwd: '.' });
+} finally {
+  events.off('progress', listener);
+}
+```
+
+`--json` writes one JSON document to stdout. Its first field, `progress`, streams
+updates as the integer percentage changes. Each entry contains `phase`, `completed`,
+`total` and `percentage`. Each phase ends at 100%, including empty phases.
+Use a streaming parser for live updates or call `JSON.parse` after completion.
+Discard partial output on exit 2.
 
 ## Workflow for AI agents
 

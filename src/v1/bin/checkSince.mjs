@@ -73,6 +73,7 @@ import { observe, binEvents } from './BinEvents.mjs';
  * @since — v1.30.9
  */
 export const events = binEvents.checkSince;
+import { createProgress } from './shared/progress.mjs';
 import { isMain } from './shared/isMain.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -1324,6 +1325,7 @@ function printHelp() {
 
 /**
  * @typedef {Object} CheckSinceOptions
+ * @property {(update: import('./shared/progress.mjs').ProgressUpdate) => void} [onProgress] Receive percentage changes.
  * @property {string} [cwd] Project root.
  * @property {string} [src] Directory relative to cwd.
  * @property {string[]} [extensions] Source extensions.
@@ -1335,8 +1337,8 @@ function printHelp() {
 
 /**
  * @typedef {{file:string, line:number, symbol:string, parent:string|null}} SinceLocation
- * @typedef {{ok:boolean, missing:Array<SinceLocation & {kind:string}>}} SinceReport
- * @typedef {{ok:boolean, dryRun:boolean, changes:Array<SinceLocation & {version:string}>, skipped:number, unresolved:SinceLocation[]}} SinceFixReport
+ * @typedef {{progress:import('./shared/progress.mjs').ProgressUpdate[], ok:boolean, missing:Array<SinceLocation & {kind:string}>}} SinceReport
+ * @typedef {{progress:import('./shared/progress.mjs').ProgressUpdate[], ok:boolean, dryRun:boolean, changes:Array<SinceLocation & {version:string}>, skipped:number, unresolved:SinceLocation[]}} SinceFixReport
  */
 
 /**
@@ -1346,8 +1348,8 @@ function printHelp() {
  * @since — v1.30.9
  */
 export function checkSince(options = {}) {
-  return observe('checkSince', 'checkSince', Array.from(arguments), () => {
-    return scanSince(options).report;
+  return observe('checkSince', 'checkSince', Array.from(arguments), (context) => {
+    return scanSince(options, createProgress(context, options.onProgress)).report;
   });
 }
 
@@ -1356,6 +1358,7 @@ export default checkSince;
 /**
  * Scans declarations for missing release information.
  * @param {CheckSinceOptions} options - Configuration for `scanSince`.
+ * @param {ReturnType<typeof createProgress>} progress Progress reporter.
  * @param {(total: number) => void} [onStart] Called before looking up release versions.
  * @param {(entry: SymbolInfo, file: string, version: string) => void} [onChange] Report each insertion immediately.
  */
@@ -1369,6 +1372,7 @@ function scanSince(
     fix = false,
     write = false,
   },
+  progress,
   onStart,
   onChange,
 ) {
@@ -1425,12 +1429,16 @@ function scanSince(
   /** @type {Array<SymbolInfo & {file:string}>} */
   const missing = [];
 
+  let scanned = 0;
+  progress.update('check', scanned, files.length);
   for (const file of files) {
     for (const symbol of inspectFile(file, { members })) {
       if (symbol.hasSince) continue;
       if (!keep(symbol, file)) continue;
       missing.push({ file, ...symbol });
     }
+    scanned += 1;
+    progress.update('check', scanned, files.length);
   }
 
   const location = (entry) => ({
@@ -1452,12 +1460,23 @@ function scanSince(
     return {
       ...base,
       report: {
+        progress: progress.history,
         ok: missing.length === 0,
         missing: missing.map((entry) => ({ ...location(entry), kind: entry.kind })),
       },
     };
   if (!missing.length)
-    return { ...base, report: { ok: true, dryRun, changes: [], skipped: 0, unresolved: [] } };
+    return {
+      ...base,
+      report: {
+        progress: progress.history,
+        ok: true,
+        dryRun,
+        changes: [],
+        skipped: 0,
+        unresolved: [],
+      },
+    };
   onStart?.(missing.length);
   const context = {
     git,
@@ -1482,6 +1501,7 @@ function scanSince(
   /** @type {SinceFixReport['changes']} */
   const changes = [];
 
+  let resolved = 0;
   for (const [file, entries] of byFile) {
     const source = readFileSync(file, 'utf8');
     const eol = source.includes('\r\n') ? '\r\n' : EOL;
@@ -1490,6 +1510,8 @@ function scanSince(
 
     const ordered = [...entries].sort((a, b) => b.line - a.line);
     for (const entry of ordered) {
+      progress.update('resolve', resolved, missing.length);
+      resolved += 1;
       const version = entry.parent
         ? resolveMemberVersion(
             context,
@@ -1511,6 +1533,7 @@ function scanSince(
       changed = true;
       const change = { ...location(entry), version };
       changes.push(change);
+      progress.clear();
       onChange?.(entry, change.file, version);
     }
 
@@ -1520,12 +1543,14 @@ function scanSince(
     }
   }
 
+  progress.update('resolve', resolved, missing.length);
   return {
     ...base,
     written,
     skipped,
     unresolved,
     report: {
+      progress: progress.history,
       ok: !unresolved.length,
       dryRun,
       changes,
@@ -1538,9 +1563,10 @@ function scanSince(
 /**
  * Runs the command line interface and returns the process exit code.
  *
+ * @param {import('./BinEvents.mjs').Invocation} context Active CLI invocation.
  * @returns {number} `0` when every symbol is documented, `1` when something is missing.
  */
-function main() {
+function main(context) {
   const args = parseArgs(process.argv.slice(2));
 
   if (args.flags.has('--help') || args.flags.has('-h')) {
@@ -1598,6 +1624,11 @@ function main() {
 
   // `--no-color` wins; otherwise `createStyle` also honours `NO_COLOR` and the
   // fact that stdout is not a TTY, so a piped report stays plain text.
+  const progress = createProgress(
+    context,
+    undefined,
+    asJson ? 'json' : quiet ? 'silent' : 'terminal',
+  );
   const style = createStyle(args.flags.has('--no-color') ? false : undefined);
   const log = (...values) => {
     if (!quiet && !asJson) console.log(...values);
@@ -1614,6 +1645,7 @@ function main() {
       fix,
       write: !dryRun,
     },
+    progress,
     (total) => log(style.dim(`Resolving release versions for ${total} public symbol(s)...`)),
     (entry, file, version) => {
       log(
@@ -1622,7 +1654,8 @@ function main() {
     },
   );
   if (asJson) {
-    console.log(JSON.stringify(report, null, 2));
+    const { progress: history, ...fields } = report;
+    progress.finish(fields);
     return report.ok ? 0 : 1;
   }
   if (!missing.length) {
@@ -1676,7 +1709,7 @@ if (isMain(import.meta)) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = observe('checkSince', 'cli', process.argv.slice(2), () => main());
+    process.exitCode = observe('checkSince', 'cli', process.argv.slice(2), main);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;
