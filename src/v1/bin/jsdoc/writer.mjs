@@ -221,7 +221,9 @@ export function setDescription(block, description) {
   }
 
   // The description ends where the first tag starts, or right before the `*/`.
-  const firstTag = lines.findIndex((line) => /^\s*\*\s*@/.test(line));
+  const firstTag = block.tags.length ? block.tags[0].line - block.startLine : -1;
+  // A tag on the opening line moves below the new description with its continuations.
+  if (firstTag === 0) lines[0] = `${indent} * ${lines[0].slice(3).trimStart()}`;
   const bodyEnd = firstTag === -1 ? lines.length - 1 : firstTag;
 
   const descriptionLines = description
@@ -231,7 +233,7 @@ export function setDescription(block, description) {
   // A blank ` *` separates the description from the tags.
   if (descriptionLines.length > 0 && firstTag !== -1) descriptionLines.push(`${indent} *`);
 
-  const next = [...lines.slice(0, 1), ...descriptionLines, ...lines.slice(bodyEnd)];
+  const next = ['/**', ...descriptionLines, ...lines.slice(bodyEnd)];
   return next.join(eol);
 }
 

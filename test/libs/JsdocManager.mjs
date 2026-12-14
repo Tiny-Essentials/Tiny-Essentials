@@ -1160,6 +1160,23 @@ export default async function runTests() {
       setDescription(parseSource(fixed).blocks[0], 'New text.').includes('New text.'),
       'sets description',
     );
+    const inlineTags = [
+      '  /** @param {string} target - First.',
+      '   *   Continued.',
+      '   * @param {boolean} [verify] Second.',
+      '   */',
+    ].join('\r\n');
+    const updated = setDescription(parseSource(inlineTags).blocks[0], 'Validate.');
+    t.equal(
+      updated,
+      inlineTags.trimStart().replace('/** @', '/**\r\n   * Validate.\r\n   *\r\n   * @'),
+      'places prose before opening-line tags and preserves their continuations and CRLF',
+    );
+    t.equal(
+      setDescription(parseSource('/** Old text.\n * @returns Value.\n */').blocks[0], 'New.'),
+      '/**\n * New.\n *\n * @returns Value.\n */',
+      'replaces prose on the opening line',
+    );
     t.equal(classifyHeader('class Cache').name, 'Cache', 'classifies headers');
     t.ok(SKIP_DIRECTORIES.has('.git'), 'skips git metadata');
     t.ok(DECL.test('function store() {'), 'matches declarations');
