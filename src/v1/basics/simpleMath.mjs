@@ -253,7 +253,7 @@ export function formatBytes(bytes, decimals = null, maxUnit = null) {
 /**
  * Generates a Fibonacci-like sequence as an array of vectors.
  *
- * @param {Object} [settings={}]
+ * @param {Object} [settings={}] - Configuration for `genFibonacciSeq`.
  * @param {number[]} [settings.baseValues=[0, 1]] - An array of two starting numbers (e.g. [0, 1] or [1, 1]).
  * @param {number} [settings.length=10] - Total number of items to generate in the sequence.
  * @param {(a: number, b: number, index: number) => number} [settings.combiner=((a, b) => a + b)] - A custom function to combine previous two numbers.
@@ -267,7 +267,7 @@ export function formatBytes(bytes, decimals = null, maxUnit = null) {
  *   combiner: ([x1, y1], [x2, y2]) => [x1 + x2, y1 + y2]
  * });
  *
- * @beta
+ * @beta - The sequence generator API may change.
  * @since — v1.13.1
  */
 export function genFibonacciSeq({

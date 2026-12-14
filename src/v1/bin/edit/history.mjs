@@ -54,8 +54,8 @@ export const DEFAULT_HISTORY_DIR = '.tiny-edit-history';
  * The colon is not valid on Windows and the dot confuses a few shells, so both
  * are replaced. The result still sorts lexicographically in the right order.
  *
- * @param {Date} date
- * @returns {string}
+ * @param {Date} date - Date used by `timestamp`.
+ * @returns {string} - Formatted timestamp.
  * @since — v1.30.8
  */
 export function timestamp(date = new Date()) {
@@ -65,7 +65,7 @@ export function timestamp(date = new Date()) {
 /**
  * Builds the record that is written to disk.
  *
- * @param {Object} entry
+ * @param {Object} entry - Entry for `createEntry`.
  * @param {string} entry.file Absolute path of the edited file.
  * @param {string} entry.command Command that produced the edit (`replace`, `patch`, ...).
  * @param {string} entry.before Content before the edit.
@@ -74,7 +74,7 @@ export function timestamp(date = new Date()) {
  * @param {string} [entry.summary] Short summary produced by the command.
  * @param {string} [entry.cwd] Base folder used to render the paths.
  * @param {Record<string, unknown>} [entry.metadata] Anything else the caller wants to keep.
- * @returns {Record<string, unknown>}
+ * @returns {Record<string, unknown>} - The record that is written to disk.
  * @since — v1.30.8
  */
 export function createEntry(entry) {
@@ -110,9 +110,9 @@ export function createEntry(entry) {
 /**
  * Counts the `+` or `-` lines of a diff, ignoring the `+++`/`---` header.
  *
- * @param {string} diff
- * @param {'+' | '-'} sign
- * @returns {number}
+ * @param {string} diff - Diff used by `countDiff`.
+ * @param {'+' | '-'} sign - Sign used by `countDiff`.
+ * @returns {number} - Number of differences.
  */
 function countDiff(diff, sign) {
   return diff
@@ -123,8 +123,8 @@ function countDiff(diff, sign) {
 /**
  * Counts the lines of a string, ignoring a trailing newline.
  *
- * @param {string} value
- * @returns {number}
+ * @param {string} value - Text whose lines are counted.
+ * @returns {number} - Number of lines in the input.
  */
 function countLines(value) {
   if (value === '') return 0;
@@ -137,8 +137,8 @@ function countLines(value) {
  * The write is atomic (temporary file + rename), so a reader never sees a half
  * written entry, and the folder is created on demand.
  *
- * @param {string} dir
- * @param {Record<string, any>} entry
+ * @param {string} dir - Directory to inspect.
+ * @param {Record<string, any>} entry - Entry for `writeEntry`.
  * @returns {string} Absolute path of the file that was written.
  * @since — v1.30.8
  */
@@ -161,8 +161,8 @@ export function writeEntry(dir, entry) {
  * A file that cannot be parsed is skipped instead of aborting the listing: a
  * single corrupt entry must not make the whole history unreadable.
  *
- * @param {string} dir
- * @returns {Record<string, any>[]}
+ * @param {string} dir - Directory to inspect.
+ * @returns {Record<string, any>[]} - Stored edit history.
  * @since — v1.30.8
  */
 export function readHistory(dir) {
@@ -188,8 +188,8 @@ export function readHistory(dir) {
  * A relative duration is what an agent reaches for ("what did I change in the
  * last 30 minutes?"), an ISO date is what a script passes.
  *
- * @param {string} value
- * @param {Date} [now]
+ * @param {string} value - Time expression to parse.
+ * @param {Date} [now] - Now used by `parseTime`.
  * @returns {number} Epoch milliseconds.
  * @since — v1.30.8
  */
@@ -215,9 +215,9 @@ export function parseTime(value, now = new Date()) {
  * Every filter is optional and they are combined with `AND`, so
  * `--file app.js --since 1h` means "the edits of app.js in the last hour".
  *
- * @param {Record<string, any>[]} entries
- * @param {{ file?: string, since?: string, until?: string, grep?: string, command?: string, limit?: number }} filters
- * @returns {Record<string, any>[]}
+ * @param {Record<string, any>[]} entries - Entries used by `filterHistory`.
+ * @param {{ file?: string, since?: string, until?: string, grep?: string, command?: string, limit?: number }} filters - Filters used by `filterHistory`.
+ * @returns {Record<string, any>[]} - History records matching the filters.
  * @since — v1.30.8
  */
 export function filterHistory(entries, filters) {
@@ -247,8 +247,8 @@ export function filterHistory(entries, filters) {
 /**
  * Resolves `--history` into an absolute folder, or `null` when it is off.
  *
- * @param {string | undefined} value
- * @returns {string | null}
+ * @param {string | undefined} value - Configured history directory.
+ * @returns {string | null} - Directory used to store edit history.
  * @since — v1.30.8
  */
 export function resolveHistoryDir(value) {

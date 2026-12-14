@@ -78,7 +78,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   // --- attributes ---
 
   /**
-   * @param {string} src
+   * Updates the element’s `src` property.
+   * @param {string} src - New value for the element’s `src` property.
    * @since — v1.24.1
    */
   set src(src) {
@@ -86,7 +87,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('src', src);
   }
   /**
-   * @returns {string|null}
+   * Reads the `src` attribute.
+   * @returns {string|null} - Current value of the `src` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get src() {
@@ -94,7 +96,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} srcdoc
+   * Updates the element’s `srcdoc` property.
+   * @param {string} srcdoc - New value for the element’s `srcdoc` property.
    * @since — v1.24.1
    */
   set srcdoc(srcdoc) {
@@ -102,7 +105,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('srcdoc', srcdoc);
   }
   /**
-   * @returns {string|null}
+   * Reads the `srcdoc` attribute.
+   * @returns {string|null} - Current value of the `srcdoc` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get srcdoc() {
@@ -110,7 +114,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -118,7 +123,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('name', name);
   }
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -126,7 +132,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} allow
+   * Updates the element’s `allow` property.
+   * @param {string} allow - New value for the element’s `allow` property.
    * @since — v1.24.1
    */
   set allow(allow) {
@@ -134,7 +141,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('allow', allow);
   }
   /**
-   * @returns {string|null}
+   * Reads the `allow` attribute.
+   * @returns {string|null} - Current value of the `allow` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get allow() {
@@ -142,7 +150,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} allowFullScreen
+   * Updates the element’s `allowFullScreen` property.
+   * @param {boolean} allowFullScreen - New value for the element’s `allowFullScreen` property.
    * @since — v1.24.1
    */
   set allowFullScreen(allowFullScreen) {
@@ -152,7 +161,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     else this.removeProp('allowfullscreen');
   }
   /**
-   * @returns {boolean}
+   * Reads the `allowfullscreen` flag.
+   * @returns {boolean} - Current value of the `allowfullscreen` flag.
    * @since — v1.24.1
    */
   get allowFullScreen() {
@@ -160,7 +170,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} browsingtopics
+   * Updates the element’s `browsingtopics` property.
+   * @param {boolean} browsingtopics - New value for the element’s `browsingtopics` property.
    * @since — v1.24.1
    */
   set browsingtopics(browsingtopics) {
@@ -170,7 +181,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     else this.removeProp('browsingtopics');
   }
   /**
-   * @returns {boolean}
+   * Reads the `browsingtopics` flag.
+   * @returns {boolean} - Current value of the `browsingtopics` flag.
    * @since — v1.24.1
    */
   get browsingtopics() {
@@ -178,7 +190,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} credentialless
+   * Updates the element’s `credentialless` property.
+   * @param {boolean} credentialless - New value for the element’s `credentialless` property.
    * @since — v1.24.1
    */
   set credentialless(credentialless) {
@@ -188,7 +201,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     else this.removeProp('credentialless');
   }
   /**
-   * @returns {boolean}
+   * Reads the `credentialless` flag.
+   * @returns {boolean} - Current value of the `credentialless` flag.
    * @since — v1.24.1
    */
   get credentialless() {
@@ -196,7 +210,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} csp
+   * Updates the element’s `csp` property.
+   * @param {string} csp - New value for the element’s `csp` property.
    * @since — v1.24.1
    */
   set csp(csp) {
@@ -204,7 +219,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('csp', csp);
   }
   /**
-   * @returns {string|null}
+   * Reads the `csp` attribute.
+   * @returns {string|null} - Current value of the `csp` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get csp() {
@@ -212,7 +228,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} sandbox
+   * Updates the element’s `sandbox` property.
+   * @param {string} sandbox - New value for the element’s `sandbox` property.
    * @since — v1.24.1
    */
   set sandbox(sandbox) {
@@ -221,7 +238,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('sandbox', sandbox);
   }
   /**
-   * @returns {string|null}
+   * Reads the `sandbox` attribute.
+   * @returns {string|null} - Current value of the `sandbox` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get sandbox() {
@@ -229,7 +247,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} referrerpolicy
+   * Updates the element’s `referrerpolicy` property.
+   * @param {string} referrerpolicy - New value for the element’s `referrerpolicy` property.
    * @since — v1.24.1
    */
   set referrerpolicy(referrerpolicy) {
@@ -248,7 +267,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('referrerpolicy', referrerpolicy);
   }
   /**
-   * @returns {string|null}
+   * Reads the `referrerpolicy` attribute.
+   * @returns {string|null} - Current value of the `referrerpolicy` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get referrerpolicy() {
@@ -256,7 +276,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} title
+   * Updates the element’s `title` property.
+   * @param {string} title - New value for the element’s `title` property.
    * @since — v1.24.1
    */
   set title(title) {
@@ -264,7 +285,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('title', title);
   }
   /**
-   * @returns {string|null}
+   * Reads the `title` attribute.
+   * @returns {string|null} - Current value of the `title` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get title() {
@@ -272,7 +294,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'lazy'|'eager'} loading
+   * Updates the element’s `loading` property.
+   * @param {'lazy'|'eager'} loading - New value for the element’s `loading` property.
    * @since — v1.24.1
    */
   set loading(loading) {
@@ -282,7 +305,8 @@ class TinyHtmlIframe extends TinyHtmlTemplate {
     this.setAttr('loading', loading);
   }
   /**
-   * @returns {string|null}
+   * Reads the `loading` attribute.
+   * @returns {string|null} - Current value of the `loading` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get loading() {

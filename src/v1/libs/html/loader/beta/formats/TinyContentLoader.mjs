@@ -398,7 +398,10 @@ class TinyContentLoader extends TinyMediaLoader {
       }
     };
 
-    /** @param {number} byteOffset */
+    /**
+     * Starts processing the media stream.
+     * @param {number} byteOffset - Byte offset used by `startStream`.
+     */
     const startStream = async (byteOffset) => {
       try {
         const blob = await this._downloadStream(
@@ -601,7 +604,7 @@ class TinyContentLoader extends TinyMediaLoader {
    * Aborts the media load and cleans up any active MSE object URLs to release memory.
    * @override
    * @protected
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.2
    */
   _abort() {

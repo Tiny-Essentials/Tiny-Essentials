@@ -114,7 +114,7 @@ class TinyDragDropDetector {
 
   /**
    * Returns the current target DOM element where the listeners are attached.
-   * @returns {HTMLTarget}
+   * @returns {HTMLTarget} - The current target DOM element where the listeners are attached.
    * @since — v1.12.0
    */
   getTarget() {
@@ -124,7 +124,7 @@ class TinyDragDropDetector {
 
   /**
    * Returns the CSS class applied during drag hover.
-   * @returns {string}
+   * @returns {string} - The CSS class applied during drag hover.
    * @since — v1.12.0
    */
   getHoverClass() {
@@ -134,7 +134,7 @@ class TinyDragDropDetector {
 
   /**
    * Returns whether a drag operation is currently active over the target.
-   * @returns {boolean}
+   * @returns {boolean} - Whether a drag operation is currently active over the target.
    * @since — v1.12.0
    */
   isDragging() {
@@ -144,7 +144,7 @@ class TinyDragDropDetector {
 
   /**
    * Returns whether the event listeners are currently bound to the target.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the event listeners are currently bound to the target.
    * @since — v1.12.0
    */
   bound() {
@@ -155,7 +155,7 @@ class TinyDragDropDetector {
   /**
    * Binds the drag-and-drop event listeners to the target element.
    * Automatically called on instantiation.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   #bindEvents() {
@@ -170,7 +170,7 @@ class TinyDragDropDetector {
 
   /**
    * Removes all previously attached drag-and-drop event listeners from the target.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   #unbindEvents() {
@@ -188,7 +188,7 @@ class TinyDragDropDetector {
    * Adds the hover CSS class and triggers the `onEnter` callback if provided.
    * @private
    * @param {DragEvent} event - The dragenter event.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   _handleDragEnter(event) {
@@ -206,7 +206,7 @@ class TinyDragDropDetector {
    * Prevents default to allow drop and sets the drop effect.
    * @private
    * @param {DragEvent} event - The dragover event.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   _handleDragOver(event) {
@@ -223,7 +223,7 @@ class TinyDragDropDetector {
    * Removes the hover class and triggers the `onLeave` callback if provided.
    * @private
    * @param {DragEvent} event - The dragleave event.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   _handleDragLeave(event) {
@@ -243,7 +243,7 @@ class TinyDragDropDetector {
    * Removes the hover class, resets dragging state, and triggers the `onDrop` callback.
    * @private
    * @param {DragEvent} event - The drop event.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   _handleDrop(event) {
@@ -264,7 +264,7 @@ class TinyDragDropDetector {
   /**
    * Destroys the detector instance, unbinding all event listeners and cleaning up.
    * Should be called when the detector is no longer needed to avoid memory leaks.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   destroy() {

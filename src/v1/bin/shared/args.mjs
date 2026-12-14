@@ -36,9 +36,9 @@
  * looks like a value. A flag listed in `valueFlags` always consumes the next
  * token. Anything else is a boolean when the next token starts with `-`.
  *
- * @param {string[]} argv
- * @param {ParseOptions} [options]
- * @returns {ParsedArgs}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @param {ParseOptions} [options] - Configuration for `parseArgs`.
+ * @returns {ParsedArgs} - Parsed command-line options.
  * @since — v1.30.3
  */
 export function parseArgs(argv, options = {}) {
@@ -111,9 +111,9 @@ export function parseArgs(argv, options = {}) {
 /**
  * Reads the last value of a flag.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {string|undefined}
+ * @param {ParsedArgs} args - Args for `value`.
+ * @param {string} name - Name for `value`.
+ * @returns {string|undefined} - The last value of a flag.
  * @since — v1.30.3
  */
 export function value(args, name) {
@@ -124,9 +124,9 @@ export function value(args, name) {
 /**
  * Reads every value of a flag.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {string[]}
+ * @param {ParsedArgs} args - Args for `values`.
+ * @param {string} name - Name for `values`.
+ * @returns {string[]} - Values supplied for the option.
  * @since — v1.30.3
  */
 export function values(args, name) {
@@ -136,9 +136,9 @@ export function values(args, name) {
 /**
  * `true` when the flag is present.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {boolean}
+ * @param {ParsedArgs} args - Args for `has`.
+ * @param {string} name - Name for `has`.
+ * @returns {boolean} - `true` when the flag is present.
  * @since — v1.30.3
  */
 export function has(args, name) {
@@ -148,9 +148,9 @@ export function has(args, name) {
 /**
  * Splits every value of a flag on a comma and drops the empty entries.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {string[]}
+ * @param {ParsedArgs} args - Args for `list`.
+ * @param {string} name - Name for `list`.
+ * @returns {string[]} - Values supplied for the named option.
  * @since — v1.30.6
  */
 export function list(args, name) {

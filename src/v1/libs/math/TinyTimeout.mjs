@@ -49,7 +49,7 @@ class TinyTimeout {
   /**
    * Whether this instance has been destroyed and is no longer usable.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether this instance has been destroyed and is no longer usable.
    * @since — v1.19.0
    */
   isDestroyed() {
@@ -59,7 +59,7 @@ class TinyTimeout {
   /**
    * Whether auto config change is enabled.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether auto config change is enabled.
    * @since — v1.19.0
    */
   getAllowAutoConfigChange() {
@@ -70,7 +70,7 @@ class TinyTimeout {
   /**
    * Gets the interval time used for cooldown decrementing.
    *
-   * @returns {number}
+   * @returns {number} - The interval time used for cooldown decrementing.
    * @since — v1.19.0
    */
   getCooldownWatcherTime() {
@@ -81,7 +81,7 @@ class TinyTimeout {
   /**
    * Sets whether to allow auto-updating an ID's timeout config if `value` changes.
    *
-   * @param {boolean} value
+   * @param {boolean} value - New allow auto config change.
    * @since — v1.19.0
    */
   setAllowAutoConfigChange(value) {
@@ -94,7 +94,7 @@ class TinyTimeout {
    * Sets the cooldown watcher interval time.
    * Automatically resets the interval if it was already running.
    *
-   * @param {number} value
+   * @param {number} value - New cooldown watcher time.
    * @since — v1.19.0
    */
   setCooldownWatcherTime(value) {

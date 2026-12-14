@@ -50,7 +50,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} data
+   * Updates the element’s `elData` property.
+   * @param {string} data - New value for the element’s `elData` property.
    * @since — v1.24.1
    */
   set elData(data) {
@@ -59,7 +60,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `data` attribute.
+   * @returns {string|null} - Current value of the `data` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get elData() {
@@ -67,7 +69,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} type
+   * Updates the element’s `type` property.
+   * @param {string} type - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(type) {
@@ -76,7 +79,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {
@@ -84,7 +88,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} form
+   * Updates the element’s `form` property.
+   * @param {string} form - New value for the element’s `form` property.
    * @since — v1.24.1
    */
   set form(form) {
@@ -94,7 +99,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `form` attribute.
+   * @returns {string|null} - Current value of the `form` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get form() {
@@ -102,7 +108,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -112,7 +119,8 @@ class TinyHtmlObject extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {

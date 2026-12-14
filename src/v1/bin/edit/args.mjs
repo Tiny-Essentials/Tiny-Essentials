@@ -27,9 +27,9 @@
  * starts with `-`; otherwise it consumes the next token. `--name=value` is
  * always accepted.
  *
- * @param {string[]} argv
- * @param {{ booleanFlags?: Iterable<string>, knownFlags?: Iterable<string> }} [options]
- * @returns {ParsedArgs}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @param {{ booleanFlags?: Iterable<string>, knownFlags?: Iterable<string> }} [options] - Configuration for `parseArgs`.
+ * @returns {ParsedArgs} - Parsed command-line options.
  * @since — v1.30.8
  */
 export function parseArgs(argv, options = {}) {
@@ -111,9 +111,9 @@ export function parseArgs(argv, options = {}) {
 /**
  * Last value of a flag.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {string|undefined}
+ * @param {ParsedArgs} args - Args for `value`.
+ * @param {string} name - Name for `value`.
+ * @returns {string|undefined} - Option value or `undefined` when omitted.
  * @since — v1.30.8
  */
 export function value(args, name) {
@@ -124,9 +124,9 @@ export function value(args, name) {
 /**
  * Every value of a flag.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {string[]}
+ * @param {ParsedArgs} args - Args for `values`.
+ * @param {string} name - Name for `values`.
+ * @returns {string[]} - Values supplied for the option.
  * @since — v1.30.8
  */
 export function values(args, name) {
@@ -136,9 +136,9 @@ export function values(args, name) {
 /**
  * `true` when the flag is present.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {boolean}
+ * @param {ParsedArgs} args - Args for `has`.
+ * @param {string} name - Name for `has`.
+ * @returns {boolean} - `true` when the flag is present.
  * @since — v1.30.8
  */
 export function has(args, name) {

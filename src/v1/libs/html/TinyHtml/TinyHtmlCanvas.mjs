@@ -14,7 +14,7 @@ import TinyHtmlTemplate from './TinyHtmlTemplate.mjs';
 class TinyHtmlCanvas extends TinyHtmlTemplate {
   /**
    * Creates a new TinyHtmlCanvas instance.
-   * @param {Object} config
+   * @param {Object} config - Config used by `TinyHtmlCanvas`.
    * @param {number} [config.width] - Canvas width in pixels.
    * @param {number} [config.height] - Canvas height in pixels.
    * @param {string|string[]|Set<string>} [config.tags=[]] - Initial CSS classes.
@@ -31,7 +31,7 @@ class TinyHtmlCanvas extends TinyHtmlTemplate {
    * Gets the rendering context of the canvas.
    * @param {string} [type="2d"] - Context type ("2d", "webgl", etc.).
    * @param {any} [options={}] - Context options.
-   * @returns {RenderingContext|null}
+   * @returns {RenderingContext|null} - The rendering context of the canvas.
    * @since — v1.24.1
    */
   getContext(type = '2d', options = {}) {

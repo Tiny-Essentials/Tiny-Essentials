@@ -147,7 +147,7 @@ class TinyNotifications {
 
   /**
    * Whether the requestPerm() method was already called.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the requestPerm() method was already called.
    * @since — v1.14.0
    */
   wasPermissionRequested() {

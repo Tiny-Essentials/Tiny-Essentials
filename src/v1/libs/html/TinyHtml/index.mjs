@@ -121,6 +121,7 @@ class TinyHtmlElems {
   ];
 
   /**
+   * Reads the element’s `list` property.
    * @since — v1.24.1
    */
   static get list() {

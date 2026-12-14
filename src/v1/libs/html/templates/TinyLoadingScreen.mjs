@@ -34,6 +34,7 @@ class TinyLoadingScreen {
   #overlay = null;
 
   /**
+   * Reads the overlay.
    * @returns {HTMLDivElement|null} The overlay element if active, otherwise `null`.
    * @since — v1.23.0
    */
@@ -45,6 +46,7 @@ class TinyLoadingScreen {
   #messageElement = null;
 
   /**
+   * Reads the message element.
    * @returns {HTMLDivElement|null} The element used to render the message, or `null` if inactive.
    * @since — v1.23.0
    */
@@ -56,6 +58,7 @@ class TinyLoadingScreen {
   #container;
 
   /**
+   * Reads the container.
    * @returns {HTMLElement} The container element that holds the overlay.
    * @since — v1.23.0
    */
@@ -67,6 +70,7 @@ class TinyLoadingScreen {
   #options = { fadeIn: null, fadeOut: null, zIndex: 9999 };
 
   /**
+   * Reads the options.
    * @returns {LoadingSettings} A copy of the current configuration options.
    * @since — v1.23.0
    */
@@ -112,6 +116,7 @@ class TinyLoadingScreen {
   #status = 'none';
 
   /**
+   * Reads the status.
    * @returns {LoadingStatus} The current loading screen status.
    * @since — v1.23.0
    */
@@ -123,6 +128,7 @@ class TinyLoadingScreen {
   #defaultMessage = '';
 
   /**
+   * Reads the default message.
    * @returns {string|HTMLElement} The default message.
    * @since — v1.23.0
    */
@@ -131,6 +137,7 @@ class TinyLoadingScreen {
   }
 
   /**
+   * Updates the default message.
    * @param {string|HTMLElement} value - New default message.
    * @throws {TypeError} If the value is neither a string nor an HTMLElement.
    * @since — v1.23.0
@@ -145,6 +152,7 @@ class TinyLoadingScreen {
   #message = null;
 
   /**
+   * Reads the message.
    * @returns {string|HTMLElement|null} The currently displayed message.
    * @since — v1.23.0
    */
@@ -156,6 +164,7 @@ class TinyLoadingScreen {
   #allowHtmlText = false;
 
   /**
+   * Reads the allow html text.
    * @returns {boolean} True if HTML is allowed inside string messages.
    * @since — v1.23.0
    */
@@ -178,6 +187,7 @@ class TinyLoadingScreen {
   #fadeInTimeout = null;
 
   /**
+   * Reads the fade in timeout.
    * @returns {boolean} Whether a fadeIn timeout is currently pending.
    * @since — v1.23.0
    */
@@ -189,6 +199,7 @@ class TinyLoadingScreen {
   #fadeOutTimeout = null;
 
   /**
+   * Reads the fade out timeout.
    * @returns {boolean} Whether a fadeOut timeout is currently pending.
    * @since — v1.23.0
    */
@@ -197,6 +208,7 @@ class TinyLoadingScreen {
   }
 
   /**
+   * Reads the visible.
    * @returns {boolean} True if the overlay is currently visible.
    * @since — v1.23.0
    */
@@ -212,7 +224,7 @@ class TinyLoadingScreen {
 
   /**
    * Returns the current status-change callback.
-   * @returns {((status: LoadingStatus) => void) | null}
+   * @returns {((status: LoadingStatus) => void) | null} - Current value of the on change or `null` if unavailable.
    * @since — v1.23.0
    */
   get onChange() {
@@ -221,7 +233,7 @@ class TinyLoadingScreen {
 
   /**
    * Sets the status-change callback.
-   * @param {((status: LoadingStatus) => void) | null} value
+   * @param {((status: LoadingStatus) => void) | null} value - New value for the on change.
    * @throws {TypeError} If value is neither a function nor null.
    * @since — v1.23.0
    */
@@ -283,7 +295,7 @@ class TinyLoadingScreen {
    * from the overlay element, if it exists.
    *
    * @private
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.23.0
    */
   _removeOldClasses() {

@@ -85,7 +85,7 @@ class TinyPasswordValidator {
 
   /**
    * Creates and returns a new RegExp instance based on the full pattern string.
-   * @returns {RegExp}
+   * @returns {RegExp} - Compiled regular expression.
    * @since — v1.29.0
    */
   static #getFullPattern() {
@@ -94,7 +94,7 @@ class TinyPasswordValidator {
 
   /**
    * Provides access to the raw regex pattern string.
-   * @returns {string}
+   * @returns {string} - Current value of the full pattern string.
    * @since — v1.29.0
    */
   static get fullPatternString() {
@@ -103,7 +103,7 @@ class TinyPasswordValidator {
 
   /**
    * Provides access to the internal method that generates the RegExp instance.
-   * @returns {function}
+   * @returns {function} - Current value of the get full pattern.
    * @since — v1.29.0
    */
   static get getFullPattern() {
@@ -112,7 +112,7 @@ class TinyPasswordValidator {
 
   /**
    * The internal asynchronous function used for hashing text.
-   * @type {HashText}
+   * @type {HashText} - Type of the `hashText` function.
    */
   static #hashText = async (text) => text;
 
@@ -151,6 +151,7 @@ class TinyPasswordValidator {
   };
 
   /**
+   * Reads the require lowercase.
    * @returns {boolean} Whether lowercase letters are required.
    * @since — v1.29.0
    */
@@ -159,6 +160,7 @@ class TinyPasswordValidator {
   }
 
   /**
+   * Reads the require uppercase.
    * @returns {boolean} Whether uppercase letters are required.
    * @since — v1.29.0
    */
@@ -167,6 +169,7 @@ class TinyPasswordValidator {
   }
 
   /**
+   * Reads the require numbers.
    * @returns {boolean} Whether numeric digits are required.
    * @since — v1.29.0
    */
@@ -175,6 +178,7 @@ class TinyPasswordValidator {
   }
 
   /**
+   * Reads the require special.
    * @returns {boolean} Whether special characters are required.
    * @since — v1.29.0
    */
@@ -183,6 +187,7 @@ class TinyPasswordValidator {
   }
 
   /**
+   * Reads the min length.
    * @returns {number} The minimum allowed length of the password.
    * @since — v1.29.0
    */
@@ -191,6 +196,7 @@ class TinyPasswordValidator {
   }
 
   /**
+   * Reads the max length.
    * @returns {number} The maximum allowed length of the password.
    * @since — v1.29.0
    */
@@ -299,7 +305,7 @@ class TinyPasswordValidator {
 
   /**
    * Gets the total number of validators currently registered.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.29.0
    */
   get size() {
@@ -323,7 +329,7 @@ class TinyPasswordValidator {
 
   /**
    * Validates the rules configuration with strict type checking.
-   * @param {PasswordRules} rules
+   * @param {PasswordRules} rules - Rules used by `validateRulesConfig`.
    * @throws {TypeError} If a property type is incorrect or missing.
    * @throws {RangeError} If numeric values are invalid.
    * @since — v1.29.0
@@ -367,7 +373,7 @@ class TinyPasswordValidator {
 
   /**
    * Getter to access the current rules.
-   * @returns {PasswordRules}
+   * @returns {PasswordRules} - Current value of the rules.
    * @since — v1.29.0
    */
   get rules() {
@@ -406,7 +412,7 @@ class TinyPasswordValidator {
   /**
    * Executes all registered validators against a single password.
    * @param {string} password - The password to be validated.
-   * @returns {ManagerValidationResult}
+   * @returns {ManagerValidationResult} - Validation outcome.
    * @throws {TypeError} If the password is not a string.
    * @since — v1.29.0
    */
@@ -427,7 +433,7 @@ class TinyPasswordValidator {
   /**
    * Validates a password based on the configured rules.
    * @param {string} password - The password to be validated.
-   * @returns {ValidationResult}
+   * @returns {ValidationResult} - Validation outcome.
    * @throws {TypeError} If the provided password is not a string.
    * @since — v1.29.0
    */

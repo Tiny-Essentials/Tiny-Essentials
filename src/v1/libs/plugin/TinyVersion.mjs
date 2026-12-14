@@ -46,7 +46,10 @@ class TinyVersion {
     // Regex captures: 1: major, 2: minor, 3: patch, 4: optional tag (without the hyphen)
     const match = versionString.match(/^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/);
 
-    /** @param {RegExpMatchArray} match */
+    /**
+     * Starts the configured instance.
+     * @param {RegExpMatchArray} match - Match used by `startInstance`.
+     */
     const startInstance = (match) => {
       if (typeof match[1] === 'string') this.#major = parseInt(match[1], 10);
       if (typeof match[2] === 'string') this.#minor = parseInt(match[2], 10);
@@ -72,7 +75,7 @@ class TinyVersion {
 
   /**
    * Retrieves the major version number (incompatible API changes).
-   * @returns {number}
+   * @returns {number} - Current value of the major.
    * @since — v1.29.0
    */
   get major() {
@@ -81,7 +84,7 @@ class TinyVersion {
 
   /**
    * Retrieves the minor version number (added functionality in a backwards-compatible manner).
-   * @returns {number}
+   * @returns {number} - Current value of the minor.
    * @since — v1.29.0
    */
   get minor() {
@@ -90,7 +93,7 @@ class TinyVersion {
 
   /**
    * Retrieves the patch version number (backwards-compatible bug fixes).
-   * @returns {number}
+   * @returns {number} - Current value of the patch.
    * @since — v1.29.0
    */
   get patch() {
@@ -99,7 +102,7 @@ class TinyVersion {
 
   /**
    * Retrieves the release tag, or null if it does not exist (e.g., "alpha", "rc.1").
-   * @returns {string | null}
+   * @returns {string | null} - Current value of the tag or `null` if unavailable.
    * @since — v1.29.0
    */
   get tag() {
@@ -109,7 +112,7 @@ class TinyVersion {
   /**
    * Compares this version with another version to see if it is greater.
    *
-   * @template {TinyVersion<string>} VersionInstance
+   * @template {TinyVersion<string>} VersionInstance - Version instance type.
    * @param {VersionInstance} version - The version to compare against.
    * @returns {boolean} True if this version is greater than the provided version.
    * @throws {TypeError} If the provided version is not an instance of TinyVersion.
@@ -155,7 +158,7 @@ class TinyVersion {
   /**
    * Compares this version with another version to see if they are equal.
    *
-   * @template {TinyVersion<string>} VersionInstance
+   * @template {TinyVersion<string>} VersionInstance - Version instance type.
    * @param {VersionInstance} version - The version to compare against.
    * @returns {boolean} True if both versions are identical.
    * @throws {TypeError} If the provided version is not an instance of TinyVersion.
@@ -179,7 +182,7 @@ class TinyVersion {
   /**
    * Compares this version with another version to see if it is less.
    *
-   * @template {TinyVersion<string>} VersionInstance
+   * @template {TinyVersion<string>} VersionInstance - Version instance type.
    * @param {VersionInstance} version - The version to compare against.
    * @returns {boolean} True if this version is less than the provided version.
    * @throws {TypeError} If the provided version is not an instance of TinyVersion.

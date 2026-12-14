@@ -9,10 +9,10 @@
  * LAYER 1: Fast Binary Validation (Magic Numbers)
  * Validates if the file header matches expected media categories.
  *
- * @param {Object} options
+ * @param {Object} options - Configuration for `validateMagicNumbers`.
  * @param {Buffer|Uint8Array|Blob} options.inputData - The raw file data.
  * @param {'image' | 'audio' | 'video'} options.expectedType - The expected media category.
- * @param {(buffer: Uint8Array | ArrayBuffer) => Promise<{ mime: string; } | undefined>} options.fileTypeFromBuffer
+ * @param {(buffer: Uint8Array | ArrayBuffer) => Promise<{ mime: string; } | undefined>} options.fileTypeFromBuffer - File type from buffer used by `validateMagicNumbers`.
  * @returns {Promise<string>} Resolves with the confirmed MIME type if valid.
  * @throws {Error} If the file signature does not match the expected type.
  * @since — v1.29.0
@@ -50,7 +50,7 @@ export async function validateMagicNumbers({ inputData, expectedType, fileTypeFr
  * LAYER 2 (IMAGE): Structural and metadata validation for images.
  * Forces the decoding engine to parse the image structure to detect hidden exploits.
  *
- * @param {Object} options
+ * @param {Object} options - Configuration for `validateImage`.
  * @param {Buffer|Blob} options.inputData - The raw image data.
  * @returns {Promise<ValidationResult<{ width: number; height: number }>>} The validation outcome.
  * @since — v1.29.0
@@ -84,7 +84,7 @@ export async function validateImage({ inputData }) {
  * LAYER 2 (AUDIO/VIDEO): Deep validation for audio/video files.
  * Validates headers, durations, and container integrity.
  *
- * @param {Object} options
+ * @param {Object} options - Configuration for `validateAudioVideo`.
  * @param {Buffer|Blob} options.inputData - The raw media data.
  * @param {string} options.mimeType - Result from {@link validateMagicNumbers}
  * @returns {Promise<ValidationResult<{ duration: number }> & ValidationResultExtra>} The validation outcome.

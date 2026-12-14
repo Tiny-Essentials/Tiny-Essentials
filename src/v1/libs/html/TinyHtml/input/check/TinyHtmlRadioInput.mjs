@@ -62,7 +62,8 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -74,7 +75,8 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -82,7 +84,8 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -93,7 +96,8 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -101,7 +105,8 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {boolean} checked
+   * Updates the element’s `checked` property.
+   * @param {boolean} checked - New value for the element’s `checked` property.
    * @since — v1.24.1
    */
   set checked(checked) {
@@ -113,7 +118,8 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `checked` flag.
+   * @returns {boolean} - Current value of the `checked` flag.
    * @since — v1.24.1
    */
   get checked() {
@@ -122,7 +128,7 @@ class TinyHtmlRadioInput extends TinyHtmlInput {
 
   /**
    * Toggles the checked state of the radio.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   toggle() {

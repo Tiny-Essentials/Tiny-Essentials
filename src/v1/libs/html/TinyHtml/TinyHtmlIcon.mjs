@@ -13,7 +13,8 @@ class TinyHtmlIcon extends TinyHtmlTemplate {
   static #defaultTag = 'i';
 
   /**
-   * @returns {string}
+   * Reads the element’s `defaultTag` property.
+   * @returns {string} - Current value of the element’s `defaultTag` property.
    * @since — v1.24.1
    */
   static get defaultTag() {
@@ -21,7 +22,8 @@ class TinyHtmlIcon extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `defaultTag` property.
+   * @param {string} value - New value for the element’s `defaultTag` property.
    * @since — v1.24.1
    */
   static set defaultTag(value) {

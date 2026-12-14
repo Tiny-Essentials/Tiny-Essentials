@@ -123,8 +123,8 @@ export const usernameStringRegexBuilder = ({
 
 /**
  * Internal helper to build the pattern for a single configuration object.
- * @param {UsernameRegexOptions} [options]
- * @returns {string}
+ * @param {UsernameRegexOptions} [options] - Configuration for `getSinglePattern`.
+ * @returns {string} - The requested single pattern.
  */
 function getSinglePattern(options) {
   const prefix = getPrefix(options);

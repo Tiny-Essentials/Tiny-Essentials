@@ -33,8 +33,8 @@ const COLORS = {
 /**
  * Creates a function that colors a value when the terminal supports it.
  *
- * @param {boolean} enabled
- * @returns {(color: keyof typeof COLORS, value: string) => string}
+ * @param {boolean} enabled - Whether to enable the feature.
+ * @returns {(color: keyof typeof COLORS, value: string) => string} - A function that colors a value when the terminal supports it.
  * @since — v1.30.6
  */
 export function createPainter(enabled) {
@@ -42,9 +42,10 @@ export function createPainter(enabled) {
 }
 
 /**
- * @param {string} file
- * @param {string} root
- * @returns {string}
+ * Formats a path for display in the report.
+ * @param {string} file - File path for `toDisplay`.
+ * @param {string} root - Root directory for path resolution.
+ * @returns {string} - Path formatted for display.
  */
 function toDisplay(file, root) {
   const value = relative(root, file) || file;
@@ -54,8 +55,8 @@ function toDisplay(file, root) {
 /**
  * Resolves the sections to render, defaulting to every section.
  *
- * @param {string[]} sections
- * @returns {Set<string>}
+ * @param {string[]} sections - Sections used by `resolveSections`.
+ * @returns {Set<string>} - Report sections selected for display.
  * @since — v1.30.6
  */
 export function resolveSections(sections) {
@@ -66,8 +67,8 @@ export function resolveSections(sections) {
 /**
  * First line that belongs to a declaration, JSDoc included.
  *
- * @param {import('./parser.mjs').Declaration} declaration
- * @returns {number}
+ * @param {import('./parser.mjs').Declaration} declaration - Declaration used by `firstLineOf`.
+ * @returns {number} - First line of the supplied text.
  */
 function firstLineOf(declaration) {
   return declaration.jsdocStartLine ?? declaration.startLine;
@@ -79,10 +80,10 @@ function firstLineOf(declaration) {
  * The JSDoc block is included when the declaration has one, so the snippet is
  * exactly the range the tracer reports.
  *
- * @param {import('./tracer.mjs').TraceNode} node
- * @param {(color: string, value: string) => string} paint
- * @param {boolean} showRanges
- * @returns {string[]}
+ * @param {import('./tracer.mjs').TraceNode} node - Node used by `renderSource`.
+ * @param {(color: string, value: string) => string} paint - Paint used by `renderSource`.
+ * @param {boolean} showRanges - Whether to enable `showRanges`.
+ * @returns {string[]} - Formatted source excerpt.
  */
 function renderSource(node, paint, showRanges) {
   const lines = [];
@@ -108,14 +109,14 @@ function renderSource(node, paint, showRanges) {
 /**
  * Renders the trace result as a human readable report.
  *
- * @param {import('./tracer.mjs').TraceResult} result
- * @param {string} root
+ * @param {import('./tracer.mjs').TraceResult} result - Result for `renderReport`.
+ * @param {string} root - Root directory for path resolution.
  * @param {{
  *   color?: boolean,
  *   sections?: Set<string>,
  *   showRanges?: boolean,
  * }} [options]
- * @returns {string}
+ * @returns {string} - Formatted report.
  * @since — v1.30.6
  */
 export function renderReport(result, root, options = {}) {
@@ -212,9 +213,9 @@ export function renderReport(result, root, options = {}) {
 /**
  * Returns the JSON friendly view of the trace result.
  *
- * @param {import('./tracer.mjs').TraceResult} result
- * @param {string} root
- * @returns {unknown}
+ * @param {import('./tracer.mjs').TraceResult} result - Result for `toJson`.
+ * @param {string} root - Root directory for path resolution.
+ * @returns {unknown} - JSON representation of the input.
  * @since — v1.30.6
  */
 export function toJson(result, root) {

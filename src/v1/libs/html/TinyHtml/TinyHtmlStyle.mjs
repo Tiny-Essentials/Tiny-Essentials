@@ -36,7 +36,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} blocking
+   * Updates the element’s `blocking` property.
+   * @param {string} blocking - New value for the element’s `blocking` property.
    * @since — v1.24.1
    */
   set blocking(blocking) {
@@ -56,7 +57,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `blocking` attribute.
+   * @returns {string|null} - Current value of the `blocking` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get blocking() {
@@ -64,7 +66,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} media
+   * Updates the element’s `media` property.
+   * @param {string} media - New value for the element’s `media` property.
    * @since — v1.24.1
    */
   set media(media) {
@@ -74,7 +77,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `media` attribute.
+   * @returns {string|null} - Current value of the `media` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get media() {
@@ -82,7 +86,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} nonce
+   * Updates the element’s `nonce` property.
+   * @param {string} nonce - New value for the element’s `nonce` property.
    * @since — v1.24.1
    */
   set nonce(nonce) {
@@ -92,7 +97,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `nonce` attribute.
+   * @returns {string|null} - Current value of the `nonce` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get nonce() {
@@ -100,7 +106,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} title
+   * Updates the element’s `title` property.
+   * @param {string} title - New value for the element’s `title` property.
    * @since — v1.24.1
    */
   set title(title) {
@@ -110,7 +117,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `title` attribute.
+   * @returns {string|null} - Current value of the `title` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get title() {
@@ -118,7 +126,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} cssText
+   * Updates the element’s `content` property.
+   * @param {string} cssText - New value for the element’s `content` property.
    * @since — v1.24.1
    */
   set content(cssText) {
@@ -128,7 +137,8 @@ class TinyHtmlStyle extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string}
+   * Reads the element’s `content` property.
+   * @returns {string} - Current value of the element’s `content` property.
    * @since — v1.24.1
    */
   get content() {

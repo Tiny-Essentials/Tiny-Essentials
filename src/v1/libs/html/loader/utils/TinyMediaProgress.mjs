@@ -55,7 +55,7 @@ class TinyMediaProgress {
 
   /**
    * The total number of bytes (0 when unknown).
-   * @returns {number}
+   * @returns {number} - Current value of the total.
    * @since — v1.29.1
    */
   get total() {
@@ -76,6 +76,7 @@ class TinyMediaProgress {
   }
 
   /**
+   * Reads the loaded.
    * @returns {number} The number of bytes downloaded so far.
    * @since — v1.29.1
    */
@@ -84,6 +85,7 @@ class TinyMediaProgress {
   }
 
   /**
+   * Reads the remaining.
    * @returns {number} The number of bytes left to download.
    * @since — v1.29.1
    */
@@ -92,6 +94,7 @@ class TinyMediaProgress {
   }
 
   /**
+   * Reads the percent.
    * @returns {number} The completion percentage between 0 and 100.
    * @since — v1.29.1
    */
@@ -100,6 +103,7 @@ class TinyMediaProgress {
   }
 
   /**
+   * Reads the rate.
    * @returns {number} The smoothed download rate in bytes per second.
    * @since — v1.29.1
    */
@@ -108,6 +112,7 @@ class TinyMediaProgress {
   }
 
   /**
+   * Reads the chunks.
    * @returns {number} The number of chunks received so far.
    * @since — v1.29.1
    */
@@ -116,6 +121,7 @@ class TinyMediaProgress {
   }
 
   /**
+   * Reads the elapsed.
    * @returns {number} The elapsed time in milliseconds.
    * @since — v1.29.1
    */
@@ -124,6 +130,7 @@ class TinyMediaProgress {
   }
 
   /**
+   * Reads the estimated time remaining.
    * @returns {number} The estimated time remaining in milliseconds.
    * @since — v1.29.1
    */

@@ -30,6 +30,7 @@ class IPFSHasher {
   #version;
 
   /**
+   * Creates a new `IPFSHasher` instance.
    * @param {'v0' | 'v1'} [version='v1'] - The CID version to generate.
    * @throws {TypeError} If the version is not 'v0' or 'v1'.
    */

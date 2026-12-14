@@ -53,6 +53,7 @@ class TinyFetchLoader extends TinyMediaLoader {
   #options;
 
   /**
+   * Creates a new `TinyFetchLoader` instance.
    * @param {FetchLoaderOptions} [options] - The loader configuration.
    * @throws {TypeError} If `fetch` is not a function.
    * @throws {TypeError} If `init` is not a plain object.

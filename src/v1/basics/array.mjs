@@ -6,7 +6,7 @@
  *
  * @reference https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
  *
- * @template {any[]} T
+ * @template {any[]} T - Generic value type accepted by `shuffleArray`.
  * @param {T} items - The array to shuffle.
  * @returns {T} The same array instance, now shuffled in place.
  * @since — v1.1.0
@@ -35,7 +35,7 @@ export function shuffleArray(items) {
 /**
  * Generates an array with repeated phases according to counts.
  *
- * @template {any} BlockValue
+ * @template {any} BlockValue - Block value type.
  * @param {BlockValue[]} phases - Array of phase names, e.g., ['Full', 'Half1', 'Half2', 'New'].
  * @param {number[]} counts - Array of integers specifying how many times to repeat each phase, e.g., [4,5,5,4].
  * @returns {BlockValue[]} - Flattened array containing phases repeated according to counts, concatenated in order.
@@ -75,7 +75,7 @@ export function multiplyArrayBlocks(phases, counts) {
 
 /**
  * Diff two class lists.
- * @template T
+ * @template T - Generic value type accepted by `diffArrayList`.
  * @param {T[]} oldItems - The original/old array for comparison.
  * @param {T[]} newItems - The new array for comparison.
  * @returns {DiffArrayListData<T>} An object containing arrays of added and removed items.

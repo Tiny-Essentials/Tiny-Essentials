@@ -60,7 +60,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} src
+   * Updates the element’s `src` property.
+   * @param {string} src - New value for the element’s `src` property.
    * @since — v1.24.1
    */
   set src(src) {
@@ -68,7 +69,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('src', src);
   }
   /**
-   * @returns {string|null}
+   * Reads the `src` attribute.
+   * @returns {string|null} - Current value of the `src` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get src() {
@@ -76,7 +78,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} type
+   * Updates the element’s `type` property.
+   * @param {string} type - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(type) {
@@ -84,7 +87,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('type', type);
   }
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {
@@ -92,7 +96,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} async
+   * Updates the element’s `async` property.
+   * @param {boolean} async - New value for the element’s `async` property.
    * @since — v1.24.1
    */
   set async(async) {
@@ -102,7 +107,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.toggleProp('async', async);
   }
   /**
-   * @returns {boolean}
+   * Reads the `async` flag.
+   * @returns {boolean} - Current value of the `async` flag.
    * @since — v1.24.1
    */
   get async() {
@@ -110,7 +116,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} defer
+   * Updates the element’s `defer` property.
+   * @param {boolean} defer - New value for the element’s `defer` property.
    * @since — v1.24.1
    */
   set defer(defer) {
@@ -120,7 +127,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.toggleProp('defer', defer);
   }
   /**
-   * @returns {boolean}
+   * Reads the `defer` flag.
+   * @returns {boolean} - Current value of the `defer` flag.
    * @since — v1.24.1
    */
   get defer() {
@@ -128,7 +136,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string[]} blocking
+   * Updates the element’s `blocking` property.
+   * @param {string[]} blocking - New value for the element’s `blocking` property.
    * @since — v1.24.1
    */
   set blocking(blocking) {
@@ -138,7 +147,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('blocking', blocking.join(' '));
   }
   /**
-   * @returns {string[]|null}
+   * Reads the `blocking` attribute.
+   * @returns {string[]|null} - Current value of the `blocking` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get blocking() {
@@ -147,7 +157,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {"anonymous"|"use-credentials"} crossorigin
+   * Updates the element’s `crossorigin` property.
+   * @param {"anonymous"|"use-credentials"} crossorigin - New value for the element’s `crossorigin` property.
    * @since — v1.24.1
    */
   set crossorigin(crossorigin) {
@@ -156,7 +167,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('crossorigin', crossorigin);
   }
   /**
-   * @returns {string|null}
+   * Reads the `crossorigin` attribute.
+   * @returns {string|null} - Current value of the `crossorigin` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get crossorigin() {
@@ -164,7 +176,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {"auto"|"high"|"low"} fetchpriority
+   * Updates the element’s `fetchpriority` property.
+   * @param {"auto"|"high"|"low"} fetchpriority - New value for the element’s `fetchpriority` property.
    * @since — v1.24.1
    */
   set fetchpriority(fetchpriority) {
@@ -173,7 +186,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('fetchpriority', fetchpriority);
   }
   /**
-   * @returns {string|null}
+   * Reads the `fetchpriority` attribute.
+   * @returns {string|null} - Current value of the `fetchpriority` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get fetchpriority() {
@@ -181,7 +195,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} integrity
+   * Updates the element’s `integrity` property.
+   * @param {string} integrity - New value for the element’s `integrity` property.
    * @since — v1.24.1
    */
   set integrity(integrity) {
@@ -191,7 +206,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('integrity', integrity);
   }
   /**
-   * @returns {string|null}
+   * Reads the `integrity` attribute.
+   * @returns {string|null} - Current value of the `integrity` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get integrity() {
@@ -199,7 +215,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} nomodule
+   * Updates the element’s `nomodule` property.
+   * @param {boolean} nomodule - New value for the element’s `nomodule` property.
    * @since — v1.24.1
    */
   set nomodule(nomodule) {
@@ -208,7 +225,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.toggleProp('nomodule', nomodule);
   }
   /**
-   * @returns {boolean}
+   * Reads the `nomodule` flag.
+   * @returns {boolean} - Current value of the `nomodule` flag.
    * @since — v1.24.1
    */
   get nomodule() {
@@ -216,7 +234,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} nonce
+   * Updates the element’s `nonce` property.
+   * @param {string} nonce - New value for the element’s `nonce` property.
    * @since — v1.24.1
    */
   set nonce(nonce) {
@@ -224,7 +243,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('nonce', nonce);
   }
   /**
-   * @returns {string|null}
+   * Reads the `nonce` attribute.
+   * @returns {string|null} - Current value of the `nonce` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get nonce() {
@@ -232,7 +252,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} referrerpolicy
+   * Updates the element’s `referrerpolicy` property.
+   * @param {string} referrerpolicy - New value for the element’s `referrerpolicy` property.
    * @since — v1.24.1
    */
   set referrerpolicy(referrerpolicy) {
@@ -241,7 +262,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this.setAttr('referrerpolicy', referrerpolicy);
   }
   /**
-   * @returns {string|null}
+   * Reads the `referrerpolicy` attribute.
+   * @returns {string|null} - Current value of the `referrerpolicy` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get referrerpolicy() {
@@ -249,7 +271,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} code
+   * Updates the element’s `content` property.
+   * @param {string} code - New value for the element’s `content` property.
    * @since — v1.24.1
    */
   set content(code) {
@@ -260,7 +283,8 @@ class TinyHtmlScript extends TinyHtmlTemplate {
     this._preHtmlElem('content').textContent = code;
   }
   /**
-   * @returns {string|null}
+   * Reads the element’s `content` property.
+   * @returns {string|null} - Current value of the element’s `content` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get content() {

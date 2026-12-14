@@ -99,7 +99,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} type
+   * Updates the element’s `type` property.
+   * @param {string} type - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(type) {
@@ -108,7 +109,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {
@@ -116,7 +118,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} src
+   * Updates the element’s `src` property.
+   * @param {string} src - New value for the element’s `src` property.
    * @since — v1.24.1
    */
   set src(src) {
@@ -125,7 +128,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `src` attribute.
+   * @returns {string|null} - Current value of the `src` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get src() {
@@ -133,7 +137,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} srcset
+   * Updates the element’s `srcset` property.
+   * @param {string} srcset - New value for the element’s `srcset` property.
    * @since — v1.24.1
    */
   set srcset(srcset) {
@@ -143,7 +148,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `srcset` attribute.
+   * @returns {string|null} - Current value of the `srcset` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get srcset() {
@@ -151,7 +157,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} sizes
+   * Updates the element’s `sizes` property.
+   * @param {string} sizes - New value for the element’s `sizes` property.
    * @since — v1.24.1
    */
   set sizes(sizes) {
@@ -160,7 +167,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `sizes` attribute.
+   * @returns {string|null} - Current value of the `sizes` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get sizes() {
@@ -168,7 +176,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} media
+   * Updates the element’s `media` property.
+   * @param {string} media - New value for the element’s `media` property.
    * @since — v1.24.1
    */
   set media(media) {
@@ -177,7 +186,8 @@ class TinyHtmlSource extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `media` attribute.
+   * @returns {string|null} - Current value of the `media` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get media() {

@@ -527,7 +527,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Returns the current frame rate metrics.
-   * @type {FrameRateMetrics}
+   * @type {FrameRateMetrics} - Type of the `fps` property.
    * @since — v1.29.0
    */
   get fps() {
@@ -554,7 +554,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Returns the current JavaScript heap memory usage.
-   * @type {MemoryUsage}
+   * @type {MemoryUsage} - Type of the `memoryUsage` property.
    * @since — v1.29.0
    */
   get memoryUsage() {
@@ -637,7 +637,10 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
     const divisor = units[format];
 
-    /** @type {(value: number) => number} */
+    /**
+     * Formats the supplied value for output.
+     * @type {(value: number) => number} - Type of the `formatValue` function.
+     */
     const formatValue = (value) => value / divisor;
 
     return {
@@ -686,7 +689,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Event handler for window resize events.
-   * @bind {TinyBrowserMonitor}
+   * @bind {TinyBrowserMonitor} - Monitor instance used as the handler context.
    */
   #handleWindowResize = () => {
     this.#updateWindowMetrics();
@@ -714,7 +717,10 @@ class TinyBrowserMonitor extends TypedEventEmitter {
     let frameCount = 0;
     let lastTime = performance.now();
 
-    /** @param {number} currentTime */
+    /**
+     * Updates the frame rate measurement on each animation frame.
+     * @param {number} currentTime - Current time used by `loop`.
+     */
     const loop = (currentTime) => {
       frameCount++;
 
@@ -791,7 +797,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
 
   /**
    * Asynchronously initializes battery monitoring using the Battery Status API.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `setupBatteryMonitoring` completes.
    * @since — v1.29.0
    */
   async #setupBatteryMonitoring() {
@@ -1007,7 +1013,7 @@ class TinyBrowserMonitor extends TypedEventEmitter {
   /**
    * Internal handler for network events.
    * @param {Event} event - The browser event object.
-   * @bind {TinyBrowserMonitor}
+   * @bind {TinyBrowserMonitor} - Monitor instance used as the handler context.
    */
   #handleUpdate = (event) => {
     if (this.#enabledSystems.has('connectivity')) {

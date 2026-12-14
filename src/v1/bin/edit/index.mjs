@@ -22,8 +22,8 @@ export { createSandbox, resolveRoot, realpathLoose, isInside } from './sandbox.m
  * Applies a sequence of text operations to one explicit file, in memory by default.
  * @param {string} file Source path.
  * @param {Parameters<typeof applyOperations>[1]} operations Ordered edits.
- * @param {EditOptions} [options]
- * @returns {{source:string,applied:number,changed:boolean,written:boolean,backup:string|null}}
+ * @param {EditOptions} [options] - Configuration for `edit`.
+ * @returns {{source:string,applied:number,changed:boolean,written:boolean,backup:string|null}} - Summary of the selected edits.
  * @since — v1.30.9
  */
 export function edit(file, operations, { write = false, encoding, backup } = {}) {

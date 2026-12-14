@@ -79,6 +79,7 @@ export const makeSegmentExtractor = (searchValue, replaceValue, errorConfig) => 
   }
 
   /**
+   * Creates a path matcher for the supplied segment pattern.
    * @param {string} pathPattern - The path pattern to compile.
    * @returns {SegExResult} The extraction logic object.
    * @throws {TypeError} If pathPattern is not a string.
@@ -101,6 +102,7 @@ export const makeSegmentExtractor = (searchValue, replaceValue, errorConfig) => 
     const regex = new RegExp(`^${regexPath}$`);
 
     /**
+     * Extracts matching segments from the supplied path.
      * @type {SegExExec}
      * Function to perform the regex matching and extract parameters from a given path.
      */

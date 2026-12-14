@@ -20,10 +20,10 @@
  *
  * `file-type@22.0.2` npm package.
  *
- * @param {Object} options
+ * @param {Object} options - Configuration for `validateMagicNumbers`.
  * @param {Buffer} options.buffer - The raw file buffer from the upload.
  * @param {'image' | 'audio' | 'video'} options.expectedType - The expected media category.
- * @param {(buffer: Uint8Array | ArrayBuffer) => Promise<FileTypeResult | undefined>} options.fileTypeFromBuffer
+ * @param {(buffer: Uint8Array | ArrayBuffer) => Promise<FileTypeResult | undefined>} options.fileTypeFromBuffer - File type from buffer used by `validateMagicNumbers`.
  * @returns {Promise<string>} Resolves with the confirmed MIME type if valid.
  * @throws {Error} If the file signature does not match the expected type.
  * @since — v1.29.0
@@ -61,9 +61,9 @@ export async function validateMagicNumbers({ buffer, expectedType, fileTypeFromB
  *
  * `sharp@0.35.4` npm package.
  *
- * @param {Object} options
+ * @param {Object} options - Configuration for `validateImage`.
  * @param {Buffer} options.buffer - The raw image buffer.
- * @param {SharpConstructor} options.Sharp
+ * @param {SharpConstructor} options.Sharp - Sharp used by `validateImage`.
  * @returns {Promise<ValidationResult<{ data: Sharp; metadata: SharpMetadata }>>} The validation outcome.
  * @since — v1.29.0
  */
@@ -95,11 +95,11 @@ export async function validateImage({ buffer, Sharp }) {
  *
  * `music-metadata@11.15.0` npm package.
  *
- * @param {Object} options
+ * @param {Object} options - Configuration for `validateAudioVideo`.
  * @param {Buffer} options.buffer - The raw media buffer.
- * @param {(stream: Readable, fileInfo?: IFileInfo | string, options?: IOptions) => Promise<IAudioMetadata>} [options.parseStream]
- * @param {(uint8Array: Uint8Array<ArrayBufferLike>, fileInfo?: IFileInfo | string, options?: IOptions) => Promise<IAudioMetadata>} [options.parseBuffer]
- * @param {ConstructorReadable} [options.Readable]
+ * @param {(stream: Readable, fileInfo?: IFileInfo | string, options?: IOptions) => Promise<IAudioMetadata>} [options.parseStream] - Parse stream used by `validateAudioVideo`.
+ * @param {(uint8Array: Uint8Array<ArrayBufferLike>, fileInfo?: IFileInfo | string, options?: IOptions) => Promise<IAudioMetadata>} [options.parseBuffer] - Parse buffer used by `validateAudioVideo`.
+ * @param {ConstructorReadable} [options.Readable] - Readable used by `validateAudioVideo`.
  * @returns {Promise<ValidationResult<IAudioMetadata>>} The validation outcome.
  * @since — v1.29.0
  */

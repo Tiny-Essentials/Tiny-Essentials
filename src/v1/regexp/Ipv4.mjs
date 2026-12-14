@@ -6,7 +6,7 @@ const octet = '(?:25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]\\d|\\d)';
 /**
  * Generates a regular expression that matches a standard IPv4 address.
  * The pattern ensures the string contains exactly four octets ranging from 0 to 255, separated by periods.
- * @returns {RegExp}
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.29.0
  */
 export function ipv4Regex() {
@@ -31,7 +31,7 @@ export function isValidIPv4(s, regex) {
 /**
  * Creates a global regular expression used to locate IPv4 addresses within a larger block of text.
  * It utilizes word boundaries to ensure that only complete IP addresses are matched.
- * @returns {RegExp}
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.29.0
  */
 export function findIPv4Regex() {

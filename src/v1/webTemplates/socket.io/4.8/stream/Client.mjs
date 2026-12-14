@@ -249,7 +249,7 @@ const STREAM_PARSER_WILDCARD = '*';
  * Wrapped in an arrow function on purpose: passing `JSON.parse` directly would
  * forward the context object as the `reviver` argument.
  *
- * @type {StreamParser}
+ * @type {StreamParser} - Type of the `DEFAULT_STREAM_PARSER` function.
  */
 const DEFAULT_STREAM_PARSER = (raw) => JSON.parse(raw);
 
@@ -354,7 +354,7 @@ function assertPlainObject(value, name) {
 /**
  * Validates the Socket instance received by the client.
  *
- * @template {SocketLike} SocketBase
+ * @template {SocketLike} SocketBase - Socket base type.
  * @param {SocketBase} socket - Candidate instance.
  * @returns {SocketBase} The same instance, narrowed to `Socket`.
  * @throws {TypeError} When `socket` does not implement `on`, `off` and `listeners`.
@@ -546,7 +546,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Handles the `stream-start` event.
    *
    * @param {unknown} payload - Raw payload emitted by the server.
-   * @returns {void}
+   * @returns {void} - No return value.
    */
   #handleStreamStart = (payload) => {
     if (this.#destroyed) return;
@@ -605,7 +605,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Handles the `stream-chunk` event.
    *
    * @param {unknown} payload - Raw payload emitted by the server.
-   * @returns {void}
+   * @returns {void} - No return value.
    */
   #handleStreamChunk = (payload) => {
     if (this.#destroyed) return;
@@ -676,7 +676,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Handles the `stream-end` event.
    *
    * @param {unknown} payload - Raw payload emitted by the server.
-   * @returns {void}
+   * @returns {void} - No return value.
    */
   #handleStreamEnd = (payload) => {
     if (this.#destroyed) return;
@@ -791,7 +791,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * Serializes the parsers so async ones cannot reorder the dispatches.
    *
    * @param {() => Promise<void>} task - Work to run after the previous parse.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.14
    */
   #enqueue(task) {
@@ -802,7 +802,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    *
    * @param {string} name - Event name.
    * @param {unknown} payload - Event payload.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.14
    */
   #emit(name, payload) {
@@ -820,7 +820,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {StreamErrorCode} code - Machine readable reason.
    * @param {string} message - Human readable reason.
    * @param {unknown} [cause] - Original error, when there is one.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.14
    */
   #emitError(id, code, message, cause) {
@@ -835,7 +835,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * @param {StreamErrorCode} code - Machine readable reason.
    * @param {string} message - Human readable reason.
    * @param {unknown} [cause] - Original error, when there is one.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.14
    */
   #failStream(id, code, message, cause) {
@@ -1143,7 +1143,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    * The method is idempotent: calling it more than once is safe and does not
    * touch the socket again.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.14
    */
   destroy() {

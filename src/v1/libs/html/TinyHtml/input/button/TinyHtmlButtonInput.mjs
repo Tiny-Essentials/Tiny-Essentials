@@ -47,7 +47,8 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -58,7 +59,8 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -66,7 +68,8 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} popovertarget
+   * Updates the element’s `popovertarget` property.
+   * @param {string} popovertarget - New value for the element’s `popovertarget` property.
    * @since — v1.24.1
    */
   set popovertarget(popovertarget) {
@@ -76,7 +79,8 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `popovertarget` attribute.
+   * @returns {string|null} - Current value of the `popovertarget` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get popovertarget() {
@@ -84,7 +88,8 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {"show"|"hide"|"toggle"} action
+   * Updates the element’s `popovertargetaction` property.
+   * @param {"show"|"hide"|"toggle"} action - New value for the element’s `popovertargetaction` property.
    * @since — v1.24.1
    */
   set popovertargetaction(action) {
@@ -97,7 +102,8 @@ class TinyHtmlButtonInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `popovertargetaction` attribute.
+   * @returns {string|null} - Current value of the `popovertargetaction` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get popovertargetaction() {

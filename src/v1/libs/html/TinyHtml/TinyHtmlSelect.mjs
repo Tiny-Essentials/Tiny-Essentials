@@ -98,7 +98,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} multiple
+   * Updates the element’s `multiple` property.
+   * @param {boolean} multiple - New value for the element’s `multiple` property.
    * @since — v1.24.1
    */
   set multiple(multiple) {
@@ -108,7 +109,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `multiple` flag.
+   * @returns {boolean} - Current value of the `multiple` flag.
    * @since — v1.24.1
    */
   get multiple() {
@@ -116,7 +118,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -125,7 +128,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -133,7 +137,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} autofocus
+   * Updates the element’s `autofocus` property.
+   * @param {boolean} autofocus - New value for the element’s `autofocus` property.
    * @since — v1.24.1
    */
   set autofocus(autofocus) {
@@ -143,7 +148,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `autofocus` flag.
+   * @returns {boolean} - Current value of the `autofocus` flag.
    * @since — v1.24.1
    */
   get autofocus() {
@@ -151,7 +157,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} disabled
+   * Updates the element’s `disabled` property.
+   * @param {boolean} disabled - New value for the element’s `disabled` property.
    * @since — v1.24.1
    */
   set disabled(disabled) {
@@ -161,7 +168,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `disabled` flag.
+   * @returns {boolean} - Current value of the `disabled` flag.
    * @since — v1.24.1
    */
   get disabled() {
@@ -169,7 +177,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} form
+   * Updates the element’s `form` property.
+   * @param {string} form - New value for the element’s `form` property.
    * @since — v1.24.1
    */
   set form(form) {
@@ -178,7 +187,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `form` attribute.
+   * @returns {string|null} - Current value of the `form` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get form() {
@@ -186,7 +196,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -195,7 +206,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -203,7 +215,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} required
+   * Updates the element’s `required` property.
+   * @param {boolean} required - New value for the element’s `required` property.
    * @since — v1.24.1
    */
   set required(required) {
@@ -213,7 +226,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `required` flag.
+   * @returns {boolean} - Current value of the `required` flag.
    * @since — v1.24.1
    */
   get required() {
@@ -221,7 +235,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {number} size
+   * Updates the element’s `sizeEl` property.
+   * @param {number} size - New value for the element’s `sizeEl` property.
    * @since — v1.24.1
    */
   set sizeEl(size) {
@@ -231,7 +246,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `size` attribute.
+   * @returns {number|null} - Current value of the `size` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get sizeEl() {
@@ -240,8 +256,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
 
   /**
    * Adds an option element.
-   * @param {{ value: string, label: string|Element|TinyHtml<any>, selected?: boolean, allowHtml?: boolean }} option
-   * @returns {this}
+   * @param {{ value: string, label: string|Element|TinyHtml<any>, selected?: boolean, allowHtml?: boolean }} option - Option used by `addOption`.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   addOption({ value, label, allowHtml = false, selected = false }) {
@@ -268,7 +284,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string}
+   * Reads the element’s `value` property.
+   * @returns {string} - Current value of the element’s `value` property.
    * @since — v1.24.1
    */
   get value() {
@@ -278,7 +295,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} val
+   * Updates the element’s `value` property.
+   * @param {string} val - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(val) {
@@ -289,7 +307,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string[]}
+   * Reads the element’s `values` property.
+   * @returns {string[]} - Current value of the element’s `values` property.
    * @since — v1.24.1
    */
   get values() {
@@ -299,7 +318,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string[]} vals
+   * Updates the element’s `values` property.
+   * @param {string[]} vals - New value for the element’s `values` property.
    * @since — v1.24.1
    */
   set values(vals) {
@@ -312,8 +332,8 @@ class TinyHtmlSelect extends TinyHtmlTemplate {
 
   /**
    * Internal: apply selection to options.
-   * @param {string|string[]} value
-   * @returns {this}
+   * @param {string|string[]} value - New value.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   setValue(value) {

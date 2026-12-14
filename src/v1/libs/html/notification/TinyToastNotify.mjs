@@ -70,6 +70,7 @@ class TinyToastNotify {
   }
 
   /**
+   * Creates a new `TinyToastNotify` instance.
    * @param {'top'|'bottom'} y - 'top' or 'bottom'
    * @param {'right'|'left'|'center'} x - 'right', 'left', or 'center'
    * @param {number} baseDuration - Base display time in ms
@@ -308,7 +309,7 @@ class TinyToastNotify {
    *   avatar?: string // Optional avatar image URL
    * }
    *
-   * @param {NotifyData} data
+   * @param {NotifyData} data - Data for `show`.
    * @since — v1.11.0
    */
   show(data) {
@@ -427,7 +428,7 @@ class TinyToastNotify {
    * This should be called when the notification system is no longer needed,
    * such as when unloading a page or switching views in a single-page app.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   destroy() {

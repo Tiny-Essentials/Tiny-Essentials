@@ -26,6 +26,7 @@ interface StorageBucket {
   /** Name of the bucket. */
   readonly name: string;
   /**
+   * Returns the directory.
    * @returns The root directory of the bucket.
    */
   getDirectory(): Promise<FileSystemDirectoryHandle>;
@@ -36,16 +37,19 @@ interface StorageBucket {
  */
 interface StorageBucketManager {
   /**
+   * Opens the requested resource.
    * @param name Name of the bucket.
    * @param options Bucket options.
    * @returns The opened bucket.
    */
   open(name: string, options?: StorageBucketOptions): Promise<StorageBucket>;
   /**
+   * Lists the available keys.
    * @returns The names of every bucket owned by the origin.
    */
   keys(): Promise<string[]>;
   /**
+   * Removes the named entry.
    * @param name Name of the bucket to delete.
    * @returns `true` when the bucket existed.
    */

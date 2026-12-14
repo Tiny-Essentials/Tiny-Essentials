@@ -101,7 +101,10 @@ import { toSegments } from './path.mjs';
  * @property {number} [mode] Bitmask of `constants.COPYFILE_*` flags.
  */
 
-/** @type {() => FSMetadata} */
+/**
+ * Creates the initial filesystem metadata.
+ * @type {() => FSMetadata} - Type of the `createDefaultMetadata` function.
+ */
 const createDefaultMetadata = () => ({
   mode: null,
   uid: null,
@@ -130,6 +133,7 @@ class TinyFSCore {
   #identity;
 
   /**
+   * Creates a new `TinyFSCore` instance.
    * @param {FSOptions} [options] Construction options.
    */
   constructor(options = {}) {
@@ -148,6 +152,7 @@ class TinyFSCore {
   }
 
   /**
+   * Reads the capabilities.
    * @returns {FSCapabilities} The capabilities advertised by the backend.
    * @since — v1.29.0
    */
@@ -163,6 +168,7 @@ class TinyFSCore {
   }
 
   /**
+   * Reads the working directory.
    * @returns {string} Working directory used to resolve relative paths.
    * @since — v1.29.0
    */
@@ -171,6 +177,7 @@ class TinyFSCore {
   }
 
   /**
+   * Reads the file creation mask.
    * @returns {number} Permission mask applied on creation.
    * @since — v1.29.0
    */
@@ -179,6 +186,7 @@ class TinyFSCore {
   }
 
   /**
+   * Reads the identity.
    * @returns {FSIdentity} Effective identity used by `access`.
    * @since — v1.29.0
    */
@@ -191,6 +199,7 @@ class TinyFSCore {
   /* ------------------------------------------------------------------ */
 
   /**
+   * Reads the contents of the file.
    * @protected
    * @param {string} targetPath Absolute path of the file.
    * @returns {Promise<Uint8Array>} The raw file contents.
@@ -201,6 +210,7 @@ class TinyFSCore {
   }
 
   /**
+   * Writes data to the file.
    * @protected
    * @param {string} targetPath Absolute path of the file.
    * @param {Uint8Array} bytes Payload to persist.
@@ -213,6 +223,7 @@ class TinyFSCore {
   }
 
   /**
+   * Lists the entries in the requested directory.
    * @protected
    * @param {string} targetPath Absolute path of the directory.
    * @returns {Promise<FSDirectoryEntry[]>} The directory entries.
@@ -223,6 +234,7 @@ class TinyFSCore {
   }
 
   /**
+   * Creates the requested directory.
    * @protected
    * @param {string} targetPath Absolute path of the directory.
    * @param {TMkdirOptions} options Creation options.
@@ -234,6 +246,7 @@ class TinyFSCore {
   }
 
   /**
+   * Removes the entry at the requested path.
    * @protected
    * @param {string} targetPath Absolute path of the entry.
    * @param {TRmOptions} options Removal options.
@@ -245,6 +258,7 @@ class TinyFSCore {
   }
 
   /**
+   * Retrieves metadata for the requested path.
    * @protected
    * @param {string} targetPath Absolute path of the entry.
    * @returns {Promise<FSStatDescriptor | undefined>} The raw descriptor, or `undefined`.
@@ -255,6 +269,7 @@ class TinyFSCore {
   }
 
   /**
+   * Moves an entry to its new path.
    * @protected
    * @param {string} oldPath Current absolute path.
    * @param {string} newPath Target absolute path.
@@ -266,6 +281,7 @@ class TinyFSCore {
   }
 
   /**
+   * Copies file contents to the destination.
    * @protected
    * @param {string} sourcePath Absolute path of the source file.
    * @param {string} destinationPath Absolute path of the destination file.
@@ -278,6 +294,7 @@ class TinyFSCore {
   }
 
   /**
+   * Loads the stored filesystem metadata.
    * @protected
    * @param {string} targetPath Absolute path of the entry.
    * @returns {Promise<FSMetadata>} The stored metadata.
@@ -288,6 +305,7 @@ class TinyFSCore {
   }
 
   /**
+   * Persists the updated filesystem metadata.
    * @protected
    * @param {string} targetPath Absolute path of the entry.
    * @param {FSMetadata} metadata Metadata to persist.
@@ -720,6 +738,7 @@ class TinyFSCore {
   }
 
   /**
+   * Reports that the backend cannot perform the requested operation.
    * @param {string} syscall Name of the unsupported operation.
    * @param {string} targetPath Path the operation was applied to.
    * @returns {Error} The error to throw.
@@ -735,6 +754,7 @@ class TinyFSCore {
   }
 
   /**
+   * Selects the permission bits for the current identity.
    * @param {number} uid Owner user id of the entry.
    * @param {number} gid Owner group id of the entry.
    * @returns {number} Bit shift applied to the permission triad.

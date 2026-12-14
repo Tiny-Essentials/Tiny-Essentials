@@ -431,8 +431,8 @@ class UltraRandomMsgGen {
 
   /**
    * Utility to validate arrays before setting.
-   * @param {any} value
-   * @param {string} field
+   * @param {any} value - Value to test.
+   * @param {string} field - Field used by `validateArray`.
    * @since — v1.21.9
    */
   static #validateArray(value, field) {
@@ -443,14 +443,16 @@ class UltraRandomMsgGen {
   }
 
   /**
-   * @returns {string[]}
+   * Reads the default words.
+   * @returns {string[]} - Current value of the default words.
    * @since — v1.21.9
    */
   static get defaultWords() {
     return [...this.#defaultWords];
   }
   /**
-   * @param {string[]} value
+   * Updates the default words.
+   * @param {string[]} value - New value for the default words.
    * @since — v1.21.9
    */
   static set defaultWords(value) {
@@ -459,14 +461,16 @@ class UltraRandomMsgGen {
   }
 
   /**
-   * @returns {string[]}
+   * Reads the default emojis.
+   * @returns {string[]} - Current value of the default emojis.
    * @since — v1.21.9
    */
   static get defaultEmojis() {
     return [...this.#defaultEmojis];
   }
   /**
-   * @param {string[]} value
+   * Updates the default emojis.
+   * @param {string[]} value - New value for the default emojis.
    * @since — v1.21.9
    */
   static set defaultEmojis(value) {
@@ -475,14 +479,16 @@ class UltraRandomMsgGen {
   }
 
   /**
-   * @returns {string[]}
+   * Reads the default nouns.
+   * @returns {string[]} - Current value of the default nouns.
    * @since — v1.21.9
    */
   static get defaultNouns() {
     return [...this.#defaultNouns];
   }
   /**
-   * @param {string[]} value
+   * Updates the default nouns.
+   * @param {string[]} value - New value for the default nouns.
    * @since — v1.21.9
    */
   static set defaultNouns(value) {
@@ -491,14 +497,16 @@ class UltraRandomMsgGen {
   }
 
   /**
-   * @returns {string[]}
+   * Reads the default verbs.
+   * @returns {string[]} - Current value of the default verbs.
    * @since — v1.21.9
    */
   static get defaultVerbs() {
     return [...this.#defaultVerbs];
   }
   /**
-   * @param {string[]} value
+   * Updates the default verbs.
+   * @param {string[]} value - New value for the default verbs.
    * @since — v1.21.9
    */
   static set defaultVerbs(value) {
@@ -507,14 +515,16 @@ class UltraRandomMsgGen {
   }
 
   /**
-   * @returns {string[]}
+   * Reads the default adjectives.
+   * @returns {string[]} - Current value of the default adjectives.
    * @since — v1.21.9
    */
   static get defaultAdjectives() {
     return [...this.#defaultAdjectives];
   }
   /**
-   * @param {string[]} value
+   * Updates the default adjectives.
+   * @param {string[]} value - New value for the default adjectives.
    * @since — v1.21.9
    */
   static set defaultAdjectives(value) {
@@ -523,14 +533,16 @@ class UltraRandomMsgGen {
   }
 
   /**
-   * @returns {string[]}
+   * Reads the default templates.
+   * @returns {string[]} - Current value of the default templates.
    * @since — v1.21.9
    */
   static get defaultTemplates() {
     return [...this.#defaultTemplates];
   }
   /**
-   * @param {string[]} value
+   * Updates the default templates.
+   * @param {string[]} value - New value for the default templates.
    * @since — v1.21.9
    */
   static set defaultTemplates(value) {
@@ -582,6 +594,7 @@ class UltraRandomMsgGen {
   };
 
   /**
+   * Reads the config.
    * @since — v1.28.1
    */
   get config() {
@@ -592,6 +605,7 @@ class UltraRandomMsgGen {
   #symbols = '!@#$%^&*()-_=+[]{}|;:,.<>?/\\~'.split('');
 
   /**
+   * Reads the symbols.
    * @since — v1.28.1
    */
   get symbols() {
@@ -1185,7 +1199,7 @@ class UltraRandomMsgGen {
    * Once destroyed, the instance cannot be used to generate new messages.
    *
    * @throws {Error} If the instance has already been destroyed.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.1
    */
   destroy() {

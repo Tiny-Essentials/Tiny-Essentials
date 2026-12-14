@@ -22,6 +22,7 @@ class TinyTextDiffer {
   #destroyed = false;
 
   /**
+   * Reads the destroyed.
    * @since — v1.28.1
    */
   get destroyed() {
@@ -30,7 +31,7 @@ class TinyTextDiffer {
 
   /**
    * Retrieves a shallow copy of the current history array.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the history.
    * @since — v1.25.1
    */
   get history() {
@@ -40,7 +41,7 @@ class TinyTextDiffer {
 
   /**
    * Overwrites the current history array, ensuring all elements are valid strings.
-   * @param {string[]} history
+   * @param {string[]} history - New value for the history.
    * @since — v1.25.1
    */
   set history(history) {
@@ -57,7 +58,7 @@ class TinyTextDiffer {
 
   /**
    * Gets the total number of versions currently stored in the history.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.25.1
    */
   get size() {
@@ -67,16 +68,17 @@ class TinyTextDiffer {
 
   /**
    * Initializes a new instance of TinyTextDiffer.
-   * @param {string[]} [history=[]]
+   * @param {string[]} [history=[]] - History used by `TinyTextDiffer`.
    */
   constructor(history = []) {
     this.history = history;
   }
 
   /**
-   * @param {any} index
-   * @throws {TypeError}
-   * @returns {void}
+   * Rejects nonnumeric text indices.
+   * @param {any} index - Index for `checkIndex`.
+   * @throws {TypeError} - If the index is not a number.
+   * @returns {void} - No return value.
    * @since — v1.25.1
    */
   #checkIndex(index) {
@@ -86,9 +88,10 @@ class TinyTextDiffer {
   }
 
   /**
-   * @param {any} text
-   * @throws {TypeError}
-   * @returns {void}
+   * Rejects nonstring text values.
+   * @param {any} text - Text for `checkText`.
+   * @throws {TypeError} - If the text is not a string.
+   * @returns {void} - No return value.
    * @since — v1.25.1
    */
   #checkText(text) {
@@ -99,8 +102,8 @@ class TinyTextDiffer {
 
   /**
    * Retrieves the text string at the specified index.
-   * @param {number} index
-   * @returns {string}
+   * @param {number} index - Index for `get`.
+   * @returns {string} - Value associated with the requested entry.
    * @since — v1.25.1
    */
   get(index) {
@@ -114,8 +117,8 @@ class TinyTextDiffer {
 
   /**
    * Checks if a text string exists at the specified index.
-   * @param {number} index
-   * @returns {boolean}
+   * @param {number} index - Index for `has`.
+   * @returns {boolean} - Whether a text string exists at the specified index.
    * @since — v1.25.1
    */
   has(index) {
@@ -126,8 +129,8 @@ class TinyTextDiffer {
 
   /**
    * Appends a new text string to the end of the history.
-   * @param {string} text
-   * @returns {void}
+   * @param {string} text - Text for `add`.
+   * @returns {void} - No return value.
    * @since — v1.25.1
    */
   add(text) {
@@ -138,7 +141,7 @@ class TinyTextDiffer {
 
   /**
    * Removes and returns the last text string from the history.
-   * @returns {string | undefined}
+   * @returns {string | undefined} - Removed value or `undefined` if absent.
    * @since — v1.25.1
    */
   remove() {
@@ -148,9 +151,9 @@ class TinyTextDiffer {
 
   /**
    * Inserts a text string at the specified index position.
-   * @param {number} index
-   * @param {string} text
-   * @returns {void}
+   * @param {number} index - Index for `addAt`.
+   * @param {string} text - Text for `addAt`.
+   * @returns {void} - No return value.
    * @since — v1.25.1
    */
   addAt(index, text) {
@@ -162,8 +165,8 @@ class TinyTextDiffer {
 
   /**
    * Removes the text string at the specified index position.
-   * @param {number} index
-   * @returns {boolean}
+   * @param {number} index - Index for `removeAt`.
+   * @returns {boolean} - Whether an entry was removed at the requested index.
    * @since — v1.25.1
    */
   removeAt(index) {
@@ -177,7 +180,7 @@ class TinyTextDiffer {
 
   /**
    * Empties the entire history.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.25.1
    */
   clear() {
@@ -227,9 +230,9 @@ class TinyTextDiffer {
   /**
    * Computes the Longest Common Subsequence (LCS) to generate the diff result.
    * @private
-   * @param {string} str1
-   * @param {string} str2
-   * @returns {DiffResult[]}
+   * @param {string} str1 - Str1 used by `_computeDiff`.
+   * @param {string} str2 - Str2 used by `_computeDiff`.
+   * @returns {DiffResult[]} - The Longest Common Subsequence (LCS) to generate the diff result.
    * @since — v1.25.1
    */
   _computeDiff(str1, str2) {
@@ -293,7 +296,7 @@ class TinyTextDiffer {
 
   /**
    * Cleans up internal references and marks the instance as destroyed to prevent memory leaks.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.25.1
    */
   destroy() {

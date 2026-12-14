@@ -34,6 +34,7 @@ const MAX_TTL_SECONDS = 2419200;
 class TinyPushPayload {
   static #PUSH_TYPE = PUSH_TYPE;
   /**
+   * Reads the push type.
    * @since — v1.29.0
    */
   static get PUSH_TYPE() {

@@ -176,6 +176,7 @@ class TinyMediaCache {
   }
 
   /**
+   * Creates a new `TinyMediaCache` instance.
    * @param {MediaCacheOptions} [options] - The cache configuration.
    * @throws {TypeError} If `options` is not a plain object.
    * @throws {RangeError} If `maxItems` is not a positive number.
@@ -243,7 +244,7 @@ class TinyMediaCache {
 
   /**
    * Every live cache instance.
-   * @returns {TinyMediaCache[]}
+   * @returns {TinyMediaCache[]} - Current value of the instances.
    * @since — v1.29.1
    */
   static get instances() {
@@ -252,7 +253,7 @@ class TinyMediaCache {
 
   /**
    * The number of blobs held by the shared registry.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.29.1
    */
   static get size() {
@@ -261,7 +262,7 @@ class TinyMediaCache {
 
   /**
    * The total number of bytes held by the shared registry.
-   * @returns {number}
+   * @returns {number} - Current value of the bytes.
    * @since — v1.29.1
    */
   static get bytes() {
@@ -276,7 +277,7 @@ class TinyMediaCache {
    * Checks the shared registry without touching any instance.
    * @param {string} url - The media URL.
    * @param {boolean} [ignoreSearch] - Whether the query string is ignored.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the requested entry exists.
    * @since — v1.29.1
    */
   static has(url, ignoreSearch = false) {
@@ -285,7 +286,7 @@ class TinyMediaCache {
 
   /**
    * Revokes every object URL in the shared registry.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   static clear() {
@@ -297,7 +298,7 @@ class TinyMediaCache {
 
   /**
    * Destroys every live cache instance.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   static destroyAll() {
@@ -325,6 +326,7 @@ class TinyMediaCache {
   }
 
   /**
+   * Reads the bytes.
    * @returns {number} The total size in bytes held by this cache.
    * @since — v1.29.1
    */
@@ -439,7 +441,7 @@ class TinyMediaCache {
   /**
    * Reads an entry without changing its reference count.
    * @param {string} url - The media URL.
-   * @returns {MediaCacheEntry|null}
+   * @returns {MediaCacheEntry|null} - Cached entry or `null` on a miss.
    * @since — v1.29.1
    */
   get(url) {
@@ -576,7 +578,7 @@ class TinyMediaCache {
    * Registers a child entry under the entry that owns it.
    * @param {string} parent - The normalized key of the owner.
    * @param {string} child - The normalized key of the child.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `parent` or `child` is not a string.
    * @since — v1.29.2
    */
@@ -661,7 +663,7 @@ class TinyMediaCache {
 
   /**
    * Removes every entry, regardless of its reference count.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   clear() {
@@ -675,7 +677,7 @@ class TinyMediaCache {
 
   /**
    * Detaches this instance from the shared registry.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   destroy() {
@@ -694,7 +696,7 @@ class TinyMediaCache {
   /**
    * Evicts the least recently used entries until both the quantity limit
    * and the byte limit are respected.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   #enforceLimit() {
@@ -745,7 +747,7 @@ class TinyMediaCache {
 
   /**
    * Ensures the cache has not been destroyed before performing an operation.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {Error} If the cache was destroyed.
    * @since — v1.29.1
    */
@@ -812,7 +814,7 @@ class TinyMediaCache {
   /**
    * Releases a reference in the shared registry and revokes the object URL when unused.
    * @param {string} key - The normalized cache key.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `key` is not a string.
    * @since — v1.29.1
    */

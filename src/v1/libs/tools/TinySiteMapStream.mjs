@@ -27,6 +27,7 @@ class TinySiteMapStream extends Transform {
   #instance;
 
   /**
+   * Creates a new `TinySiteMapStream` instance.
    * @param {TinySiteMap} instance - An instance of TinySiteMap to inherit configuration.
    * @param {TinySiteMapStreamOptions} [options] - Stream-specific options.
    */
@@ -42,9 +43,9 @@ class TinySiteMapStream extends Transform {
 
   /**
    * Processes a sitemap entry, validates its content, and pushes the resulting XML fragment to the stream.
-   * @param {SitemapEntry | SitemapIndexEntry} entry
-   * @param {string} encoding
-   * @param {import('node:stream').TransformCallback} callback
+   * @param {SitemapEntry | SitemapIndexEntry} entry - Entry for `_transform`.
+   * @param {string} encoding - Character encoding for the file contents.
+   * @param {import('node:stream').TransformCallback} callback - Callback for `_transform`.
    * @since — v1.29.0
    */
   _transform(entry, encoding, callback) {
@@ -98,7 +99,7 @@ class TinySiteMapStream extends Transform {
 
   /**
    * Finalizes the stream by ensuring the XML footer is appended.
-   * @param {import('node:stream').TransformCallback} cb
+   * @param {import('node:stream').TransformCallback} cb - Cb used by `_flush`.
    * @since — v1.29.0
    */
   _flush(cb) {

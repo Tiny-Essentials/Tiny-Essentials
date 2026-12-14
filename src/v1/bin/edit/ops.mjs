@@ -32,8 +32,9 @@ import {
  */
 export class EditError extends Error {
   /**
-   * @param {string} message
-   * @param {string} [code]
+   * Creates a new `EditError` instance.
+   * @param {string} message - Message for `EditError`.
+   * @param {string} [code] - Code used by `EditError`.
    */
   constructor(message, code = 'EEDIT') {
     super(message);
@@ -45,9 +46,9 @@ export class EditError extends Error {
 /**
  * Builds the `RegExp` described by a `--pattern`/`--flags` pair.
  *
- * @param {string} pattern
- * @param {{ flags?: string, literal?: boolean, global?: boolean }} [options]
- * @returns {RegExp}
+ * @param {string} pattern - Pattern for `buildRegExp`.
+ * @param {{ flags?: string, literal?: boolean, global?: boolean }} [options] - Configuration for `buildRegExp`.
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.30.8
  */
 export function buildRegExp(pattern, options = {}) {
@@ -70,9 +71,9 @@ export function buildRegExp(pattern, options = {}) {
 /**
  * Counts the matches of a global regular expression without consuming it.
  *
- * @param {string} source
- * @param {RegExp} regexp
- * @returns {number}
+ * @param {string} source - Source text to inspect.
+ * @param {RegExp} regexp - Regexp used by `countMatches`.
+ * @returns {number} - Number of matches found.
  * @since — v1.30.8
  */
 export function countMatches(source, regexp) {
@@ -91,11 +92,11 @@ export function countMatches(source, regexp) {
 /**
  * Replaces every match of `pattern` with `replacement`.
  *
- * @param {string} source
- * @param {string} pattern
- * @param {string} replacement
- * @param {{ flags?: string, literal?: boolean, count?: number, expect?: number }} [options]
- * @returns {{ source: string, replacements: number }}
+ * @param {string} source - Source text to inspect.
+ * @param {string} pattern - Pattern for `replace`.
+ * @param {string} replacement - Replacement used by `replace`.
+ * @param {{ flags?: string, literal?: boolean, count?: number, expect?: number }} [options] - Configuration for `replace`.
+ * @returns {{ source: string, replacements: number }} - Content after substitution.
  * @since — v1.30.8
  */
 export function replace(source, pattern, replacement, options = {}) {
@@ -124,9 +125,9 @@ export function replace(source, pattern, replacement, options = {}) {
 /**
  * Expands `$1`, `$&` and `$$` in a replacement string.
  *
- * @param {string} replacement
+ * @param {string} replacement - Replacement used by `expandReplacement`.
  * @param {unknown[]} args Match, groups..., offset, input, groups?
- * @returns {string}
+ * @returns {string} - Replacement text with capture references resolved.
  */
 function expandReplacement(replacement, args) {
   const match = args[0];
@@ -150,8 +151,8 @@ function expandReplacement(replacement, args) {
  * Splits replacement/inserted content into lines, normalizing CRLF and ignoring
  * a single trailing newline so `--content-from` snippets do not add a blank line.
  *
- * @param {string} content
- * @returns {string[]}
+ * @param {string} content - Content used by `splitContentLines`.
+ * @returns {string[]} - Individual lines of content.
  */
 function splitContentLines(content) {
   if (content === '') return [];
@@ -163,9 +164,9 @@ function splitContentLines(content) {
 /**
  * Inserts `content` before or after the given 1-based line.
  *
- * @param {string} source
- * @param {{ line: number, content: string, position?: 'before'|'after' }} options
- * @returns {{ source: string, line: number }}
+ * @param {string} source - Source text to inspect.
+ * @param {{ line: number, content: string, position?: 'before'|'after' }} options - Configuration for `insert`.
+ * @returns {{ source: string, line: number }} - Updated source and insertion line.
  * @since — v1.30.8
  */
 export function insert(source, options) {
@@ -207,9 +208,9 @@ export function insert(source, options) {
 /**
  * Removes one or more 1-based lines.
  *
- * @param {string} source
- * @param {{ lines: number[] }} options
- * @returns {{ source: string, removed: number }}
+ * @param {string} source - Source text to inspect.
+ * @param {{ lines: number[] }} options - Configuration for `removeLines`.
+ * @returns {{ source: string, removed: number }} - Content without the selected lines.
  * @since — v1.30.8
  */
 export function removeLines(source, options) {
@@ -227,9 +228,9 @@ export function removeLines(source, options) {
 /**
  * Replaces a block of lines with new content.
  *
- * @param {string} source
- * @param {{ range: string, content: string }} options
- * @returns {{ source: string, from: number, to: number }}
+ * @param {string} source - Source text to inspect.
+ * @param {{ range: string, content: string }} options - Configuration for `replaceBlock`.
+ * @returns {{ source: string, from: number, to: number }} - Source with the selected block replaced.
  * @since — v1.30.8
  */
 export function replaceBlock(source, options) {
@@ -258,9 +259,9 @@ export function replaceBlock(source, options) {
 /**
  * Removes every line that matches `pattern`.
  *
- * @param {string} source
- * @param {{ pattern: string, flags?: string, literal?: boolean, invert?: boolean }} options
- * @returns {{ source: string, removed: number }}
+ * @param {string} source - Source text to inspect.
+ * @param {{ pattern: string, flags?: string, literal?: boolean, invert?: boolean }} options - Configuration for `removeMatchingLines`.
+ * @returns {{ source: string, removed: number }} - Content without lines matching the pattern.
  * @since — v1.30.8
  */
 export function removeMatchingLines(source, options) {
@@ -284,9 +285,9 @@ export function removeMatchingLines(source, options) {
  * Every operation is a plain object with an `op` discriminator, so the exact
  * same list can come from `--op` on the command line or from a JSON file.
  *
- * @param {string} source
- * @param {Array<Record<string, any>>} operations
- * @returns {{ source: string, applied: number }}
+ * @param {string} source - Source text to inspect.
+ * @param {Array<Record<string, any>>} operations - Operations used by `applyOperations`.
+ * @returns {{ source: string, applied: number }} - Content after applying the operations in order.
  * @since — v1.30.8
  */
 export function applyOperations(source, operations) {
@@ -304,9 +305,9 @@ export function applyOperations(source, operations) {
 /**
  * Applies a single operation.
  *
- * @param {string} source
- * @param {Record<string, any>} operation
- * @returns {string}
+ * @param {string} source - Source text to inspect.
+ * @param {Record<string, any>} operation - Operation used by `applyOperation`.
+ * @returns {string} - Content after the selected operation.
  * @since — v1.30.8
  */
 export function applyOperation(source, operation) {

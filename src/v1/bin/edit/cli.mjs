@@ -151,8 +151,8 @@ const KNOWN_FLAGS = new Set([
 /**
  * Entry point. Returns the process exit code.
  *
- * @param {string[]} argv
- * @returns {number}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {number} - Command exit status.
  * @since — v1.30.8
  */
 export function run(argv) {
@@ -196,8 +196,8 @@ export function run(argv) {
 /**
  * Maps the short aliases to their canonical command.
  *
- * @param {string} command
- * @returns {string}
+ * @param {string} command - Command to execute.
+ * @returns {string} - Canonical command name for the supplied alias.
  */
 function alias(command) {
   const aliases = {
@@ -215,9 +215,9 @@ function alias(command) {
 /**
  * Dispatches a command to its implementation.
  *
- * @param {string} command
- * @param {any} context
- * @returns {number}
+ * @param {string} command - Command to execute.
+ * @param {any} context - Context for `dispatch`.
+ * @returns {number} - Exit status for the command.
  */
 function dispatch(command, context) {
   switch (command) {
@@ -282,8 +282,8 @@ function dispatch(command, context) {
  * The root is resolved once per call: `--root` wins, then the git root, then
  * the current folder. `--no-sandbox` returns a no-op guard.
  *
- * @param {any} context
- * @returns {(target: string) => string}
+ * @param {any} context - Context for `guard`.
+ * @returns {(target: string) => string} - The sandbox guard for the current command.
  */
 function guard(context, file) {
   const config = configFor(context, file);
@@ -309,9 +309,9 @@ function guard(context, file) {
  * package its own settings. The result is cached per folder, because a single
  * command may touch files that live in different packages.
  *
- * @param {any} context
+ * @param {any} context - Context for `configFor`.
  * @param {string} [file] File being edited, when there is one.
- * @returns {any}
+ * @returns {any} - The parsed `.tiny-edit.json`, cached on the context.
  */
 function configFor(context, file) {
   const from = file ? dirname(resolve(file)) : process.cwd();
@@ -329,9 +329,9 @@ function configFor(context, file) {
 /**
  * Folder the config was read from, used to resolve a relative `sandbox.root`.
  *
- * @param {any} context
+ * @param {any} context - Context for `configDir`.
  * @param {string} [file] File being edited, when there is one.
- * @returns {string}
+ * @returns {string} - Configuration directory path.
  */
 function configDir(context, file) {
   const from = file ? dirname(resolve(file)) : process.cwd();
@@ -343,8 +343,8 @@ function configDir(context, file) {
 /**
  * Reads the file informed as the first positional argument.
  *
- * @param {any} context
- * @returns {{ file: string, source: string }}
+ * @param {any} context - Context for `readTarget`.
+ * @returns {{ file: string, source: string }} - The file informed as the first positional argument.
  */
 function readTarget(context) {
   const file = context.args.positional[0];
@@ -356,8 +356,8 @@ function readTarget(context) {
 /**
  * Reads the new content from `--content`, `--content-file` or stdin.
  *
- * @param {any} context
- * @returns {string}
+ * @param {any} context - Context for `readContent`.
+ * @returns {string} - The new content from `--content`, `--content-file` or stdin.
  */
 function readContent(context) {
   const inline = value(context.args, '--content');
@@ -386,8 +386,8 @@ function readContent(context) {
 /**
  * Turns the two character sequence `\n` into a real newline.
  *
- * @param {string} value
- * @returns {string}
+ * @param {string} value - Escaped text to decode.
+ * @returns {string} - Decoded text.
  */
 function unescape(value) {
   return value.replace(/\\(\\|n|t|r)/g, (_match, seq) => {
@@ -404,8 +404,8 @@ function unescape(value) {
  * `--count 0` used to mean "replace nothing" and then fail with a confusing
  * "pattern not found", so an invalid value is rejected up front.
  *
- * @param {string | undefined} value
- * @returns {number | undefined}
+ * @param {string | undefined} value - Count supplied on the command line.
+ * @returns {number | undefined} - Validated count.
  */
 function parseCount(value) {
   if (value === undefined) return undefined;
@@ -421,8 +421,8 @@ function parseCount(value) {
 /**
  * Parses `--expect` into a non-negative integer, or `undefined` when absent.
  *
- * @param {string | undefined} raw
- * @returns {number | undefined}
+ * @param {string | undefined} raw - Raw used by `parseExpect`.
+ * @returns {number | undefined} - Expected match count.
  */
 function parseExpect(raw) {
   if (raw === undefined) return undefined;
@@ -445,9 +445,9 @@ function parseExpect(raw) {
  * hunk with `NaN` indexes, printing a bogus `-e/+e` hunk for a file that did
  * not change. An invalid value is a usage error instead.
  *
- * @param {string | undefined} value
- * @param {number} fallback
- * @returns {number}
+ * @param {string | undefined} value - Requested number of context lines.
+ * @param {number} fallback - Fallback used by `parseContext`.
+ * @returns {number} - Number of context lines.
  */
 function parseContext(value, fallback) {
   if (value === undefined) return fallback;
@@ -463,9 +463,9 @@ function parseContext(value, fallback) {
 /**
  * Applies the post-processing options shared by every write.
  *
- * @param {string} source
- * @param {any} context
- * @returns {string}
+ * @param {string} source - Source text to inspect.
+ * @param {any} context - Context for `postProcess`.
+ * @returns {string} - Content after applying the shared write options.
  */
 function postProcess(source, context) {
   let output = source;
@@ -488,12 +488,12 @@ function postProcess(source, context) {
 /**
  * Writes the result, honouring `--dry-run`, `--check`, `--diff` and `--backup`.
  *
- * @param {any} context
- * @param {string} file
- * @param {string} before
- * @param {string} after
- * @param {string} summary
- * @returns {number}
+ * @param {any} context - Context for `commit`.
+ * @param {string} file - File path for `commit`.
+ * @param {string} before - Before used by `commit`.
+ * @param {string} after - After used by `commit`.
+ * @param {string} summary - Summary used by `commit`.
+ * @returns {number} - Exit status for the command.
  */
 function commit(context, file, before, after, summary, options = {}) {
   guard(context, file)(file);
@@ -580,8 +580,8 @@ function commit(context, file, before, after, summary, options = {}) {
  * a bare `--backup` lands in the flag set. Both mean "keep a copy"; only the
  * first one carries a suffix.
  *
- * @param {any} context
- * @returns {boolean | string}
+ * @param {any} context - Context for `backupOption`.
+ * @returns {boolean | string} - `--backup[=suffix]` into the value `writeFileAtomic` expects.
  */
 function backupOption(context) {
   const inline = value(context.args, '--backup');
@@ -597,11 +597,11 @@ function backupOption(context) {
  * otherwise valid edit fail, so a failure is reported on stderr and the edit is
  * kept.
  *
- * @param {any} context
- * @param {string} file
- * @param {string} before
- * @param {string} after
- * @param {string} summary
+ * @param {any} context - Context for `recordHistory`.
+ * @param {string} file - File path for `recordHistory`.
+ * @param {string} before - Before used by `recordHistory`.
+ * @param {string} after - After used by `recordHistory`.
+ * @param {string} summary - Summary used by `recordHistory`.
  * @returns {string | null} Path of the entry that was written, if any.
  */
 function recordHistory(context, file, before, after, summary) {
@@ -636,8 +636,8 @@ function recordHistory(context, file, before, after, summary) {
 /**
  * `history <dir>` — lists, shows or diffs the recorded edits.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `historyCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function historyCommand(context) {
   const dir = resolveHistoryDir(
@@ -714,8 +714,8 @@ function historyCommand(context) {
  * `.tiny-edit.json` next to the file. `--no-validate` skips it entirely, which
  * is what a caller that already validated the whole tree wants.
  *
- * @param {any} context
- * @param {string} file
+ * @param {any} context - Context for `validate`.
+ * @param {string} file - File path for `validate`.
  * @returns {string | null} The failure message, or `null` when the file is valid.
  */
 function validate(context, file) {
@@ -743,8 +743,8 @@ function validate(context, file) {
 /**
  * `view <file>` — prints the file with line numbers.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `viewCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function viewCommand(context) {
   const { file, source } = readTarget(context);
@@ -770,8 +770,8 @@ function viewCommand(context) {
 /**
  * `read <file>` — prints the raw content.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `readCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function readCommand(context) {
   const { source } = readTarget(context);
@@ -793,8 +793,8 @@ function readCommand(context) {
 /**
  * `info <file>` — prints statistics about the file.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `infoCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function infoCommand(context) {
   const { file, source } = readTarget(context);
@@ -832,8 +832,8 @@ function infoCommand(context) {
 /**
  * `diff <file> [other]` — prints a unified diff.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `diffCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function diffCommand(context) {
   const [first, second] = context.args.positional;
@@ -859,8 +859,8 @@ function diffCommand(context) {
 /**
  * `hash <file...>` — prints the checksum of every file.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `hashCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function hashCommand(context) {
   const algorithm = value(context.args, '--algorithm') ?? 'sha256';
@@ -896,9 +896,9 @@ function hashCommand(context) {
 /**
  * Reads an existing file using `--encoding`, or returns `''` when missing.
  *
- * @param {string} file
- * @param {string | undefined} encoding
- * @returns {string}
+ * @param {string} file - File path for `readExisting`.
+ * @param {string | undefined} encoding - Character encoding for the file contents.
+ * @returns {string} - Decoded file contents or `''` when missing.
  */
 function readExisting(file, encoding) {
   const absolute = resolve(file);
@@ -909,8 +909,8 @@ function readExisting(file, encoding) {
 /**
  * `write <file>` — writes the file, creating it when needed.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `writeCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function writeCommand(context) {
   const file = context.args.positional[0];
@@ -932,8 +932,8 @@ function writeCommand(context) {
 /**
  * `create <file>` — creates a new file, refusing to overwrite.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `createCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function createCommand(context) {
   const file = context.args.positional[0];
@@ -955,8 +955,8 @@ function createCommand(context) {
 /**
  * `append <file>` — appends to a file, creating it if needed.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `appendCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function appendCommand(context) {
   const file = context.args.positional[0];
@@ -972,8 +972,8 @@ function appendCommand(context) {
 /**
  * `prepend <file>` — inserts content at the top of a file.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `prependCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function prependCommand(context) {
   const file = context.args.positional[0];
@@ -989,8 +989,8 @@ function prependCommand(context) {
 /**
  * `replace <file> --pattern <p> --replacement <r>`
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `replaceCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function replaceCommand(context) {
   const { file, source } = readTarget(context);
@@ -1029,8 +1029,8 @@ function replaceCommand(context) {
 /**
  * `insert <file> --line <n> --content <text>`
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `insertCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function insertCommand(context) {
   const { file, source } = readTarget(context);
@@ -1049,8 +1049,8 @@ function insertCommand(context) {
 /**
  * `delete <file> (--lines 1,2 | --range 1:5 | --matching <re>)`
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `deleteCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function deleteCommand(context) {
   const { file, source } = readTarget(context);
@@ -1076,8 +1076,8 @@ function deleteCommand(context) {
 /**
  * `replace-block <file> --range 1:5 --content <text>`
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `replaceBlockCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function replaceBlockCommand(context) {
   const { file, source } = readTarget(context);
@@ -1092,8 +1092,8 @@ function replaceBlockCommand(context) {
 /**
  * `patch <file> --patch <file.diff>` — applies a unified diff.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `patchCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function patchCommand(context) {
   const { file, source } = readTarget(context);
@@ -1110,8 +1110,8 @@ function patchCommand(context) {
 /**
  * `transform <file> --op <name>` — applies named transforms.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `transformCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function transformCommand(context) {
   const { file, source } = readTarget(context);
@@ -1133,8 +1133,8 @@ function transformCommand(context) {
 /**
  * `apply <file> --ops <file.json>` — applies a JSON list of operations.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `applyCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function applyCommand(context) {
   const { file, source } = readTarget(context);
@@ -1156,8 +1156,8 @@ function applyCommand(context) {
  * file is read and every edit is applied in memory first; the disk is only
  * touched once the whole plan succeeded, which is what makes it atomic.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `bulkCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function bulkCommand(context) {
   const planFile = context.args.positional[0] ?? value(context.args, '--plan');
@@ -1266,8 +1266,8 @@ function bulkCommand(context) {
 /**
  * `search <path...> --pattern <p>` — grep like search.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `searchCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function searchCommand(context) {
   const pattern =
@@ -1360,8 +1360,8 @@ function searchCommand(context) {
 /**
  * `replace-all <path...> --pattern <p> --replacement <r>`
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `replaceAllCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function replaceAllCommand(context) {
   // `replace-many <pattern> <replacement> <files...>` is the positional form of
@@ -1477,8 +1477,8 @@ function replaceAllCommand(context) {
 /**
  * `copy <source...> <target>` — copies files, creating the folders.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `copyCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function copyCommand(context) {
   const [source, target] = context.args.positional;
@@ -1513,8 +1513,8 @@ function copyCommand(context) {
 /**
  * `move <source> <target>` — moves a file, creating the folders.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `moveCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function moveCommand(context) {
   const [source, target] = context.args.positional;
@@ -1559,8 +1559,8 @@ function moveCommand(context) {
 /**
  * `true` when the path exists on disk, including broken symlinks.
  *
- * @param {string} target
- * @returns {boolean}
+ * @param {string} target - Target for `pathExists`.
+ * @returns {boolean} - `true` when the path exists on disk, including broken symlinks.
  */
 function pathExists(target) {
   try {
@@ -1574,8 +1574,8 @@ function pathExists(target) {
 /**
  * `remove <path...>` — removes files and folders.
  *
- * @param {any} context
- * @returns {number}
+ * @param {any} context - Context for `removeCommand`.
+ * @returns {number} - Exit status for the command.
  */
 function removeCommand(context) {
   const targets = context.args.positional.filter((entry) => !entry.startsWith('-'));
@@ -1620,9 +1620,9 @@ function removeCommand(context) {
 /**
  * Expands `--lines`/`--range` into a sorted list of 1-based lines.
  *
- * @param {any} context
- * @param {string} source
- * @returns {number[]}
+ * @param {any} context - Context for `collectLines`.
+ * @param {string} source - Source text to inspect.
+ * @returns {number[]} - Line numbers matching the selection.
  */
 function collectLines(context, source) {
   const total = splitLines(source).length;
@@ -1669,8 +1669,8 @@ function collectLines(context, source) {
 /**
  * Resolves the files matched by the positional globs.
  *
- * @param {any} context
- * @returns {string[]}
+ * @param {any} context - Context for `collectFiles`.
+ * @returns {string[]} - Paths of the discovered files.
  */
 function collectFiles(context) {
   const patterns = context.args.positional.filter((entry) => !entry.startsWith('-'));
@@ -1724,8 +1724,8 @@ function collectFiles(context) {
  * `--no-ignore` disables the file entirely, `--ignore-file` points at a custom
  * one, and without either the closest `.gitignore` is used.
  *
- * @param {any} context
- * @returns {(path: string, isDirectory?: boolean) => boolean}
+ * @param {any} context - Context for `resolveIgnore`.
+ * @returns {(path: string, isDirectory?: boolean) => boolean} - Resolved exclusion rules.
  */
 function resolveIgnore(context) {
   if (has(context.args, '--no-ignore')) return () => false;
@@ -1743,9 +1743,9 @@ function resolveIgnore(context) {
 /**
  * Recursively lists the files of a folder, skipping `node_modules` and friends.
  *
- * @param {string} dir
- * @param {string[]} [out]
- * @returns {string[]}
+ * @param {string} dir - Directory to inspect.
+ * @param {string[]} [out] - Out used by `walk`.
+ * @returns {string[]} - Paths collected during traversal.
  */
 function walk(
   dir,
@@ -1777,9 +1777,9 @@ function walk(
 /**
  * Resolves the bounds of a `--range` value against the file size.
  *
- * @param {string} range
- * @param {number} total
- * @returns {[number, number]}
+ * @param {string} range - Range used by `rangeBounds`.
+ * @param {number} total - Total used by `rangeBounds`.
+ * @returns {[number, number]} - Lower and upper limits of the range.
  */
 function rangeBounds(range, total) {
   const parsed = parseRange(range);
@@ -1791,7 +1791,7 @@ function rangeBounds(range, total) {
 /**
  * Prints the help message.
  *
- * @returns {void}
+ * @returns {void} - No return value.
  */
 function printHelp() {
   console.log(`tiny-edit ${VERSION} — the file editing tool of the tiny-essentials tool belt.

@@ -122,6 +122,7 @@ class TinyRouter extends TinyDebugger {
   #isDestroyed = false;
 
   /**
+   * Creates a new `TinyRouter` instance.
    * @param {RouterOptions} [options={}] - Configuration options for the router.
    * @throws {TypeError} If options is not an object or if the logger lacks required methods.
    */
@@ -170,6 +171,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Reports whether the instance is destroyed.
    * @returns {boolean} Returns whether the router instance has been destroyed.
    * @since — v1.29.0
    */
@@ -178,6 +180,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Reads the history index.
    * @returns {number} Returns the current position in history.
    * @since — v1.29.0
    */
@@ -187,6 +190,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Reads the history limit.
    * @returns {number} Returns the maximum number of history entries allowed.
    * @since — v1.29.0
    */
@@ -196,6 +200,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Reads the detect history change.
    * @returns {boolean} Returns whether the router detects changes in history navigation.
    * @since — v1.29.0
    */
@@ -205,6 +210,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Updates the detect history change.
    * @param {boolean} value Sets whether the router detects changes in history navigation.
    * @since — v1.29.0
    */
@@ -215,6 +221,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Reads the on route changed.
    * @returns {RouteCallback} Returns the callback function for route changes.
    * @since — v1.29.0
    */
@@ -224,6 +231,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Updates the on route changed.
    * @param {RouteCallback} value Sets the callback function for route changes.
    * @since — v1.29.0
    */
@@ -234,6 +242,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Reads the on route not found.
    * @returns {RouteNotFoundCallback} Returns the callback function for unmatched routes.
    * @since — v1.29.0
    */
@@ -243,6 +252,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Updates the on route not found.
    * @param {RouteNotFoundCallback} value Sets the callback function for unmatched routes.
    * @since — v1.29.0
    */
@@ -253,6 +263,7 @@ class TinyRouter extends TinyDebugger {
   }
 
   /**
+   * Reads the started.
    * @returns {boolean} Returns whether the router is currently active.
    * @since — v1.29.0
    */
@@ -263,7 +274,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Returns the current number of registered routes.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.29.0
    */
   get size() {
@@ -418,7 +429,7 @@ class TinyRouter extends TinyDebugger {
    * Navigates to a specific path programmatically.
    * @param {string | URL | null | undefined} path - The target path.
    * @param {any} [state={}] - Optional state object to associate with history.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `navigate` completes.
    * @throws {TypeError} If path is not a string or state is not an object.
    * @since — v1.29.0
    */
@@ -434,7 +445,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Triggers the initial route resolution (for deep linking on page load).
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `start` completes.
    * @throws {Error} If the router has already been started.
    * @since — v1.29.0
    */
@@ -610,7 +621,7 @@ class TinyRouter extends TinyDebugger {
 
   /**
    * Internal method to match the current URL against registered routes.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `resolve` completes.
    * @since — v1.29.0
    */
   async #resolve() {

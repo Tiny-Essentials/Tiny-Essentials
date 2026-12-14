@@ -32,7 +32,8 @@ class TinyHtmlTemplate extends TinyHtml {
   #mainClass = new Set();
 
   /**
-   * @returns {TinyHtmlT}
+   * Reads the element’s `el` property.
+   * @returns {TinyHtmlT} - Current value of the element’s `el` property.
    * @since — v1.24.1
    */
   get el() {
@@ -57,8 +58,8 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Ensures a given value is a valid ClassSetter.
-   * @param {ClassSetter} value
-   * @returns {Set<string>}
+   * @param {ClassSetter} value - Class names to normalize.
+   * @returns {Set<string>} - Distinct class names after normalization.
    * @since — v1.24.1
    */
   static #normalizeClasses(value) {
@@ -80,7 +81,7 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Returns the combined list of all classes (regular + main).
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the element’s `fullClass` property.
    * @since — v1.24.1
    */
   get fullClass() {
@@ -89,7 +90,7 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Gets the current list of CSS classes applied to this element.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the element’s `classes` property.
    * @since — v1.24.1
    */
   get classes() {
@@ -99,7 +100,7 @@ class TinyHtmlTemplate extends TinyHtml {
   /**
    * Sets the list of CSS classes applied to this element.
    * Automatically updates the element's `className` attribute.
-   * @param {ClassSetter} value
+   * @param {ClassSetter} value - New value for the element’s `classes` property.
    * @since — v1.24.1
    */
   set classes(value) {
@@ -110,7 +111,7 @@ class TinyHtmlTemplate extends TinyHtml {
   /**
    * Gets the main CSS class applied to this element.
    * This class is always present in addition to the regular classes.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the element’s `mainClass` property.
    * @since — v1.24.1
    */
   get mainClass() {
@@ -120,7 +121,7 @@ class TinyHtmlTemplate extends TinyHtml {
   /**
    * Sets the main CSS class applied to this element.
    * Automatically updates the element's `className` attribute.
-   * @param {ClassSetter} value
+   * @param {ClassSetter} value - New value for the element’s `mainClass` property.
    * @since — v1.24.1
    */
   set mainClass(value) {
@@ -142,8 +143,8 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Add one or more CSS classes to the element.
-   * @param {...string|string[]} tags
-   * @returns {this}
+   * @param {...string|string[]} tags - Tags used by `addClass`.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   addClass(...tags) {
@@ -158,8 +159,8 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Remove one or more CSS classes from the element.
-   * @param {...string|string[]} tags
-   * @returns {this}
+   * @param {...string|string[]} tags - Tags used by `removeClass`.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   removeClass(...tags) {
@@ -211,7 +212,7 @@ class TinyHtmlTemplate extends TinyHtml {
 
   /**
    * Clears all CSS classes from the element.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   resetClasses() {

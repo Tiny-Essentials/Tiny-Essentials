@@ -37,7 +37,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
 
   /**
    * Pauses all attached media elements.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   pauseMedia() {
@@ -47,7 +47,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
 
   /**
    * Toggles play/pause state for all attached media elements.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   togglePlayMedia() {
@@ -58,7 +58,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
 
   /**
    * Stops all media by pausing and resetting the current time to `0`.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   stopMedia() {
@@ -69,7 +69,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
 
   /**
    * Reloads all attached media elements.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   loadMedia() {
@@ -86,7 +86,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
    * @param {TextTrackKind} kind - A string representing the TextTrack.kind property (subtitles, captions, descriptions, chapters, or metadata).
    * @param {string} [label] - A string representing the TextTrack.label property.
    * @param {string} [language] - A string representing the TextTrack.language property.
-   * @returns {TextTrack}
+   * @returns {TextTrack} - New media text track.
    * @since — v1.24.1
    */
   addTextTrack(kind, label, language) {
@@ -106,7 +106,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   /**
    * Seeks quickly to a given time if supported.
    * @param {number} time - Target time in seconds.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   fastSeek(time) {
@@ -117,7 +117,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   /**
    * Sets custom MediaKeys on the first media element.
    * @param {MediaKeys|null} keys - Media keys to set.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `setMediaKeys` completes.
    * @since — v1.24.1
    */
   setMediaKeys(keys) {
@@ -127,7 +127,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   /**
    * Assigns a sink ID (output device) to the first media element.
    * @param {string} id - The sink ID (device ID).
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `setSinkId` completes.
    * @since — v1.24.1
    */
   setSinkId(id) {
@@ -139,6 +139,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   // ------------------------
 
   /**
+   * Reads the element’s `autoplay` property.
    * @type {boolean} Autoplay state of the media.
    * @since — v1.24.1
    */
@@ -146,6 +147,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.autoplay;
   }
   /**
+   * Updates the element’s `autoplay` property.
    * @since — v1.24.1
    */
   set autoplay(v) {
@@ -153,6 +155,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `buffered` property.
    * @returns {TimeRanges} The buffered time ranges.
    * @since — v1.24.1
    */
@@ -161,6 +164,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `controls` property.
    * @type {boolean} Whether default controls are visible.
    * @since — v1.24.1
    */
@@ -168,6 +172,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.controls;
   }
   /**
+   * Updates the element’s `controls` property.
    * @since — v1.24.1
    */
   set controls(v) {
@@ -175,6 +180,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the `controlsList` attribute.
    * @type {string|null} The list of controls available.
    * @since — v1.24.1
    */
@@ -182,6 +188,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.attr('controlsList');
   }
   /**
+   * Updates the element’s `controlsList` property.
    * @since — v1.24.1
    */
   set controlsList(v) {
@@ -189,6 +196,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the `crossOrigin` attribute.
    * @type {string|null} CORS setting for the media.
    * @since — v1.24.1
    */
@@ -196,6 +204,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.attr('crossOrigin');
   }
   /**
+   * Updates the element’s `crossOrigin` property.
    * @since — v1.24.1
    */
   set crossOrigin(v) {
@@ -203,6 +212,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `currentSrc` property.
    * @returns {string} The resolved source URL currently playing.
    * @since — v1.24.1
    */
@@ -211,6 +221,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `currentTime` property.
    * @type {number} The current playback position in seconds.
    * @since — v1.24.1
    */
@@ -218,6 +229,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.currentTime;
   }
   /**
+   * Updates the element’s `currentTime` property.
    * @since — v1.24.1
    */
   set currentTime(t) {
@@ -225,6 +237,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `defaultMuted` property.
    * @type {boolean} Whether media is muted by default.
    * @since — v1.24.1
    */
@@ -232,6 +245,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.defaultMuted;
   }
   /**
+   * Updates the element’s `defaultMuted` property.
    * @since — v1.24.1
    */
   set defaultMuted(v) {
@@ -239,6 +253,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `defaultPlaybackRate` property.
    * @type {number} Default playback rate (1 = normal speed).
    * @since — v1.24.1
    */
@@ -246,6 +261,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.defaultPlaybackRate;
   }
   /**
+   * Updates the element’s `defaultPlaybackRate` property.
    * @since — v1.24.1
    */
   set defaultPlaybackRate(v) {
@@ -253,6 +269,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `disableRemotePlayback` property.
    * @type {boolean} Whether remote playback is disabled.
    * @since — v1.24.1
    */
@@ -260,6 +277,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.disableRemotePlayback;
   }
   /**
+   * Updates the element’s `disableRemotePlayback` property.
    * @since — v1.24.1
    */
   set disableRemotePlayback(v) {
@@ -267,6 +285,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `duration` property.
    * @returns {number} The duration of the media in seconds.
    * @since — v1.24.1
    */
@@ -275,6 +294,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `ended` property.
    * @returns {boolean} Whether the media has ended.
    * @since — v1.24.1
    */
@@ -283,6 +303,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `error` property.
    * @returns {MediaError|null} Error state if media failed to load.
    * @since — v1.24.1
    */
@@ -291,6 +312,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `loop` property.
    * @type {boolean} Whether the media should loop.
    * @since — v1.24.1
    */
@@ -298,6 +320,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.loop;
   }
   /**
+   * Updates the element’s `loop` property.
    * @since — v1.24.1
    */
   set loop(v) {
@@ -305,6 +328,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the `mediaGroup` attribute.
    * @type {string|null} Media group name for synchronization.
    * @since — v1.24.1
    */
@@ -312,6 +336,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.attr('mediaGroup');
   }
   /**
+   * Updates the element’s `mediaGroup` property.
    * @since — v1.24.1
    */
   set mediaGroup(v) {
@@ -319,6 +344,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `mediaKeys` property.
    * @returns {MediaKeys|null} The associated MediaKeys object.
    * @since — v1.24.1
    */
@@ -327,6 +353,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `muted` property.
    * @type {boolean} Whether the media is muted.
    * @since — v1.24.1
    */
@@ -334,6 +361,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.muted;
   }
   /**
+   * Updates the element’s `muted` property.
    * @since — v1.24.1
    */
   set muted(state) {
@@ -341,6 +369,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `networkState` property.
    * @returns {number} Network state (see `HTMLMediaElement.networkState`).
    * @since — v1.24.1
    */
@@ -349,6 +378,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `paused` property.
    * @returns {boolean} Whether the media is currently paused.
    * @since — v1.24.1
    */
@@ -357,6 +387,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `playbackRate` property.
    * @type {number} Current playback rate (1 = normal speed).
    * @since — v1.24.1
    */
@@ -364,6 +395,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.playbackRate;
   }
   /**
+   * Updates the element’s `playbackRate` property.
    * @since — v1.24.1
    */
   set playbackRate(rate) {
@@ -371,6 +403,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `played` property.
    * @returns {TimeRanges} Played time ranges.
    * @since — v1.24.1
    */
@@ -379,6 +412,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `preload` property.
    * @type {"" | "metadata" | "none" | "auto"} Preload strategy ('none', 'metadata', 'auto').
    * @since — v1.24.1
    */
@@ -386,6 +420,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.preload;
   }
   /**
+   * Updates the element’s `preload` property.
    * @since — v1.24.1
    */
   set preload(v) {
@@ -396,6 +431,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `preservesPitch` property.
    * @type {boolean} Whether pitch is preserved when rate changes.
    * @since — v1.24.1
    */
@@ -403,6 +439,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.preservesPitch;
   }
   /**
+   * Updates the element’s `preservesPitch` property.
    * @since — v1.24.1
    */
   set preservesPitch(v) {
@@ -410,6 +447,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `readyState` property.
    * @returns {number} Ready state of the media.
    * @since — v1.24.1
    */
@@ -418,6 +456,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `remote` property.
    * @returns {RemotePlayback|null} Remote playback interface.
    * @since — v1.24.1
    */
@@ -426,6 +465,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `seekable` property.
    * @returns {TimeRanges} Seekable time ranges.
    * @since — v1.24.1
    */
@@ -434,6 +474,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `seeking` property.
    * @returns {boolean} Whether the media is currently seeking.
    * @since — v1.24.1
    */
@@ -442,6 +483,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `sinkId` property.
    * @returns {string} Current sink ID (output device).
    * @since — v1.24.1
    */
@@ -450,6 +492,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the `src` attribute.
    * @type {string|null} Source URL of the media.
    * @since — v1.24.1
    */
@@ -457,6 +500,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.attr('src');
   }
   /**
+   * Updates the element’s `src` property.
    * @since — v1.24.1
    */
   set src(v) {
@@ -464,6 +508,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `srcObject` property.
    * @type {MediaProvider|null} Current `srcObject` (e.g., MediaStream).
    * @since — v1.24.1
    */
@@ -471,6 +516,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
     return this.el.srcObject;
   }
   /**
+   * Updates the element’s `srcObject` property.
    * @since — v1.24.1
    */
   set srcObject(v) {
@@ -478,6 +524,7 @@ class TinyHtmlMedia extends TinyHtmlTemplate {
   }
 
   /**
+   * Reads the element’s `textTracks` property.
    * @returns {TextTrackList} Available text tracks.
    * @since — v1.24.1
    */

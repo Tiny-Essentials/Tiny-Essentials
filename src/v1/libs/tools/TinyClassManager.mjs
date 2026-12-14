@@ -91,7 +91,7 @@ class TinyClassManager {
   /**
    * Initializes the manager with a core class.
    * @param {T} coreClass - The foundational class to be extended.
-   * @param {oldT[]} [oldClasses=[]]
+   * @param {oldT[]} [oldClasses=[]] - Old classes used by `TinyClassManager`.
    */
   constructor(
     coreClass,
@@ -104,7 +104,7 @@ class TinyClassManager {
 
   /**
    * Internal helper to validate dependencies, check conflicts, and transition state.
-   * @template {NewTinyClass} R
+   * @template {NewTinyClass} R - Callback result type.
    * @param {string} name - The plugin name.
    * @param {string[]} deps - The plugin dependencies.
    * @param {R} ExtendedClass - The newly extended class returned by the apply function.
@@ -142,7 +142,7 @@ class TinyClassManager {
   /**
    * Applies a plugin to the class chain using a definition object.
    * @deprecated Use {@link insert} instead.
-   * @template {NewTinyClass} R
+   * @template {NewTinyClass} R - Callback result type.
    * @param {PluginDefinition<T, R, [...oldT[], T]>} plugin - The plugin module to be integrated.
    * @returns {TinyClassManager<R, T | oldT>} A new manager instance holding the extended class chain.
    * @throws {Error} Throws if instance is already consumed, plugin is duplicate, or dependencies are missing.
@@ -167,7 +167,7 @@ class TinyClassManager {
   /**
    * Inserts a plugin directly by passing its apply function.
    * It reads `_tinyDepName` and `_tinyDeps` statically from the returned class.
-   * @template {NewTinyClass} R
+   * @template {NewTinyClass} R - Callback result type.
    * @param {(ClassItem: T, classes: [...oldT[], T]) => R} applyFn - Function that receives the base class and returns the extended class.
    * @returns {TinyClassManager<R, T | oldT>} A new manager instance holding the extended class chain.
    * @throws {Error} Throws if static properties are missing, instance is consumed, or validation fails.

@@ -90,7 +90,10 @@ function readH264Sps(data) {
   const bytes = unescapeNal(data);
   let bit = 0;
   const readBit = () => (bytes[bit >> 3] >> (7 - (bit++ & 7))) & 1;
-  /** @param {number} count */
+  /**
+   * Reads the requested number of bits from the stream.
+   * @param {number} count - Count used by `readBits`.
+   */
   const readBits = (count) => {
     let value = 0;
     for (let i = 0; i < count; i += 1) {
@@ -415,6 +418,7 @@ function parseAmv(reader) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Parses the Ogg media data.
  * @param {TinyBufferReader} reader - The cursor.
  * @returns {MediaProbeSize|null} The dimensions.
  */
@@ -745,6 +749,7 @@ function parseAsf(reader) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Parses the RealMedia media data.
  * @param {TinyBufferReader} reader - The cursor.
  * @returns {MediaProbeSize|null} The dimensions.
  */
@@ -770,6 +775,7 @@ function parseRealMedia(reader) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Parses the Nsv media data.
  * @param {TinyBufferReader} reader - The cursor.
  * @returns {MediaProbeSize|null} The dimensions.
  */
@@ -795,6 +801,7 @@ function parseNsv(reader) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Parses the Roq media data.
  * @param {TinyBufferReader} reader - The cursor.
  * @returns {MediaProbeSize|null} The dimensions.
  */
@@ -863,6 +870,7 @@ class TinyMediaProbe {
   #maxBytes;
 
   /**
+   * Creates a new `TinyMediaProbe` instance.
    * @param {string} [type] - The MIME type from the response headers. Unused, kept for API compatibility.
    * @param {number} [maxBytes] - The maximum number of header bytes to buffer.
    * @throws {RangeError} If `maxBytes` is not a positive number.
@@ -922,7 +930,7 @@ class TinyMediaProbe {
 
   /**
    * Releases the buffered header.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   close() {
@@ -931,6 +939,7 @@ class TinyMediaProbe {
   }
 
   /**
+   * Identifies the media format from buffered bytes.
    * @returns {MediaFormat|null} The detected format, or null when more data is needed.
    * @since — v1.29.1
    */

@@ -377,7 +377,8 @@ class TinyHtml {
   static #version = 1;
 
   /**
-   * @returns {number}
+   * Reads the element’s `version` property.
+   * @returns {number} - Current value of the element’s `version` property.
    * @since — v1.24.3
    */
   static get version() {
@@ -426,7 +427,7 @@ class TinyHtml {
    *        A list of elements participating in the operation (may include nulls).
    * @param {ConstructorElValues | EventTarget | TinyElement | null} [elem]
    *        The specific element that triggered the error, if available.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.22.6
    */
   static _debugElemError(elems, elem) {
@@ -476,8 +477,8 @@ class TinyHtml {
 
   /**
    * Parse inline styles into an object.
-   * @param {string} styleText
-   * @returns {Record<string,string>}
+   * @param {string} styleText - Style text used by `parseStyle`.
+   * @returns {Record<string,string>} - CSS values indexed by property name.
    * @since — v1.22.1
    */
   static parseStyle(styleText) {
@@ -637,8 +638,8 @@ class TinyHtml {
   /**
    * Converts the content of a <template> to an array of HtmlParsed.
    *
-   * @param {HTMLTemplateElement} nodes
-   * @returns {HtmlParsed[]}
+   * @param {HTMLTemplateElement} nodes - Nodes used by `templateToJson`.
+   * @returns {HtmlParsed[]} - Parsed representation of the template nodes.
    * @since — v1.20.2
    */
   static templateToJson(nodes) {
@@ -654,8 +655,8 @@ class TinyHtml {
   /**
    * Converts the content of a <template> to real DOM nodes.
    *
-   * @param {HTMLTemplateElement} nodes
-   * @returns {(Element|Text)[]}
+   * @param {HTMLTemplateElement} nodes - Nodes used by `templateToNodes`.
+   * @returns {(Element|Text)[]} - DOM nodes parsed from the template.
    * @since — v1.20.2
    */
   static templateToNodes(nodes) {
@@ -674,8 +675,8 @@ class TinyHtml {
   /**
    * Converts the content of a <template> to an array of TinyHtml elements.
    *
-   * @param {HTMLTemplateElement} nodes
-   * @returns {TinyHtml<Element|Text>[]}
+   * @param {HTMLTemplateElement} nodes - Nodes used by `templateToTinyElems`.
+   * @returns {TinyHtml<Element|Text>[]} - Wrapped elements parsed from the template.
    * @since — v1.20.2
    */
   static templateToTinyElems(nodes) {
@@ -1162,7 +1163,10 @@ class TinyHtml {
    * @since — v1.16.0
    */
   static _preElemsTemplate(elems, where, TheTinyElements, elemName) {
-    /** @param {(TinyElement|EventTarget|null)[]} item */
+    /**
+     * Validates the supplied DOM element.
+     * @param {(TinyElement|EventTarget|null)[]} item - Item for `checkElement`.
+     */
     const checkElement = (item) => {
       /** @type {any[]} */
       const results = [];
@@ -1218,7 +1222,10 @@ class TinyHtml {
    * @since — v1.16.0
    */
   static _preElemTemplate(elems, where, TheTinyElements, elemName, canNull = false) {
-    /** @param {(TinyElement|EventTarget|null)[]} item */
+    /**
+     * Validates the supplied DOM element.
+     * @param {(TinyElement|EventTarget|null)[]} item - Item for `checkElement`.
+     */
     const checkElement = (item) => {
       const elem = item[0];
       const result = elem instanceof TinyHtml ? elem._getElements(where) : [elem];
@@ -1744,7 +1751,10 @@ class TinyHtml {
    * @since — v1.16.0
    */
   static toTinyElm(elems) {
-    /** @param {(TinyElement|Text)[]} item */
+    /**
+     * Validates the supplied DOM element.
+     * @param {(TinyElement|Text)[]} item - Item for `checkElement`.
+     */
     const checkElement = (item) =>
       item.map((elem) => (!(elem instanceof TinyHtml) ? new TinyHtml(elem) : elem));
     if (!Array.isArray(elems)) return checkElement([elems]);
@@ -1768,7 +1778,10 @@ class TinyHtml {
    * @since — v1.16.0
    */
   static fromTinyElm(elems) {
-    /** @param {TinyElement[]} item */
+    /**
+     * Validates the supplied DOM element.
+     * @param {TinyElement[]} item - Item for `checkElement`.
+     */
     const checkElement = (item) => {
       /** @type {Element[]} */
       const result = [];
@@ -1790,11 +1803,11 @@ class TinyHtml {
   /**
    * Filters an array of elements based on a selector, function, element, or array of elements.
    *
-   * @param {TinyElement|TinyElement[]} elems
-   * @param {WinnowRequest} qualifier
+   * @param {TinyElement|TinyElement[]} elems - Target DOM elements.
+   * @param {WinnowRequest} qualifier - Qualifier used by `winnow`.
    * @param {string} where - The context/method name using this validation.
    * @param {boolean} not Whether to invert the result (used for .not())
-   * @returns {Element[]}
+   * @returns {Element[]} - Elements matched by `winnow`.
    * @since — v1.16.0
    */
   static winnow(elems, qualifier, where, not = false) {
@@ -1856,9 +1869,9 @@ class TinyHtml {
   /**
    * Returns only the elements matching the given selector or function.
    *
-   * @param {TinyElement|TinyElement[]} elems
-   * @param {WinnowRequest} selector
-   * @returns {Element[]}
+   * @param {TinyElement|TinyElement[]} elems - Target DOM elements.
+   * @param {WinnowRequest} selector - CSS selector used to match elements.
+   * @returns {Element[]} - Only the elements matching the given selector or function.
    * @since — v1.16.0
    */
   static filterOnly(elems, selector) {
@@ -1868,8 +1881,8 @@ class TinyHtml {
   /**
    * Returns only the elements matching the given selector or function.
    *
-   * @param {WinnowRequest} selector
-   * @returns {Element[]}
+   * @param {WinnowRequest} selector - CSS selector used to match elements.
+   * @returns {Element[]} - Only the elements matching the given selector or function.
    * @since — v1.16.0
    */
   filterOnly(selector) {
@@ -1879,9 +1892,9 @@ class TinyHtml {
   /**
    * Returns only the elements **not** matching the given selector or function.
    *
-   * @param {TinyElement|TinyElement[]} elems
-   * @param {WinnowRequest} selector
-   * @returns {Element[]}
+   * @param {TinyElement|TinyElement[]} elems - Target DOM elements.
+   * @param {WinnowRequest} selector - CSS selector used to match elements.
+   * @returns {Element[]} - Only the elements **not** matching the given selector or function.
    * @since — v1.16.0
    */
   static not(elems, selector) {
@@ -1891,8 +1904,8 @@ class TinyHtml {
   /**
    * Returns only the elements **not** matching the given selector or function.
    *
-   * @param {WinnowRequest} selector
-   * @returns {Element[]}
+   * @param {WinnowRequest} selector - CSS selector used to match elements.
+   * @returns {Element[]} - Only the elements **not** matching the given selector or function.
    * @since — v1.16.0
    */
   not(selector) {
@@ -1902,9 +1915,9 @@ class TinyHtml {
   /**
    * Finds elements matching a selector within a context.
    *
-   * @param {TinyElement|TinyElement[]} context
-   * @param {string} selector
-   * @returns {Element[]}
+   * @param {TinyElement|TinyElement[]} context - Context for `find`.
+   * @param {string} selector - CSS selector used to match elements.
+   * @returns {Element[]} - Elements matching a selector within a context.
    * @since — v1.16.0
    */
   static find(context, selector) {
@@ -1918,8 +1931,8 @@ class TinyHtml {
   /**
    * Finds elements in your element matching a selector within a context.
    *
-   * @param {string} selector
-   * @returns {Element[]}
+   * @param {string} selector - CSS selector used to match elements.
+   * @returns {Element[]} - Elements in your element matching a selector within a context.
    * @since — v1.16.0
    */
   find(selector) {
@@ -1929,9 +1942,9 @@ class TinyHtml {
   /**
    * Checks if at least one element matches the selector.
    *
-   * @param {TinyElement|TinyElement[]} elems
-   * @param {WinnowRequest} selector
-   * @returns {boolean}
+   * @param {TinyElement|TinyElement[]} elems - Target DOM elements.
+   * @param {WinnowRequest} selector - CSS selector used to match elements.
+   * @returns {boolean} - Whether at least one element matches the selector.
    * @since — v1.16.0
    */
   static is(elems, selector) {
@@ -1941,8 +1954,8 @@ class TinyHtml {
   /**
    * Checks if the element matches the selector.
    *
-   * @param {WinnowRequest} selector
-   * @returns {boolean}
+   * @param {WinnowRequest} selector - CSS selector used to match elements.
+   * @returns {boolean} - Whether the element matches the selector.
    * @since — v1.16.0
    */
   is(selector) {
@@ -1983,7 +1996,7 @@ class TinyHtml {
    * @param {TinyElement|TinyElement[]} els - A single element or an array of elements (DOM or TinyHtml).
    * @param {string|Element} selector - A selector string or DOM element to match.
    * @param {Element|null} [context] - An optional context to stop searching.
-   * @returns {Element[]}
+   * @returns {Element[]} - The closest ancestor (including self) that matches the selector.
    * @since — v1.16.0
    */
   static closest(els, selector, context) {
@@ -2012,7 +2025,7 @@ class TinyHtml {
    *
    * @param {string|Element} selector - A selector string or DOM element to match.
    * @param {Element|null} [context] - An optional context to stop searching.
-   * @returns {Element[]}
+   * @returns {Element[]} - The closest ancestor (including self) that matches the selector.
    * @since — v1.16.0
    */
   closest(selector, context) {
@@ -2143,12 +2156,12 @@ class TinyHtml {
   /**
    * Stores a value associated with a specific key for a DOM element.
    *
-   * @template {TinyElement} T
+   * @template {TinyElement} T - Concrete DOM target type.
    * @param {T} el - The DOM element.
    * @param {string} key - The key under which the data will be stored.
    * @param {any} value - The value to store.
    * @param {boolean} [isPrivate=false] - Whether to store the data in the private store.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setData(el, key, value, isPrivate = false) {
@@ -2165,7 +2178,7 @@ class TinyHtml {
    * @param {string} key - The key under which the data will be stored.
    * @param {any} value - The value to store.
    * @param {boolean} [isPrivate=false] - Whether to store the data in the private store.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setData(key, value, isPrivate = false) {
@@ -2175,11 +2188,11 @@ class TinyHtml {
   /**
    * Checks if a specific key exists in the data store of a DOM element.
    *
-   * @template {TinyElement} T
+   * @template {TinyElement} T - Concrete DOM target type.
    * @param {T} el - The DOM element.
    * @param {string} key - The key to check.
    * @param {boolean} [isPrivate=false] - Whether to check the private store.
-   * @returns {boolean}
+   * @returns {boolean} - Whether a specific key exists in the data store of a DOM element.
    * @since — v1.22.12
    */
   static hasData(el, key, isPrivate = false) {
@@ -2193,7 +2206,7 @@ class TinyHtml {
    *
    * @param {string} key - The key to check.
    * @param {boolean} [isPrivate=false] - Whether to check the private store.
-   * @returns {boolean}
+   * @returns {boolean} - Whether a specific key exists in the data store of this element.
    * @since — v1.22.12
    */
   hasData(key, isPrivate = false) {
@@ -2206,7 +2219,7 @@ class TinyHtml {
    * @param {TinyElement} el - The DOM element.
    * @param {string} key - The key to remove.
    * @param {boolean} [isPrivate=false] - Whether to remove from the private store.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the stored value was removed.
    * @since — v1.22.12
    */
   static removeData(el, key, isPrivate = false) {
@@ -2220,7 +2233,7 @@ class TinyHtml {
    *
    * @param {string} key - The key to remove.
    * @param {boolean} [isPrivate=false] - Whether to remove from the private store.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the stored value was removed.
    * @since — v1.22.12
    */
   removeData(key, isPrivate = false) {
@@ -2234,10 +2247,10 @@ class TinyHtml {
   /**
    * Get the sibling element in a given direction.
    *
-   * @param {TinyNode} el
-   * @param {"previousSibling"|"nextSibling"} direction
-   * @param {string} where
-   * @returns {ChildNode|null}
+   * @param {TinyNode} el - Target DOM element.
+   * @param {"previousSibling"|"nextSibling"} direction - Direction used by `_getSibling`.
+   * @param {string} where - Where used by `_getSibling`.
+   * @returns {ChildNode|null} - The requested sibling.
    * @since — v1.16.0
    */
   static _getSibling(el, direction, where) {
@@ -2251,9 +2264,9 @@ class TinyHtml {
   /**
    * Get all sibling elements excluding the given one.
    *
-   * @param {Node|null} start
-   * @param {Node|null} [exclude]
-   * @returns {ChildNode[]}
+   * @param {Node|null} start - Start used by `_getSiblings`.
+   * @param {Node|null} [exclude] - Exclude used by `_getSiblings`.
+   * @returns {ChildNode[]} - The requested siblings.
    * @since — v1.16.0
    */
   static _getSiblings(start, exclude) {
@@ -2271,11 +2284,11 @@ class TinyHtml {
   /**
    * Traverse DOM in a direction collecting elements.
    *
-   * @param {TinyNode} el
-   * @param {"parentNode"|"nextSibling"|"previousSibling"} direction
-   * @param {TinyNode|string} [until]
-   * @param {string} [where='domDir']
-   * @returns {ChildNode[]}
+   * @param {TinyNode} el - Target DOM element.
+   * @param {"parentNode"|"nextSibling"|"previousSibling"} direction - Direction used by `domDir`.
+   * @param {TinyNode|string} [until] - Until used by `domDir`.
+   * @param {string} [where='domDir'] - Where used by `domDir`.
+   * @returns {ChildNode[]} - Nodes found in the requested direction.
    * @since — v1.16.0
    */
   static domDir(el, direction, until, where = 'domDir') {
@@ -2559,9 +2572,9 @@ class TinyHtml {
 
   /**
    * Clone each element.
-   * @param {TinyNode|TinyNode[]} el
-   * @param {boolean} [deep=true]
-   * @returns {Node[]}
+   * @param {TinyNode|TinyNode[]} el - Target DOM element.
+   * @param {boolean} [deep=true] - Whether to enable `deep`.
+   * @returns {Node[]} - Copy of the selected node or nodes.
    * @since — v1.16.0
    */
   static clone(el, deep = true) {
@@ -2571,8 +2584,8 @@ class TinyHtml {
 
   /**
    * Clone the element.
-   * @param {boolean} [deep=true]
-   * @returns {Node}
+   * @param {boolean} [deep=true] - Whether to enable `deep`.
+   * @returns {Node} - Copy of the selected node or nodes.
    * @since — v1.16.0
    */
   clone(deep) {
@@ -2615,10 +2628,10 @@ class TinyHtml {
   /**
    * Appends child elements or strings to the end of the target element(s).
    *
-   * @template {TinyElement} T
+   * @template {TinyElement} T - Concrete DOM target type.
    * @param {T} el - The target element(s) to receive children.
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - The child elements or text to append.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static append(el, ...children) {
@@ -2631,7 +2644,7 @@ class TinyHtml {
    * Appends child elements or strings to the end of the target element(s).
    *
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - The child elements or text to append.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   append(...children) {
@@ -2641,10 +2654,10 @@ class TinyHtml {
   /**
    * Prepends child elements or strings to the beginning of the target element(s).
    *
-   * @template {TinyElement} T
+   * @template {TinyElement} T - Concrete DOM target type.
    * @param {T} el - The target element(s) to receive children.
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - The child elements or text to prepend.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static prepend(el, ...children) {
@@ -2657,7 +2670,7 @@ class TinyHtml {
    * Prepends child elements or strings to the beginning of the target element(s).
    *
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - The child elements or text to prepend.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   prepend(...children) {
@@ -2667,10 +2680,10 @@ class TinyHtml {
   /**
    * Inserts elements or strings immediately before the target element(s) in the DOM.
    *
-   * @template {TinyElement} T
+   * @template {TinyElement} T - Concrete DOM target type.
    * @param {T} el - The target element(s) before which new content is inserted.
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - Elements or text to insert before the target.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static before(el, ...children) {
@@ -2683,7 +2696,7 @@ class TinyHtml {
    * Inserts elements or strings immediately before the target element(s) in the DOM.
    *
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - Elements or text to insert before the target.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   before(...children) {
@@ -2693,10 +2706,10 @@ class TinyHtml {
   /**
    * Inserts elements or strings immediately after the target element(s) in the DOM.
    *
-   * @template {TinyElement} T
+   * @template {TinyElement} T - Concrete DOM target type.
    * @param {T} el - The target element(s) after which new content is inserted.
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - Elements or text to insert after the target.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static after(el, ...children) {
@@ -2709,7 +2722,7 @@ class TinyHtml {
    * Inserts elements or strings immediately after the target element(s) in the DOM.
    *
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} children - Elements or text to insert after the target.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   after(...children) {
@@ -2719,10 +2732,10 @@ class TinyHtml {
   /**
    * Replaces the target element(s) in the DOM with new elements or text.
    *
-   * @template {TinyElement} T
+   * @template {TinyElement} T - Concrete DOM target type.
    * @param {T} el - The element(s) to be replaced.
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} newNodes - New elements or text to replace the target.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static replaceWith(el, ...newNodes) {
@@ -2735,7 +2748,7 @@ class TinyHtml {
    * Replaces the target element(s) in the DOM with new elements or text.
    *
    * @param {...(AppendCheckerValues|Record<string, AppendCheckerValues>)} newNodes - New elements or text to replace the target.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   replaceWith(...newNodes) {
@@ -2745,10 +2758,10 @@ class TinyHtml {
   /**
    * Appends the given element(s) to each target element in sequence.
    *
-   * @template {TinyNode | TinyNode[]} T
+   * @template {TinyNode | TinyNode[]} T - Concrete DOM target type.
    * @param {T} el - The element(s) to append.
    * @param {TinyNode | TinyNode[]} targets - Target element(s) where content will be appended.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static appendTo(el, targets) {
@@ -2766,7 +2779,7 @@ class TinyHtml {
    * Appends the given element(s) to each target element in sequence.
    *
    * @param {TinyNode | TinyNode[]} targets - Target element(s) where content will be appended.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   appendTo(targets) {
@@ -2776,10 +2789,10 @@ class TinyHtml {
   /**
    * Prepends the given element(s) to each target element in sequence.
    *
-   * @template {TinyElement | TinyElement[]} T
+   * @template {TinyElement | TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - The element(s) to prepend.
    * @param {TinyElement | TinyElement[]} targets - Target element(s) where content will be prepended.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static prependTo(el, targets) {
@@ -2798,7 +2811,7 @@ class TinyHtml {
    * Prepends the given element(s) to each target element in sequence.
    *
    * @param {TinyElement | TinyElement[]} targets - Target element(s) where content will be prepended.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   prependTo(targets) {
@@ -2808,11 +2821,11 @@ class TinyHtml {
   /**
    * Inserts the element before a child of a given target, or before the target itself.
    *
-   * @template {TinyNode | TinyNode[]} T
+   * @template {TinyNode | TinyNode[]} T - Concrete DOM target type.
    * @param {T} el - The element(s) to insert.
    * @param {TinyNode | TinyNode[]} target - The reference element where insertion happens.
    * @param {TinyNode | TinyNode[] | null} [child=null] - Optional child to insert before, defaults to target.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static insertBefore(el, target, child = null) {
@@ -2830,7 +2843,7 @@ class TinyHtml {
    *
    * @param {TinyNode | TinyNode[]} target - The reference element where insertion happens.
    * @param {TinyNode | TinyNode[] | null} [child=null] - Optional child to insert before, defaults to target.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   insertBefore(target, child) {
@@ -2840,11 +2853,11 @@ class TinyHtml {
   /**
    * Inserts the element after a child of a given target, or after the target itself.
    *
-   * @template {TinyNode | TinyNode[]} T
+   * @template {TinyNode | TinyNode[]} T - Concrete DOM target type.
    * @param {T} el - The element(s) to insert.
    * @param {TinyNode | TinyNode[]} target - The reference element where insertion happens.
    * @param {TinyNode | TinyNode[] | null} [child=null] - Optional child to insert after, defaults to target.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static insertAfter(el, target, child = null) {
@@ -2861,7 +2874,7 @@ class TinyHtml {
    *
    * @param {TinyNode | TinyNode[]} target - The reference element where insertion happens.
    * @param {TinyNode | TinyNode[] | null} [child=null] - Optional child to insert after, defaults to target.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   insertAfter(target, child) {
@@ -2872,10 +2885,10 @@ class TinyHtml {
    * Replaces all target elements with the provided element(s).
    * If multiple targets exist, the inserted elements are cloned accordingly.
    *
-   * @template {TinyNode | TinyNode[]} T
+   * @template {TinyNode | TinyNode[]} T - Concrete DOM target type.
    * @param {T} el - The new element(s) to insert.
    * @param {TinyNode | TinyNode[]} targets - The elements to be replaced.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static replaceAll(el, targets) {
@@ -2896,7 +2909,7 @@ class TinyHtml {
    * If multiple targets exist, the inserted elements are cloned accordingly.
    *
    * @param {TinyNode | TinyNode[]} targets - The elements to be replaced.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   replaceAll(targets) {
@@ -2945,7 +2958,7 @@ class TinyHtml {
   /**
    * A new TinyHtml object containing the combined elements.
    *
-   * @template {TinyHtmlConstructor} T
+   * @template {TinyHtmlConstructor} T - Concrete DOM target type.
    * @param {T} el - The elements to add.
    * @returns {TinyHtml<TinyHtmlT|T>} The new length of the internal collection.
    * @since — v1.16.0
@@ -2969,7 +2982,10 @@ class TinyHtml {
         `[TinyHtml] You are trying to put a TinyHtml inside another TinyHtml in constructor.`,
       );
 
-    /** @type {(list: any[]) => any[]} */
+    /**
+     * Normalizes the item list.
+     * @type {(list: any[]) => any[]} - Type of the `fixItemList` function.
+     */
     const fixItemList = (list) => Array.from(new Set(list));
     const selector = typeof el !== 'string' ? el : document.querySelectorAll(el);
     if (Array.isArray(selector)) {
@@ -3442,8 +3458,8 @@ class TinyHtml {
 
   /**
    * Converts a camelCase string to kebab-case
-   * @param {string} str
-   * @returns {string}
+   * @param {string} str - String for `toStyleKc`.
+   * @returns {string} - Hyphenated CSS property name.
    * @since — v1.16.1
    */
   static toStyleKc(str) {
@@ -3453,8 +3469,8 @@ class TinyHtml {
 
   /**
    * Converts a kebab-case string to camelCase
-   * @param {string} str
-   * @returns {string}
+   * @param {string} str - String for `toStyleCc`.
+   * @returns {string} - Style property name in camel case.
    * @since — v1.16.1
    */
   static toStyleCc(str) {
@@ -3468,11 +3484,11 @@ class TinyHtml {
    * - If `prop` is a string, the `value` will be applied to that property.
    * - If `prop` is an object, each key-value pair will be applied as a CSS property and value.
    *
-   * @template {TinyHtmlElement|TinyHtmlElement[]} T
+   * @template {TinyHtmlElement|TinyHtmlElement[]} T - Concrete DOM target type.
    * @param {T} el - The element to inspect.
    * @param {string|Object} prop - The property name or an object with key-value pairs
    * @param {string|null} [value=null] - The value to set (if `prop` is a string)
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.1
    */
   static setStyle(el, prop, value = null) {
@@ -3497,7 +3513,7 @@ class TinyHtml {
    *
    * @param {string|Object} prop - The property name or an object with key-value pairs
    * @param {string|null} [value=null] - The value to set (if `prop` is a string)
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.1
    */
   setStyle(prop, value) {
@@ -3596,10 +3612,10 @@ class TinyHtml {
   /**
    * Removes one or more inline CSS properties from the given element(s).
    *
-   * @template {TinyHtmlElement|TinyHtmlElement[]} T
+   * @template {TinyHtmlElement|TinyHtmlElement[]} T - Concrete DOM target type.
    * @param {T} el - A single element or an array of elements.
    * @param {string|string[]} prop - A property name or an array of property names to remove.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.1
    */
   static removeStyle(el, prop) {
@@ -3617,7 +3633,7 @@ class TinyHtml {
    * Removes one or more inline CSS properties from the given element(s).
    *
    * @param {string|string[]} prop - A property name or an array of property names to remove.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.1
    */
   removeStyle(prop) {
@@ -3629,12 +3645,12 @@ class TinyHtml {
    *
    * The current computed value is compared to `val1`. If it matches, the property is set to `val2`. Otherwise, it is set to `val1`.
    *
-   * @template {TinyHtmlElement|TinyHtmlElement[]} T
+   * @template {TinyHtmlElement|TinyHtmlElement[]} T - Concrete DOM target type.
    * @param {T} el - A single element or an array of elements.
    * @param {string} prop - The CSS property to toggle.
    * @param {string} val1 - The first value (used as "current" check).
    * @param {string} val2 - The second value (used as the "alternative").
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.1
    */
   static toggleStyle(el, prop, val1, val2) {
@@ -3654,7 +3670,7 @@ class TinyHtml {
    * @param {string} prop - The CSS property to toggle.
    * @param {string} val1 - The first value (used as "current" check).
    * @param {string} val2 - The second value (used as the "alternative").
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.1
    */
   toggleStyle(prop, val1, val2) {
@@ -3664,9 +3680,9 @@ class TinyHtml {
   /**
    * Removes all inline styles (`style` attribute) from the given element(s).
    *
-   * @template {TinyElement|TinyElement[]} T
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - A single element or an array of elements.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.1
    */
   static clearStyle(el) {
@@ -3676,7 +3692,7 @@ class TinyHtml {
 
   /**
    * Removes all inline styles (`style` attribute) from the given element(s).
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.1
    */
   clearStyle() {
@@ -3690,9 +3706,9 @@ class TinyHtml {
   /**
    * Focus the element.
    *
-   * @template {TinyHtmlElement} T
+   * @template {TinyHtmlElement} T - Concrete DOM target type.
    * @param {T} el - The element or a selector string.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static focus(el) {
@@ -3703,7 +3719,7 @@ class TinyHtml {
 
   /**
    * Focus the element.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   focus() {
@@ -3713,9 +3729,9 @@ class TinyHtml {
   /**
    * Blur the element.
    *
-   * @template {TinyHtmlElement} T
+   * @template {TinyHtmlElement} T - Concrete DOM target type.
    * @param {T} el - The element or a selector string.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static blur(el) {
@@ -3726,7 +3742,7 @@ class TinyHtml {
 
   /**
    * Blur the element.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   blur() {
@@ -3740,9 +3756,9 @@ class TinyHtml {
   /**
    * Select the text content of an input or textarea element.
    *
-   * @template {TinyHtmlAny|HTMLInputElement|HTMLTextAreaElement} T
+   * @template {TinyHtmlAny|HTMLInputElement|HTMLTextAreaElement} T - Concrete DOM target type.
    * @param {T} el - The element or a selector string.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.21.4
    */
   static select(el) {
@@ -3754,7 +3770,7 @@ class TinyHtml {
 
   /**
    * Select the text content of an input or textarea element.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.21.4
    */
   select() {
@@ -3918,7 +3934,7 @@ class TinyHtml {
 
     /**
      * Auxiliary function to add measures on one side and the other
-     * @param {string} prefix
+     * @param {string} prefix - Prefix used by `sumSides`.
      */
     function sumSides(prefix) {
       if (type === 'width') {
@@ -3970,11 +3986,11 @@ class TinyHtml {
 
   /**
    * Sets the height of the element.
-   * @template {TinyHtmlElement} T
+   * @template {TinyHtmlElement} T - Concrete DOM target type.
    * @param {T} el - Target element.
    * @param {string|number} value - Height value.
    * @throws {TypeError} If `value` is neither a string nor number.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setHeight(el, value) {
@@ -3988,7 +4004,7 @@ class TinyHtml {
   /**
    * Sets the height of the element.
    * @param {string|number} value - Height value.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setHeight(value) {
@@ -4006,11 +4022,11 @@ class TinyHtml {
 
   /**
    * Sets the width of the element.
-   * @template {TinyHtmlElement} T
+   * @template {TinyHtmlElement} T - Concrete DOM target type.
    * @param {T} el - Target element.
    * @param {string|number} value - Width value.
    * @throws {TypeError} If `value` is neither a string nor number.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setWidth(el, value) {
@@ -4024,7 +4040,7 @@ class TinyHtml {
   /**
    * Sets the width of the element.
    * @param {string|number} value - Width value.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setWidth(value) {
@@ -4043,7 +4059,7 @@ class TinyHtml {
   /**
    * Returns content box height.
    * @param {TinyElementAndWinAndDoc} el - Target element.
-   * @returns {number}
+   * @returns {number} - Content box height.
    * @since — v1.16.0
    */
   static height(el) {
@@ -4053,7 +4069,7 @@ class TinyHtml {
 
   /**
    * Returns content box height.
-   * @returns {number}
+   * @returns {number} - Current value of the element’s `height` property.
    * @since — v1.16.0
    */
   get height() {
@@ -4063,7 +4079,7 @@ class TinyHtml {
   /**
    * Returns content box width.
    * @param {TinyElementAndWinAndDoc} el - Target element.
-   * @returns {number}
+   * @returns {number} - Content box width.
    * @since — v1.16.0
    */
   static width(el) {
@@ -4073,7 +4089,7 @@ class TinyHtml {
 
   /**
    * Returns content box width.
-   * @returns {number}
+   * @returns {number} - Current value of the element’s `width` property.
    * @since — v1.16.0
    */
   get width() {
@@ -4083,7 +4099,7 @@ class TinyHtml {
   /**
    * Returns padding box height.
    * @param {TinyElementAndWinAndDoc} el - Target element.
-   * @returns {number}
+   * @returns {number} - Padding box height.
    * @since — v1.16.0
    */
   static innerHeight(el) {
@@ -4093,7 +4109,7 @@ class TinyHtml {
 
   /**
    * Returns padding box height.
-   * @returns {number}
+   * @returns {number} - Padding box height.
    * @since — v1.16.0
    */
   innerHeight() {
@@ -4103,7 +4119,7 @@ class TinyHtml {
   /**
    * Returns padding box width.
    * @param {TinyElementAndWinAndDoc} el - Target element.
-   * @returns {number}
+   * @returns {number} - Padding box width.
    * @since — v1.16.0
    */
   static innerWidth(el) {
@@ -4113,7 +4129,7 @@ class TinyHtml {
 
   /**
    * Returns padding box width.
-   * @returns {number}
+   * @returns {number} - Padding box width.
    * @since — v1.16.0
    */
   innerWidth() {
@@ -4124,7 +4140,7 @@ class TinyHtml {
    * Returns outer height of the element, optionally including margin.
    * @param {TinyElementAndWinAndDoc} el - Target element.
    * @param {boolean} [includeMargin=false] - Whether to include margin.
-   * @returns {number}
+   * @returns {number} - Outer height of the element, optionally including margin.
    * @since — v1.16.0
    */
   static outerHeight(el, includeMargin = false) {
@@ -4137,7 +4153,7 @@ class TinyHtml {
   /**
    * Returns outer height of the element, optionally including margin.
    * @param {boolean} [includeMargin=false] - Whether to include margin.
-   * @returns {number}
+   * @returns {number} - Outer height of the element, optionally including margin.
    * @since — v1.16.0
    */
   outerHeight(includeMargin) {
@@ -4148,7 +4164,7 @@ class TinyHtml {
    * Returns outer width of the element, optionally including margin.
    * @param {TinyElementAndWinAndDoc} el - Target element.
    * @param {boolean} [includeMargin=false] - Whether to include margin.
-   * @returns {number}
+   * @returns {number} - Outer width of the element, optionally including margin.
    * @since — v1.16.0
    */
   static outerWidth(el, includeMargin = false) {
@@ -4161,7 +4177,7 @@ class TinyHtml {
   /**
    * Returns outer width of the element, optionally including margin.
    * @param {boolean} [includeMargin=false] - Whether to include margin.
-   * @returns {number}
+   * @returns {number} - Outer width of the element, optionally including margin.
    * @since — v1.16.0
    */
   outerWidth(includeMargin) {
@@ -4177,7 +4193,7 @@ class TinyHtml {
 
   /**
    * Gets the current display value.
-   * @returns {string}
+   * @returns {string} - Current value of the element’s `mainDisplay` property.
    * @since — v1.22.14
    */
   get mainDisplay() {
@@ -4186,7 +4202,7 @@ class TinyHtml {
 
   /**
    * Sets the display value.
-   * @param {string} value
+   * @param {string} value - New value for the element’s `mainDisplay` property.
    * @throws {TypeError} If the value is not a string.
    * @since — v1.22.14
    */
@@ -4200,7 +4216,7 @@ class TinyHtml {
 
   /**
    * Gets the default display value.
-   * @returns {string}
+   * @returns {string} - Current value of the element’s `defaultDisplay` property.
    * @since — v1.22.14
    */
   static get defaultDisplay() {
@@ -4209,7 +4225,7 @@ class TinyHtml {
 
   /**
    * Sets the default display value.
-   * @param {string} value
+   * @param {string} value - New value for the element’s `defaultDisplay` property.
    * @throws {TypeError} If the value is not a string.
    * @since — v1.22.14
    */
@@ -4313,7 +4329,7 @@ class TinyHtml {
 
   /**
    * Get a cloned copy of predefined animation speeds.
-   * @returns {Record<string, number | KeyframeAnimationOptions>}
+   * @returns {Record<string, number | KeyframeAnimationOptions>} - Current value of the element’s `styleFxSpeeds` property.
    * @since — v1.22.1
    */
   static get styleFxSpeeds() {
@@ -4328,7 +4344,7 @@ class TinyHtml {
 
   /**
    * Replace the predefined animation speeds.
-   * @param {Record<string, number | KeyframeAnimationOptions>} speeds
+   * @param {Record<string, number | KeyframeAnimationOptions>} speeds - New value for the element’s `styleFxSpeeds` property.
    * @throws {TypeError} If input is not a valid object of speed definitions.
    * @since — v1.22.1
    */
@@ -4421,7 +4437,7 @@ class TinyHtml {
   /**
    * Returns a deep-cloned copy of the registered style effects.
    *
-   * @returns {Record<string, StyleEffects>}
+   * @returns {Record<string, StyleEffects>} - Current value of the element’s `styleEffects` property.
    * @since — v1.22.1
    */
   static get styleEffects() {
@@ -4431,7 +4447,7 @@ class TinyHtml {
   /**
    * Replace the entire styleEffects map with a new one.
    *
-   * @param {Record<string, StyleEffects>} value
+   * @param {Record<string, StyleEffects>} value - New value for the element’s `styleEffects` property.
    * @since — v1.22.1
    */
   static set styleEffects(value) {
@@ -4454,8 +4470,8 @@ class TinyHtml {
 
   /**
    * Get a deep-cloned style effect by name.
-   * @param {string} name
-   * @returns {StyleEffects|undefined}
+   * @param {string} name - Name for `getStyleEffect`.
+   * @returns {StyleEffects|undefined} - The requested style effect.
    * @since — v1.22.1
    */
   static getStyleEffect(name) {
@@ -4466,8 +4482,8 @@ class TinyHtml {
 
   /**
    * Set or replace a style effect.
-   * @param {string} name
-   * @param {StyleEffects} value
+   * @param {string} name - Name for `setStyleEffect`.
+   * @param {StyleEffects} value - New style effect.
    * @since — v1.22.1
    */
   static setStyleEffect(name, value) {
@@ -4494,7 +4510,7 @@ class TinyHtml {
 
   /**
    * Delete a style effect.
-   * @param {string} name
+   * @param {string} name - Name for `deleteStyleEffect`.
    * @returns {boolean} True if deleted.
    * @since — v1.22.1
    */
@@ -4505,8 +4521,8 @@ class TinyHtml {
 
   /**
    * Check if a style effect exists.
-   * @param {string} name
-   * @returns {boolean}
+   * @param {string} name - Name for `hasStyleEffect`.
+   * @returns {boolean} - Whether a style effect exists.
    * @since — v1.22.1
    */
   static hasStyleEffect(name) {
@@ -4530,7 +4546,7 @@ class TinyHtml {
 
   /**
    * Get a cloned copy of style inverse values.
-   * @returns {Record<string, string>}
+   * @returns {Record<string, string>} - Current value of the element’s `styleEffectInverse` property.
    * @since — v1.22.1
    */
   static get styleEffectInverse() {
@@ -4539,7 +4555,7 @@ class TinyHtml {
 
   /**
    * Replace the style inverse values.
-   * @param {Record<string, string>} values
+   * @param {Record<string, string>} values - New value for the element’s `styleEffectInverse` property.
    * @throws {TypeError} If not a valid object with functions as values.
    * @since — v1.22.1
    */
@@ -4626,7 +4642,7 @@ class TinyHtml {
 
   /**
    * Get a cloned copy of style effects repeat detectors.
-   * @returns {Record<string, StyleEffectsRdFn>}
+   * @returns {Record<string, StyleEffectsRdFn>} - Current value of the element’s `styleEffectsRd` property.
    * @since — v1.22.1
    */
   static get styleEffectsRd() {
@@ -4635,7 +4651,7 @@ class TinyHtml {
 
   /**
    * Replace the style effects repeat detectors.
-   * @param {Record<string, StyleEffectsRdFn>} detectors
+   * @param {Record<string, StyleEffectsRdFn>} detectors - New value for the element’s `styleEffectsRd` property.
    * @throws {TypeError} If not a valid object with functions as values.
    * @since — v1.22.1
    */
@@ -4764,7 +4780,7 @@ class TinyHtml {
   /**
    * Returns a shallow-cloned copy of the property effect handlers.
    *
-   * @returns {StyleEffectsProps}
+   * @returns {StyleEffectsProps} - Current value of the element’s `styleEffectsProps` property.
    * @since — v1.22.1
    */
   static get styleEffectsProps() {
@@ -4774,7 +4790,7 @@ class TinyHtml {
   /**
    * Replace the entire styleEffectsProps map with a new one.
    *
-   * @param {StyleEffectsProps} value
+   * @param {StyleEffectsProps} value - New value for the element’s `styleEffectsProps` property.
    * @since — v1.22.1
    */
   static set styleEffectsProps(value) {
@@ -4887,7 +4903,7 @@ class TinyHtml {
    * @param {string} id - The style effect id.
    * @param {StyleEffects} props - The style effect definition.
    * @param {number | KeyframeAnimationOptions | string} [ops] - Timing options.
-   * @returns {StyleFxResult}
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   static applyStyleFx(el, id, props, ops) {
@@ -4964,7 +4980,7 @@ class TinyHtml {
    * @param {string} id - The style effect id.
    * @param {StyleEffects} props - The style effect definition.
    * @param {number | KeyframeAnimationOptions} [ops] - Timing options.
-   * @returns {StyleFxResult}
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   applyStyleFx(id, props, ops) {
@@ -4995,7 +5011,7 @@ class TinyHtml {
    * @param {number | KeyframeAnimationOptions | string} [ops] - Timing or configuration options for the animation.
    * @param {string|null} [id] - The style effect id.
    * @param {boolean} [cancelOldAnim=TinyHtml.cancelOldStyleFx] - Whether to cancel previous animations on the same element.
-   * @returns {Animation[]}
+   * @returns {Animation[]} - Animations created for the target elements.
    * @since — v1.17.1
    */
   static animate(
@@ -5047,7 +5063,7 @@ class TinyHtml {
    * @param {number | KeyframeAnimationOptions | string} [ops] - Timing or configuration options for the animation.
    * @param {string|null} [id] - The style effect id.
    * @param {boolean} [cancelOldAnim=TinyHtml.cancelOldStyleFx] - Whether to cancel previous animations on the same element.
-   * @returns {Animation[]}
+   * @returns {Animation[]} - Animations created for the target elements.
    * @since — v1.17.1
    */
   animate(keyframes, ops, id, cancelOldAnim) {
@@ -5080,7 +5096,7 @@ class TinyHtml {
   /**
    * Stops the current animation(s) on this TinyElement instance.
    *
-   * @returns {boolean[]}
+   * @returns {boolean[]} - Stop status for each animation.
    * @since — v1.22.1
    */
   stop() {
@@ -5091,9 +5107,9 @@ class TinyHtml {
 
   /**
    * Show animation (slideDown).
-   * @param {TinyHtmlElement|TinyHtmlElement[]} el
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideDown`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   static slideDown(el, ops) {
@@ -5107,8 +5123,8 @@ class TinyHtml {
 
   /**
    * Show animation (slideDown).
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideDown`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   slideDown(ops) {
@@ -5117,9 +5133,9 @@ class TinyHtml {
 
   /**
    * Hide animation (slideUp).
-   * @param {TinyHtmlElement|TinyHtmlElement[]} el
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideUp`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   static slideUp(el, ops) {
@@ -5133,8 +5149,8 @@ class TinyHtml {
 
   /**
    * Hide animation (slideUp).
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideUp`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   slideUp(ops) {
@@ -5143,9 +5159,9 @@ class TinyHtml {
 
   /**
    * Toggle slide animation.
-   * @param {TinyHtmlElement|TinyHtmlElement[]} el
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideToggle`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   static slideToggle(el, ops) {
@@ -5160,8 +5176,8 @@ class TinyHtml {
 
   /**
    * Toggle slide animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `slideToggle`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   slideToggle(ops) {
@@ -5170,9 +5186,9 @@ class TinyHtml {
 
   /**
    * Fade in animation.
-   * @param {TinyHtmlElement|TinyHtmlElement[]} el
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeIn`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   static fadeIn(el, ops) {
@@ -5181,8 +5197,8 @@ class TinyHtml {
 
   /**
    * Fade in animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeIn`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   fadeIn(ops) {
@@ -5191,9 +5207,9 @@ class TinyHtml {
 
   /**
    * Fade out animation.
-   * @param {TinyHtmlElement|TinyHtmlElement[]} el
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeOut`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   static fadeOut(el, ops) {
@@ -5202,8 +5218,8 @@ class TinyHtml {
 
   /**
    * Fade out animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeOut`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   fadeOut(ops) {
@@ -5212,9 +5228,9 @@ class TinyHtml {
 
   /**
    * Fade toggle animation.
-   * @param {TinyHtmlElement|TinyHtmlElement[]} el
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {TinyHtmlElement|TinyHtmlElement[]} el - Target DOM element.
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeToggle`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   static fadeToggle(el, ops) {
@@ -5229,8 +5245,8 @@ class TinyHtml {
 
   /**
    * Fade toggle animation.
-   * @param {number | KeyframeAnimationOptions | string} [ops]
-   * @returns {StyleFxResult}
+   * @param {number | KeyframeAnimationOptions | string} [ops] - Operations for `fadeToggle`.
+   * @returns {StyleFxResult} - Result of the style effect.
    * @since — v1.22.1
    */
   fadeToggle(ops) {
@@ -5246,7 +5262,7 @@ class TinyHtml {
    * @param {number} opacity - Final opacity value (between 0 and 1).
    * @param {number | KeyframeAnimationOptions | string} [ops] - Duration or animation options.
    * @param {string} [mainDisplay=TinyHtml.#defaultDisplay] - Sets the main display value.
-   * @returns {StyleFxResult}
+   * @returns {StyleFxResult} - Result of the style effect.
    * @throws {TypeError} If opacity is not a number between 0 and 1.
    * @throws {TypeError} If ops is not number|string|object when provided.
    * @since — v1.22.2
@@ -5304,7 +5320,7 @@ class TinyHtml {
    * @param {number} opacity - Final opacity value (between 0 and 1).
    * @param {number | KeyframeAnimationOptions | string} [ops] - Duration or animation options.
    * @param {string} [mainDisplay=this.#mainDisplay] - Sets the main display value.
-   * @returns {StyleFxResult}
+   * @returns {StyleFxResult} - Result of the style effect.
    * @throws {TypeError} If opacity is not a number between 0 and 1.
    * @throws {TypeError} If ops is not number|string|object when provided.
    * @since — v1.22.2
@@ -5320,7 +5336,7 @@ class TinyHtml {
   /**
    * Gets the offset of the element relative to the document.
    * @param {TinyElement} el - Target element.
-   * @returns {{top: number, left: number}}
+   * @returns {{top: number, left: number}} - The offset of the element relative to the document.
    * @since — v1.16.0
    */
   static offset(el) {
@@ -5337,7 +5353,7 @@ class TinyHtml {
 
   /**
    * Gets the offset of the element relative to the document.
-   * @returns {{top: number, left: number}}
+   * @returns {{top: number, left: number}} - The offset of the element relative to the document.
    * @since — v1.16.0
    */
   offset() {
@@ -5347,7 +5363,7 @@ class TinyHtml {
   /**
    * Gets the position of the element relative to its offset parent.
    * @param {TinyHtmlElement} el - Target element.
-   * @returns {{top: number, left: number}}
+   * @returns {{top: number, left: number}} - The position of the element relative to its offset parent.
    * @since — v1.16.0
    */
   static position(el) {
@@ -5398,7 +5414,7 @@ class TinyHtml {
 
   /**
    * Gets the position of the element relative to its offset parent.
-   * @returns {{top: number, left: number}}
+   * @returns {{top: number, left: number}} - The position of the element relative to its offset parent.
    * @since — v1.16.0
    */
   position() {
@@ -5442,7 +5458,7 @@ class TinyHtml {
   /**
    * Gets the vertical scroll position.
    * @param {TinyElementAndWindow} el - Element or window.
-   * @returns {number}
+   * @returns {number} - The vertical scroll position.
    * @since — v1.16.0
    */
   static scrollTop(el) {
@@ -5455,7 +5471,7 @@ class TinyHtml {
 
   /**
    * Gets the vertical scroll position.
-   * @returns {number}
+   * @returns {number} - The vertical scroll position.
    * @since — v1.16.0
    */
   scrollTop() {
@@ -5465,7 +5481,7 @@ class TinyHtml {
   /**
    * Gets the horizontal scroll position.
    * @param {TinyElementAndWindow} el - Element or window.
-   * @returns {number}
+   * @returns {number} - The horizontal scroll position.
    * @since — v1.16.0
    */
   static scrollLeft(el) {
@@ -5478,7 +5494,7 @@ class TinyHtml {
 
   /**
    * Gets the horizontal scroll position.
-   * @returns {number}
+   * @returns {number} - The horizontal scroll position.
    * @since — v1.16.0
    */
   scrollLeft() {
@@ -5507,7 +5523,7 @@ class TinyHtml {
    *
    * If `duration` or a valid `easing` is not provided, the scroll will be performed immediately.
    *
-   * @template {TinyElementAndWindow|TinyElementAndWindow[]} T
+   * @template {TinyElementAndWindow|TinyElementAndWindow[]} T - Concrete DOM target type.
    * @param {T} el - A single element, array of elements, or the window to scroll.
    * @param {Object} [settings={}] - Configuration object for the scroll animation.
    * @param {number} [settings.targetX] - The horizontal scroll target in pixels.
@@ -5516,7 +5532,7 @@ class TinyHtml {
    * @param {Easings} [settings.easing] - The easing function name to use for the scroll animation.
    * @param {OnScrollAnimation} [settings.onAnimation] - Optional callback invoked on each animation
    *   frame with the current scroll position, normalized animation time (`0` to `1`), and a completion flag.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @throws {TypeError} If `el` is not a valid element, array, or window.
    * @throws {TypeError} If `targetX` or `targetY` is defined but not a number.
    * @throws {TypeError} If `duration` is defined but not a number.
@@ -5612,7 +5628,7 @@ class TinyHtml {
    * @param {Easings} [settings.easing] - The easing function name to use for the scroll animation.
    * @param {OnScrollAnimation} [settings.onAnimation] - Optional callback invoked on each animation
    *   frame with the current scroll position, normalized animation time (`0` to `1`), and a completion flag.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.17.1
    */
   scrollToXY({ targetX, targetY, duration, easing, onAnimation } = {}) {
@@ -5621,10 +5637,10 @@ class TinyHtml {
 
   /**
    * Sets the vertical scroll position.
-   * @template {TinyElementAndWindow|TinyElementAndWindow[]} T
+   * @template {TinyElementAndWindow|TinyElementAndWindow[]} T - Concrete DOM target type.
    * @param {T} el - Element or window.
    * @param {number} value - Scroll top value.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setScrollTop(el, value) {
@@ -5635,7 +5651,7 @@ class TinyHtml {
   /**
    * Sets the vertical scroll position.
    * @param {number} value - Scroll top value.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setScrollTop(value) {
@@ -5644,10 +5660,10 @@ class TinyHtml {
 
   /**
    * Sets the horizontal scroll position.
-   * @template {TinyElementAndWindow|TinyElementAndWindow[]} T
+   * @template {TinyElementAndWindow|TinyElementAndWindow[]} T - Concrete DOM target type.
    * @param {T} el - Element or window.
    * @param {number} value - Scroll left value.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setScrollLeft(el, value) {
@@ -5658,7 +5674,7 @@ class TinyHtml {
   /**
    * Sets the horizontal scroll position.
    * @param {number} value - Scroll left value.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setScrollLeft(value) {
@@ -5807,7 +5823,7 @@ class TinyHtml {
 
   /**
    * Gets the value of classCanWhitespace.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the element’s `classCanWhitespace` property.
    * @since — v1.23.2
    */
   static get classCanWhitespace() {
@@ -5816,7 +5832,7 @@ class TinyHtml {
 
   /**
    * Sets the value of classCanWhitespace.
-   * @param {boolean} value
+   * @param {boolean} value - New value for the element’s `classCanWhitespace` property.
    * @since — v1.23.2
    */
   static set classCanWhitespace(value) {
@@ -5826,10 +5842,10 @@ class TinyHtml {
 
   /**
    * Adds one or more CSS class names to the element.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
    * @param {...string} args - One or more class names to add.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static addClass(el, ...args) {
@@ -5850,7 +5866,7 @@ class TinyHtml {
   /**
    * Adds one or more CSS class names to the element.
    * @param {...string} args - One or more class names to add.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   addClass(...args) {
@@ -5859,10 +5875,10 @@ class TinyHtml {
 
   /**
    * Removes one or more CSS class names from the element.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
    * @param {...string} args - One or more class names to remove.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static removeClass(el, ...args) {
@@ -5883,7 +5899,7 @@ class TinyHtml {
   /**
    * Removes one or more CSS class names from the element.
    * @param {...string} args - One or more class names to remove.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   removeClass(...args) {
@@ -6123,7 +6139,7 @@ class TinyHtml {
 
   /**
    * Returns the BigInt content of the element.
-   * @returns {bigint|null}
+   * @returns {bigint|null} - The BigInt content of the element.
    * @since — v1.21.5
    */
   toBigInt() {
@@ -6132,10 +6148,10 @@ class TinyHtml {
 
   /**
    * Set BigInt content of elements.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {bigint} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {bigint} value - New big int.
+   * @returns {T} - The target element or collection.
    * @since — v1.21.5
    */
   static setBigInt(el, value) {
@@ -6147,8 +6163,8 @@ class TinyHtml {
 
   /**
    * Set BigInt content of the element.
-   * @param {bigint} value
-   * @returns {this}
+   * @param {bigint} value - New big int.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.21.5
    */
   setBigInt(value) {
@@ -6171,7 +6187,7 @@ class TinyHtml {
 
   /**
    * Returns the Date content of the element.
-   * @returns {Date|null}
+   * @returns {Date|null} - The Date content of the element.
    * @since — v1.21.5
    */
   toDate() {
@@ -6180,10 +6196,10 @@ class TinyHtml {
 
   /**
    * Set Date content of elements.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {Date} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {Date} value - New date.
+   * @returns {T} - The target element or collection.
    * @since — v1.21.5
    */
   static setDate(el, value) {
@@ -6196,8 +6212,8 @@ class TinyHtml {
 
   /**
    * Set Date content of the element.
-   * @param {Date} value
-   * @returns {this}
+   * @param {Date} value - New date.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.21.5
    */
   setDate(value) {
@@ -6223,7 +6239,7 @@ class TinyHtml {
 
   /**
    * Returns the JSON content of the element.
-   * @returns {any|null}
+   * @returns {any|null} - JSON representation of the input.
    * @since — v1.21.5
    */
   toJson() {
@@ -6232,12 +6248,12 @@ class TinyHtml {
 
   /**
    * Set JSON content of elements.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
    * @param {any} value - A JavaScript value, usually an object or array, to be converted.
    * @param {(this: any, key: string, value: any) => any} [replacer] - A function that transforms the results.
    * @param {number|string} [space] - Indentation level or string for formatting.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.21.5
    */
   static setJson(el, value, replacer, space) {
@@ -6251,7 +6267,7 @@ class TinyHtml {
    * @param {any} value - A JavaScript value, usually an object or array, to be converted.
    * @param {(this: any, key: string, value: any) => any} [replacer] - A function that transforms the results.
    * @param {number|string} [space] - Indentation level or string for formatting.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.21.5
    */
   setJson(value, replacer, space) {
@@ -6280,10 +6296,10 @@ class TinyHtml {
 
   /**
    * Set number content of elements.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {number} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {number} value - New number.
+   * @returns {T} - The target element or collection.
    * @since — v1.21.5
    */
   static setNumber(el, value) {
@@ -6295,8 +6311,8 @@ class TinyHtml {
 
   /**
    * Set number content of the element.
-   * @param {number} value
-   * @returns {this}
+   * @param {number} value - New number.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.21.5
    */
   setNumber(value) {
@@ -6318,7 +6334,7 @@ class TinyHtml {
 
   /**
    * Returns the boolean content of the element.
-   * @returns {boolean|null}
+   * @returns {boolean|null} - The boolean content of the element.
    * @since — v1.21.7
    */
   toBoolean() {
@@ -6327,10 +6343,10 @@ class TinyHtml {
 
   /**
    * Set boolean content of elements.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {boolean} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {boolean} value - New boolean.
+   * @returns {T} - The target element or collection.
    * @since — v1.21.7
    */
   static setBoolean(el, value) {
@@ -6342,8 +6358,8 @@ class TinyHtml {
 
   /**
    * Set boolean content of the element.
-   * @param {boolean} value
-   * @returns {this}
+   * @param {boolean} value - New boolean.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.21.7
    */
   setBoolean(value) {
@@ -6372,10 +6388,10 @@ class TinyHtml {
 
   /**
    * Set string content of elements.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} value - New string.
+   * @returns {T} - The target element or collection.
    * @since — v1.21.7
    */
   static setString(el, value) {
@@ -6386,8 +6402,8 @@ class TinyHtml {
 
   /**
    * Set string content of the element.
-   * @param {string} value
-   * @returns {this}
+   * @param {string} value - New string.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.21.7
    */
   setString(value) {
@@ -6416,10 +6432,10 @@ class TinyHtml {
 
   /**
    * Set text content of elements.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {*} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {*} value - New text.
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setText(el, value) {
@@ -6430,8 +6446,8 @@ class TinyHtml {
 
   /**
    * Set text content of the element.
-   * @param {*} value
-   * @returns {this}
+   * @param {*} value - New text.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setText(value) {
@@ -6444,9 +6460,9 @@ class TinyHtml {
 
   /**
    * Remove all child nodes from each element.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static empty(el) {
@@ -6456,7 +6472,7 @@ class TinyHtml {
 
   /**
    * Remove all child nodes of the element.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   empty() {
@@ -6465,9 +6481,9 @@ class TinyHtml {
 
   /**
    * Get the innerHTML of the element.
-   * @param {TinyElement} el
-   * @param {GetHTMLOptions} [ops]
-   * @returns {string}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {GetHTMLOptions} [ops] - Operations for `html`.
+   * @returns {string} - HTML markup for the selected content.
    * @since — v1.16.0
    */
   static html(el, ops) {
@@ -6477,8 +6493,8 @@ class TinyHtml {
 
   /**
    * Get the innerHTML of the element.
-   * @param {GetHTMLOptions} [ops]
-   * @returns {string}
+   * @param {GetHTMLOptions} [ops] - Operations for `html`.
+   * @returns {string} - HTML markup for the selected content.
    * @since — v1.16.0
    */
   html(ops) {
@@ -6487,10 +6503,10 @@ class TinyHtml {
 
   /**
    * Set the innerHTML of each element.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} value - New html.
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setHtml(el, value) {
@@ -6501,8 +6517,8 @@ class TinyHtml {
 
   /**
    * Set the innerHTML of the element.
-   * @param {string} value
-   * @returns {this}
+   * @param {string} value - New html.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setHtml(value) {
@@ -6649,11 +6665,11 @@ class TinyHtml {
    * Sets the value of the current HTML value element (input, select, textarea, etc.).
    * Accepts strings, numbers, booleans or arrays of these values, or a callback function that computes them.
    *
-   * @template {TinyInputElement|TinyInputElement[]} T
+   * @template {TinyInputElement|TinyInputElement[]} T - Concrete DOM target type.
    * @param {T} el - Target element.
    * @param {SetValueList|((el: InputElement, val: SetValueList) => SetValueList)} value - The value to assign or a function that returns it.
    * @throws {Error} If the computed value is not a valid string or boolean.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setVal(el, value) {
@@ -6705,7 +6721,7 @@ class TinyHtml {
    * Accepts strings, numbers, booleans or arrays of these values, or a callback function that computes them.
    *
    * @param {SetValueList|((el: InputElement, val: SetValueList) => SetValueList)} value - The value to assign or a function that returns it.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @throws {Error} If the computed value is not a valid string or boolean.
    * @since — v1.16.0
    */
@@ -7001,7 +7017,10 @@ class TinyHtml {
     if (typeof onTextPaste !== 'undefined' && typeof onTextPaste !== 'function')
       throw new TypeError('onTextPaste must be a function.');
 
-    /** @type {EventListenerOrEventListenerObject} */
+    /**
+     * Handles pasted content on the target element.
+     * @type {EventListenerOrEventListenerObject} - Type of the `pasteEvent` function.
+     */
     const pasteEvent = (event) => {
       if (!(event instanceof ClipboardEvent)) return;
       const items = event.clipboardData?.items || [];
@@ -7049,7 +7068,7 @@ class TinyHtml {
    *
    * @param {TinyEventTarget} el - The element to check.
    * @param {string} event - The event name to check.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the element has a listener for a specific event.
    * @since — v1.18.0
    */
   static hasEventListener(el, event) {
@@ -7063,7 +7082,7 @@ class TinyHtml {
    * Checks if the element has a listener for a specific event.
    *
    * @param {string} event - The event name to check.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the element has a listener for a specific event.
    * @since — v1.18.0
    */
   hasEventListener(event) {
@@ -7076,7 +7095,7 @@ class TinyHtml {
    * @param {TinyEventTarget} el - The element to check.
    * @param {string} event - The event name to check.
    * @param {EventListenerOrEventListenerObject} handler - The handler function to check.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the element has the exact handler registered for a specific event.
    * @since — v1.18.0
    */
   static hasExactEventListener(el, event, handler) {
@@ -7093,7 +7112,7 @@ class TinyHtml {
    *
    * @param {string} event - The event name to check.
    * @param {EventListenerOrEventListenerObject} handler - The handler function to check.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the element has the exact handler registered for a specific event.
    * @since — v1.18.0
    */
   hasExactEventListener(event, handler) {
@@ -7105,13 +7124,13 @@ class TinyHtml {
    *
    * Adds `mouseenter` and `mouseleave` event listeners to the target.
    *
-   * @template {TinyEventTarget|TinyEventTarget[]} T
+   * @template {TinyEventTarget|TinyEventTarget[]} T - Concrete DOM target type.
    * @param {T} el - The target element(s) to attach the hover handlers.
    * @param {HoverEventCallback} fnOver - Callback executed when the mouse enters the target.
    * @param {HoverEventCallback|null} [fnOut] - Optional callback executed when the mouse leaves
    * the target. If not provided, `fnOver` will be used for both events.
    * @param {EventRegistryOptions} [options] - Optional event listener options.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.22.1
    */
   static hover(el, fnOver, fnOut, options) {
@@ -7131,7 +7150,7 @@ class TinyHtml {
    * @param {HoverEventCallback|null} [fnOut] - Optional callback executed when the mouse leaves
    * the target. If not provided, `fnOver` will be used for both events.
    * @param {EventRegistryOptions} [options] - Optional event listener options.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.22.1
    */
   hover(fnOver, fnOut, options) {
@@ -7141,12 +7160,12 @@ class TinyHtml {
   /**
    * Registers an event listener on the specified element.
    *
-   * @template {TinyEventTarget|TinyEventTarget[]} T
+   * @template {TinyEventTarget|TinyEventTarget[]} T - Concrete DOM target type.
    * @param {T} el - The target to listen on.
    * @param {string|string[]} events - The event type (e.g. 'click', 'keydown').
    * @param {EventListenerOrEventListenerObject|null} handler - The callback function to run on event.
    * @param {EventRegistryOptions} [options] - Optional event listener options.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static on(el, events, handler, options) {
@@ -7176,7 +7195,7 @@ class TinyHtml {
    * @param {string|string[]} events - The event type (e.g. 'click', 'keydown').
    * @param {EventListenerOrEventListenerObject|null} handler - The callback function to run on event.
    * @param {EventRegistryOptions} [options] - Optional event listener options.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   on(events, handler, options) {
@@ -7186,12 +7205,12 @@ class TinyHtml {
   /**
    * Registers an event listener that runs only once, then is removed.
    *
-   * @template {TinyEventTarget|TinyEventTarget[]} T
+   * @template {TinyEventTarget|TinyEventTarget[]} T - Concrete DOM target type.
    * @param {T} el - The target to listen on.
    * @param {string|string[]} events - The event type (e.g. 'click', 'keydown').
    * @param {EventListenerOrEventListenerObject} handler - The callback function to run on event.
    * @param {EventRegistryOptions} [options={}] - Optional event listener options.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static once(el, events, handler, options = {}) {
@@ -7203,7 +7222,10 @@ class TinyHtml {
     for (const event of Array.isArray(events) ? Array.from(new Set(events)) : [events]) {
       if (typeof event !== 'string') throw new TypeError('The event name must be a string.');
       TinyHtml._preEventTargetElems(el, 'once').forEach((elem) => {
-        /** @type {EventListenerOrEventListenerObject} */
+        /**
+         * Forwards the DOM event to the registered callback.
+         * @type {EventListenerOrEventListenerObject} - Type of the `wrapped` function.
+         */
         const wrapped = (e) => {
           TinyHtml.off(elem, event, wrapped);
           if (typeof handler === 'function') handler(e);
@@ -7226,7 +7248,7 @@ class TinyHtml {
    * @param {string|string[]} events - The event type (e.g. 'click', 'keydown').
    * @param {EventListenerOrEventListenerObject} handler - The callback function to run on event.
    * @param {EventRegistryOptions} [options={}] - Optional event listener options.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   once(events, handler, options = {}) {
@@ -7236,12 +7258,12 @@ class TinyHtml {
   /**
    * Removes a specific event listener from an element.
    *
-   * @template {TinyEventTarget|TinyEventTarget[]} T
+   * @template {TinyEventTarget|TinyEventTarget[]} T - Concrete DOM target type.
    * @param {T} el - The target element.
    * @param {string|string[]} events - The event type.
    * @param {EventListenerOrEventListenerObject|null} [handler] - The function originally bound to the event.
    * @param {boolean|EventListenerOptions} [options] - Optional listener options.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static off(el, events, handler = null, options) {
@@ -7271,7 +7293,7 @@ class TinyHtml {
    * @param {string|string[]} events - The event type.
    * @param {EventListenerOrEventListenerObject|null} [handler] - The function originally bound to the event.
    * @param {boolean|EventListenerOptions} [options] - Optional listener options.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   off(events, handler, options) {
@@ -7281,10 +7303,10 @@ class TinyHtml {
   /**
    * Removes all event listeners of a specific type from the element.
    *
-   * @template {TinyEventTarget|TinyEventTarget[]} T
+   * @template {TinyEventTarget|TinyEventTarget[]} T - Concrete DOM target type.
    * @param {T} el - The target element.
    * @param {string|string[]} events - The event type to remove (e.g. 'click').
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static offAll(el, events) {
@@ -7312,7 +7334,7 @@ class TinyHtml {
    * Removes all event listeners of a specific type from the element.
    *
    * @param {string|string[]} events - The event type to remove (e.g. 'click').
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   offAll(events) {
@@ -7322,11 +7344,11 @@ class TinyHtml {
   /**
    * Removes all event listeners of all types from the element.
    *
-   * @template {TinyEventTarget|TinyEventTarget[]} T
+   * @template {TinyEventTarget|TinyEventTarget[]} T - Concrete DOM target type.
    * @param {T} el - The target element.
    * @param {((handler: EventListenerOrEventListenerObject|null, event: string) => boolean)|null} [filterFn=null] -
    *        Optional filter function to selectively remove specific handlers.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static offAllTypes(el, filterFn = null) {
@@ -7354,7 +7376,7 @@ class TinyHtml {
    *
    * @param {((handler: EventListenerOrEventListenerObject|null, event: string) => boolean)|null} [filterFn=null] -
    *        Optional filter function to selectively remove specific handlers.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   offAllTypes(filterFn = null) {
@@ -7364,11 +7386,11 @@ class TinyHtml {
   /**
    * Triggers all handlers associated with a specific event on the given element.
    *
-   * @template {TinyEventTarget|TinyEventTarget[]} T
+   * @template {TinyEventTarget|TinyEventTarget[]} T - Concrete DOM target type.
    * @param {T} el - Target element where the event should be triggered.
    * @param {string|string[]} events - Name of the event to trigger.
    * @param {Event|CustomEvent|CustomEventInit} [payload] - Optional event object or data to pass.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static trigger(el, events, payload = {}) {
@@ -7400,7 +7422,7 @@ class TinyHtml {
    *
    * @param {string|string[]} events - Name of the event to trigger.
    * @param {Event|CustomEvent|CustomEventInit} [payload] - Optional event object or data to pass.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   trigger(events, payload = {}) {
@@ -7489,9 +7511,9 @@ class TinyHtml {
 
   /**
    * Returns the BigInt value of an attribute.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {bigint|null}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {bigint|null} - The BigInt value of an attribute.
    * @since — v1.22.5
    */
   static attrBigInt(el, name) {
@@ -7507,8 +7529,8 @@ class TinyHtml {
 
   /**
    * Returns the BigInt value of an attribute.
-   * @param {string} name
-   * @returns {bigint|null}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {bigint|null} - The BigInt value of an attribute.
    * @since — v1.22.5
    */
   attrBigInt(name) {
@@ -7517,11 +7539,11 @@ class TinyHtml {
 
   /**
    * Set a BigInt attribute.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} name
-   * @param {bigint} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @param {bigint} value - New attr big int.
+   * @returns {T} - The target element or collection.
    * @since — v1.22.5
    */
   static setAttrBigInt(el, name, value) {
@@ -7531,9 +7553,9 @@ class TinyHtml {
 
   /**
    * Set a BigInt attribute.
-   * @param {string} name
-   * @param {bigint} value
-   * @returns {this}
+   * @param {string} name - Name of the HTML attribute.
+   * @param {bigint} value - New attr big int.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.22.5
    */
   setAttrBigInt(name, value) {
@@ -7542,9 +7564,9 @@ class TinyHtml {
 
   /**
    * Returns the Date value of an attribute.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {Date|null}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {Date|null} - The Date value of an attribute.
    * @since — v1.22.5
    */
   static attrDate(el, name) {
@@ -7557,8 +7579,8 @@ class TinyHtml {
 
   /**
    * Returns the Date value of an attribute.
-   * @param {string} name
-   * @returns {Date|null}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {Date|null} - The Date value of an attribute.
    * @since — v1.22.5
    */
   attrDate(name) {
@@ -7567,11 +7589,11 @@ class TinyHtml {
 
   /**
    * Set a Date attribute.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} name
-   * @param {Date} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @param {Date} value - New attr date.
+   * @returns {T} - The target element or collection.
    * @since — v1.22.5
    */
   static setAttrDate(el, name, value) {
@@ -7582,9 +7604,9 @@ class TinyHtml {
 
   /**
    * Set a Date attribute.
-   * @param {string} name
-   * @param {Date} value
-   * @returns {this}
+   * @param {string} name - Name of the HTML attribute.
+   * @param {Date} value - New attr date.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.22.5
    */
   setAttrDate(name, value) {
@@ -7593,9 +7615,9 @@ class TinyHtml {
 
   /**
    * Returns the JSON value of an attribute.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {any|null}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {any|null} - The JSON value of an attribute.
    * @since — v1.22.5
    */
   static attrJson(el, name) {
@@ -7611,8 +7633,8 @@ class TinyHtml {
 
   /**
    * Returns the JSON value of an attribute.
-   * @param {string} name
-   * @returns {any|null}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {any|null} - The JSON value of an attribute.
    * @since — v1.22.5
    */
   attrJson(name) {
@@ -7621,13 +7643,13 @@ class TinyHtml {
 
   /**
    * Set a JSON attribute.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} name
-   * @param {any} value
-   * @param {(this: any, key: string, value: any) => any} [replacer]
-   * @param {number|string} [space]
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @param {any} value - New attr json.
+   * @param {(this: any, key: string, value: any) => any} [replacer] - Replacer used by `setAttrJson`.
+   * @param {number|string} [space] - Space used by `setAttrJson`.
+   * @returns {T} - The target element or collection.
    * @since — v1.22.5
    */
   static setAttrJson(el, name, value, replacer, space) {
@@ -7637,11 +7659,11 @@ class TinyHtml {
 
   /**
    * Set a JSON attribute.
-   * @param {string} name
-   * @param {any} value
-   * @param {(this: any, key: string, value: any) => any} [replacer]
-   * @param {number|string} [space]
-   * @returns {this}
+   * @param {string} name - Name of the HTML attribute.
+   * @param {any} value - New attr json.
+   * @param {(this: any, key: string, value: any) => any} [replacer] - Replacer used by `setAttrJson`.
+   * @param {number|string} [space] - Space used by `setAttrJson`.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.22.5
    */
   setAttrJson(name, value, replacer, space) {
@@ -7650,9 +7672,9 @@ class TinyHtml {
 
   /**
    * Returns the number value of an attribute.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {number|null}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {number|null} - The number value of an attribute.
    * @since — v1.22.5
    */
   static attrNumber(el, name) {
@@ -7663,8 +7685,8 @@ class TinyHtml {
 
   /**
    * Returns the number value of an attribute.
-   * @param {string} name
-   * @returns {number|null}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {number|null} - The number value of an attribute.
    * @since — v1.22.5
    */
   attrNumber(name) {
@@ -7673,11 +7695,11 @@ class TinyHtml {
 
   /**
    * Set a number attribute.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} name
-   * @param {number} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @param {number} value - New attr number.
+   * @returns {T} - The target element or collection.
    * @since — v1.22.5
    */
   static setAttrNumber(el, name, value) {
@@ -7687,9 +7709,9 @@ class TinyHtml {
 
   /**
    * Set a number attribute.
-   * @param {string} name
-   * @param {number} value
-   * @returns {this}
+   * @param {string} name - Name of the HTML attribute.
+   * @param {number} value - New attr number.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.22.5
    */
   setAttrNumber(name, value) {
@@ -7698,9 +7720,9 @@ class TinyHtml {
 
   /**
    * Returns the boolean value of an attribute.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {boolean|null}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {boolean|null} - The boolean value of an attribute.
    * @since — v1.22.5
    */
   static attrBoolean(el, name) {
@@ -7713,8 +7735,8 @@ class TinyHtml {
 
   /**
    * Returns the boolean value of an attribute.
-   * @param {string} name
-   * @returns {boolean|null}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {boolean|null} - The boolean value of an attribute.
    * @since — v1.22.5
    */
   attrBoolean(name) {
@@ -7723,11 +7745,11 @@ class TinyHtml {
 
   /**
    * Set a boolean attribute.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} name
-   * @param {boolean} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @param {boolean} value - New attr boolean.
+   * @returns {T} - The target element or collection.
    * @since — v1.22.5
    */
   static setAttrBoolean(el, name, value) {
@@ -7737,9 +7759,9 @@ class TinyHtml {
 
   /**
    * Set a boolean attribute.
-   * @param {string} name
-   * @param {boolean} value
-   * @returns {this}
+   * @param {string} name - Name of the HTML attribute.
+   * @param {boolean} value - New attr boolean.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.22.5
    */
   setAttrBoolean(name, value) {
@@ -7748,9 +7770,9 @@ class TinyHtml {
 
   /**
    * Returns the string value of an attribute.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {string|null}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {string|null} - The string value of an attribute.
    * @since — v1.22.5
    */
   static attrString(el, name) {
@@ -7761,8 +7783,8 @@ class TinyHtml {
 
   /**
    * Returns the string value of an attribute.
-   * @param {string} name
-   * @returns {string|null}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {string|null} - The string value of an attribute.
    * @since — v1.22.5
    */
   attrString(name) {
@@ -7771,11 +7793,11 @@ class TinyHtml {
 
   /**
    * Set a string attribute.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
-   * @param {string} name
-   * @param {string} value
-   * @returns {T}
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @param {string} value - New attr string.
+   * @returns {T} - The target element or collection.
    * @since — v1.22.5
    */
   static setAttrString(el, name, value) {
@@ -7785,9 +7807,9 @@ class TinyHtml {
 
   /**
    * Set a string attribute.
-   * @param {string} name
-   * @param {string} value
-   * @returns {this}
+   * @param {string} name - Name of the HTML attribute.
+   * @param {string} value - New attr string.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.22.5
    */
   setAttrString(name, value) {
@@ -7796,9 +7818,9 @@ class TinyHtml {
 
   /**
    * Get an attribute on an element.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {string|null}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {string|null} - Attribute value or `null` when absent.
    * @since — v1.16.0
    */
   static attr(el, name) {
@@ -7809,8 +7831,8 @@ class TinyHtml {
 
   /**
    * Get an attribute on an element.
-   * @param {string} name
-   * @returns {string|null}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {string|null} - Attribute value or `null` when absent.
    * @since — v1.16.0
    */
   attr(name) {
@@ -7819,11 +7841,11 @@ class TinyHtml {
 
   /**
    * Set one or multiple attributes on an element.
-   * @template {TinyElement|TinyElement[]} T
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - Target element(s).
    * @param {string|Record<string, any>} name - Attribute name or an object of attributes.
    * @param {any} [value=null] - Attribute value (ignored if "name" is an object).
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static setAttr(el, name, value = null) {
@@ -7854,7 +7876,7 @@ class TinyHtml {
    * Set one or multiple attributes on an element.
    * @param {string|Record<string, any>} name - Attribute name or an object of attributes.
    * @param {any} [value=null] - Attribute value (ignored if "name" is an object).
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   setAttr(name, value) {
@@ -7863,10 +7885,10 @@ class TinyHtml {
 
   /**
    * Remove attribute(s) from an element.
-   * @template {TinyElement|TinyElement[]} T
-   * @param {T} el
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
+   * @param {T} el - Target DOM element.
    * @param {string} name Space-separated list of attributes.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static removeAttr(el, name) {
@@ -7880,7 +7902,7 @@ class TinyHtml {
   /**
    * Remove attribute(s) from an element.
    * @param {string} name Space-separated list of attributes.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   removeAttr(name) {
@@ -7889,9 +7911,9 @@ class TinyHtml {
 
   /**
    * Check if an attribute exists on an element.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {boolean}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {boolean} - Whether an attribute exists on an element.
    * @since — v1.16.0
    */
   static hasAttr(el, name) {
@@ -7902,8 +7924,8 @@ class TinyHtml {
 
   /**
    * Check if an attribute exists on an element.
-   * @param {string} name
-   * @returns {boolean}
+   * @param {string} name - Name of the HTML attribute.
+   * @returns {boolean} - Whether an attribute exists on an element.
    * @since — v1.16.0
    */
   hasAttr(name) {
@@ -7912,9 +7934,9 @@ class TinyHtml {
 
   /**
    * Check if a property exists.
-   * @param {TinyElement} el
-   * @param {string} name
-   * @returns {boolean}
+   * @param {TinyElement} el - Target DOM element.
+   * @param {string} name - Name for `hasProp`.
+   * @returns {boolean} - Whether a property exists.
    * @since — v1.16.0
    */
   static hasProp(el, name) {
@@ -7926,8 +7948,8 @@ class TinyHtml {
 
   /**
    * Check if a property exists.
-   * @param {string} name
-   * @returns {boolean}
+   * @param {string} name - Name for `hasProp`.
+   * @returns {boolean} - Whether a property exists.
    * @since — v1.16.0
    */
   hasProp(name) {
@@ -7936,10 +7958,10 @@ class TinyHtml {
 
   /**
    * Set one or multiple properties on an element.
-   * @template {TinyElement|TinyElement[]} T
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - Target element(s).
    * @param {...string} names - Property name(s).
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static addProp(el, ...names) {
@@ -7956,7 +7978,7 @@ class TinyHtml {
   /**
    * Set a property on an element.
    * @param {...string} names - Property name(s).
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   addProp(...names) {
@@ -7965,10 +7987,10 @@ class TinyHtml {
 
   /**
    * Remove one or multiple properties from an element.
-   * @template {TinyElement|TinyElement[]} T
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - Target element(s).
    * @param {...string} names - Property name(s).
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static removeProp(el, ...names) {
@@ -7985,7 +8007,7 @@ class TinyHtml {
   /**
    * Remove a property from an element.
    * @param {...string} names - Property name(s).
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   removeProp(...names) {
@@ -7994,11 +8016,11 @@ class TinyHtml {
 
   /**
    * Toggle one or multiple boolean properties.
-   * @template {TinyElement|TinyElement[]} T
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - Target element(s).
    * @param {string|string[]} name - Property name or a list of property names.
    * @param {boolean} [force] - Force true/false instead of toggling.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.16.0
    */
   static toggleProp(el, name, force) {
@@ -8026,7 +8048,7 @@ class TinyHtml {
    * Toggle one or multiple boolean properties.
    * @param {string|string[]} name - Property name or a list of property names.
    * @param {boolean} [force] - Force true/false instead of toggling.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   toggleProp(name, force) {
@@ -8062,11 +8084,11 @@ class TinyHtml {
 
   /**
    * Set a property on elements.
-   * @template {TinyElement|TinyElement[]} T
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - Target element(s).
    * @param {string} name - Property name.
    * @param {any} value - Value to set.
-   * @returns {T}
+   * @returns {T} - The target element or collection.
    * @since — v1.22.4
    */
   static setProp(el, name, value) {
@@ -8096,9 +8118,9 @@ class TinyHtml {
 
   /**
    * Removes an element from the DOM.
-   * @template {TinyElement|TinyElement[]} T
+   * @template {TinyElement|TinyElement[]} T - Concrete DOM target type.
    * @param {T} el - The DOM element or selector to remove.
-   * @returns {T}
+   * @returns {T} - Removed value or `undefined` if absent.
    * @since — v1.16.0
    */
   static remove(el) {
@@ -8108,7 +8130,7 @@ class TinyHtml {
 
   /**
    * Removes the element from the DOM.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.16.0
    */
   remove() {
@@ -8124,7 +8146,7 @@ class TinyHtml {
    *
    * @param {TinyElement} el - The element target
    * @param {string|TinyElement|null} [el2] - Optional target to compare index against.
-   * @returns {number}
+   * @returns {number} - The index of the first element within its parent or relative to a selector/element.
    * @since — v1.16.0
    */
   static index(el, el2 = null) {
@@ -8148,7 +8170,7 @@ class TinyHtml {
    * Returns the index of the first element within its parent or relative to a selector/element.
    *
    * @param {string|TinyElement|null} [elem] - Optional target to compare index against.
-   * @returns {number}
+   * @returns {number} - The index of the first element within its parent or relative to a selector/element.
    * @since — v1.16.0
    */
   index(elem) {

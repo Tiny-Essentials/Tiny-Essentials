@@ -296,7 +296,7 @@ class TinyInventory {
 
   /**
    * Gets the maximum stack size allowed per item.
-   * @returns {number}
+   * @returns {number} - Current value of the max stack.
    * @since — v1.21.0
    */
   get maxStack() {
@@ -318,7 +318,7 @@ class TinyInventory {
 
   /**
    * Gets the maximum item size allowed.
-   * @returns {number|null}
+   * @returns {number|null} - Current value of the max size or `null` if unavailable.
    * @since — v1.21.0
    */
   get maxSize() {
@@ -340,7 +340,7 @@ class TinyInventory {
 
   /**
    * Gets the maximum number of slots allowed.
-   * @returns {number|null}
+   * @returns {number|null} - Current value of the max slots or `null` if unavailable.
    * @since — v1.21.0
    */
   get maxSlots() {
@@ -362,7 +362,7 @@ class TinyInventory {
 
   /**
    * Gets the maximum inventory weight allowed.
-   * @returns {number|null}
+   * @returns {number|null} - Current value of the max weight or `null` if unavailable.
    * @since — v1.21.0
    */
   get maxWeight() {
@@ -387,7 +387,7 @@ class TinyInventory {
   /**
    * Gets the registered inventory event listeners.
    * Always returns a clone to prevent external mutation.
-   * @returns {{ add: AddItemEvent[], remove: RemoveItemEvent[], use: UseItemEvent[], set: SetItemEvent[] }}
+   * @returns {{ add: AddItemEvent[], remove: RemoveItemEvent[], use: UseItemEvent[], set: SetItemEvent[] }} - Current value of the events.
    * @since — v1.21.0
    */
   get events() {
@@ -402,7 +402,7 @@ class TinyInventory {
   /**
    * Gets the current inventory item slots.
    * Always returns a clone to prevent external mutation.
-   * @returns {InvSlots}
+   * @returns {InvSlots} - Current value of the items.
    * @since — v1.21.0
    */
   get items() {
@@ -412,7 +412,7 @@ class TinyInventory {
   /**
    * Gets the current special slots.
    * Always returns a clone to prevent external mutation.
-   * @returns {Map<string, SpecialSlot>}
+   * @returns {Map<string, SpecialSlot>} - Current value of the special slots.
    * @since — v1.21.0
    */
   get specialSlots() {
@@ -767,8 +767,9 @@ class TinyInventory {
     const placesAdded = [];
 
     /**
-     * @param {InventoryMetadata} a
-     * @param {InventoryMetadata} b
+     * Compares the metadata of two items.
+     * @param {InventoryMetadata} a - First input for `metadataEquals`.
+     * @param {InventoryMetadata} b - Second input for `metadataEquals`.
      */
     const metadataEquals = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -950,16 +951,18 @@ class TinyInventory {
     const oldItemData = oldItem ? (TinyInventory.#ItemRegistry.get(oldItem.id) ?? null) : null;
 
     /**
-     * @param {InventoryItem|null} [theItem]
-     * @param {ItemDef|null} [itemDef]
-     * @returns {number}
+     * Returns the total weight.
+     * @param {InventoryItem|null} [theItem] - The item used by `getTotalWeight`.
+     * @param {ItemDef|null} [itemDef] - Item def used by `getTotalWeight`.
+     * @returns {number} - The total weight.
      */
     const getTotalWeight = (theItem, itemDef) =>
       itemDef ? itemDef.weight * (theItem ? theItem.quantity : 0) : 0;
 
     /**
-     * @param {InventoryItem|null} [theItem]
-     * @returns {number}
+     * Returns the total length.
+     * @param {InventoryItem|null} [theItem] - The item used by `getTotalLength`.
+     * @returns {number} - The total length.
      */
     const getTotalLength = (theItem) => (theItem ? theItem.quantity : 0);
 
@@ -1056,8 +1059,9 @@ class TinyInventory {
     let remaining = quantity;
 
     /**
-     * @param {InventoryMetadata} a
-     * @param {InventoryMetadata} b
+     * Compares the metadata of two items.
+     * @param {InventoryMetadata} a - First input for `metadataEquals`.
+     * @param {InventoryMetadata} b - Second input for `metadataEquals`.
      */
     const metadataEquals = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -1338,15 +1342,17 @@ class TinyInventory {
     const oldItemData = slot.item ? TinyInventory.#ItemRegistry.get(slot.item.id) : null;
 
     /**
-     * @param {InventoryItem|null} [theItem]
-     * @param {ItemDef|null} [itemDef]
-     * @returns {number}
+     * Returns the total weight.
+     * @param {InventoryItem|null} [theItem] - The item used by `getTotalWeight`.
+     * @param {ItemDef|null} [itemDef] - Item def used by `getTotalWeight`.
+     * @returns {number} - The total weight.
      */
     const getTotalWeight = (theItem, itemDef) => (itemDef ? itemDef.weight * (theItem ? 1 : 0) : 0);
 
     /**
-     * @param {InventoryItem|null} [theItem]
-     * @returns {number}
+     * Returns the total length.
+     * @param {InventoryItem|null} [theItem] - The item used by `getTotalLength`.
+     * @returns {number} - The total length.
      */
     const getTotalLength = (theItem) => (theItem ? 1 : 0);
 
@@ -1656,7 +1662,7 @@ class TinyInventory {
    * Clears all items and event listeners from the inventory.
    * Resets the inventory state but preserves max limits and slot definitions.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.21.0
    */
   clear() {
@@ -1667,7 +1673,7 @@ class TinyInventory {
   /**
    * Removes all registered event listeners from the inventory.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.21.0
    */
   clearAllEvents() {
@@ -1677,7 +1683,7 @@ class TinyInventory {
   /**
    * Clears all items in normal and special slots and triggers remove events.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.21.0
    */
   clearAllItems() {
@@ -1688,7 +1694,7 @@ class TinyInventory {
   /**
    * Clears all items in the normal inventory slots and triggers remove events.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.21.0
    */
   clearItems() {
@@ -1700,7 +1706,7 @@ class TinyInventory {
   /**
    * Clears all items in special slots and triggers remove events.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.21.0
    */
   clearSpecialItems() {

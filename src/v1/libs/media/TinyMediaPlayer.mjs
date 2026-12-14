@@ -101,7 +101,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Gets the current value used to represent unknown artists.
-   * @returns {UnknownArtistGetter}
+   * @returns {UnknownArtistGetter} - Current value of the unknown artist.
    * @since — v1.27.0
    */
   static get unknownArtist() {
@@ -159,6 +159,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   #destroyed = false;
 
   /**
+   * Reads the destroyed.
    * @since — v1.28.1
    */
   get destroyed() {
@@ -220,6 +221,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   #fadeVolumeSpeed = 300;
 
   /**
+   * Reads the fade volume speed.
    * @returns {number} The duration (ms) of the volume fade speed.
    * @since — v1.28.5
    */
@@ -229,6 +231,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the fade volume speed.
    * @param {number} value - The new duration in milliseconds.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is negative.
@@ -246,6 +249,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   #prevClickTimeoutDuration = 2000;
 
   /**
+   * Reads the prev click timeout duration.
    * @returns {number} The duration (ms) before the prev click state resets.
    * @since — v1.28.5
    */
@@ -255,6 +259,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the prev click timeout duration.
    * @param {number} value - The new duration in milliseconds.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is negative.
@@ -270,6 +275,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the repeat current on prev.
    * @returns {boolean} True if clicking 'previous' repeats the current track on the first click.
    * @since — v1.28.5
    */
@@ -279,6 +285,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the repeat current on prev.
    * @param {boolean} value - The repeat mode state.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.28.5
@@ -293,6 +300,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the smooth play pause volume.
    * @returns {boolean} True if volume fades smoothly during play/pause transitions.
    * @since — v1.28.5
    */
@@ -302,6 +310,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the smooth play pause volume.
    * @param {boolean} value - The smooth play/pause volume mode.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.28.5
@@ -316,6 +325,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the smooth stop volume.
    * @returns {boolean} True if volume fades smoothly to zero when stopping.
    * @since — v1.28.5
    */
@@ -325,6 +335,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the smooth stop volume.
    * @param {boolean} value - The smooth stop volume mode.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.28.5
@@ -339,6 +350,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Creates a new `TinyMediaPlayer` instance.
    * @param {TinyMediaPlayerOptions} [options={}] - Configuration parameters for the player.
    * @throws {TypeError} If options is not a valid object.
    * @throws {TypeError} If option values do not match their expected types.
@@ -499,7 +511,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Handles smooth volume transitions for the active adapter.
    * @param {number} targetVolume - The volume to transition to.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `fadeAdapterVolume` completes.
    * @since — v1.28.5
    */
   async #fadeAdapterVolume(targetVolume) {
@@ -520,7 +532,10 @@ class TinyMediaPlayer extends TypedTinyDebugger {
     this.log('info', `Starting volume fade: ${startVolume} -> ${targetVolume}`);
 
     return new Promise((resolve) => {
-      /** @param {number} currentTime */
+      /**
+       * Advances the animation using the current frame time.
+       * @param {number} currentTime - Current time used by `step`.
+       */
       const step = (currentTime) => {
         if (signal.aborted) {
           this.log('info', 'Volume fade aborted.');
@@ -550,6 +565,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   // ==========================================
 
   /**
+   * Reads the playlist.
    * @returns {MediaContent[]} A shallow copy of the current playlist.
    * @since — v1.27.0
    */
@@ -559,6 +575,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the playlist.
    * @param {MediaContent[]} value - The new playlist array.
    * @throws {TypeError} If the value is not an array.
    * @since — v1.27.0
@@ -612,6 +629,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the current index.
    * @returns {number} The current active index in the playlist.
    * @since — v1.27.0
    */
@@ -621,6 +639,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the current index.
    * @param {number} value - The index to set as current.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the index is out of the playlist bounds (unless -1 for empty).
@@ -668,6 +687,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the loop mode.
    * @returns {LoopModeType} The current loop configuration.
    * @since — v1.27.0
    */
@@ -677,6 +697,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the loop mode.
    * @param {LoopModeType} value - The desired loop mode.
    * @throws {TypeError} If the value is not a valid LoopModeType.
    * @since — v1.27.0
@@ -693,6 +714,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reports whether the instance is random.
    * @returns {boolean} The current random mode status.
    * @since — v1.27.0
    */
@@ -702,6 +724,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reports whether the instance is random.
    * @param {boolean} value - True to enable random playback, false otherwise.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.27.0
@@ -717,6 +740,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reports whether the instance is playing.
    * @returns {boolean} True if media is actively playing.
    * @since — v1.27.0
    */
@@ -726,6 +750,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the volume.
    * @returns {number} The current volume level (0.0 to 1.0).
    * @since — v1.27.0
    */
@@ -735,6 +760,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the volume.
    * @param {number} value - The volume level to set.
    * @throws {TypeError} If the value is not a number.
    * @throws {RangeError} If the value is outside the 0.0 to 1.0 range.
@@ -766,6 +792,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the persist volume.
    * @returns {boolean} Whether the volume cache is currently enabled.
    * @since — v1.27.0
    */
@@ -775,6 +802,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the persist volume.
    * @param {boolean} value - True to save volume dynamically to localStorage.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.27.0
@@ -792,6 +820,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the volume storage key.
    * @returns {string} The localStorage key used for volume caching.
    * @since — v1.27.0
    */
@@ -801,6 +830,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Updates the volume storage key.
    * @param {string} value - The custom storage key string.
    * @throws {TypeError} If the value is not a string or is empty.
    * @since — v1.27.0
@@ -829,6 +859,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reports whether the instance is muted.
    * @returns {boolean} True if the player is currently muted.
    * @since — v1.28.7
    */
@@ -839,7 +870,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Mutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `mute` completes.
    * @since — v1.28.7
    */
   async mute() {
@@ -854,7 +885,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Unmutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `unMute` completes.
    * @since — v1.28.7
    */
   async unMute() {
@@ -872,6 +903,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   // ==========================================
 
   /**
+   * Reads the adapters.
    * @since — v1.28.5
    */
   get adapters() {
@@ -879,6 +911,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
+   * Reads the adapters size.
    * @since — v1.28.5
    */
   get adaptersSize() {
@@ -889,6 +922,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   static #defaultAdapterEventNames = ['timeupdate', 'ended'];
 
   /**
+   * Reads the default adapter event names.
    * @since — v1.28.5
    */
   static get defaultAdapterEventNames() {
@@ -896,7 +930,8 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   }
 
   /**
-   * @param {string[]} value
+   * Updates the default adapter event names.
+   * @param {string[]} value - New value for the default adapter event names.
    * @since — v1.28.5
    */
   static set defaultAdapterEventNames(value) {
@@ -909,7 +944,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Removes the timeupdate on adapter emitter.
-   * @param {BaseMediaAdapter} adapter
+   * @param {BaseMediaAdapter} adapter - Adapter used by `removeHandler`.
    * @since — v1.28.5
    */
   #removeHandler(adapter) {
@@ -1146,7 +1181,10 @@ class TinyMediaPlayer extends TypedTinyDebugger {
     if (!handlersMap) return;
 
     // Create an encapsulated handler to maintain security (checkDestroy)
-    /** @type {(...args: any[]) => any} */
+    /**
+     * Removes the temporary class when the event fires.
+     * @type {(...args: any[]) => any} - Type of the `handler` function.
+     */
     const handler = (...args) => {
       if (!this.#destroyed) {
         if (eventName !== 'timeupdate')
@@ -1245,7 +1283,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Removes the track at the specified index and manages playback state accordingly.
    * @param {number} index - The index of the track to remove.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `removeTrack` completes.
    * @throws {TypeError} If the index is not a number.
    * @throws {RangeError} If the index is out of bounds.
    * @since — v1.27.0
@@ -1346,7 +1384,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Starts or resumes playback of the current track.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `play` completes.
    * @since — v1.27.0
    */
   async play() {
@@ -1383,7 +1421,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Pauses the current track.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `pause` completes.
    * @since — v1.27.0
    */
   async pause() {
@@ -1404,7 +1442,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Stops playback completely.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `stop` completes.
    * @since — v1.27.0
    */
   async stop() {
@@ -1425,7 +1463,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Advances to the next track based on random and loop modes.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `next` completes.
    * @since — v1.27.0
    */
   async next() {
@@ -1465,7 +1503,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
 
   /**
    * Returns to the previous track.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `prev` completes.
    * @since — v1.27.0
    */
   async prev() {
@@ -1523,7 +1561,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Jumps directly to a specific index in the playlist.
    * @param {number} index - The target index to skip to.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `skipTo` completes.
    * @throws {TypeError} If the index is not a number.
    * @throws {RangeError} If the index is out of the playlist bounds.
    * @since — v1.28.8
@@ -1547,7 +1585,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Jumps to a specific absolute time in the timeline.
    * @param {number} timeMs - The target time in milliseconds.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `seek` completes.
    * @throws {TypeError} If timeMs is not a number.
    * @throws {RangeError} If timeMs is negative.
    * @since — v1.27.0
@@ -1573,7 +1611,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
    * Moves the timeline forwards or backwards by a specified step amount.
    * @param {number} stepMs - The amount of milliseconds to step (positive for forward, negative for backward).
    * @throws {TypeError} If stepMs is not a number.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `step` completes.
    * @since — v1.27.0
    */
   async step(stepMs) {
@@ -1692,7 +1730,7 @@ class TinyMediaPlayer extends TypedTinyDebugger {
   /**
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
-   * @returns {Promise<ContentData>}
+   * @returns {Promise<ContentData>} - The metadata of the currently loaded content, returning a structured object containing details such as the content ID, title, author, and duration.
    * @since — v1.28.6
    */
   async getContentData() {

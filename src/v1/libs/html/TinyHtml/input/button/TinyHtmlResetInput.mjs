@@ -43,7 +43,8 @@ class TinyHtmlResetInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string|number} value
+   * Updates the element’s `value` property.
+   * @param {string|number} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -54,7 +55,8 @@ class TinyHtmlResetInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {

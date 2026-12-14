@@ -376,7 +376,7 @@ class TinyGamepad {
 
   /**
    * Get all current special key mappings.
-   * @returns {Record<string, string>}
+   * @returns {Record<string, string>} - The requested all special keys.
    * @since — v1.21.0
    */
   static getAllSpecialKeys() {
@@ -499,10 +499,16 @@ class TinyGamepad {
 
   //////////////////////////////////////////
 
-  /** @type {(this: Window, ev: GamepadEvent) => any} */
+  /**
+   * Registers a newly connected gamepad.
+   * @type {(this: Window, ev: GamepadEvent) => any} - Type of the `gamepadConnected` function.
+   */
   #gamepadConnected = (e) => this.#onGamepadConnect(e.gamepad);
 
-  /** @type {(this: Window, ev: GamepadEvent) => any} */
+  /**
+   * Removes the disconnected gamepad from tracking.
+   * @type {(this: Window, ev: GamepadEvent) => any} - Type of the `gamepadDisconnected` function.
+   */
   #gamepadDisconnected = (e) => this.#onGamepadDisconnect(e.gamepad);
 
   /**
@@ -518,7 +524,7 @@ class TinyGamepad {
   /**
    * Internal callback when a gamepad is connected.
    * Starts polling and emits a "connected" event.
-   * @param {Gamepad} gamepad
+   * @param {Gamepad} gamepad - Gamepad used by `onGamepadConnect`.
    * @since — v1.21.0
    */
   #onGamepadConnect(gamepad) {
@@ -538,7 +544,7 @@ class TinyGamepad {
   /**
    * Internal callback when a gamepad is disconnected.
    * Cancels polling and emits a "disconnected" event.
-   * @param {Gamepad} gamepad
+   * @param {Gamepad} gamepad - Gamepad used by `onGamepadDisconnect`.
    * @since — v1.21.0
    */
   #onGamepadDisconnect(gamepad) {
@@ -655,7 +661,7 @@ class TinyGamepad {
    * Avoids duplicate presses while the key remains down.
    * Reports the input as a 'keyboard' source.
    *
-   * @type {EventListener}
+   * @type {EventListener} - Type of the `keydown` function.
    */
   #keydown = (e) => {
     if (this.#isDestroyed) return;
@@ -684,7 +690,7 @@ class TinyGamepad {
    * Triggers when a key is released and removes it from the held list.
    * Reports the input as a 'keyboard' source.
    *
-   * @type {EventListener}
+   * @type {EventListener} - Type of the `keyup` function.
    */
   #keyup = (e) => {
     if (this.#isDestroyed) return;
@@ -712,7 +718,7 @@ class TinyGamepad {
    * Fires when a mouse button is pressed.
    * Identifies each button as 'Mouse<button>' and tracks its held state.
    *
-   * @type {EventListener}
+   * @type {EventListener} - Type of the `mousedown` function.
    */
   #mousedown = (e) => {
     if (this.#isDestroyed) return;
@@ -739,7 +745,7 @@ class TinyGamepad {
    * Fires when a mouse button is released.
    * Stops tracking the held state of the given button.
    *
-   * @type {EventListener}
+   * @type {EventListener} - Type of the `mouseup` function.
    */
   #mouseup = (e) => {
     if (this.#isDestroyed) return;
@@ -766,7 +772,7 @@ class TinyGamepad {
    * Tracks relative movement of the mouse using movementX and movementY.
    * Used to simulate analog movement via mouse input.
    *
-   * @type {EventListener}
+   * @type {EventListener} - Type of the `mousemove` function.
    */
   #mousemove = (e) => {
     if (this.#isDestroyed) return;
@@ -993,8 +999,8 @@ class TinyGamepad {
     for (const [logical, physical] of this.#inputMap.entries()) {
       /**
        * Checks if a given tinyKey matches the physical mapping of a logical input.
-       * @param {string} tinyKey
-       * @returns {boolean}
+       * @param {string} tinyKey - Tiny key used by `checkPhysical`.
+       * @returns {boolean} - Whether a given tinyKey matches the physical mapping of a logical input.
        */
       const checkPhysical = (tinyKey) =>
         (typeof physical === 'string' && tinyKey === physical) ||
@@ -1134,9 +1140,9 @@ class TinyGamepad {
 
   /**
    * Registers a callback for a logical template
-   * @param {string} logicalName
-   * @param {CallbackList} callback
-   * @param {string} nameStart
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {CallbackList} callback - Handler for the named input.
+   * @param {string} nameStart - Name start used by `onTemplate`.
    * @since — v1.21.0
    */
   #onTemplate(logicalName, callback, nameStart) {
@@ -1157,9 +1163,9 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for a logical template.
    * The callback is removed after the first invocation.
-   * @param {string} logicalName
-   * @param {CallbackList} callback
-   * @param {string} nameStart
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {CallbackList} callback - Handler for the named input.
+   * @param {string} nameStart - Name start used by `onceTemplate`.
    * @since — v1.21.0
    */
   #onceTemplate(logicalName, callback, nameStart) {
@@ -1167,7 +1173,10 @@ class TinyGamepad {
       throw new TypeError(`"logicalName" must be a string, received ${logicalName}`);
     if (typeof callback !== 'function')
       throw new TypeError(`"callback" must be a function, received ${typeof callback}`);
-    /** @type {CallbackList} */
+    /**
+     * Invokes the listener once for the matching event.
+     * @type {CallbackList} - Type of the `wrapper` function.
+     */
     // @ts-ignore
     const wrapper = (payload) => {
       this.#offTemplate(logicalName, wrapper, nameStart);
@@ -1178,9 +1187,9 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the template event list.
-   * @param {string} logicalName
-   * @param {CallbackList} callback
-   * @param {string} nameStart
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {CallbackList} callback - Handler for the named input.
+   * @param {string} nameStart - Name start used by `prependTemplate`.
    * @since — v1.21.0
    */
   #prependTemplate(logicalName, callback, nameStart) {
@@ -1197,9 +1206,9 @@ class TinyGamepad {
 
   /**
    * Removes a callback from a specific logical template event.
-   * @param {string} logicalName
-   * @param {CallbackList} callback
-   * @param {string} nameStart
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {CallbackList} callback - Handler for the named input.
+   * @param {string} nameStart - Name start used by `offTemplate`.
    * @since — v1.21.0
    */
   #offTemplate(logicalName, callback, nameStart) {
@@ -1257,7 +1266,10 @@ class TinyGamepad {
       /** @type {{ key: string|null; source: DeviceSource|null; gp?: Gamepad; }} */
       const result = { key: null, source: null };
 
-      /** @type {PayloadCallback} */
+      /**
+       * Records the key and source of the detected input.
+       * @type {PayloadCallback} - Type of the `inputCallback` function.
+       */
       const inputCallback = ({ key, type, source, gp, value }) => {
         if (!canMove && type === 'move') return;
         result.key = key;
@@ -1283,8 +1295,8 @@ class TinyGamepad {
 
   /**
    * Assigns a physical input to a logical name (e.g., "Jump" => "Button1")
-   * @param {string} logicalName
-   * @param {string|string[]} physicalInput
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {string|string[]} physicalInput - Physical input used by `mapInput`.
    * @since — v1.21.0
    */
   mapInput(logicalName, physicalInput) {
@@ -1303,7 +1315,7 @@ class TinyGamepad {
 
   /**
    * Removes a logical input mapping
-   * @param {string} logicalName
+   * @param {string} logicalName - Logical input name associated with the binding.
    * @since — v1.21.0
    */
   unmapInput(logicalName) {
@@ -1315,8 +1327,8 @@ class TinyGamepad {
 
   /**
    * Checks if a logical name is mapped to any physical input.
-   * @param {string} logicalName
-   * @returns {boolean}
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @returns {boolean} - Whether a logical name is mapped to any physical input.
    * @since — v1.21.0
    */
   hasMappedInput(logicalName) {
@@ -1328,8 +1340,8 @@ class TinyGamepad {
 
   /**
    * Returns the physical input(s) mapped to a given logical name.
-   * @param {string} logicalName
-   * @returns {string | string[]}
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @returns {string | string[]} - The physical input(s) mapped to a given logical name.
    * @since — v1.21.0
    */
   getMappedInput(logicalName) {
@@ -1398,7 +1410,7 @@ class TinyGamepad {
   /**
    * Checks whether a given input sequence is currently registered.
    * @param {string[]} sequence - The sequence to check
-   * @returns {boolean}
+   * @returns {boolean} - Whether a given input sequence is currently registered.
    * @since — v1.21.0
    */
   hasInputSequence(sequence) {
@@ -1459,7 +1471,7 @@ class TinyGamepad {
   /**
    * Checks whether a given input sequence is currently registered.
    * @param {string[]} sequence - The sequence to check
-   * @returns {boolean}
+   * @returns {boolean} - Whether a given input sequence is currently registered.
    * @since — v1.21.0
    */
   hasKeySequence(sequence) {
@@ -1504,7 +1516,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped key is activated (pressed down)
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onMappedKeyStart`.
    * @since — v1.21.0
    */
   onMappedKeyStart(callback) {
@@ -1515,7 +1527,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-key-start" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onceMappedKeyStart`.
    * @since — v1.21.0
    */
   onceMappedKeyStart(callback) {
@@ -1525,7 +1537,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-key-start" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `prependMappedKeyStart`.
    * @since — v1.21.0
    */
   prependMappedKeyStart(callback) {
@@ -1535,7 +1547,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-key-start" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `offMappedKeyStart`.
    * @since — v1.21.0
    */
   offMappedKeyStart(callback) {
@@ -1556,7 +1568,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped key is deactivated (released)
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onMappedKeyEnd`.
    * @since — v1.21.0
    */
   onMappedKeyEnd(callback) {
@@ -1567,7 +1579,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-key-end" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onceMappedKeyEnd`.
    * @since — v1.21.0
    */
   onceMappedKeyEnd(callback) {
@@ -1577,7 +1589,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-key-end" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `prependMappedKeyEnd`.
    * @since — v1.21.0
    */
   prependMappedKeyEnd(callback) {
@@ -1587,7 +1599,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-key-end" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `offMappedKeyEnd`.
    * @since — v1.21.0
    */
   offMappedKeyEnd(callback) {
@@ -1608,7 +1620,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped input is activated (pressed down)
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onMappedInputStart`.
    * @since — v1.21.0
    */
   onMappedInputStart(callback) {
@@ -1619,7 +1631,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-input-start" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onceMappedInputStart`.
    * @since — v1.21.0
    */
   onceMappedInputStart(callback) {
@@ -1629,7 +1641,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-input-start" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `prependMappedInputStart`.
    * @since — v1.21.0
    */
   prependMappedInputStart(callback) {
@@ -1639,7 +1651,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-input-start" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `offMappedInputStart`.
    * @since — v1.21.0
    */
   offMappedInputStart(callback) {
@@ -1660,7 +1672,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for when a mapped input is deactivated (released)
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onMappedInputEnd`.
    * @since — v1.21.0
    */
   onMappedInputEnd(callback) {
@@ -1671,7 +1683,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "mapped-input-end" event.
    * The callback will be automatically removed after it runs once.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `onceMappedInputEnd`.
    * @since — v1.21.0
    */
   onceMappedInputEnd(callback) {
@@ -1681,7 +1693,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "mapped-input-end" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `prependMappedInputEnd`.
    * @since — v1.21.0
    */
   prependMappedInputEnd(callback) {
@@ -1691,7 +1703,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "mapped-input-end" event.
-   * @param {MappedInputCallback} callback
+   * @param {MappedInputCallback} callback - Callback for `offMappedInputEnd`.
    * @since — v1.21.0
    */
   offMappedInputEnd(callback) {
@@ -1712,8 +1724,8 @@ class TinyGamepad {
 
   /**
    * Registers a callback for a logical input
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onInput(logicalName, callback) {
@@ -1724,8 +1736,8 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for a logical input.
    * The callback is removed after the first invocation.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onceInput(logicalName, callback) {
@@ -1735,8 +1747,8 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the input event list.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   prependInput(logicalName, callback) {
@@ -1746,8 +1758,8 @@ class TinyGamepad {
 
   /**
    * Removes a callback from a specific logical input event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   offInput(logicalName, callback) {
@@ -1759,8 +1771,8 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "input-start" event of a logical name
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onInputStart(logicalName, callback) {
@@ -1770,8 +1782,8 @@ class TinyGamepad {
 
   /**
    * Registers a one-time callback for the "input-start" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onceInputStart(logicalName, callback) {
@@ -1781,8 +1793,8 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "input-start" event list.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   prependInputStart(logicalName, callback) {
@@ -1792,8 +1804,8 @@ class TinyGamepad {
 
   /**
    * Removes a callback from a specific logical "input-start" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   offInputStart(logicalName, callback) {
@@ -1805,8 +1817,8 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "input-end" event of a logical name
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onInputEnd(logicalName, callback) {
@@ -1816,8 +1828,8 @@ class TinyGamepad {
 
   /**
    * Registers a one-time callback for the "input-end" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onceInputEnd(logicalName, callback) {
@@ -1827,8 +1839,8 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "input-end" event list.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   prependInputEnd(logicalName, callback) {
@@ -1838,8 +1850,8 @@ class TinyGamepad {
 
   /**
    * Removes a callback from a specific logical "input-end" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   offInputEnd(logicalName, callback) {
@@ -1851,8 +1863,8 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "input-hold" event of a logical name
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onInputHold(logicalName, callback) {
@@ -1862,8 +1874,8 @@ class TinyGamepad {
 
   /**
    * Registers a one-time callback for the "input-hold" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onceInputHold(logicalName, callback) {
@@ -1873,8 +1885,8 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "input-hold" event list.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   prependInputHold(logicalName, callback) {
@@ -1884,8 +1896,8 @@ class TinyGamepad {
 
   /**
    * Removes a callback from a specific logical "input-hold" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   offInputHold(logicalName, callback) {
@@ -1897,8 +1909,8 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "input-change" event of a logical name
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onInputChange(logicalName, callback) {
@@ -1908,8 +1920,8 @@ class TinyGamepad {
 
   /**
    * Registers a one-time callback for the "input-change" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onceInputChange(logicalName, callback) {
@@ -1919,8 +1931,8 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "input-change" event list.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   prependInputChange(logicalName, callback) {
@@ -1930,8 +1942,8 @@ class TinyGamepad {
 
   /**
    * Removes a callback from a specific logical "input-change" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   offInputChange(logicalName, callback) {
@@ -1943,8 +1955,8 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "input-move" event of a logical name
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onInputMove(logicalName, callback) {
@@ -1954,8 +1966,8 @@ class TinyGamepad {
 
   /**
    * Registers a one-time callback for the "input-move" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   onceInputMove(logicalName, callback) {
@@ -1965,8 +1977,8 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "input-move" event list.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   prependInputMove(logicalName, callback) {
@@ -1976,8 +1988,8 @@ class TinyGamepad {
 
   /**
    * Removes a callback from a specific logical "input-move" event.
-   * @param {string} logicalName
-   * @param {PayloadCallback} callback
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {PayloadCallback} callback - Handler for the named input.
    * @since — v1.21.0
    */
   offInputMove(logicalName, callback) {
@@ -1989,9 +2001,9 @@ class TinyGamepad {
 
   /**
    * Returns a shallow clone of the callback list for a given logical input and event type.
-   * @param {string} logicalName
-   * @param {'all' | 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all']
-   * @returns {Function[]}
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {'all' | 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all'] - Type for `getCalls`.
+   * @returns {Function[]} - A shallow clone of the callback list for a given logical input and event type.
    * @since — v1.21.0
    */
   getCalls(logicalName, type = 'all') {
@@ -2016,8 +2028,8 @@ class TinyGamepad {
 
   /**
    * Removes all callbacks for a specific logical input event.
-   * @param {string} logicalName
-   * @param {'all'| 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all']
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {'all'| 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all'] - Type for `offAllInputs`.
    * @since — v1.21.0
    */
   offAllInputs(logicalName, type = 'all') {
@@ -2040,9 +2052,9 @@ class TinyGamepad {
 
   /**
    * Returns the number of registered callbacks for a specific logical input and type.
-   * @param {string} logicalName
-   * @param {'all' | 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all']
-   * @returns {number}
+   * @param {string} logicalName - Logical input name associated with the binding.
+   * @param {'all' | 'start' | 'end' | 'hold' | 'change' | 'move'} [type='all'] - Type for `getCallSize`.
+   * @returns {number} - The number of registered callbacks for a specific logical input and type.
    * @since — v1.21.0
    */
   getCallSize(logicalName, type = 'all') {
@@ -2120,7 +2132,7 @@ class TinyGamepad {
 
   /**
    * Checks if the connected gamepad supports haptic feedback.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the connected gamepad supports haptic feedback.
    * @since — v1.21.0
    */
   hasHapticEffect() {
@@ -2136,7 +2148,7 @@ class TinyGamepad {
    * Triggers a haptic feedback vibration using provided or default settings.
    * @param {GamepadEffectParameters} [params] - Custom parameters.
    * @param {GamepadHapticEffectType} [type] - Custom type.
-   * @returns {Promise<GamepadHapticsResult>}
+   * @returns {Promise<GamepadHapticsResult>} - A promise resolving to the gamepad haptics status.
    * @since — v1.21.0
    */
   vibrate(params, type) {
@@ -2162,7 +2174,7 @@ class TinyGamepad {
 
   /**
    * Adds an ID to the ignored list
-   * @param {string} id
+   * @param {string} id - Identifier for `ignoreId`.
    * @since — v1.21.0
    */
   ignoreId(id) {
@@ -2174,7 +2186,7 @@ class TinyGamepad {
 
   /**
    * Removes an ID from the ignored list
-   * @param {string} id
+   * @param {string} id - Identifier for `unignoreId`.
    * @since — v1.21.0
    */
   unignoreId(id) {
@@ -2186,7 +2198,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "connected" event
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `onConnected`.
    * @since — v1.21.0
    */
   onConnected(callback) {
@@ -2197,7 +2209,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "connected" event.
    * The callback will be automatically removed after it runs once.
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `onceConnected`.
    * @since — v1.21.0
    */
   onceConnected(callback) {
@@ -2207,7 +2219,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "connected" event.
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `prependConnected`.
    * @since — v1.21.0
    */
   prependConnected(callback) {
@@ -2217,7 +2229,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "connected" event.
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `offConnected`.
    * @since — v1.21.0
    */
   offConnected(callback) {
@@ -2236,7 +2248,7 @@ class TinyGamepad {
 
   /**
    * Registers a callback for the "disconnected" event
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `onDisconnected`.
    * @since — v1.21.0
    */
   onDisconnected(callback) {
@@ -2247,7 +2259,7 @@ class TinyGamepad {
   /**
    * Registers a one-time callback for the "disconnected" event.
    * The callback will be automatically removed after it runs once.
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `onceDisconnected`.
    * @since — v1.21.0
    */
   onceDisconnected(callback) {
@@ -2257,7 +2269,7 @@ class TinyGamepad {
 
   /**
    * Prepends a callback to the "disconnected" event.
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `prependDisconnected`.
    * @since — v1.21.0
    */
   prependDisconnected(callback) {
@@ -2267,7 +2279,7 @@ class TinyGamepad {
 
   /**
    * Removes a callback from the "disconnected" event.
-   * @param {ConnectionCallback} callback
+   * @param {ConnectionCallback} callback - Callback for `offDisconnected`.
    * @since — v1.21.0
    */
   offDisconnected(callback) {
@@ -2288,7 +2300,7 @@ class TinyGamepad {
 
   /**
    * Returns whether a gamepad is currently connected.
-   * @returns {boolean}
+   * @returns {boolean} - Whether a gamepad is currently connected.
    * @since — v1.21.0
    */
   hasGamepad() {
@@ -2299,7 +2311,7 @@ class TinyGamepad {
   /**
    * Returns the currently connected Gamepad instance.
    * Throws if no gamepad is connected.
-   * @returns {Gamepad}
+   * @returns {Gamepad} - The currently connected Gamepad instance.
    * @since — v1.21.0
    */
   getGamepad() {
@@ -2409,7 +2421,7 @@ class TinyGamepad {
 
   /**
    * Returns a cloned list of the "mapped-key-start" event callbacks.
-   * @returns {MappedInputCallback[]}
+   * @returns {MappedInputCallback[]} - Current value of the mapped key start calls.
    * @since — v1.21.0
    */
   get mappedKeyStartCalls() {
@@ -2422,7 +2434,7 @@ class TinyGamepad {
 
   /**
    * Returns a cloned list of the "mapped-key-end" event callbacks.
-   * @returns {MappedInputCallback[]}
+   * @returns {MappedInputCallback[]} - Current value of the mapped key end calls.
    * @since — v1.21.0
    */
   get mappedKeyEndCalls() {
@@ -2437,7 +2449,7 @@ class TinyGamepad {
 
   /**
    * Returns a clone of currently held key combo logical inputs.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the combo mapped keys.
    * @since — v1.21.0
    */
   get comboMappedKeys() {
@@ -2447,7 +2459,7 @@ class TinyGamepad {
 
   /**
    * Returns a clone of currently held combo logical inputs.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the combo mapped inputs.
    * @since — v1.21.0
    */
   get comboMappedInputs() {
@@ -2459,7 +2471,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of input sequences currently registered.
-   * @returns {number}
+   * @returns {number} - Current value of the key sequence size.
    * @since — v1.21.0
    */
   get keySequenceSize() {
@@ -2469,7 +2481,7 @@ class TinyGamepad {
 
   /**
    * Returns a shallow clone of all input sequences and their associated data.
-   * @returns {InputSequenceCallback[]}
+   * @returns {InputSequenceCallback[]} - Current value of the key sequences.
    * @since — v1.21.0
    */
   get keySequences() {
@@ -2481,7 +2493,7 @@ class TinyGamepad {
 
   /**
    * Returns a clone of currently held mapped logical keys.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the active mapped keys.
    * @since — v1.21.0
    */
   get activeMappedKeys() {
@@ -2493,7 +2505,7 @@ class TinyGamepad {
 
   /**
    * Returns a cloned list of the "mapped-input-start" event callbacks.
-   * @returns {MappedInputCallback[]}
+   * @returns {MappedInputCallback[]} - Current value of the mapped input start calls.
    * @since — v1.21.0
    */
   get mappedInputStartCalls() {
@@ -2506,7 +2518,7 @@ class TinyGamepad {
 
   /**
    * Returns a cloned list of the "mapped-input-end" event callbacks.
-   * @returns {MappedInputCallback[]}
+   * @returns {MappedInputCallback[]} - Current value of the mapped input end calls.
    * @since — v1.21.0
    */
   get mappedInputEndCalls() {
@@ -2521,7 +2533,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of input sequences currently registered.
-   * @returns {number}
+   * @returns {number} - Current value of the input sequence size.
    * @since — v1.21.0
    */
   get inputSequenceSize() {
@@ -2531,7 +2543,7 @@ class TinyGamepad {
 
   /**
    * Returns a shallow clone of all input sequences and their associated data.
-   * @returns {InputSequenceCallback[]}
+   * @returns {InputSequenceCallback[]} - Current value of the input sequences.
    * @since — v1.21.0
    */
   get inputSequences() {
@@ -2543,7 +2555,7 @@ class TinyGamepad {
 
   /**
    * Returns a clone of currently held mapped logical inputs.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the active mapped inputs.
    * @since — v1.21.0
    */
   get activeMappedInputs() {
@@ -2555,7 +2567,7 @@ class TinyGamepad {
 
   /**
    * Returns a shallow clone of all logical-to-physical input mappings as a plain object.
-   * @returns {{ [logicalName: string]: string | string[] }}
+   * @returns {{ [logicalName: string]: string | string[] }} - Current value of the mapped inputs.
    * @since — v1.21.0
    */
   get mappedInputs() {
@@ -2570,7 +2582,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of logical inputs currently mapped.
-   * @returns {number}
+   * @returns {number} - Current value of the mapped input size.
    * @since — v1.21.0
    */
   get mappedInputSize() {
@@ -2582,7 +2594,7 @@ class TinyGamepad {
 
   /**
    * Returns a cloned list of the "connected" event callbacks.
-   * @returns {ConnectionCallback[]}
+   * @returns {ConnectionCallback[]} - Current value of the connected calls.
    * @since — v1.21.0
    */
   get connectedCalls() {
@@ -2595,7 +2607,7 @@ class TinyGamepad {
 
   /**
    * Returns a cloned list of the "disconnected" event callbacks.
-   * @returns {ConnectionCallback[]}
+   * @returns {ConnectionCallback[]} - Current value of the disconnected calls.
    * @since — v1.21.0
    */
   get disconnectedCalls() {
@@ -2610,7 +2622,7 @@ class TinyGamepad {
 
   /**
    * Returns a shallow clone of the set of ignored device IDs.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the ignored device ids.
    * @since — v1.21.0
    */
   get ignoredDeviceIds() {
@@ -2620,7 +2632,7 @@ class TinyGamepad {
 
   /**
    * Returns a shallow clone of the currently held keys.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the held keys.
    * @since — v1.21.0
    */
   get heldKeys() {
@@ -2632,7 +2644,7 @@ class TinyGamepad {
 
   /**
    * Returns the total number of sub event keys inside all events currently registered.
-   * @returns {number}
+   * @returns {number} - Current value of the events size.
    * @since — v1.21.0
    */
   get eventsSize() {
@@ -2646,7 +2658,7 @@ class TinyGamepad {
 
   /**
    * Returns the total number of unique event keys currently registered.
-   * @returns {number}
+   * @returns {number} - Current value of the call size.
    * @since — v1.21.0
    */
   get callSize() {
@@ -2656,7 +2668,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of callbacks registered for the "connected" event.
-   * @returns {number}
+   * @returns {number} - Current value of the connected call size.
    * @since — v1.21.0
    */
   get connectedCallSize() {
@@ -2667,7 +2679,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of callbacks registered for the "disconnected" event.
-   * @returns {number}
+   * @returns {number} - Current value of the disconnected call size.
    * @since — v1.21.0
    */
   get disconnectedCallSize() {
@@ -2678,7 +2690,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of callbacks registered for the "mapped-key-start" event.
-   * @returns {number}
+   * @returns {number} - Current value of the mapped key start call size.
    * @since — v1.21.0
    */
   get mappedKeyStartCallSize() {
@@ -2689,7 +2701,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of callbacks registered for the "mapped-key-end" event.
-   * @returns {number}
+   * @returns {number} - Current value of the mapped key end call size.
    * @since — v1.21.0
    */
   get mappedKeyEndCallSize() {
@@ -2700,7 +2712,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of callbacks registered for the "mapped-input-start" event.
-   * @returns {number}
+   * @returns {number} - Current value of the mapped input start call size.
    * @since — v1.21.0
    */
   get mappedInputStartCallSize() {
@@ -2711,7 +2723,7 @@ class TinyGamepad {
 
   /**
    * Returns the number of callbacks registered for the "mapped-input-end" event.
-   * @returns {number}
+   * @returns {number} - Current value of the mapped input end call size.
    * @since — v1.21.0
    */
   get mappedInputEndCallSize() {
@@ -2753,7 +2765,7 @@ class TinyGamepad {
 
   /**
    * Returns the current input mode (e.g., 'keyboard-only', 'gamepad-only', or 'both').
-   * @returns {InputMode}
+   * @returns {InputMode} - Current value of the input mode.
    * @since — v1.21.0
    */
   get inputMode() {
@@ -2763,7 +2775,7 @@ class TinyGamepad {
 
   /**
    * Returns the base element or window used for event binding.
-   * @returns {Window|Element}
+   * @returns {Window|Element} - Current value of the element base.
    * @since — v1.21.0
    */
   get elementBase() {
@@ -2773,7 +2785,7 @@ class TinyGamepad {
 
   /**
    * Returns the timestamp of the last mapped input combo.
-   * @returns {number}
+   * @returns {number} - Current value of the time combo inputs.
    * @since — v1.21.0
    */
   get timeComboInputs() {
@@ -2783,7 +2795,7 @@ class TinyGamepad {
 
   /**
    * Returns the timestamp of the last raw key combo.
-   * @returns {number}
+   * @returns {number} - Current value of the time combo keys.
    * @since — v1.21.0
    */
   get timeComboKeys() {
@@ -2793,7 +2805,7 @@ class TinyGamepad {
 
   /**
    * Returns the timestamp of the last mapped input activity.
-   * @returns {number}
+   * @returns {number} - Current value of the time mapped inputs.
    * @since — v1.21.0
    */
   get timeMappedInputs() {
@@ -2803,7 +2815,7 @@ class TinyGamepad {
 
   /**
    * Returns the timeout duration (in milliseconds) before raw key combos are reset.
-   * @returns {number}
+   * @returns {number} - Current value of the timeout combo keys.
    * @since — v1.21.0
    */
   get timeoutComboKeys() {
@@ -2814,7 +2826,7 @@ class TinyGamepad {
   /**
    * Sets the timeout duration (in milliseconds) before raw key combos are reset.
    * Must be a positive number.
-   * @param {number} value
+   * @param {number} value - New value for the timeout combo keys.
    * @since — v1.21.0
    */
   set timeoutComboKeys(value) {
@@ -2857,7 +2869,7 @@ class TinyGamepad {
 
   /**
    * Returns the current dead zone threshold for analog inputs.
-   * @returns {number}
+   * @returns {number} - Current value of the dead zone.
    * @since — v1.21.0
    */
   get deadZone() {
@@ -2868,7 +2880,7 @@ class TinyGamepad {
   /**
    * Sets a new dead zone threshold for analog inputs.
    * Must be a number between 0 and 1.
-   * @param {number} value
+   * @param {number} value - New value for the dead zone.
    * @since — v1.21.0
    */
   set deadZone(value) {
@@ -2880,7 +2892,7 @@ class TinyGamepad {
 
   /**
    * Returns the expected device ID, or null if any is accepted.
-   * @returns {string|null}
+   * @returns {string|null} - Current value of the expected id or `null` if unavailable.
    * @since — v1.21.0
    */
   get expectedId() {
@@ -2902,7 +2914,7 @@ class TinyGamepad {
 
   /**
    * Returns whether the instance has been destroyed
-   * @returns {boolean}
+   * @returns {boolean} - Whether the instance has been destroyed.
    * @since — v1.21.0
    */
   get isDestroyed() {

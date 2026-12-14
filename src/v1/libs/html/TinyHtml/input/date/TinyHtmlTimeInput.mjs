@@ -2,8 +2,8 @@ import TinyHtmlInput from '../../TinyHtmlInput.mjs';
 
 /**
  * Validator to ensure the correct HTML5 time format (HH:MM or HH:MM:SS or HH:MM:SS.mmm)
- * @param {string} str
- * @returns {boolean}
+ * @param {string} str - String for `isValidTimeString`.
+ * @returns {boolean} - Whether the input represents a valid time.
  */
 const isValidTimeString = (str) => {
   const timeRegex = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,3})?)?$/;
@@ -29,8 +29,8 @@ const isValidTimeString = (str) => {
 class TinyHtmlTimeInput extends TinyHtmlInput {
   /**
    * Convert a Date to Time String.
-   * @param {Date} value
-   * @returns {string}
+   * @param {Date} value - Date to format.
+   * @returns {string} - Formatted date.
    * @since — v1.28.2
    */
   static dateToString(value) {
@@ -91,7 +91,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -103,7 +104,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -111,7 +113,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} min
+   * Updates the element’s `min` property.
+   * @param {string} min - New value for the element’s `min` property.
    * @since — v1.24.1
    */
   set min(min) {
@@ -123,7 +126,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `min` attribute.
+   * @returns {string|null} - Current value of the `min` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get min() {
@@ -131,7 +135,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} max
+   * Updates the element’s `max` property.
+   * @param {string} max - New value for the element’s `max` property.
    * @since — v1.24.1
    */
   set max(max) {
@@ -143,7 +148,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `max` attribute.
+   * @returns {string|null} - Current value of the `max` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get max() {
@@ -151,7 +157,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number|'any'} step
+   * Updates the element’s `step` property.
+   * @param {number|'any'} step - New value for the element’s `step` property.
    * @since — v1.24.1
    */
   set step(step) {
@@ -161,7 +168,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|'any'|null}
+   * Reads the `step` attribute.
+   * @returns {number|'any'|null} - Current value of the `step` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get step() {
@@ -171,7 +179,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} list
+   * Updates the element’s `list` property.
+   * @param {string} list - New value for the element’s `list` property.
    * @since — v1.24.1
    */
   set list(list) {
@@ -181,7 +190,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `list` attribute.
+   * @returns {string|null} - Current value of the `list` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get list() {
@@ -189,7 +199,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -199,7 +210,8 @@ class TinyHtmlTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {

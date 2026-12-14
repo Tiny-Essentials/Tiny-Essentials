@@ -14,6 +14,7 @@ class TinyTextRangeEditor {
   #closeTag;
 
   /**
+   * Creates a new `TinyTextRangeEditor` instance.
    * @param {HTMLInputElement | HTMLTextAreaElement} elem - The target editable input or textarea element.
    * @param {Object} [settings={}] - Optional tag symbol customization.
    * @param {string} [settings.openTag='['] - The character or symbol used to start a tag (e.g., `'['`).
@@ -30,6 +31,7 @@ class TinyTextRangeEditor {
   }
 
   /**
+   * Returns the open tag.
    * @returns {string} The current open tag symbol.
    * @since — v1.18.0
    */
@@ -38,6 +40,7 @@ class TinyTextRangeEditor {
   }
 
   /**
+   * Returns the close tag.
    * @returns {string} The current close tag symbol.
    * @since — v1.18.0
    */
@@ -46,6 +49,7 @@ class TinyTextRangeEditor {
   }
 
   /**
+   * Updates the open tag.
    * @param {string} tag - New open tag symbol to use (e.g., `'['`).
    * @since — v1.18.0
    */
@@ -55,6 +59,7 @@ class TinyTextRangeEditor {
   }
 
   /**
+   * Updates the close tag.
    * @param {string} tag - New close tag symbol to use (e.g., `']'`).
    * @since — v1.18.0
    */
@@ -65,7 +70,7 @@ class TinyTextRangeEditor {
 
   /**
    * Ensures the element has focus.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   ensureFocus() {
@@ -75,7 +80,7 @@ class TinyTextRangeEditor {
 
   /**
    * Focus the element.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   focus() {
@@ -84,6 +89,7 @@ class TinyTextRangeEditor {
   }
 
   /**
+   * Returns the selection range.
    * @returns {{ start: number, end: number }} The current selection range.
    * @since — v1.18.0
    */
@@ -99,7 +105,7 @@ class TinyTextRangeEditor {
    * @param {number} start - Start index.
    * @param {number} end - End index.
    * @param {boolean} [preserveScroll=true] - Whether to preserve scroll position.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   setSelectionRange(start, end, preserveScroll = true) {
@@ -118,6 +124,7 @@ class TinyTextRangeEditor {
   }
 
   /**
+   * Returns the value.
    * @returns {string} The full current text value.
    * @since — v1.18.0
    */
@@ -128,7 +135,7 @@ class TinyTextRangeEditor {
   /**
    * Sets the full value of the element.
    * @param {string} value - The new value to assign.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   setValue(value) {
@@ -138,6 +145,7 @@ class TinyTextRangeEditor {
   }
 
   /**
+   * Returns the selected text.
    * @returns {string} The currently selected text.
    * @since — v1.18.0
    */
@@ -151,10 +159,10 @@ class TinyTextRangeEditor {
    * @param {string} text - The text to insert.
    * @param {Object} [settings={}] - Optional auto-spacing behavior.
    * @param {'start' | 'end' | 'preserve'} [settings.newCursor='end'] - Controls caret position after insertion.
-   * @param {boolean} [settings.autoSpacing=false]
-   * @param {boolean} [settings.autoSpaceLeft=false]
-   * @param {boolean} [settings.autoSpaceRight=false]
-   * @returns {this}
+   * @param {boolean} [settings.autoSpacing=false] - Whether to enable `autoSpacing`.
+   * @param {boolean} [settings.autoSpaceLeft=false] - Whether to enable `autoSpaceLeft`.
+   * @param {boolean} [settings.autoSpaceRight=false] - Whether to enable `autoSpaceRight`.
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   insertText(
@@ -198,7 +206,7 @@ class TinyTextRangeEditor {
 
   /**
    * Deletes the currently selected text.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   deleteSelection() {
@@ -209,7 +217,7 @@ class TinyTextRangeEditor {
   /**
    * Replaces the selection using a transformation function.
    * @param {(selected: string) => string} transformer - Function that modifies the selected text.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   transformSelection(transformer) {
@@ -226,7 +234,7 @@ class TinyTextRangeEditor {
    * Surrounds current selection with prefix and suffix.
    * @param {string} prefix - Text to insert before.
    * @param {string} suffix - Text to insert after.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   surroundSelection(prefix, suffix) {
@@ -240,7 +248,7 @@ class TinyTextRangeEditor {
   /**
    * Moves the caret by a given offset.
    * @param {number} offset - Characters to move.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   moveCaret(offset) {
@@ -253,7 +261,7 @@ class TinyTextRangeEditor {
 
   /**
    * Selects all content in the field.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   selectAll() {
@@ -265,7 +273,7 @@ class TinyTextRangeEditor {
    * Expands the current selection by character amounts.
    * @param {number} before - Characters to expand to the left.
    * @param {number} after - Characters to expand to the right.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   expandSelection(before, after) {
@@ -282,7 +290,7 @@ class TinyTextRangeEditor {
    * Replaces all regex matches in the content.
    * @param {RegExp} regex - Regex to match.
    * @param {(match: string) => string} replacer - Replacement function.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   replaceAll(regex, replacer) {
@@ -298,7 +306,7 @@ class TinyTextRangeEditor {
    *
    * @param {RegExp} regex - Regular expression to match inside selection.
    * @param {(match: string) => string} replacer - Function to replace each match.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   replaceInSelection(regex, replacer) {
@@ -322,7 +330,7 @@ class TinyTextRangeEditor {
    * Toggles a code around the current selection.
    * If it's already wrapped, unwraps it.
    * @param {string} codeName - The code to toggle.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   toggleCode(codeName) {
@@ -402,7 +410,7 @@ class TinyTextRangeEditor {
    *   - If an object: key-value pairs (e.g., `{ color: "red" }` → `color="red"`).
    *   - If an array: boolean attributes (e.g., `["disabled", "readonly"]`).
    *
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   wrapWithTag(tagName, attributes = {}) {
@@ -421,7 +429,7 @@ class TinyTextRangeEditor {
    * @param {string} tagName - The tag to insert.
    * @param {string} [content=''] - Optional content between tags.
    * @param {Record<string,string> | string[]} [attributes={}] - Optional attributes or list of empty attributes.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   insertTag(tagName, content = '', attributes = {}) {
@@ -442,7 +450,7 @@ class TinyTextRangeEditor {
    * Inserts a self-closing tag.
    * @param {string} tagName - The tag name.
    * @param {Record<string,string> | string[]} [attributes={}] - Optional attributes or list of empty attributes.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   insertSelfClosingTag(tagName, attributes = {}) {
@@ -462,7 +470,7 @@ class TinyTextRangeEditor {
    * Supports tags with attributes. If already wrapped, it unwraps.
    * @param {string} tagName - The tag to toggle.
    * @param {Record<string,string> | string[]} [attributes={}] - Optional attributes to apply when wrapping.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.18.0
    */
   toggleTag(tagName, attributes = {}) {

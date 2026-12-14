@@ -123,6 +123,7 @@ class TinyPkgExportValidator {
   };
 
   /**
+   * Reads the colors.
    * @since — v1.28.16
    */
   get COLORS() {
@@ -197,42 +198,49 @@ class TinyPkgExportValidator {
   // --- Getters ---
 
   /**
+   * Reads the package data.
    * @since — v1.28.16
    */
   get packageData() {
     return structuredClone(this.#packageData);
   }
   /**
+   * Reads the package json path.
    * @since — v1.28.16
    */
   get packageJsonPath() {
     return this.#packageJsonPath;
   }
   /**
+   * Reads the root dir.
    * @since — v1.28.16
    */
   get rootDir() {
     return this.#rootDir;
   }
   /**
+   * Reads the results.
    * @since — v1.28.16
    */
   get results() {
     return structuredClone(this.#results);
   }
   /**
+   * Reads the started.
    * @since — v1.28.16
    */
   get started() {
     return this.#started;
   }
   /**
+   * Reads the project name.
    * @since — v1.28.16
    */
   get projectName() {
     return this.#projectName;
   }
   /**
+   * Reads the silent.
    * @since — v1.28.16
    */
   get silent() {
@@ -341,7 +349,7 @@ class TinyPkgExportValidator {
    * @param {'error'|'warning'|'success'|'info'|'dim'|'cyan'} type - The log type.
    * @param {string} templateKey - The key in the messages object.
    * @param {LogContext} [context={}] - Data for the template.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If arguments do not match required types or if type is invalid.
    * @since — v1.28.16
    */
@@ -405,7 +413,7 @@ class TinyPkgExportValidator {
    * @param {string[]} args - The array of command-line arguments.
    * Defaults to `process.argv` if not provided.
    * @param {ExecCommandTesterOptions} [options={}] - Execution options.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `execCommandTester` completes.
    * @throws {TypeError} If the `actions` argument is not a non-null object, if `args` is not
    * a string array or if `options` is invalid.
    * @throws {AggregateError} When `continueOnError` is `true` and at least one command threw.
@@ -445,7 +453,7 @@ class TinyPkgExportValidator {
      * `continueOnError` is enabled.
      *
      * @param {string} commandName - The name of the command to run.
-     * @returns {Promise<void>}
+     * @returns {Promise<void>} - A promise that settles when `run` completes.
      */
     const run = async (commandName) => {
       this.#log('cyan', `> Executing: ${commandName}`);
@@ -572,7 +580,7 @@ class TinyPkgExportValidator {
    * Ensures the root "exports" object does not mix subpath keys with condition keys.
    *
    * @param {Record<string, unknown>} exportsObject - The root "exports" object.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If subpath keys and condition keys are mixed.
    * @since — v1.29.2
    */
@@ -617,7 +625,7 @@ class TinyPkgExportValidator {
    * @param {unknown} node - The current node of the exports tree.
    * @param {string} currentKey - The dotted context path used for reporting.
    * @param {boolean} [isRoot=false] - Whether this node is the root "exports" value.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `traverseExports` completes.
    * @throws {TypeError} If currentKey is not a string or node has an unsupported type.
    * @since — v1.28.16
    */
@@ -698,7 +706,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} target - The raw target string from package.json.
    * @param {string} context - The dotted context path used for reporting.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `checkTarget` completes.
    * @since — v1.29.2
    */
   async #checkTarget(target, context) {
@@ -788,7 +796,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} target - The raw target containing at least one "*".
    * @param {string} context - The dotted context path used for reporting.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `checkPatternTarget` completes.
    * @since — v1.29.2
    */
   async #checkPatternTarget(target, context) {
@@ -845,7 +853,7 @@ class TinyPkgExportValidator {
    *
    * @param {string} relativePath - The relative path defined in package.json.
    * @param {string} context - The key context for reporting purposes.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `checkFileExists` completes.
    * @throws {TypeError} If relativePath or context are not strings.
    * @since — v1.28.16
    */

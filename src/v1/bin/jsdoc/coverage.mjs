@@ -43,9 +43,9 @@ const KEYWORDS = new Set([
 /**
  * Lists every declaration of a file and whether it is documented.
  *
- * @param {string} source
- * @param {{ members?: boolean }} [options]
- * @returns {Declaration[]}
+ * @param {string} source - Source text to inspect.
+ * @param {{ members?: boolean }} [options] - Configuration for `collectDeclarations`.
+ * @returns {Declaration[]} - Declarations discovered in the source.
  * @since — v1.30.3
  */
 export function collectDeclarations(source, options = {}) {
@@ -138,9 +138,10 @@ export function collectDeclarations(source, options = {}) {
 }
 
 /**
- * @param {string} value
- * @param {string} char
- * @returns {number}
+ * Counts occurrences of a character in the input.
+ * @param {string} value - Text to search for the character.
+ * @param {string} char - Character to count.
+ * @returns {number} - Number of matching characters.
  */
 function count(value, char) {
   let total = 0;
@@ -151,8 +152,8 @@ function count(value, char) {
 /**
  * Summarises a list of declarations.
  *
- * @param {Declaration[]} declarations
- * @returns {{ total: number, documented: number, missing: number, percent: number }}
+ * @param {Declaration[]} declarations - Declarations used by `summarize`.
+ * @returns {{ total: number, documented: number, missing: number, percent: number }} - Aggregated report statistics.
  * @since — v1.30.3
  */
 export function summarize(declarations) {

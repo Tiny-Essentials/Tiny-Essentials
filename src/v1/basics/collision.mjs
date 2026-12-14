@@ -75,8 +75,8 @@ export const areElsCollTop = (rect1, rect2) => rect1.bottom < rect2.top;
 /**
  * Checks if rect1 is completely below rect2 (no vertical overlap).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if rect1 is entirely below rect2.
  * @since — v1.15.0
  */
@@ -85,8 +85,8 @@ export const areElsCollBottom = (rect1, rect2) => rect1.top > rect2.bottom;
 /**
  * Checks if rect1 is completely to the left of rect2 (no horizontal overlap).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if rect1 is entirely to the left of rect2.
  * @since — v1.15.0
  */
@@ -95,8 +95,8 @@ export const areElsCollLeft = (rect1, rect2) => rect1.right < rect2.left;
 /**
  * Checks if rect1 is completely to the right of rect2 (no horizontal overlap).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if rect1 is entirely to the right of rect2.
  * @since — v1.15.0
  */
@@ -107,8 +107,8 @@ export const areElsCollRight = (rect1, rect2) => rect1.left > rect2.right;
 /**
  * Checks if rect1 is perfectly above rect2 (no vertical touch or overlap).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if rect1 is fully above or touching rect2's top.
  * @since — v1.15.0
  */
@@ -117,8 +117,8 @@ export const areElsCollPerfTop = (rect1, rect2) => rect1.bottom <= rect2.top;
 /**
  * Checks if rect1 is perfectly below rect2 (no vertical touch or overlap).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if rect1 is fully below or touching rect2's bottom.
  * @since — v1.15.0
  */
@@ -127,8 +127,8 @@ export const areElsCollPerfBottom = (rect1, rect2) => rect1.top >= rect2.bottom;
 /**
  * Checks if rect1 is perfectly to the left of rect2 (no horizontal touch or overlap).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if rect1 is fully left or touching rect2's left.
  * @since — v1.15.0
  */
@@ -137,8 +137,8 @@ export const areElsCollPerfLeft = (rect1, rect2) => rect1.right <= rect2.left;
 /**
  * Checks if rect1 is perfectly to the right of rect2 (no horizontal touch or overlap).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if rect1 is fully right or touching rect2's right.
  * @since — v1.15.0
  */
@@ -149,8 +149,8 @@ export const areElsCollPerfRight = (rect1, rect2) => rect1.left >= rect2.right;
 /**
  * Returns true if rect1 and rect2 are colliding (partially or fully overlapping).
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if there's any collision between rect1 and rect2.
  * @since — v1.15.0
  */
@@ -165,8 +165,8 @@ export const areElsColliding = (rect1, rect2) =>
 /**
  * Returns true if rect1 and rect2 are colliding or perfectly touching.
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {boolean} True if there's any contact or overlap.
  * @since — v1.15.0
  */
@@ -183,8 +183,8 @@ export const areElsPerfColliding = (rect1, rect2) =>
 /**
  * Attempts to determine the direction rect1 entered rect2 based on loose overlap rules.
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {string|null} 'top' | 'bottom' | 'left' | 'right' | null
  * @since — v1.15.0
  */
@@ -199,9 +199,9 @@ export const getElsColliding = (rect1, rect2) => {
 /**
  * Attempts to determine the direction rect1 touched or entered rect2 using perfect mode.
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
- * @returns {'top' | 'bottom' | 'left' | 'right' | null}
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
+ * @returns {'top' | 'bottom' | 'left' | 'right' | null} - The requested els perf colliding.
  * @since — v1.15.0
  */
 export const getElsPerfColliding = (rect1, rect2) => {
@@ -217,8 +217,8 @@ export const getElsPerfColliding = (rect1, rect2) => {
 /**
  * Calculates overlap values between rect1 and rect2 in all directions.
  *
- * @param {ObjRect} rect1
- * @param {ObjRect} rect2
+ * @param {ObjRect} rect1 - First rectangle in the overlap test.
+ * @param {ObjRect} rect2 - Second rectangle in the overlap test.
  * @returns {{
  *   overlapLeft: number,
  *   overlapRight: number,
@@ -237,11 +237,11 @@ export const getElsCollOverlap = (rect1, rect2) => ({
 /**
  * Determines directional collision based on overlap depth.
  *
- * @param {Object} [settings={}]
- * @param {number} [settings.overlapLeft]
- * @param {number} [settings.overlapRight]
- * @param {number} [settings.overlapTop]
- * @param {number} [settings.overlapBottom]
+ * @param {Object} [settings={}] - Configuration for `getElsCollOverlapPos`.
+ * @param {number} [settings.overlapLeft] - Overlap left used by `getElsCollOverlapPos`.
+ * @param {number} [settings.overlapRight] - Overlap right used by `getElsCollOverlapPos`.
+ * @param {number} [settings.overlapTop] - Overlap top used by `getElsCollOverlapPos`.
+ * @param {number} [settings.overlapBottom] - Overlap bottom used by `getElsCollOverlapPos`.
  * @returns {{ dirX: Dirs, dirY: Dirs }} Direction of strongest X/Y overlap.
  * @since — v1.15.0
  */
@@ -373,6 +373,7 @@ export function getElsCollDetails(rect1, rect2) {
   // Dirs
 
   /**
+   * Returns the dir entries.
    * @param {Record<Dirs, number>} record - The direction-keyed record to convert.
    * @returns {[Dirs, number][]} The record entries with keys narrowed to `Dirs`.
    */

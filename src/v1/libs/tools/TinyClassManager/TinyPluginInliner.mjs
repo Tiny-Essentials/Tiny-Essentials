@@ -51,10 +51,11 @@ class TinyPluginInliner {
    */
   _rewritePathsInString(code, sourceDir, isNpm, npmPackageName) {
     /**
-     * @param {string} match
-     * @param {string} prefix
-     * @param {string} importPath
-     * @param {string} suffix
+     * Rewrites an import path while preserving the surrounding text.
+     * @param {string} match - Match used by `replacer`.
+     * @param {string} prefix - Prefix used by `replacer`.
+     * @param {string} importPath - Import path used by `replacer`.
+     * @param {string} suffix - Suffix used by `replacer`.
      */
     const replacer = (match, prefix, importPath, suffix) => {
       // Ignore absolute external imports (e.g., 'discord.js')
@@ -170,7 +171,7 @@ class TinyPluginInliner {
   /**
    * Executes the build process.
    *
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `build` completes.
    * @since — v1.27.0
    */
   async build() {

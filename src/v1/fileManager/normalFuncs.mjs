@@ -21,8 +21,8 @@ import { toTitleCase } from '../basics/text.mjs';
 /**
  * Reads and parses a JSON file.
  * Throws an error if the file content is not valid JSON.
- * @param {string} filePath
- * @returns {any}
+ * @param {string} filePath - Path to the target file.
+ * @returns {any} - And parses a JSON file.
  * @since — v1.12.0
  */
 export function readJsonFile(filePath) {
@@ -34,9 +34,9 @@ export function readJsonFile(filePath) {
 /**
  * Saves an object as JSON to a file.
  * Automatically creates the directory if it does not exist.
- * @param {string} filePath
- * @param {any} data
- * @param {number} [spaces=2]
+ * @param {string} filePath - Path to the target file.
+ * @param {any} data - Data for `writeJsonFile`.
+ * @param {number} [spaces=2] - Spaces used by `writeJsonFile`.
  * @since — v1.12.0
  */
 export function writeJsonFile(filePath, data, spaces = 2) {
@@ -50,7 +50,7 @@ export function writeJsonFile(filePath, data, spaces = 2) {
 
 /**
  * Ensures that the directory exists, creating it recursively if needed.
- * @param {string} dirPath
+ * @param {string} dirPath - Path to the target directory.
  * @since — v1.12.0
  */
 export function ensureDirectory(dirPath) {
@@ -61,7 +61,7 @@ export function ensureDirectory(dirPath) {
 
 /**
  * Clears all contents inside a directory but keeps the directory.
- * @param {string} dirPath
+ * @param {string} dirPath - Path to the target directory.
  * @since — v1.12.0
  */
 export function clearDirectory(dirPath) {
@@ -84,8 +84,8 @@ export function clearDirectory(dirPath) {
 
 /**
  * Checks whether a file exists.
- * @param {string} filePath
- * @returns {boolean}
+ * @param {string} filePath - Path to the target file.
+ * @returns {boolean} - Whether a file exists.
  * @since — v1.12.0
  */
 export function fileExists(filePath) {
@@ -94,8 +94,8 @@ export function fileExists(filePath) {
 
 /**
  * Checks whether a directory exists.
- * @param {string} dirPath
- * @returns {boolean}
+ * @param {string} dirPath - Path to the target directory.
+ * @returns {boolean} - Whether a directory exists.
  * @since — v1.12.0
  */
 export function dirExists(dirPath) {
@@ -104,8 +104,8 @@ export function dirExists(dirPath) {
 
 /**
  * Checks whether a directory is empty.
- * @param {string} dirPath
- * @returns {boolean}
+ * @param {string} dirPath - Path to the target directory.
+ * @returns {boolean} - Whether a directory is empty.
  * @since — v1.12.0
  */
 export function isDirEmpty(dirPath) {
@@ -118,9 +118,9 @@ export function isDirEmpty(dirPath) {
 
 /**
  * Copies a file to a destination.
- * @param {string} src
- * @param {string} dest
- * @param {number} [mode]
+ * @param {string} src - Source path.
+ * @param {string} dest - Destination path.
+ * @param {number} [mode] - Mode used by `ensureCopyFile`.
  * @since — v1.12.0
  */
 export function ensureCopyFile(src, dest, mode) {
@@ -130,8 +130,8 @@ export function ensureCopyFile(src, dest, mode) {
 
 /**
  * Deletes a file (If the file exists).
- * @param {string} filePath
- * @returns {boolean}
+ * @param {string} filePath - Path to the target file.
+ * @returns {boolean} - Whether the file was deleted.
  * @since — v1.12.0
  */
 export function tryDeleteFile(filePath) {
@@ -148,9 +148,9 @@ export function tryDeleteFile(filePath) {
 
 /**
  * Writes text to a file (Ensures that the directory exists, creating it recursively if needed).
- * @param {string} filePath
- * @param {string} content
- * @param {import('fs').WriteFileOptions} [ops='utf-8']
+ * @param {string} filePath - Path to the target file.
+ * @param {string} content - Content used by `writeTextFile`.
+ * @param {import('fs').WriteFileOptions} [ops='utf-8'] - File access options or encoding.
  * @since — v1.12.0
  */
 export function writeTextFile(filePath, content, ops = 'utf-8') {
@@ -165,9 +165,9 @@ export function writeTextFile(filePath, content, ops = 'utf-8') {
 
 /**
  * Lists all files and dirs in a directory (optionally recursive).
- * @param {string} dirPath
- * @param {boolean} [recursive=false]
- * @returns {{ files: string[]; dirs: string[] }}
+ * @param {string} dirPath - Path to the target directory.
+ * @param {boolean} [recursive=false] - Whether to include nested directories.
+ * @returns {{ files: string[]; dirs: string[] }} - Files and directories discovered during traversal.
  * @since — v1.12.0
  */
 export function listFiles(dirPath, recursive = false) {
@@ -195,9 +195,9 @@ export function listFiles(dirPath, recursive = false) {
 
 /**
  * Lists all directories in a directory (optionally recursive).
- * @param {string} dirPath
- * @param {boolean} [recursive=false]
- * @returns {string[]}
+ * @param {string} dirPath - Path to the target directory.
+ * @param {boolean} [recursive=false] - Whether to include nested directories.
+ * @returns {string[]} - Paths of the discovered directories.
  * @since — v1.12.0
  */
 export function listDirs(dirPath, recursive = false) {
@@ -225,8 +225,8 @@ export function listDirs(dirPath, recursive = false) {
 
 /**
  * Returns the size of a file in bytes.
- * @param {string} filePath
- * @returns {number}
+ * @param {string} filePath - Path to the target file.
+ * @returns {number} - The size of a file in bytes.
  * @since — v1.12.0
  */
 export function fileSize(filePath) {
@@ -237,8 +237,8 @@ export function fileSize(filePath) {
 
 /**
  * Returns the total size of a directory in bytes.
- * @param {string} dirPath
- * @returns {number}
+ * @param {string} dirPath - Path to the target directory.
+ * @returns {number} - The total size of a directory in bytes.
  * @since — v1.12.0
  */
 export function dirSize(dirPath) {
@@ -256,8 +256,8 @@ export function dirSize(dirPath) {
 
 /**
  * Creates a backup copy of a file with .bak timestamp suffix.
- * @param {string} filePath
- * @param {string} [ext='bak']
+ * @param {string} filePath - Path to the target file.
+ * @param {string} [ext='bak'] - Extension used for the backup file.
  * @since — v1.12.0
  */
 export function backupFile(filePath, ext = 'bak') {
@@ -269,8 +269,8 @@ export function backupFile(filePath, ext = 'bak') {
 
 /**
  * Returns the most recent backup file path for a given file.
- * @param {string} filePath
- * @param {string} [ext='bak']
+ * @param {string} filePath - Path to the target file.
+ * @param {string} [ext='bak'] - Extension used for the backup file.
  * @returns {string} Full path to the most recent backup
  * @since — v1.12.0
  */
@@ -289,8 +289,8 @@ export function getLatestBackupPath(filePath, ext = 'bak') {
 
 /**
  * Restores the most recent backup of a file.
- * @param {string} filePath
- * @param {string} [ext='bak']
+ * @param {string} filePath - Path to the target file.
+ * @param {string} [ext='bak'] - Extension used for the backup file.
  * @since — v1.12.0
  */
 export function restoreLatestBackup(filePath, ext = 'bak') {
@@ -343,10 +343,10 @@ export function renameFileBatch(dirPath, renameFn, extensions = []) {
 
 /**
  * Renames files using regex replacement.
- * @param {string} dirPath
+ * @param {string} dirPath - Path to the target directory.
  * @param {RegExp} pattern - Regex to match in the filename.
  * @param {string} replacement - Replacement string.
- * @param {string[]} [extensions]
+ * @param {string[]} [extensions] - File extensions to include.
  * @since — v1.12.0
  */
 export function renameFileRegex(dirPath, pattern, replacement, extensions = []) {
@@ -363,9 +363,9 @@ export function renameFileRegex(dirPath, pattern, replacement, extensions = []) 
 
 /**
  * Adds a prefix or suffix to filenames.
- * @param {string} dirPath
- * @param {{ prefix?: string, suffix?: string }} options
- * @param {string[]} [extensions]
+ * @param {string} dirPath - Path to the target directory.
+ * @param {{ prefix?: string, suffix?: string }} options - Configuration for `renameFileAddPrefixSuffix`.
+ * @param {string[]} [extensions] - File extensions to include.
  * @since — v1.12.0
  */
 export function renameFileAddPrefixSuffix(dirPath, { prefix = '', suffix = '' }, extensions = []) {
@@ -382,9 +382,9 @@ export function renameFileAddPrefixSuffix(dirPath, { prefix = '', suffix = '' },
 
 /**
  * Normalizes all filenames to lowercase (or uppercase).
- * @param {string} dirPath
- * @param {'lower' | 'upper' | 'title'} mode
- * @param {string[]} [extensions]
+ * @param {string} dirPath - Path to the target directory.
+ * @param {'lower' | 'upper' | 'title'} mode - Mode used by `renameFileNormalizeCase`.
+ * @param {string[]} [extensions] - File extensions to include.
  * @param {boolean} [normalizeExt=false] - Whether to apply case change to file extensions too.
  * @throws {Error} If mode is invalid.
  * @since — v1.12.0
@@ -401,8 +401,9 @@ export function renameFileNormalizeCase(
     dirPath,
     (filename) => {
       /**
-       * @param {string} text
-       * @returns {string}
+       * Converts the color to the selected mode.
+       * @param {string} text - Text for `changeToMode`.
+       * @returns {string} - Color expressed in the selected mode.
        */
       const changeToMode = (text) => {
         if (mode === 'lower') return text.toLowerCase();
@@ -422,9 +423,9 @@ export function renameFileNormalizeCase(
 
 /**
  * Pads numbers in filenames (e.g., "img1.jpg" -> "img001.jpg").
- * @param {string} dirPath
- * @param {number} totalDigits
- * @param {string[]} [extensions]
+ * @param {string} dirPath - Path to the target directory.
+ * @param {number} totalDigits - Total digits used by `renameFilePadNumbers`.
+ * @param {string[]} [extensions] - File extensions to include.
  * @since — v1.12.0
  */
 export function renameFilePadNumbers(dirPath, totalDigits = 3, extensions = []) {

@@ -68,7 +68,7 @@ class TinyDomReadyManager {
 
   /**
    * Executes a handler if its filter passes.
-   * @param {Handler} handler
+   * @param {Handler} handler - Event handler to register.
    * @since — v1.13.0
    */
   #invokeHandler(handler) {
@@ -115,8 +115,8 @@ class TinyDomReadyManager {
 
   /**
    * Adds a Promise to delay full readiness.
-   * @param {Promise<any>} promise
-   * @throws {TypeError}
+   * @param {Promise<any>} promise - Promise that must settle before readiness.
+   * @throws {TypeError} - If the supplied value is not a promise.
    * @since — v1.13.0
    */
   addPromise(promise) {
@@ -132,7 +132,7 @@ class TinyDomReadyManager {
    * Registers a handler to run either after DOM is ready or after full readiness.
    *
    * @param {Fn} fn - Function to execute.
-   * @param {Object} [options]
+   * @param {Object} [options] - Configuration for `onReady`.
    * @param {boolean} [options.once=true] - Execute only once.
    * @param {number} [options.priority=0] - Higher priority runs first.
    * @param {FnFilter|null} [options.filter=null] - Optional filter function.
@@ -161,7 +161,7 @@ class TinyDomReadyManager {
 
   /**
    * Returns whether the system is fully ready (DOM + Promises).
-   * @returns {boolean}
+   * @returns {boolean} - Whether the system is fully ready (DOM + Promises).
    * @since — v1.13.0
    */
   isReady() {
@@ -171,7 +171,7 @@ class TinyDomReadyManager {
   /**
    * Returns whether the DOM is ready (DOMContentLoaded has fired).
    * Does not wait for promises.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the DOM is ready (DOMContentLoaded has fired).
    * @since — v1.13.0
    */
   isDomReady() {

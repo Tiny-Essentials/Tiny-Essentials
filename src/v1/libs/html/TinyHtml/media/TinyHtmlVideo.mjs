@@ -22,7 +22,7 @@ import TinyHtmlMedia from '../TinyHtmlMedia.mjs';
 class TinyHtmlVideo extends TinyHtmlMedia {
   /**
    * Creates a new TinyVideo instance.
-   * @param {Object} config
+   * @param {Object} config - Config used by `TinyHtmlVideo`.
    * @param {string} [config.src=''] - The video file URL.
    * @param {string} [config.poster=''] - Image URL shown before playback starts.
    * @param {boolean} [config.controls=false] - Whether to show default controls.
@@ -87,7 +87,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   // ------------------------
 
   /**
-   * @param {string} src
+   * Updates the element’s `src` property.
+   * @param {string} src - New value for the element’s `src` property.
    * @since — v1.24.1
    */
   set src(src) {
@@ -95,7 +96,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     this.setAttr('src', src);
   }
   /**
-   * @returns {string|null}
+   * Reads the `src` attribute.
+   * @returns {string|null} - Current value of the `src` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get src() {
@@ -103,7 +105,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @param {string} poster
+   * Updates the element’s `poster` property.
+   * @param {string} poster - New value for the element’s `poster` property.
    * @since — v1.24.1
    */
   set poster(poster) {
@@ -111,7 +114,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     this.setAttr('poster', poster);
   }
   /**
-   * @returns {string|null}
+   * Reads the `poster` attribute.
+   * @returns {string|null} - Current value of the `poster` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get poster() {
@@ -119,7 +123,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} controls
+   * Updates the element’s `controls` property.
+   * @param {boolean} controls - New value for the element’s `controls` property.
    * @since — v1.24.1
    */
   set controls(controls) {
@@ -127,7 +132,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     controls ? this.addProp('controls') : this.removeProp('controls');
   }
   /**
-   * @returns {boolean}
+   * Reads the `controls` flag.
+   * @returns {boolean} - Current value of the `controls` flag.
    * @since — v1.24.1
    */
   get controls() {
@@ -135,7 +141,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} playsinline
+   * Updates the element’s `playsinline` property.
+   * @param {boolean} playsinline - New value for the element’s `playsinline` property.
    * @since — v1.24.1
    */
   set playsinline(playsinline) {
@@ -143,7 +150,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     playsinline ? this.addProp('playsinline') : this.removeProp('playsinline');
   }
   /**
-   * @returns {boolean}
+   * Reads the `playsinline` flag.
+   * @returns {boolean} - Current value of the `playsinline` flag.
    * @since — v1.24.1
    */
   get playsinline() {
@@ -151,7 +159,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @param {'nodownload'|'nofullscreen'|'noremoteplayback'|string} controlslist
+   * Updates the element’s `controlslist` property.
+   * @param {'nodownload'|'nofullscreen'|'noremoteplayback'|string} controlslist - New value for the element’s `controlslist` property.
    * @since — v1.24.1
    */
   set controlslist(controlslist) {
@@ -160,7 +169,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     this.setAttr('controlslist', controlslist);
   }
   /**
-   * @returns {string|null}
+   * Reads the `controlslist` attribute.
+   * @returns {string|null} - Current value of the `controlslist` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get controlslist() {
@@ -168,7 +178,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @param {'anonymous'|'use-credentials'} crossorigin
+   * Updates the element’s `crossorigin` property.
+   * @param {'anonymous'|'use-credentials'} crossorigin - New value for the element’s `crossorigin` property.
    * @since — v1.24.1
    */
   set crossorigin(crossorigin) {
@@ -177,7 +188,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     this.setAttr('crossorigin', crossorigin);
   }
   /**
-   * @returns {string|null}
+   * Reads the `crossorigin` attribute.
+   * @returns {string|null} - Current value of the `crossorigin` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get crossorigin() {
@@ -185,7 +197,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} disable
+   * Updates the element’s `disablepictureinpicture` property.
+   * @param {boolean} disable - New value for the element’s `disablepictureinpicture` property.
    * @since — v1.24.1
    */
   set disablepictureinpicture(disable) {
@@ -194,7 +207,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     disable ? this.addProp('disablepictureinpicture') : this.removeProp('disablepictureinpicture');
   }
   /**
-   * @returns {boolean}
+   * Reads the `disablepictureinpicture` flag.
+   * @returns {boolean} - Current value of the `disablepictureinpicture` flag.
    * @since — v1.24.1
    */
   get disablepictureinpicture() {
@@ -202,7 +216,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} disable
+   * Updates the element’s `disableremoteplayback` property.
+   * @param {boolean} disable - New value for the element’s `disableremoteplayback` property.
    * @since — v1.24.1
    */
   set disableremoteplayback(disable) {
@@ -211,7 +226,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
     disable ? this.addProp('disableremoteplayback') : this.removeProp('disableremoteplayback');
   }
   /**
-   * @returns {boolean}
+   * Reads the `disableremoteplayback` flag.
+   * @returns {boolean} - Current value of the `disableremoteplayback` flag.
    * @since — v1.24.1
    */
   get disableremoteplayback() {
@@ -223,7 +239,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   // ------------------------
 
   /**
-   * @returns {Promise<void>|undefined}
+   * Requests fullscreen display for the element.
+   * @returns {Promise<void>|undefined} - Fullscreen request promise, if supported.
    * @since — v1.24.1
    */
   requestFullscreen() {
@@ -231,7 +248,8 @@ class TinyHtmlVideo extends TinyHtmlMedia {
   }
 
   /**
-   * @returns {Promise<boolean>}
+   * Leaves fullscreen mode.
+   * @returns {Promise<boolean>} - A promise resolving to whether fullscreen mode was exited.
    * @since — v1.24.1
    */
   async exitFullscreen() {

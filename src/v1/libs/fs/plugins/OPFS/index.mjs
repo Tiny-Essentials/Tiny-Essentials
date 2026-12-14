@@ -26,6 +26,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   #root;
 
   /**
+   * Creates a new `TinyOPFSFileSystem` instance.
    * @param {import('../../index.mjs').FSOptions & OPFSFileSystemOptions} [options] Construction options.
    */
   constructor(options = {}) {
@@ -34,6 +35,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Reads the capabilities.
    * @returns {import('../../index.mjs').FSCapabilities} The capabilities advertised by OPFS.
    * @since — v1.29.0
    */
@@ -76,6 +78,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Traverses path segments to find the directory handle.
    * @param {string[]} segments Normalised segments.
    * @param {boolean} create When `true`, missing directories are created.
    * @param {string} syscall Name of the originating operation.
@@ -96,6 +99,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Resolves the containing directory and final path component.
    * @param {string} targetPath Absolute path of the entry.
    * @param {string} syscall Name of the originating operation.
    * @returns {Promise<{ parent: FileSystemDirectoryHandle, name: string }>} The parent handle and leaf name.
@@ -112,6 +116,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Collects entries from a directory handle.
    * @param {FileSystemDirectoryHandle} directory Source directory.
    * @param {string} displayPath Path used in error messages.
    * @returns {Promise<Array<{ name: string, kind: 'file' | 'directory' }>>} The entries, sorted by name.
@@ -131,6 +136,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Copies a directory and its descendants recursively.
    * @param {FileSystemDirectoryHandle} source Source directory.
    * @param {FileSystemDirectoryHandle} destination Destination directory.
    * @returns {Promise<void>} Resolves once the tree is copied.
@@ -153,6 +159,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Reads the contents of the file.
    * @param {string} targetPath Absolute path of the file.
    * @returns {Promise<Uint8Array>} The raw file contents.
    * @since — v1.29.0
@@ -169,6 +176,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Writes data to the file.
    * @param {string} targetPath Absolute path of the file.
    * @param {Uint8Array} bytes Payload to persist.
    * @param {import('../../index.mjs').TWriteFileOptions} options Write options.
@@ -194,6 +202,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Lists the entries in the requested directory.
    * @param {string} targetPath Absolute path of the directory.
    * @returns {Promise<import('../../stats.mjs').FSDirectoryEntry[]>} The directory entries.
    * @since — v1.29.0
@@ -209,6 +218,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Creates the requested directory.
    * @param {string} targetPath Absolute path of the directory.
    * @param {import('../../index.mjs').TMkdirOptions} options Creation options.
    * @returns {Promise<void>} Resolves once the directory exists.
@@ -239,6 +249,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Removes the entry at the requested path.
    * @param {string} targetPath Absolute path of the entry.
    * @param {import('../../index.mjs').TRmOptions} options Removal options.
    * @returns {Promise<void>} Resolves once the entry is gone.
@@ -269,8 +280,9 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Retrieves metadata for the requested path.
    * @param {string} targetPath Absolute path of the entry.
-   * @returns {Promise<import('../../stats.mjs').FSStatDescriptor | undefined>}
+   * @returns {Promise<import('../../stats.mjs').FSStatDescriptor | undefined>} - Metadata for the requested path.
    * @since — v1.29.0
    */
   async _stat(targetPath) {
@@ -294,6 +306,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Moves an entry to its new path.
    * @param {string} oldPath Current absolute path.
    * @param {string} newPath Target absolute path.
    * @returns {Promise<void>} Resolves once the move is complete.
@@ -326,6 +339,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
   }
 
   /**
+   * Copies file contents to the destination.
    * @param {string} sourcePath Absolute path of the source file.
    * @param {string} destinationPath Absolute path of the destination file.
    * @returns {Promise<void>} Resolves once the copy is complete.

@@ -55,7 +55,7 @@ export const CONFIG_NAME = '.tiny-edit.json';
  * behave differently from what the file says, which is worse than not starting.
  *
  * @param {string} [from] File or folder to start from.
- * @returns {{ path: string, config: EditConfig } | null}
+ * @returns {{ path: string, config: EditConfig } | null} - The closest `.tiny-edit.json`, or `null` when there is none.
  * @since — v1.30.8
  */
 export function readConfig(from = process.cwd()) {
@@ -84,9 +84,9 @@ export function readConfig(from = process.cwd()) {
 /**
  * Returns the first value that is not `undefined`.
  *
- * @template T
- * @param {...T} values
- * @returns {T | undefined}
+ * @template T - Generic value type accepted by `pick`.
+ * @param {...T} values - Values used by `pick`.
+ * @returns {T | undefined} - The first value that is not `undefined`.
  * @since — v1.30.8
  */
 export function pick(...values) {

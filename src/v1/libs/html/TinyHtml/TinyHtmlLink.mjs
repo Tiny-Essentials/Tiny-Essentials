@@ -82,7 +82,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} rel
+   * Updates the element’s `rel` property.
+   * @param {string} rel - New value for the element’s `rel` property.
    * @since — v1.24.1
    */
   set rel(rel) {
@@ -91,7 +92,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('rel', rel.trim());
   }
   /**
-   * @returns {string|null}
+   * Reads the `rel` attribute.
+   * @returns {string|null} - Current value of the `rel` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get rel() {
@@ -99,7 +101,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} as
+   * Updates the element’s `as` property.
+   * @param {string} as - New value for the element’s `as` property.
    * @since — v1.24.1
    */
   set as(as) {
@@ -122,7 +125,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('as', as);
   }
   /**
-   * @returns {string|null}
+   * Reads the `as` attribute.
+   * @returns {string|null} - Current value of the `as` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get as() {
@@ -130,7 +134,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'render'} blocking
+   * Updates the element’s `blocking` property.
+   * @param {'render'} blocking - New value for the element’s `blocking` property.
    * @since — v1.24.1
    */
   set blocking(blocking) {
@@ -139,7 +144,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('blocking', blocking);
   }
   /**
-   * @returns {string|null}
+   * Reads the `blocking` attribute.
+   * @returns {string|null} - Current value of the `blocking` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get blocking() {
@@ -147,7 +153,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'anonymous'|'use-credentials'} crossorigin
+   * Updates the element’s `crossorigin` property.
+   * @param {'anonymous'|'use-credentials'} crossorigin - New value for the element’s `crossorigin` property.
    * @since — v1.24.1
    */
   set crossorigin(crossorigin) {
@@ -157,7 +164,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('crossorigin', crossorigin);
   }
   /**
-   * @returns {string|null}
+   * Reads the `crossorigin` attribute.
+   * @returns {string|null} - Current value of the `crossorigin` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get crossorigin() {
@@ -165,7 +173,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} disabled
+   * Updates the element’s `disabled` property.
+   * @param {boolean} disabled - New value for the element’s `disabled` property.
    * @since — v1.24.1
    */
   set disabled(disabled) {
@@ -174,7 +183,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     else this.removeProp('disabled');
   }
   /**
-   * @returns {boolean}
+   * Reads the `disabled` flag.
+   * @returns {boolean} - Current value of the `disabled` flag.
    * @since — v1.24.1
    */
   get disabled() {
@@ -182,7 +192,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'auto'|'high'|'low'} fetchpriority
+   * Updates the element’s `fetchpriority` property.
+   * @param {'auto'|'high'|'low'} fetchpriority - New value for the element’s `fetchpriority` property.
    * @since — v1.24.1
    */
   set fetchpriority(fetchpriority) {
@@ -192,7 +203,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('fetchpriority', fetchpriority);
   }
   /**
-   * @returns {string|null}
+   * Reads the `fetchpriority` attribute.
+   * @returns {string|null} - Current value of the `fetchpriority` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get fetchpriority() {
@@ -200,7 +212,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} href
+   * Updates the element’s `href` property.
+   * @param {string} href - New value for the element’s `href` property.
    * @since — v1.24.1
    */
   set href(href) {
@@ -208,7 +221,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('href', href);
   }
   /**
-   * @returns {string|null}
+   * Reads the `href` attribute.
+   * @returns {string|null} - Current value of the `href` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get href() {
@@ -216,7 +230,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} hreflang
+   * Updates the element’s `hreflang` property.
+   * @param {string} hreflang - New value for the element’s `hreflang` property.
    * @since — v1.24.1
    */
   set hreflang(hreflang) {
@@ -225,7 +240,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('hreflang', hreflang);
   }
   /**
-   * @returns {string|null}
+   * Reads the `hreflang` attribute.
+   * @returns {string|null} - Current value of the `hreflang` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get hreflang() {
@@ -233,7 +249,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} imagesizes
+   * Updates the element’s `imagesizes` property.
+   * @param {string} imagesizes - New value for the element’s `imagesizes` property.
    * @since — v1.24.1
    */
   set imagesizes(imagesizes) {
@@ -242,7 +259,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('imagesizes', imagesizes);
   }
   /**
-   * @returns {string|null}
+   * Reads the `imagesizes` attribute.
+   * @returns {string|null} - Current value of the `imagesizes` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get imagesizes() {
@@ -250,7 +268,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} imagesrcset
+   * Updates the element’s `imagesrcset` property.
+   * @param {string} imagesrcset - New value for the element’s `imagesrcset` property.
    * @since — v1.24.1
    */
   set imagesrcset(imagesrcset) {
@@ -259,7 +278,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('imagesrcset', imagesrcset);
   }
   /**
-   * @returns {string|null}
+   * Reads the `imagesrcset` attribute.
+   * @returns {string|null} - Current value of the `imagesrcset` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get imagesrcset() {
@@ -267,7 +287,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} integrity
+   * Updates the element’s `integrity` property.
+   * @param {string} integrity - New value for the element’s `integrity` property.
    * @since — v1.24.1
    */
   set integrity(integrity) {
@@ -276,7 +297,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('integrity', integrity);
   }
   /**
-   * @returns {string|null}
+   * Reads the `integrity` attribute.
+   * @returns {string|null} - Current value of the `integrity` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get integrity() {
@@ -284,7 +306,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} media
+   * Updates the element’s `media` property.
+   * @param {string} media - New value for the element’s `media` property.
    * @since — v1.24.1
    */
   set media(media) {
@@ -292,7 +315,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     if (media.trim()) this.setAttr('media', media.trim());
   }
   /**
-   * @returns {string|null}
+   * Reads the `media` attribute.
+   * @returns {string|null} - Current value of the `media` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get media() {
@@ -300,7 +324,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} referrerpolicy
+   * Updates the element’s `referrerpolicy` property.
+   * @param {string} referrerpolicy - New value for the element’s `referrerpolicy` property.
    * @since — v1.24.1
    */
   set referrerpolicy(referrerpolicy) {
@@ -318,7 +343,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('referrerpolicy', referrerpolicy);
   }
   /**
-   * @returns {string|null}
+   * Reads the `referrerpolicy` attribute.
+   * @returns {string|null} - Current value of the `referrerpolicy` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get referrerpolicy() {
@@ -326,7 +352,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} sizes
+   * Updates the element’s `sizes` property.
+   * @param {string} sizes - New value for the element’s `sizes` property.
    * @since — v1.24.1
    */
   set sizes(sizes) {
@@ -334,7 +361,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('sizes', sizes);
   }
   /**
-   * @returns {string|null}
+   * Reads the `sizes` attribute.
+   * @returns {string|null} - Current value of the `sizes` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get sizes() {
@@ -342,7 +370,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} title
+   * Updates the element’s `title` property.
+   * @param {string} title - New value for the element’s `title` property.
    * @since — v1.24.1
    */
   set title(title) {
@@ -350,7 +379,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('title', title);
   }
   /**
-   * @returns {string|null}
+   * Reads the `title` attribute.
+   * @returns {string|null} - Current value of the `title` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get title() {
@@ -358,7 +388,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} type
+   * Updates the element’s `type` property.
+   * @param {string} type - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(type) {
@@ -366,7 +397,8 @@ class TinyHtmlLink extends TinyHtmlTemplate {
     this.setAttr('type', type);
   }
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {

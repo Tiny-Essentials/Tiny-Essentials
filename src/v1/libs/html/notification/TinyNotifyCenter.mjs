@@ -148,7 +148,8 @@ class TinyNotifyCenter {
   #modes = new WeakMap();
 
   /**
-   * @param {HTMLElement|ChildNode} item
+   * Removes the specified item.
+   * @param {HTMLElement|ChildNode} item - Item for `removeItem`.
    * @since — v1.11.0
    */
   #removeItem(item) {
@@ -165,7 +166,7 @@ class TinyNotifyCenter {
 
   /**
    * Update notify count and badge.
-   * @param {number} value
+   * @param {number} value - Value for `updateCount`.
    * @since — v1.11.0
    */
   #updateCount(value) {
@@ -228,7 +229,7 @@ class TinyNotifyCenter {
 
   /**
    * Enable or disable automatic mark-as-read on close.
-   * @param {boolean} value
+   * @param {boolean} value - New mark all as read on close.
    * @since — v1.11.0
    */
   setMarkAllAsReadOnClose(value) {
@@ -240,7 +241,7 @@ class TinyNotifyCenter {
 
   /**
    * Define how long the remove animation takes (in ms).
-   * @param {number} ms
+   * @param {number} ms - Duration in milliseconds.
    * @since — v1.11.0
    */
   setRemoveDelay(ms) {
@@ -251,8 +252,8 @@ class TinyNotifyCenter {
 
   /**
    * Get rendering mode ('text' or 'html') by index.
-   * @param {number} index
-   * @returns {'text' | 'html' | null}
+   * @param {number} index - Index for `getItemMode`.
+   * @returns {'text' | 'html' | null} - The requested item mode.
    * @since — v1.11.0
    */
   getItemMode(index) {
@@ -263,8 +264,8 @@ class TinyNotifyCenter {
 
   /**
    * Get a notify element by index.
-   * @param {number} index
-   * @returns {HTMLElement}
+   * @param {number} index - Index for `getItem`.
+   * @returns {HTMLElement} - The requested item.
    * @since — v1.11.0
    */
   getItem(index) {
@@ -277,8 +278,8 @@ class TinyNotifyCenter {
 
   /**
    * Check if a notify exists at the given index.
-   * @param {number} index
-   * @returns {boolean}
+   * @param {number} index - Index for `hasItem`.
+   * @returns {boolean} - Whether a notify exists at the given index.
    * @since — v1.11.0
    */
   hasItem(index) {
@@ -288,7 +289,7 @@ class TinyNotifyCenter {
 
   /**
    * Mark a notification index as read.
-   * @param {number|HTMLElement} index
+   * @param {number|HTMLElement} index - Index for `markAsRead`.
    * @since — v1.11.0
    */
   markAsRead(index) {
@@ -387,7 +388,7 @@ class TinyNotifyCenter {
 
   /**
    * Remove a notify by index.
-   * @param {number} index
+   * @param {number} index - Index for `remove`.
    * @since — v1.11.0
    */
   remove(index) {
@@ -463,7 +464,7 @@ class TinyNotifyCenter {
 
   /**
    * Get current count.
-   * @returns {number}
+   * @returns {number} - Current value of the count.
    * @since — v1.11.0
    */
   get count() {
@@ -476,7 +477,7 @@ class TinyNotifyCenter {
    *
    * Call this when the notification center is no longer needed to prevent memory leaks.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.12.0
    */
   destroy() {

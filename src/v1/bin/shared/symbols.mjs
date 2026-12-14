@@ -54,9 +54,9 @@ const KEYWORDS = new Set([
 /**
  * Reads the JSDoc block that ends right above `index`.
  *
- * @param {string[]} lines
+ * @param {string[]} lines - Lines of source text.
  * @param {number} index 0-based line of the declaration.
- * @returns {{ hasJsdoc: boolean, description: string, tags: Array<{ tag: string, description: string }> }}
+ * @returns {{ hasJsdoc: boolean, description: string, tags: Array<{ tag: string, description: string }> }} - The JSDoc block that ends right above `index`.
  */
 function jsdocAbove(lines, index) {
   let cursor = index - 1;
@@ -105,9 +105,9 @@ function jsdocAbove(lines, index) {
 /**
  * Lists the declarations of a source file, in source order.
  *
- * @param {string} source
- * @param {{ members?: boolean }} [options]
- * @returns {Symbol[]}
+ * @param {string} source - Source text to inspect.
+ * @param {{ members?: boolean }} [options] - Configuration for `collectSymbols`.
+ * @returns {Symbol[]} - Symbols found in the source.
  * @since — v1.30.6
  */
 export function collectSymbols(source, options = {}) {
@@ -183,9 +183,9 @@ export function collectSymbols(source, options = {}) {
 /**
  * Reads the modifiers of a declaration.
  *
- * @param {string} line
- * @param {RegExpMatchArray|null} match
- * @returns {string[]}
+ * @param {string} line - Line being processed.
+ * @param {RegExpMatchArray|null} match - Match used by `modifiersOf`.
+ * @returns {string[]} - Declaration modifiers.
  */
 function modifiersOf(line, match) {
   /** @type {string[]} */
@@ -211,7 +211,7 @@ function modifiersOf(line, match) {
  * A tag belongs to the first declaration that comes after it, which is exactly
  * the rule the checker uses to decide whether a symbol is documented.
  *
- * @param {string} source
+ * @param {string} source - Source text to inspect.
  * @returns {Array<{ line: number, symbol: Symbol | null }>} 1-based line of the tag.
  * @since — v1.30.6
  */

@@ -107,7 +107,7 @@ const SERIALIZER_WILDCARD = '*';
  * Wrapped in an arrow function on purpose: passing `JSON.stringify` directly
  * would forward the context object as the `replacer` argument.
  *
- * @type {StreamSerializer}
+ * @type {StreamSerializer} - Type of the `DEFAULT_SERIALIZER` function.
  */
 const DEFAULT_SERIALIZER = (data) => JSON.stringify(data);
 
@@ -292,6 +292,7 @@ class TinySocketStreamServer extends TinyDebugger {
   #io;
 
   /**
+   * Creates a new `TinySocketStreamServer` instance.
    * @param {TinySocketStreamServerOptions<IO>} [options] - Defaults for every transfer.
    * @throws {RangeError} When `threshold` or `chunkSize` is invalid.
    * @throws {TypeError} When `eventNames` contains an invalid entry.
@@ -439,10 +440,10 @@ class TinySocketStreamServer extends TinyDebugger {
   /**
    * Wraps a room broadcaster so it streams large payloads.
    *
-   * @template {(roomId: string, eventName: string, payload: unknown) => void} Broadcast
+   * @template {(roomId: string, eventName: string, payload: unknown) => void} Broadcast - Broadcast type.
    * @param {Broadcast} broadcast - Room broadcaster.
    * @param {StreamOptions} [options] - Defaults for every transfer.
-   * @returns {(roomId: string, eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
+   * @returns {(roomId: string, eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>} - Function that sends a stream to a room.
    * @throws {TypeError} When `broadcast` is not a function.
    * @since — v1.29.14
    */
@@ -473,10 +474,10 @@ class TinySocketStreamServer extends TinyDebugger {
    * `namespace.emit.bind(namespace)`. Every other factory in this class is a
    * specialization of this one.
    *
-   * @template {(eventName: string, payload: unknown) => void} Emit
+   * @template {(eventName: string, payload: unknown) => void} Emit - Emit type.
    * @param {Emit} emit - Sink for the events.
    * @param {StreamOptions} [options] - Defaults for every transfer.
-   * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
+   * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>} - Function that sends a stream to the socket.
    * @throws {TypeError} When `emit` is not a function.
    * @since — v1.29.14
    */
@@ -496,7 +497,7 @@ class TinySocketStreamServer extends TinyDebugger {
    *
    * @param {EmitTarget} [io] - Socket.io server or namespace. Defaults to the one given to the constructor.
    * @param {StreamOptions} [options] - Defaults for every transfer.
-   * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>}
+   * @returns {(eventName: string, data: unknown, overrides?: StreamOptions) => Promise<StreamResult>} - Function that sends a stream to all recipients.
    * @throws {TypeError} When neither `io` nor the constructor option is set.
    * @throws {TypeError} When the resolved target does not implement `emit`.
    * @since — v1.29.14
@@ -654,7 +655,7 @@ class TinySocketStreamServer extends TinyDebugger {
    * Throws when the event name would collide with the protocol.
    *
    * @param {string} eventName - Event the caller wants to emit.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} When `eventName` is not a non-empty string.
    * @throws {Error} When `eventName` is reserved by the protocol.
    * @since — v1.29.14

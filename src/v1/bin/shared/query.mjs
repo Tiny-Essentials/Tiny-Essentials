@@ -101,8 +101,8 @@ export const KIND_ALIASES = Object.freeze(
 /**
  * Normalises a user supplied kind, following {@link KIND_ALIASES}.
  *
- * @param {string} kind
- * @returns {string}
+ * @param {string} kind - Kind used by `normalizeKind`.
+ * @returns {string} - Canonical declaration kind.
  * @since — v1.30.6
  */
 export function normalizeKind(kind) {
@@ -116,8 +116,8 @@ export function normalizeKind(kind) {
 /**
  * Normalises a list of user supplied kinds, dropping the empty entries.
  *
- * @param {string[]|undefined} kinds
- * @returns {string[]}
+ * @param {string[]|undefined} kinds - Kinds used by `normalizeKinds`.
+ * @returns {string[]} - Canonical declaration kinds.
  * @since — v1.30.6
  */
 export function normalizeKinds(kinds) {
@@ -131,9 +131,9 @@ export function normalizeKinds(kinds) {
  * A value wrapped in slashes is a regular expression, anything else is a case
  * insensitive substring.
  *
- * @param {string} name
- * @param {string} pattern
- * @returns {boolean}
+ * @param {string} name - Name for `matchesName`.
+ * @param {string} pattern - Pattern for `matchesName`.
+ * @returns {boolean} - Whether the name matches the supplied pattern.
  * @since — v1.30.6
  */
 export function matchesName(name, pattern) {
@@ -167,7 +167,7 @@ export function matchesName(name, pattern) {
  * ..20      20 or less
  * ```
  *
- * @param {string} value
+ * @param {string} value - Length constraint to parse.
  * @returns {((length: number) => boolean) | null} `null` when the range is invalid.
  * @since — v1.30.7
  */
@@ -202,8 +202,8 @@ export function parseLengthRange(value) {
 /**
  * `true` when the query has no constraint at all.
  *
- * @param {Query} query
- * @returns {boolean}
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @returns {boolean} - `true` when the query has no constraint at all.
  * @since — v1.30.6
  */
 export function isEmptyQuery(query) {
@@ -220,9 +220,9 @@ export function isEmptyQuery(query) {
  * skipped instead of failing, so the same query can drive commands that expose
  * different amounts of information.
  *
- * @param {QuerySubject} subject
- * @param {Query} query
- * @returns {boolean}
+ * @param {QuerySubject} subject - Subject used by `matchesQuery`.
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @returns {boolean} - Whether the subject matches the query.
  * @since — v1.30.6
  */
 export function matchesQuery(subject, query) {
@@ -401,10 +401,10 @@ export function matchesQuery(subject, query) {
 /**
  * Filters a list of subjects, keeping only the ones that match.
  *
- * @template {QuerySubject} T
- * @param {T[]} subjects
- * @param {Query} query
- * @returns {T[]}
+ * @template {QuerySubject} T - Generic value type accepted by `filterQuery`.
+ * @param {T[]} subjects - Subjects used by `filterQuery`.
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @returns {T[]} - Selection criteria derived from the arguments.
  * @since — v1.30.6
  */
 export function filterQuery(subjects, query) {

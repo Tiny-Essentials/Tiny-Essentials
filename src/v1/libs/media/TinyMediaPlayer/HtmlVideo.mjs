@@ -27,6 +27,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
   #isEnded = false;
 
   /**
+   * Reads the element’s `id` property.
    * @since — v1.28.5
    */
   get id() {
@@ -40,6 +41,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
   #currentContentId = null;
 
   /**
+   * Reads the element’s `currentContentId` property.
    * @since — v1.28.5
    */
   get currentContentId() {
@@ -48,7 +50,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
 
   /**
    * Gets whether the adapter has been destroyed.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the element’s `destroyed` property.
    * @since — v1.28.5
    */
   get destroyed() {
@@ -57,7 +59,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
 
   /**
    * Exposing the element to easily bind the 'playing' event in testing.
-   * @returns {HTMLVideoElement}
+   * @returns {HTMLVideoElement} - Current value of the element’s `videoElement` property.
    * @throws {Error} If the adapter has been destroyed.
    * @since — v1.28.5
    */
@@ -254,7 +256,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
 
   /**
    * Mutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `mute` completes.
    * @since — v1.28.7
    */
   async mute() {
@@ -264,7 +266,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
 
   /**
    * Unmutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `unMute` completes.
    * @since — v1.28.7
    */
   async unMute() {
@@ -364,7 +366,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
-   * @returns {Promise<ContentData>}
+   * @returns {Promise<ContentData>} - The metadata of the currently loaded content, returning a structured object containing details such as the content ID, title, author, and duration.
    * @since — v1.28.6
    */
   async getContentData() {
@@ -383,7 +385,7 @@ class HtmlVideoAdapter extends BaseMediaAdapter {
 
   /**
    * Cleans up the adapter resources and marks it as destroyed.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `destroy` completes.
    * @since — v1.28.5
    */
   async destroy() {

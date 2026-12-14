@@ -83,7 +83,10 @@ const SKIP_DIRECTORIES = new Set([
 /** Matches a `@since` line, with or without a version. */
 const SINCE_LINE = /^[ \t]*\*?[ \t]*@since\b.*$/;
 
-/** @param {string} message */
+/**
+ * Throws an error with the supplied diagnostic.
+ * @param {string} message - Message for `fail`.
+ */
 function fail(message) {
   const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
   error.code = 'ESINCEREMOVE';
@@ -93,8 +96,8 @@ function fail(message) {
 /**
  * Parses `--flag value` and `--flag=value` into a plain object.
  *
- * @param {string[]} argv
- * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }} - Parsed command-line options.
  */
 function parseArgs(argv) {
   const flags = new Set();
@@ -141,10 +144,10 @@ function parseArgs(argv) {
 /**
  * Walks `dir` and returns every file with one of the given extensions.
  *
- * @param {string} dir
- * @param {Set<string>} extensions
- * @param {string[]} [out]
- * @returns {string[]}
+ * @param {string} dir - Directory to inspect.
+ * @param {Set<string>} extensions - File extensions to include.
+ * @param {string[]} [out] - Out used by `walk`.
+ * @returns {string[]} - Paths collected during traversal.
  */
 function walk(dir, extensions, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -166,9 +169,9 @@ function walk(dir, extensions, out = []) {
  * the description, so the block goes back to what it looked like before `--fix`.
  * A block that only had the tag is removed as a whole.
  *
- * @param {string} source
+ * @param {string} source - Source text to inspect.
  * @param {(line:number)=>boolean} [shouldRemove] Select a one-based tag line.
- * @returns {{ source: string, removed: number }}
+ * @returns {{ source: string, removed: number }} - Documentation with release tags removed.
  * @since — v1.30.9
  */
 export function stripSince(source, shouldRemove = (/** @type {number} */ _line) => true) {
@@ -220,7 +223,7 @@ export function stripSince(source, shouldRemove = (/** @type {number} */ _line) 
  * Resolves the folder that will be scanned.
  *
  * @param {string} target Project directory.
- * @returns {string}
+ * @returns {string} - Resolved root directory.
  */
 function resolveRoot(target) {
   const root = resolve(process.cwd(), target);
@@ -237,9 +240,9 @@ function resolveRoot(target) {
  * Without `--src` the whole `--cwd` folder is scanned. There is no implicit
  * `src` fallback: a project that keeps the sources in `src` says so.
  *
- * @param {string} root
- * @param {string} [explicit]
- * @returns {string}
+ * @param {string} root - Root directory for path resolution.
+ * @param {string} [explicit] - Explicit used by `resolveSourceDir`.
+ * @returns {string} - Resolved source directory.
  */
 function resolveSourceDir(root, explicit) {
   if (!explicit) return root;
@@ -252,7 +255,7 @@ function resolveSourceDir(root, explicit) {
 /**
  * Prints the file level JSDoc block as the `--help` output.
  *
- * @returns {void}
+ * @returns {void} - No return value.
  */
 function printHelp() {
   const file = new URL(import.meta.url);
@@ -277,8 +280,8 @@ function printHelp() {
 
 /**
  * Previews or applies removal of release tags in a source tree.
- * @param {RemoveSinceOptions} [options]
- * @returns {{total:number,touched:number,changes:Array<{file:string,removed:number}>}}
+ * @param {RemoveSinceOptions} [options] - Configuration for `removeSinceFiles`.
+ * @returns {{total:number,touched:number,changes:Array<{file:string,removed:number}>}} - Summary of release tags selected for removal.
  * @since — v1.30.9
  */
 export function removeSinceFiles({
@@ -293,8 +296,9 @@ export function removeSinceFiles({
   const sourceDir = resolveSourceDir(root, src);
   const hasQuery = !isEmptyQuery(query);
   /**
-   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
-   * @param {string} file
+   * Tests whether the declaration matches the active filters.
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol - Declaration being inspected.
+   * @param {string} file - File path for `keep`.
    */
   const keep = (symbol, file) =>
     !hasQuery ||

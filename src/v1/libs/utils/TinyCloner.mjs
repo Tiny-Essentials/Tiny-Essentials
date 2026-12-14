@@ -48,7 +48,7 @@ class TinyCloner {
 
   /**
    * Gets the global default value for the isDeep parameter.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the default is deep.
    * @since — v1.29.0
    */
   static get defaultIsDeep() {
@@ -125,7 +125,7 @@ class TinyCloner {
   /**
    * Validates that a plugin object adheres to the required CloningPlugin interface.
    *
-   * @template {any} T
+   * @template {any} T - Generic value type accepted by `validatePlugin`.
    * @param {CloningPlugin<T>} plugin - The plugin object to validate.
    * @throws {TypeError} If the plugin does not implement the required 'canHandle' and 'clone' methods.
    * @since — v1.29.0
@@ -145,6 +145,7 @@ class TinyCloner {
   // --- Static Management (Global Defaults) ---
 
   /**
+   * Reads the plugins.
    * @returns {CloningPlugin<any>[]} A deep copy of the current default plugins array.
    * @since — v1.29.0
    */
@@ -153,6 +154,7 @@ class TinyCloner {
   }
 
   /**
+   * Reads the size.
    * @returns {number} The total number of default plugins registered.
    * @since — v1.29.0
    */
@@ -161,6 +163,7 @@ class TinyCloner {
   }
 
   /**
+   * Reads the ids.
    * @returns {string[]} An array containing the unique IDs of all default plugins.
    * @since — v1.29.0
    */
@@ -169,6 +172,7 @@ class TinyCloner {
   }
 
   /**
+   * Updates the plugins.
    * @param {CloningPlugin<any>[]} newPlugins - An array of plugins to replace the current ones.
    * @throws {TypeError} If the input is not an array or if plugins do not implement the required interface.
    * @since — v1.29.0
@@ -291,6 +295,7 @@ class TinyCloner {
   #plugins = [];
 
   /**
+   * Reads the size.
    * @returns {number} The total number of plugins registered in this specific instance.
    * @since — v1.29.0
    */
@@ -299,6 +304,7 @@ class TinyCloner {
   }
 
   /**
+   * Reads the ids.
    * @returns {string[]} An array containing the unique IDs of all plugins in this instance.
    * @since — v1.29.0
    */
@@ -307,6 +313,7 @@ class TinyCloner {
   }
 
   /**
+   * Reads the plugins.
    * @returns {CloningPlugin<any>[]} A deep copy of the instance's plugins.
    * @since — v1.29.0
    */
@@ -315,6 +322,7 @@ class TinyCloner {
   }
 
   /**
+   * Updates the plugins.
    * @param {CloningPlugin<any>[]} newPlugins - An array of plugins to replace the current ones.
    * @throws {TypeError} If the input is not an array or if plugins do not implement the required interface.
    * @since — v1.29.0
@@ -430,7 +438,7 @@ class TinyCloner {
   /**
    * Performs the cloning operation on the provided item.
    *
-   * @template {any} Value
+   * @template {any} Value - Value type.
    * @param {Value} item - The item to be cloned.
    * @param {boolean} [isDeep=true] - Whether to perform a deep clone (true) or a shallow clone (false).
    * @returns {Value} The cloned version of the input item.
@@ -450,7 +458,7 @@ class TinyCloner {
   /**
    * Performs the cloning operation on the provided item.
    *
-   * @template {any} Value
+   * @template {any} Value - Value type.
    * @param {Value} item - The item to be cloned.
    * @param {boolean} [isDeep=true] - Whether to perform a deep clone (true) or a shallow clone (false).
    * @returns {Value} The cloned version of the input item.

@@ -83,6 +83,7 @@ class TinyWebWorker extends TypedPluginCore {
   #errorHandler = null;
 
   /**
+   * Reports whether the instance is ready.
    * @returns {boolean} True if the worker is ready.
    * @since — v1.29.0
    */
@@ -91,6 +92,7 @@ class TinyWebWorker extends TypedPluginCore {
   }
 
   /**
+   * Reports whether the instance is destroyed.
    * @returns {boolean} True if the instance has been destroyed.
    * @since — v1.29.0
    */
@@ -99,6 +101,7 @@ class TinyWebWorker extends TypedPluginCore {
   }
 
   /**
+   * Reads the worker.
    * @returns {Worker | null} The native worker instance.
    * @since — v1.29.0
    */
@@ -108,6 +111,7 @@ class TinyWebWorker extends TypedPluginCore {
   }
 
   /**
+   * Creates a new `TinyWebWorker` instance.
    * @param {Object} options - Configuration options for the instance.
    * @param {string} options.id - The unique identifier for this manager instance.
    * @param {string | URL} options.workerUrl - The path to the web worker file.
@@ -217,7 +221,10 @@ class TinyWebWorker extends TypedPluginCore {
           }
 
           try {
-            /** @param {MessagePayload} [r] */
+            /**
+             * Sends the completed operation result.
+             * @param {MessagePayload} [r] - Red channel intensity.
+             */
             const sendResult = (r) =>
               this.#worker?.postMessage({
                 correlationId,
@@ -269,9 +276,9 @@ class TinyWebWorker extends TypedPluginCore {
 
   /**
    * Internal sender method.
-   * @param {string} type
-   * @param {MessagePayload} [data]
-   * @param {boolean} strictMode
+   * @param {string} type - Type for `emitMessage`.
+   * @param {MessagePayload} [data] - Data for `emitMessage`.
+   * @param {boolean} strictMode - Whether to enable `strictMode`.
    * @since — v1.29.0
    */
   #emitMessage(type, data, strictMode = false) {
@@ -292,8 +299,8 @@ class TinyWebWorker extends TypedPluginCore {
 
   /**
    * Sends a message to the active Web Worker.
-   * @param {string} type
-   * @param {MessagePayload} [data]
+   * @param {string} type - Type for `emitMessage`.
+   * @param {MessagePayload} [data] - Data for `emitMessage`.
    * @since — v1.29.0
    */
   emitMessage(type, data) {
@@ -302,8 +309,8 @@ class TinyWebWorker extends TypedPluginCore {
 
   /**
    * Registers a handler for API calls coming from the Worker.
-   * @param {string} type
-   * @param {ApiHandlerCallback} callback
+   * @param {string} type - Type for `onApi`.
+   * @param {ApiHandlerCallback} callback - Callback for `onApi`.
    * @since — v1.29.0
    */
   onApi(type, callback) {
@@ -313,7 +320,7 @@ class TinyWebWorker extends TypedPluginCore {
 
   /**
    * Removes a registered API handler.
-   * @param {string} type
+   * @param {string} type - Type for `offApi`.
    * @since — v1.29.0
    */
   offApi(type) {
@@ -325,7 +332,7 @@ class TinyWebWorker extends TypedPluginCore {
    * @param {string} type - The API call identifier.
    * @param {MessagePayload} [data] - The request payload.
    * @param {number} [timeout=10000] - Maximum waiting time in milliseconds.
-   * @returns {Promise<any>}
+   * @returns {Promise<any>} - Response from the API handler.
    * @since — v1.29.0
    */
   async emitApi(type, data, timeout = 10000) {

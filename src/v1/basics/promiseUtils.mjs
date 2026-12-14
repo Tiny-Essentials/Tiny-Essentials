@@ -42,8 +42,8 @@ export const waitForTrue = (getValue, checkInterval = 100) => {
  * If a task is already in progress, subsequent calls to the callback will return
  * the exact same promise as the first call, preventing redundant operations.
  *
- * @template {any} T
- * @template {any[]} A
+ * @template {any} T - Generic value type accepted by `createSingletonTask`.
+ * @template {any[]} A - A type.
  * @param {(...args: A) => Promise<T>} baseFunction - The asynchronous function to be wrapped.
  * @param {boolean} [autoReset=true] - If true, the controller clears the active promise automatically
  * once the base function resolves or rejects. If false, the lock remains until `resetActivePromise` is called.
@@ -111,13 +111,13 @@ export const createSingletonTask = (baseFunction, autoReset = true) => {
 
   /**
    * Returns the current active promise, or null if no task is running.
-   * @returns {Promise<T> | null}
+   * @returns {Promise<T> | null} - The current active promise, or null if no task is running.
    */
   const getActivePromise = () => activePromise;
 
   /**
    * Resets the active promise state, allowing the next call to the callback to start a new execution.
-   * @returns {void}
+   * @returns {void} - No return value.
    */
   const resetActivePromise = () => {
     status.ended = false;

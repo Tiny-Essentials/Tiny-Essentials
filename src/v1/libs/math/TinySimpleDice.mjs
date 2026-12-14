@@ -260,7 +260,7 @@ class TinySimpleDice {
    *
    * @param {DiceModifiersValues} values - Starting number (e.g., dice base value).
    * @param {{ expression: string, original: string }[]} modifiers - Parsed modifiers from TinySimpleDice.parseString.
-   * @returns {ApplyDiceModifiersResult}
+   * @returns {ApplyDiceModifiersResult} - Roll results after applying the dice modifiers.
    * @since — v1.24.4
    */
   static applyModifiers(values, modifiers) {
@@ -309,8 +309,8 @@ class TinySimpleDice {
        * Tokenize expression for manipulation or display.
        * Supports dice, numbers, parentheses, math ops, and choice groups.
        * Ensures (0 | 1 | d1) is treated as ONE token.
-       * @param {string} value
-       * @returns {string[]}
+       * @param {string} value - Text to tokenize.
+       * @returns {string[]} - Tokens matching the input.
        */
       const matchTokens = (value) =>
         value.match(/\(\s*[^()]+\|\s*[^()]+\s*\)|\b\d*d\d+\b|[-+]?\d+(?:\.\d+)?|[+\-*/%^()]/g) ||
@@ -461,7 +461,7 @@ class TinySimpleDice {
 
   /**
    * Maximum value the dice can roll.
-   * @type {number}
+   * @type {number} - Type of the `maxValue` property.
    * @since — v1.21.2
    */
   get maxValue() {
@@ -482,7 +482,7 @@ class TinySimpleDice {
 
   /**
    * Whether 0 is allowed as a result.
-   * @type {boolean}
+   * @type {boolean} - Type of the `allowZero` property.
    * @since — v1.21.2
    */
   get allowZero() {

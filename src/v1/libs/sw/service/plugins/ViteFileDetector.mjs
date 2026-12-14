@@ -45,7 +45,7 @@ const DEFAULT_OPTIONS = {
 /**
  * A plugin for TinyServiceWorkerEngine to detect and bypass Vite-specific files.
  *
- * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'ViteFileDetector', '1.0.0', [Partial<ViteFileDetectorOptions>]|[]>}
+ * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'ViteFileDetector', '1.0.0', [Partial<ViteFileDetectorOptions>]|[]>} - Type of the `ViteFileDetectorPlugin` function.
  * @throws {TypeError} If the engine is invalid or if the provided options do not match the required schema.
  * @since — v1.29.0
  */

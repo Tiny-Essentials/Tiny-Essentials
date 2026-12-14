@@ -38,7 +38,7 @@ class TinyArrayPaginator {
 
   /**
    * Gets current stored array.
-   * @returns {ArrayItem[]|Set<ArrayItem>}
+   * @returns {ArrayItem[]|Set<ArrayItem>} - Current value of the data.
    * @since — v1.21.0
    */
   get data() {
@@ -79,13 +79,13 @@ class TinyArrayPaginator {
 
   /**
    * Filters data according to a search query and returns paginated results.
-   * @param {Object} settings
+   * @param {Object} settings - Configuration for `get`.
    * @param {number} settings.page - The page number (1-based index).
    * @param {number} settings.perPage - Items per page.
    * @param {Record<string, ArrayItem|RegExp> | GetFilter<ArrayItem>} [settings.filter=null] - Filtering criteria:
    *   - Object: key-value pairs for exact match, substring match, or RegExp
    *   - Function: custom filter function returning true for items to include
-   * @returns {GetterResult<ArrayItem>}
+   * @returns {GetterResult<ArrayItem>} - Paginated results matching the search query.
    * @since — v1.21.0
    */
   get({ page, perPage, filter }) {

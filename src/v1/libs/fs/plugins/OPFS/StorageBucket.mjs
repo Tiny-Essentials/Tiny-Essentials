@@ -111,6 +111,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
   #bucketRoot = null;
 
   /**
+   * Creates a new `TinyStorageBucketFileSystem` instance.
    * @param {StorageBucketFileSystemOptions} [options] Construction options.
    * @throws {TypeError} When the `bucket` option is malformed.
    * @throws {RangeError} When a numeric bucket option is negative.
@@ -123,6 +124,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
   }
 
   /**
+   * Reports whether the instance is supported.
    * @returns {boolean} `true` when the Storage Buckets API is available.
    * @since — v1.29.0
    */
@@ -164,6 +166,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
   }
 
   /**
+   * Reads the bucket name.
    * @returns {string} Name of the storage bucket backing this instance.
    * @since — v1.29.0
    */
@@ -172,6 +175,7 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
   }
 
   /**
+   * Resolves the root directory of the storage backend.
    * @returns {Promise<FileSystemDirectoryHandle>} The bucket root directory.
    * @throws {Error} When the Storage Buckets API is not available.
    * @since — v1.29.0
@@ -187,8 +191,9 @@ class TinyStorageBucketFileSystem extends TinyOPFSFileSystem {
   }
 
   /**
+   * Rejects access when the storage API is unavailable.
    * @param {string} syscall Name of the originating operation.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {Error} When the Storage Buckets API is not available.
    * @since — v1.29.0
    */

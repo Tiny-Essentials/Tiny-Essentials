@@ -74,9 +74,9 @@ const PUNCTUATORS = [
  * `true` when the `/` at `index` starts a regular expression instead of a
  * division. The heuristic looks at the previous non-space character.
  *
- * @param {string} source
- * @param {number} index
- * @returns {boolean}
+ * @param {string} source - Source text to inspect.
+ * @param {number} index - Index for `isRegexStart`.
+ * @returns {boolean} - `true` when the `/` at `index` starts a regular expression instead of a division.
  */
 function isRegexStart(source, index) {
   let cursor = index - 1;
@@ -96,10 +96,10 @@ function isRegexStart(source, index) {
  * `${ ... }` substitutions are scanned recursively, so a template nested in a
  * substitution (`` `a${b ? `c` : ''}d` ``) does not close the outer literal.
  *
- * @param {string} source
- * @param {number} start
+ * @param {string} source - Source text to inspect.
+ * @param {number} start - Start used by `skipTemplate`.
  * @param {Token[][]} [expressions] Substitutions to collect.
- * @returns {number}
+ * @returns {number} - Offset after the template literal.
  */
 function skipTemplate(source, start, expressions) {
   const length = source.length;
@@ -130,9 +130,9 @@ function skipTemplate(source, start, expressions) {
 /**
  * Returns the index just past the `}` that closes a `${ ... }` substitution.
  *
- * @param {string} source
- * @param {number} start
- * @returns {number}
+ * @param {string} source - Source text to inspect.
+ * @param {number} start - Start used by `skipExpression`.
+ * @returns {number} - Offset after the expression.
  */
 function skipExpression(source, start) {
   const length = source.length;
@@ -199,8 +199,8 @@ function skipExpression(source, start) {
  * Splits `source` into tokens. Comments are dropped, strings and templates are
  * kept as a single token.
  *
- * @param {string} source
- * @returns {Token[]}
+ * @param {string} source - Source text to inspect.
+ * @returns {Token[]} - Tokens in source order.
  * @since — v1.30.6
  */
 export function tokenize(source) {
@@ -209,9 +209,15 @@ export function tokenize(source) {
   const length = source.length;
   let i = 0;
 
-  /** @param {string} char */
+  /**
+   * Checks whether the entry is a ident start.
+   * @param {string} char - Character to count.
+   */
   const isIdentStart = (char) => /[A-Za-z_$]/.test(char) || char.charCodeAt(0) > 127;
-  /** @param {string} char */
+  /**
+   * Checks whether the entry is a ident part.
+   * @param {string} char - Character to count.
+   */
   const isIdentPart = (char) => /[A-Za-z0-9_$]/.test(char) || char.charCodeAt(0) > 127;
 
   while (i < length) {

@@ -251,7 +251,7 @@ class TinyNeedBar {
   /**
    * Executes one tick of decay, applying all active factors.
    *
-   * @returns {TickResult}
+   * @returns {TickResult} - Simulation state after one tick.
    * @since — v1.21.1
    */
   tick() {
@@ -266,7 +266,7 @@ class TinyNeedBar {
    * Executes one tick of decay using a temporary factor.
    *
    * @param {BarFactor} tempFactor - Temporary factor to apply only in this tick.
-   * @returns {TickResult}
+   * @returns {TickResult} - Simulation result with the temporary factor applied.
    * @since — v1.21.2
    */
   tickWithTempFactor(tempFactor) {
@@ -292,7 +292,7 @@ class TinyNeedBar {
    * Executes one tick using only the specified factor.
    *
    * @param {BarFactor} factor - The single factor to apply.
-   * @returns {TickResult}
+   * @returns {TickResult} - Simulation result for the selected factor.
    * @since — v1.21.2
    */
   tickSingleFactor(factor) {
@@ -313,7 +313,7 @@ class TinyNeedBar {
 
   /**
    * Serializes the current state of the need bar.
-   * @returns {SerializedData}
+   * @returns {SerializedData} - Serializable representation of the current state.
    * @since — v1.21.1
    */
   toJSON() {
@@ -327,8 +327,8 @@ class TinyNeedBar {
 
   /**
    * Restores a need bar from a serialized object.
-   * @param {SerializedData} data
-   * @returns {TinyNeedBar}
+   * @param {SerializedData} data - Data for `fromJSON`.
+   * @returns {TinyNeedBar} - Instance restored from serialized data.
    * @since — v1.21.1
    */
   static fromJSON(data) {
@@ -344,7 +344,7 @@ class TinyNeedBar {
 
   /**
    * Creates a deep clone of this need bar.
-   * @returns {TinyNeedBar}
+   * @returns {TinyNeedBar} - Copy of the selected node or nodes.
    * @since — v1.21.1
    */
   clone() {

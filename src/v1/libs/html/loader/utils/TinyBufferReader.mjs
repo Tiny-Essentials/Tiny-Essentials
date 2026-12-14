@@ -61,6 +61,7 @@ export default class TinyBufferReader {
   }
 
   /**
+   * Reads the offset.
    * @returns {number} The absolute cursor position.
    * @since — v1.29.1
    */
@@ -69,6 +70,7 @@ export default class TinyBufferReader {
   }
 
   /**
+   * Reads the limit.
    * @returns {number} The byte after the last readable byte.
    * @since — v1.29.1
    */
@@ -77,6 +79,7 @@ export default class TinyBufferReader {
   }
 
   /**
+   * Reads the remaining.
    * @returns {number} The number of readable bytes left.
    * @since — v1.29.1
    */
@@ -85,6 +88,7 @@ export default class TinyBufferReader {
   }
 
   /**
+   * Reads the end-of-file flag.
    * @returns {boolean} True when the cursor reached the limit.
    * @since — v1.29.1
    */
@@ -93,6 +97,7 @@ export default class TinyBufferReader {
   }
 
   /**
+   * Reads the buffer.
    * @returns {Uint8Array} The full backing buffer.
    * @since — v1.29.1
    */
@@ -118,7 +123,7 @@ export default class TinyBufferReader {
    * Validates that the buffer has enough bytes to satisfy a read.
    * Throws {@link TinyNeedMoreData} if the requested count exceeds the remaining bytes.
    * @param {number} count - The number of bytes required.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `count` is not an integer.
    * @throws {RangeError} If `count` is negative.
    * @throws {TinyNeedMoreData} If fewer than `count` bytes are readable.

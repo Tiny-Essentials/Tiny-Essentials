@@ -186,7 +186,10 @@ function parseSvg(reader) {
     return null;
   }
   const attrs = match[0];
-  /** @param {string} name */
+  /**
+   * Reads a numeric attribute from the markup.
+   * @param {string} name - Name for `read`.
+   */
   const read = (name) => {
     const found = attrs.match(new RegExp(`${name}\\s*=\\s*["']([^"']+)["']`, 'i'));
     if (!found) return 0;
@@ -229,8 +232,8 @@ function skipGifSubBlocks(bytes, offset) {
 
 /**
  * Extracts comprehensive animation metadata from a GIF stream.
- * @param {Uint8Array} bytes
- * @returns {AnimationProbeData|null}
+ * @param {Uint8Array} bytes - Bytes used by `getGifAnimation`.
+ * @returns {AnimationProbeData|null} - Comprehensive animation metadata from a GIF stream.
  */
 function getGifAnimation(bytes) {
   if (bytes.length < 13) return null;
@@ -306,8 +309,8 @@ function getGifAnimation(bytes) {
 
 /**
  * Extracts comprehensive animation metadata from a WebP stream.
- * @param {Uint8Array} bytes
- * @returns {AnimationProbeData|null}
+ * @param {Uint8Array} bytes - Bytes used by `getWebpAnimation`.
+ * @returns {AnimationProbeData|null} - Comprehensive animation metadata from a WebP stream.
  */
 function getWebpAnimation(bytes) {
   let offset = 12;
@@ -343,8 +346,8 @@ function getWebpAnimation(bytes) {
 
 /**
  * Extracts comprehensive animation metadata from an APNG stream.
- * @param {Uint8Array} bytes
- * @returns {AnimationProbeData|null}
+ * @param {Uint8Array} bytes - Bytes used by `getApngAnimation`.
+ * @returns {AnimationProbeData|null} - Comprehensive animation metadata from an APNG stream.
  */
 function getApngAnimation(bytes) {
   let offset = 8;
@@ -385,8 +388,8 @@ function getApngAnimation(bytes) {
 
 /**
  * Extracts comprehensive animation metadata from an AVIF (ISOBMFF) stream.
- * @param {Uint8Array} bytes
- * @returns {AnimationProbeData|null}
+ * @param {Uint8Array} bytes - Bytes used by `getAvifAnimation`.
+ * @returns {AnimationProbeData|null} - Comprehensive animation metadata from an AVIF (ISOBMFF) stream.
  */
 function getAvifAnimation(bytes) {
   const reader = new TinyBufferReader(bytes);
@@ -532,6 +535,7 @@ class TinyImageProbe {
   #lastFrames = 0;
 
   /**
+   * Finishes processing the buffered animation data.
    * @since — v1.29.1
    */
   finalize() {
@@ -544,6 +548,7 @@ class TinyImageProbe {
   }
 
   /**
+   * Creates a new `TinyImageProbe` instance.
    * @param {string} [type] - The MIME type from the response headers. Unused, kept for API compatibility.
    * @param {number} [maxBytes] - The maximum number of header bytes to buffer.
    * @throws {RangeError} If `maxBytes` is not a positive number.
@@ -646,7 +651,7 @@ class TinyImageProbe {
 
   /**
    * Releases the buffered header.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   close() {
@@ -655,6 +660,7 @@ class TinyImageProbe {
   }
 
   /**
+   * Identifies the media format from buffered bytes.
    * @returns {ImageFormat|null} The detected format, or null when more data is needed.
    * @since — v1.29.1
    */

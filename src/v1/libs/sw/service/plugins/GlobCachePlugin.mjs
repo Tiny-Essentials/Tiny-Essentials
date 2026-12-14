@@ -14,7 +14,7 @@ const { TinyPluginLayer } = TinyServiceWorkerEngine;
 
 /**
  * A plugin for TinyServiceWorkerEngine that implements runtime caching based on glob patterns.
- * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'GlobCache', '1.0.0', [GlobCacheOptions]>}
+ * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'GlobCache', '1.0.0', [GlobCacheOptions]>} - Type of the `GlobCachePlugin` function.
  * @throws {TypeError} If options or patterns are invalid.
  * @since — v1.29.0
  */

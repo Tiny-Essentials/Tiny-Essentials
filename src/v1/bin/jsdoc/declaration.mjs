@@ -119,8 +119,8 @@ const FIELD_NAME = /^(?:static\s+)?(?:#?[A-Za-z_$][\w$]*|'[^']*'|"[^"]*"|\[[^\]]
 /**
  * Normalises a user supplied kind, following {@link KIND_ALIASES}.
  *
- * @param {string} kind
- * @returns {string}
+ * @param {string} kind - Kind used by `normalizeKind`.
+ * @returns {string} - Canonical declaration kind.
  * @since — v1.30.6
  */
 export function normalizeKind(kind) {
@@ -162,8 +162,8 @@ export function nextDeclarationLine(source, end) {
  * A declaration that ends with an operator is continued on the next line, so the
  * reader has to keep going. Everything else is complete enough to classify.
  *
- * @param {string} text
- * @returns {boolean}
+ * @param {string} text - Text for `isComplete`.
+ * @returns {boolean} - `true` when the text already contains a whole declaration header.
  */
 function isComplete(text) {
   const trimmed = text.trimEnd();
@@ -194,7 +194,7 @@ function isComplete(text) {
  * @param {string} source Full source of the file.
  * @param {number} end Offset just past the closing `*\/`.
  * @param {number} [maxLines] How many lines to join at most.
- * @returns {{ text: string, line: string, offset: number }}
+ * @returns {{ text: string, line: string, offset: number }} - The declaration that follows a block, joining continuation lines.
  * @since — v1.30.6
  */
 export function readDeclaration(source, end, maxLines = 12) {
@@ -231,7 +231,7 @@ export function readDeclaration(source, end, maxLines = 12) {
  * Returns the value of an assignment, or an empty string when there is none.
  *
  * @param {string} text Line without indentation.
- * @returns {string}
+ * @returns {string} - The value of an assignment, or an empty string when there is none.
  */
 function assignedValue(text) {
   const index = text.indexOf('=');
@@ -242,7 +242,7 @@ function assignedValue(text) {
  * Reads the name a declaration binds, when it has one.
  *
  * @param {string} text Declaration, without the leading indentation.
- * @returns {string}
+ * @returns {string} - The name a declaration binds, when it has one.
  * @since — v1.30.6
  */
 export function declarationName(text) {
@@ -272,7 +272,7 @@ export function declarationName(text) {
  * Lists the modifiers that apply to a declaration.
  *
  * @param {string} text Declaration, without the leading indentation.
- * @returns {string[]}
+ * @returns {string[]} - Modifiers attached to the declaration.
  * @since — v1.30.6
  */
 export function declarationModifiers(text) {
@@ -303,7 +303,7 @@ export function declarationModifiers(text) {
 /**
  * Classifies a single line of code.
  *
- * @param {string} line
+ * @param {string} line - Line being processed.
  * @returns {string[]} One or more of {@link DECLARATION_KINDS}, most specific first.
  * @since — v1.30.6
  */
@@ -352,7 +352,7 @@ export function classifyLineKinds(line) {
 /**
  * Classifies a single line of code, keeping the most specific kind.
  *
- * @param {string} line
+ * @param {string} line - Line being processed.
  * @returns {string} One of {@link DECLARATION_KINDS}.
  * @since — v1.30.6
  */
@@ -391,7 +391,7 @@ export function classifyDeclaration(source, end) {
  * A block that documents a type has no declaration to look at, so the tag wins
  * over whatever comes next in the file.
  *
- * @param {{ tags: Array<{ tag: string }> }} block
+ * @param {{ tags: Array<{ tag: string }> }} block - JSDoc block to process.
  * @returns {string} `typedef` or an empty string.
  * @since — v1.30.6
  */

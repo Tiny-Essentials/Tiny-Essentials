@@ -169,7 +169,7 @@ const decomposeHandle = (handle) => {
 /**
  * Validates a parsed BlueSky handle object.
  * @param {BlueSkyHandleData} data - The handle data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  * @throws {RangeError} If any length constraint is violated.
  * @throws {SyntaxError} If any DNS label is malformed.
@@ -236,7 +236,7 @@ const decodeDidWeb = (identifier) => {
 /**
  * Validates a parsed BlueSky DID object.
  * @param {BlueSkyDidData} data - The DID data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  * @throws {RangeError} If the port is out of range.
  */
@@ -270,7 +270,7 @@ const validateDidData = (data) => {
 /**
  * Validates a parsed AT URI object.
  * @param {BlueSkyAtUriData} data - The AT URI data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateAtUriData = (data) => {
@@ -294,7 +294,7 @@ const validateAtUriData = (data) => {
 /**
  * Validates a parsed BlueSky web URL object.
  * @param {BlueSkyWebUrlData} data - The web URL data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing, of an invalid type, or inconsistent.
  */
 const validateWebUrlData = (data) => {
@@ -327,7 +327,7 @@ const validateWebUrlData = (data) => {
 /**
  * Validates a parsed BlueSky hashtag object.
  * @param {BlueSkyHashtagData} data - The hashtag data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateHashtagData = (data) => {

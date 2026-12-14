@@ -26,6 +26,7 @@ export class FileHandle {
   #closed;
 
   /**
+   * Creates a new `FileHandle` instance.
    * @param {import('./index.mjs').default} fs Originating file system.
    * @param {string} path Absolute path of the opened file.
    * @param {string} flags Access mode the handle was opened with.
@@ -38,6 +39,7 @@ export class FileHandle {
   }
 
   /**
+   * Reads the path.
    * @returns {string} Absolute path of the opened file.
    * @since — v1.29.0
    */
@@ -46,6 +48,7 @@ export class FileHandle {
   }
 
   /**
+   * Reads the flags.
    * @returns {string} Access mode the handle was opened with.
    * @since — v1.29.0
    */
@@ -54,6 +57,7 @@ export class FileHandle {
   }
 
   /**
+   * Reads the closed.
    * @returns {boolean} `true` once `close()` has been awaited.
    * @since — v1.29.0
    */
@@ -62,6 +66,7 @@ export class FileHandle {
   }
 
   /**
+   * Reads the contents of the file.
    * @param {import('./index.mjs').TReadFileOptions} [options] Read options.
    * @returns {Promise<string | Uint8Array>} The file contents.
    * @since — v1.29.0
@@ -72,6 +77,7 @@ export class FileHandle {
   }
 
   /**
+   * Writes data to the file.
    * @param {string | Uint8Array | ArrayBuffer} data Payload to persist.
    * @param {import('./index.mjs').TWriteFileOptions} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
@@ -83,6 +89,7 @@ export class FileHandle {
   }
 
   /**
+   * Adds data to the end of the file.
    * @param {string | Uint8Array | ArrayBuffer} data Payload to append.
    * @param {import('./index.mjs').TWriteFileOptions} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
@@ -94,6 +101,7 @@ export class FileHandle {
   }
 
   /**
+   * Retrieves metadata for the requested path.
    * @returns {Promise<import('./stats.mjs').Stats>} A fresh snapshot of the file metadata.
    * @since — v1.29.0
    */
@@ -103,6 +111,7 @@ export class FileHandle {
   }
 
   /**
+   * Shortens the text to fit the display limit.
    * @param {number} [length] Target length in bytes.
    * @returns {Promise<void>} Resolves once the file is truncated.
    * @since — v1.29.0
@@ -113,6 +122,7 @@ export class FileHandle {
   }
 
   /**
+   * Closes the file handle.
    * @returns {Promise<void>} Resolves once the handle is released.
    * @since — v1.29.0
    */
@@ -121,7 +131,8 @@ export class FileHandle {
   }
 
   /**
-   * @returns {void}
+   * Rejects operations on a closed file handle.
+   * @returns {void} - No return value.
    * @throws {Error} When the handle has already been closed.
    * @since — v1.29.0
    */

@@ -223,7 +223,7 @@ class TinyMediaMirror {
 
   /**
    * Rejects every in-flight download and empties the registry.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.2
    */
   static clear() {

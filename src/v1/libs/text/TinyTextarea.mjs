@@ -67,7 +67,7 @@ class TinyTextarea {
 
   /**
    * Returns the computed line height in pixels.
-   * @returns {number}
+   * @returns {number} - Current value of the line height.
    * @since — v1.20.3
    */
   get lineHeight() {
@@ -76,7 +76,7 @@ class TinyTextarea {
 
   /**
    * Returns the maximum number of rows allowed.
-   * @returns {number}
+   * @returns {number} - Current value of the max rows.
    * @since — v1.20.3
    */
   get maxRows() {
@@ -85,7 +85,7 @@ class TinyTextarea {
 
   /**
    * Returns the additional height added to the textarea.
-   * @returns {number}
+   * @returns {number} - Current value of the extra height.
    * @since — v1.20.3
    */
   get extraHeight() {
@@ -94,7 +94,7 @@ class TinyTextarea {
 
   /**
    * Returns the most recently applied height.
-   * @returns {number}
+   * @returns {number} - Current value of the current height.
    * @since — v1.20.3
    */
   get currentHeight() {
@@ -103,7 +103,7 @@ class TinyTextarea {
 
   /**
    * Returns the most recently calculated row count.
-   * @returns {number}
+   * @returns {number} - Current value of the current rows.
    * @since — v1.20.3
    */
   get currentRows() {
@@ -112,7 +112,7 @@ class TinyTextarea {
 
   /**
    * Returns the original textarea element managed by this instance.
-   * @returns {HTMLTextAreaElement}
+   * @returns {HTMLTextAreaElement} - Current value of the textarea.
    * @since — v1.20.3
    */
   get textarea() {

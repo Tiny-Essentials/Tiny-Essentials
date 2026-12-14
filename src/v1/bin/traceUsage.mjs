@@ -57,7 +57,10 @@ import {
 import { normalizeExtensions } from './traceUsage/resolver.mjs';
 import { traceUsage } from './traceUsage/index.mjs';
 
-/** @param {string} message */
+/**
+ * Throws an error with the supplied diagnostic.
+ * @param {string} message - Message for `fail`.
+ */
 function fail(message) {
   const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
   error.code = 'ETRACEUSAGE';
@@ -67,7 +70,7 @@ function fail(message) {
 /**
  * Parses `--flag value` and `--flag=value` into a plain object.
  *
- * @param {string[]} argv
+ * @param {string[]} argv - Command-line arguments to parse.
  * @returns {{
  *   flags: Set<string>,
  *   values: Map<string, string[]>,
@@ -121,9 +124,10 @@ function parseArgs(argv) {
 }
 
 /**
- * @param {Map<string, string[]>} values
- * @param {string} name
- * @returns {string[]}
+ * Collects the values supplied for a named option.
+ * @param {Map<string, string[]>} values - Values used by `list`.
+ * @param {string} name - Name for `list`.
+ * @returns {string[]} - Values supplied for the named option.
  */
 function list(values, name) {
   return (values.get(name) ?? []).flatMap((entry) =>
@@ -137,7 +141,7 @@ function list(values, name) {
 /**
  * Prints the file level JSDoc block as the `--help` output.
  *
- * @returns {void}
+ * @returns {void} - No return value.
  */
 function printHelp() {
   const text = readFileSync(new URL(import.meta.url), 'utf8');

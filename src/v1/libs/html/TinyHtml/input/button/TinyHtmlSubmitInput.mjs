@@ -58,7 +58,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -69,7 +70,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -77,7 +79,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} formaction
+   * Updates the element’s `formaction` property.
+   * @param {string} formaction - New value for the element’s `formaction` property.
    * @since — v1.24.1
    */
   set formaction(formaction) {
@@ -87,7 +90,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formaction` attribute.
+   * @returns {string|null} - Current value of the `formaction` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formaction() {
@@ -95,7 +99,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} formenctype
+   * Updates the element’s `formenctype` property.
+   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} formenctype - New value for the element’s `formenctype` property.
    * @since — v1.24.1
    */
   set formenctype(formenctype) {
@@ -108,7 +113,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formenctype` attribute.
+   * @returns {string|null} - Current value of the `formenctype` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formenctype() {
@@ -116,7 +122,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {'get'|'post'|'dialog'} formmethod
+   * Updates the element’s `formmethod` property.
+   * @param {'get'|'post'|'dialog'} formmethod - New value for the element’s `formmethod` property.
    * @since — v1.24.1
    */
   set formmethod(formmethod) {
@@ -129,7 +136,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formmethod` attribute.
+   * @returns {string|null} - Current value of the `formmethod` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formmethod() {
@@ -137,7 +145,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {boolean} formnovalidate
+   * Updates the element’s `formnovalidate` property.
+   * @param {boolean} formnovalidate - New value for the element’s `formnovalidate` property.
    * @since — v1.24.1
    */
   set formnovalidate(formnovalidate) {
@@ -148,7 +157,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `formnovalidate` flag.
+   * @returns {boolean} - Current value of the `formnovalidate` flag.
    * @since — v1.24.1
    */
   get formnovalidate() {
@@ -156,7 +166,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} formtarget
+   * Updates the element’s `formtarget` property.
+   * @param {string} formtarget - New value for the element’s `formtarget` property.
    * @since — v1.24.1
    */
   set formtarget(formtarget) {
@@ -166,7 +177,8 @@ class TinyHtmlSubmitInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formtarget` attribute.
+   * @returns {string|null} - Current value of the `formtarget` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formtarget() {

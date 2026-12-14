@@ -26,8 +26,8 @@ import { DEFAULT_TAG_ORDER } from './constants.mjs';
 /**
  * Renders a tag object back into a `@tag {type} name - description` line.
  *
- * @param {Partial<import('./parser.mjs').JsdocTag>} tag
- * @returns {string}
+ * @param {Partial<import('./parser.mjs').JsdocTag>} tag - JSDoc tag to process.
+ * @returns {string} - Serialized JSDoc tag.
  * @since — v1.30.3
  */
 export function renderTag(tag) {
@@ -41,11 +41,11 @@ export function renderTag(tag) {
 /**
  * Renders a block from a description and a list of tags.
  *
- * @param {Object} options
- * @param {string} [options.indent]
- * @param {string} [options.description]
- * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} [options.tags]
- * @returns {string}
+ * @param {Object} options - Configuration for `renderBlock`.
+ * @param {string} [options.indent] - Indent used by `renderBlock`.
+ * @param {string} [options.description] - Description used by `renderBlock`.
+ * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} [options.tags] - Tags used by `renderBlock`.
+ * @returns {string} - Formatted JSDoc block.
  * @since — v1.30.3
  */
 export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
@@ -72,10 +72,10 @@ export function renderBlock({ indent = '', description = '', tags = [] } = {}) {
  * would double it, so the first line is emitted without it while every other
  * line keeps the indentation of the block.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} description
- * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} tags
- * @returns {string}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} description - Description used by `renderAt`.
+ * @param {Array<Partial<import('./parser.mjs').JsdocTag>>} tags - Tags used by `renderAt`.
+ * @returns {string} - Replacement block formatted with the original indentation.
  */
 function renderAt(block, description, tags) {
   const text = renderBlock({ indent: block.indent, description, tags });
@@ -103,9 +103,9 @@ function renderAt(block, description, tags) {
  * Sorts tags using the canonical order, keeping unknown tags at the end in the
  * order they were declared.
  *
- * @param {import('./parser.mjs').JsdocTag[]} tags
+ * @param {import('./parser.mjs').JsdocTag[]} tags - Tags used by `sortTags`.
  * @param {string[]|IndexOrder} [order] Priority names or an explicit index operation.
- * @returns {import('./parser.mjs').JsdocTag[]}
+ * @returns {import('./parser.mjs').JsdocTag[]} - Tags in the requested order.
  * @since — v1.30.3
  */
 export function sortTags(tags, order = DEFAULT_TAG_ORDER) {
@@ -141,9 +141,9 @@ export function sortTags(tags, order = DEFAULT_TAG_ORDER) {
 /**
  * Removes a block from the source, together with the blank line that follows it.
  *
- * @param {string} source
- * @param {import('./parser.mjs').JsdocBlock} block
- * @returns {string}
+ * @param {string} source - Source text to inspect.
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @returns {string} - Source with the selected block removed.
  * @since — v1.30.3
  */
 export function removeBlock(source, block) {
@@ -170,10 +170,10 @@ export function removeBlock(source, block) {
 /**
  * Replaces a block with new text, preserving the indentation of the original.
  *
- * @param {string} source
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} text
- * @returns {string}
+ * @param {string} source - Source text to inspect.
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} text - Text for `replaceBlock`.
+ * @returns {string} - Source with the selected block replaced.
  * @since — v1.30.3
  */
 export function replaceBlock(source, block, text) {
@@ -184,10 +184,10 @@ export function replaceBlock(source, block, text) {
  * Inserts a block right above `line` (1-based), using the indentation of that
  * line.
  *
- * @param {string} source
- * @param {number} line
- * @param {string} text
- * @returns {string}
+ * @param {string} source - Source text to inspect.
+ * @param {number} line - Line being processed.
+ * @param {string} text - Text for `insertBefore`.
+ * @returns {string} - Source with the new block above the requested line.
  * @since — v1.30.3
  */
 export function insertBefore(source, line, text) {
@@ -204,9 +204,9 @@ export function insertBefore(source, line, text) {
  * or a `— ` after `@since` would disappear), so a description-only edit is
  * done by splicing the lines above the first tag and copying everything else.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
  * @param {string} description New description. An empty string removes it.
- * @returns {string}
+ * @returns {string} - Block with the new description.
  * @since — v1.30.8
  */
 export function setDescription(block, description) {
@@ -238,9 +238,9 @@ export function setDescription(block, description) {
 /**
  * Move the original text from each @ through its continuation lines. Keep
  * delimiters, indentation, blank separators and the description in place.
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {import('./parser.mjs').JsdocTag[]} ordered
- * @returns {string}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {import('./parser.mjs').JsdocTag[]} ordered - Ordered used by `reorderBlock`.
+ * @returns {string} - Block with tags in the requested order.
  */
 function reorderBlock(block, ordered) {
   const { raw, tags } = block;
@@ -276,10 +276,10 @@ function reorderBlock(block, ordered) {
  * - `{ op: 'add', tag, type?, name?, description? }` — always append.
  * - `{ op: 'remove', tag }` — remove every tag with this name.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {TagOperation[]} operations
- * @param {EditOptions} [options]
- * @returns {string}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {TagOperation[]} operations - Operations used by `applyTagOperations`.
+ * @param {EditOptions} [options] - Configuration for `applyTagOperations`.
+ * @returns {string} - Block text after the requested tag edits.
  * @since — v1.30.3
  */
 export function applyTagOperations(block, operations, options = {}) {
@@ -341,9 +341,9 @@ export function applyTagOperations(block, operations, options = {}) {
  * A rename is only applied to a whole word, so renaming `T` does not touch
  * `Type` or `TValue`.
  *
- * @param {string} text
- * @param {Map<string, string>} renames
- * @returns {string}
+ * @param {string} text - Text for `renameTemplates`.
+ * @param {Map<string, string>} renames - Renames used by `renameTemplates`.
+ * @returns {string} - Documentation with the template references renamed.
  * @since — v1.30.3
  */
 export function renameTemplates(text, renames) {
@@ -358,8 +358,8 @@ export function renameTemplates(text, renames) {
 /**
  * Escapes every character that is special in a regular expression.
  *
- * @param {string} value
- * @returns {string}
+ * @param {string} value - Literal text to escape.
+ * @returns {string} - Text escaped for literal use in a regular expression.
  * @since — v1.30.3
  */
 export function escapeRegExp(value) {
@@ -371,8 +371,8 @@ export function escapeRegExp(value) {
  *
  * Supports `@template T`, `@template {string} T` and `@template T, U`.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @returns {string[]}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @returns {string[]} - The names declared by the `@template` tags of a block.
  * @since — v1.30.3
  */
 export function templateNames(block) {
@@ -395,8 +395,8 @@ export function templateNames(block) {
  * Collects every type expression used by a block, so a `@template` can be checked
  * against the types that reference it.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @returns {string[]}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @returns {string[]} - Every type expression used by a block, so a `@template` can be checked against the types that reference it.
  * @since — v1.30.3
  */
 export function typeExpressions(block) {
@@ -406,9 +406,9 @@ export function typeExpressions(block) {
 /**
  * `true` when `name` is used by a type expression of the block.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} name
- * @returns {boolean}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} name - Name for `isTemplateUsed`.
+ * @returns {boolean} - `true` when `name` is used by a type expression of the block.
  * @since — v1.30.3
  */
 export function isTemplateUsed(block, name) {
@@ -419,9 +419,9 @@ export function isTemplateUsed(block, name) {
 /**
  * `true` when the block declares `@template name`.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} name
- * @returns {boolean}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} name - Name for `hasTemplate`.
+ * @returns {boolean} - `true` when the block declares `@template name`.
  * @since — v1.30.3
  */
 
@@ -432,9 +432,9 @@ export function hasTemplate(block, name) {
 /**
  * Adds a `@template` tag when it is missing.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} name
- * @returns {string}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} name - Name for `addTemplate`.
+ * @returns {string} - Block text with the template declaration added.
  * @since — v1.30.3
  */
 export function addTemplate(block, name) {
@@ -445,9 +445,9 @@ export function addTemplate(block, name) {
 /**
  * Removes a `@template` tag.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} name
- * @returns {string}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} name - Name for `removeTemplate`.
+ * @returns {string} - Documentation without the selected template declaration.
  * @since — v1.30.3
  */
 export function removeTemplate(block, name) {

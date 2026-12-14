@@ -45,7 +45,8 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {boolean} checked
+   * Updates the element’s `checked` property.
+   * @param {boolean} checked - New value for the element’s `checked` property.
    * @since — v1.24.1
    */
   set checked(checked) {
@@ -57,7 +58,8 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `checked` flag.
+   * @returns {boolean} - Current value of the `checked` flag.
    * @since — v1.24.1
    */
   get checked() {
@@ -65,7 +67,8 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -77,7 +80,8 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -86,7 +90,7 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
 
   /**
    * Checks the checkbox.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   check() {
@@ -96,7 +100,7 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
 
   /**
    * Unchecks the checkbox.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   uncheck() {
@@ -106,7 +110,7 @@ class TinyHtmlCheckboxInput extends TinyHtmlInput {
 
   /**
    * Toggles the checkbox state.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   toggle() {

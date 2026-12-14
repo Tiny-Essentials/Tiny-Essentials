@@ -1,6 +1,6 @@
 /**
  * Internal helper to validate an array of FuzzySets.
- * @param {FuzzySet[]} sets
+ * @param {FuzzySet[]} sets - Sets used by `validateFuzzySets`.
  */
 const validateFuzzySets = (sets) => {
   if (!Array.isArray(sets)) {
@@ -132,12 +132,14 @@ class FuzzySet {
   #optimize = false;
 
   /**
+   * Reads the name.
    * @since — v1.25.5
    */
   get name() {
     return this.#name;
   }
   /**
+   * Updates the name.
    * @since — v1.25.5
    */
   set name(value) {
@@ -146,12 +148,14 @@ class FuzzySet {
   }
 
   /**
+   * Reads the first fuzzy set parameter.
    * @since — v1.25.5
    */
   get a() {
     return this.#a;
   }
   /**
+   * Updates the first fuzzy set parameter.
    * @since — v1.25.5
    */
   set a(value) {
@@ -160,12 +164,14 @@ class FuzzySet {
   }
 
   /**
+   * Reads the second fuzzy set parameter.
    * @since — v1.25.5
    */
   get b() {
     return this.#b;
   }
   /**
+   * Updates the second fuzzy set parameter.
    * @since — v1.25.5
    */
   set b(value) {
@@ -174,12 +180,14 @@ class FuzzySet {
   }
 
   /**
+   * Reads the third fuzzy set parameter.
    * @since — v1.25.5
    */
   get c() {
     return this.#c;
   }
   /**
+   * Updates the third fuzzy set parameter.
    * @since — v1.25.5
    */
   set c(value) {
@@ -188,12 +196,14 @@ class FuzzySet {
   }
 
   /**
+   * Reads the fourth fuzzy set parameter.
    * @since — v1.25.5
    */
   get d() {
     return this.#d;
   }
   /**
+   * Updates the fourth fuzzy set parameter.
    * @since — v1.25.5
    */
   set d(value) {
@@ -202,12 +212,14 @@ class FuzzySet {
   }
 
   /**
+   * Reads the optimize.
    * @since — v1.25.6
    */
   get optimize() {
     return this.#optimize;
   }
   /**
+   * Updates the optimize.
    * @since — v1.25.6
    */
   set optimize(value) {
@@ -216,6 +228,7 @@ class FuzzySet {
   }
 
   /**
+   * Creates a new `FuzzySet` instance.
    * @param {string} name - Name of the set (e.g., "Hot").
    * @param {number} a - Left foot.
    * @param {number} b - Left shoulder.
@@ -235,7 +248,7 @@ class FuzzySet {
   /**
    * Calculates the membership degree.
    * @param {number} x - Crisp input.
-   * @returns {number}
+   * @returns {number} - The membership degree.
    * @since — v1.25.5
    */
   calculate(x) {
@@ -278,7 +291,7 @@ class MamdaniInferenceSystem {
   /**
    * Gets a linguistic variable and its sets.
    * @param {string} name - Variable name (e.g., "temperature").
-   * @returns {FuzzySet[]}
+   * @returns {FuzzySet[]} - A linguistic variable and its sets.
    * @since — v1.25.5
    */
   getVariable(name) {
@@ -296,7 +309,7 @@ class MamdaniInferenceSystem {
   /**
    * Checks if a linguistic variable exists.
    * @param {string} name - Variable name (e.g., "temperature").
-   * @returns {boolean}
+   * @returns {boolean} - Whether a linguistic variable exists.
    * @since — v1.25.5
    */
   hasVariable(name) {
@@ -306,9 +319,9 @@ class MamdaniInferenceSystem {
 
   /**
    * Fuzzifies a crisp input into a map of memberships.
-   * @param {string} varName
-   * @param {number} value
-   * @returns {Object.<string, number>}
+   * @param {string} varName - Var name used by `fuzzify`.
+   * @param {number} value - Input to the membership functions.
+   * @returns {Object.<string, number>} - Membership degree for each fuzzy set.
    * @since — v1.25.5
    */
   fuzzify(varName, value) {

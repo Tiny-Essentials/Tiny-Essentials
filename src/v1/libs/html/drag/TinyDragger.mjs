@@ -66,6 +66,7 @@ class TinyDragger {
   /** @typedef {(event: TouchEvent) => void} TouchDragEvent */
 
   /**
+   * Creates a new `TinyDragger` instance.
    * @param {HTMLTarget} targetElement - The element to make draggable.
    * @param {Object} [options={}] - Configuration options.
    * @param {HTMLElement} [options.jail] - Optional container to restrict dragging within.
@@ -104,8 +105,9 @@ class TinyDragger {
       throw new Error('The "vibration" option must be an object or false.');
 
     /**
-     * @param {any} val
-     * @param {string} name
+     * Checks that the supplied value is a boolean.
+     * @param {any} val - Value to test.
+     * @param {string} name - Name for `validateBoolean`.
      */
     const validateBoolean = (val, name) => {
       if (val !== undefined && typeof val !== 'boolean') {
@@ -114,8 +116,9 @@ class TinyDragger {
     };
 
     /**
-     * @param {any} val
-     * @param {string} name
+     * Checks that the supplied value is a string.
+     * @param {any} val - Value to test.
+     * @param {string} name - Name for `validateString`.
      */
     const validateString = (val, name) => {
       if (val !== undefined && typeof val !== 'string') {
@@ -258,7 +261,10 @@ class TinyDragger {
   } = {}) {
     checkDestroy(this.#destroyed);
 
-    /** @param {any} value */
+    /**
+     * Checks whether the entry is a valid pattern.
+     * @param {any} value - Value to test.
+     */
     const isValidPattern = (value) =>
       value === false || (Array.isArray(value) && value.every((n) => typeof n === 'number'));
 
@@ -480,7 +486,7 @@ class TinyDragger {
   /**
    * Handles the collision of a drag.
    * @param {MouseEvent|Touch} event - The release event.
-   * @returns {{ inJail: boolean; collidedElements: (HTMLElement | null)[] }}
+   * @returns {{ inJail: boolean; collidedElements: (HTMLElement | null)[] }} - Container bounds status and colliding elements.
    * @since — v1.12.0
    */
   execCollision(event) {
@@ -663,6 +669,7 @@ class TinyDragger {
   }
 
   /**
+   * Returns the all collided elements.
    * @param {number} x - Horizontal screen coordinate.
    * @param {number} y - Vertical screen coordinate.
    * @returns {HTMLElement[]} The collided element or null.
@@ -701,7 +708,7 @@ class TinyDragger {
 
   /**
    * Gets whether dragging is currently active.
-   * @returns {boolean}
+   * @returns {boolean} - Whether a drag is in progress.
    * @since — v1.12.0
    */
   getDragging() {
@@ -711,7 +718,7 @@ class TinyDragger {
 
   /**
    * Gets whether movement is restricted inside the jail container.
-   * @returns {boolean}
+   * @returns {boolean} - Whether movement is restricted to the container.
    * @since — v1.12.0
    */
   getLockInsideJail() {
@@ -721,7 +728,7 @@ class TinyDragger {
 
   /**
    * Sets whether movement is restricted inside the jail container.
-   * @param {boolean} value
+   * @param {boolean} value - New lock inside jail.
    * @since — v1.12.0
    */
   setLockInsideJail(value) {
@@ -732,7 +739,7 @@ class TinyDragger {
 
   /**
    * Gets whether the element should revert to original position on drop.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the element returns to its original position after dropping.
    * @since — v1.12.0
    */
   getRevertOnDrop() {
@@ -742,7 +749,7 @@ class TinyDragger {
 
   /**
    * Sets whether the element should revert to original position on drop.
-   * @param {boolean} value
+   * @param {boolean} value - New revert on drop.
    * @since — v1.12.0
    */
   setRevertOnDrop(value) {
@@ -753,7 +760,7 @@ class TinyDragger {
 
   /**
    * Gets whether collision detection uses mouse position.
-   * @returns {boolean}
+   * @returns {boolean} - Whether collision detection uses the pointer position.
    * @since — v1.12.0
    */
   getCollisionByMouse() {
@@ -763,7 +770,7 @@ class TinyDragger {
 
   /**
    * Sets whether collision detection uses mouse position.
-   * @param {boolean} value
+   * @param {boolean} value - New collision by mouse.
    * @since — v1.12.0
    */
   setCollisionByMouse(value) {
@@ -774,7 +781,7 @@ class TinyDragger {
 
   /**
    * Gets whether dropping is restricted inside the jail container.
-   * @returns {boolean}
+   * @returns {boolean} - Whether dropping is restricted to the container.
    * @since — v1.12.0
    */
   getDropInJailOnly() {
@@ -784,7 +791,7 @@ class TinyDragger {
 
   /**
    * Sets whether dropping is restricted inside the jail container.
-   * @param {boolean} value
+   * @param {boolean} value - New drop in jail only.
    * @since — v1.12.0
    */
   setDropInJailOnly(value) {
@@ -795,7 +802,7 @@ class TinyDragger {
 
   /**
    * Returns the current default z-index used for draggable items.
-   * @returns {number}
+   * @returns {number} - The current default z-index used for draggable items.
    * @since — v1.16.0
    */
   getDefaultZIndex() {
@@ -805,7 +812,7 @@ class TinyDragger {
 
   /**
    * Sets a new default z-index for draggable items.
-   * @param {number} newZIndex
+   * @param {number} newZIndex - New zindex used by `setDefaultZIndex`.
    * @since — v1.16.0
    */
   setDefaultZIndex(newZIndex) {
@@ -817,7 +824,7 @@ class TinyDragger {
 
   /**
    * Returns whether the draggable element is mirrored or the original.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the draggable element is mirrored or the original.
    * @since — v1.16.0
    */
   isMirrorEnabled() {
@@ -827,7 +834,7 @@ class TinyDragger {
 
   /**
    * Sets whether the draggable element should be a mirror or the original.
-   * @param {boolean} useMirror
+   * @param {boolean} useMirror - Whether to enable `useMirror`.
    * @since — v1.16.0
    */
   setMirrorEnabled(useMirror) {
@@ -839,7 +846,7 @@ class TinyDragger {
 
   /**
    * Returns the original target element being dragged.
-   * @returns {HTMLElement}
+   * @returns {HTMLElement} - The original target element being dragged.
    * @since — v1.12.0
    */
   getTarget() {
@@ -849,7 +856,7 @@ class TinyDragger {
 
   /**
    * Returns the current jail container (if any).
-   * @returns {HTMLElement|null}
+   * @returns {HTMLElement|null} - The current jail container (if any).
    * @since — v1.12.0
    */
   getJail() {
@@ -859,7 +866,7 @@ class TinyDragger {
 
   /**
    * Returns the current proxy element being dragged (if any).
-   * @returns {HTMLElement|null}
+   * @returns {HTMLElement|null} - The current proxy element being dragged (if any).
    * @since — v1.12.0
    */
   getDragProxy() {
@@ -869,7 +876,7 @@ class TinyDragger {
 
   /**
    * Returns the last collided element (if any).
-   * @returns {HTMLElement|null}
+   * @returns {HTMLElement|null} - The last collided element (if any).
    * @since — v1.12.0
    */
   getLastCollision() {
@@ -879,7 +886,7 @@ class TinyDragger {
 
   /**
    * Returns all registered collidable elements.
-   * @returns {HTMLElement[]}
+   * @returns {HTMLElement[]} - All registered collidable elements.
    * @since — v1.12.0
    */
   getCollidables() {
@@ -889,7 +896,7 @@ class TinyDragger {
 
   /**
    * Returns the CSS class used to hide the target during drag.
-   * @returns {string}
+   * @returns {string} - The CSS class used to hide the target during drag.
    * @since — v1.12.0
    */
   getDragHiddenClass() {
@@ -899,7 +906,7 @@ class TinyDragger {
 
   /**
    * Returns the CSS class applied to the clone during dragging.
-   * @returns {string}
+   * @returns {string} - The CSS class applied to the clone during dragging.
    * @since — v1.12.0
    */
   getClassDragging() {
@@ -909,7 +916,7 @@ class TinyDragger {
 
   /**
    * Returns the CSS class applied to <body> during dragging.
-   * @returns {string}
+   * @returns {string} - The CSS class applied to <body> during dragging.
    * @since — v1.12.0
    */
   getClassBodyDragging() {
@@ -919,7 +926,7 @@ class TinyDragger {
 
   /**
    * Returns the CSS class applied to the jail during dragging.
-   * @returns {string}
+   * @returns {string} - The CSS class applied to the jail during dragging.
    * @since — v1.12.0
    */
   getClassJailDragging() {
@@ -929,7 +936,7 @@ class TinyDragger {
 
   /**
    * Returns the CSS class applied to the jail when dragging is disabled.
-   * @returns {string}
+   * @returns {string} - The CSS class applied to the jail when dragging is disabled.
    * @since — v1.12.0
    */
   getClassJailDragDisabled() {
@@ -939,7 +946,7 @@ class TinyDragger {
 
   /**
    * Returns the CSS class applied to a collided element.
-   * @returns {string}
+   * @returns {string} - The CSS class applied to a collided element.
    * @since — v1.12.0
    */
   getClassDragCollision() {
@@ -949,7 +956,7 @@ class TinyDragger {
 
   /**
    * Returns the full vibration configuration.
-   * @returns {VibrationPatterns}
+   * @returns {VibrationPatterns} - The full vibration configuration.
    * @since — v1.12.0
    */
   getVibrations() {
@@ -959,7 +966,7 @@ class TinyDragger {
 
   /**
    * Returns the vibration pattern for drag start.
-   * @returns {number[]|boolean}
+   * @returns {number[]|boolean} - The vibration pattern for drag start.
    * @since — v1.12.0
    */
   getStartVibration() {
@@ -969,7 +976,7 @@ class TinyDragger {
 
   /**
    * Returns the vibration pattern for drag end.
-   * @returns {number[]|boolean}
+   * @returns {number[]|boolean} - The vibration pattern for drag end.
    * @since — v1.12.0
    */
   getEndVibration() {
@@ -979,7 +986,7 @@ class TinyDragger {
 
   /**
    * Returns the vibration pattern for collisions.
-   * @returns {number[]|boolean}
+   * @returns {number[]|boolean} - The vibration pattern for collisions.
    * @since — v1.12.0
    */
   getCollideVibration() {
@@ -989,7 +996,7 @@ class TinyDragger {
 
   /**
    * Returns the vibration pattern during movement.
-   * @returns {number[]|boolean}
+   * @returns {number[]|boolean} - The vibration pattern during movement.
    * @since — v1.12.0
    */
   getMoveVibration() {
@@ -999,7 +1006,7 @@ class TinyDragger {
 
   /**
    * Returns whether the dragger is currently enabled.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the dragger is currently enabled.
    * @since — v1.12.0
    */
   isEnabled() {

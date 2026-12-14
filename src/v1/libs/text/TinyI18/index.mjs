@@ -301,7 +301,7 @@ class TinyI18 {
   /**
    * The default locale code chosen at construction time.
    * This locale is always kept in memory as a fallback.
-   * @type {LocaleCode}
+   * @type {LocaleCode} - Type of the `defaultLocale` property.
    * @since — v1.21.0
    */
   get defaultLocale() {
@@ -313,7 +313,7 @@ class TinyI18 {
    * The current operating mode of this instance.
    * Determines whether translations are managed in memory ("local")
    * or loaded from JSON files ("file").
-   * @type {ModeTypes}
+   * @type {ModeTypes} - Type of the `mode` property.
    * @since — v1.21.0
    */
   get mode() {
@@ -325,7 +325,7 @@ class TinyI18 {
    * Whether strict mode is enabled.
    * - `true` → Missing keys, invalid regex, or helper errors throw exceptions.
    * - `false` → Failures are ignored silently, returning fallback values.
-   * @type {boolean}
+   * @type {boolean} - Type of the `strict` property.
    * @since — v1.21.0
    */
   get strict() {
@@ -335,7 +335,7 @@ class TinyI18 {
 
   /**
    * Whether null results are accepted when a translation is missing.
-   * @type {boolean}
+   * @type {boolean} - Type of the `acceptNullResults` property.
    * @since — v1.29.0
    */
   get acceptNullResults() {
@@ -347,7 +347,7 @@ class TinyI18 {
    * Base directory path used in `"file"` mode to locate locale JSON files.
    * - In `"local"` mode this will always be `null`.
    * - In `"file"` mode this is the root folder passed to the constructor.
-   * @type {string|null}
+   * @type {string|null} - Type of the `basePath` property.
    * @since — v1.21.0
    */
   get basePath() {
@@ -541,8 +541,8 @@ class TinyI18 {
    * - function (params, helpers) => any
    * - { $fn: string, args?: any }   // file mode placeholder resolved via helpers
    *
-   * @template {any} T
-   * @template {any} R
+   * @template {any} T - Generic value type accepted by `materialize`.
+   * @template {any} R - Callback result type.
    * @param {string | HelperCallback<T, R> | { $fn: string; args?: any }} value - The raw translation value.
    * @param {Dict} [params] - Data used for interpolation or helper arguments.
    * @returns {string} The processed translation string.
@@ -658,8 +658,9 @@ class TinyI18 {
     const patterns = [...(this.#patternTables.get(locale) ?? [])];
 
     /**
-     * @param {string} prefix
-     * @param {Dict} node
+     * Traverses the nested entries.
+     * @param {string} prefix - Prefix used by `walk`.
+     * @param {Dict} node - Node used by `walk`.
      */
     const walk = (prefix, node) => {
       if (node == null) return;
@@ -757,8 +758,9 @@ class TinyI18 {
     const patterns = [...(this.#patternTables.get(locale) ?? [])];
 
     /**
-     * @param {string} prefix
-     * @param {FileValue|TranslateResult} node
+     * Traverses the nested entries.
+     * @param {string} prefix - Prefix used by `walk`.
+     * @param {FileValue|TranslateResult} node - Node used by `walk`.
      */
     const walk = (prefix, node) => {
       if (node == null) return;
@@ -925,8 +927,8 @@ class TinyI18 {
 
   /**
    * Registers a helper function available to function-based entries and $fn references.
-   * @template {any} T
-   * @template {any} R
+   * @template {any} T - Generic value type accepted by `registerHelper`.
+   * @template {any} R - Callback result type.
    * @param {string} name - The unique name of the helper.
    * @param {HelperCallback<T, R>} fn - The callback function to register.
    * @since — v1.21.0

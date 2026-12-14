@@ -56,6 +56,7 @@ export class Stats {
   #options;
 
   /**
+   * Creates a new `Stats` instance.
    * @param {StatsOptions} options Snapshot values.
    */
   constructor(options) {
@@ -63,6 +64,7 @@ export class Stats {
   }
 
   /**
+   * Reads the path.
    * @returns {string} Absolute path of the entry.
    * @since — v1.29.0
    */
@@ -71,6 +73,7 @@ export class Stats {
   }
 
   /**
+   * Reads the name.
    * @returns {string} Base name of the entry.
    * @since — v1.29.0
    */
@@ -79,6 +82,7 @@ export class Stats {
   }
 
   /**
+   * Reads the size.
    * @returns {number} Size in bytes, or `0` for directories.
    * @since — v1.29.0
    */
@@ -87,6 +91,7 @@ export class Stats {
   }
 
   /**
+   * Reads the mode.
    * @returns {number} POSIX permission bits.
    * @since — v1.29.0
    */
@@ -95,6 +100,7 @@ export class Stats {
   }
 
   /**
+   * Reads the owner user ID.
    * @returns {number} Owner user id.
    * @since — v1.29.0
    */
@@ -103,6 +109,7 @@ export class Stats {
   }
 
   /**
+   * Reads the owner group ID.
    * @returns {number} Owner group id.
    * @since — v1.29.0
    */
@@ -111,6 +118,7 @@ export class Stats {
   }
 
   /**
+   * Reads the inode number.
    * @returns {number} Inode number, or `0` when unsupported.
    * @since — v1.29.0
    */
@@ -119,6 +127,7 @@ export class Stats {
   }
 
   /**
+   * Reads the hard link count.
    * @returns {number} Number of hard links. Always `1`.
    * @since — v1.29.0
    */
@@ -127,6 +136,7 @@ export class Stats {
   }
 
   /**
+   * Reads the access time in milliseconds.
    * @returns {number} Last access time in milliseconds since the epoch.
    * @since — v1.29.0
    */
@@ -135,6 +145,7 @@ export class Stats {
   }
 
   /**
+   * Reads the modification time in milliseconds.
    * @returns {number} Last modification time in milliseconds since the epoch.
    * @since — v1.29.0
    */
@@ -143,6 +154,7 @@ export class Stats {
   }
 
   /**
+   * Reads the creation time in milliseconds.
    * @returns {number} Creation time in milliseconds since the epoch.
    * @since — v1.29.0
    */
@@ -151,6 +163,7 @@ export class Stats {
   }
 
   /**
+   * Reads the atime.
    * @returns {Date} Last access time.
    * @since — v1.29.0
    */
@@ -159,6 +172,7 @@ export class Stats {
   }
 
   /**
+   * Reads the mtime.
    * @returns {Date} Last modification time.
    * @since — v1.29.0
    */
@@ -167,6 +181,7 @@ export class Stats {
   }
 
   /**
+   * Reads the ctime.
    * @returns {Date} Change time. Alias of `mtime`.
    * @since — v1.29.0
    */
@@ -175,6 +190,7 @@ export class Stats {
   }
 
   /**
+   * Reads the birthtime.
    * @returns {Date} Creation time.
    * @since — v1.29.0
    */
@@ -183,6 +199,7 @@ export class Stats {
   }
 
   /**
+   * Checks whether the entry is a file.
    * @returns {boolean} `true` when the entry is a regular file.
    * @since — v1.29.0
    */
@@ -191,6 +208,7 @@ export class Stats {
   }
 
   /**
+   * Checks whether the entry is a directory.
    * @returns {boolean} `true` when the entry is a directory.
    * @since — v1.29.0
    */
@@ -199,6 +217,7 @@ export class Stats {
   }
 
   /**
+   * Checks whether the entry is a symbolic link.
    * @returns {boolean} `true` when the entry is a symbolic link.
    * @since — v1.29.0
    */
@@ -207,6 +226,7 @@ export class Stats {
   }
 
   /**
+   * Checks whether the entry is a block device.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */
@@ -215,6 +235,7 @@ export class Stats {
   }
 
   /**
+   * Checks whether the entry is a character device.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */
@@ -223,6 +244,7 @@ export class Stats {
   }
 
   /**
+   * Checks whether the entry is a fifo.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */
@@ -231,6 +253,7 @@ export class Stats {
   }
 
   /**
+   * Checks whether the entry is a socket.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */
@@ -239,6 +262,7 @@ export class Stats {
   }
 
   /**
+   * Reads the mode with type.
    * @returns {number} The `st_mode` field, including the file type bits.
    * @since — v1.29.0
    */
@@ -260,6 +284,7 @@ export class Dirent {
   #kind;
 
   /**
+   * Creates a new `Dirent` instance.
    * @param {string} name Base name of the entry.
    * @param {FSEntryKind} kind Entry kind.
    */
@@ -269,6 +294,7 @@ export class Dirent {
   }
 
   /**
+   * Reads the name.
    * @returns {string} Base name of the entry.
    * @since — v1.29.0
    */
@@ -277,6 +303,7 @@ export class Dirent {
   }
 
   /**
+   * Checks whether the entry is a file.
    * @returns {boolean} `true` when the entry is a regular file.
    * @since — v1.29.0
    */
@@ -285,6 +312,7 @@ export class Dirent {
   }
 
   /**
+   * Checks whether the entry is a directory.
    * @returns {boolean} `true` when the entry is a directory.
    * @since — v1.29.0
    */
@@ -293,6 +321,7 @@ export class Dirent {
   }
 
   /**
+   * Checks whether the entry is a symbolic link.
    * @returns {boolean} `true` when the entry is a symbolic link.
    * @since — v1.29.0
    */
@@ -301,6 +330,7 @@ export class Dirent {
   }
 
   /**
+   * Checks whether the entry is a block device.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */
@@ -309,6 +339,7 @@ export class Dirent {
   }
 
   /**
+   * Checks whether the entry is a character device.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */
@@ -317,6 +348,7 @@ export class Dirent {
   }
 
   /**
+   * Checks whether the entry is a fifo.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */
@@ -325,6 +357,7 @@ export class Dirent {
   }
 
   /**
+   * Checks whether the entry is a socket.
    * @returns {boolean} Always `false`.
    * @since — v1.29.0
    */

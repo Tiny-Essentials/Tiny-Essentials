@@ -253,7 +253,7 @@ class TinyWebWorkerEngine extends TypedPluginCore {
 
   /**
    * Initializes the Web Worker event listeners.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {Error} If the engine has already been started.
    * @since — v1.29.0
    */
@@ -311,7 +311,10 @@ class TinyWebWorkerEngine extends TypedPluginCore {
         }
 
         try {
-          /** @param {MessagePayload} [r] */
+          /**
+           * Sends the completed operation result.
+           * @param {MessagePayload} [r] - Red channel intensity.
+           */
           const sendResult = (r) =>
             workerScope.postMessage({
               correlationId,

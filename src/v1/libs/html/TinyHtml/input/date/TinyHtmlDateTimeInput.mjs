@@ -69,7 +69,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string|number|Date} value
+   * Updates the element’s `value` property.
+   * @param {string|number|Date} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -79,7 +80,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -87,7 +89,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} min
+   * Updates the element’s `min` property.
+   * @param {string} min - New value for the element’s `min` property.
    * @since — v1.24.1
    */
   set min(min) {
@@ -97,7 +100,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `min` attribute.
+   * @returns {string|null} - Current value of the `min` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get min() {
@@ -105,7 +109,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} max
+   * Updates the element’s `max` property.
+   * @param {string} max - New value for the element’s `max` property.
    * @since — v1.24.1
    */
   set max(max) {
@@ -115,7 +120,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `max` attribute.
+   * @returns {string|null} - Current value of the `max` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get max() {
@@ -123,7 +129,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} step
+   * Updates the element’s `step` property.
+   * @param {number} step - New value for the element’s `step` property.
    * @since — v1.24.1
    */
   set step(step) {
@@ -133,7 +140,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `step` attribute.
+   * @returns {number|null} - Current value of the `step` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get step() {
@@ -141,7 +149,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} list
+   * Updates the element’s `list` property.
+   * @param {string} list - New value for the element’s `list` property.
    * @since — v1.24.1
    */
   set list(list) {
@@ -151,7 +160,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `list` attribute.
+   * @returns {string|null} - Current value of the `list` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get list() {
@@ -159,7 +169,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -169,7 +180,8 @@ class TinyHtmlDateTimeInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {

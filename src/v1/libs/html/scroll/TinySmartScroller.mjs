@@ -540,7 +540,10 @@ class TinySmartScroller extends TypedEventEmitter {
     const newScrollHeight = this.#targetElement.scrollHeight;
     const heightDelta = newScrollHeight - prevScrollHeight;
 
-    /** @type {() => NodeSizes} */
+    /**
+     * Measures the scrollable area.
+     * @type {() => NodeSizes} - Type of the `calculateScrollSize` function.
+     */
     const calculateScrollSize = () => {
       // Run size getter
       const scrollSize = { height: 0, width: 0 };
@@ -717,6 +720,7 @@ class TinySmartScroller extends TypedEventEmitter {
   }
 
   /**
+   * Reads the target.
    * @since — v1.17.0
    */
   get target() {
@@ -819,7 +823,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns the current extra scroll boundary setting.
    *
-   * @returns {number}
+   * @returns {number} - The current extra scroll boundary setting.
    * @since — v1.17.0
    */
   getExtraScrollBoundary() {
@@ -830,7 +834,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns the last known distance (in pixels) from the bottom of the scroll container.
    *
-   * @returns {number}
+   * @returns {number} - The last known distance (in pixels) from the bottom of the scroll container.
    * @since — v1.17.0
    */
   getLastKnownScrollBottomOffset() {
@@ -859,7 +863,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Checks if the user is within the defined extra scroll boundary from the bottom.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user is within the defined extra scroll boundary from the bottom.
    * @since — v1.20.3
    */
   isAtCustomBottom() {
@@ -870,7 +874,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Checks if the user is within the defined extra scroll boundary from the top.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user is within the defined extra scroll boundary from the top.
    * @since — v1.20.3
    */
   isAtCustomTop() {
@@ -881,7 +885,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns true if the user is currently scrolled to the bottom of the element.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user is currently scrolled to the bottom of the element.
    * @since — v1.20.3
    */
   isAtBottom() {
@@ -892,7 +896,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns true if the user is currently scrolled to the top of the element.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user is currently scrolled to the top of the element.
    * @since — v1.20.3
    */
   isAtTop() {
@@ -903,7 +907,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns true if the user has already passed beyond the bottom boundary at some point.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user has already passed beyond the bottom boundary at some point.
    * @since — v1.20.3
    */
   isPastAtBottom() {
@@ -914,7 +918,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns true if the user has already passed beyond the top boundary at some point.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user has already passed beyond the top boundary at some point.
    * @since — v1.20.3
    */
   isPastAtTop() {
@@ -925,7 +929,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns true if the user has passed beyond the defined extra scroll boundary from the top at some point.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user has passed beyond the defined extra scroll boundary from the top at some point.
    * @since — v1.20.3
    */
   isPastAtCustomTop() {
@@ -936,7 +940,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns true if the user has passed beyond the defined extra scroll boundary from the bottom at some point.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the user has passed beyond the defined extra scroll boundary from the bottom at some point.
    * @since — v1.20.3
    */
   isPastAtCustomBottom() {
@@ -947,7 +951,7 @@ class TinySmartScroller extends TypedEventEmitter {
   /**
    * Returns true if automatic scrolling is currently paused.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether automatic scrolling is currently paused.
    * @since — v1.17.0
    */
   isScrollPaused() {

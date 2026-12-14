@@ -101,7 +101,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} action
+   * Updates the element’s `action` property.
+   * @param {string} action - New value for the element’s `action` property.
    * @since — v1.24.1
    */
   set action(action) {
@@ -109,7 +110,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     if (action) this.setAttr('action', action);
   }
   /**
-   * @returns {string|null}
+   * Reads the `action` attribute.
+   * @returns {string|null} - Current value of the `action` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get action() {
@@ -117,7 +119,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'get'|'post'|'dialog'} method
+   * Updates the element’s `method` property.
+   * @param {'get'|'post'|'dialog'} method - New value for the element’s `method` property.
    * @since — v1.24.1
    */
   set method(method) {
@@ -129,7 +132,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('method', norm);
   }
   /**
-   * @returns {string|null}
+   * Reads the `method` attribute.
+   * @returns {string|null} - Current value of the `method` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get method() {
@@ -137,7 +141,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} enctype
+   * Updates the element’s `enctype` property.
+   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} enctype - New value for the element’s `enctype` property.
    * @since — v1.24.1
    */
   set enctype(enctype) {
@@ -147,7 +152,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('enctype', enctype);
   }
   /**
-   * @returns {string|null}
+   * Reads the `enctype` attribute.
+   * @returns {string|null} - Current value of the `enctype` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get enctype() {
@@ -155,7 +161,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} charset
+   * Updates the element’s `acceptCharset` property.
+   * @param {string} charset - New value for the element’s `acceptCharset` property.
    * @since — v1.24.1
    */
   set acceptCharset(charset) {
@@ -166,7 +173,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('accept-charset', charset);
   }
   /**
-   * @returns {string|null}
+   * Reads the `accept-charset` attribute.
+   * @returns {string|null} - Current value of the `accept-charset` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get acceptCharset() {
@@ -174,7 +182,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'none'|'off'|'sentences'|'on'|'words'|'characters'} value
+   * Updates the element’s `autocapitalize` property.
+   * @param {'none'|'off'|'sentences'|'on'|'words'|'characters'} value - New value for the element’s `autocapitalize` property.
    * @since — v1.24.1
    */
   set autocapitalize(value) {
@@ -184,7 +193,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('autocapitalize', value);
   }
   /**
-   * @returns {string|null}
+   * Reads the `autocapitalize` attribute.
+   * @returns {string|null} - Current value of the `autocapitalize` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocapitalize() {
@@ -192,7 +202,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'on'|'off'} value
+   * Updates the element’s `autocomplete` property.
+   * @param {'on'|'off'} value - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(value) {
@@ -201,7 +212,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('autocomplete', value);
   }
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -209,7 +221,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -218,7 +231,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('name', name);
   }
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -226,7 +240,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} rel
+   * Updates the element’s `rel` property.
+   * @param {string} rel - New value for the element’s `rel` property.
    * @since — v1.24.1
    */
   set rel(rel) {
@@ -234,7 +249,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('rel', rel);
   }
   /**
-   * @returns {string|null}
+   * Reads the `rel` attribute.
+   * @returns {string|null} - Current value of the `rel` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get rel() {
@@ -242,7 +258,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} novalidate
+   * Updates the element’s `novalidate` property.
+   * @param {boolean} novalidate - New value for the element’s `novalidate` property.
    * @since — v1.24.1
    */
   set novalidate(novalidate) {
@@ -252,7 +269,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     else this.removeProp('novalidate');
   }
   /**
-   * @returns {boolean}
+   * Reads the `novalidate` flag.
+   * @returns {boolean} - Current value of the `novalidate` flag.
    * @since — v1.24.1
    */
   get novalidate() {
@@ -260,7 +278,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} target
+   * Updates the element’s `target` property.
+   * @param {string} target - New value for the element’s `target` property.
    * @since — v1.24.1
    */
   set target(target) {
@@ -274,7 +293,8 @@ class TinyHtmlForm extends TinyHtmlTemplate {
     this.setAttr('target', target);
   }
   /**
-   * @returns {string|null}
+   * Reads the `target` attribute.
+   * @returns {string|null} - Current value of the `target` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get target() {
@@ -283,7 +303,7 @@ class TinyHtmlForm extends TinyHtmlTemplate {
 
   /**
    * Programmatically submits the form.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   submit() {
@@ -293,7 +313,7 @@ class TinyHtmlForm extends TinyHtmlTemplate {
 
   /**
    * Resets the form.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   reset() {

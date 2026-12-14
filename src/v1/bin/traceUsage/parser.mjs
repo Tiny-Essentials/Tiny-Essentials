@@ -70,25 +70,26 @@ const DECLARATION_KEYWORDS = new Set(['function', 'class', 'const', 'let', 'var'
  * `true` when the token is the given punctuator (and not a string that happens
  * to contain the same character).
  *
- * @param {import('./lexer.mjs').Token | undefined} token
- * @param {string} value
- * @returns {boolean}
+ * @param {import('./lexer.mjs').Token | undefined} token - Token used by `isPunct`.
+ * @param {string} value - Value to test.
+ * @returns {boolean} - `true` when the token is the given punctuator (and not a string that happens to contain the same character).
  */
 const isPunct = (token, value) => Boolean(token) && token.type === 'punct' && token.value === value;
 
 /**
- * @param {import('./lexer.mjs').Token | undefined} token
- * @param {string} value
- * @returns {boolean}
+ * Checks whether the entry is a ident.
+ * @param {import('./lexer.mjs').Token | undefined} token - Token used by `isIdent`.
+ * @param {string} value - Value to test.
+ * @returns {boolean} - Whether the entry is a ident.
  */
 const isIdent = (token, value) => Boolean(token) && token.type === 'ident' && token.value === value;
 
 /**
  * Parses a `{ a, b as c }` clause, returning the local names it binds.
  *
- * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseNamedClause`.
  * @param {number} index Index of the opening brace.
- * @returns {{ bindings: ImportBinding[], next: number }}
+ * @returns {{ bindings: ImportBinding[], next: number }} - Bindings declared by the named clause.
  */
 function parseNamedClause(tokens, index) {
   /** @type {ImportBinding[]} */
@@ -117,9 +118,9 @@ function parseNamedClause(tokens, index) {
 /**
  * Parses a single `import` statement.
  *
- * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseImport`.
  * @param {number} index Index of the `import` keyword.
- * @returns {{ record: ImportRecord | null, next: number }}
+ * @returns {{ record: ImportRecord | null, next: number }} - Imported names and module reference.
  */
 function parseImport(tokens, index) {
   /** @type {ImportBinding[]} */
@@ -199,10 +200,10 @@ const STATEMENT_KEYWORDS = new Set([...DECLARATION_KEYWORDS, 'export', 'import',
  * body of a function/class. A statement keyword that starts a new line also ends
  * the previous declaration, so semicolon-free code is handled too.
  *
- * @param {import('./lexer.mjs').Token[]} tokens
- * @param {number} index
- * @param {string} source
- * @returns {number}
+ * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `findDeclarationEnd`.
+ * @param {number} index - Index for `findDeclarationEnd`.
+ * @param {string} source - Source text to inspect.
+ * @returns {number} - The index just past the declaration that starts at `index`.
  */
 function findDeclarationEnd(tokens, index, source) {
   let round = 0;
@@ -257,7 +258,7 @@ function findDeclarationEnd(tokens, index, source) {
  *
  * @param {string} file Absolute path.
  * @param {string} [source] Content of the file, read from disk when omitted.
- * @returns {ParsedModule}
+ * @returns {ParsedModule} - Parsed module declarations and dependencies.
  * @since — v1.30.6
  */
 export function parseModule(file, source = readFileSync(file, 'utf8')) {
@@ -336,11 +337,11 @@ export function parseModule(file, source = readFileSync(file, 'utf8')) {
 /**
  * Registers a re-export as an import, so the tracer follows the target module.
  *
- * @param {{ imports: ImportRecord[], lineOf: (offset: number) => number }} context
- * @param {string} specifier
- * @param {ImportBinding[]} bindings
- * @param {import('./lexer.mjs').Token} token
- * @returns {void}
+ * @param {{ imports: ImportRecord[], lineOf: (offset: number) => number }} context - Context for `pushImport`.
+ * @param {string} specifier - Module specifier to resolve.
+ * @param {ImportBinding[]} bindings - Bindings used by `pushImport`.
+ * @param {import('./lexer.mjs').Token} token - Token used by `pushImport`.
+ * @returns {void} - No return value.
  */
 function pushImport(context, specifier, bindings, token) {
   const startLine = context.lineOf(token.start);
@@ -351,7 +352,7 @@ function pushImport(context, specifier, bindings, token) {
  * Handles `export ...`: either a re-export (which behaves like an import) or a
  * declaration that happens to be exported.
  *
- * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseExport`.
  * @param {number} index Index of the `export` keyword.
  * @param {{
  *   declarations: Declaration[],
@@ -425,10 +426,10 @@ function parseExport(tokens, index, context) {
  * alone, so a license header or a detached comment is not mistaken for the
  * documentation of the symbol below it.
  *
- * @param {string} source
- * @param {number} offset
- * @param {(offset: number) => number} lineOf
- * @returns {{ start: number, startLine: number } | null}
+ * @param {string} source - Source text to inspect.
+ * @param {number} offset - Starting offset in the input.
+ * @param {(offset: number) => number} lineOf - Line of used by `findJsdocAbove`.
+ * @returns {{ start: number, startLine: number } | null} - The JSDoc block that documents the declaration starting at `offset`.
  */
 function findJsdocAbove(source, offset, lineOf) {
   let cursor = offset - 1;
@@ -451,7 +452,7 @@ function findJsdocAbove(source, offset, lineOf) {
 /**
  * Parses a top-level declaration and pushes it into `context.declarations`.
  *
- * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `parseDeclaration`.
  * @param {number} index Index of the `function`/`class`/`const`/... keyword.
  * @param {{
  *   declarations: Declaration[],
@@ -525,7 +526,10 @@ function parseDeclaration(tokens, index, context) {
 
     const identifiers = new Set();
     const members = new Map();
-    /** @param {import('./lexer.mjs').Token[]} sequence */
+    /**
+     * Collects bindings from a token sequence.
+     * @param {import('./lexer.mjs').Token[]} sequence - Sequence used by `collect`.
+     */
     const collect = (sequence) => {
       sequence.forEach((token, i) => {
         token.expressions?.forEach(collect);
@@ -568,10 +572,10 @@ function parseDeclaration(tokens, index, context) {
  * only thing that has to be inspected: `export`, `default`, `async` and the `*`
  * of a generator all sit between the previous statement and the keyword.
  *
- * @param {import('./lexer.mjs').Token[]} tokens
+ * @param {import('./lexer.mjs').Token[]} tokens - Tokens used by `collectModifiers`.
  * @param {number} index Index of the `function`/`class`/`const`/... keyword.
- * @param {{ exported: boolean }} context
- * @returns {string[]}
+ * @param {{ exported: boolean }} context - Context for `collectModifiers`.
+ * @returns {string[]} - The modifiers that apply to the declaration at `index`.
  */
 function collectModifiers(tokens, index, context) {
   const modifiers = [];

@@ -57,7 +57,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -68,7 +69,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -76,7 +78,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} alpha
+   * Updates the element’s `alpha` property.
+   * @param {number} alpha - New value for the element’s `alpha` property.
    * @since — v1.24.1
    */
   set alpha(alpha) {
@@ -86,7 +89,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `alpha` attribute.
+   * @returns {number|null} - Current value of the `alpha` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get alpha() {
@@ -95,7 +99,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} list
+   * Updates the element’s `list` property.
+   * @param {string} list - New value for the element’s `list` property.
    * @since — v1.24.1
    */
   set list(list) {
@@ -105,7 +110,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `list` attribute.
+   * @returns {string|null} - Current value of the `list` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get list() {
@@ -113,7 +119,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -123,7 +130,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -131,7 +139,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} colorspace
+   * Updates the element’s `colorspace` property.
+   * @param {string} colorspace - New value for the element’s `colorspace` property.
    * @since — v1.24.1
    */
   set colorspace(colorspace) {
@@ -141,7 +150,8 @@ class TinyHtmlColorInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `colorspace` attribute.
+   * @returns {string|null} - Current value of the `colorspace` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get colorspace() {

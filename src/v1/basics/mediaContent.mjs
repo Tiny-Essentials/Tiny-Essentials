@@ -306,9 +306,10 @@ const isBoolean = (/** @type {boolean | null | undefined} */ v, forceNoUndefined
   (!forceNoUndefined && v === null);
 
 /**
- * @template {any} T
- * @param {T[]|undefined} v
- * @param {(value: T) => boolean} valueValidator
+ * Checks whether the entry is a array.
+ * @template {any} T - Generic value type accepted by `isArray`.
+ * @param {T[]|undefined} v - Value to test.
+ * @param {(value: T) => boolean} valueValidator - Value validator for `isArray`.
  */
 const isArray = (v, valueValidator) => {
   if (isUndefinedAllowed(v)) return true;
@@ -324,7 +325,7 @@ export const _blobCounter = new Map();
 
 /**
  * Returns a new object initialized with the default values for the core media content properties.
- * @returns {MediaContentBase}
+ * @returns {MediaContentBase} - A new object initialized with the default values for the core media content properties.
  * @since — v1.27.0
  */
 export const getMediaContentBase = () => ({
@@ -343,6 +344,7 @@ export const getMediaContentBase = () => ({
  */
 export class MediaLoadingError extends Error {
   /**
+   * Creates a new `MediaLoadingError` instance.
    * @param {string} message - Human-readable error message.
    * @param {string} url - The URL that caused the error.
    * @param {LoadingErrorStage} stage - The stage where the error occurred.
@@ -362,8 +364,8 @@ export class MediaLoadingError extends Error {
 
 /**
  * Internal helper to generate a deterministic ID from a string.
- * @param {string} str
- * @returns {Promise<string>}
+ * @param {string} str - String for `generateSimpleHash`.
+ * @returns {Promise<string>} - Hash of the supplied input.
  * @private
  * @since — v1.27.0
  */
@@ -382,8 +384,8 @@ export const generateSimpleHash = async (str) => {
 
 /**
  * Helper to convert Uint8Array or Base64 string directly into a high performance Blob URL.
- * @param {PictureDataType} data
- * @param {string} format
+ * @param {PictureDataType} data - Data for `convertToBlobUrl`.
+ * @param {string} format - Format used by `convertToBlobUrl`.
  * @returns {string} The generated Blob URL or original string if already valid.
  * @since — v1.27.0
  */
@@ -421,8 +423,8 @@ export const convertToBlobUrl = (data, format = 'image/jpeg') => {
 
 /**
  * Asynchronous helper to convert a Blob URL back to Base64 (Date URL) at export time.
- * @param {string} url
- * @returns {Promise<string>}
+ * @param {string} url - URL of the requested resource.
+ * @returns {Promise<string>} - Base64 representation of the blob contents.
  * @since — v1.27.0
  */
 export const blobUrlToBase64 = async (url) => {
@@ -446,8 +448,8 @@ export const blobUrlToBase64 = async (url) => {
 
 /**
  * Safely revokes Blob URLs to prevent memory leaks from createObjectURL.
- * @template {PictureDataType} PictureData
- * @param {MediaContent<PictureData>} content
+ * @template {PictureDataType} PictureData - Picture data type.
+ * @param {MediaContent<PictureData>} content - Content used by `revokeContentUrls`.
  * @since — v1.27.0
  */
 export const revokeContentUrls = (content) => {
@@ -470,7 +472,7 @@ export const revokeContentUrls = (content) => {
  *
  * @param {MediaContentFetchData<PictureDataType>|null} [fetchData] - The fetch object to be validated.
  * @param {boolean} [returnsBoolean=false] - Ignores the throw error to return a boolean.
- * @returns {boolean}
+ * @returns {boolean} - Whether the fetched media data is valid.
  * @since — v1.28.14
  */
 export const valFetchMediaContent = (fetchData, returnsBoolean = false) => {
@@ -757,8 +759,8 @@ export const valMediaContentMetadata = (common) => {
 
   /**
    * Validate Nested Objects (Disk and Track)
-   * @param {string} name
-   * @param {MediaNumber|null} [info]
+   * @param {string} name - Name for `validateTrackInfo`.
+   * @param {MediaNumber|null} [info] - Info used by `validateTrackInfo`.
    */
   const validateTrackInfo = (name, info) => {
     if (isUndefinedAllowed(info)) return;
@@ -965,7 +967,7 @@ export const extractMediaId3Tags = async (url, parseFile, convertBase64toBlob = 
  * A Static Factory Method that prepares a MediaContent object by
  * extracting metadata from an audio source.
  *
- * @template {PictureDataType} PictureData
+ * @template {PictureDataType} PictureData - Picture data type.
  * @param {string | HTMLMediaElement} source - A URL string or an existing Audio object.
  * @param {Partial<MediaContentBase & MediaContentMetadata<PictureData>> & { id?: string; weight?: number }} [defaultMetadata={}] - Optional default metadata that overrides automatic extraction.
  * @param {Partial<MediaContentBase & MediaContentMetadata<PictureData>> & { id?: string; weight?: number }} [metadata={}] - Optional manual metadata that overrides automatic extraction.
@@ -974,7 +976,7 @@ export const extractMediaId3Tags = async (url, parseFile, convertBase64toBlob = 
  * @param {(progress: LoadingMediaProgress) => void} [callbacks.onProgress] - Callback triggered on stage changes.
  * @param {(error: MediaLoadingErrorData) => void} [callbacks.onError] - Callback triggered when a non-fatal or fatal error occurs.
  * @param {boolean} [convertBase64toBlob=true] - If the image content needs to be converted directly into a high-performance Blob URL, use this method.
- * @param {UnknownArtistGetter} unknownArtist
+ * @param {UnknownArtistGetter} unknownArtist - Unknown artist used by `parseMediaMetadata`.
  * @returns {Promise<MediaContent<PictureData>>} A promise that resolves to a valid MediaContent object.
  * @throws {MediaLoadingError} If the preparation process fails at any stage.
  *
@@ -1042,8 +1044,9 @@ export const parseMediaMetadata = async (
   let url = '';
 
   /**
-   * @param {LoadingProgressStage} stage
-   * @param {ProgressEvent<EventTarget>} [event]
+   * Reports loading progress to the registered callback.
+   * @param {LoadingProgressStage} stage - Stage used by `notifyProgress`.
+   * @param {ProgressEvent<EventTarget>} [event] - Event for `notifyProgress`.
    */
   const notifyProgress = (stage, event) => {
     checkString(stage, 'stage');
@@ -1090,7 +1093,7 @@ export const parseMediaMetadata = async (
       await new Promise((resolve, reject) => {
         /**
          * Listener for the 'progress' event (detects actual data downloading)
-         * @type {(this: HTMLMediaElement, ev: ProgressEvent<EventTarget>) => any}
+         * @type {(this: HTMLMediaElement, ev: ProgressEvent<EventTarget>) => any} - Type of the `onProgress` function.
          */
         const onProgress = (event) => notifyProgress('DOWNLOADING', event);
 
@@ -1155,8 +1158,8 @@ export const parseMediaMetadata = async (
 
     /**
      * Extracts a readable filename from a URL without the extension.
-     * @param {string} url
-     * @returns {string}
+     * @param {string} url - URL of the requested resource.
+     * @returns {string} - A readable filename from a URL without the extension.
      */
     const getFallbackTitleFromUrl = (url) => {
       checkString(url, 'url');
@@ -1173,8 +1176,9 @@ export const parseMediaMetadata = async (
     // Priority: Manual Metadata (highest) > Extracted ID3 > Default values
 
     /**
-     * @template {Partial<MediaContent<PictureData>>} Metadata
-     * @param {Metadata} meta
+     * Combines the available metadata fields.
+     * @template {Partial<MediaContent<PictureData>>} Metadata - Metadata type.
+     * @param {Metadata} meta - Meta used by `mergeMetadata`.
      */
     const mergeMetadata = (meta) => {
       const metadataEdit = { ...meta };

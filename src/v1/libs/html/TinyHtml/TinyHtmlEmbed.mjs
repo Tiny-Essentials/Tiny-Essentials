@@ -52,7 +52,8 @@ class TinyHtmlEmbed extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} src
+   * Updates the element’s `src` property.
+   * @param {string} src - New value for the element’s `src` property.
    * @since — v1.24.1
    */
   set src(src) {
@@ -62,7 +63,8 @@ class TinyHtmlEmbed extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `src` attribute.
+   * @returns {string|null} - Current value of the `src` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get src() {
@@ -70,7 +72,8 @@ class TinyHtmlEmbed extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} type
+   * Updates the element’s `type` property.
+   * @param {string} type - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(type) {
@@ -80,7 +83,8 @@ class TinyHtmlEmbed extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {

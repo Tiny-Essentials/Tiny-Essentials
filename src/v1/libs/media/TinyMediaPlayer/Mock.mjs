@@ -20,6 +20,7 @@ const createdAt = new Date().toISOString();
  */
 class MockMediaAdapter extends BaseMediaAdapter {
   /**
+   * Reads the id.
    * @since — v1.28.8
    */
   get id() {
@@ -40,7 +41,8 @@ class MockMediaAdapter extends BaseMediaAdapter {
   #totalDuration = 60000; // 60 seconds in milliseconds
 
   /**
-   * @returns {boolean}
+   * Reads the destroyed.
+   * @returns {boolean} - Current value of the destroyed.
    * @since — v1.28.8
    */
   get destroyed() {
@@ -48,7 +50,8 @@ class MockMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
-   * @returns {boolean}
+   * Reports whether the instance is playing.
+   * @returns {boolean} - Whether the instance is playing.
    * @since — v1.28.8
    */
   get isPlaying() {
@@ -57,7 +60,8 @@ class MockMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the current content id.
+   * @returns {string|null} - Current value of the current content id or `null` if unavailable.
    * @since — v1.28.8
    */
   get currentContentId() {
@@ -66,7 +70,8 @@ class MockMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
-   * @returns {number}
+   * Reads the volume.
+   * @returns {number} - Current value of the volume.
    * @since — v1.28.8
    */
   get volume() {
@@ -75,6 +80,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Updates the volume.
    * @param {number} value - O volume de 0.0 a 1.0.
    * @throws {RangeError} Se o valor estiver fora do intervalo.
    * @since — v1.28.8
@@ -170,7 +176,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Starts or resumes playback of the provided content.
    * @param {MediaContent} content - The media content to play.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `play` completes.
    * @since — v1.28.8
    */
   async play(content) {
@@ -191,7 +197,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Pauses the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `pause` completes.
    * @since — v1.28.8
    */
   async pause() {
@@ -204,7 +210,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Stops the playback completely and resets the internal platform state.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `stop` completes.
    * @since — v1.28.8
    */
   async stop() {
@@ -219,7 +225,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Seeks to a specific time in the media timeline.
    * @param {number} timeMs - The target time in milliseconds.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `seek` completes.
    * @since — v1.28.8
    */
   async seek(timeMs) {
@@ -243,7 +249,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Mutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `mute` completes.
    * @since — v1.28.8
    */
   async mute() {
@@ -253,7 +259,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Unmutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `unMute` completes.
    * @since — v1.28.8
    */
   async unMute() {
@@ -308,7 +314,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Sets the playback volume for the underlying API.
    * @param {number} volume - The volume level from 0.0 to 1.0.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   setVolume(volume) {
@@ -329,7 +335,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
-   * @returns {Promise<ContentData>}
+   * @returns {Promise<ContentData>} - The metadata of the currently loaded content, returning a structured object containing details such as the content ID, title, author, and duration.
    * @since — v1.28.8
    */
   async getContentData() {
@@ -349,7 +355,7 @@ class MockMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Cleans up the instance.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   destroy() {

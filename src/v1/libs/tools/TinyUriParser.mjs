@@ -51,8 +51,8 @@ const checkDestroy = createCheckDestroyed('TinyUriParser');
 class TinyUriParser {
   /**
    * Creates a frozen, immutable tuple containing the type, validation condition, parsing function, and stringification function for a specific URI type.
-   * @template {string} Type
-   * @template {ParsedData} Data
+   * @template {string} Type - Type type.
+   * @template {ParsedData} Data - Data type.
    * @param {Type} type - The unique string identifier representing the URI category.
    * @param {ParseChecker} conditions - A validation function that returns `true` if the URI matches the specific pattern.
    * @param {(uri: string) => Data} parser - A function that extracts and returns the parsed data from the URI string.
@@ -80,7 +80,7 @@ class TinyUriParser {
 
   /**
    * Indicates whether this instance has been destroyed.
-   * @type {boolean}
+   * @type {boolean} - Type of the `isDestroyed` property.
    * @since — v1.29.0
    */
   get isDestroyed() {
@@ -95,7 +95,7 @@ class TinyUriParser {
 
   /**
    * Returns an array containing shallow copies of the registered parser pairs to prevent direct mutation of the internal set.
-   * @type {Parser[]}
+   * @type {Parser[]} - Type of the `parsers` property.
    * @since — v1.29.0
    */
   get parsers() {
@@ -106,7 +106,7 @@ class TinyUriParser {
 
   /**
    * Returns the total number of registered parser pairs.
-   * @type {number}
+   * @type {number} - Type of the `size` property.
    * @since — v1.29.0
    */
   get size() {
@@ -116,7 +116,7 @@ class TinyUriParser {
 
   /**
    * Initializes the TinyUriParser instance with a collection of parser pairs.
-   * @param {...Parser} parsers
+   * @param {...Parser} parsers - Parsers used by `TinyUriParser`.
    * @throws {TypeError} If any provided parser is not a valid ParserPair.
    */
   constructor(...parsers) {
@@ -210,7 +210,7 @@ class TinyUriParser {
 
   /**
    * Cleans up internal parsers and marks the instance as destroyed to prevent memory leaks.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   destroy() {

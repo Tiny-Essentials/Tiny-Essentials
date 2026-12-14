@@ -211,7 +211,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Gets the globally configured default container for YouTube players.
-   * @returns {HTMLElement|null}
+   * @returns {HTMLElement|null} - Current value of the default container or `null` if unavailable.
    * @since — v1.28.5
    */
   static get defaultContainer() {
@@ -234,7 +234,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Gets the default options used to initialize every `YT.Player` instance.
    * The returned object is a shallow copy, so mutating it will not affect the adapter.
-   * @returns {YTPlayerOptions}
+   * @returns {YTPlayerOptions} - Current value of the player options.
    * @since — v1.29.8
    */
   static get playerOptions() {
@@ -406,6 +406,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Reads the id.
    * @since — v1.28.5
    */
   get id() {
@@ -439,6 +440,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   #currentContentId = null;
 
   /**
+   * Reads the current content id.
    * @since — v1.28.5
    */
   get currentContentId() {
@@ -461,6 +463,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   #isEnded = false;
 
   /**
+   * Reads the polling time update value.
    * @since — v1.28.6
    */
   get pollingTimeUpdateValue() {
@@ -469,6 +472,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Updates the polling time update value.
    * @since — v1.28.6
    */
   set pollingTimeUpdateValue(timeMs) {
@@ -479,7 +483,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Gets whether the adapter has been destroyed.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the destroyed.
    * @since — v1.28.5
    */
   get destroyed() {
@@ -511,6 +515,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Reads the player.
    * @returns {YouTubePlayer} The current YouTube player instance.
    * @throws {Error} If the player has not been initialized.
    * @since — v1.28.5
@@ -524,6 +529,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Updates the volume.
    * @param {number} value - The volume level from 0.0 to 1.0.
    * @throws {RangeError} If the volume is not between 0.0 and 1.0.
    * @since — v1.28.5
@@ -541,6 +547,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Reads the volume.
    * @returns {number} The current volume level from 0.0 to 1.0.
    * @since — v1.28.5
    */
@@ -635,7 +642,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
    *
    * Example: https://www.youtube.com/watch?v=XXXXXXXXXXX
    * @param {MediaContent} content - The media content to play.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `play` completes.
    * @throws {TypeError} If the content data is invalid.
    * @since — v1.28.5
    */
@@ -675,7 +682,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Initializes the YT.Player instance and sets up semantic event bridging.
    * @param {string} videoId - The video ID to load.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `initializePlayer` completes.
    * @since — v1.28.5
    */
   async #initializePlayer(videoId) {
@@ -808,7 +815,10 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
     if (!this.#masterEmitter) return;
 
     for (const eventName of Object.values(YoutubeMediaAdapter.EVENT_MAPPING)) {
-      /** @type {HandlerFunc} */
+      /**
+       * Removes the temporary class when the event fires.
+       * @type {HandlerFunc} - Type of the `handler` function.
+       */
       const handler = (...args) => this.emit(/** @type {any} */ (eventName), ...args);
       this.#masterEmitter.on(eventName, handler);
       this.#eventHandlers.push({ eventName, handler });
@@ -831,7 +841,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Pauses the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `pause` completes.
    * @since — v1.28.5
    */
   async pause() {
@@ -841,7 +851,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Stops the playback completely.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `stop` completes.
    * @since — v1.28.5
    */
   async stop() {
@@ -852,7 +862,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Seeks to a specific time in the media timeline.
    * @param {number} timeMs - The target time in milliseconds.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `seek` completes.
    * @throws {TypeError} If timeMs is not a number.
    * @since — v1.28.5
    */
@@ -875,7 +885,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Mutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `mute` completes.
    * @since — v1.28.7
    */
   async mute() {
@@ -885,7 +895,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Unmutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `unMute` completes.
    * @since — v1.28.7
    */
   async unMute() {
@@ -940,7 +950,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Sets the playback volume.
    * @param {number} volume - The volume level from 0.0 to 1.0.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {RangeError} If volume is outside [0.0, 1.0].
    * @since — v1.28.5
    */
@@ -950,7 +960,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Gets the playback volume.
-   * @returns {number}
+   * @returns {number} - The playback volume.
    * @throws {RangeError} If volume is outside [0.0, 1.0].
    * @since — v1.28.5
    */
@@ -974,7 +984,7 @@ class YoutubeMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the metadata of the currently loaded YouTube video, returning a structured
    * object containing details such as the video ID, title, author, and duration.
-   * @returns {Promise<ContentData>}
+   * @returns {Promise<ContentData>} - The metadata of the currently loaded YouTube video, returning a structured object containing details such as the video ID, title, author, and duration.
    * @since — v1.28.6
    */
   async getContentData() {

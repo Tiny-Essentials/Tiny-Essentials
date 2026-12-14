@@ -67,7 +67,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -77,7 +78,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string}
+   * Reads the element’s `value` property.
+   * @returns {string} - Current value of the element’s `value` property.
    * @since — v1.24.1
    */
   get value() {
@@ -85,7 +87,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} minLength
+   * Updates the element’s `minLength` property.
+   * @param {number} minLength - New value for the element’s `minLength` property.
    * @since — v1.24.1
    */
   set minLength(minLength) {
@@ -95,7 +98,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `minlength` attribute.
+   * @returns {number|null} - Current value of the `minlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get minLength() {
@@ -103,7 +107,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} maxLength
+   * Updates the element’s `maxLength` property.
+   * @param {number} maxLength - New value for the element’s `maxLength` property.
    * @since — v1.24.1
    */
   set maxLength(maxLength) {
@@ -113,7 +118,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `maxlength` attribute.
+   * @returns {number|null} - Current value of the `maxlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get maxLength() {
@@ -121,7 +127,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -130,7 +137,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -138,7 +146,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} pattern
+   * Updates the element’s `pattern` property.
+   * @param {string} pattern - New value for the element’s `pattern` property.
    * @since — v1.24.1
    */
   set pattern(pattern) {
@@ -148,7 +157,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `pattern` attribute.
+   * @returns {string|null} - Current value of the `pattern` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get pattern() {
@@ -156,7 +166,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -166,7 +177,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -174,7 +186,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} dirname
+   * Updates the element’s `dirname` property.
+   * @param {string} dirname - New value for the element’s `dirname` property.
    * @since — v1.24.1
    */
   set dirname(dirname) {
@@ -184,7 +197,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `dirname` attribute.
+   * @returns {string|null} - Current value of the `dirname` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get dirname() {
@@ -192,7 +206,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} list
+   * Updates the element’s `list` property.
+   * @param {string} list - New value for the element’s `list` property.
    * @since — v1.24.1
    */
   set list(list) {
@@ -202,7 +217,8 @@ class TinyHtmlUrlInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `list` attribute.
+   * @returns {string|null} - Current value of the `list` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get list() {

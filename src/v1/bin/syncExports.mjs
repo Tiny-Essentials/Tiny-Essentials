@@ -61,8 +61,9 @@ import { createStyle, supportsColor } from './shared/style.mjs';
 const VERSION = '1.0.0';
 
 /**
- * @param {string} message
- * @returns {never}
+ * Throws an error with the supplied diagnostic.
+ * @param {string} message - Message for `fail`.
+ * @returns {never} - Never returns because it throws an error.
  */
 function fail(message) {
   const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
@@ -204,8 +205,8 @@ function readJson(file, label) {
  * Visit included maps before local entries, reading shared files once.
  * Track file identities for cycle detection and destination protection.
  *
- * @param {string} rootFile
- * @returns {{ source: Record<string, unknown>, inputs: Set<string> }}
+ * @param {string} rootFile - Root file used by `readExportsTree`.
+ * @returns {{ source: Record<string, unknown>, inputs: Set<string> }} - Combined export map and identities of the input files.
  * @since — v1.30.8
  */
 function readExportsTree(rootFile) {
@@ -214,7 +215,10 @@ function readExportsTree(rootFile) {
   const owners = new Map();
   const source = Object.create(null);
 
-  /** @param {string} file */
+  /**
+   * Visits the current path and processes its descendants.
+   * @param {string} file - File path for `visit`.
+   */
   function visit(file) {
     if (!existsSync(file)) fail(`Source file not found: ${file}`);
     const stat = statSync(file, { bigint: true });
@@ -264,8 +268,8 @@ function readExportsTree(rootFile) {
 /**
  * Parses `--flag value` and `--flag=value` into a plain object.
  *
- * @param {string[]} argv
- * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }} - Parsed command-line options.
  */
 function parseArgs(argv) {
   const flags = new Set();
@@ -313,7 +317,7 @@ function parseArgs(argv) {
 /**
  * Prints the file level JSDoc block as the `--help` output.
  *
- * @returns {void}
+ * @returns {void} - No return value.
  */
 function printHelp() {
   const source = readFileSync(new URL(import.meta.url), 'utf8');
@@ -336,8 +340,8 @@ function printHelp() {
 
 /**
  * Expands the source map and compares it with the package manifest.
- * @param {SyncExportsOptions} [options]
- * @returns {{changed:boolean, written:boolean, exports:ReturnType<typeof expandExports>}}
+ * @param {SyncExportsOptions} [options] - Configuration for `syncExports`.
+ * @returns {{changed:boolean, written:boolean, exports:ReturnType<typeof expandExports>}} - Expanded exports and whether the manifest changed or was written.
  * @since — v1.30.9
  */
 export function syncExports({
@@ -358,6 +362,14 @@ export function syncExports({
 
 export default syncExports;
 
+/**
+ * Compares the expanded exports with the manifest and optionally writes the changes.
+ * @param {string} packagePath - Path to the destination manifest.
+ * @param {Set<string>} inputs - Device and inode identifiers of the source files.
+ * @param {ReturnType<typeof expandExports>} expanded - Export map including extension aliases.
+ * @param {boolean} write - Whether to write a changed manifest.
+ * @returns {{changed:boolean, written:boolean, exports:ReturnType<typeof expandExports>}} Comparison and write status with the expanded map.
+ */
 function updateManifest(packagePath, inputs, expanded, write) {
   // Compare file identities so links cannot redirect a write to the source.
   const output = statSync(packagePath, { bigint: true });

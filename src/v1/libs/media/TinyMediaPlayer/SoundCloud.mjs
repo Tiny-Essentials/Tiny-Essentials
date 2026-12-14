@@ -174,7 +174,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Gets the globally configured default container for SoundCloud players.
-   * @returns {HTMLIFrameElement|null}
+   * @returns {HTMLIFrameElement|null} - Current value of the default container or `null` if unavailable.
    * @since — v1.28.6
    */
   static get defaultContainer() {
@@ -265,6 +265,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Reads the id.
    * @since — v1.28.6
    */
   get id() {
@@ -282,6 +283,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   #loadedProgress = 0;
 
   /**
+   * Reads the loaded progress.
    * @since — v1.28.6
    */
   get loadedProgress() {
@@ -307,6 +309,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   #currentContentId = null;
 
   /**
+   * Reads the current content id.
    * @since — v1.28.6
    */
   get currentContentId() {
@@ -336,7 +339,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Gets whether the adapter has been destroyed.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the destroyed.
    * @since — v1.28.6
    */
   get destroyed() {
@@ -370,6 +373,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Reads the widget.
    * @returns {SoundCloudWidget} The current SoundCloud widget instance.
    * @throws {Error} If the widget has not been initialized.
    * @since — v1.28.6
@@ -383,6 +387,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Updates the volume.
    * @param {number} value - The volume level from 0.0 to 1.0.
    * @throws {RangeError} If the volume is not between 0.0 and 1.0.
    * @since — v1.28.6
@@ -400,6 +405,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   }
 
   /**
+   * Reads the volume.
    * @returns {number} The current volume level from 0.0 to 1.0.
    * @since — v1.28.6
    */
@@ -495,7 +501,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
    *
    * Example: https://api.soundcloud.com/tracks/XXXXXXXXX (From SoundCloud Embed)
    * @param {MediaContent} content - The media content to play.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `play` completes.
    * @throws {TypeError} If the content data is invalid.
    * @throws {Error} If the track fails to load within the timeout period.
    * @since — v1.28.6
@@ -562,7 +568,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Initializes the SoundCloud Widget.
    * @param {string} trackId - The track ID.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `initializeWidget` completes.
    * @since — v1.28.6
    */
   async #initializeWidget(trackId) {
@@ -684,7 +690,10 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
       ...SoundCloudMediaAdapter.EVENT_MAPPING,
       ...SoundCloudMediaAdapter.Events,
     })) {
-      /** @type {HandlerFunc} */
+      /**
+       * Removes the temporary class when the event fires.
+       * @type {HandlerFunc} - Type of the `handler` function.
+       */
       const handler = (...args) => this.emit(/** @type {any} */ (eventName), ...args);
       this.#masterEmitter.on(eventName, handler);
       this.#eventHandlers.push({ eventName, handler });
@@ -707,7 +716,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Pauses the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `pause` completes.
    * @since — v1.28.6
    */
   async pause() {
@@ -717,7 +726,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Stops the playback completely.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `stop` completes.
    * @since — v1.28.6
    */
   async stop() {
@@ -729,7 +738,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Seeks to a specific time in the media timeline.
    * @param {number} timeMs - The target time in milliseconds.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `seek` completes.
    * @throws {TypeError} If timeMs is not a number.
    * @since — v1.28.6
    */
@@ -751,7 +760,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Mutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `mute` completes.
    * @since — v1.28.7
    */
   async mute() {
@@ -771,7 +780,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Unmutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `unMute` completes.
    * @since — v1.28.7
    */
   async unMute() {
@@ -830,7 +839,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Sets the playback volume.
    * @param {number} volume - The volume level from 0.0 to 1.0.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {RangeError} If volume is outside [0.0, 1.0].
    * @since — v1.28.6
    */
@@ -840,7 +849,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
 
   /**
    * Gets the playback volume.
-   * @returns {number}
+   * @returns {number} - The playback volume.
    * @throws {RangeError} If volume is outside [0.0, 1.0].
    * @since — v1.28.6
    */
@@ -863,7 +872,7 @@ class SoundCloudMediaAdapter extends BaseMediaAdapter {
   /**
    * Retrieves the metadata of the currently loaded SoundCloud music, returning a structured
    * object containing details such as the audio ID, title, author, and duration.
-   * @returns {Promise<ContentData>}
+   * @returns {Promise<ContentData>} - The metadata of the currently loaded SoundCloud music, returning a structured object containing details such as the audio ID, title, author, and duration.
    * @since — v1.28.6
    */
   async getContentData() {

@@ -266,7 +266,7 @@ class TinyColorValidator {
   // --- HTML Color Names ---
   /**
    * Returns all HTML color names as an array.
-   * @returns {string[]}
+   * @returns {string[]} - All HTML color names as an array.
    * @since — v1.24.0
    */
   static getNames() {
@@ -275,7 +275,7 @@ class TinyColorValidator {
 
   /**
    * Adds a new HTML color name.
-   * @param {string} name
+   * @param {string} name - Name for `addName`.
    * @returns {boolean} True if added, false if it already existed.
    * @since — v1.24.0
    */
@@ -287,7 +287,7 @@ class TinyColorValidator {
 
   /**
    * Removes an HTML color name.
-   * @param {string} name
+   * @param {string} name - Name for `removeName`.
    * @returns {boolean} True if removed, false if not found.
    * @since — v1.24.0
    */
@@ -297,8 +297,8 @@ class TinyColorValidator {
 
   /**
    * Checks if an HTML color name exists.
-   * @param {string} name
-   * @returns {boolean}
+   * @param {string} name - Name for `hasName`.
+   * @returns {boolean} - Whether an HTML color name exists.
    * @since — v1.24.0
    */
   static hasName(name) {
@@ -308,7 +308,7 @@ class TinyColorValidator {
   // --- Special Color Names ---
   /**
    * Returns all special color names as an array.
-   * @returns {string[]}
+   * @returns {string[]} - All special color names as an array.
    * @since — v1.24.0
    */
   static getSpecialNames() {
@@ -317,7 +317,7 @@ class TinyColorValidator {
 
   /**
    * Adds a new special color name.
-   * @param {string} name
+   * @param {string} name - Name for `addSpecialName`.
    * @returns {boolean} True if added, false if it already existed.
    * @since — v1.24.0
    */
@@ -329,7 +329,7 @@ class TinyColorValidator {
 
   /**
    * Removes a special color name.
-   * @param {string} name
+   * @param {string} name - Name for `removeSpecialName`.
    * @returns {boolean} True if removed, false if not found.
    * @since — v1.24.0
    */
@@ -339,8 +339,8 @@ class TinyColorValidator {
 
   /**
    * Checks if a special color name exists.
-   * @param {string} name
-   * @returns {boolean}
+   * @param {string} name - Name for `hasSpecialName`.
+   * @returns {boolean} - Whether a special color name exists.
    * @since — v1.24.0
    */
   static hasSpecialName(name) {

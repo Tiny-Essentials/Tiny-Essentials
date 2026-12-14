@@ -130,7 +130,10 @@ export function addAiMarkerShortcut({ key = 'a', className = 'detect-made-by-ai'
     );
   }
 
-  /** @type {(this: Document, ev: KeyboardEvent) => any} */
+  /**
+   * Handles keyboard input on the target element.
+   * @type {(this: Document, ev: KeyboardEvent) => any} - Type of the `keydownEvent` function.
+   */
   const keydownEvent = function (event) {
     if (event.ctrlKey && event.altKey && event.key.toLowerCase() === key) {
       event.preventDefault(); // Prevent any default behavior
@@ -208,8 +211,8 @@ export function safeTextTrim(text, limit, safeCutZone = 0.6) {
 
 /**
  * Diff two objects.
- * @template {Record<string, any>} CompareValue1
- * @template {Record<string, any>} CompareValue2
+ * @template {Record<string, any>} CompareValue1 - Compare value1 type.
+ * @template {Record<string, any>} CompareValue2 - Compare value2 type.
  * @param {CompareValue1} oldStrings - The original/old object for comparison.
  * @param {CompareValue2} newStrings - The new object for comparison.
  * @returns {DiffStringsData<CompareValue1 & CompareValue2>} An object containing what was added, removed, and modified.

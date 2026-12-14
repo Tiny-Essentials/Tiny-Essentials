@@ -244,7 +244,7 @@ class TinyDayNightCycle {
 
   /**
    * Gets the number of in-game seconds representing a full day.
-   * @returns {number}
+   * @returns {number} - Current value of the day size.
    * @since — v1.21.0
    */
   get daySize() {
@@ -254,7 +254,7 @@ class TinyDayNightCycle {
 
   /**
    * Gets whether automatic size adjustment is enabled.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the auto size adjuste.
    * @since — v1.21.0
    */
   get autoSizeAdjuste() {
@@ -298,7 +298,7 @@ class TinyDayNightCycle {
 
   /**
    * Gets the number of in-game seconds representing a full hour.
-   * @returns {number}
+   * @returns {number} - Current value of the hour size.
    * @since — v1.21.0
    */
   get hourSize() {
@@ -330,7 +330,7 @@ class TinyDayNightCycle {
 
   /**
    * Gets the number of in-game seconds representing a full minute.
-   * @returns {number}
+   * @returns {number} - Current value of the minute size.
    * @since — v1.21.0
    */
   get minuteSize() {
@@ -362,7 +362,7 @@ class TinyDayNightCycle {
 
   /**
    * Indicates whether this instance has been destroyed.
-   * @type {boolean}
+   * @type {boolean} - Type of the `isDestroyed` property.
    * @since — v1.21.0
    */
   get isDestroyed() {
@@ -479,6 +479,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the day start.
    * @returns {number} Hour at which day starts (0-23).
    * @since — v1.21.0
    */
@@ -488,6 +489,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the night start.
    * @returns {number} Hour at which night starts (0-23).
    * @since — v1.21.0
    */
@@ -497,6 +499,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the weather.
    * @returns {SelectedWeather} Currently active weather types or nulls if none.
    * @since — v1.21.0
    */
@@ -506,6 +509,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the current season.
    * @returns {string} Currently active season name.
    * @since — v1.21.0
    */
@@ -515,6 +519,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the current day.
    * @returns {number} Current day of the month.
    * @since — v1.21.0
    */
@@ -524,6 +529,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the current month.
    * @returns {number} Current month number.
    * @since — v1.21.0
    */
@@ -533,6 +539,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the current year.
    * @returns {number} Current year count.
    * @since — v1.21.0
    */
@@ -563,6 +570,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Reads the weather time left.
    * @returns {number} Minutes left until current weather expires.
    * @since — v1.21.0
    */
@@ -770,8 +778,9 @@ class TinyDayNightCycle {
     const seasons = {};
 
     /**
-     * @param {WeatherCfg} cfg
-     * @param {string} label
+     * Checks the weather configuration for invalid settings.
+     * @param {WeatherCfg} cfg - Configuration for `validateWeatherCfg`.
+     * @param {string} label - Label used by `validateWeatherCfg`.
      */
     const validateWeatherCfg = (cfg, label) => {
       if (typeof cfg !== 'object' || cfg === null)
@@ -796,8 +805,9 @@ class TinyDayNightCycle {
     }
 
     /**
-     * @param {WeatherCfg} src
-     * @param {string} label
+     * Creates a copy of the configuration.
+     * @param {WeatherCfg} src - Source path.
+     * @param {string} label - Label used by `copyCfg`.
      */
     const copyCfg = (src, label) => {
       validateWeatherCfg(src, label);
@@ -814,6 +824,7 @@ class TinyDayNightCycle {
   }
 
   /**
+   * Creates a new `TinyDayNightCycle` instance.
    * @param {number} dayStart - Hour of the day start (0-23)
    * @param {number} nightStart - Hour of the night start (0-23)
    */
@@ -893,7 +904,7 @@ class TinyDayNightCycle {
 
   /**
    * Sets the internal time directly.
-   * @param {Object} settings
+   * @param {Object} settings - Configuration for `setTime`.
    * @param {number} [settings.hour=0] - 0 to 23
    * @param {number} [settings.minute=0] - 0 to 59
    * @param {number} [settings.second=0] - 0 to 59
@@ -907,10 +918,10 @@ class TinyDayNightCycle {
 
   /**
    * Adds time to the current clock.
-   * @param {Object} settings
-   * @param {number} [settings.hours=0]
-   * @param {number} [settings.minutes=0]
-   * @param {number} [settings.seconds=0]
+   * @param {Object} settings - Configuration for `addTime`.
+   * @param {number} [settings.hours=0] - Hours used by `addTime`.
+   * @param {number} [settings.minutes=0] - Minutes used by `addTime`.
+   * @param {number} [settings.seconds=0] - Seconds used by `addTime`.
    * @since — v1.21.0
    */
   addTime({ hours = 0, minutes = 0, seconds = 0 }) {
@@ -1221,7 +1232,7 @@ class TinyDayNightCycle {
 
     /**
      * Helper: Add probability or initialize
-     * @param {WeatherCfg} source
+     * @param {WeatherCfg} source - Source for `addProbabilities`.
      */
     const addProbabilities = (source) => {
       for (const [key, value] of Object.entries(source)) {
@@ -1344,7 +1355,7 @@ class TinyDayNightCycle {
 
   /**
    * Remove a moon by name.
-   * @param {string} name
+   * @param {string} name - Name for `removeMoon`.
    * @since — v1.21.0
    */
   removeMoon(name) {
@@ -1354,7 +1365,7 @@ class TinyDayNightCycle {
 
   /**
    * Advance all moons in a number of days.
-   * @param {number} days
+   * @param {number} days - Days used by `advanceMoons`.
    * @since — v1.21.0
    */
   advanceMoons(days = 1) {
@@ -1363,7 +1374,7 @@ class TinyDayNightCycle {
 
   /**
    * Retrocede all moons in a number of days.
-   * @param {number} days
+   * @param {number} days - Days used by `rewindMoons`.
    * @since — v1.21.0
    */
   rewindMoons(days = 1) {

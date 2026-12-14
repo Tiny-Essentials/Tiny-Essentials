@@ -53,8 +53,9 @@ const NO_COLORS = {
 };
 
 /**
- * @param {string} message
- * @returns {never}
+ * Throws an error with the supplied diagnostic.
+ * @param {string} message - Message for `fail`.
+ * @returns {never} - Never returns because it throws an error.
  */
 function fail(message) {
   const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
@@ -65,8 +66,8 @@ function fail(message) {
 /**
  * Parses `--flag value` and `--flag=value` into a plain object.
  *
- * @param {string[]} argv
- * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }} - Parsed command-line options.
  */
 function parseArgs(argv) {
   const flags = new Set();
@@ -98,7 +99,7 @@ function parseArgs(argv) {
  * Resolves the folder that will be validated.
  *
  * @param {string} target Project directory.
- * @returns {string}
+ * @returns {string} - Resolved root directory.
  */
 function resolveRoot(target) {
   const root = resolve(process.cwd(), target);
@@ -114,7 +115,7 @@ function resolveRoot(target) {
  *
  * @param {string} root - Folder informed by the user.
  * @param {string|undefined} explicit - Value of `--package`, when present.
- * @returns {string}
+ * @returns {string} - Resolved package manifest path.
  */
 function resolvePackageJson(root, explicit) {
   const file = explicit
@@ -132,8 +133,8 @@ function resolvePackageJson(root, explicit) {
 /**
  * Reads the package name, used as the report title.
  *
- * @param {string} packageJsonPath
- * @returns {string|undefined}
+ * @param {string} packageJsonPath - Path to the package manifest.
+ * @returns {string|undefined} - The package name, used as the report title.
  */
 function readProjectName(packageJsonPath) {
   try {
@@ -147,7 +148,7 @@ function readProjectName(packageJsonPath) {
 /**
  * Prints the file level JSDoc block as the `--help` output.
  *
- * @returns {void}
+ * @returns {void} - No return value.
  */
 function printHelp() {
   const file = new URL(import.meta.url);
@@ -169,8 +170,8 @@ function printHelp() {
 
 /**
  * Checks declared export targets and returns the CLI JSON report.
- * @param {CheckExportsOptions} [options]
- * @returns {Promise<{ok:boolean, root:string, packageJson:string, project:string, results:TinyPkgExportValidator['results']}>}
+ * @param {CheckExportsOptions} [options] - Configuration for `checkExports`.
+ * @returns {Promise<{ok:boolean, root:string, packageJson:string, project:string, results:TinyPkgExportValidator['results']}>} - Validation report for the declared export targets.
  * @since — v1.30.9
  */
 export function checkExports({ cwd = '.', package: manifest } = {}) {
@@ -180,6 +181,14 @@ export function checkExports({ cwd = '.', package: manifest } = {}) {
 
 export default checkExports;
 
+/**
+ * Validates the export targets declared by a package manifest.
+ * @param {string} root - Project directory included in the report.
+ * @param {string} packageJsonPath - Path to the manifest to validate.
+ * @param {boolean} silent - Whether to suppress validator output.
+ * @param {boolean} color - Whether to use terminal colors.
+ * @returns {Promise<{ok:boolean, root:string, packageJson:string, project:string, results:TinyPkgExportValidator['results']}>} Validation status and per-target results.
+ */
 async function validatePackage(root, packageJsonPath, silent, color) {
   const projectName = readProjectName(packageJsonPath);
 

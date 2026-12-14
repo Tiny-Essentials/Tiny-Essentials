@@ -165,7 +165,10 @@ function buildAvifFrame(av1c, width, height, frame) {
     asciiBytes('mif1'),
     asciiBytes('miaf'),
   );
-  /** @param {number} dataOffset */
+  /**
+   * Builds the metadata box using the payload offset.
+   * @param {number} dataOffset - Byte offset of the media payload.
+   */
   const buildMeta = (dataOffset) => {
     const hdlr = buildIsoBox(
       'hdlr',
@@ -452,13 +455,14 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Gets or sets the playback speed modifier.
-   * @type {number}
+   * @type {number} - Type of the `playbackRate` property.
    * @since — v1.29.2
    */
   get playbackRate() {
     return this.#playbackRate;
   }
   /**
+   * Updates the playback rate.
    * @since — v1.29.2
    */
   set playbackRate(value) {
@@ -468,7 +472,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Gets a deep copy of the current animation script or replaces it to modify behavior.
-   * @type {AnimationScriptStep[]}
+   * @type {AnimationScriptStep[]} - Type of the `animationScript` property.
    * @since — v1.29.2
    */
   get animationScript() {
@@ -748,7 +752,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Slices an AVIF binary into multiple valid single-frame AVIF blobs.
    * @param {Uint8Array<ArrayBuffer>} bytes - The full AVIF file.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `bytes` is not a Uint8Array.
    * @since — v1.29.2
    */
@@ -899,7 +903,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Slices a WebP binary into multiple valid single-frame WebP blobs.
    * @param {Uint8Array<ArrayBuffer>} bytes - The full WebP file.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `bytes` is not a Uint8Array.
    * @since — v1.29.2
    */
@@ -994,7 +998,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * exact pixels of the original APNG without a canvas element.
    *
    * @param {Uint8Array<ArrayBuffer>} bytes - The full APNG file.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `bytes` is not a Uint8Array.
    * @since — v1.29.2
    */
@@ -1242,7 +1246,7 @@ class TinyImageLoader extends TinyMediaLoader {
   /**
    * Slices a GIF binary into multiple valid single-frame GIF blobs.
    * @param {Uint8Array<ArrayBuffer>} bytes - The full GIF file.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `bytes` is not a Uint8Array.
    * @since — v1.29.2
    */
@@ -1336,7 +1340,7 @@ class TinyImageLoader extends TinyMediaLoader {
 
   /**
    * Executes the manual animation loop.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.2
    */
   #playLoop() {
@@ -1384,7 +1388,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * Aborts the fetch gracefully allowing a retry process to spin up safely on the same element instance without
    * triggering stale asynchronous cache responses.
    * @protected
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.1
    */
   _abort() {
@@ -1400,7 +1404,7 @@ class TinyImageLoader extends TinyMediaLoader {
    * object URLs. It also stops the playback loop, so a reload never leaves a
    * timer pointing at a frame that no longer exists.
    * @protected
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.2
    */
   _releaseAnimationFrames() {

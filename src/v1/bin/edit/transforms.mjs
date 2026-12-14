@@ -24,7 +24,7 @@ import { detectEol, hasTrailingNewline, joinLines, splitLines } from './text.mjs
 /**
  * Removes the whitespace at the end of every line.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `trimTrailing` function.
  */
 function trimTrailing(source) {
   return source.replace(/[ \t]+$/gm, '');
@@ -33,9 +33,9 @@ function trimTrailing(source) {
 /**
  * Parses a positive integer indent size argument.
  *
- * @param {string | undefined} argument
- * @param {number} [fallback=2]
- * @returns {number}
+ * @param {string | undefined} argument - Argument used by `parseIndentSize`.
+ * @param {number} [fallback=2] - Fallback used by `parseIndentSize`.
+ * @returns {number} - Indentation width in spaces.
  */
 function parseIndentSize(argument, fallback = 2) {
   if (argument === undefined || argument === '') return fallback;
@@ -49,7 +49,7 @@ function parseIndentSize(argument, fallback = 2) {
 /**
  * Removes the whitespace at the start and the end of every line.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `trimLines` function.
  */
 function trimLines(source) {
   const eol = detectEol(source);
@@ -60,7 +60,7 @@ function trimLines(source) {
 /**
  * Converts every tab to the given amount of spaces (default 2).
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `tabsToSpaces` function.
  */
 function tabsToSpaces(source, argument) {
   const size = parseIndentSize(argument);
@@ -70,7 +70,7 @@ function tabsToSpaces(source, argument) {
 /**
  * Converts the leading spaces to tabs.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `spacesToTabs` function.
  */
 function spacesToTabs(source, argument) {
   const size = parseIndentSize(argument);
@@ -81,7 +81,7 @@ function spacesToTabs(source, argument) {
 /**
  * Rewrites the end of line of the whole file.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `normalizeEol` function.
  */
 function normalizeEol(source, argument) {
   const eol = String(argument).toLowerCase() === 'crlf' ? '\r\n' : '\n';
@@ -91,7 +91,7 @@ function normalizeEol(source, argument) {
 /**
  * Sorts the lines, keeping the trailing newline of the original.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `sortLines` function.
  */
 function sortLines(source) {
   const eol = detectEol(source);
@@ -102,7 +102,7 @@ function sortLines(source) {
 /**
  * Removes the duplicate lines, keeping the first occurrence.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `uniqueLines` function.
  */
 function uniqueLines(source) {
   const eol = detectEol(source);
@@ -119,7 +119,7 @@ function uniqueLines(source) {
 /**
  * Sorts and removes the duplicate lines in one pass.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `dedupe` function.
  */
 function dedupe(source) {
   return uniqueLines(sortLines(source), '');
@@ -128,7 +128,7 @@ function dedupe(source) {
 /**
  * Removes the empty lines at the end of the file.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `trimBlankLines` function.
  */
 function trimBlankLines(source) {
   if (source === '') return '';
@@ -141,7 +141,7 @@ function trimBlankLines(source) {
 /**
  * Re-indents a JSON document with the given amount of spaces (default 2).
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `formatJson` function.
  */
 function formatJson(source, argument) {
   /** @type {string | number} */
@@ -161,12 +161,13 @@ function formatJson(source, argument) {
 /**
  * Sorts the keys of a JSON document, recursively.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `sortJson` function.
  */
 function sortJson(source) {
   /**
-   * @param {unknown} value
-   * @returns {unknown}
+   * Recursively sorts object keys for consistent JSON output.
+   * @param {unknown} value - JSON value whose keys should be sorted.
+   * @returns {unknown} - Value with object keys sorted recursively.
    */
   const sort = (value) => {
     if (Array.isArray(value)) return value.map(sort);
@@ -185,7 +186,7 @@ function sortJson(source) {
 /**
  * Ensures the file ends with exactly one newline.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `ensureNewline` function.
  */
 function ensureNewline(source) {
   if (source === '') return '';
@@ -196,7 +197,7 @@ function ensureNewline(source) {
 /**
  * Removes the trailing newline of the file.
  *
- * @type {Transform}
+ * @type {Transform} - Type of the `stripNewline` function.
  */
 function stripNewline(source) {
   return source.replace(/(?:\r?\n)+$/, '');
@@ -230,9 +231,9 @@ export const TRANSFORMS = Object.freeze({
  *
  * The name may carry an argument after `=` (`eol=crlf`, `tabs-to-spaces=4`).
  *
- * @param {string} source
- * @param {string} name
- * @returns {string}
+ * @param {string} source - Source text to inspect.
+ * @param {string} name - Name for `applyTransform`.
+ * @returns {string} - Transformed content.
  * @since — v1.30.8
  */
 export function applyTransform(source, name) {

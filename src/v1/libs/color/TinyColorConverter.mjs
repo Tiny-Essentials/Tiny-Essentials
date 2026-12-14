@@ -183,9 +183,9 @@ class TinyColorConverter {
 
   /**
    * Parses input into RGBA array.
-   * @param {ColorTypes} input
-   * @param {boolean} isHsl
-   * @returns {RgbaColor}
+   * @param {ColorTypes} input - Input for `parseInput`.
+   * @param {boolean} isHsl - Whether to enable `isHsl`.
+   * @returns {RgbaColor} - Converted color in RGBA format.
    * @since — v1.19.0
    */
   static parseInput(input, isHsl) {
@@ -218,7 +218,7 @@ class TinyColorConverter {
    * @param {number} h - Hue (0–360)
    * @param {number} s - Saturation (0–100)
    * @param {number} l - Lightness (0–100)
-   * @returns {number}
+   * @returns {number} - Color channels packed into an integer.
    * @since — v1.19.0
    */
   static hslToInt(h, s, l) {
@@ -231,7 +231,7 @@ class TinyColorConverter {
    * @param {number} h - Hue (0–360)
    * @param {number} s - Saturation (0–100)
    * @param {number} l - Lightness (0–100)
-   * @returns {HexColor}
+   * @returns {HexColor} - Converted color in HEX format.
    * @since — v1.19.0
    */
   static hslToHex(h, s, l) {
@@ -241,8 +241,8 @@ class TinyColorConverter {
 
   /**
    * Converts hsl(a) string to RGBA array.
-   * @param {string} hsl
-   * @returns {RgbaColor}
+   * @param {string} hsl - Hsl used by `hslStringToRgbaArray`.
+   * @returns {RgbaColor} - Converted color in RGBA format.
    * @since — v1.19.0
    */
   static hslStringToRgbaArray(hsl) {
@@ -258,16 +258,22 @@ class TinyColorConverter {
    * @param {number} s - Saturation (0–100)
    * @param {number} l - Lightness (0–100)
    * @param {number} [a=1] - Alpha (0–1)
-   * @returns {RgbaColor}
+   * @returns {RgbaColor} - Converted color in RGBA format.
    * @since — v1.19.0
    */
   static hslToRgba(h, s, l, a = 1) {
     s /= 100;
     l /= 100;
-    /** @type {(n: number) => number} */
+    /**
+     * Computes the hue offset for a color channel.
+     * @type {(n: number) => number} - Type of the `k` function.
+     */
     const k = (n) => (n + h / 30) % 12;
     const a_ = s * Math.min(l, 1 - l);
-    /** @type {(n: number) => number} */
+    /**
+     * Calculates the normalized channel intensity from hue and lightness.
+     * @type {(n: number) => number} - Type of the `f` function.
+     */
     const f = (n) => l - a_ * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
     return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255), a];
   }
@@ -278,7 +284,7 @@ class TinyColorConverter {
    * @param {number} s - Saturation (0–100)
    * @param {number} l - Lightness (0–100)
    * @param {number} [a=1] - Alpha (0–1)
-   * @returns {RgbColor}
+   * @returns {RgbColor} - Converted color in RGB format.
    * @since — v1.19.0
    */
   static hslToRgb(h, s, l, a = 1) {
@@ -289,8 +295,8 @@ class TinyColorConverter {
 
   /**
    * Converts hex to integer.
-   * @param {HexColor} hex
-   * @returns {number}
+   * @param {HexColor} hex - Hexadecimal color representation.
+   * @returns {number} - Color channels packed into an integer.
    * @since — v1.19.0
    */
   static hexToInt(hex) {
@@ -299,8 +305,8 @@ class TinyColorConverter {
 
   /**
    * Converts hex string to HSL array.
-   * @param {HexColor} hex
-   * @returns {HslColor}
+   * @param {HexColor} hex - Hexadecimal color representation.
+   * @returns {HslColor} - Converted color in HSL format.
    * @since — v1.19.0
    */
   static hexToHsl(hex) {
@@ -310,8 +316,8 @@ class TinyColorConverter {
 
   /**
    * Converts hex string to HSL array.
-   * @param {HexColor} hex
-   * @returns {HslaColor}
+   * @param {HexColor} hex - Hexadecimal color representation.
+   * @returns {HslaColor} - Converted color in HSLA format.
    * @since — v1.19.0
    */
   static hexToHsla(hex) {
@@ -321,8 +327,8 @@ class TinyColorConverter {
 
   /**
    * Converts hex string to RGBA array.
-   * @param {HexColor} hex
-   * @returns {RgbaColor}
+   * @param {HexColor} hex - Hexadecimal color representation.
+   * @returns {RgbaColor} - Converted color in RGBA format.
    * @since — v1.19.0
    */
   static hexToRgba(hex) {
@@ -341,8 +347,8 @@ class TinyColorConverter {
 
   /**
    * Converts HEX to RGB.
-   * @param {HexColor} hex
-   * @returns {RgbColor}
+   * @param {HexColor} hex - Hexadecimal color representation.
+   * @returns {RgbColor} - Converted color in RGB format.
    * @since — v1.19.0
    */
   static hexToRgb(hex) {
@@ -353,10 +359,10 @@ class TinyColorConverter {
 
   /**
    * Converts RGB to HEX.
-   * @param {number} r
-   * @param {number} g
-   * @param {number} b
-   * @returns {HexColor}
+   * @param {number} r - Red channel intensity.
+   * @param {number} g - Green channel intensity.
+   * @param {number} b - Second input for `rgbToHex`.
+   * @returns {HexColor} - Converted color in HEX format.
    * @since — v1.19.0
    */
   static rgbToHex(r, g, b) {
@@ -365,10 +371,10 @@ class TinyColorConverter {
 
   /**
    * Converts RGB to integer.
-   * @param {number} r
-   * @param {number} g
-   * @param {number} b
-   * @returns {number}
+   * @param {number} r - Red channel intensity.
+   * @param {number} g - Green channel intensity.
+   * @param {number} b - Second input for `rgbToInt`.
+   * @returns {number} - Color channels packed into an integer.
    * @since — v1.19.0
    */
   static rgbToInt(r, g, b) {
@@ -377,11 +383,11 @@ class TinyColorConverter {
 
   /**
    * Converts RGBA to HSLA.
-   * @param {number} r
-   * @param {number} g
-   * @param {number} b
-   * @param {number} [a=1]
-   * @returns {HslaColor}
+   * @param {number} r - Red channel intensity.
+   * @param {number} g - Green channel intensity.
+   * @param {number} b - Second input for `rgbaToHsla`.
+   * @param {number} [a=1] - First input for `rgbaToHsla`.
+   * @returns {HslaColor} - Converted color in HSLA format.
    * @since — v1.19.0
    */
   static rgbaToHsla(r, g, b, a = 1) {
@@ -416,11 +422,11 @@ class TinyColorConverter {
 
   /**
    * Converts RGBA to HSL.
-   * @param {number} r
-   * @param {number} g
-   * @param {number} b
-   * @param {number} [a=1]
-   * @returns {HslColor}
+   * @param {number} r - Red channel intensity.
+   * @param {number} g - Green channel intensity.
+   * @param {number} b - Second input for `rgbaToHsl`.
+   * @param {number} [a=1] - First input for `rgbaToHsl`.
+   * @returns {HslColor} - Converted color in HSL format.
    * @since — v1.19.0
    */
   static rgbaToHsl(r, g, b, a) {
@@ -429,8 +435,8 @@ class TinyColorConverter {
 
   /**
    * Converts rgb(a) string to RGBA array.
-   * @param {string} rgb
-   * @returns {RgbaColor}
+   * @param {string} rgb - Rgb used by `rgbStringToRgbaArray`.
+   * @returns {RgbaColor} - Converted color in RGBA format.
    * @since — v1.19.0
    */
   static rgbStringToRgbaArray(rgb) {
@@ -443,8 +449,8 @@ class TinyColorConverter {
 
   /**
    * Converts integer color to HSL.
-   * @param {number} int
-   * @returns {HslColor}
+   * @param {number} int - Int used by `intToHsl`.
+   * @returns {HslColor} - Converted color in HSL format.
    * @since — v1.19.0
    */
   static intToHsl(int) {
@@ -454,8 +460,8 @@ class TinyColorConverter {
 
   /**
    * Converts integer color to HSL.
-   * @param {number} int
-   * @returns {HslaColor}
+   * @param {number} int - Int used by `intToHsla`.
+   * @returns {HslaColor} - Converted color in HSLA format.
    * @since — v1.19.0
    */
   static intToHsla(int) {
@@ -465,8 +471,8 @@ class TinyColorConverter {
 
   /**
    * Converts integer color to hex.
-   * @param {number} int
-   * @returns {HexColor}
+   * @param {number} int - Int used by `intToHex`.
+   * @returns {HexColor} - Converted color in HEX format.
    * @since — v1.19.0
    */
   static intToHex(int) {
@@ -475,8 +481,8 @@ class TinyColorConverter {
 
   /**
    * Converts an integer (0xRRGGBB) to RGBA.
-   * @param {number} value
-   * @returns {RgbaColor}
+   * @param {number} value - Packed color integer.
+   * @returns {RgbaColor} - Converted color in RGBA format.
    * @since — v1.19.0
    */
   static intToRgba(value) {
@@ -496,8 +502,9 @@ class TinyColorConverter {
   #checkIsHsl;
 
   /**
+   * Creates a new `TinyColorConverter` instance.
    * @param {ColorTypes|null} [input=null] - Any valid color (hex, rgb string, rgba string, hsl(a), css name, array or int).
-   * @param {boolean} [checkIsHsl=false]
+   * @param {boolean} [checkIsHsl=false] - Whether to enable `checkIsHsl`.
    */
   constructor(input = null, checkIsHsl = false) {
     this.#checkIsHsl = checkIsHsl;
@@ -505,6 +512,7 @@ class TinyColorConverter {
   }
 
   /**
+   * Updates the color.
    * @param {ColorTypes} input - Any valid color (hex, rgb string, rgba string, hsl(a), css name, array or int).
    * @since — v1.19.0
    */
@@ -521,7 +529,7 @@ class TinyColorConverter {
 
   /**
    * Returns HSLA array.
-   * @returns {HslaColor}
+   * @returns {HslaColor} - Converted color in HSLA format.
    * @since — v1.19.0
    */
   toHslaArray() {
@@ -531,7 +539,7 @@ class TinyColorConverter {
 
   /**
    * Returns RGB string.
-   * @returns {string}
+   * @returns {string} - RGB string.
    * @since — v1.19.0
    */
   toHslString() {
@@ -542,7 +550,7 @@ class TinyColorConverter {
 
   /**
    * Returns RGBA string.
-   * @returns {string}
+   * @returns {string} - RGBA string.
    * @since — v1.19.0
    */
   toHslaString() {
@@ -553,7 +561,7 @@ class TinyColorConverter {
 
   /**
    * Returns RGBA array.
-   * @returns {RgbaColor}
+   * @returns {RgbaColor} - Converted color in RGBA format.
    * @since — v1.19.0
    */
   toRgbaArray() {
@@ -562,7 +570,7 @@ class TinyColorConverter {
 
   /**
    * Returns RGB string.
-   * @returns {string}
+   * @returns {string} - RGB string.
    * @since — v1.19.0
    */
   toRgbString() {
@@ -572,7 +580,7 @@ class TinyColorConverter {
 
   /**
    * Returns RGBA string.
-   * @returns {string}
+   * @returns {string} - RGBA string.
    * @since — v1.19.0
    */
   toRgbaString() {
@@ -582,7 +590,7 @@ class TinyColorConverter {
 
   /**
    * Returns hex color.
-   * @returns {HexColor}
+   * @returns {HexColor} - Converted color in HEX format.
    * @since — v1.19.0
    */
   toHex() {
@@ -592,7 +600,7 @@ class TinyColorConverter {
 
   /**
    * Returns color as integer.
-   * @returns {number}
+   * @returns {number} - Color as integer.
    * @since — v1.19.0
    */
   toInt() {
@@ -602,7 +610,7 @@ class TinyColorConverter {
 
   /**
    * Returns the original input.
-   * @returns {ColorTypes}
+   * @returns {ColorTypes} - The original input.
    * @since — v1.19.0
    */
   getOriginal() {

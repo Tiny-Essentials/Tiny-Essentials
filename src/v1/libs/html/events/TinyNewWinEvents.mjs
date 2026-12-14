@@ -82,7 +82,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
 
   /**
    * Gets the internal handshake event name.
-   * @returns {string}
+   * @returns {string} - Current value of the ready event name.
    * @since — v1.20.0
    */
   get readyEventName() {
@@ -92,7 +92,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
 
   /**
    * Sets the internal handshake event name.
-   * @param {string} name
+   * @param {string} name - New value for the ready event name.
    * @throws {TypeError} If the value is not a string.
    * @since — v1.20.0
    */
@@ -105,7 +105,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
 
   /**
    * Gets the internal route event name.
-   * @returns {string}
+   * @returns {string} - Current value of the route event name.
    * @since — v1.20.0
    */
   get routeEventName() {
@@ -115,7 +115,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
 
   /**
    * Sets the internal route event name.
-   * @param {string} name
+   * @param {string} name - New value for the route event name.
    * @throws {TypeError} If the value is not a string.
    * @since — v1.20.0
    */
@@ -176,7 +176,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Returns the internal window reference.
    *
-   * @returns {Window|null}
+   * @returns {Window|null} - The internal window reference.
    * @since — v1.20.0
    */
   getWin() {
@@ -187,8 +187,8 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Internal message handler.
    *
-   * @param {MessageEvent} event
-   * @returns {void}
+   * @param {MessageEvent} event - Event for `handleMessage`.
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   #handleMessage(event) {
@@ -209,7 +209,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Sends all pending messages queued before handshake completion.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   #flushQueue() {
@@ -228,7 +228,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * @param {string} type Internal message type
    * @param {any} payload Data to send
    * @param {string} [route=''] Optional route name
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   #postRaw(type, payload, route = '') {
@@ -239,7 +239,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Closes the child window (only allowed from the host).
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   close() {
@@ -256,7 +256,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * @param {string} route - Route name used to identify the message handler.
    * @param {any} payload - Data to send along with the message.
    * @throws {Error} If the instance is already destroyed.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.0
    */
   winEmit(route, payload) {
@@ -273,7 +273,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Checks if the connection is active and the window is still open.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the connection is active and the window is still open.
    * @since — v1.20.0
    */
   isConnected() {
@@ -284,7 +284,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Starts polling to detect when the window is closed.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   #startCloseWatcher() {
@@ -302,7 +302,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Registers a callback for when the window is closed.
    *
    * @param {handler} callback Callback to run on close
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   onClose(callback) {
@@ -314,7 +314,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
    * Unregisters a previously registered close callback.
    *
    * @param {handler} callback Callback to remove
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   offClose(callback) {
@@ -325,7 +325,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Checks if the communication instance has been destroyed.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the communication instance has been destroyed.
    * @since — v1.20.0
    */
   isDestroyed() {
@@ -335,7 +335,7 @@ class TinyNewWinEvents extends TypedEventEmitter {
   /**
    * Destroys the communication instance, cleaning up all resources and listeners.
    *
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.20.0
    */
   destroy() {

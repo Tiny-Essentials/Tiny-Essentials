@@ -202,6 +202,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Reads the log id.
    * @returns {string} The instance debug id.
    * @since — v1.28.8
    */
@@ -210,6 +211,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Reads the log sub id.
    * @returns {string} The instance debug sub id.
    * @since — v1.29.0
    */
@@ -223,6 +225,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Updates the log sub id.
    * @param {string} value - The new instance debug sub id.
    * @throws {Error} If the sub id has not been set yet.
    * @since — v1.29.0
@@ -239,6 +242,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Reports whether the instance can emit logs.
    * @returns {boolean} Whether event emission is enabled.
    * @since — v1.28.8
    */
@@ -247,6 +251,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Reads the use log colors.
    * @returns {boolean} True if log colors mode is enabled.
    * @since — v1.28.8
    */
@@ -255,6 +260,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Updates the use log colors.
    * @param {boolean} value - Enables or disables log colors mode.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.28.8
@@ -269,6 +275,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Reads the debug mode.
    * @returns {boolean} True if debug mode is enabled.
    * @since — v1.28.8
    */
@@ -277,6 +284,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Updates the debug mode.
    * @param {boolean} value - Enables or disables debug mode.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.28.8
@@ -291,6 +299,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Reads the use log timestamp.
    * @returns {boolean} True if the timestamp prefix is enabled.
    * @since — v1.30.0
    */
@@ -299,6 +308,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Updates the use log timestamp.
    * @param {boolean} value - Enables or disables the timestamp prefix.
    * @throws {TypeError} If the value is not a boolean.
    * @since — v1.30.0
@@ -312,6 +322,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Reads the format log timestamp.
    * @returns {LogTimestampFormatter|null} The custom timestamp formatter, if any.
    * @since — v1.30.0
    */
@@ -320,6 +331,7 @@ class TinyDebugger extends TypedEventEmitter {
   }
 
   /**
+   * Updates the format log timestamp.
    * @param {LogTimestampFormatter|null} value - The custom timestamp formatter.
    * @throws {TypeError} If the value is neither a function nor null.
    * @since — v1.30.0
@@ -339,6 +351,7 @@ class TinyDebugger extends TypedEventEmitter {
    */
   #formatLocalTimestamp(date) {
     /**
+     * Pads the value to the requested width.
      * @param {number} value - The number to pad.
      * @param {number} [size=2] - The target length.
      * @returns {string} The padded value.
@@ -444,7 +457,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * Clears the console.
-   * @returns {void|undefined}
+   * @returns {void|undefined} - No return value.
    * @since — v1.28.8
    */
   logClear() {
@@ -455,7 +468,7 @@ class TinyDebugger extends TypedEventEmitter {
 
   /**
    * Ends the current console group.
-   * @returns {void|undefined}
+   * @returns {void|undefined} - No return value.
    * @since — v1.28.8
    */
   logGroupEnd() {
@@ -469,7 +482,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {'count' | 'countReset' | 'time' | 'timeEnd' | 'profile' | 'profileEnd' | 'timeStamp'} logType - The console method to use.
    * @param {string} [label] - The label to associate with the log.
    * @throws {TypeError} If the specified logType is not supported or label is not a string.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   logLabel(logType, label) {
@@ -507,7 +520,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {string} [label] - The label for the timer.
    * @param {...any} args - Additional arguments for the timer.
    * @throws {TypeError} If label is not a string.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   logTimeLabel(label, ...args) {
@@ -522,7 +535,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Asserts a condition and logs a message if the condition is false.
    * @param {boolean} [condition] - The condition to evaluate.
    * @param {...any} args - Arguments to log if the condition is false.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   logAssert(condition, ...args) {
@@ -537,7 +550,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Logs an element as a JavaScript object.
    * @param {any} [item] - The object to inspect.
    * @param {import('util').InspectOptions} [options] - Inspection options.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   logDir(item, options) {
@@ -551,7 +564,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {any} [tabularData] - The data to be displayed in a table.
    * @param {string[]} [properties] - The properties (columns) to display.
    * @throws {TypeError} If properties is provided but is not an array of strings.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   logTable(tabularData, properties) {
@@ -574,7 +587,7 @@ class TinyDebugger extends TypedEventEmitter {
    * @param {string} message - The message to log.
    * @param {...any} args - Additional arguments to pass to the logger.
    * @throws {TypeError} If logType is invalid or message is not a string.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.8
    */
   log(logType, message, ...args) {
@@ -626,7 +639,7 @@ class TinyDebugger extends TypedEventEmitter {
    * Forwards a `console`-style call to the internal `log` method.
    * @param {'log' | 'info' | 'warn' | 'error' | 'debug' | 'dirxml' | 'group' | 'groupCollapsed' | 'trace'} logType - The console method to use.
    * @param {any[]} data - The arguments forwarded to the logger.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   #forwardLog(logType, data) {

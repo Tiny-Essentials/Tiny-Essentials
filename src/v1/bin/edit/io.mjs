@@ -41,8 +41,8 @@ const ENCODINGS = new Map([
 /**
  * Normalizes an encoding name, failing loudly on an unknown one.
  *
- * @param {string} [encoding]
- * @returns {BufferEncoding}
+ * @param {string} [encoding] - Character encoding for the file contents.
+ * @returns {BufferEncoding} - Canonical encoding name.
  * @since — v1.30.8
  */
 export function normalizeEncoding(encoding = 'utf8') {
@@ -59,9 +59,9 @@ export function normalizeEncoding(encoding = 'utf8') {
 /**
  * Reads a file, with a friendly error when it is missing.
  *
- * @param {string} file
- * @param {{ encoding?: string }} [options]
- * @returns {string}
+ * @param {string} file - File path for `readSource`.
+ * @param {{ encoding?: string }} [options] - Configuration for `readSource`.
+ * @returns {string} - Contents of the requested file.
  * @since — v1.30.8
  */
 export function readSource(file, options = {}) {
@@ -78,10 +78,10 @@ export function readSource(file, options = {}) {
  *
  * The mode of an existing file is preserved, so a `chmod +x` survives the edit.
  *
- * @param {string} file
- * @param {string} content
- * @param {{ backup?: boolean|string, encoding?: string, mode?: number, createDirs?: boolean }} [options]
- * @returns {{ path: string, bytes: number, backup: string | null }}
+ * @param {string} file - File path for `writeFileAtomic`.
+ * @param {string} content - Content used by `writeFileAtomic`.
+ * @param {{ backup?: boolean|string, encoding?: string, mode?: number, createDirs?: boolean }} [options] - Configuration for `writeFileAtomic`.
+ * @returns {{ path: string, bytes: number, backup: string | null }} - Status of the atomic file update.
  * @since — v1.30.8
  */
 export function writeFileAtomic(file, content, options = {}) {
@@ -117,8 +117,8 @@ export function writeFileAtomic(file, content, options = {}) {
 /**
  * `true` when the path exists and is a file.
  *
- * @param {string} file
- * @returns {boolean}
+ * @param {string} file - File path for `isFile`.
+ * @returns {boolean} - `true` when the path exists and is a file.
  * @since — v1.30.8
  */
 export function isFile(file) {
@@ -128,8 +128,8 @@ export function isFile(file) {
 /**
  * Size of a file in bytes, or `0` when it does not exist.
  *
- * @param {string} file
- * @returns {number}
+ * @param {string} file - File path for `sizeOf`.
+ * @returns {number} - Size of the supplied value.
  * @since — v1.30.8
  */
 export function sizeOf(file) {

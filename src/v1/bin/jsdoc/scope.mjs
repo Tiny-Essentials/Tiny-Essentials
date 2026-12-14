@@ -70,7 +70,7 @@ const ASSIGN_HEADER = /([A-Za-z_$][\w$]*)\s*[=:]\s*$/;
 /**
  * Classifies the text between the previous statement boundary and a `{`.
  *
- * @param {string} header
+ * @param {string} header - Header used by `classifyHeader`.
  * @returns<{ type: string, name: string }>
  * @since — v1.30.6
  */
@@ -118,6 +118,7 @@ export function classifyHeader(header) {
  */
 export class ScopeIndex {
   /**
+   * Creates a new `ScopeIndex` instance.
    * @param {ScopeFrame[]} frames Every frame, in source order.
    */
   constructor(frames) {
@@ -128,8 +129,8 @@ export class ScopeIndex {
   /**
    * Every frame that contains `offset`, outermost first.
    *
-   * @param {number} offset
-   * @returns {ScopeFrame[]}
+   * @param {number} offset - Starting offset in the input.
+   * @returns {ScopeFrame[]} - Enclosing scope frames.
    * @since — v1.30.6
    */
   chain(offset) {
@@ -139,8 +140,8 @@ export class ScopeIndex {
   /**
    * The innermost frame that contains `offset`.
    *
-   * @param {number} offset
-   * @returns {ScopeFrame|null}
+   * @param {number} offset - Starting offset in the input.
+   * @returns {ScopeFrame|null} - Entry at the requested index.
    * @since — v1.30.6
    */
   at(offset) {
@@ -151,8 +152,8 @@ export class ScopeIndex {
   /**
    * The nearest enclosing frame that is not a plain block.
    *
-   * @param {number} offset
-   * @returns {ScopeFrame|null}
+   * @param {number} offset - Starting offset in the input.
+   * @returns {ScopeFrame|null} - Owning scope frame or `null` if absent.
    * @since — v1.30.6
    */
   owner(offset) {
@@ -166,7 +167,7 @@ export class ScopeIndex {
   /**
    * Every named frame that contains `offset`, outermost first.
    *
-   * @param {number} offset
+   * @param {number} offset - Starting offset in the input.
    * @returns<ScopeFrame[]>
    * @since — v1.30.6
    */
@@ -178,8 +179,8 @@ export class ScopeIndex {
 /**
  * Builds the scope index of a source string.
  *
- * @param {string} source
- * @returns {ScopeIndex}
+ * @param {string} source - Source text to inspect.
+ * @returns {ScopeIndex} - The scope index of a source string.
  * @since — v1.30.6
  */
 export function buildScopeIndex(source) {
@@ -255,8 +256,8 @@ const CACHE_LIMIT = 32;
  * The index is built once per file and reused by every block of that file, so a
  * query over a large tree still walks each file a single time.
  *
- * @param {string} source
- * @returns {ScopeIndex}
+ * @param {string} source - Source text to inspect.
+ * @returns {ScopeIndex} - The cached scope index of `source`.
  * @since — v1.30.6
  */
 export function getScopeIndex(source) {
@@ -279,7 +280,7 @@ export function getScopeIndex(source) {
 /**
  * Forgets every cached index. Only useful in tests.
  *
- * @returns {void}
+ * @returns {void} - No return value.
  * @since — v1.30.6
  */
 export function clearScopeCache() {

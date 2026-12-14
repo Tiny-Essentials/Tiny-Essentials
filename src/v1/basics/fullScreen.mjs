@@ -1,7 +1,7 @@
 /**
  * Checks if the document is currently in fullscreen mode.
  *
- * @returns {boolean}
+ * @returns {boolean} - Whether the document is currently in fullscreen mode.
  * @since — v1.12.0
  */
 export const documentIsFullScreen = () =>
@@ -22,7 +22,7 @@ export const documentIsFullScreen = () =>
 /**
  * Checks if the window occupies the entire screen dimensions.
  *
- * @returns {boolean}
+ * @returns {boolean} - Whether the window occupies the entire screen dimensions.
  * @since — v1.12.0
  */
 export const isScreenFilled = () =>
@@ -31,7 +31,7 @@ export const isScreenFilled = () =>
 /**
  * Checks if fullscreen mode is active either via document API or by matching screen dimensions.
  *
- * @returns {boolean}
+ * @returns {boolean} - Whether fullscreen mode is active either via document API or by matching screen dimensions.
  * @since — v1.12.0
  */
 export const isFullScreenMode = () => documentIsFullScreen() || isScreenFilled();
@@ -39,8 +39,8 @@ export const isFullScreenMode = () => documentIsFullScreen() || isScreenFilled()
 /**
  * Requests fullscreen mode for the document.
  *
- * @param {FullscreenOptions} [ops]
- * @returns {Promise<void>}
+ * @param {FullscreenOptions} [ops] - Operations for `requestFullScreen`.
+ * @returns {Promise<void>} - A promise that settles when `requestFullScreen` completes.
  * @since — v1.12.0
  */
 export const requestFullScreen = (ops) =>
@@ -71,7 +71,7 @@ export const requestFullScreen = (ops) =>
 /**
  * Exits fullscreen mode.
  *
- * @returns {Promise<void>}
+ * @returns {Promise<void>} - A promise that settles when `exitFullScreen` completes.
  * @since — v1.12.0
  */
 export const exitFullScreen = () =>
@@ -105,9 +105,9 @@ const fullScreenEvents = [
 /**
  * Attaches a listener to fullscreen change events.
  *
- * @param {EventListenerOrEventListenerObject} listener
- * @param {boolean|AddEventListenerOptions} [ops]
- * @returns {void}
+ * @param {EventListenerOrEventListenerObject} listener - Listener to invoke when the event fires.
+ * @param {boolean|AddEventListenerOptions} [ops] - Operations for `onFullScreenChange`.
+ * @returns {void} - No return value.
  * @since — v1.12.0
  */
 export const onFullScreenChange = (listener, ops) => {
@@ -119,9 +119,9 @@ export const onFullScreenChange = (listener, ops) => {
 /**
  * Removes a listener from fullscreen change events.
  *
- * @param {EventListenerOrEventListenerObject} listener
- * @param {boolean|AddEventListenerOptions} [ops]
- * @returns {void}
+ * @param {EventListenerOrEventListenerObject} listener - Listener to invoke when the event fires.
+ * @param {boolean|AddEventListenerOptions} [ops] - Operations for `offFullScreenChange`.
+ * @returns {void} - No return value.
  * @since — v1.12.0
  */
 export const offFullScreenChange = (listener, ops) => {

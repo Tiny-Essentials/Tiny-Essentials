@@ -321,7 +321,7 @@ const buildCdnUrl = (host, path, params) => `https://${host}/${path}${buildQuery
 /**
  * Validates a parsed Discord CDN asset object.
  * @param {DiscordCdnData} data - The CDN asset data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateCdnData = (data) => {
@@ -451,7 +451,7 @@ const buildQuery = (params) => {
 /**
  * Validates a parsed Discord mention object.
  * @param {DiscordMentionData} data - The mention data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateMentionData = (data) => {
@@ -469,7 +469,7 @@ const validateMentionData = (data) => {
 /**
  * Validates a parsed Discord game profile object.
  * @param {DiscordGameProfileData} data - The game profile data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateGameProfileData = (data) => {
@@ -481,7 +481,7 @@ const validateGameProfileData = (data) => {
 /**
  * Validates a parsed Discord guild navigation object.
  * @param {DiscordGuildNavigationData} data - The guild navigation data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateGuildNavigationData = (data) => {
@@ -499,7 +499,7 @@ const validateGuildNavigationData = (data) => {
 /**
  * Validates a parsed Discord emoji object.
  * @param {DiscordEmojiData} data - The emoji data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateEmojiData = (data) => {
@@ -517,7 +517,7 @@ const validateEmojiData = (data) => {
 /**
  * Validates a parsed Discord timestamp object.
  * @param {DiscordTimestampData} data - The timestamp data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateTimestampData = (data) => {
@@ -554,7 +554,7 @@ const splitCommandPath = (name) => {
 /**
  * Validates a parsed Discord command object.
  * @param {DiscordCommandData} data - The command data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateCommandData = (data) => {
@@ -580,7 +580,7 @@ const validateCommandData = (data) => {
 /**
  * Validates a parsed Discord invite object.
  * @param {DiscordInviteData} data - The invite data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateInviteData = (data) => {
@@ -610,7 +610,7 @@ const validateInviteData = (data) => {
 /**
  * Validates a parsed Discord message link object.
  * @param {DiscordMessageLinkData} data - The message link data to validate.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If any property is missing or of an invalid type.
  */
 const validateMessageLinkData = (data) => {

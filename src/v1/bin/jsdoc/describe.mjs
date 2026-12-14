@@ -44,8 +44,8 @@ const PROSE_TAGS = new Set(['template', 'class', 'extends', 'implements', 'augme
  * with a period. Deliberately conservative — a false negative costs nothing, a
  * false positive rewrites documentation.
  *
- * @param {string} text
- * @returns {boolean}
+ * @param {string} text - Text for `looksLikeProse`.
+ * @returns {boolean} - Whether the line resembles a sentence.
  * @since — v1.30.7
  */
 export function looksLikeProse(text) {
@@ -62,8 +62,8 @@ export function looksLikeProse(text) {
  * The trailing `\r` of a CRLF file is kept on the decoration, so joining the two
  * halves back gives the original line byte for byte.
  *
- * @param {string} line
- * @returns {{ prefix: string, text: string }}
+ * @param {string} line - Line being processed.
+ * @returns {{ prefix: string, text: string }} - Components of the input line.
  */
 function splitLine(line) {
   const match = line.match(/^(\s*\*[ \t]?)([\s\S]*)$/);
@@ -152,9 +152,9 @@ export function fixBlock(raw) {
 /**
  * Rewrites every block of a source file.
  *
- * @param {string} source
+ * @param {string} source - Source text to inspect.
  * @param {Array<{ start: number, end: number }>} blocks Offsets, in source order.
- * @returns {{ source: string, changed: number }}
+ * @returns {{ source: string, changed: number }} - Source with resolved release information inserted.
  * @since — v1.30.7
  */
 export function fixSource(source, blocks) {

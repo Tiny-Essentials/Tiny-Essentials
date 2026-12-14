@@ -105,7 +105,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -114,7 +115,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string}
+   * Reads the element’s `value` property.
+   * @returns {string} - Current value of the element’s `value` property.
    * @since — v1.24.1
    */
   get value() {
@@ -122,7 +124,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {number} rows
+   * Updates the element’s `rows` property.
+   * @param {number} rows - New value for the element’s `rows` property.
    * @since — v1.24.1
    */
   set rows(rows) {
@@ -132,7 +135,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `rows` attribute.
+   * @returns {number|null} - Current value of the `rows` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get rows() {
@@ -140,7 +144,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {number} cols
+   * Updates the element’s `cols` property.
+   * @param {number} cols - New value for the element’s `cols` property.
    * @since — v1.24.1
    */
   set cols(cols) {
@@ -150,7 +155,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `cols` attribute.
+   * @returns {number|null} - Current value of the `cols` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get cols() {
@@ -158,7 +164,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} placeholder
+   * Updates the element’s `placeholder` property.
+   * @param {string} placeholder - New value for the element’s `placeholder` property.
    * @since — v1.24.1
    */
   set placeholder(placeholder) {
@@ -168,7 +175,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `placeholder` attribute.
+   * @returns {string|null} - Current value of the `placeholder` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get placeholder() {
@@ -176,7 +184,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'none'|'sentences'|'words'|'characters'|'on'|'off'} autocapitalize
+   * Updates the element’s `autocapitalize` property.
+   * @param {'none'|'sentences'|'words'|'characters'|'on'|'off'} autocapitalize - New value for the element’s `autocapitalize` property.
    * @since — v1.24.1
    */
   set autocapitalize(autocapitalize) {
@@ -187,7 +196,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocapitalize` attribute.
+   * @returns {string|null} - Current value of the `autocapitalize` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocapitalize() {
@@ -195,7 +205,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -205,7 +216,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -213,7 +225,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} autocorrect
+   * Updates the element’s `autocorrect` property.
+   * @param {boolean} autocorrect - New value for the element’s `autocorrect` property.
    * @since — v1.24.1
    */
   set autocorrect(autocorrect) {
@@ -224,7 +237,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean|null}
+   * Reads the `autocorrect` attribute.
+   * @returns {boolean|null} - Current value of the `autocorrect` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocorrect() {
@@ -235,7 +249,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} autofocus
+   * Updates the element’s `autofocus` property.
+   * @param {boolean} autofocus - New value for the element’s `autofocus` property.
    * @since — v1.24.1
    */
   set autofocus(autofocus) {
@@ -245,7 +260,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `autofocus` flag.
+   * @returns {boolean} - Current value of the `autofocus` flag.
    * @since — v1.24.1
    */
   get autofocus() {
@@ -253,7 +269,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} dirname
+   * Updates the element’s `dirname` property.
+   * @param {string} dirname - New value for the element’s `dirname` property.
    * @since — v1.24.1
    */
   set dirname(dirname) {
@@ -263,7 +280,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `dirname` attribute.
+   * @returns {string|null} - Current value of the `dirname` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get dirname() {
@@ -271,7 +289,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} disabled
+   * Updates the element’s `disabled` property.
+   * @param {boolean} disabled - New value for the element’s `disabled` property.
    * @since — v1.24.1
    */
   set disabled(disabled) {
@@ -281,7 +300,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `disabled` flag.
+   * @returns {boolean} - Current value of the `disabled` flag.
    * @since — v1.24.1
    */
   get disabled() {
@@ -289,7 +309,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} form
+   * Updates the element’s `form` property.
+   * @param {string} form - New value for the element’s `form` property.
    * @since — v1.24.1
    */
   set form(form) {
@@ -298,7 +319,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `form` attribute.
+   * @returns {string|null} - Current value of the `form` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get form() {
@@ -306,7 +328,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {number} maxlength
+   * Updates the element’s `maxlength` property.
+   * @param {number} maxlength - New value for the element’s `maxlength` property.
    * @since — v1.24.1
    */
   set maxlength(maxlength) {
@@ -316,7 +339,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `maxlength` attribute.
+   * @returns {number|null} - Current value of the `maxlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get maxlength() {
@@ -324,7 +348,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {number} minlength
+   * Updates the element’s `minlength` property.
+   * @param {number} minlength - New value for the element’s `minlength` property.
    * @since — v1.24.1
    */
   set minlength(minlength) {
@@ -334,7 +359,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `minlength` attribute.
+   * @returns {number|null} - Current value of the `minlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get minlength() {
@@ -342,7 +368,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -351,7 +378,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -359,7 +387,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} readonly
+   * Updates the element’s `readonly` property.
+   * @param {boolean} readonly - New value for the element’s `readonly` property.
    * @since — v1.24.1
    */
   set readonly(readonly) {
@@ -369,7 +398,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `readonly` flag.
+   * @returns {boolean} - Current value of the `readonly` flag.
    * @since — v1.24.1
    */
   get readonly() {
@@ -377,7 +407,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} required
+   * Updates the element’s `required` property.
+   * @param {boolean} required - New value for the element’s `required` property.
    * @since — v1.24.1
    */
   set required(required) {
@@ -387,7 +418,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `required` flag.
+   * @returns {boolean} - Current value of the `required` flag.
    * @since — v1.24.1
    */
   get required() {
@@ -395,7 +427,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean|'default'} spellcheck
+   * Updates the element’s `spellcheck` property.
+   * @param {boolean|'default'} spellcheck - New value for the element’s `spellcheck` property.
    * @since — v1.24.1
    */
   set spellcheck(spellcheck) {
@@ -405,7 +438,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean|'default'|null}
+   * Reads the `spellcheck` attribute.
+   * @returns {boolean|'default'|null} - Current value of the `spellcheck` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get spellcheck() {
@@ -415,7 +449,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'hard'|'soft'|'off'} wrap
+   * Updates the element’s `wrap` property.
+   * @param {'hard'|'soft'|'off'} wrap - New value for the element’s `wrap` property.
    * @since — v1.24.1
    */
   set wrap(wrap) {
@@ -426,7 +461,8 @@ class TinyHtmlTextarea extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `wrap` attribute.
+   * @returns {string|null} - Current value of the `wrap` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get wrap() {

@@ -202,7 +202,7 @@ class TinyRateLimiter {
    * Assign a callback to be notified when a group's stored
    * hit history exceeds the configured memory limit.
    *
-   * @param {OnMemoryExceeded} callback
+   * @param {OnMemoryExceeded} callback - Callback for `setOnMemoryExceeded`.
    * @since — v1.10.0
    */
   setOnMemoryExceeded(callback) {
@@ -256,7 +256,7 @@ class TinyRateLimiter {
    *
    * At least one of `maxHits` or `interval` must be provided.
    *
-   * @param {Object} options
+   * @param {Object} options - Configuration for `TinyRateLimiter`.
    * @param {number|null} [options.maxMemory=100000]
    *   Maximum timestamps stored per group (memory cap).
    * @param {number} [options.maxHits]
@@ -269,7 +269,10 @@ class TinyRateLimiter {
    *   Maximum inactivity time (ms) before a group expires.
    */
   constructor({ maxHits, interval, cleanupInterval, maxIdle = 300000, maxMemory = 100000 }) {
-    /** @param {number|undefined} val */
+    /**
+     * Checks whether the entry is a positive integer.
+     * @param {number|undefined} val - Value to test.
+     */
     const isPositiveInteger = (val) =>
       typeof val === 'number' && Number.isFinite(val) && val >= 1 && Number.isInteger(val);
 
@@ -308,8 +311,8 @@ class TinyRateLimiter {
 
   /**
    * Check if a given ID is a groupId (not a userId)
-   * @param {string} id
-   * @returns {boolean}
+   * @param {string} id - Identifier for `isGroupId`.
+   * @returns {boolean} - Whether a given ID is a groupId (not a userId).
    * @since — v1.10.0
    */
   isGroupId(id) {
@@ -320,8 +323,8 @@ class TinyRateLimiter {
 
   /**
    * Get all user IDs that belong to a given group.
-   * @param {string} groupId
-   * @returns {string[]}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {string[]} - The requested users in group.
    * @since — v1.10.0
    */
   getUsersInGroup(groupId) {
@@ -338,8 +341,8 @@ class TinyRateLimiter {
 
   /**
    * Set TTL (in milliseconds) for a specific group
-   * @param {string} groupId
-   * @param {number} ttl
+   * @param {string} groupId - Identifier of the target group.
+   * @param {number} ttl - Time to live for the entry.
    * @since — v1.10.0
    */
   setGroupTTL(groupId, ttl) {
@@ -351,8 +354,8 @@ class TinyRateLimiter {
 
   /**
    * Get TTL (in ms) for a specific group.
-   * @param {string} groupId
-   * @returns {number|null}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {number|null} - The requested group ttl.
    * @since — v1.10.0
    */
   getGroupTTL(groupId) {
@@ -362,7 +365,7 @@ class TinyRateLimiter {
 
   /**
    * Delete the TTL setting for a specific group
-   * @param {string} groupId
+   * @param {string} groupId - Identifier of the target group.
    * @since — v1.10.0
    */
   deleteGroupTTL(groupId) {
@@ -376,8 +379,8 @@ class TinyRateLimiter {
    * If the user already has recorded hits, those hits
    * are merged into the target group.
    *
-   * @param {string} userId
-   * @param {string} groupId
+   * @param {string} userId - Identifier of the target user.
+   * @param {string} groupId - Identifier of the target group.
    * @throws {Error} If the user belongs to another group
    * @since — v1.10.0
    */
@@ -426,8 +429,8 @@ class TinyRateLimiter {
    * If the user is not explicitly assigned to a group,
    * the user ID itself is treated as the group ID.
    *
-   * @param {string} userId
-   * @returns {string}
+   * @param {string} userId - Identifier of the target user.
+   * @returns {string} - The requested group id.
    * @since — v1.10.0
    */
   getGroupId(userId) {
@@ -455,7 +458,7 @@ class TinyRateLimiter {
    * - The window continuously moves forward in time.
    * - Memory usage is naturally bounded by time, and optionally by `maxMemory`.
    *
-   * @param {string} userId
+   * @param {string} userId - Identifier of the target user.
    * @since — v1.9.0
    */
   hit(userId) {
@@ -509,8 +512,8 @@ class TinyRateLimiter {
    *
    * This guarantees consistent behavior regardless of when hits occur.
    *
-   * @param {string} userId
-   * @returns {boolean}
+   * @param {string} userId - Identifier of the target user.
+   * @returns {boolean} - Whether a user is currently rate limited.
    * @since — v1.9.0
    */
   isRateLimited(userId) {
@@ -543,7 +546,7 @@ class TinyRateLimiter {
 
   /**
    * Manually reset group data
-   * @param {string} groupId
+   * @param {string} groupId - Identifier of the target group.
    * @since — v1.10.0
    */
   resetGroup(groupId) {
@@ -556,7 +559,7 @@ class TinyRateLimiter {
 
   /**
    * Manually reset a user mapping
-   * @param {string} userId
+   * @param {string} userId - Identifier of the target user.
    * @since — v1.10.0
    */
   resetUserGroup(userId) {
@@ -566,8 +569,8 @@ class TinyRateLimiter {
 
   /**
    * Set custom timestamps to a group
-   * @param {string} groupId
-   * @param {number[]} timestamps
+   * @param {string} groupId - Identifier of the target group.
+   * @param {number[]} timestamps - Timestamps used by `setData`.
    * @since — v1.9.0
    */
   setData(groupId, timestamps) {
@@ -585,8 +588,8 @@ class TinyRateLimiter {
 
   /**
    * Check if a group has data
-   * @param {string} groupId
-   * @returns {boolean}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {boolean} - Whether a group has data.
    * @since — v1.10.0
    */
   hasData(groupId) {
@@ -596,8 +599,8 @@ class TinyRateLimiter {
 
   /**
    * Get timestamps from a group
-   * @param {string} groupId
-   * @returns {number[]}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {number[]} - The requested data.
    * @since — v1.9.0
    */
   getData(groupId) {
@@ -607,7 +610,7 @@ class TinyRateLimiter {
 
   /**
    * Get the maximum idle time (in milliseconds) before a group is considered expired.
-   * @returns {number}
+   * @returns {number} - The requested max idle.
    * @since — v1.10.0
    */
   getMaxIdle() {
@@ -620,7 +623,7 @@ class TinyRateLimiter {
 
   /**
    * Set the maximum idle time (in milliseconds) before a group is considered expired.
-   * @param {number} ms
+   * @param {number} ms - Duration in milliseconds.
    * @since — v1.10.0
    */
   setMaxIdle(ms) {
@@ -656,7 +659,7 @@ class TinyRateLimiter {
 
   /**
    * Get list of active group IDs
-   * @returns {string[]}
+   * @returns {string[]} - The requested active groups.
    * @since — v1.10.0
    */
   getActiveGroups() {
@@ -666,7 +669,7 @@ class TinyRateLimiter {
 
   /**
    * Get a shallow copy of all user-to-group mappings as a plain object
-   * @returns {Record<string, string>}
+   * @returns {Record<string, string>} - The requested all user mappings.
    * @since — v1.10.0
    */
   getAllUserMappings() {
@@ -680,7 +683,7 @@ class TinyRateLimiter {
    * This value represents how far back in time hits are considered
    * valid for rate limiting decisions.
    *
-   * @returns {number}
+   * @returns {number} - The configured sliding window size in milliseconds.
    * @since — v1.9.0
    */
   getInterval() {
@@ -693,7 +696,7 @@ class TinyRateLimiter {
 
   /**
    * Get the maximum number of allowed hits.
-   * @returns {number}
+   * @returns {number} - The requested max hits.
    * @since — v1.9.0
    */
   getMaxHits() {
@@ -706,8 +709,8 @@ class TinyRateLimiter {
 
   /**
    * Get the total number of hits recorded for a group.
-   * @param {string} groupId
-   * @returns {number}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {number} - The requested total hits.
    * @since — v1.10.0
    */
   getTotalHits(groupId) {
@@ -718,8 +721,8 @@ class TinyRateLimiter {
 
   /**
    * Get the timestamp of the last hit for a group.
-   * @param {string} groupId
-   * @returns {number|null}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {number|null} - The requested last hit.
    * @since — v1.10.0
    */
   getLastHit(groupId) {
@@ -730,8 +733,8 @@ class TinyRateLimiter {
 
   /**
    * Get milliseconds since the last hit for a group.
-   * @param {string} groupId
-   * @returns {number|null}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {number|null} - The requested time since last hit.
    * @since — v1.10.0
    */
   getTimeSinceLastHit(groupId) {
@@ -743,8 +746,8 @@ class TinyRateLimiter {
   /**
    * Internal utility to compute average spacing
    * @private
-   * @param {number[]|undefined} history
-   * @returns {number|null}
+   * @param {number[]|undefined} history - History used by `_calculateAverageSpacing`.
+   * @returns {number|null} - Mean spacing or `null` when there are too few samples.
    * @since — v1.10.0
    */
   _calculateAverageSpacing(history) {
@@ -758,8 +761,8 @@ class TinyRateLimiter {
 
   /**
    * Get average time between hits for a group (ms).
-   * @param {string} groupId
-   * @returns {number|null}
+   * @param {string} groupId - Identifier of the target group.
+   * @returns {number|null} - The requested average hit spacing.
    * @since — v1.10.0
    */
   getAverageHitSpacing(groupId) {
@@ -769,7 +772,7 @@ class TinyRateLimiter {
 
   /**
    * Get metrics about a group's activity.
-   * @param {string} groupId
+   * @param {string} groupId - Identifier of the target group.
    * @returns {{
    *   totalHits: number,
    *   lastHit: number|null,

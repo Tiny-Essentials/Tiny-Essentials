@@ -56,7 +56,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @param {string} src
+   * Updates the element’s `src` property.
+   * @param {string} src - New value for the element’s `src` property.
    * @since — v1.24.1
    */
   set src(src) {
@@ -66,7 +67,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `src` attribute.
+   * @returns {string|null} - Current value of the `src` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get src() {
@@ -74,7 +76,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} controls
+   * Updates the element’s `controls` property.
+   * @param {boolean} controls - New value for the element’s `controls` property.
    * @since — v1.24.1
    */
   set controls(controls) {
@@ -85,7 +88,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `controls` flag.
+   * @returns {boolean} - Current value of the `controls` flag.
    * @since — v1.24.1
    */
   get controls() {
@@ -93,7 +97,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} autoplay
+   * Updates the element’s `autoplay` property.
+   * @param {boolean} autoplay - New value for the element’s `autoplay` property.
    * @since — v1.24.1
    */
   set autoplay(autoplay) {
@@ -104,7 +109,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `autoplay` flag.
+   * @returns {boolean} - Current value of the `autoplay` flag.
    * @since — v1.24.1
    */
   get autoplay() {
@@ -112,7 +118,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} loop
+   * Updates the element’s `loop` property.
+   * @param {boolean} loop - New value for the element’s `loop` property.
    * @since — v1.24.1
    */
   set loop(loop) {
@@ -122,7 +129,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `loop` flag.
+   * @returns {boolean} - Current value of the `loop` flag.
    * @since — v1.24.1
    */
   get loop() {
@@ -130,7 +138,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @param {boolean} muted
+   * Updates the element’s `muted` property.
+   * @param {boolean} muted - New value for the element’s `muted` property.
    * @since — v1.24.1
    */
   set muted(muted) {
@@ -141,7 +150,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `muted` flag.
+   * @returns {boolean} - Current value of the `muted` flag.
    * @since — v1.24.1
    */
   get muted() {
@@ -149,7 +159,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @param {number} volume
+   * Updates the element’s `volume` property.
+   * @param {number} volume - New value for the element’s `volume` property.
    * @since — v1.24.1
    */
   set volume(volume) {
@@ -159,7 +170,8 @@ class TinyHtmlAudio extends TinyHtmlMedia {
   }
 
   /**
-   * @returns {number}
+   * Reads the element’s `volume` property.
+   * @returns {number} - Current value of the element’s `volume` property.
    * @since — v1.24.1
    */
   get volume() {

@@ -185,8 +185,9 @@ class TinyClipboard {
           let continueLoop = true;
 
           /**
-           * @param {string} mimeType
-           * @param {ClipboardItem} item
+           * Marks the pending task as complete.
+           * @param {string} mimeType - Mime type used by `completeTask`.
+           * @param {ClipboardItem} item - Item for `completeTask`.
            */
           const completeTask = async (mimeType, item) => {
             if (!continueLoop) return;
@@ -222,7 +223,7 @@ class TinyClipboard {
 
           /**
            * Read Item
-           * @param {ClipboardItem | ClipboardItems} item
+           * @param {ClipboardItem | ClipboardItems} item - Item for `readItem`.
            */
           const readItem = (item) => {
             if (!(item instanceof ClipboardItem))

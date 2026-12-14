@@ -27,6 +27,7 @@ class TinyInventoryTrader {
   ///////////////////////////////////////////////
 
   /**
+   * Reads the sender.
    * @returns {TinyInventory|null} The currently connected sender inventory.
    * @since — v1.21.0
    */
@@ -35,6 +36,7 @@ class TinyInventoryTrader {
   }
 
   /**
+   * Reads the receiver.
    * @returns {TinyInventory|null} The currently connected receiver inventory.
    * @since — v1.21.0
    */
@@ -43,6 +45,7 @@ class TinyInventoryTrader {
   }
 
   /**
+   * Updates the sender.
    * @param {TinyInventory} value Sets the sender inventory.
    * @since — v1.21.0
    */
@@ -53,6 +56,7 @@ class TinyInventoryTrader {
   }
 
   /**
+   * Updates the receiver.
    * @param {TinyInventory} value Sets the receiver inventory.
    * @since — v1.21.0
    */

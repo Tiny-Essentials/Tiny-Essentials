@@ -110,7 +110,7 @@ function buildLayerVectorData(layer, filterId, opacity) {
 
 /**
  * Normalizes a value into an array so it can be iterated uniformly.
- * @template T
+ * @template T - Generic value type accepted by `toArray`.
  * @param {T|T[]} value - A single value or an array of values.
  * @returns {T[]} The value wrapped in an array when it is not one already.
  */
@@ -327,12 +327,12 @@ function collectClaimedLayers(folder, matcher, matchers, result) {
  * Creates a PSD processing function bound to a specific runtime environment.
  * The returned function extracts solid colors, resolves which filter claims each pixel,
  * and produces both a composite image and one image per filter.
- * @template {Buffer | ArrayBuffer} ValidatorResult
- * @template {Buffer|Blob} Data
- * @template {string | Blob | HTMLInputElement} PsdInput
- * @template {import('canvas').Canvas | HTMLCanvasElement} UniversalCanvas
- * @template {import('canvas').CanvasRenderingContext2D | CanvasRenderingContext2D} UniversalCanvasRenderingContext2D
- * @template {import('canvas').ImageData | ImageData} UniversalImageData
+ * @template {Buffer | ArrayBuffer} ValidatorResult - Validator result type.
+ * @template {Buffer|Blob} Data - Data type.
+ * @template {string | Blob | HTMLInputElement} PsdInput - Psd input type.
+ * @template {import('canvas').Canvas | HTMLCanvasElement} UniversalCanvas - Universal canvas type.
+ * @template {import('canvas').CanvasRenderingContext2D | CanvasRenderingContext2D} UniversalCanvasRenderingContext2D - Universal canvas rendering context 2D type.
+ * @template {import('canvas').ImageData | ImageData} UniversalImageData - Universal image data type.
  *
  * @param {(psdInput: PsdInput) => Promise<ValidatorResult>} validator - Loads the PSD source and returns its raw bytes for the current environment.
  * @param {(width: number, height: number) => UniversalCanvas} createCanvas - Factory that allocates a canvas compatible with the current environment.

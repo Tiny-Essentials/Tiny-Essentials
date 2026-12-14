@@ -208,7 +208,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Gets the current value used to represent unknown artists.
-   * @returns {UnknownArtistGetter}
+   * @returns {UnknownArtistGetter} - Current value of the unknown artist.
    * @since — v1.27.0
    */
   static get unknownArtist() {
@@ -231,6 +231,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #destroyed = false;
 
   /**
+   * Reads the destroyed.
    * @since — v1.28.1
    */
   get destroyed() {
@@ -239,7 +240,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Gets the total count of all content items (music and voice) in the system.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.27.0
    */
   get size() {
@@ -249,7 +250,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Gets the total number of items in the music playlist.
-   * @returns {number}
+   * @returns {number} - Current value of the music size.
    * @since — v1.27.0
    */
   get musicSize() {
@@ -259,7 +260,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Gets the total number of items in the voice playlist.
-   * @returns {number}
+   * @returns {number} - Current value of the voice size.
    * @since — v1.27.0
    */
   get voiceSize() {
@@ -269,7 +270,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Gets the number of active custom position injections.
-   * @returns {number}
+   * @returns {number} - Current value of the custom pos size.
    * @since — v1.27.0
    */
   get customPosSize() {
@@ -279,7 +280,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Gets the number of pending scheduled tasks.
-   * @returns {number}
+   * @returns {number} - Current value of the tasks size.
    * @since — v1.27.0
    */
   get tasksSize() {
@@ -289,7 +290,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Gets the number of items currently stored in the cycle cache.
-   * @returns {number}
+   * @returns {number} - Current value of the cycle cache size.
    * @since — v1.27.0
    */
   get cycleCacheSize() {
@@ -301,7 +302,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #musicList = [];
   /**
    * Gets a deep clone of the music playlist.
-   * @returns {MediaContent[]}
+   * @returns {MediaContent[]} - Current value of the music list.
    * @since — v1.27.0
    */
   get musicList() {
@@ -313,7 +314,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #voiceList = [];
   /**
    * Gets a deep clone of the voice playlist.
-   * @returns {MediaContent[]}
+   * @returns {MediaContent[]} - Current value of the voice list.
    * @since — v1.27.0
    */
   get voiceList() {
@@ -325,7 +326,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #customPositions = [];
   /**
    * Gets a deep clone of the custom position injections.
-   * @returns {CustomPosition[]}
+   * @returns {CustomPosition[]} - Current value of the custom positions.
    * @since — v1.27.0
    */
   get customPositions() {
@@ -337,7 +338,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #scheduledTasks = [];
   /**
    * Gets a deep clone of the scheduled tasks.
-   * @returns {ScheduledTask[]}
+   * @returns {ScheduledTask[]} - Current value of the scheduled tasks.
    * @since — v1.27.0
    */
   get scheduledTasks() {
@@ -359,7 +360,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #seed = 0;
   /**
    * Gets the current randomness seed.
-   * @returns {number}
+   * @returns {number} - Current value of the seed.
    * @since — v1.27.0
    */
   get seed() {
@@ -383,7 +384,7 @@ class TinyRadioFm extends TypedEventEmitter {
   #anchorDate = Date.now();
   /**
    * Gets the absolute timestamp used as the timeline anchor.
-   * @returns {number}
+   * @returns {number} - Current value of the anchor date.
    * @since — v1.27.0
    */
   get anchorDate() {
@@ -411,7 +412,7 @@ class TinyRadioFm extends TypedEventEmitter {
   };
   /**
    * Gets a deep clone of the current radio configuration.
-   * @returns {RadioConfig}
+   * @returns {RadioConfig} - Current value of the config.
    * @since — v1.27.0
    */
   get config() {
@@ -516,7 +517,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets whether Blob URLs for media content
    * should be converted to Base64 during export and restored during import.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the optimize media memory.
    * @since — v1.28.8
    */
   get optimizeMediaMemory() {
@@ -526,7 +527,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Sets whether Blob URLs should be converted to Base64 during export and restored during import.
-   * @param {boolean} value
+   * @param {boolean} value - New value for the optimize media memory.
    * @throws {TypeError} If value is not a boolean.
    * @since — v1.28.8
    */
@@ -542,7 +543,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Gets whether Blob URLs for pictures
    * should be converted to Base64 during export and restored during import.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the optimize picture memory.
    * @since — v1.28.8
    */
   get optimizePictureMemory() {
@@ -552,7 +553,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Sets whether Blob URLs should be converted to Base64 during export and restored during import.
-   * @param {boolean} value
+   * @param {boolean} value - New value for the optimize picture memory.
    * @throws {TypeError} If value is not a boolean.
    * @since — v1.28.8
    */
@@ -588,7 +589,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Converts new content base64 instantly to the blob url.
-   * @param {MediaContent} data
+   * @param {MediaContent} data - Data for `_ccBase64ToBlobUrl`.
    * @since — v1.28.8
    */
   _ccBase64ToBlobUrl(data) {
@@ -622,7 +623,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Restores the content blob instantly to the base64 url.
-   * @param {MediaContent} data
+   * @param {MediaContent} data - Data for `_rcblobUrlToBase64`.
    * @since — v1.28.8
    */
   async _rcblobUrlToBase64(data) {
@@ -785,7 +786,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
     /**
      * Filter function to match items against the provided ID.
-     * @type {(item: any) => boolean}
+     * @type {(item: any) => boolean} - Type of the `filterFn` function.
      */
     const filterFn = (item) => item.id !== id && item.content?.id !== id;
 
@@ -903,8 +904,8 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Process a content list, waiting to convert the images and content URLs from Blob URL to Base64.
-   * @param {MediaContent[]} list
-   * @returns {Promise<MediaContent[]>}
+   * @param {MediaContent[]} list - List for `_processListForExport`.
+   * @returns {Promise<MediaContent[]>} - A promise resolving to the media entries prepared for export.
    * @private
    * @since — v1.27.0
    */
@@ -1035,7 +1036,7 @@ class TinyRadioFm extends TypedEventEmitter {
    * @param {number} [maxConsecutive=0] - Max times a track can repeat.
    * @param {string|null} [initialLastId=null] - Memory of the last played ID.
    * @param {number} [initialConsecutiveCount=0] - Memory of the consecutive count.
-   * @returns {{ items: MediaContent[], lastId: string|null, consecutiveCount: number }}
+   * @returns {{ items: MediaContent[], lastId: string|null, consecutiveCount: number }} - A deterministic sequence supporting weighted selection based on mode.
    * @since — v1.27.0
    */
   #buildSequence(
@@ -1612,7 +1613,7 @@ class TinyRadioFm extends TypedEventEmitter {
 
   /**
    * Hydrates class state from an exported JSON object.
-   * @param {TinyRadioFmImport} data
+   * @param {TinyRadioFmImport} data - Data for `hydrate`.
    * @since — v1.27.0
    */
   #hydrate(data) {
@@ -1669,7 +1670,7 @@ class TinyRadioFm extends TypedEventEmitter {
   /**
    * Destroys the radio instance, releasing all allocated memory (including Blob URLs)
    * and permanently cleaning all caches, lists and tasks.
-   * @param {boolean} [destroyThumbs=true]
+   * @param {boolean} [destroyThumbs=true] - Whether to enable `destroyThumbs`.
    * @since — v1.27.0
    */
   destroy(destroyThumbs = true) {

@@ -164,8 +164,8 @@ class TinyLevelUp {
 
   /**
    * Calculates how much experience is missing to next level.
-   * @param {UserEditor} user
-   * @returns {number}
+   * @param {UserEditor} user - User used by `getMissingExp`.
+   * @returns {number} - How much experience is missing to next level.
    * @throws {Error} If any property (exp, level, totalExp) is not a valid number.
    * @since — v1.9.1
    */

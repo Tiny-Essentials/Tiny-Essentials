@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 /**
  * Checks the script path, including npm's symlinked executables.
  * @param {ImportMeta & {main?: boolean}} meta Metadata of the executable module.
- * @returns {boolean}
+ * @returns {boolean} - Whether the script is the process entry point.
  * @since — v1.30.9
  */
 export function isMain(meta) {

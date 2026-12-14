@@ -134,7 +134,7 @@ class ColorSafeStringify {
    * Colorizes a JSON string using the active or optionally overridden color set.
    * @param {string} json - The JSON string to format.
    * @param {ColorsList} [customColors] - Optional temporary color override.
-   * @returns {string}
+   * @returns {string} - Text with the requested terminal styling.
    * @since — v1.8.0
    */
   colorize(json, customColors = {}) {
@@ -144,7 +144,7 @@ class ColorSafeStringify {
 
   /**
    * Returns the currently active color scheme.
-   * @returns {ColorsList}
+   * @returns {ColorsList} - The currently active color scheme.
    * @since — v1.8.0
    */
   getColors() {
@@ -153,7 +153,7 @@ class ColorSafeStringify {
 
   /**
    * Updates the current color scheme with a partial override.
-   * @param {Partial<ColorsList>} newColors
+   * @param {Partial<ColorsList>} newColors - New colors used by `updateColors`.
    * @since — v1.8.0
    */
   updateColors(newColors) {
@@ -192,7 +192,7 @@ class ColorSafeStringify {
 
   /**
    * Returns a list of all available color preset names.
-   * @returns {string[]}
+   * @returns {string[]} - A list of all available color preset names.
    * @since — v1.8.0
    */
   getAvailablePresets() {

@@ -77,6 +77,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   #destroyed = false;
 
   /**
+   * Reads the destroyed.
    * @since — v1.28.5
    */
   get destroyed() {
@@ -161,7 +162,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Starts or resumes playback of the provided content.
    * @param {MediaContent} content - The media content to play.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `play` completes.
    * @since — v1.28.5
    */
   async play(content) {
@@ -171,7 +172,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
 
   /**
    * Pauses the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `pause` completes.
    * @since — v1.28.5
    */
   async pause() {
@@ -181,7 +182,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
 
   /**
    * Stops the playback completely and resets the internal platform state.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `stop` completes.
    * @since — v1.28.5
    */
   async stop() {
@@ -192,7 +193,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Seeks to a specific time in the media timeline.
    * @param {number} timeMs - The target time in milliseconds.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `seek` completes.
    * @since — v1.28.5
    */
   async seek(timeMs) {
@@ -212,7 +213,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
 
   /**
    * Mutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `mute` completes.
    * @since — v1.28.7
    */
   async mute() {
@@ -222,7 +223,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
 
   /**
    * Unmutes the current playback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `unMute` completes.
    * @since — v1.28.7
    */
   async unMute() {
@@ -283,7 +284,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Sets the playback volume for the underlying API.
    * @param {number} volume - The volume level from 0.0 to 1.0.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   setVolume(volume) {
@@ -304,7 +305,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
   /**
    * Retrieves the metadata of the currently loaded content, returning a structured
    * object containing details such as the content ID, title, author, and duration.
-   * @returns {Promise<ContentData>}
+   * @returns {Promise<ContentData>} - The metadata of the currently loaded content, returning a structured object containing details such as the content ID, title, author, and duration.
    * @since — v1.28.6
    */
   async getContentData() {
@@ -314,7 +315,7 @@ class BaseMediaAdapter extends TypedEventEmitter {
 
   /**
    * Cleans up the instance.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   destroy() {

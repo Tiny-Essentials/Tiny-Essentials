@@ -1,6 +1,6 @@
 /**
  * Creates a internal method to verify if the instance was been destroyed.
- * @param {string} name
+ * @param {string} name - Name for `createCheckDestroyed`.
  * @since — v1.28.1
  */
 export const createCheckDestroyed =

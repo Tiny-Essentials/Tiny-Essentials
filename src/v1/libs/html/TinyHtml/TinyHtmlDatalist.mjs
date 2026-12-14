@@ -38,7 +38,8 @@ class TinyHtmlDatalist extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {Array<DatalistOption>} options
+   * Updates the element’s `options` property.
+   * @param {Array<DatalistOption>} options - New value for the element’s `options` property.
    * @since — v1.24.1
    */
   set options(options) {
@@ -53,7 +54,8 @@ class TinyHtmlDatalist extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {Array<DatalistOption>}
+   * Reads the element’s `options` property.
+   * @returns {Array<DatalistOption>} - Current value of the element’s `options` property.
    * @since — v1.24.1
    */
   get options() {

@@ -85,8 +85,8 @@ import { satisfies } from './version.mjs';
 /**
  * `true` when the query has no constraint at all.
  *
- * @param {Query} query
- * @returns {boolean}
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @returns {boolean} - `true` when the query has no constraint at all.
  * @since — v1.30.3
  */
 export function isEmptyQuery(query) {
@@ -106,9 +106,9 @@ export function isEmptyQuery(query) {
  * declaration to inspect, so the tag wins. Every other block is classified by
  * the first meaningful line after it, which requires the source of the file.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
  * @param {string} [source] Full source of the file the block belongs to.
- * @returns {string[]}
+ * @returns {string[]} - Every kind that applies to the declaration a block documents.
  * @since — v1.30.6
  */
 export function kindsOf(block, source) {
@@ -121,9 +121,9 @@ export function kindsOf(block, source) {
 /**
  * Returns the most specific kind of the declaration a block documents.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
  * @param {string} [source] Full source of the file the block belongs to.
- * @returns {string}
+ * @returns {string} - The most specific kind of the declaration a block documents.
  * @since — v1.30.6
  */
 export function kindOf(block, source) {
@@ -133,9 +133,9 @@ export function kindOf(block, source) {
 /**
  * Returns the name of the declaration a block documents.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} [source]
- * @returns {string}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} [source] - Source text to inspect.
+ * @returns {string} - The name of the declaration a block documents.
  * @since — v1.30.6
  */
 export function nameOf(block, source) {
@@ -148,9 +148,9 @@ export function nameOf(block, source) {
 /**
  * Returns the chain of declarations that enclose a block.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {string} [source]
- * @returns {Array<{ type: string, name: string }>}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {string} [source] - Source text to inspect.
+ * @returns {Array<{ type: string, name: string }>} - The chain of declarations that enclose a block.
  * @since — v1.30.6
  */
 export function scopeOf(block, source) {
@@ -163,8 +163,8 @@ export function scopeOf(block, source) {
 /**
  * Parses `--tag name=value` and `--tag name` into a list of pairs.
  *
- * @param {string[]} values
- * @returns {Array<{ tag: string, value: string | null }>}
+ * @param {string[]} values - Values used by `parseTagFilters`.
+ * @returns {Array<{ tag: string, value: string | null }>} - Selection rules for JSDoc tags.
  * @since — v1.30.3
  */
 export function parseTagFilters(values) {
@@ -181,8 +181,8 @@ export function parseTagFilters(values) {
 /**
  * Normalises a list of user supplied kinds, dropping the empty entries.
  *
- * @param {string[]|undefined} kinds
- * @returns {string[]}
+ * @param {string[]|undefined} kinds - Kinds used by `normalizeKinds`.
+ * @returns {string[]} - Canonical declaration kinds.
  * @since — v1.30.6
  */
 export function normalizeKinds(kinds) {
@@ -195,9 +195,9 @@ export function normalizeKinds(kinds) {
  * A value wrapped in slashes is a regular expression, anything else is a case
  * insensitive substring.
  *
- * @param {string} name
- * @param {string} pattern
- * @returns {boolean}
+ * @param {string} name - Name for `matchesName`.
+ * @param {string} pattern - Pattern for `matchesName`.
+ * @returns {boolean} - Whether the name matches the supplied pattern.
  */
 function matchesName(name, pattern) {
   return sharedMatchesName(name, pattern);
@@ -206,10 +206,10 @@ function matchesName(name, pattern) {
 /**
  * Tests a block against a query.
  *
- * @param {import('./parser.mjs').JsdocBlock} block
- * @param {Query} query
- * @param {{ file?: string, source?: string }} [context]
- * @returns {boolean}
+ * @param {import('./parser.mjs').JsdocBlock} block - JSDoc block to process.
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @param {{ file?: string, source?: string }} [context] - Context for `matches`.
+ * @returns {boolean} - Whether the supplied criteria match.
  * @since — v1.30.3
  */
 export function matches(block, query, context = {}) {
@@ -428,10 +428,10 @@ export function matches(block, query, context = {}) {
  * only makes sense for a block (`--tag`, `--since`, `--text`, ...) is ignored,
  * which lets the same command line drive every command.
  *
- * @param {import('./coverage.mjs').Declaration} declaration
- * @param {Query} query
- * @param {{ file?: string }} [context]
- * @returns {boolean}
+ * @param {import('./coverage.mjs').Declaration} declaration - Declaration used by `matchesDeclaration`.
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @param {{ file?: string }} [context] - Context for `matchesDeclaration`.
+ * @returns {boolean} - Whether the declaration satisfies the filters.
  * @since — v1.30.6
  */
 export function matchesDeclaration(declaration, query, context = {}) {
@@ -496,9 +496,9 @@ export function matchesDeclaration(declaration, query, context = {}) {
 /**
  * Filters a list of declarations, keeping only the ones that match.
  *
- * @param {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} entries
- * @param {Query} query
- * @returns {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>}
+ * @param {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} entries - Entries used by `filterDeclarations`.
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @returns {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} - Declarations matching the selection criteria.
  * @since — v1.30.6
  */
 export function filterDeclarations(entries, query) {
@@ -510,9 +510,9 @@ export function filterDeclarations(entries, query) {
 /**
  * Filters a list of parsed files, keeping only the blocks that match.
  *
- * @param {import('./parser.mjs').ParsedFile[]} files
- * @param {Query} query
- * @returns {Array<{ file: import('./parser.mjs').ParsedFile, block: import('./parser.mjs').JsdocBlock }>}
+ * @param {import('./parser.mjs').ParsedFile[]} files - Files used by `filterFiles`.
+ * @param {Query} query - Selection criteria for matching declarations.
+ * @returns {Array<{ file: import('./parser.mjs').ParsedFile, block: import('./parser.mjs').JsdocBlock }>} - Files remaining after applying the filters.
  * @since — v1.30.3
  */
 export function filterFiles(files, query) {

@@ -218,7 +218,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
 
   /**
    * Indicates whether this instance has been destroyed.
-   * @type {boolean}
+   * @type {boolean} - Type of the `isDestroyed` property.
    * @since — v1.21.0
    */
   get isDestroyed() {
@@ -567,7 +567,7 @@ class TinyAdvancedRaffle extends TypedEventEmitter {
    * @param {string} [opts.label] - Human-readable label for the item.
    * @param {ItemMetadata} [opts.meta={}] - Arbitrary metadata for the item.
    * @param {string[]|Set<string>} [opts.groups=[]] - Group names to attach.
-   * @returns {ItemData}
+   * @returns {ItemData} - Data for the added item.
    * @throws {TypeError} If any parameter has an invalid type.
    * @since — v1.21.0
    */

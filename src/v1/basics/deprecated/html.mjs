@@ -14,6 +14,7 @@ import { isJsonObject } from '../objChecker.mjs';
  */
 
 /**
+ * Prepares a fetch request using the supplied options.
  * @param {string} url - The full URL to fetch data from.
  * @param {FetchTemplateOptions} [options] - Optional settings.
  * @returns {Promise<Response>} Result data.
@@ -125,7 +126,7 @@ async function fetchTemplate(url, options = {}) {
  * @param {FetchTemplateOptions} [options] - Optional settings.
  * @returns {Promise<any[] | Record<string | number | symbol, unknown>>} Parsed JSON object.
  * @throws {Error} Throws if fetch fails, times out, or returns invalid JSON.
- * @deprecated
+ * @deprecated - Use `fetchJson` from the current HTML utilities instead.
  * @since — v1.28.1
  */
 export async function fetchJson(url, options) {
@@ -162,7 +163,7 @@ export async function fetchJson(url, options) {
  * @param {FetchTemplateOptions} [options] - Optional fetch options.
  * @returns {Promise<Blob>} - The fetched file as a Blob.
  * @throws {Error} Throws if fetch fails, response is not ok, or MIME type is not allowed.
- * @deprecated
+ * @deprecated - Use `fetchBlob` from the current HTML utilities instead.
  * @since — v1.28.1
  */
 export async function fetchBlob(url, allowedMimeTypes, options) {
@@ -206,7 +207,7 @@ export async function fetchBlob(url, allowedMimeTypes, options) {
  * @param {FetchTemplateOptions} [options] - Optional fetch options.
  * @returns {Promise<string>} - The fetched file as a text.
  * @throws {Error} Throws if fetch fails, response is not ok, or MIME type is not allowed.
- * @deprecated
+ * @deprecated - Use `fetchText` from the current HTML utilities instead.
  * @since — v1.28.1
  */
 export async function fetchText(url, allowedMimeTypes, options) {

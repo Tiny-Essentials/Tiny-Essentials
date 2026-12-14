@@ -6,21 +6,30 @@ import TinyClassManager from '../TinyClassManager.mjs';
 
 // 1. The Core Class (The foundation)
 class EntityCore {
-  /** @param {string} id */
+  /**
+   * Creates a new `EntityCore` instance.
+   * @param {string} id - Identifier for `EntityCore`.
+   */
   constructor(id) {
     this.id = id;
   }
 }
 
 // 2. Creating Dependent DLCs
-/** @param {typeof EntityCore} Base */
+/**
+ * Applies the health module to the entity.
+ * @param {typeof EntityCore} Base - Base used by `applyHealth`.
+ */
 const applyHealth = (Base) =>
   class HealthModule extends Base {
     static _tinyDepName = 'Health';
     /** @type {string[]} */
     static _tinyDeps = []; // No dependencies, works just with the Core
 
-    /** @param {string} id */
+    /**
+     * Creates a new `HealthModule` instance.
+     * @param {string} id - Identifier for `HealthModule`.
+     */
     constructor(id) {
       super(id);
       this.hp = 100;
@@ -37,13 +46,19 @@ const applyHealth = (Base) =>
   };
 
 // 3. Creating Independent DLCs
-/** @param {ReturnType<typeof applyHealth>} Base */
+/**
+ * Applies the armor module to the entity.
+ * @param {ReturnType<typeof applyHealth>} Base - Base used by `applyArmor`.
+ */
 const applyArmor = (Base) =>
   class ArmorModule extends Base {
     static _tinyDepName = 'Armor';
     static _tinyDeps = ['Health']; // Strictly requires the Health module to be installed first
 
-    /** @param {string} id */
+    /**
+     * Creates a new `ArmorModule` instance.
+     * @param {string} id - Identifier for `ArmorModule`.
+     */
     constructor(id) {
       super(id);
       this.armor = 50;

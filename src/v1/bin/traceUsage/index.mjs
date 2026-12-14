@@ -21,8 +21,8 @@ export { trace };
 /**
  * Follows declarations and imports from the selected entry files.
  * @param {string[]} files Entry files.
- * @param {TraceUsageOptions} [options]
- * @returns {ReturnType<typeof trace>}
+ * @param {TraceUsageOptions} [options] - Configuration for `traceUsage`.
+ * @returns {ReturnType<typeof trace>} - Dependency trace for the requested declaration.
  * @since — v1.30.9
  */
 export function traceUsage(

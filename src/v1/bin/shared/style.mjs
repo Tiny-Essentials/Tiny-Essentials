@@ -78,8 +78,8 @@ const STATUS_COLORS = {
  * when the output is piped and, without either of them, the stream has to be a
  * TTY. That is what keeps `tiny-* | grep` free of escape codes.
  *
- * @param {NodeJS.WriteStream|{ isTTY?: boolean }} [stream]
- * @returns {boolean}
+ * @param {NodeJS.WriteStream|{ isTTY?: boolean }} [stream] - Stream used by `supportsColor`.
+ * @returns {boolean} - `true` when the stream accepts ANSI colors.
  * @since — v1.30.7
  */
 export function supportsColor(stream = process.stdout) {
@@ -100,9 +100,9 @@ export function createStyle(enabled = supportsColor()) {
   /**
    * Wraps `value` in the requested codes.
    *
-   * @param {string|string[]} names
-   * @param {unknown} value
-   * @returns {string}
+   * @param {string|string[]} names - Names used by `paint`.
+   * @param {unknown} value - Text to colorize.
+   * @returns {string} - Text with terminal color applied when enabled.
    */
   const paint = (names, value) => {
     const text = String(value);

@@ -15,7 +15,7 @@ const ipv6Pattern = `((${hexGroup}:){7}${hexGroup}|(${hexGroup}:){1,7}:|(${hexGr
 
 /**
  * Generates a regular expression that matches a standard IPv6 address.
- * @returns {RegExp}
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.29.0
  */
 export function ipv6Regex() {
@@ -40,7 +40,7 @@ export function isValidIPv6(s, regex) {
 /**
  * Creates a global regular expression used to locate IPv6 addresses within a larger block of text.
  * It utilizes word boundaries to ensure that only complete IP addresses are matched.
- * @returns {RegExp}
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.29.0
  */
 export function findIPv6Regex() {

@@ -62,6 +62,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #targetWindow;
 
   /**
+   * Reads the target window.
    * @since — v1.25.3
    */
   get targetWindow() {
@@ -73,6 +74,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #targetIframeElement;
 
   /**
+   * Reads the target iframe element.
    * @since — v1.25.3
    */
   get targetIframeElement() {
@@ -84,6 +86,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #targetOrigin;
 
   /**
+   * Reads the target origin.
    * @since — v1.25.3
    */
   get targetOrigin() {
@@ -95,6 +98,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #selfType;
 
   /**
+   * Reads the self type.
    * @since — v1.25.3
    */
   get selfType() {
@@ -109,6 +113,7 @@ class TinyIframeEvents extends TypedEventEmitter {
   #ready = false;
 
   /**
+   * Reads the ready.
    * @since — v1.25.3
    */
   get ready() {
@@ -198,7 +203,7 @@ class TinyIframeEvents extends TypedEventEmitter {
 
   /**
    * Gets the internal secret iframe event name used for validation.
-   * @returns {string}
+   * @returns {string} - Current value of the secret event name.
    * @since — v1.20.0
    */
   get secretEventName() {
@@ -208,7 +213,7 @@ class TinyIframeEvents extends TypedEventEmitter {
 
   /**
    * Sets the internal secret iframe event name.
-   * @param {string} name
+   * @param {string} name - New value for the secret event name.
    * @throws {TypeError} If the value is not a string.
    * @since — v1.20.0
    */
@@ -221,7 +226,7 @@ class TinyIframeEvents extends TypedEventEmitter {
 
   /**
    * Gets the internal handshake event name used for establishing the MessageChannel.
-   * @returns {string}
+   * @returns {string} - Current value of the handshake event name.
    * @since — v1.25.3
    */
   get handshakeEventName() {
@@ -231,7 +236,7 @@ class TinyIframeEvents extends TypedEventEmitter {
 
   /**
    * Sets the internal handshake event name.
-   * @param {string} name
+   * @param {string} name - New value for the handshake event name.
    * @throws {TypeError} If the value is not a string.
    * @since — v1.25.3
    */
@@ -244,7 +249,7 @@ class TinyIframeEvents extends TypedEventEmitter {
 
   /**
    * Gets the internal ready event name used when the connection is fully established.
-   * @returns {string}
+   * @returns {string} - Current value of the ready event name.
    * @since — v1.25.3
    */
   get readyEventName() {
@@ -254,7 +259,7 @@ class TinyIframeEvents extends TypedEventEmitter {
 
   /**
    * Sets the internal ready event name.
-   * @param {string} name
+   * @param {string} name - New value for the ready event name.
    * @throws {TypeError} If the value is not a string.
    * @since — v1.25.3
    */

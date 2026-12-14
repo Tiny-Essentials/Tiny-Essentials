@@ -39,8 +39,8 @@ export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES, parseExtensions };
  *
  * Supports `**` (any depth), `*` (anything but a slash) and `?` (one char).
  *
- * @param {string} pattern
- * @returns {RegExp}
+ * @param {string} pattern - Pattern for `globToRegExp`.
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.30.3
  */
 export function globToRegExp(pattern) {
@@ -74,8 +74,8 @@ export function globToRegExp(pattern) {
 /**
  * `true` when the pattern contains a glob character.
  *
- * @param {string} value
- * @returns {boolean}
+ * @param {string} value - Value to test.
+ * @returns {boolean} - `true` when the pattern contains a glob character.
  * @since — v1.30.3
  */
 export function isGlob(value) {
@@ -94,7 +94,7 @@ export const walk = walkFiles;
  * Resolves the list of files to operate on.
  *
  * @param {string[]} targets Files, folders or globs. Defaults to the cwd.
- * @param {DiscoveryOptions} options
+ * @param {DiscoveryOptions} options - Configuration for `resolveFiles`.
  * @returns {string[]} Absolute paths, sorted.
  * @since — v1.30.3
  */
@@ -135,9 +135,9 @@ export function resolveFiles(targets, options) {
 /**
  * Formats a path relative to the cwd, for display.
  *
- * @param {string} cwd
- * @param {string} file
- * @returns {string}
+ * @param {string} cwd - Working directory for relative paths.
+ * @param {string} file - File path for `display`.
+ * @returns {string} - Text formatted for display.
  * @since — v1.30.3
  */
 export function display(cwd, file) {

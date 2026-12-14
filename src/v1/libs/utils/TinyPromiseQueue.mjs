@@ -29,7 +29,7 @@ class TinyPromiseQueue {
   /**
    * Returns whether the queue is currently processing a task.
    *
-   * @returns {boolean}
+   * @returns {boolean} - Whether the queue is currently processing a task.
    * @since — v1.5.0
    */
   isRunning() {
@@ -39,9 +39,9 @@ class TinyPromiseQueue {
   /**
    * Processes the a normal task.
    *
-   * @param {QueuedTask} data
+   * @param {QueuedTask} data - Data for `normalProcessQueue`.
    *
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `normalProcessQueue` completes.
    * @since — v1.6.0
    */
   async #normalProcessQueue(data) {
@@ -85,7 +85,7 @@ class TinyPromiseQueue {
   /**
    * Processes a group task.
    *
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `groupProcessQueue` completes.
    * @since — v1.6.0
    */
   async #groupProcessQueue() {
@@ -126,7 +126,7 @@ class TinyPromiseQueue {
    * Processes the next task in the queue if not already running.
    * Ensures tasks are executed in order, one at a time.
    *
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `processQueue` completes.
    * @since — v1.5.0
    */
   async #processQueue() {
@@ -188,7 +188,7 @@ class TinyPromiseQueue {
    * Inserts a point in the queue where subsequent tasks will be grouped and executed together in a Promise.all.
    * If the queue is currently empty, behaves like a regular promise.
    *
-   * @template {any} PromiseResult
+   * @template {any} PromiseResult - Promise result type.
    * @param {(...args: any[]) => Promise<PromiseResult>} task A function that returns a Promise.
    * @param {string} [id] Optional ID to identify the task in the queue.
    * @returns {Promise<PromiseResult>} A Promise that resolves or rejects with the result of the task once it's processed.
@@ -214,7 +214,7 @@ class TinyPromiseQueue {
    * If the task is canceled before execution, it will be rejected with the message:
    * "The function was canceled on TinyPromiseQueue."
    *
-   * @template {any} PromiseResult
+   * @template {any} PromiseResult - Promise result type.
    * @param {(...args: any[]) => Promise<PromiseResult>} task A function that returns a Promise to be executed sequentially.
    * @param {number} [delay] Optional delay (in ms) before the task is executed.
    * @param {string} [id] Optional ID to identify the task in the queue.

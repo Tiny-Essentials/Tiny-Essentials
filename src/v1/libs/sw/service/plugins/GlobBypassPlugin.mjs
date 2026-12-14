@@ -16,7 +16,7 @@ const { TinyPluginLayer } = TinyServiceWorkerEngine;
  * A plugin for TinyServiceWorkerEngine that bypasses the router validation for
  * every request whose pathname matches one of the provided glob patterns.
  *
- * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'GlobBypass', '1.0.0', [GlobBypassOptions]>}
+ * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'GlobBypass', '1.0.0', [GlobBypassOptions]>} - Type of the `GlobBypassPlugin` function.
  * @throws {TypeError} If the engine is invalid or if the provided options do not match the required schema.
  * @since — v1.29.0
  */

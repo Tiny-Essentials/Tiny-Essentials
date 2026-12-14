@@ -96,7 +96,7 @@ class TinyMapCache extends TypedEventEmitter {
   /**
    * A collection of all active `TinyMapCache` instances.
    * This collection is used to facilitate cascaded operations (like `purgeExpired`) across all existing cache instances.
-   * @type {Array<TinyMapCache<any>>}
+   * @type {Array<TinyMapCache<any>>} - Type of the `activeInstances` property.
    * @since — v1.29.0
    */
   static get activeInstances() {
@@ -126,7 +126,7 @@ class TinyMapCache extends TypedEventEmitter {
 
   /**
    * Gets the current Time-To-Live (TTL) in milliseconds.
-   * @returns {number}
+   * @returns {number} - Current value of the ttl.
    * @since — v1.29.0
    */
   get ttl() {
@@ -152,7 +152,7 @@ class TinyMapCache extends TypedEventEmitter {
 
   /**
    * Returns the number of items currently stored in the cache.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.29.0
    */
   get size() {
@@ -310,7 +310,7 @@ class TinyMapCache extends TypedEventEmitter {
    * Note: This method triggers a full purge of all expired items in the cache.
    * @param {ForEachCallback<T>} callbackFn - The function to execute for each entry.
    * @param {any} [thisArg] - The value to use as `this` when executing `callbackFn`.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If the callback is not a function.
    * @since — v1.29.0
    */
@@ -342,7 +342,7 @@ class TinyMapCache extends TypedEventEmitter {
   /**
    * Iterates through the current cache and removes all entries that have exceeded the TTL.
    * @param {boolean} [clearAll=true] - If true, triggers a purge on all other active cache instances.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   purgeExpired(clearAll = false) {
@@ -376,7 +376,7 @@ class TinyMapCache extends TypedEventEmitter {
 
   /**
    * Removes all items from the cache.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   clear() {

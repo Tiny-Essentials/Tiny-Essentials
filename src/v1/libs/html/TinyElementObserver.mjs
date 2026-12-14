@@ -60,7 +60,7 @@ class TinyElementObserver {
 
   /**
    * Get the observer settings.
-   * @returns {MutationObserverInit}
+   * @returns {MutationObserverInit} - Current value of the settings.
    * @since — v1.22.1
    */
   get settings() {
@@ -70,7 +70,7 @@ class TinyElementObserver {
 
   /**
    * Set the observer settings.
-   * @param {MutationObserverInit} settings
+   * @param {MutationObserverInit} settings - New value for the settings.
    * @since — v1.22.1
    */
   set settings(settings) {
@@ -88,7 +88,7 @@ class TinyElementObserver {
 
   /**
    * Get the current MutationObserver instance.
-   * @returns {MutationObserver|null}
+   * @returns {MutationObserver|null} - Current value of the observer or `null` if unavailable.
    * @since — v1.22.1
    */
   get observer() {
@@ -108,7 +108,7 @@ class TinyElementObserver {
 
   /**
    * Get the element detectors.
-   * @returns {Array<[string, ElementDetectorsFn]>}
+   * @returns {Array<[string, ElementDetectorsFn]>} - Current value of the detectors.
    * @since — v1.22.1
    */
   get detectors() {
@@ -118,7 +118,7 @@ class TinyElementObserver {
 
   /**
    * Set the element detectors.
-   * @param {Array<[string, ElementDetectorsFn]>} detectors
+   * @param {Array<[string, ElementDetectorsFn]>} detectors - New value for the detectors.
    * @since — v1.22.1
    */
   set detectors(detectors) {
@@ -138,7 +138,7 @@ class TinyElementObserver {
 
   /**
    * Returns true if a MutationObserver is currently active.
-   * @returns {boolean}
+   * @returns {boolean} - Whether a MutationObserver is currently active.
    * @since — v1.22.1
    */
   get isActive() {
@@ -216,8 +216,8 @@ class TinyElementObserver {
 
   /**
    * Add a detector to the end of the array.
-   * @param {string} name
-   * @param {ElementDetectorsFn} handler
+   * @param {string} name - Name for `add`.
+   * @param {ElementDetectorsFn} handler - Event handler to register.
    * @since — v1.22.1
    */
   add(name, handler) {
@@ -228,8 +228,8 @@ class TinyElementObserver {
 
   /**
    * Add a detector to the start of the array.
-   * @param {string} name
-   * @param {ElementDetectorsFn} handler
+   * @param {string} name - Name for `insertAtStart`.
+   * @param {ElementDetectorsFn} handler - Event handler to register.
    * @since — v1.22.1
    */
   insertAtStart(name, handler) {
@@ -240,9 +240,9 @@ class TinyElementObserver {
 
   /**
    * Insert a detector at a specific index.
-   * @param {number} index
-   * @param {string} name
-   * @param {ElementDetectorsFn} handler
+   * @param {number} index - Index for `insertAt`.
+   * @param {string} name - Name for `insertAt`.
+   * @param {ElementDetectorsFn} handler - Event handler to register.
    * @param {'before'|'after'} position - Position relative to the index
    * @since — v1.22.1
    */
@@ -257,7 +257,7 @@ class TinyElementObserver {
 
   /**
    * Remove a detector at a specific index.
-   * @param {number} index
+   * @param {number} index - Index for `removeAt`.
    * @since — v1.22.1
    */
   removeAt(index) {
@@ -285,8 +285,8 @@ class TinyElementObserver {
 
   /**
    * Check if a detector exists at a specific index.
-   * @param {number} index
-   * @returns {boolean}
+   * @param {number} index - Index for `isIndexUsed`.
+   * @returns {boolean} - Whether a detector exists at a specific index.
    * @since — v1.22.1
    */
   isIndexUsed(index) {
@@ -296,8 +296,8 @@ class TinyElementObserver {
 
   /**
    * Check if a handler function already exists in the array.
-   * @param {ElementDetectorsFn} handler
-   * @returns {boolean}
+   * @param {ElementDetectorsFn} handler - Event handler to register.
+   * @returns {boolean} - Whether a handler function already exists in the array.
    * @since — v1.22.1
    */
   hasHandler(handler) {
@@ -308,8 +308,8 @@ class TinyElementObserver {
 
   /**
    * Internal validation for detector entries.
-   * @param {string} name
-   * @param {ElementDetectorsFn} handler
+   * @param {string} name - Name for `validateDetector`.
+   * @param {ElementDetectorsFn} handler - Event handler to register.
    * @since — v1.22.1
    */
   #validateDetector(name, handler) {

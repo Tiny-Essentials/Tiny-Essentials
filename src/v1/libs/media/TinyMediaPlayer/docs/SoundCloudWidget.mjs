@@ -180,6 +180,7 @@ class SoundCloudWidget {
   // --- Getters and Setters with Validation ---
 
   /**
+   * Reads the volume.
    * @returns {number} The current volume level.
    * @since — v1.28.6
    */
@@ -338,6 +339,7 @@ class SoundCloudWidget {
   // --- Getters (Async/Callback-based) ---
 
   /**
+   * Returns the volume.
    * @param {(volume: number) => void} callback - Receives the volume.
    * @since — v1.28.6
    */
@@ -346,6 +348,7 @@ class SoundCloudWidget {
   }
 
   /**
+   * Returns the duration.
    * @param {(volume: number) => void} callback - Receives the duration.
    * @since — v1.28.6
    */
@@ -354,6 +357,7 @@ class SoundCloudWidget {
   }
 
   /**
+   * Returns the position.
    * @param {(position: number) => void} callback - Receives the current position.
    * @since — v1.28.6
    */
@@ -362,6 +366,7 @@ class SoundCloudWidget {
   }
 
   /**
+   * Returns the sounds.
    * @param {(soundsData: Partial<SoundObject>[]) => void} callback - Receives the list of sounds.
    * @since — v1.28.6
    */
@@ -370,6 +375,7 @@ class SoundCloudWidget {
   }
 
   /**
+   * Returns the current sound.
    * @param {(soundData: Partial<SoundObject>) => void} callback - Receives the current sound object.
    * @since — v1.28.6
    */
@@ -378,6 +384,7 @@ class SoundCloudWidget {
   }
 
   /**
+   * Returns the current sound index.
    * @param {(index: number) => void} callback - Receives the current sound index.
    * @since — v1.28.6
    */
@@ -386,6 +393,7 @@ class SoundCloudWidget {
   }
 
   /**
+   * Checks whether the entry is a paused.
    * @param {(paused: boolean) => void} callback - Receives the paused status.
    * @since — v1.28.6
    */
@@ -397,8 +405,8 @@ class SoundCloudWidget {
 
   /**
    * Triggers an event and notifies listeners.
-   * @param {string} eventName
-   * @param {any} data
+   * @param {string} eventName - Event name used by `_triggerEvent`.
+   * @param {any} data - Data for `_triggerEvent`.
    * @private
    * @since — v1.28.6
    */

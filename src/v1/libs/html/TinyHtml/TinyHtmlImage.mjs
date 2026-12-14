@@ -115,7 +115,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   // --- Attributes ---
 
   /**
-   * @param {string} value
+   * Updates the element’s `src` property.
+   * @param {string} value - New value for the element’s `src` property.
    * @since — v1.24.1
    */
   set src(value) {
@@ -124,7 +125,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `src` attribute.
+   * @returns {string|null} - Current value of the `src` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get src() {
@@ -132,7 +134,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `alt` property.
+   * @param {string} value - New value for the element’s `alt` property.
    * @since — v1.24.1
    */
   set alt(value) {
@@ -141,7 +144,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `alt` attribute.
+   * @returns {string|null} - Current value of the `alt` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get alt() {
@@ -149,7 +153,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'anonymous'|'use-credentials'} value
+   * Updates the element’s `crossorigin` property.
+   * @param {'anonymous'|'use-credentials'} value - New value for the element’s `crossorigin` property.
    * @since — v1.24.1
    */
   set crossorigin(value) {
@@ -159,7 +164,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `crossorigin` attribute.
+   * @returns {string|null} - Current value of the `crossorigin` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get crossorigin() {
@@ -167,7 +173,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'sync'|'async'|'auto'} value
+   * Updates the element’s `decoding` property.
+   * @param {'sync'|'async'|'auto'} value - New value for the element’s `decoding` property.
    * @since — v1.24.1
    */
   set decoding(value) {
@@ -177,7 +184,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `decoding` attribute.
+   * @returns {string|null} - Current value of the `decoding` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get decoding() {
@@ -185,7 +193,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `elementtiming` property.
+   * @param {string} value - New value for the element’s `elementtiming` property.
    * @since — v1.24.1
    */
   set elementtiming(value) {
@@ -195,7 +204,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `elementtiming` attribute.
+   * @returns {string|null} - Current value of the `elementtiming` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get elementtiming() {
@@ -203,7 +213,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'high'|'low'|'auto'} value
+   * Updates the element’s `fetchpriority` property.
+   * @param {'high'|'low'|'auto'} value - New value for the element’s `fetchpriority` property.
    * @since — v1.24.1
    */
   set fetchpriority(value) {
@@ -213,7 +224,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `fetchpriority` attribute.
+   * @returns {string|null} - Current value of the `fetchpriority` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get fetchpriority() {
@@ -221,7 +233,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} value
+   * Updates the element’s `ismap` property.
+   * @param {boolean} value - New value for the element’s `ismap` property.
    * @since — v1.24.1
    */
   set ismap(value) {
@@ -231,7 +244,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `ismap` flag.
+   * @returns {boolean} - Current value of the `ismap` flag.
    * @since — v1.24.1
    */
   get ismap() {
@@ -239,7 +253,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'eager'|'lazy'} value
+   * Updates the element’s `loading` property.
+   * @param {'eager'|'lazy'} value - New value for the element’s `loading` property.
    * @since — v1.24.1
    */
   set loading(value) {
@@ -249,7 +264,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `loading` attribute.
+   * @returns {string|null} - Current value of the `loading` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get loading() {
@@ -257,7 +273,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `referrerpolicy` property.
+   * @param {string} value - New value for the element’s `referrerpolicy` property.
    * @since — v1.24.1
    */
   set referrerpolicy(value) {
@@ -267,7 +284,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `referrerpolicy` attribute.
+   * @returns {string|null} - Current value of the `referrerpolicy` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get referrerpolicy() {
@@ -275,7 +293,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `sizes` property.
+   * @param {string} value - New value for the element’s `sizes` property.
    * @since — v1.24.1
    */
   set sizes(value) {
@@ -284,7 +303,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `sizes` attribute.
+   * @returns {string|null} - Current value of the `sizes` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get sizes() {
@@ -292,7 +312,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `srcset` property.
+   * @param {string} value - New value for the element’s `srcset` property.
    * @since — v1.24.1
    */
   set srcset(value) {
@@ -301,7 +322,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `srcset` attribute.
+   * @returns {string|null} - Current value of the `srcset` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get srcset() {
@@ -309,7 +331,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `usemap` property.
+   * @param {string} value - New value for the element’s `usemap` property.
    * @since — v1.24.1
    */
   set usemap(value) {
@@ -318,7 +341,8 @@ class TinyHtmlImage extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `usemap` attribute.
+   * @returns {string|null} - Current value of the `usemap` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get usemap() {

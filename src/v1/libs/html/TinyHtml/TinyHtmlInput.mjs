@@ -53,7 +53,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} type
+   * Updates the element’s `type` property.
+   * @param {string} type - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(type) {
@@ -63,7 +64,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {
@@ -71,7 +73,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} placeholder
+   * Updates the element’s `placeholder` property.
+   * @param {string} placeholder - New value for the element’s `placeholder` property.
    * @since — v1.24.1
    */
   set placeholder(placeholder) {
@@ -81,7 +84,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `placeholder` attribute.
+   * @returns {string|null} - Current value of the `placeholder` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get placeholder() {
@@ -89,7 +93,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -98,7 +103,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -106,7 +112,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} disabled
+   * Updates the element’s `disabled` property.
+   * @param {boolean} disabled - New value for the element’s `disabled` property.
    * @since — v1.24.1
    */
   set disabled(disabled) {
@@ -117,7 +124,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `disabled` flag.
+   * @returns {boolean} - Current value of the `disabled` flag.
    * @since — v1.24.1
    */
   get disabled() {
@@ -125,7 +133,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} readonly
+   * Updates the element’s `readonly` property.
+   * @param {boolean} readonly - New value for the element’s `readonly` property.
    * @since — v1.24.1
    */
   set readonly(readonly) {
@@ -136,7 +145,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `readonly` flag.
+   * @returns {boolean} - Current value of the `readonly` flag.
    * @since — v1.24.1
    */
   get readonly() {
@@ -144,7 +154,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {boolean} required
+   * Updates the element’s `required` property.
+   * @param {boolean} required - New value for the element’s `required` property.
    * @since — v1.24.1
    */
   set required(required) {
@@ -155,7 +166,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `required` flag.
+   * @returns {boolean} - Current value of the `required` flag.
    * @since — v1.24.1
    */
   get required() {
@@ -163,7 +175,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} form
+   * Updates the element’s `form` property.
+   * @param {string} form - New value for the element’s `form` property.
    * @since — v1.24.1
    */
   set form(form) {
@@ -172,7 +185,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `form` attribute.
+   * @returns {string|null} - Current value of the `form` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get form() {
@@ -180,7 +194,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {number} size
+   * Updates the element’s `sizeEl` property.
+   * @param {number} size - New value for the element’s `sizeEl` property.
    * @since — v1.24.1
    */
   set sizeEl(size) {
@@ -190,7 +205,8 @@ class TinyHtmlInput extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `size` attribute.
+   * @returns {number|null} - Current value of the `size` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get sizeEl() {

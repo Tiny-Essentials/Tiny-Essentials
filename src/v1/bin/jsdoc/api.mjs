@@ -60,7 +60,8 @@ import {
 
 export class JsdocManager {
   /**
-   * @param {JsdocManagerOptions} [options]
+   * Creates a new `JsdocManager` instance.
+   * @param {JsdocManagerOptions} [options] - Configuration for `JsdocManager`.
    */
   constructor(options = {}) {
     /** @type {string} */
@@ -77,7 +78,7 @@ export class JsdocManager {
    * Loads every file that matches `targets`.
    *
    * @param {string|string[]} [targets] Files, folders or globs. Default: the cwd.
-   * @returns {Promise<JsdocManager>}
+   * @returns {Promise<JsdocManager>} - A promise resolving to the initialized documentation manager.
    * @since — v1.30.3
    */
   async load(targets = []) {
@@ -97,7 +98,7 @@ export class JsdocManager {
    * Reloads a single file from the disk.
    *
    * @param {string} file Absolute path.
-   * @returns {JsdocManager}
+   * @returns {JsdocManager} - Manager with refreshed source data.
    * @since — v1.30.3
    */
   reload(file) {
@@ -120,8 +121,8 @@ export class JsdocManager {
   /**
    * Returns the blocks that match `query`.
    *
-   * @param {Query} [query]
-   * @returns {Array<{ file: ParsedFile, block: JsdocBlock }>}
+   * @param {Query} [query] - Selection criteria for matching declarations.
+   * @returns {Array<{ file: ParsedFile, block: JsdocBlock }>} - The blocks that match `query`.
    * @since — v1.30.3
    */
   query(query = {}) {
@@ -131,10 +132,10 @@ export class JsdocManager {
   /**
    * `true` when `block` matches `query`.
    *
-   * @param {JsdocBlock} block
-   * @param {Query} query
-   * @param {{ file?: string }} [context]
-   * @returns {boolean}
+   * @param {JsdocBlock} block - JSDoc block to process.
+   * @param {Query} query - Selection criteria for matching declarations.
+   * @param {{ file?: string }} [context] - Context for `matches`.
+   * @returns {boolean} - `true` when `block` matches `query`.
    * @since — v1.30.3
    */
   matches(block, query, context) {
@@ -144,8 +145,8 @@ export class JsdocManager {
   /**
    * Counts how many times each tag is used.
    *
-   * @param {Query} [query]
-   * @returns {Array<{ tag: string, count: number }>}
+   * @param {Query} [query] - Selection criteria for matching declarations.
+   * @returns {Array<{ tag: string, count: number }>} - Occurrence count for each tag.
    * @since — v1.30.3
    */
   tags(query = {}) {
@@ -166,8 +167,8 @@ export class JsdocManager {
   /**
    * Reports the declarations that have no JSDoc block.
    *
-   * @param {{ members?: boolean }} [options]
-   * @returns {{ summary: ReturnType<typeof summarize>, missing: Array<object> }}
+   * @param {{ members?: boolean }} [options] - Configuration for `coverage`.
+   * @returns {{ summary: ReturnType<typeof summarize>, missing: Array<object> }} - Documentation counts and missing declarations.
    * @since — v1.30.3
    */
   coverage(options = {}) {
@@ -190,7 +191,7 @@ export class JsdocManager {
   /**
    * Reports the `@template` parameters that no type of the block uses.
    *
-   * @returns {Array<{ file: string, line: number, name: string }>}
+   * @returns {Array<{ file: string, line: number, name: string }>} - Template declaration names and source locations.
    * @since — v1.30.3
    */
   templates() {
@@ -230,9 +231,9 @@ export class JsdocManager {
   /**
    * Applies a list of tag operations to every block that matches `query`.
    *
-   * @param {Query} query
-   * @param {import('./writer.mjs').TagOperation[]} operations
-   * @param {import('./writer.mjs').EditOptions} [options]
+   * @param {Query} query - Selection criteria for matching declarations.
+   * @param {import('./writer.mjs').TagOperation[]} operations - Operations used by `edit`.
+   * @param {import('./writer.mjs').EditOptions} [options] - Configuration for `edit`.
    * @returns {number} Number of blocks changed.
    * @since — v1.30.3
    */
@@ -254,7 +255,7 @@ export class JsdocManager {
   /**
    * Removes every block that matches `query`.
    *
-   * @param {Query} query
+   * @param {Query} query - Selection criteria for matching declarations.
    * @returns {number} Number of blocks removed.
    * @since — v1.30.3
    */
@@ -275,11 +276,11 @@ export class JsdocManager {
   /**
    * Adds a block above `line` (1-based).
    *
-   * @param {Object} options
+   * @param {Object} options - Configuration for `add`.
    * @param {string} options.file Absolute path.
    * @param {number} options.line 1-based line of the declaration.
-   * @param {string} [options.description]
-   * @param {import('./parser.mjs').JsdocTag[]} [options.tags]
+   * @param {string} [options.description] - Description used by `add`.
+   * @param {import('./parser.mjs').JsdocTag[]} [options.tags] - Tags used by `add`.
    * @returns {boolean} `true` when the block was added.
    * @since — v1.30.3
    */
@@ -315,7 +316,7 @@ export class JsdocManager {
   /**
    * Returns the files whose source changed since `load()`.
    *
-   * @returns {string[]}
+   * @returns {string[]} - The files whose source changed since `load()`.
    * @since — v1.30.3
    */
   changed() {
@@ -327,7 +328,7 @@ export class JsdocManager {
   /**
    * Writes the changed files.
    *
-   * @param {{ dryRun?: boolean }} [options]
+   * @param {{ dryRun?: boolean }} [options] - Configuration for `save`.
    * @returns {Promise<string[]>} The files that were written.
    * @since — v1.30.3
    */
@@ -349,8 +350,8 @@ export class JsdocManager {
   /**
    * Returns the current source of a file.
    *
-   * @param {string} file
-   * @returns {string|undefined}
+   * @param {string} file - File path for `source`.
+   * @returns {string|undefined} - The current source of a file.
    * @since — v1.30.3
    */
   source(file) {
@@ -358,9 +359,10 @@ export class JsdocManager {
   }
 
   /**
-   * @param {string} file
-   * @param {Array<{ start: number, end: number, text: string }>} edits
-   * @param {{ remove?: boolean }} [options]
+   * Applies the selected documentation changes to a file.
+   * @param {string} file - File path for `applyEdits`.
+   * @param {Array<{ start: number, end: number, text: string }>} edits - Edits used by `applyEdits`.
+   * @param {{ remove?: boolean }} [options] - Configuration for `applyEdits`.
    * @since — v1.30.3
    */
   #applyEdits(file, edits, options = {}) {
@@ -383,8 +385,9 @@ export class JsdocManager {
   }
 
   /**
-   * @param {string} file
-   * @param {string} source
+   * Updates the source.
+   * @param {string} file - File path for `setSource`.
+   * @param {string} source - Source text to inspect.
    * @since — v1.30.3
    */
   #setSource(file, source) {
@@ -395,9 +398,9 @@ export class JsdocManager {
 /**
  * Parses a source string without touching the file system.
  *
- * @param {string} source
- * @param {string} [file]
- * @returns {ParsedFile}
+ * @param {string} source - Source text to inspect.
+ * @param {string} [file] - File path for `parseSource`.
+ * @returns {ParsedFile} - Parsed representation of the source.
  * @since — v1.30.3
  */
 export function parseSource(source, file = '<source>') {
@@ -407,9 +410,9 @@ export function parseSource(source, file = '<source>') {
 /**
  * Creates a manager, loads the targets and returns it.
  *
- * @param {string|string[]} [targets]
- * @param {JsdocManagerOptions} [options]
- * @returns {Promise<JsdocManager>}
+ * @param {string|string[]} [targets] - Targets used by `load`.
+ * @param {JsdocManagerOptions} [options] - Configuration for `load`.
+ * @returns {Promise<JsdocManager>} - A manager with the requested targets loaded.
  * @since — v1.30.3
  */
 export async function load(targets = [], options = {}) {

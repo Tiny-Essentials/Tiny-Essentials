@@ -34,9 +34,9 @@ export const DEFAULT_TIMEOUT = 120_000;
  * what makes `--validate 'tsc --noEmit'` (validate the project) and
  * `--validate 'eslint {file}'` (validate one file) both work without a flag.
  *
- * @param {string} template
+ * @param {string} template - Template used by `expandCommand`.
  * @param {string} file Absolute path of the file that was written.
- * @returns {string}
+ * @returns {string} - Command with template placeholders expanded.
  * @since — v1.30.8
  */
 export function expandCommand(template, file) {
@@ -52,8 +52,8 @@ export function expandCommand(template, file) {
  *
  * @param {string} template Command template, with `{file}` / `{dir}`.
  * @param {string} file Absolute path of the file that was written.
- * @param {{ cwd?: string, timeout?: number }} [options]
- * @returns {{ ok: boolean, command: string, status: number | null, stdout: string, stderr: string, timedOut: boolean }}
+ * @param {{ cwd?: string, timeout?: number }} [options] - Configuration for `runValidator`.
+ * @returns {{ ok: boolean, command: string, status: number | null, stdout: string, stderr: string, timedOut: boolean }} - Validation outcome.
  * @since — v1.30.8
  */
 export function runValidator(template, file, options = {}) {
@@ -86,8 +86,8 @@ export function runValidator(template, file, options = {}) {
  * The validator owns the format of its own report, so the output is printed as
  * is, indented, instead of being parsed and reformatted.
  *
- * @param {{ command: string, stdout: string, stderr: string, timedOut: boolean, status: number | null }} result
- * @returns {string}
+ * @param {{ command: string, stdout: string, stderr: string, timedOut: boolean, status: number | null }} result - Result for `formatFailure`.
+ * @returns {string} - Formatted failure diagnostic.
  * @since — v1.30.8
  */
 export function formatFailure(result) {

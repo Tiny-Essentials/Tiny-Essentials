@@ -44,8 +44,8 @@ const FUZZ = 200;
 /**
  * Parses a unified diff into hunks, ignoring the file headers.
  *
- * @param {string} diff
- * @returns {Hunk[]}
+ * @param {string} diff - Diff used by `parsePatch`.
+ * @returns {Hunk[]} - Parsed patch structure.
  * @since — v1.30.8
  */
 export function parsePatch(diff) {
@@ -139,8 +139,8 @@ export function parsePatch(diff) {
 /**
  * The body of a hunk, without the `\ No newline` marker.
  *
- * @param {Hunk} hunk
- * @returns {{ type: ' '|'+'|'-', text: string }[]}
+ * @param {Hunk} hunk - Hunk used by `body`.
+ * @returns {{ type: ' '|'+'|'-', text: string }[]} - Hunk lines with their change markers.
  */
 function body(hunk) {
   return hunk.lines
@@ -151,10 +151,10 @@ function body(hunk) {
 /**
  * `true` when the hunk matches `lines` at `offset`.
  *
- * @param {string[]} lines
- * @param {{ type: string, text: string }[]} expected
- * @param {number} offset
- * @returns {boolean}
+ * @param {string[]} lines - Lines of source text.
+ * @param {{ type: string, text: string }[]} expected - Expected used by `matchesAt`.
+ * @param {number} offset - Starting offset in the input.
+ * @returns {boolean} - `true` when the hunk matches `lines` at `offset`.
  */
 function matchesAt(lines, expected, offset) {
   let cursor = offset;
@@ -171,10 +171,10 @@ function matchesAt(lines, expected, offset) {
 /**
  * Applies a unified diff to `source`.
  *
- * @param {string} source
- * @param {string} diff
- * @param {{ fuzz?: number }} [options]
- * @returns {{ source: string, applied: number }}
+ * @param {string} source - Source text to inspect.
+ * @param {string} diff - Diff used by `applyPatch`.
+ * @param {{ fuzz?: number }} [options] - Configuration for `applyPatch`.
+ * @returns {{ source: string, applied: number }} - Patched content and patch status.
  * @since — v1.30.8
  */
 export function applyPatch(source, diff, options = {}) {

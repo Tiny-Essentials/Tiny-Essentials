@@ -49,7 +49,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -59,7 +60,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `value` attribute.
+   * @returns {string|null} - Current value of the `value` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
@@ -67,7 +69,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} name
+   * Updates the element’s `name` property.
+   * @param {string} name - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(name) {
@@ -77,7 +80,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
@@ -85,7 +89,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -95,7 +100,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -103,7 +109,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} dirname
+   * Updates the element’s `dirname` property.
+   * @param {string} dirname - New value for the element’s `dirname` property.
    * @since — v1.24.1
    */
   set dirname(dirname) {
@@ -113,7 +120,8 @@ class TinyHtmlHiddenInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `dirname` attribute.
+   * @returns {string|null} - Current value of the `dirname` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get dirname() {

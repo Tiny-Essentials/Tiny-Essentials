@@ -117,7 +117,7 @@ class TinyArrayComparator {
 
   /**
    * Gets the current identity key.
-   * @returns {string|null}
+   * @returns {string|null} - Current value of the id key or `null` if unavailable.
    * @since — v1.29.0
    */
   get idKey() {
@@ -138,7 +138,7 @@ class TinyArrayComparator {
 
   /**
    * Gets whether deep comparison is enabled.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the deep comparison.
    * @since — v1.29.0
    */
   get deepComparison() {

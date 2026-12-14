@@ -62,6 +62,7 @@ import { requestNotificationPermission } from './utils.mjs';
 class TinyPushManager {
   static #PUSH_TYPE = PUSH_TYPE;
   /**
+   * Reads the push type.
    * @since — v1.29.0
    */
   static get PUSH_TYPE() {
@@ -89,6 +90,7 @@ class TinyPushManager {
   }
 
   /**
+   * Reads the permission.
    * @returns {NotificationPermission} The current permission.
    * @since — v1.29.0
    */
@@ -192,6 +194,7 @@ class TinyPushManager {
   }
 
   /**
+   * Reads the state.
    * @returns {TinyPushState} A frozen snapshot of the current state.
    * @since — v1.29.0
    */

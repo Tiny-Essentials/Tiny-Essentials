@@ -136,9 +136,9 @@ export function readJsonBlob(file) {
 
 /**
  * Saves a JSON object as a downloadable file.
- * @param {string} filename
- * @param {any} data
- * @param {number} [spaces=2]
+ * @param {string} filename - Name of the file.
+ * @param {any} data - Data for `saveJsonFile`.
+ * @param {number} [spaces=2] - Spaces used by `saveJsonFile`.
  * @throws {TypeError} - If arguments do not match expected types.
  * @since — v1.12.0
  */
@@ -383,11 +383,11 @@ export async function fetchText(url, allowedMimeTypes, options, onProgress) {
  * Loads an image asynchronously, capturing critical lifecycle events.
  * It normalizes errors and success states into a consistent result structure.
  *
- * @param {Object} options
- * @param {string} options.url
- * @param {string} [options.crossOrigin="anonymous"]
- * @param {(event: Event, startTime: number) => void} [options.onLoading]
- * @returns {Promise<ImageLoadResult>}
+ * @param {Object} options - Configuration for `loadImage`.
+ * @param {string} options.url - URL of the requested resource.
+ * @param {string} [options.crossOrigin="anonymous"] - Cross origin used by `loadImage`.
+ * @param {(event: Event, startTime: number) => void} [options.onLoading] - On loading used by `loadImage`.
+ * @returns {Promise<ImageLoadResult>} - Loaded image.
  * @since — v1.25.0
  */
 export async function loadImage(options) {
@@ -425,9 +425,9 @@ export async function loadImage(options) {
 
     /**
      * Centralized handler to generate the result object.
-     * @param {Event} event
-     * @param {ImageLoadStatus} status
-     * @param {boolean} isSuccess
+     * @param {Event} event - Event for `handleResult`.
+     * @param {ImageLoadStatus} status - Status used by `handleResult`.
+     * @param {boolean} isSuccess - Whether to enable `isSuccess`.
      */
     const handleResult = (event, status, isSuccess) => {
       const endTime = performance.now();
@@ -473,7 +473,7 @@ export async function loadImage(options) {
  * based on the page's visibility or focus state, and optionally
  * triggers callbacks on visibility changes.
  *
- * @param {Object} [settings={}]
+ * @param {Object} [settings={}] - Configuration for `installWindowHiddenScript`.
  * @param {Element} [settings.element=document.body] - The element to receive visibility classes.
  * @param {string} [settings.hiddenClass='windowHidden'] - CSS class applied when the page is hidden.
  * @param {string} [settings.visibleClass='windowVisible'] - CSS class applied when the page is visible.
@@ -531,7 +531,10 @@ export function installWindowHiddenScript(settings = {}) {
     }
   }
 
-  /** @type {(this: any, evt: Event) => void} */
+  /**
+   * Removes the temporary class when the event fires.
+   * @type {(this: any, evt: Event) => void} - Type of the `handler` function.
+   */
   const handler = function (evt) {
     removeClass();
 
@@ -564,7 +567,10 @@ export function installWindowHiddenScript(settings = {}) {
     oldType = type;
   };
 
-  /** @type {() => void} */
+  /**
+   * Detaches the installed event listeners.
+   * @type {() => void} - Type of the `uninstall` function.
+   */
   let uninstall = () => {};
 
   if (hiddenProp) {

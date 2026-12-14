@@ -56,7 +56,8 @@ class TinyHtmlFileInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {boolean} multiple
+   * Updates the element’s `multiple` property.
+   * @param {boolean} multiple - New value for the element’s `multiple` property.
    * @since — v1.24.1
    */
   set multiple(multiple) {
@@ -67,7 +68,8 @@ class TinyHtmlFileInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `multiple` flag.
+   * @returns {boolean} - Current value of the `multiple` flag.
    * @since — v1.24.1
    */
   get multiple() {
@@ -75,7 +77,8 @@ class TinyHtmlFileInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} accept
+   * Updates the element’s `accept` property.
+   * @param {string} accept - New value for the element’s `accept` property.
    * @since — v1.24.1
    */
   set accept(accept) {
@@ -85,7 +88,8 @@ class TinyHtmlFileInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `accept` attribute.
+   * @returns {string|null} - Current value of the `accept` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get accept() {
@@ -93,7 +97,8 @@ class TinyHtmlFileInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string|boolean} capture
+   * Updates the element’s `capture` property.
+   * @param {string|boolean} capture - New value for the element’s `capture` property.
    * @since — v1.24.1
    */
   set capture(capture) {
@@ -103,7 +108,8 @@ class TinyHtmlFileInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|boolean|null}
+   * Reads the `capture` attribute.
+   * @returns {string|boolean|null} - Current value of the `capture` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get capture() {
@@ -116,7 +122,7 @@ class TinyHtmlFileInput extends TinyHtmlInput {
 
   /**
    * Gets the list of selected files.
-   * @returns {FileList|null}
+   * @returns {FileList|null} - Current value of the element’s `files` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get files() {

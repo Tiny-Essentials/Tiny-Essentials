@@ -50,7 +50,8 @@ class TinyCookieConsent {
   };
 
   /**
-   * @type {Record<string, boolean>}
+   * Reads the preferences.
+   * @type {Record<string, boolean>} - Type of the `preferences` property.
    * @since — v1.21.0
    */
   get preferences() {
@@ -59,7 +60,8 @@ class TinyCookieConsent {
   }
 
   /**
-   * @type {Config}
+   * Reads the config.
+   * @type {Config} - Type of the `config` property.
    * @since — v1.21.0
    */
   get config() {
@@ -67,7 +69,8 @@ class TinyCookieConsent {
   }
 
   /**
-   * @param {Config} value
+   * Updates the config.
+   * @param {Config} value - New value for the config.
    * @since — v1.21.0
    */
   set config(value) {
@@ -76,7 +79,8 @@ class TinyCookieConsent {
   }
 
   /**
-   * @param {Config} config
+   * Creates a new `TinyCookieConsent` instance.
+   * @param {Config} config - Config used by `TinyCookieConsent`.
    */
   constructor(config) {
     if (!config || typeof config !== 'object') throw new TypeError('Config must be an object.');
@@ -88,7 +92,7 @@ class TinyCookieConsent {
 
   /**
    * Validates config object against jsDoc typedefs
-   * @param {Partial<Config>} config
+   * @param {Partial<Config>} config - Config used by `validateConfig`.
    * @since — v1.21.0
    */
   validateConfig(config) {
@@ -135,8 +139,8 @@ class TinyCookieConsent {
 
   /**
    * Validates a single category object
-   * @param {Category} cat
-   * @param {number} index
+   * @param {Category} cat - Cat used by `validateCategory`.
+   * @param {number} index - Index for `validateCategory`.
    * @since — v1.21.0
    */
   validateCategory(cat, index) {
@@ -152,7 +156,7 @@ class TinyCookieConsent {
 
   /**
    * Loads saved preferences from localStorage
-   * @returns {Record<string, boolean>|null}
+   * @returns {Record<string, boolean>|null} - Stored preference flags or `null` if absent.
    * @since — v1.21.0
    */
   loadPreferences() {
@@ -162,7 +166,7 @@ class TinyCookieConsent {
 
   /**
    * Smoothly removes an element with fade-out/slide-out animation
-   * @param {HTMLElement} el
+   * @param {HTMLElement} el - Target DOM element.
    * @since — v1.21.0
    */
   removeWithAnimation(el) {
@@ -175,7 +179,7 @@ class TinyCookieConsent {
   /**
    * Saves preferences to localStorage
    *
-   * @param {Record<string, boolean>} prefs
+   * @param {Record<string, boolean>} prefs - Prefs used by `savePreferences`.
    * @since — v1.21.0
    */
   savePreferences(prefs) {
@@ -233,7 +237,7 @@ class TinyCookieConsent {
   /**
    * Shows settings modal for fine-grained control
    *
-   * @param {HTMLElement} bar
+   * @param {HTMLElement} bar - Bar used by `showSettingsModal`.
    * @since — v1.21.0
    */
   showSettingsModal(bar) {
@@ -281,8 +285,8 @@ class TinyCookieConsent {
 
   /**
    * Checks if a category is allowed
-   * @param {string} category
-   * @returns {boolean}
+   * @param {string} category - Category used by `isAllowed`.
+   * @returns {boolean} - Whether a category is allowed.
    * @since — v1.21.0
    */
   isAllowed(category) {

@@ -10,8 +10,8 @@ import { dirExists, ensureDirectory, fileExists, getLatestBackupPath } from './n
 /**
  * Reads and parses a JSON file.
  * Throws an error if the file content is not valid JSON.
- * @param {string} filePath
- * @returns {Promise<any>}
+ * @param {string} filePath - Path to the target file.
+ * @returns {Promise<any>} - And parses a JSON file.
  * @since — v1.12.2
  */
 export async function readJsonFileAsync(filePath) {
@@ -23,10 +23,10 @@ export async function readJsonFileAsync(filePath) {
 /**
  * Saves an object as JSON to a file.
  * Automatically creates the directory if it does not exist.
- * @param {string} filePath
- * @param {any} data
- * @param {number} [spaces=2]
- * @returns {Promise<void>}
+ * @param {string} filePath - Path to the target file.
+ * @param {any} data - Data for `writeJsonFileAsync`.
+ * @param {number} [spaces=2] - Spaces used by `writeJsonFileAsync`.
+ * @returns {Promise<void>} - A promise that settles when `writeJsonFileAsync` completes.
  * @since — v1.12.2
  */
 export function writeJsonFileAsync(filePath, data, spaces = 2) {
@@ -40,7 +40,7 @@ export function writeJsonFileAsync(filePath, data, spaces = 2) {
 
 /**
  * Clears all contents inside a directory but keeps the directory.
- * @param {string} dirPath
+ * @param {string} dirPath - Path to the target directory.
  * @since — v1.12.2
  */
 export async function clearDirectoryAsync(dirPath) {
@@ -82,8 +82,8 @@ export async function clearDirectoryAsync(dirPath) {
 
 /**
  * Checks whether a directory is empty.
- * @param {string} dirPath
- * @returns {Promise<boolean>}
+ * @param {string} dirPath - Path to the target directory.
+ * @returns {Promise<boolean>} - Whether the directory contains no entries.
  * @since — v1.12.2
  */
 export async function isDirEmptyAsync(dirPath) {
@@ -97,10 +97,10 @@ export async function isDirEmptyAsync(dirPath) {
 
 /**
  * Copies a file to a destination.
- * @param {string} src
- * @param {string} dest
- * @param {number} [mode]
- * @returns {Promise<void>}
+ * @param {string} src - Source path.
+ * @param {string} dest - Destination path.
+ * @param {number} [mode] - Mode used by `ensureCopyFileAsync`.
+ * @returns {Promise<void>} - A promise that settles when `ensureCopyFileAsync` completes.
  * @since — v1.12.2
  */
 export function ensureCopyFileAsync(src, dest, mode) {
@@ -110,8 +110,8 @@ export function ensureCopyFileAsync(src, dest, mode) {
 
 /**
  * Deletes a file (If the file exists).
- * @param {string} filePath
- * @returns {Promise<boolean>}
+ * @param {string} filePath - Path to the target file.
+ * @returns {Promise<boolean>} - Whether the file was deleted.
  * @since — v1.12.2
  */
 export async function tryDeleteFileAsync(filePath) {
@@ -128,10 +128,10 @@ export async function tryDeleteFileAsync(filePath) {
 
 /**
  * Writes text to a file (Ensures that the directory exists, creating it recursively if needed).
- * @param {string} filePath
- * @param {string} content
- * @param {import('fs').WriteFileOptions} [ops='utf-8']
- * @returns {Promise<void>}
+ * @param {string} filePath - Path to the target file.
+ * @param {string} content - Content used by `writeTextFileAsync`.
+ * @param {import('fs').WriteFileOptions} [ops='utf-8'] - File access options or encoding.
+ * @returns {Promise<void>} - A promise that settles when `writeTextFileAsync` completes.
  * @since — v1.12.2
  */
 export function writeTextFileAsync(filePath, content, ops = 'utf-8') {
@@ -146,9 +146,9 @@ export function writeTextFileAsync(filePath, content, ops = 'utf-8') {
 
 /**
  * Lists all files and dirs in a directory (optionally recursive).
- * @param {string} dirPath
- * @param {boolean} [recursive=false]
- * @returns {Promise<{ files: string[]; dirs: string[] }>}
+ * @param {string} dirPath - Path to the target directory.
+ * @param {boolean} [recursive=false] - Whether to include nested directories.
+ * @returns {Promise<{ files: string[]; dirs: string[] }>} - File paths found during traversal.
  * @since — v1.12.2
  */
 export async function listFilesAsync(dirPath, recursive = false) {
@@ -176,9 +176,9 @@ export async function listFilesAsync(dirPath, recursive = false) {
 
 /**
  * Lists all directories in a directory (optionally recursive).
- * @param {string} dirPath
- * @param {boolean} [recursive=false]
- * @returns {Promise<string[]>}
+ * @param {string} dirPath - Path to the target directory.
+ * @param {boolean} [recursive=false] - Whether to include nested directories.
+ * @returns {Promise<string[]>} - Directory paths found during traversal.
  * @since — v1.12.2
  */
 export async function listDirsAsync(dirPath, recursive = false) {
@@ -206,8 +206,8 @@ export async function listDirsAsync(dirPath, recursive = false) {
 
 /**
  * Returns the size of a file in bytes.
- * @param {string} filePath
- * @returns {Promise<number>}
+ * @param {string} filePath - Path to the target file.
+ * @returns {Promise<number>} - The size of a file in bytes.
  * @since — v1.12.2
  */
 export async function fileSizeAsync(filePath) {
@@ -218,8 +218,8 @@ export async function fileSizeAsync(filePath) {
 
 /**
  * Returns the total size of a directory in bytes.
- * @param {string} dirPath
- * @returns {Promise<number>}
+ * @param {string} dirPath - Path to the target directory.
+ * @returns {Promise<number>} - The total size of a directory in bytes.
  * @since — v1.12.2
  */
 export async function dirSizeAsync(dirPath) {
@@ -244,9 +244,9 @@ export async function dirSizeAsync(dirPath) {
 
 /**
  * Restores the most recent backup of a file.
- * @param {string} filePath
- * @param {string} [ext='bak']
- * @returns {Promise<void>}
+ * @param {string} filePath - Path to the target file.
+ * @param {string} [ext='bak'] - Extension used for the backup file.
+ * @returns {Promise<void>} - A promise that settles when `restoreLatestBackupAsync` completes.
  * @since — v1.12.2
  */
 export function restoreLatestBackupAsync(filePath, ext = 'bak') {
@@ -256,9 +256,9 @@ export function restoreLatestBackupAsync(filePath, ext = 'bak') {
 
 /**
  * Creates a backup copy of a file with .bak timestamp suffix.
- * @param {string} filePath
- * @param {string} [ext='bak']
- * @returns {Promise<void>}
+ * @param {string} filePath - Path to the target file.
+ * @param {string} [ext='bak'] - Extension used for the backup file.
+ * @returns {Promise<void>} - A promise that settles when `backupFileAsync` completes.
  * @since — v1.12.2
  */
 export async function backupFileAsync(filePath, ext = 'bak') {

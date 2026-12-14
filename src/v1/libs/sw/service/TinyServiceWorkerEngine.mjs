@@ -565,15 +565,24 @@ class MockNotificationEvent extends Event {
   /** @type {Notification} The mocked notification instance. */
   #notification;
 
+  /**
+   * Provides the notification associated with the simulated click.
+   * @returns {Notification} Mock notification instance.
+   */
   get notification() {
     return this.#notification;
   }
 
+  /**
+   * Identifies the notification action selected by the user.
+   * @returns {string} Action identifier or an empty string for a click on the notification itself.
+   */
   get action() {
     return this.#action;
   }
 
   /**
+   * Creates a new `MockNotificationEvent` instance.
    * @param {ExtendableMessageEvent} event - The event.
    * @param {any} data - Notification details.
    * @param {string} [action=''] - The action identifier that was clicked.
@@ -614,6 +623,7 @@ const TypedPluginCore = TinyPluginCore;
 class TinyServiceWorkerEngine extends TypedPluginCore {
   static #PUSH_TYPE = PUSH_TYPE;
   /**
+   * Reads the push type.
    * @since — v1.29.0
    */
   static get PUSH_TYPE() {
@@ -1141,6 +1151,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
   }
 
   /**
+   * Reads the push router.
    * @returns {TinyPushRouter} The active push router.
    * @since — v1.29.0
    */
@@ -1958,7 +1969,7 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
    * @param {unknown} config - The value to validate.
    * @param {boolean} [strict=false] - When `true`, every key of {@link GlobalMsgCode}
    *   must be present. When `false`, only the provided keys are validated.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If `config` is not a non-null object, if it contains an
    *   unknown key, or if one of its entries is not a valid {@link GlobalMsgCodeItem}.
    * @since — v1.29.0
@@ -2201,7 +2212,10 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
 
     if (result.continueCheck) {
       // 3. Execute the plugin if a match is found
-      /** @param {FetchCallback} callback */
+      /**
+       * Invokes the registered callback with the supplied arguments.
+       * @param {FetchCallback} callback - Callback for `executeCallback`.
+       */
       const executeCallback = async (callback) => {
         try {
           this.emit('beforeFetchPlugin', fetchObj);
@@ -2857,9 +2871,10 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
             const fetchResult = await this.#fetchChecker(event, url);
 
             /**
-             * @param {number} code
-             * @param {string} [customMsg]
-             * @param {string} [customPath]
+             * Constructs a response for the incoming message.
+             * @param {number} code - Code used by `buildReply`.
+             * @param {string} [customMsg] - Custom msg used by `buildReply`.
+             * @param {string} [customPath] - Custom path used by `buildReply`.
              */
             const buildReply = (code, customMsg, customPath) => {
               if (routerCfg.enabled) {
@@ -3005,7 +3020,10 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
         /** @type {boolean} */
         const isApi = event.data.isApi;
 
-        /** @type {MessageReply} */
+        /**
+         * Replies to the incoming message.
+         * @type {MessageReply} - Type of the `reply` function.
+         */
         const reply = (nType, payload) => {
           if (!(event.source instanceof Client)) {
             this.log('warn', 'Attempted to reply to a non-client source.');
@@ -3082,7 +3100,10 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
           }
 
           try {
-            /** @param {MessagePayload} [r] */
+            /**
+             * Sends the completed operation result.
+             * @param {MessagePayload} [r] - Red channel intensity.
+             */
             const sendResult = (r) =>
               source.postMessage({
                 correlationId,
@@ -3163,7 +3184,10 @@ class TinyServiceWorkerEngine extends TypedPluginCore {
         this.emit('beforeMessage', { event, type, data: msgData });
         const afterData = () => ({ event, type, error: err, data: msgData });
         if (message) {
-          /** @param {any} error */
+          /**
+           * Reports an error through the event channel.
+           * @param {any} error - Error used by `sendErrorEvent`.
+           */
           const sendErrorEvent = (error) => {
             err = error instanceof Error ? error : new Error('Unknown Error');
             this.log('error', `Error executing handler for message type "${type}":`, error);

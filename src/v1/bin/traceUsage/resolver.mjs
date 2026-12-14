@@ -31,8 +31,8 @@ export const RESOLVE_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.cts', '.ts',
  * de-duplicated list where every entry starts with a dot. An empty result falls
  * back to {@link RESOLVE_EXTENSIONS}, so `--ext ""` never disables resolution.
  *
- * @param {string[] | string | undefined} extensions
- * @returns {string[]}
+ * @param {string[] | string | undefined} extensions - File extensions to include.
+ * @returns {string[]} - Normalized file extensions.
  * @since — v1.30.6
  */
 export function normalizeExtensions(extensions) {
@@ -50,8 +50,9 @@ export function normalizeExtensions(extensions) {
 const BUILTINS = new Set(builtinModules);
 
 /**
- * @param {string} value
- * @returns {boolean}
+ * Checks whether the entry is a file.
+ * @param {string} value - Value to test.
+ * @returns {boolean} - Whether the entry is a file.
  */
 function isFile(value) {
   try {
@@ -62,8 +63,9 @@ function isFile(value) {
 }
 
 /**
- * @param {string} value
- * @returns {boolean}
+ * Checks whether the entry is a directory.
+ * @param {string} value - Value to test.
+ * @returns {boolean} - Whether the entry is a directory.
  */
 function isDirectory(value) {
   try {
@@ -76,8 +78,8 @@ function isDirectory(value) {
 /**
  * `true` when the specifier points to a package instead of a file.
  *
- * @param {string} specifier
- * @returns {boolean}
+ * @param {string} specifier - Module specifier to resolve.
+ * @returns {boolean} - `true` when the specifier points to a package instead of a file.
  * @since — v1.30.6
  */
 export function isBareSpecifier(specifier) {
@@ -87,8 +89,8 @@ export function isBareSpecifier(specifier) {
 /**
  * Name of the package that owns a bare specifier (`@scope/name` or `name`).
  *
- * @param {string} specifier
- * @returns {string}
+ * @param {string} specifier - Module specifier to resolve.
+ * @returns {string} - Package name extracted from the module specifier.
  * @since — v1.30.6
  */
 export function packageName(specifier) {
@@ -99,8 +101,8 @@ export function packageName(specifier) {
 /**
  * `true` when the specifier is a Node builtin.
  *
- * @param {string} specifier
- * @returns {boolean}
+ * @param {string} specifier - Module specifier to resolve.
+ * @returns {boolean} - `true` when the specifier is a Node builtin.
  * @since — v1.30.6
  */
 export function isBuiltin(specifier) {
@@ -110,8 +112,8 @@ export function isBuiltin(specifier) {
 /**
  * Resolves a specifier relative to `fromFile`.
  *
- * @param {string} specifier
- * @param {string} fromFile
+ * @param {string} specifier - Module specifier to resolve.
+ * @param {string} fromFile - From file used by `resolveSpecifier`.
  * @param {string[]} [extensions] Extensions tried when the specifier has none.
  * @returns {string | null} The absolute path or `null` when it cannot be found.
  * @since — v1.30.6
@@ -141,8 +143,8 @@ export function resolveSpecifier(specifier, fromFile, extensions = RESOLVE_EXTEN
  * Finds the `package.json` of the package that owns `file`, walking up until the
  * `node_modules` boundary.
  *
- * @param {string} file
- * @returns {string | null}
+ * @param {string} file - File path for `findPackageJson`.
+ * @returns {string | null} - Nearest owning manifest path or `null` if none was found.
  * @since — v1.30.6
  */
 export function findPackageJson(file) {
@@ -161,8 +163,8 @@ export function findPackageJson(file) {
 /**
  * Reads the `name` field of a `package.json`.
  *
- * @param {string} packageJson
- * @returns {string | null}
+ * @param {string} packageJson - Package json used by `readPackageName`.
+ * @returns {string | null} - The `name` field of a `package.json`.
  * @since — v1.30.6
  */
 export function readPackageName(packageJson) {
@@ -177,8 +179,8 @@ export function readPackageName(packageJson) {
 /**
  * `true` when the path lives inside a `node_modules` folder.
  *
- * @param {string} file
- * @returns {boolean}
+ * @param {string} file - File path for `isNodeModulePath`.
+ * @returns {boolean} - `true` when the path lives inside a `node_modules` folder.
  * @since — v1.30.6
  */
 export function isNodeModulePath(file) {
@@ -198,10 +200,10 @@ export function isNodeModulePath(file) {
 /**
  * Resolves a specifier and returns everything the report needs to describe it.
  *
- * @param {string} specifier
- * @param {string} fromFile
+ * @param {string} specifier - Module specifier to resolve.
+ * @param {string} fromFile - From file used by `describeSpecifier`.
  * @param {string[]} [extensions] Extensions tried when the specifier has none.
- * @returns {ResolvedImport}
+ * @returns {ResolvedImport} - Description of the module reference.
  * @since — v1.30.6
  */
 export function describeSpecifier(specifier, fromFile, extensions = RESOLVE_EXTENSIONS) {
@@ -242,8 +244,8 @@ export function describeSpecifier(specifier, fromFile, extensions = RESOLVE_EXTE
 /**
  * `true` when the file exists and can be read as a module.
  *
- * @param {string} file
- * @returns {boolean}
+ * @param {string} file - File path for `exists`.
+ * @returns {boolean} - `true` when the file exists and can be read as a module.
  * @since — v1.30.6
  */
 export function exists(file) {
@@ -253,8 +255,8 @@ export function exists(file) {
 /**
  * Extension of a file, used to decide whether it can be parsed.
  *
- * @param {string} file
- * @returns {string}
+ * @param {string} file - File path for `extensionOf`.
+ * @returns {string} - File extension extracted from the path.
  * @since — v1.30.6
  */
 export function extensionOf(file) {

@@ -46,6 +46,7 @@ import { PUSH_TYPE } from '../utils.mjs';
 class TinyPushRouter {
   static #PUSH_TYPE = PUSH_TYPE;
   /**
+   * Reads the push type.
    * @since — v1.29.0
    */
   static get PUSH_TYPE() {
@@ -172,6 +173,7 @@ class TinyPushRouter {
   }
 
   /**
+   * Reads the size.
    * @returns {number} The number of registered handlers.
    * @since — v1.29.0
    */

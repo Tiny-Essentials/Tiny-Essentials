@@ -169,8 +169,8 @@ Other:
 
 /**
  * Runs the command line interface and returns the process exit code.
- * @param {string[]} argv
- * @returns {number}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {number} - Command exit status.
  * @since — v1.30.3
  */
 export function run(argv) {
@@ -276,8 +276,8 @@ export function run(argv) {
  * after it is a path too, except for `search`, where the first value after the
  * command is the text to look for.
  *
- * @param {string[]} positional
- * @returns {{ command: string, targets: string[], text?: string }}
+ * @param {string[]} positional - Positional used by `parseCommand`.
+ * @returns {{ command: string, targets: string[], text?: string }} - Parsed command and its arguments.
  * @since — v1.30.3
  */
 export function parseCommand(positional) {
@@ -302,9 +302,9 @@ export function parseCommand(positional) {
 
 /**
  * Builds the query object from the parsed command line.
- * @param {import('./args.mjs').ParsedArgs} args
- * @param {string} [positionalText]
- * @returns {import('./filter.mjs').Query}
+ * @param {import('./args.mjs').ParsedArgs} args - Args for `buildQuery`.
+ * @param {string} [positionalText] - Positional text used by `buildQuery`.
+ * @returns {import('./filter.mjs').Query} - The query object from the parsed command line.
  */
 function buildQuery(args, positionalText) {
   /** @type {import('./filter.mjs').Query} */
@@ -415,8 +415,8 @@ function buildQuery(args, positionalText) {
 /**
  * Splits every value on a comma and drops the empty entries.
  *
- * @param {string[]} entries
- * @returns {string[]}
+ * @param {string[]} entries - Entries used by `splitList`.
+ * @returns {string[]} - Individual list entries.
  */
 function splitList(entries) {
   return entries
@@ -428,7 +428,7 @@ function splitList(entries) {
 /**
  * Rejects a non-numeric value for a flag that only accepts a number.
  *
- * @param {import('./args.mjs').ParsedArgs} args
+ * @param {import('./args.mjs').ParsedArgs} args - Args for `validateNumericFlags`.
  * @returns {string|null} An error message, or `null` when everything is valid.
  */
 function validateNumericFlags(args) {
@@ -450,8 +450,8 @@ function validateNumericFlags(args) {
 /**
  * Parses a non-negative integer option.
  *
- * @param {string|undefined} entry
- * @returns {number|undefined}
+ * @param {string|undefined} entry - Entry for `toDepth`.
+ * @returns {number|undefined} - Normalized nesting depth.
  */
 function toDepth(entry) {
   if (entry === undefined) return undefined;
@@ -461,8 +461,8 @@ function toDepth(entry) {
 
 /**
  * Lists the blocks that match the query.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandList`.
+ * @returns {number} - Exit status for the command.
  */
 function commandList({ args, cwd, parsed, query, colors }) {
   const matches = filterFiles(parsed, query);
@@ -522,8 +522,8 @@ function commandList({ args, cwd, parsed, query, colors }) {
 
 /**
  * Reports the declarations that have no JSDoc block.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandCoverage`.
+ * @returns {number} - Exit status for the command.
  */
 function commandCoverage({ args, cwd, files, query, colors }) {
   /** @type {Array<{ file: string, declaration: import('./coverage.mjs').Declaration }>} */
@@ -582,8 +582,8 @@ function commandCoverage({ args, cwd, files, query, colors }) {
 
 /**
  * Counts how many times each tag is used.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandTags`.
+ * @returns {number} - Exit status for the command.
  */
 function commandTags({ args, cwd, parsed, query, colors }) {
   const matches = filterFiles(parsed, query);
@@ -612,8 +612,8 @@ function commandTags({ args, cwd, parsed, query, colors }) {
 
 /**
  * Reports `@template` parameters that no type uses.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandTemplates`.
+ * @returns {number} - Exit status for the command.
  */
 function commandTemplates({ args, cwd, parsed, query, colors }) {
   /** @type {Array<{ file: string, line: number, name: string, used: boolean }>} */
@@ -660,8 +660,8 @@ function commandTemplates({ args, cwd, parsed, query, colors }) {
 
 /**
  * Adds a JSDoc block above a declaration.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandAdd`.
+ * @returns {number} - Exit status for the command.
  */
 function commandAdd({ args, cwd, parsed, query, colors }) {
   const description = value(args, '--description') || '';
@@ -760,8 +760,8 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
 
 /**
  * Inspect or reorder matched blocks. Validate the entire selection before writing.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandOrder`.
+ * @returns {number} - Exit status for the command.
  */
 function commandOrder({ args, cwd, parsed, query }) {
   const modes = ['--swap', '--move', '--permutation', '--priority', '--sort'].filter(
@@ -867,8 +867,8 @@ function commandOrder({ args, cwd, parsed, query }) {
 
 /**
  * Edits the tags of the matching blocks.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandEdit`.
+ * @returns {number} - Exit status for the command.
  */
 function commandEdit({ args, cwd, parsed, query, colors }) {
   const matches = filterFiles(parsed, query);
@@ -910,8 +910,8 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
 
 /**
  * Removes the matching blocks.
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandRemove`.
+ * @returns {number} - Exit status for the command.
  */
 function commandRemove({ args, cwd, parsed, query, colors }) {
   const matches = filterFiles(parsed, query);
@@ -953,8 +953,8 @@ function commandRemove({ args, cwd, parsed, query, colors }) {
  * is what `--no-description` reports. This command rewrites the block; it never
  * invents text.
  *
- * @param {CommandContext} context
- * @returns {number}
+ * @param {CommandContext} context - Context for `commandDescribe`.
+ * @returns {number} - Exit status for the command.
  */
 function commandDescribe({ args, cwd, parsed, colors }) {
   const dryRun = !has(args, '--fix');
@@ -985,8 +985,8 @@ function commandDescribe({ args, cwd, parsed, colors }) {
 /**
  * Converts `--set tag=value` and friends into writer operations.
  *
- * @param {import('./args.mjs').ParsedArgs} args
- * @returns {Array<object>}
+ * @param {import('./args.mjs').ParsedArgs} args - Args for `collectTagOperations`.
+ * @returns {Array<object>} - Requested tag changes in execution order.
  */
 function collectTagOperations(args) {
   /** @type {Array<object>} */
@@ -1007,8 +1007,8 @@ function collectTagOperations(args) {
 
 /**
  * Parses a `tag=value` pair.
- * @param {string} entry
- * @returns {{ tag: string, type?: string, name?: string, description?: string }}
+ * @param {string} entry - Entry for `parseTagValue`.
+ * @returns {{ tag: string, type?: string, name?: string, description?: string }} - Parsed tag name and value.
  */
 function parseTagValue(entry) {
   const index = entry.indexOf('=');

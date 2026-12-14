@@ -105,8 +105,8 @@ const FORCE = '@force-tiny-check-since';
  * sentence — like the one in the `SymbolInfo` typedef — is not mistaken for a
  * real opt in.
  *
- * @param {string} text
- * @returns {boolean}
+ * @param {string} text - Text for `hasForceDirective`.
+ * @returns {boolean} - `true` when `text` contains a real `@force-tiny-check-since` directive.
  */
 function hasForceDirective(text) {
   return text.split('\n').some((line) => {
@@ -184,8 +184,9 @@ const IGNORED_DECLARATIONS = [
 ];
 
 /**
- * @param {string} a
- * @param {string} b
+ * Compares the numeric components of two versions.
+ * @param {string} a - First input for `cmpVersion`.
+ * @param {string} b - Second input for `cmpVersion`.
  */
 const cmpVersion = (a, b) => {
   const pa = a.split('.').map(Number);
@@ -194,7 +195,10 @@ const cmpVersion = (a, b) => {
   return 0;
 };
 
-/** @param {string} message */
+/**
+ * Throws an error with the supplied diagnostic.
+ * @param {string} message - Message for `fail`.
+ */
 function fail(message) {
   const error = /** @type {NodeJS.ErrnoException} */ (new Error(message));
   error.code = 'ESINCECHECK';
@@ -204,8 +208,8 @@ function fail(message) {
 /**
  * Parses `--flag value` and `--flag=value` into a plain object.
  *
- * @param {string[]} argv
- * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }}
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {{ flags: Set<string>, values: Map<string, string>, positional: string[] }} - Parsed command-line options.
  */
 function parseArgs(argv) {
   const flags = new Set();
@@ -252,10 +256,10 @@ function parseArgs(argv) {
 /**
  * Walks `dir` and returns every file with one of the given extensions.
  *
- * @param {string} dir
- * @param {Set<string>} extensions
- * @param {string[]} [out]
- * @returns {string[]}
+ * @param {string} dir - Directory to inspect.
+ * @param {Set<string>} extensions - File extensions to include.
+ * @param {string[]} [out] - Out used by `walk`.
+ * @returns {string[]} - Paths collected during traversal.
  */
 function walk(dir, extensions, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -275,8 +279,8 @@ function walk(dir, extensions, out = []) {
  * Names the file exports, either inline (`export class X`) or through a barrel
  * (`export { a, b }` / `export default X`).
  *
- * @param {string} source
- * @returns {Set<string>}
+ * @param {string} source - Source text to inspect.
+ * @returns {Set<string>} - Names exposed by the module.
  */
 function exportedNames(source) {
   const names = new Set();
@@ -311,8 +315,8 @@ function exportedNames(source) {
  *
  * Brace counting and member detection then become a matter of walking the result.
  *
- * @param {string} source
- * @returns {string}
+ * @param {string} source - Source text to inspect.
+ * @returns {string} - Source with non-code regions masked.
  */
 function stripNonCode(source) {
   const out = source.split('');
@@ -344,8 +348,8 @@ function stripNonCode(source) {
    * leak the rest of the file into the code stream and desynchronise the brace
    * counter.
    *
-   * @param {number} start
-   * @returns {number}
+   * @param {number} start - Start used by `skipTemplate`.
+   * @returns {number} - Offset after the template literal.
    */
   const skipTemplate = (start) => {
     let cursor = start + 1;
@@ -375,8 +379,8 @@ function stripNonCode(source) {
    * Skips the inside of a `${ ... }` substitution, returning the index just past
    * the closing brace.
    *
-   * @param {number} start
-   * @returns {number}
+   * @param {number} start - Start used by `skipExpression`.
+   * @returns {number} - Offset after the expression.
    */
   function skipExpression(start) {
     let cursor = start;
@@ -489,8 +493,8 @@ function stripNonCode(source) {
 /**
  * Offsets where every line of `source` starts.
  *
- * @param {string} source
- * @returns {number[]}
+ * @param {string} source - Source text to inspect.
+ * @returns {number[]} - Offsets at which each source line begins.
  */
 function computeLineStarts(source) {
   const starts = [0];
@@ -503,9 +507,9 @@ function computeLineStarts(source) {
 /**
  * 0-based line index of an absolute offset.
  *
- * @param {number[]} starts
- * @param {number} offset
- * @returns {number}
+ * @param {number[]} starts - Starts used by `lineOfOffset`.
+ * @param {number} offset - Starting offset in the input.
+ * @returns {number} - Line number containing the offset.
  */
 function lineOfOffset(starts, offset) {
   let low = 0;
@@ -521,9 +525,9 @@ function lineOfOffset(starts, offset) {
 /**
  * Finds the `{ ... }` that makes up a class body, starting at `from`.
  *
- * @param {string} stripped
- * @param {number} from
- * @returns {{ open: number, close: number } | null}
+ * @param {string} stripped - Source with non-code regions masked.
+ * @param {number} from - From used by `findClassBody`.
+ * @returns {{ open: number, close: number } | null} - The result.
  */
 function findClassBody(stripped, from) {
   let index = from;
@@ -548,8 +552,8 @@ function findClassBody(stripped, from) {
 
 /**
  * Locate a standalone comment opener, ignoring delimiters quoted in JSDoc prose.
- * @param {string[]} lines
- * @param {number} end
+ * @param {string[]} lines - Lines of source text.
+ * @param {number} end - End used by `blockStartAbove`.
  * @returns {number} Opening line or -1 when the block cannot be identified.
  */
 function blockStartAbove(lines, end) {
@@ -568,9 +572,9 @@ function blockStartAbove(lines, end) {
  * live in a `//` line, in a block comment, inside the JSDoc of the declaration or
  * in a comment placed between the JSDoc and the declaration.
  *
- * @param {string[]} lines
- * @param {number} index
- * @returns {boolean}
+ * @param {string[]} lines - Lines of source text.
+ * @param {number} index - Index for `isForced`.
+ * @returns {boolean} - `true` when the declaration at `index` is preceded by a `force check` marker.
  */
 function isForced(lines, index) {
   let cursor = index - 1;
@@ -613,9 +617,9 @@ function isForced(lines, index) {
  * skipped, so a `force check` placed below the JSDoc does not
  * hide it (and does not make `--fix` create a second block either).
  *
- * @param {string[]} lines
- * @param {number} index
- * @returns {{ start: number, end: number } | null}
+ * @param {string[]} lines - Lines of source text.
+ * @param {number} index - Index for `findJsdocAbove`.
+ * @returns {{ start: number, end: number } | null} - The JSDoc block that documents the declaration at `index`.
  */
 function findJsdocAbove(lines, index) {
   let cursor = index - 1;
@@ -640,9 +644,9 @@ function findJsdocAbove(lines, index) {
 /**
  * `true` when the JSDoc block right above `index` already has a `@since` tag.
  *
- * @param {string[]} lines
- * @param {number} index
- * @returns {boolean}
+ * @param {string[]} lines - Lines of source text.
+ * @param {number} index - Index for `hasSinceAbove`.
+ * @returns {boolean} - `true` when the JSDoc block right above `index` already has a `@since` tag.
  */
 function hasSinceAbove(lines, index) {
   const block = findJsdocAbove(lines, index);
@@ -661,8 +665,8 @@ function hasSinceAbove(lines, index) {
  * The list is read from the declaration line itself, so it never disagrees with
  * the source: `export async function a() {}` is `['export', 'async']`.
  *
- * @param {string} line
- * @returns {string[]}
+ * @param {string} line - Line being processed.
+ * @returns {string[]} - Declaration modifiers.
  */
 function modifiersOf(line) {
   /** @type {string[]} */
@@ -690,9 +694,9 @@ function modifiersOf(line) {
  * only contains tags has an empty description, which is exactly what
  * `--no-description` is looking for.
  *
- * @param {string[]} lines
- * @param {number} index
- * @returns {{ hasJsdoc: boolean, description: string, tags: Array<{ tag: string, description: string }> }}
+ * @param {string[]} lines - Lines of source text.
+ * @param {number} index - Index for `jsdocInfoAbove`.
+ * @returns {{ hasJsdoc: boolean, description: string, tags: Array<{ tag: string, description: string }> }} - The JSDoc block that documents the declaration at `index`.
  */
 function jsdocInfoAbove(lines, index) {
   const block = findJsdocAbove(lines, index);
@@ -734,9 +738,9 @@ function jsdocInfoAbove(lines, index) {
 /**
  * The string used to find the commit that introduced a member.
  *
- * @param {string} kind
- * @param {string} name
- * @returns {string}
+ * @param {string} kind - Kind used by `memberNeedle`.
+ * @param {string} name - Name for `memberNeedle`.
+ * @returns {string} - Search string for the member declaration.
  */
 function memberNeedle(kind, name) {
   if (kind === 'getter') return `get ${name}`;
@@ -765,13 +769,13 @@ function memberNeedle(kind, name) {
 /**
  * Collects the members declared directly inside a class body.
  *
- * @param {Object} options
- * @param {string[]} options.lines
- * @param {string[]} options.strippedLines
- * @param {{ open: number, close: number }} options.body
- * @param {string} options.className
- * @param {(offset: number) => number} options.lineOf
- * @returns {SymbolInfo[]}
+ * @param {Object} options - Configuration for `inspectMembers`.
+ * @param {string[]} options.lines - Lines of source text.
+ * @param {string[]} options.strippedLines - Stripped lines used by `inspectMembers`.
+ * @param {{ open: number, close: number }} options.body - Body used by `inspectMembers`.
+ * @param {string} options.className - Class name used by `inspectMembers`.
+ * @param {(offset: number) => number} options.lineOf - Line of used by `inspectMembers`.
+ * @returns {SymbolInfo[]} - The members declared directly inside a class body.
  */
 function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
   const members = [];
@@ -836,10 +840,10 @@ function inspectMembers({ lines, strippedLines, body, className, lineOf }) {
  * an alias, not a declaration of this file. Everything else is private to the
  * module and does not need a `@since`.
  *
- * @param {Set<string>} exported
+ * @param {Set<string>} exported - Exported used by `reachableNames`.
  * @param {Map<string, string>} parents Class name -> parent class name.
  * @param {Set<string>} classes Every class declared in the file.
- * @returns {Set<string>}
+ * @returns {Set<string>} - Names reachable from the selected declaration.
  */
 function reachableNames(exported, parents, classes) {
   const reachable = new Set(exported);
@@ -865,8 +869,8 @@ function reachableNames(exported, parents, classes) {
  * Collects the public declarations of a file and whether they already have `@since`.
  *
  * @param {string} file Absolute path.
- * @param {{ members?: boolean }} [options]
- * @returns {SymbolInfo[]}
+ * @param {{ members?: boolean }} [options] - Configuration for `inspectFile`.
+ * @returns {SymbolInfo[]} - The public declarations of a file and whether they already have `@since`.
  * @since — v1.30.0
  */
 export function inspectFile(file, options = {}) {
@@ -945,13 +949,14 @@ export function inspectFile(file, options = {}) {
 /**
  * Creates a `git` runner bound to a directory.
  *
- * @param {string} cwd
+ * @param {string} cwd - Working directory for relative paths.
  */
 function createGit(cwd) {
   /**
-   * @param {string[]} args
+   * Runs Git with the supplied arguments and working directory.
+   * @param {string[]} args - Args for `run`.
    * @param {string} [override] Directory to run in, instead of the default.
-   * @returns {string}
+   * @returns {string} - Standard output from Git.
    */
   const run = (args, override) =>
     execFileSync('git', args, {
@@ -966,9 +971,9 @@ function createGit(cwd) {
 /**
  * First release tag that contains `commit`, cached per commit.
  *
- * @param {SinceContext} context
- * @param {string} commit
- * @returns {string|null}
+ * @param {SinceContext} context - Context for `firstTagFor`.
+ * @param {string} commit - Commit used by `firstTagFor`.
+ * @returns {string|null} - First release tag containing the commit.
  */
 function firstTagFor(context, commit) {
   const { git, tagCache } = context;
@@ -998,7 +1003,7 @@ function firstTagFor(context, commit) {
  * combined with `--reverse`: git silently returns an empty history when both are
  * present. The order is therefore reversed in memory instead.
  *
- * @param {(args: string[]) => string} git
+ * @param {(args: string[]) => string} git - Git used by `pickaxeCommits`.
  * @param {string} rel Path of the file, relative to the repository root.
  * @param {string} needle Text passed to `-S`.
  * @returns {string[]} Commit hashes, oldest first.
@@ -1036,11 +1041,11 @@ function pickaxeCommits(git, rel, needle) {
 /**
  * Resolves the release that introduced a declaration.
  *
- * @param {SinceContext} context
+ * @param {SinceContext} context - Context for `resolveVersion`.
  * @param {string} file Absolute path.
- * @param {string} kind
- * @param {string} name
- * @returns {string|null}
+ * @param {string} kind - Kind used by `resolveVersion`.
+ * @param {string} name - Name for `resolveVersion`.
+ * @returns {string|null} - Resolved release version if known.
  */
 function resolveVersion(context, file, kind, name) {
   const { git, root, fallbackVersion } = context;
@@ -1062,11 +1067,11 @@ function resolveVersion(context, file, kind, name) {
  * not tagged) is part of the version being prepared, so it receives the fallback
  * version — the same rule applied to top-level symbols.
  *
- * @param {SinceContext} context
+ * @param {SinceContext} context - Context for `resolveMemberVersion`.
  * @param {string} file Absolute path.
- * @param {{ name: string, parent: string, needle: string }} entry
- * @param {string|null} classVersion
- * @returns {string|null}
+ * @param {{ name: string, parent: string, needle: string }} entry - Entry for `resolveMemberVersion`.
+ * @param {string|null} classVersion - Class version used by `resolveMemberVersion`.
+ * @returns {string|null} - First known release containing the member.
  */
 function resolveMemberVersion(context, file, entry, classVersion) {
   const { git, root, fallbackVersion, commitCache } = context;
@@ -1115,9 +1120,9 @@ function resolveMemberVersion(context, file, entry, classVersion) {
  * file from the bottom up, otherwise the line numbers of the remaining symbols
  * become stale after the first splice.
  *
- * @param {string[]} lines
- * @param {number} lineNumber
- * @param {string} version
+ * @param {string[]} lines - Lines of source text.
+ * @param {number} lineNumber - Line number used by `insertSince`.
+ * @param {string} version - Version used by `insertSince`.
  * @param {{ create?: boolean }} [options] When `create` is `true` a new JSDoc block is
  *   written for declarations that do not have one yet.
  * @returns {boolean} `true` when the tag was inserted.
@@ -1171,9 +1176,9 @@ function insertSince(lines, lineNumber, version, options = {}) {
 /**
  * Absolute path of the repository root, or `null` when `dir` is not inside one.
  *
- * @param {(args: string[], cwd?: string) => string} git
- * @param {string} dir
- * @returns {string | null}
+ * @param {(args: string[], cwd?: string) => string} git - Git used by `readGitRoot`.
+ * @param {string} dir - Directory to inspect.
+ * @returns {string | null} - Repository root or `null` outside a Git repository.
  */
 function readGitRoot(git, dir) {
   try {
@@ -1190,9 +1195,9 @@ function readGitRoot(git, dir) {
  * The walk stops at the git root on purpose: a `package.json` above the
  * repository belongs to another project and would give the wrong version.
  *
- * @param {string} dir
- * @param {string | null} stopAt
- * @returns {string | null}
+ * @param {string} dir - Directory to inspect.
+ * @param {string | null} stopAt - Stop at used by `findPackageJson`.
+ * @returns {string | null} - Nearest owning manifest path or `null` if none was found.
  */
 function findPackageJson(dir, stopAt) {
   let current = resolve(dir);
@@ -1221,9 +1226,9 @@ function findPackageJson(dir, stopAt) {
  * manifest, or none of them declares a version, the last tag is used and
  * `0.0.0` is the final fallback.
  *
- * @param {string} root
- * @param {(args: string[]) => string} git
- * @returns {string}
+ * @param {string} root - Root directory for path resolution.
+ * @param {(args: string[]) => string} git - Git used by `readFallbackVersion`.
+ * @returns {string} - The version used for symbols that are not committed yet.
  */
 function readFallbackVersion(root, git) {
   const gitRoot = readGitRoot(git, root);
@@ -1252,7 +1257,7 @@ function readFallbackVersion(root, git) {
  * Resolves the folder that will be scanned.
  *
  * @param {string} target Project directory.
- * @returns {string}
+ * @returns {string} - Resolved root directory.
  */
 function resolveRoot(target) {
   const root = resolve(process.cwd(), target);
@@ -1269,9 +1274,9 @@ function resolveRoot(target) {
  * Without `--src` the whole `--cwd` folder is scanned. There is no implicit
  * `src` fallback: a project that keeps the sources in `src` says so.
  *
- * @param {string} root
- * @param {string} [explicit]
- * @returns {string}
+ * @param {string} root - Root directory for path resolution.
+ * @param {string} [explicit] - Explicit used by `resolveSourceDir`.
+ * @returns {string} - Resolved source directory.
  */
 function resolveSourceDir(root, explicit) {
   if (!explicit) return root;
@@ -1281,7 +1286,10 @@ function resolveSourceDir(root, explicit) {
   return dir;
 }
 
-/** @param {{ parent: string|null, kind: string, name: string }} entry */
+/**
+ * Formats a declaration name with its parent and kind.
+ * @param {{ parent: string|null, kind: string, name: string }} entry - Entry for `describe`.
+ */
 function describe(entry) {
   return entry.parent
     ? `${entry.parent}.${entry.name} (${entry.kind})`
@@ -1291,7 +1299,7 @@ function describe(entry) {
 /**
  * Prints the file level JSDoc block as the `--help` output.
  *
- * @returns {void}
+ * @returns {void} - No return value.
  */
 function printHelp() {
   const file = new URL(import.meta.url);
@@ -1324,8 +1332,8 @@ function printHelp() {
 
 /**
  * Finds undocumented release versions. Writing requires both fix and write.
- * @param {CheckSinceOptions} [options]
- * @returns {SinceReport | SinceFixReport}
+ * @param {CheckSinceOptions} [options] - Configuration for `checkSince`.
+ * @returns {SinceReport | SinceFixReport} - Undocumented release versions.
  * @since — v1.30.9
  */
 export function checkSince(options = {}) {
@@ -1335,7 +1343,8 @@ export function checkSince(options = {}) {
 export default checkSince;
 
 /**
- * @param {CheckSinceOptions} options
+ * Scans declarations for missing release information.
+ * @param {CheckSinceOptions} options - Configuration for `scanSince`.
  * @param {(total: number) => void} [onStart] Called before looking up release versions.
  * @param {(entry: SymbolInfo, file: string, version: string) => void} [onChange] Report each insertion immediately.
  */
@@ -1357,8 +1366,9 @@ function scanSince(
   const sourceDir = resolveSourceDir(root, src);
   const hasQuery = !isEmptyQuery(query);
   /**
-   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol
-   * @param {string} file
+   * Tests whether the declaration matches the active filters.
+   * @param {{ name: string, kind: string, parent: string | null, line: number, modifiers?: string[], hasJsdoc?: boolean, description?: string, tags?: Array<{ tag: string, description: string }> }} symbol - Declaration being inspected.
+   * @param {string} file - File path for `keep`.
    */
   const keep = (symbol, file) =>
     !hasQuery ||

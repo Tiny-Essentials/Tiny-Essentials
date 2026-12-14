@@ -87,7 +87,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Executes an API request, respecting the concurrency limit and optional rate limiting.
    *
-   * @param {Parameters<API>} args
+   * @param {Parameters<API>} args - Args for `exec`.
    * @returns {QueueResult<ReturnType<API>>} A promise that resolves with the API result.
    * @throws {TypeError} If the internal state is corrupted.
    * @since — v1.29.0
@@ -152,7 +152,7 @@ class TinyThrottledApi extends TypedEventEmitter {
 
   /**
    * Cleans up the instance, removing all listeners and stopping pending tasks.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   destroy() {
@@ -165,8 +165,8 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Internal method to handle the actual execution and counter management.
    *
-   * @param {Parameters<API>} args
-   * @returns {QueueResult<ReturnType<API>>}
+   * @param {Parameters<API>} args - Args for `performRequest`.
+   * @returns {QueueResult<ReturnType<API>>} - Queued response from the API call.
    * @since — v1.29.0
    */
   async #performRequest(...args) {
@@ -181,7 +181,7 @@ class TinyThrottledApi extends TypedEventEmitter {
 
   /**
    * Returns whether the instance has been destroyed.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the instance has been destroyed.
    * @since — v1.29.0
    */
   get isDestroyed() {
@@ -235,7 +235,7 @@ class TinyThrottledApi extends TypedEventEmitter {
 
   /**
    * Gets the current TinyTimeout instance used for rate limiting.
-   * @returns {TinyTimeout|null}
+   * @returns {TinyTimeout|null} - Current value of the timeout instance or `null` if unavailable.
    * @since — v1.29.0
    */
   get timeoutInstance() {
@@ -245,7 +245,7 @@ class TinyThrottledApi extends TypedEventEmitter {
 
   /**
    * Gets the current base delay multiplier in milliseconds.
-   * @returns {number}
+   * @returns {number} - Current value of the timeout value.
    * @since — v1.29.0
    */
   get timeoutValue() {
@@ -274,7 +274,7 @@ class TinyThrottledApi extends TypedEventEmitter {
 
   /**
    * Gets the current maximum delay cap.
-   * @returns {number|null}
+   * @returns {number|null} - Current value of the timeout limit or `null` if unavailable.
    * @since — v1.29.0
    */
   get timeoutLimit() {
@@ -284,7 +284,7 @@ class TinyThrottledApi extends TypedEventEmitter {
 
   /**
    * Gets whether the first execution should be delayed by the timeout.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the timeout first.
    * @since — v1.29.0
    */
   get timeoutFirst() {
@@ -326,7 +326,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Returns the number of currently active requests.
    *
-   * @returns {number}
+   * @returns {number} - Current value of the active count.
    * @since — v1.29.0
    */
   get activeCount() {
@@ -337,7 +337,7 @@ class TinyThrottledApi extends TypedEventEmitter {
   /**
    * Returns the number of tasks waiting in the queue.
    *
-   * @returns {number}
+   * @returns {number} - Current value of the queued count.
    * @since — v1.29.0
    */
   get queuedCount() {

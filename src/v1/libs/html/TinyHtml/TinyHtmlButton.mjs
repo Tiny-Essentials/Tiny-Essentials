@@ -107,7 +107,7 @@ class TinyHtmlButton extends TinyHtmlTemplate {
    *
    * @param {string|Element|TinyHtml<any>} label - The new label.
    * @param {boolean} [allowHtml=false] - Whether to allow raw HTML or DOM elements.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @throws {TypeError} If the label is invalid.
    * @throws {Error} If DOM/HTML is passed but allowHtml=false.
    * @since — v1.24.1
@@ -129,14 +129,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   // --- Getters & Setters ---
 
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {
     return this.attrString('type');
   }
   /**
-   * @param {'button'|'submit'|'reset'} val
+   * Updates the element’s `type` property.
+   * @param {'button'|'submit'|'reset'} val - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(val) {
@@ -147,14 +149,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `disabled` flag.
+   * @returns {boolean} - Current value of the `disabled` flag.
    * @since — v1.24.1
    */
   get disabled() {
     return this.hasProp('disabled');
   }
   /**
-   * @param {boolean} state
+   * Updates the element’s `disabled` property.
+   * @param {boolean} state - New value for the element’s `disabled` property.
    * @since — v1.24.1
    */
   set disabled(state) {
@@ -164,14 +168,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `autofocus` flag.
+   * @returns {boolean} - Current value of the `autofocus` flag.
    * @since — v1.24.1
    */
   get autofocus() {
     return this.hasProp('autofocus');
   }
   /**
-   * @param {boolean} state
+   * Updates the element’s `autofocus` property.
+   * @param {boolean} state - New value for the element’s `autofocus` property.
    * @since — v1.24.1
    */
   set autofocus(state) {
@@ -182,14 +188,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `formnovalidate` flag.
+   * @returns {boolean} - Current value of the `formnovalidate` flag.
    * @since — v1.24.1
    */
   get formnovalidate() {
     return this.hasProp('formnovalidate');
   }
   /**
-   * @param {boolean} state
+   * Updates the element’s `formnovalidate` property.
+   * @param {boolean} state - New value for the element’s `formnovalidate` property.
    * @since — v1.24.1
    */
   set formnovalidate(state) {
@@ -200,14 +208,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `command` attribute.
+   * @returns {string|null} - Current value of the `command` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get command() {
     return this.attrString('command');
   }
   /**
-   * @param {'show-modal'|'close'|'request-close'|'show-popover'|'hide-popover'|'toggle-popover'} cmd
+   * Updates the element’s `command` property.
+   * @param {'show-modal'|'close'|'request-close'|'show-popover'|'hide-popover'|'toggle-popover'} cmd - New value for the element’s `command` property.
    * @since — v1.24.1
    */
   set command(cmd) {
@@ -227,14 +237,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `commandfor` attribute.
+   * @returns {string|null} - Current value of the `commandfor` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get commandfor() {
     return this.attrString('commandfor');
   }
   /**
-   * @param {string} val
+   * Updates the element’s `commandfor` property.
+   * @param {string} val - New value for the element’s `commandfor` property.
    * @since — v1.24.1
    */
   set commandfor(val) {
@@ -244,14 +256,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `form` attribute.
+   * @returns {string|null} - Current value of the `form` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get form() {
     return this.attrString('form');
   }
   /**
-   * @param {string} val
+   * Updates the element’s `form` property.
+   * @param {string} val - New value for the element’s `form` property.
    * @since — v1.24.1
    */
   set form(val) {
@@ -261,14 +275,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formaction` attribute.
+   * @returns {string|null} - Current value of the `formaction` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formaction() {
     return this.attrString('formaction');
   }
   /**
-   * @param {string} val
+   * Updates the element’s `formaction` property.
+   * @param {string} val - New value for the element’s `formaction` property.
    * @since — v1.24.1
    */
   set formaction(val) {
@@ -278,14 +294,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formenctype` attribute.
+   * @returns {string|null} - Current value of the `formenctype` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formenctype() {
     return this.attrString('formenctype');
   }
   /**
-   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} val
+   * Updates the element’s `formenctype` property.
+   * @param {'application/x-www-form-urlencoded'|'multipart/form-data'|'text/plain'} val - New value for the element’s `formenctype` property.
    * @since — v1.24.1
    */
   set formenctype(val) {
@@ -296,14 +314,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formmethod` attribute.
+   * @returns {string|null} - Current value of the `formmethod` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formmethod() {
     return this.attrString('formmethod');
   }
   /**
-   * @param {'get'|'post'|'dialog'} val
+   * Updates the element’s `formmethod` property.
+   * @param {'get'|'post'|'dialog'} val - New value for the element’s `formmethod` property.
    * @since — v1.24.1
    */
   set formmethod(val) {
@@ -314,14 +334,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `formtarget` attribute.
+   * @returns {string|null} - Current value of the `formtarget` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get formtarget() {
     return this.attrString('formtarget');
   }
   /**
-   * @param {'_self'|'_blank'|'_parent'|'_top'|'_unfencedTop'} val
+   * Updates the element’s `formtarget` property.
+   * @param {'_self'|'_blank'|'_parent'|'_top'|'_unfencedTop'} val - New value for the element’s `formtarget` property.
    * @since — v1.24.1
    */
   set formtarget(val) {
@@ -335,14 +357,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `name` attribute.
+   * @returns {string|null} - Current value of the `name` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get name() {
     return this.attr('name');
   }
   /**
-   * @param {string} val
+   * Updates the element’s `name` property.
+   * @param {string} val - New value for the element’s `name` property.
    * @since — v1.24.1
    */
   set name(val) {
@@ -352,14 +376,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `popovertarget` attribute.
+   * @returns {string|null} - Current value of the `popovertarget` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get popovertarget() {
     return this.attr('popovertarget');
   }
   /**
-   * @param {string} val
+   * Updates the element’s `popovertarget` property.
+   * @param {string} val - New value for the element’s `popovertarget` property.
    * @since — v1.24.1
    */
   set popovertarget(val) {
@@ -369,14 +395,16 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `popovertargetaction` attribute.
+   * @returns {string|null} - Current value of the `popovertargetaction` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get popovertargetaction() {
     return this.attrString('popovertargetaction');
   }
   /**
-   * @param {'show'|'hide'|'toggle'} val
+   * Updates the element’s `popovertargetaction` property.
+   * @param {'show'|'hide'|'toggle'} val - New value for the element’s `popovertargetaction` property.
    * @since — v1.24.1
    */
   set popovertargetaction(val) {
@@ -389,13 +417,15 @@ class TinyHtmlButton extends TinyHtmlTemplate {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the element’s `value` property.
+   * @returns {string|null} - Current value of the element’s `value` property or `null` if unavailable.
    * @since — v1.24.1
    */
   get value() {
     return this.valTxt();
   }
   /**
+   * Updates the element’s `value` property.
    * @since — v1.24.1
    */
   set value(val) {

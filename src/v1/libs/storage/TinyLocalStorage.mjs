@@ -172,7 +172,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * - `undefined` → `{ __undefined__: true }`
    * - `null` → `{ __null__: true }`
    *
-   * @type {encodeSpecialJson}
+   * @type {encodeSpecialJson} - Type of the `encodeSpecialJson` function.
    * @since — v1.19.0
    */
   static encodeSpecialJson(value) {
@@ -208,7 +208,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    * - `__null__` → `null`
    * - Any type registered via `registerJsonType`
    *
-   * @type {decodeSpecialJson}
+   * @type {decodeSpecialJson} - Type of the `decodeSpecialJson` function.
    * @since — v1.19.0
    */
   static decodeSpecialJson(value) {
@@ -267,7 +267,10 @@ class TinyLocalStorage extends TypedEventEmitter {
   /** @type {number} */
   #version = 0;
 
-  /** @type {(ev: StorageEvent) => any} */
+  /**
+   * Responds to changes in browser storage.
+   * @type {(ev: StorageEvent) => any} - Type of the `storageEvent` function.
+   */
   #storageEvent = (ev) => this.emit('storage', ev);
 
   /**
@@ -389,7 +392,7 @@ class TinyLocalStorage extends TypedEventEmitter {
    *
    * @param {string} name - The key under which to store the data.
    * @param {*} data - The data to be serialized.
-   * @returns {*}
+   * @returns {*} - Return value of the underlying storage write.
    * @since — v1.19.0
    */
   #setJson(name, data) {
@@ -487,8 +490,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Stores a Date in localStorage.
-   * @param {string} name
-   * @param {Date} data
+   * @param {string} name - Name for `setDate`.
+   * @param {Date} data - Data for `setDate`.
    * @since — v1.19.0
    */
   setDate(name, data) {
@@ -502,8 +505,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a Date from localStorage.
-   * @param {string} name
-   * @returns {Date|null}
+   * @param {string} name - Name for `getDate`.
+   * @returns {Date|null} - A Date from localStorage.
    * @since — v1.19.0
    */
   getDate(name) {
@@ -514,8 +517,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Stores a RegExp in localStorage.
-   * @param {string} name
-   * @param {RegExp} data
+   * @param {string} name - Name for `setRegExp`.
+   * @param {RegExp} data - Data for `setRegExp`.
    * @since — v1.19.0
    */
   setRegExp(name, data) {
@@ -529,8 +532,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a RegExp from localStorage.
-   * @param {string} name
-   * @returns {RegExp|null}
+   * @param {string} name - Name for `getRegExp`.
+   * @returns {RegExp|null} - A RegExp from localStorage.
    * @since — v1.19.0
    */
   getRegExp(name) {
@@ -541,8 +544,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Stores a BigInt in localStorage.
-   * @param {string} name
-   * @param {bigint} data
+   * @param {string} name - Name for `setBigInt`.
+   * @param {bigint} data - Data for `setBigInt`.
    * @since — v1.19.0
    */
   setBigInt(name, data) {
@@ -556,8 +559,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a BigInt from localStorage.
-   * @param {string} name
-   * @returns {bigint|null}
+   * @param {string} name - Name for `getBigInt`.
+   * @returns {bigint|null} - A BigInt from localStorage.
    * @since — v1.19.0
    */
   getBigInt(name) {
@@ -569,8 +572,8 @@ class TinyLocalStorage extends TypedEventEmitter {
   /**
    * Stores a Symbol in localStorage.
    * Only global symbols (`Symbol.for`) will preserve the key.
-   * @param {string} name
-   * @param {symbol} data
+   * @param {string} name - Name for `setSymbol`.
+   * @param {symbol} data - Data for `setSymbol`.
    * @since — v1.19.0
    */
   setSymbol(name, data) {
@@ -584,8 +587,8 @@ class TinyLocalStorage extends TypedEventEmitter {
 
   /**
    * Retrieves a Symbol from localStorage.
-   * @param {string} name
-   * @returns {symbol|null}
+   * @param {string} name - Name for `getSymbol`.
+   * @returns {symbol|null} - A Symbol from localStorage.
    * @since — v1.19.0
    */
   getSymbol(name) {

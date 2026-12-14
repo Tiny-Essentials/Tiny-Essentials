@@ -81,8 +81,8 @@ const typeValidator = {
  * If an `index` is provided, the new type is inserted at that position.
  * If no index is provided, it is inserted before the 'object' type or at the end of the registry.
  *
- * @template {any} Value
- * @template {any} Result
+ * @template {any} Value - Value type.
+ * @template {any} Result - Result type.
  * @param {ExtendObjType<Value> | ExtendObjTypeValue<Value, Result>[] | ExtendObjTypeValue<Value, Result>} ni
  * - New type validators to be added.
  * @param {number} [index] - Optional. Position at which to insert each new type. Ignored if the type already exists.

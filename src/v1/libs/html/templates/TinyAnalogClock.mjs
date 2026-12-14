@@ -57,7 +57,7 @@ class TinyAnalogClock {
 
   /**
    * Retrieves the current date and extracts the specific hour, minute, and second components.
-   * @returns {{ now: Date, s: number, m: number, h: number }}
+   * @returns {{ now: Date, s: number, m: number, h: number }} - The current date and extracts the specific hour, minute, and second components.
    * @private
    * @since — v1.25.1
    */
@@ -207,8 +207,8 @@ class TinyAnalogClock {
 
     /**
      * Helper to safely query elements within the clock.
-     * @param {string} sel
-     * @returns {HTMLDivElement}
+     * @param {string} sel - CSS selector used to find the descendant.
+     * @returns {HTMLDivElement} - First matching descendant.
      */
     const q = (sel) => {
       const result = this.#element.querySelector(sel);
@@ -326,8 +326,9 @@ class TinyAnalogClock {
       const hDeg = (h % 12) * 30 + m * 0.5;
 
       /**
-       * @param {string} sel
-       * @returns {HTMLDivElement}
+       * Finds the first matching descendant of the current element.
+       * @param {string} sel - CSS selector used to find the descendant.
+       * @returns {HTMLDivElement} - First matching descendant.
        */
       const q = (sel) => {
         const result = this.#element.querySelector(sel);
@@ -377,7 +378,7 @@ class TinyAnalogClock {
   }
 
   /** * Gets the clock size in pixels.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.25.1
    */
   get size() {
@@ -404,7 +405,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the skin URL.
-   * @returns {string|null}
+   * @returns {string|null} - Current value of the skin url or `null` if unavailable.
    * @since — v1.25.1
    */
   get skinUrl() {
@@ -432,7 +433,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the border color.
-   * @returns {string}
+   * @returns {string} - Current value of the border color.
    * @since — v1.25.1
    */
   get borderColor() {
@@ -460,7 +461,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the tick marks color.
-   * @returns {string}
+   * @returns {string} - Current value of the mark color.
    * @since — v1.25.1
    */
   get markColor() {
@@ -488,7 +489,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the text color.
-   * @returns {string}
+   * @returns {string} - Current value of the text color.
    * @since — v1.25.1
    */
   get textColor() {
@@ -515,7 +516,7 @@ class TinyAnalogClock {
 
   /**
    * Gets numbers visibility.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the show numbers.
    * @since — v1.25.1
    */
   get showNumbers() {
@@ -525,7 +526,7 @@ class TinyAnalogClock {
 
   /**
    * Sets the background color.
-   * @param {string} value
+   * @param {string} value - New value for the bg color.
    * @since — v1.25.1
    */
   set bgColor(value) {
@@ -538,7 +539,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the background color.
-   * @returns {string}
+   * @returns {string} - Current value of the bg color.
    * @since — v1.25.1
    */
   get bgColor() {
@@ -548,7 +549,7 @@ class TinyAnalogClock {
 
   /**
    * Sets the border thickness in pixels.
-   * @param {number} value
+   * @param {number} value - New value for the border width.
    * @since — v1.25.1
    */
   set borderWidth(value) {
@@ -562,7 +563,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the border thickness.
-   * @returns {number}
+   * @returns {number} - Current value of the border width.
    * @since — v1.25.1
    */
   get borderWidth() {
@@ -572,7 +573,7 @@ class TinyAnalogClock {
 
   /**
    * Sets the hour hand color.
-   * @param {string} value
+   * @param {string} value - New value for the hour hand color.
    * @since — v1.25.1
    */
   set hourHandColor(value) {
@@ -585,7 +586,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the hour hand color.
-   * @returns {string}
+   * @returns {string} - Current value of the hour hand color.
    * @since — v1.25.1
    */
   get hourHandColor() {
@@ -595,7 +596,7 @@ class TinyAnalogClock {
 
   /**
    * Sets the minute hand color.
-   * @param {string} value
+   * @param {string} value - New value for the minute hand color.
    * @since — v1.25.1
    */
   set minuteHandColor(value) {
@@ -608,7 +609,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the minute hand color.
-   * @returns {string}
+   * @returns {string} - Current value of the minute hand color.
    * @since — v1.25.1
    */
   get minuteHandColor() {
@@ -618,7 +619,7 @@ class TinyAnalogClock {
 
   /**
    * Sets the second hand color.
-   * @param {string} value
+   * @param {string} value - New value for the second hand color.
    * @since — v1.25.1
    */
   set secondHandColor(value) {
@@ -631,7 +632,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the second hand color.
-   * @returns {string}
+   * @returns {string} - Current value of the second hand color.
    * @since — v1.25.1
    */
   get secondHandColor() {
@@ -641,7 +642,7 @@ class TinyAnalogClock {
 
   /**
    * Toggle second hand visibility.
-   * @param {boolean} value
+   * @param {boolean} value - New value for the show seconds.
    * @since — v1.25.1
    */
   set showSeconds(value) {
@@ -654,7 +655,7 @@ class TinyAnalogClock {
 
   /**
    * Gets second hand visibility.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the show seconds.
    * @since — v1.25.1
    */
   get showSeconds() {
@@ -677,7 +678,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the font size adjustment factor.
-   * @returns {number}
+   * @returns {number} - Current value of the size adjust.
    * @since — v1.25.1
    */
   get sizeAdjust() {
@@ -700,7 +701,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the padding.
-   * @returns {number}
+   * @returns {number} - Current value of the padding.
    * @since — v1.25.1
    */
   get padding() {
@@ -723,7 +724,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the angle distance multiplier.
-   * @returns {number}
+   * @returns {number} - Current value of the angle distance.
    * @since — v1.25.1
    */
   get angleDistance() {
@@ -746,7 +747,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the Hour tick width percentage.
-   * @returns {number}
+   * @returns {number} - Current value of the pw h.
    * @since — v1.25.1
    */
   get pwH() {
@@ -769,7 +770,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the Hour tick height percentage.
-   * @returns {number}
+   * @returns {number} - Current value of the ph h.
    * @since — v1.25.1
    */
   get phH() {
@@ -792,7 +793,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the Minute tick width percentage.
-   * @returns {number}
+   * @returns {number} - Current value of the pw m.
    * @since — v1.25.1
    */
   get pwM() {
@@ -815,7 +816,7 @@ class TinyAnalogClock {
 
   /**
    * Gets the Minute tick height percentage.
-   * @returns {number}
+   * @returns {number} - Current value of the ph m.
    * @since — v1.25.1
    */
   get phM() {
@@ -825,7 +826,7 @@ class TinyAnalogClock {
 
   /**
    * Destroys the clock instance, stops animations, and removes the element from DOM.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.25.1
    */
   destroy() {

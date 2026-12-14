@@ -47,6 +47,7 @@ const YOUTUBE_THUMBNAIL_QUALITIES = new Set([
 const YOUTUBE_OEMBED_TYPE = 'video';
 
 /**
+ * Rejects values that are not plain objects.
  * @param {unknown} value - Value to inspect.
  * @param {string} label - Human readable path used in the error message.
  * @returns {Record<string, unknown>} The same value, narrowed to a plain object.
@@ -63,6 +64,7 @@ function assertPlainObject(value, label) {
 }
 
 /**
+ * Reads a required string property and validates its type.
  * @param {Record<string, unknown>} payload - Object being read.
  * @param {string} key - Property name.
  * @param {string} context - Caller name used in the error message.
@@ -87,6 +89,7 @@ function readRequiredString(payload, key, context) {
 }
 
 /**
+ * Reads a required integer property and rejects nonpositive values.
  * @param {Record<string, unknown>} payload - Object being read.
  * @param {string} key - Property name.
  * @param {string} context - Caller name used in the error message.

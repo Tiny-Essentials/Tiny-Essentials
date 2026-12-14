@@ -15,8 +15,8 @@
 /**
  * Detects the end of line of a source, defaulting to `\n`.
  *
- * @param {string} source
- * @returns {'\r\n'|'\n'}
+ * @param {string} source - Source text to inspect.
+ * @returns {'\r\n'|'\n'} - Line ending detected in the input.
  * @since — v1.30.8
  */
 export function detectEol(source) {
@@ -29,8 +29,8 @@ export function detectEol(source) {
  * A trailing newline does not create an extra empty line, which is what every
  * caller expects: `'a\nb\n'` is two lines, not three.
  *
- * @param {string} source
- * @returns {string[]}
+ * @param {string} source - Source text to inspect.
+ * @returns {string[]} - Individual lines of the input.
  * @since — v1.30.8
  */
 export function splitLines(source) {
@@ -45,10 +45,10 @@ export function splitLines(source) {
 /**
  * Joins the lines back, keeping a trailing newline when the original had one.
  *
- * @param {string[]} lines
- * @param {string} eol
- * @param {boolean} [trailing=true]
- * @returns {string}
+ * @param {string[]} lines - Lines of source text.
+ * @param {string} eol - Line ending for `joinLines`.
+ * @param {boolean} [trailing=true] - Whether to enable `trailing`.
+ * @returns {string} - Lines joined into a single string.
  * @since — v1.30.8
  */
 export function joinLines(lines, eol = '\n', trailing = true) {
@@ -59,8 +59,8 @@ export function joinLines(lines, eol = '\n', trailing = true) {
 /**
  * `true` when the source ends with a newline.
  *
- * @param {string} source
- * @returns {boolean}
+ * @param {string} source - Source text to inspect.
+ * @returns {boolean} - `true` when the source ends with a newline.
  * @since — v1.30.8
  */
 export function hasTrailingNewline(source) {
@@ -71,8 +71,8 @@ export function hasTrailingNewline(source) {
  * Parses a 1-based line range (`10`, `10:20`, `10-20`, `:20`, `10:`) into a
  * `{ start, end }` pair. `null` means "open" and is only valid on `end`.
  *
- * @param {string} value
- * @returns {{ start: number, end: number | null }}
+ * @param {string} value - Range expression to parse.
+ * @returns {{ start: number, end: number | null }} - Parsed range bounds.
  * @since — v1.30.8
  */
 export function parseRange(value) {
@@ -113,9 +113,9 @@ export function parseRange(value) {
 /**
  * Normalizes a list of 1-based line numbers into sorted, unique indexes.
  *
- * @param {number[]} lines
- * @param {number} total
- * @returns {number[]}
+ * @param {number[]} lines - Lines of source text.
+ * @param {number} total - Total used by `normalizeLineList`.
+ * @returns {number[]} - Normalized list of source lines.
  * @since — v1.30.8
  */
 export function normalizeLineList(lines, total) {
@@ -126,9 +126,9 @@ export function normalizeLineList(lines, total) {
 /**
  * Expands a `start:end` range into the 1-based line numbers it covers.
  *
- * @param {{ start: number, end: number | null }} range
- * @param {number} total
- * @returns {number[]}
+ * @param {{ start: number, end: number | null }} range - Range used by `expandRange`.
+ * @param {number} total - Total used by `expandRange`.
+ * @returns {number[]} - Individual positions covered by the range.
  * @since — v1.30.8
  */
 export function expandRange(range, total) {
@@ -143,8 +143,8 @@ export function expandRange(range, total) {
 /**
  * Escapes a string so it can be used inside a `RegExp`.
  *
- * @param {string} value
- * @returns {string}
+ * @param {string} value - Literal text to escape.
+ * @returns {string} - Text escaped for literal use in a regular expression.
  * @since — v1.30.8
  */
 export function escapeRegExp(value) {
@@ -158,9 +158,9 @@ export function escapeRegExp(value) {
  * last `/`), anything else is a literal string. `literal` disables the regular
  * expression syntax even for `/.../`.
  *
- * @param {string} pattern
- * @param {{ literal?: boolean, flags?: string, global?: boolean }} [options]
- * @returns {RegExp}
+ * @param {string} pattern - Pattern for `toRegExp`.
+ * @param {{ literal?: boolean, flags?: string, global?: boolean }} [options] - Configuration for `toRegExp`.
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.30.8
  */
 export function toRegExp(pattern, options = {}) {
@@ -175,8 +175,8 @@ export function toRegExp(pattern, options = {}) {
 /**
  * Parses a `--pattern` that may be written as `/source/flags`.
  *
- * @param {string} value
- * @returns {{ source: string, flags: string, isRegExp: boolean }}
+ * @param {string} value - Pattern supplied by the caller.
+ * @returns {{ source: string, flags: string, isRegExp: boolean }} - Pattern used for matching.
  * @since — v1.30.8
  */
 export function parsePattern(value) {
@@ -189,8 +189,8 @@ export function parsePattern(value) {
 /**
  * Converts a small glob subset (`*`, `**`, `?`) into a `RegExp`.
  *
- * @param {string} glob
- * @returns {RegExp}
+ * @param {string} glob - Glob pattern to match.
+ * @returns {RegExp} - Compiled regular expression.
  * @since — v1.30.8
  */
 export function globToRegExp(glob) {
@@ -229,9 +229,9 @@ export function globToRegExp(glob) {
 /**
  * `true` when `path` matches at least one of the globs.
  *
- * @param {string} path
- * @param {RegExp[]} globs
- * @returns {boolean}
+ * @param {string} path - Path for `matchesAny`.
+ * @param {RegExp[]} globs - Globs used by `matchesAny`.
+ * @returns {boolean} - `true` when `path` matches at least one of the globs.
  * @since — v1.30.8
  */
 export function matchesAny(path, globs) {
@@ -242,10 +242,10 @@ export function matchesAny(path, globs) {
  * Applies the replacement of a `String#replace` callback, expanding `$1`-style
  * references the same way the native method does.
  *
- * @param {string} replacement
- * @param {string} match
- * @param {string[]} groups
- * @returns {string}
+ * @param {string} replacement - Replacement used by `expandReplacement`.
+ * @param {string} match - Match used by `expandReplacement`.
+ * @param {string[]} groups - Groups used by `expandReplacement`.
+ * @returns {string} - Replacement text with capture references resolved.
  * @since — v1.30.8
  */
 export function expandReplacement(replacement, match, groups) {
@@ -261,8 +261,8 @@ export function expandReplacement(replacement, match, groups) {
 /**
  * Counts the lines of a source.
  *
- * @param {string} source
- * @returns {number}
+ * @param {string} source - Source text to inspect.
+ * @returns {number} - Number of lines in the input.
  * @since — v1.30.8
  */
 export function countLines(source) {
@@ -273,9 +273,9 @@ export function countLines(source) {
 /**
  * Builds a unified diff between two sources.
  *
- * @param {string} before
- * @param {string} after
- * @param {{ from?: string, to?: string, context?: number }} [options]
+ * @param {string} before - Before used by `unifiedDiff`.
+ * @param {string} after - After used by `unifiedDiff`.
+ * @param {{ from?: string, to?: string, context?: number }} [options] - Configuration for `unifiedDiff`.
  * @returns {string} The diff, or an empty string when both sides are equal.
  * @since — v1.30.8
  */
@@ -336,9 +336,9 @@ export function unifiedDiff(before, after, options = {}) {
 /**
  * Line based LCS diff, trimmed so the table stays small on big files.
  *
- * @param {string[]} oldLines
- * @param {string[]} newLines
- * @returns {{ type: 'equal'|'add'|'del', text: string }[]}
+ * @param {string[]} oldLines - Lines before the change.
+ * @param {string[]} newLines - Lines after the change.
+ * @returns {{ type: 'equal'|'add'|'del', text: string }[]} - Line edits between the two inputs.
  * @since — v1.30.8
  */
 export function diffLines(oldLines, newLines) {
@@ -386,9 +386,9 @@ export function diffLines(oldLines, newLines) {
 /**
  * Classic LCS diff. Only called with the part that actually changed.
  *
- * @param {string[]} oldLines
- * @param {string[]} newLines
- * @returns {{ type: 'equal'|'add'|'del', text: string }[]}
+ * @param {string[]} oldLines - Lines before the change.
+ * @param {string[]} newLines - Lines after the change.
+ * @returns {{ type: 'equal'|'add'|'del', text: string }[]} - Sequence of edits computed from the longest common subsequence.
  */
 function lcsDiff(oldLines, newLines) {
   const rows = oldLines.length;
@@ -437,9 +437,9 @@ function lcsDiff(oldLines, newLines) {
 /**
  * Groups the edit script into hunks, keeping `context` lines around each change.
  *
- * @param {{ type: 'equal'|'add'|'del', text: string }[]} ops
- * @param {number} context
- * @returns {{ oldStart: number, oldCount: number, newStart: number, newCount: number, lines: { type: 'equal'|'add'|'del', text: string }[] }[]}
+ * @param {{ type: 'equal'|'add'|'del', text: string }[]} ops - Operations for `buildHunks`.
+ * @param {number} context - Context for `buildHunks`.
+ * @returns {{ oldStart: number, oldCount: number, newStart: number, newCount: number, lines: { type: 'equal'|'add'|'del', text: string }[] }[]} - Changes grouped into diff hunks.
  */
 function buildHunks(ops, context) {
   let oldLine = 0;

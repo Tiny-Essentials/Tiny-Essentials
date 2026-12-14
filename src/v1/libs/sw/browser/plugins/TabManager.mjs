@@ -300,7 +300,7 @@ class TinySwTabsLayer extends TinyServiceWorker.TinyPluginLayer {
 
 /**
  * A plugin for TinyServiceWorker that manages a centralized registry of all open website tabs.
- * @type {import('../TinyServiceWorker.mjs').SwPluginInstaller<TinySwTabsLayer, 'TabManager', '1.0.0', [ConstructorOptions]|[]>}
+ * @type {import('../TinyServiceWorker.mjs').SwPluginInstaller<TinySwTabsLayer, 'TabManager', '1.0.0', [ConstructorOptions]|[]>} - Type of the `TinyTabManagerPlugin` function.
  * @since — v1.29.0
  */
 const TinyTabManagerPlugin = (instance, lgConfig = {}) => {

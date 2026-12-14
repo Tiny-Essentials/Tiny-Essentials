@@ -62,8 +62,8 @@ export function findUp(start, name, stopAt = null) {
  * The `.git` entry is looked up directly instead of shelling out to `git`, so
  * the command keeps working in a checkout without the git binary available.
  *
- * @param {string} dir
- * @returns {string | null}
+ * @param {string} dir - Directory to inspect.
+ * @returns {string | null} - Repository root if one was found.
  * @since — v1.30.8
  */
 export function findGitRoot(dir) {
@@ -85,8 +85,8 @@ export function findGitRoot(dir) {
  * trailing `/` for directories only, a leading `/` (or any inner `/`) to anchor
  * the pattern, and `*` / `**` / `?` globs.
  *
- * @param {string} line
- * @returns {{ regex: RegExp, negate: boolean, dirOnly: boolean } | null}
+ * @param {string} line - Line being processed.
+ * @returns {{ regex: RegExp, negate: boolean, dirOnly: boolean } | null} - Compiled ignore rule or `null` for a skipped pattern.
  */
 function compile(line) {
   let pattern = line.trim();
@@ -141,8 +141,8 @@ function compile(line) {
 /**
  * Parses the contents of a `.gitignore` file.
  *
- * @param {string} source
- * @returns {{ regex: RegExp, negate: boolean, dirOnly: boolean }[]}
+ * @param {string} source - Source text to inspect.
+ * @returns {{ regex: RegExp, negate: boolean, dirOnly: boolean }[]} - Parsed exclusion patterns.
  * @since — v1.30.8
  */
 export function parseIgnore(source) {
@@ -158,8 +158,8 @@ export function parseIgnore(source) {
  *
  * The last rule that matches wins, which is how git resolves `!` re-includes.
  *
- * @param {{ regex: RegExp, negate: boolean, dirOnly: boolean }[]} patterns
- * @returns {(relativePath: string, isDirectory?: boolean) => boolean}
+ * @param {{ regex: RegExp, negate: boolean, dirOnly: boolean }[]} patterns - Patterns used by `createMatcher`.
+ * @returns {(relativePath: string, isDirectory?: boolean) => boolean} - A matcher from a list of compiled patterns.
  * @since — v1.30.8
  */
 export function createMatcher(patterns) {
@@ -184,8 +184,8 @@ export function createMatcher(patterns) {
  * behaviour. Otherwise the closest `.gitignore` between `cwd` and the repository
  * root is used, exactly like `checkSince.mjs` resolves `package.json`.
  *
- * @param {{ cwd?: string, file?: string }} [options]
- * @returns {{ file: string | null, matcher: (path: string, isDirectory?: boolean) => boolean }}
+ * @param {{ cwd?: string, file?: string }} [options] - Configuration for `loadIgnore`.
+ * @returns {{ file: string | null, matcher: (path: string, isDirectory?: boolean) => boolean }} - Ignore rules loaded from disk.
  * @since — v1.30.8
  */
 export function loadIgnore(options = {}) {
@@ -213,9 +213,9 @@ export function loadIgnore(options = {}) {
 /**
  * `true` when `target` is inside `root`.
  *
- * @param {string} root
- * @param {string} target
- * @returns {boolean}
+ * @param {string} root - Root directory for path resolution.
+ * @param {string} target - Target for `isInside`.
+ * @returns {boolean} - `true` when `target` is inside `root`.
  * @since — v1.30.8
  */
 export function isInside(root, target) {

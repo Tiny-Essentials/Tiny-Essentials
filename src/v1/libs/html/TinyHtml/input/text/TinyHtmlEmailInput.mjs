@@ -66,7 +66,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -76,7 +77,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string}
+   * Reads the element’s `value` property.
+   * @returns {string} - Current value of the element’s `value` property.
    * @since — v1.24.1
    */
   get value() {
@@ -84,7 +86,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} minLength
+   * Updates the element’s `minLength` property.
+   * @param {number} minLength - New value for the element’s `minLength` property.
    * @since — v1.24.1
    */
   set minLength(minLength) {
@@ -94,7 +97,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `minlength` attribute.
+   * @returns {number|null} - Current value of the `minlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get minLength() {
@@ -102,7 +106,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} maxLength
+   * Updates the element’s `maxLength` property.
+   * @param {number} maxLength - New value for the element’s `maxLength` property.
    * @since — v1.24.1
    */
   set maxLength(maxLength) {
@@ -112,7 +117,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `maxlength` attribute.
+   * @returns {number|null} - Current value of the `maxlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get maxLength() {
@@ -120,7 +126,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} pattern
+   * Updates the element’s `pattern` property.
+   * @param {string} pattern - New value for the element’s `pattern` property.
    * @since — v1.24.1
    */
   set pattern(pattern) {
@@ -130,7 +137,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `pattern` attribute.
+   * @returns {string|null} - Current value of the `pattern` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get pattern() {
@@ -138,7 +146,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {boolean} multiple
+   * Updates the element’s `multiple` property.
+   * @param {boolean} multiple - New value for the element’s `multiple` property.
    * @since — v1.24.1
    */
   set multiple(multiple) {
@@ -149,7 +158,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {boolean}
+   * Reads the `multiple` flag.
+   * @returns {boolean} - Current value of the `multiple` flag.
    * @since — v1.24.1
    */
   get multiple() {
@@ -157,7 +167,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} list
+   * Updates the element’s `list` property.
+   * @param {string} list - New value for the element’s `list` property.
    * @since — v1.24.1
    */
   set list(list) {
@@ -167,7 +178,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `list` attribute.
+   * @returns {string|null} - Current value of the `list` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get list() {
@@ -175,7 +187,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -185,7 +198,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -193,7 +207,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} dirname
+   * Updates the element’s `dirname` property.
+   * @param {string} dirname - New value for the element’s `dirname` property.
    * @since — v1.24.1
    */
   set dirname(dirname) {
@@ -203,7 +218,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `dirname` attribute.
+   * @returns {string|null} - Current value of the `dirname` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get dirname() {
@@ -211,7 +227,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} size
+   * Updates the element’s `sizeEl` property.
+   * @param {number} size - New value for the element’s `sizeEl` property.
    * @since — v1.24.1
    */
   set sizeEl(size) {
@@ -221,7 +238,8 @@ class TinyHtmlEmailInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `size` attribute.
+   * @returns {number|null} - Current value of the `size` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get sizeEl() {

@@ -21,7 +21,7 @@ import { isValidObj } from './objChecker.mjs';
 /**
  * Returns a new object with only the entries accepted by the predicate.
  *
- * @template {Record<any, any>} T
+ * @template {Record<any, any>} T - Generic value type accepted by `jsonFilter`.
  * @param {T} value - The source object to be filtered.
  * @param {JsonFilterCallback<T>} filterContent - Predicate function used to filter the object's entries.
  * @returns {Partial<T>} - A new object containing a subset of the original object's keys.
@@ -75,7 +75,7 @@ export function jsonFilter(value, filterContent) {
  * 3. If the value is an Object, the function recurses, and then the `filter.obj` predicate is applied to the result.
  * 4. If the value is a primitive, the `filter.value` predicate is applied.
  *
- * @template {Record<any, any>} T
+ * @template {Record<any, any>} T - Generic value type accepted by `jsonFilterRecursive`.
  * @param {T} value - The source object to be deeply filtered.
  * @param {FilterOptions} filter - An object containing optional predicate functions for different data types.
  * @returns {Partial<T>} A new, deeply filtered version of the original object.
@@ -106,7 +106,7 @@ export function jsonFilterRecursive(value, filter) {
 
   /**
    * Helper to get entries for different types
-   * @param {Record<any, any>|Map<any, any>|Set<any>} obj
+   * @param {Record<any, any>|Map<any, any>|Set<any>} obj - Object for `getEntries`.
    */
   const getEntries = (obj) => {
     if (obj instanceof Map) return Array.from(obj.entries());
@@ -118,9 +118,9 @@ export function jsonFilterRecursive(value, filter) {
 
   /**
    * Helper function to recursively reconstruct and filter arrays
-   * @param {any[]} arr
-   * @param {any} key
-   * @returns {any[]}
+   * @param {any[]} arr - Array to inspect.
+   * @param {any} key - Key for `processArray`.
+   * @returns {any[]} - Processed array entries.
    */
   const processArray = (arr, key) => {
     const newArr = [];
@@ -217,7 +217,7 @@ export function jsonFilterRecursive(value, filter) {
 /**
  * Returns a new object with only the given keys, optionally validating each value.
  *
- * @template {Record<any, any>} T
+ * @template {Record<any, any>} T - Generic value type accepted by `jsonFilterByKeys`.
  * @param {T} item - The source object to be filtered.
  * @param {(RecordKey|[any, any|ValueTypeValidator])[]} keys - An array of keys or [key, value/validator] tuples to keep.
  * @param {(any|ValueTypeValidator)[]} [values] - An array of values or validators to validate against when using simple keys.

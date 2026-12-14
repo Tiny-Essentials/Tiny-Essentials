@@ -77,7 +77,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} value
+   * Updates the element’s `value` property.
+   * @param {string} value - New value for the element’s `value` property.
    * @since — v1.24.1
    */
   set value(value) {
@@ -86,7 +87,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string}
+   * Reads the element’s `value` property.
+   * @returns {string} - Current value of the element’s `value` property.
    * @since — v1.24.1
    */
   get value() {
@@ -94,7 +96,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} minlength
+   * Updates the element’s `minlength` property.
+   * @param {number} minlength - New value for the element’s `minlength` property.
    * @since — v1.24.1
    */
   set minlength(minlength) {
@@ -104,7 +107,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `minlength` attribute.
+   * @returns {number|null} - Current value of the `minlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get minlength() {
@@ -112,7 +116,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {number} maxlength
+   * Updates the element’s `maxlength` property.
+   * @param {number} maxlength - New value for the element’s `maxlength` property.
    * @since — v1.24.1
    */
   set maxlength(maxlength) {
@@ -122,7 +127,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {number|null}
+   * Reads the `maxlength` attribute.
+   * @returns {number|null} - Current value of the `maxlength` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get maxlength() {
@@ -130,7 +136,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} pattern
+   * Updates the element’s `pattern` property.
+   * @param {string} pattern - New value for the element’s `pattern` property.
    * @since — v1.24.1
    */
   set pattern(pattern) {
@@ -139,7 +146,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `pattern` attribute.
+   * @returns {string|null} - Current value of the `pattern` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get pattern() {
@@ -147,7 +155,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} list
+   * Updates the element’s `list` property.
+   * @param {string} list - New value for the element’s `list` property.
    * @since — v1.24.1
    */
   set list(list) {
@@ -156,7 +165,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `list` attribute.
+   * @returns {string|null} - Current value of the `list` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get list() {
@@ -164,7 +174,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {'none'|'sentences'|'words'|'characters'} autocapitalize
+   * Updates the element’s `autocapitalize` property.
+   * @param {'none'|'sentences'|'words'|'characters'} autocapitalize - New value for the element’s `autocapitalize` property.
    * @since — v1.24.1
    */
   set autocapitalize(autocapitalize) {
@@ -175,7 +186,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocapitalize` attribute.
+   * @returns {string|null} - Current value of the `autocapitalize` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocapitalize() {
@@ -183,7 +195,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} autocomplete
+   * Updates the element’s `autocomplete` property.
+   * @param {string} autocomplete - New value for the element’s `autocomplete` property.
    * @since — v1.24.1
    */
   set autocomplete(autocomplete) {
@@ -192,7 +205,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `autocomplete` attribute.
+   * @returns {string|null} - Current value of the `autocomplete` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get autocomplete() {
@@ -200,7 +214,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @param {string} dirname
+   * Updates the element’s `dirname` property.
+   * @param {string} dirname - New value for the element’s `dirname` property.
    * @since — v1.24.1
    */
   set dirname(dirname) {
@@ -209,7 +224,8 @@ class TinyHtmlTextInput extends TinyHtmlInput {
   }
 
   /**
-   * @returns {string|null}
+   * Reads the `dirname` attribute.
+   * @returns {string|null} - Current value of the `dirname` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get dirname() {

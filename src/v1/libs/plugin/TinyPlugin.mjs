@@ -741,7 +741,8 @@ class TinyPluginCore extends TinyDebugger {
   static #TinyPluginLayer = TinyPluginLayer;
 
   /**
-   * @returns {typeof TinyPluginLayer}
+   * Reads the tiny plugin layer.
+   * @returns {typeof TinyPluginLayer} - Current value of the tiny plugin layer.
    * @since — v1.29.0
    */
   static get TinyPluginLayer() {

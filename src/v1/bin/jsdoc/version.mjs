@@ -12,8 +12,8 @@
 /**
  * Parses `v1.2.3-beta.1` into its numeric parts.
  *
- * @param {string} value
- * @returns {{ major: number, minor: number, patch: number, pre: string } | null}
+ * @param {string} value - Version string to parse.
+ * @returns {{ major: number, minor: number, patch: number, pre: string } | null} - Parsed components of the version.
  * @since — v1.30.3
  */
 export function parseVersion(value) {
@@ -34,9 +34,9 @@ export function parseVersion(value) {
  * Compares two versions. Returns a negative number when `a < b`, a positive
  * number when `a > b` and `0` when they are equal.
  *
- * @param {string} a
- * @param {string} b
- * @returns {number}
+ * @param {string} a - First input for `compareVersions`.
+ * @param {string} b - Second input for `compareVersions`.
+ * @returns {number} - Relative order of the two versions.
  * @since — v1.30.3
  */
 export function compareVersions(a, b) {
@@ -83,9 +83,9 @@ export function compareVersions(a, b) {
  * - `1.2.0 - 1.8.0` — inclusive range
  * - `1.0.0 || 2.0.0` — union
  *
- * @param {string} version
- * @param {string} range
- * @returns {boolean}
+ * @param {string} version - Version used by `satisfies`.
+ * @param {string} range - Range used by `satisfies`.
+ * @returns {boolean} - `true` when `version` satisfies the range expression.
  * @since — v1.30.3
  */
 export function satisfies(version, range) {
@@ -113,9 +113,10 @@ export function satisfies(version, range) {
 }
 
 /**
- * @param {string} version
- * @param {string} token
- * @returns {boolean}
+ * Tests a value against one filter token.
+ * @param {string} version - Version used by `satisfiesToken`.
+ * @param {string} token - Token used by `satisfiesToken`.
+ * @returns {boolean} - Whether the value satisfies the filter token.
  */
 function satisfiesToken(version, token) {
   if (token === '*' || token === 'x') return true;

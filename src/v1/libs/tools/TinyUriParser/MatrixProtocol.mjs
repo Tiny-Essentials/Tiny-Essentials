@@ -100,8 +100,8 @@ const reconstructMatrixShorthand = (parsed) => {
 
 /**
  * Reconstructs an MXC URI from parsed data.
- * @param {MXCData} parsed
- * @returns {string}
+ * @param {MXCData} parsed - Parsed used by `reconstructMxc`.
+ * @returns {string} - Reconstructed media URI.
  */
 const reconstructMxc = (parsed) => {
   const { server, dataId } = parsed;
@@ -110,8 +110,8 @@ const reconstructMxc = (parsed) => {
 
 /**
  * Reconstructs a Matrix Scheme URI from parsed data.
- * @param {MatrixSchemeData} parsed
- * @returns {string}
+ * @param {MatrixSchemeData} parsed - Parsed used by `reconstructMatrixScheme`.
+ * @returns {string} - Reconstructed Matrix URI.
  */
 const reconstructMatrixScheme = (parsed) => {
   const { type, subType, resourceId, eventId, server, params } = parsed;
@@ -239,7 +239,10 @@ const parseMatrixScheme = (uri) => {
   const { prefix, resource, event, query } = match.groups ?? {};
   const prefixType = prefix === 'r' ? '#' : prefix === 'e' ? '$' : prefix === 'roomid' ? '!' : '@';
 
-  /** @param {string} p */
+  /**
+   * Maps a Matrix path prefix to its identifier type.
+   * @param {string} p - Matrix path prefix.
+   */
   const genType = (p) =>
     p === 'r' ? 'room' : p === 'e' ? 'event' : p === 'roomid' ? 'roomId' : 'user';
 

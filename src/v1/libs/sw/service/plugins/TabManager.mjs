@@ -73,7 +73,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
 
   /**
    * Initializes the database connection for persistence.
-   * @returns {Promise<IDBDatabase>}
+   * @returns {Promise<IDBDatabase>} - The requested db.
    * @since — v1.29.0
    */
   async #getDB() {
@@ -95,7 +95,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
 
   /**
    * Loads the tab registry from IndexedDB into the in-memory Map.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `loadFromStorage` completes.
    * @since — v1.29.0
    */
   async #loadFromStorage() {
@@ -121,7 +121,7 @@ class TinySwTabsLayer extends TinyServiceWorkerEngine.TinyPluginLayer {
 
   /**
    * Synchronizes the current in-memory Map with the IndexedDB storage.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `persist` completes.
    * @since — v1.29.0
    */
   async persist() {
@@ -250,7 +250,7 @@ const TinyTabManagerPlugin = (instance, lgConfig = {}) => {
   layer._start(instance, (tabs) => {
     /**
      * Broadcasts the current list of tabs to all connected clients.
-     * @returns {Promise<void>}
+     * @returns {Promise<void>} - A promise that settles when `broadcastUpdate` completes.
      */
     const broadcastUpdate = async () => {
       const tabList = {
@@ -268,7 +268,7 @@ const TinyTabManagerPlugin = (instance, lgConfig = {}) => {
     /**
      * Compares the in-memory tab registry with the actual browser clients.
      * Removes any tabs that are no longer active in the browser.
-     * @returns {Promise<void>}
+     * @returns {Promise<void>} - A promise that settles when `reconcileTabs` completes.
      */
     const reconcileTabs = async () => {
       const activeClients = await layer.queue.enqueue(() => sw.clients.matchAll());

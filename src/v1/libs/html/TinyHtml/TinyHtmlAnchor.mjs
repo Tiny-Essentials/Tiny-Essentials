@@ -70,7 +70,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} href
+   * Updates the element’s `href` property.
+   * @param {string} href - New value for the element’s `href` property.
    * @since — v1.24.1
    */
   set href(href) {
@@ -79,7 +80,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     this.setAttr('href', href);
   }
   /**
-   * @returns {string|null}
+   * Reads the `href` attribute.
+   * @returns {string|null} - Current value of the `href` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get href() {
@@ -87,7 +89,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} target
+   * Updates the element’s `target` property.
+   * @param {string} target - New value for the element’s `target` property.
    * @since — v1.24.1
    */
   set target(target) {
@@ -96,7 +99,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     this.setAttr('target', target);
   }
   /**
-   * @returns {string|null}
+   * Reads the `target` attribute.
+   * @returns {string|null} - Current value of the `target` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get target() {
@@ -104,7 +108,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} rel
+   * Updates the element’s `rel` property.
+   * @param {string} rel - New value for the element’s `rel` property.
    * @since — v1.24.1
    */
   set rel(rel) {
@@ -112,7 +117,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     this.setAttr('rel', rel);
   }
   /**
-   * @returns {string|null}
+   * Reads the `rel` attribute.
+   * @returns {string|null} - Current value of the `rel` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get rel() {
@@ -120,7 +126,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} hreflang
+   * Updates the element’s `hreflang` property.
+   * @param {string} hreflang - New value for the element’s `hreflang` property.
    * @since — v1.24.1
    */
   set hreflang(hreflang) {
@@ -129,7 +136,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     this.setAttr('hreflang', hreflang);
   }
   /**
-   * @returns {string|null}
+   * Reads the `hreflang` attribute.
+   * @returns {string|null} - Current value of the `hreflang` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get hreflang() {
@@ -137,7 +145,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} ping
+   * Updates the element’s `ping` property.
+   * @param {string} ping - New value for the element’s `ping` property.
    * @since — v1.24.1
    */
   set ping(ping) {
@@ -146,7 +155,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     this.setAttr('ping', ping);
   }
   /**
-   * @returns {string|null}
+   * Reads the `ping` attribute.
+   * @returns {string|null} - Current value of the `ping` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get ping() {
@@ -154,7 +164,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {'no-referrer'|'no-referrer-when-downgrade'|'origin'|'origin-when-cross-origin'|'same-origin'|'strict-origin'|'strict-origin-when-cross-origin'|'unsafe-url'} referrerpolicy
+   * Updates the element’s `referrerpolicy` property.
+   * @param {'no-referrer'|'no-referrer-when-downgrade'|'origin'|'origin-when-cross-origin'|'same-origin'|'strict-origin'|'strict-origin-when-cross-origin'|'unsafe-url'} referrerpolicy - New value for the element’s `referrerpolicy` property.
    * @since — v1.24.1
    */
   set referrerpolicy(referrerpolicy) {
@@ -173,7 +184,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     this.setAttr('referrerpolicy', referrerpolicy);
   }
   /**
-   * @returns {string|null}
+   * Reads the `referrerpolicy` attribute.
+   * @returns {string|null} - Current value of the `referrerpolicy` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get referrerpolicy() {
@@ -181,7 +193,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string} type
+   * Updates the element’s `type` property.
+   * @param {string} type - New value for the element’s `type` property.
    * @since — v1.24.1
    */
   set type(type) {
@@ -190,7 +203,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     this.setAttr('type', type);
   }
   /**
-   * @returns {string|null}
+   * Reads the `type` attribute.
+   * @returns {string|null} - Current value of the `type` attribute or `null` if unavailable.
    * @since — v1.24.1
    */
   get type() {
@@ -198,7 +212,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
   }
 
   /**
-   * @param {string|boolean} download
+   * Updates the element’s `download` property.
+   * @param {string|boolean} download - New value for the element’s `download` property.
    * @since — v1.24.1
    */
   set download(download) {
@@ -209,7 +224,8 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
     else this.removeProp('download');
   }
   /**
-   * @returns {string|boolean|null}
+   * Reads the `download` flag.
+   * @returns {string|boolean|null} - Current value of the `download` flag or `null` if unavailable.
    * @since — v1.24.1
    */
   get download() {
@@ -224,7 +240,7 @@ class TinyHtmlAnchor extends TinyHtmlTemplate {
    *
    * @param {string|Element|TinyHtml<any>} label - The new label to set.
    * @param {boolean} [allowHtml=false] - Whether to allow raw HTML or DOM elements instead of plain text.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.24.1
    */
   setLabel(label, allowHtml = false) {

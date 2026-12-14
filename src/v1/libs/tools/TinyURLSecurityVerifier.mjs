@@ -102,7 +102,7 @@ class TinyURLSecurityVerifier {
 
   /**
    * Resets the global default protocols list to an empty set.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   static clearDefaultProtocols() {
@@ -157,7 +157,7 @@ class TinyURLSecurityVerifier {
    * Indicates if the protocols list should act as a whitelist.
    * If true, only protocols in the list are considered safe.
    * If false, protocols in the list are considered dangerous (blacklist mode).
-   * @returns {boolean}
+   * @returns {boolean} - Whether allowlist mode is enabled.
    * @since — v1.29.0
    */
   get isWhitelistMode() {
@@ -206,7 +206,7 @@ class TinyURLSecurityVerifier {
 
   /**
    * Clears all protocols from the instance-specific list.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   clearProtocols() {
@@ -299,7 +299,7 @@ class TinyURLSecurityVerifier {
 
   /**
    * Clears all domains from the instance-specific whitelist.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   clearAllowedDomains() {
@@ -308,7 +308,7 @@ class TinyURLSecurityVerifier {
 
   /**
    * Clears all domains from the instance-specific blacklist.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   clearBlacklistedDomains() {
@@ -463,7 +463,7 @@ class TinyURLSecurityVerifier {
 
   /**
    * Resets all instance-specific lists (protocols, blacklisted domains, and allowed domains).
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   clearAll() {

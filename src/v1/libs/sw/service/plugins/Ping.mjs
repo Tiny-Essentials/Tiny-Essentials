@@ -5,7 +5,7 @@ const { TinyPluginLayer } = TinyServiceWorkerEngine;
 /**
  * Ping/Pong Logic to plugin test.
  *
- * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'SimplePing', '1.0.0', []>}
+ * @type {import('../TinyServiceWorkerEngine.mjs').SwPluginInstaller<InstanceType<typeof TinyPluginLayer>, 'SimplePing', '1.0.0', []>} - Type of the `TinyPingPwa` function.
  * @since — v1.29.0
  */
 const TinyPingPwa = (instance) => {

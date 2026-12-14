@@ -189,16 +189,16 @@ const COLORS = {
 /**
  * Converts a path to the posix format, so reports are stable across platforms.
  *
- * @param {string} value
- * @returns {string}
+ * @param {string} value - Platform-specific file path.
+ * @returns {string} - Path with forward slashes.
  */
 const toPosix = (value) => value.split(path.sep).join('/');
 
 /**
  * Creates the colorizer used by the report.
  *
- * @param {boolean} enabled
- * @returns {(color: keyof typeof COLORS, value: string) => string}
+ * @param {boolean} enabled - Whether to enable the feature.
+ * @returns {(color: keyof typeof COLORS, value: string) => string} - The colorizer used by the report.
  */
 function createPainter(enabled) {
   return (color, value) => (enabled ? `${COLORS[color]}${value}${COLORS.reset}` : value);
@@ -207,8 +207,8 @@ function createPainter(enabled) {
 /**
  * Converts a small glob subset (`*`, `**`, `?`) into a RegExp.
  *
- * @param {string} glob
- * @returns {RegExp}
+ * @param {string} glob - Glob pattern to match.
+ * @returns {RegExp} - Compiled regular expression.
  */
 function globToRegExp(glob) {
   const normalized = glob.replace(/\\/g, '/').replace(/^\.\//, '');
@@ -244,8 +244,9 @@ function globToRegExp(glob) {
 }
 
 /**
- * @param {number} value
- * @returns {string}
+ * Formats a byte count for display.
+ * @param {number} value - Byte count to display.
+ * @returns {string} - Formatted byte count.
  */
 function formatBytes(value) {
   if (value < 1024) return `${value} B`;
@@ -256,8 +257,8 @@ function formatBytes(value) {
 /**
  * Renders a buffer as `hex  |ascii|` so the difference is visible in the terminal.
  *
- * @param {Buffer} buffer
- * @returns {string}
+ * @param {Buffer} buffer - Buffer containing the input bytes.
+ * @returns {string} - Printable representation of the buffer.
  */
 function formatBuffer(buffer) {
   if (buffer.length === 0) return '(empty)';
@@ -271,9 +272,10 @@ function formatBuffer(buffer) {
 }
 
 /**
- * @param {string} value
- * @param {number} max
- * @returns {string}
+ * Shortens the text to fit the display limit.
+ * @param {string} value - Text to shorten.
+ * @param {number} max - Upper limit.
+ * @returns {string} - Text shortened to the requested limit.
  */
 function truncate(value, max = 160) {
   const single = value.replace(/\r?\n$/, '');
@@ -283,8 +285,8 @@ function truncate(value, max = 160) {
 /**
  * Replaces control characters so a binary line can be printed safely.
  *
- * @param {string} value
- * @returns {string}
+ * @param {string} value - Text to sanitize.
+ * @returns {string} - Text sanitized for display.
  */
 function sanitize(value) {
   // eslint-disable-next-line no-control-regex
@@ -292,8 +294,9 @@ function sanitize(value) {
 }
 
 /**
- * @param {string} message
- * @returns {never}
+ * Throws a usage error for invalid command-line input.
+ * @param {string} message - Message for `usageError`.
+ * @returns {never} - Never returns because it throws an error.
  */
 function usageError(message) {
   const error = new Error(message);
@@ -302,8 +305,9 @@ function usageError(message) {
 }
 
 /**
- * @param {string[]} argv
- * @returns {Options}
+ * Parses the Args media data.
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {Options} - Parsed command-line options.
  */
 function parseArgs(argv) {
   const options = defaultOptions();
@@ -314,8 +318,9 @@ function parseArgs(argv) {
     const arg = argv[index];
 
     /**
-     * @param {string} name
-     * @returns {string}
+     * Reads the argument associated with the current option.
+     * @param {string} name - Name for `readValue`.
+     * @returns {string} - The argument associated with the current option.
      */
     const readValue = (name) => {
       const value = argv[index + 1];
@@ -379,6 +384,10 @@ function parseArgs(argv) {
   return options;
 }
 
+/**
+ * Creates a fresh set of default comparison options.
+ * @returns {Options} Initial settings before command-line overrides.
+ */
 function defaultOptions() {
   /** @type {Options} */
   const options = {
@@ -400,7 +409,10 @@ function defaultOptions() {
   return options;
 }
 
-/** @param {Options} options */
+/**
+ * Validates the comparison options and resolves the input paths.
+ * @param {Options} options - Configuration for `prepare`.
+ */
 function prepare(options) {
   if (!Number.isSafeInteger(options.concurrency) || options.concurrency < 1) {
     usageError('--concurrency must be a positive integer.');
@@ -430,7 +442,8 @@ function prepare(options) {
 }
 
 /**
- * @returns {void}
+ * Prints command usage and available options.
+ * @returns {void} - No return value.
  */
 function printHelp() {
   console.log(`
@@ -480,8 +493,9 @@ async function listFiles(baseDir, ignore) {
   const files = new Map();
 
   /**
-   * @param {string} current
-   * @returns {Promise<void>}
+   * Visits the current path and processes its descendants.
+   * @param {string} current - Current used by `visit`.
+   * @returns {Promise<void>} - A promise that settles when `visit` completes.
    */
   const visit = async (current) => {
     const entries = await fs.readdir(current, { withFileTypes: true });
@@ -516,8 +530,9 @@ async function listFiles(baseDir, ignore) {
 }
 
 /**
- * @param {string} absolutePath
- * @param {string} algorithm
+ * Computes a digest of the file contents.
+ * @param {string} absolutePath - Absolute path used by `hashFile`.
+ * @param {string} algorithm - Hash algorithm used for comparison.
  * @returns {Promise<string>} The hex digest of the file.
  * @since — v1.29.14
  */
@@ -535,9 +550,9 @@ function hashFile(absolutePath, algorithm) {
 /**
  * Reads the first bytes of a file, used to sniff its content.
  *
- * @param {string} absolutePath
- * @param {number} [size=SNIFF_SIZE]
- * @returns {Promise<Buffer>}
+ * @param {string} absolutePath - Absolute path used by `readHead`.
+ * @param {number} [size=SNIFF_SIZE] - Size used by `readHead`.
+ * @returns {Promise<Buffer>} - The first bytes of a file, used to sniff its content.
  */
 async function readHead(absolutePath, size = SNIFF_SIZE) {
   const handle = await fs.open(absolutePath, 'r');
@@ -555,8 +570,8 @@ async function readHead(absolutePath, size = SNIFF_SIZE) {
  * A file is considered binary when a NUL byte shows up in its first bytes,
  * which is the same heuristic used by git and friends.
  *
- * @param {Buffer} buffer
- * @returns {boolean}
+ * @param {Buffer} buffer - Buffer containing the input bytes.
+ * @returns {boolean} - Whether the sampled bytes appear to contain binary data.
  * @since — v1.29.14
  */
 function isBinaryBuffer(buffer) {
@@ -567,8 +582,8 @@ function isBinaryBuffer(buffer) {
  * Splits a text into lines, dropping the trailing empty entry caused by the
  * final newline and normalizing CRLF.
  *
- * @param {string} text
- * @returns {string[]}
+ * @param {string} text - Text for `splitLines`.
+ * @returns {string[]} - Individual lines of the input.
  */
 function splitLines(text) {
   if (text === '') return [];
@@ -584,9 +599,9 @@ function splitLines(text) {
  * Classic LCS based diff. Returns the edit script that turns `oldLines` into
  * `newLines`.
  *
- * @param {string[]} oldLines
- * @param {string[]} newLines
- * @returns {{ type: 'equal' | 'add' | 'del', text: string }[]}
+ * @param {string[]} oldLines - Lines before the change.
+ * @param {string[]} newLines - Lines after the change.
+ * @returns {{ type: 'equal' | 'add' | 'del', text: string }[]} - Sequence of edits computed from the longest common subsequence.
  */
 function lcsDiff(oldLines, newLines) {
   const rows = oldLines.length;
@@ -636,9 +651,9 @@ function lcsDiff(oldLines, newLines) {
  * Builds the edit script of two files, trimming the common prefix/suffix first
  * so the LCS table stays small on big files.
  *
- * @param {string[]} oldLines
- * @param {string[]} newLines
- * @returns {{ type: 'equal' | 'add' | 'del', text: string }[]}
+ * @param {string[]} oldLines - Lines before the change.
+ * @param {string[]} newLines - Lines after the change.
+ * @returns {{ type: 'equal' | 'add' | 'del', text: string }[]} - The edit script of two files, trimming the common prefix/suffix first so the LCS table stays small on big files.
  * @since — v1.29.14
  */
 function computeLineDiff(oldLines, newLines) {
@@ -687,9 +702,9 @@ function computeLineDiff(oldLines, newLines) {
 /**
  * Groups the edit script into hunks, keeping `context` lines around each change.
  *
- * @param {{ type: 'equal' | 'add' | 'del', text: string }[]} ops
+ * @param {{ type: 'equal' | 'add' | 'del', text: string }[]} ops - Operations for `buildHunks`.
  * @param {number} context - Amount of context lines.
- * @returns {Hunk[]}
+ * @returns {Hunk[]} - Changes grouped into diff hunks.
  * @since — v1.29.14
  */
 function buildHunks(ops, context) {
@@ -757,10 +772,10 @@ function buildHunks(ops, context) {
 /**
  * Builds the line based diff of two text files.
  *
- * @param {string} distPath
- * @param {string} referencePath
- * @param {number} contextLines
- * @returns {Promise<TextDifference>}
+ * @param {string} distPath - Dist path used by `describeTextDifference`.
+ * @param {string} referencePath - Reference path used by `describeTextDifference`.
+ * @param {number} contextLines - Context lines used by `describeTextDifference`.
+ * @returns {Promise<TextDifference>} - The line based diff of two text files.
  */
 async function describeTextDifference(distPath, referencePath, contextLines) {
   const [distText, referenceText] = await Promise.all([
@@ -781,8 +796,8 @@ async function describeTextDifference(distPath, referencePath, contextLines) {
 /**
  * Finds the offset of the first byte that differs between two files.
  *
- * @param {string} firstPath
- * @param {string} secondPath
+ * @param {string} firstPath - First path used by `findFirstDifference`.
+ * @param {string} secondPath - Second path used by `findFirstDifference`.
  * @returns {Promise<number>} The offset or -1 when both files are identical.
  */
 async function findFirstDifference(firstPath, secondPath) {
@@ -818,10 +833,10 @@ async function findFirstDifference(firstPath, secondPath) {
 /**
  * Reads a small window of the file, used to preview the difference.
  *
- * @param {string} absolutePath
- * @param {number} offset
- * @param {number} length
- * @returns {Promise<Buffer>}
+ * @param {string} absolutePath - Absolute path used by `readWindow`.
+ * @param {number} offset - Starting offset in the input.
+ * @param {number} length - Length used by `readWindow`.
+ * @returns {Promise<Buffer>} - A small window of the file, used to preview the difference.
  */
 async function readWindow(absolutePath, offset, length) {
   if (length <= 0) return Buffer.alloc(0);
@@ -842,9 +857,9 @@ async function readWindow(absolutePath, offset, length) {
 /**
  * Resolves the line/column of a byte offset and returns the line content.
  *
- * @param {string} absolutePath
- * @param {number} offset
- * @returns {Promise<{ line: number, column: number, text: string | null }>}
+ * @param {string} absolutePath - Absolute path used by `locate`.
+ * @param {number} offset - Starting offset in the input.
+ * @returns {Promise<{ line: number, column: number, text: string | null }>} - Line number, column and available text at the byte offset.
  */
 async function locate(absolutePath, offset) {
   const handle = await fs.open(absolutePath, 'r');
@@ -886,9 +901,9 @@ async function locate(absolutePath, offset) {
 /**
  * Reads a single line starting at the given offset.
  *
- * @param {import('node:fs/promises').FileHandle} handle
+ * @param {import('node:fs/promises').FileHandle} handle - Handle used by `readLine`.
  * @param {number} start - Byte offset where the line starts.
- * @returns {Promise<string | null>}
+ * @returns {Promise<string | null>} - A single line starting at the given offset.
  */
 async function readLine(handle, start) {
   const buffer = Buffer.allocUnsafe(4096);
@@ -906,11 +921,11 @@ async function readLine(handle, start) {
 /**
  * Builds the hexadecimal description used for binary files.
  *
- * @param {string} distPath
- * @param {string} referencePath
+ * @param {string} distPath - Dist path used by `describeBinaryDifference`.
+ * @param {string} referencePath - Reference path used by `describeBinaryDifference`.
  * @param {number} context - Amount of bytes shown before/after the difference.
  * @param {string} reason - Why the file was treated as binary.
- * @returns {Promise<BinaryDifference | null>}
+ * @returns {Promise<BinaryDifference | null>} - The hexadecimal description used for binary files.
  */
 async function describeBinaryDifference(distPath, referencePath, context, reason) {
   const offset = await findFirstDifference(distPath, referencePath);
@@ -950,10 +965,10 @@ async function describeBinaryDifference(distPath, referencePath, context, reason
  * Decides how the difference should be described: a line based diff for text
  * files, a hexadecimal preview for real binaries.
  *
- * @param {FileEntry} distFile
- * @param {FileEntry} referenceFile
- * @param {Options} options
- * @returns {Promise<DifferenceDetail | null>}
+ * @param {FileEntry} distFile - Dist file used by `describeDifference`.
+ * @param {FileEntry} referenceFile - Reference file used by `describeDifference`.
+ * @param {Options} options - Configuration for `describeDifference`.
+ * @returns {Promise<DifferenceDetail | null>} - Details of the first differing bytes.
  */
 async function describeDifference(distFile, referenceFile, options) {
   const [distHead, referenceHead] = await Promise.all([
@@ -1000,9 +1015,9 @@ async function describeDifference(distFile, referenceFile, options) {
 /**
  * Renders the hunks of a text diff.
  *
- * @param {Hunk[]} hunks
- * @param {(color: keyof typeof COLORS, value: string) => string} paint
- * @returns {string[]}
+ * @param {Hunk[]} hunks - Hunks used by `renderHunks`.
+ * @param {(color: keyof typeof COLORS, value: string) => string} paint - Paint used by `renderHunks`.
+ * @returns {string[]} - Formatted diff hunks.
  */
 function renderHunks(hunks, paint) {
   /** @type {string[]} */
@@ -1040,10 +1055,10 @@ function renderHunks(hunks, paint) {
  * Runs the tasks with a limited amount of parallel executions.
  *
  * @template T, R
- * @param {T[]} items
- * @param {number} limit
- * @param {(item: T) => Promise<R>} worker
- * @returns {Promise<R[]>}
+ * @param {T[]} items - Items used by `mapLimit`.
+ * @param {number} limit - Maximum number of entries to process.
+ * @param {(item: T) => Promise<R>} worker - Worker used by `mapLimit`.
+ * @returns {Promise<R[]>} - Results of processing the input with bounded concurrency.
  */
 async function mapLimit(items, limit, worker) {
   /** @type {R[]} */
@@ -1071,8 +1086,8 @@ async function mapLimit(items, limit, worker) {
  * Compares a target directory with the reference, including optional diff details.
  * @param {string} reference Reference directory.
  * @param {string} dist Target directory.
- * @param {VerifyHashOptions} [settings]
- * @returns {ReturnType<typeof compareDirectories>}
+ * @param {VerifyHashOptions} [settings] - Configuration for `verifyHash`.
+ * @returns {ReturnType<typeof compareDirectories>} - Comparison report for the two directory trees.
  * @since — v1.30.9
  */
 export function verifyHash(reference, dist, settings = {}) {
@@ -1081,7 +1096,10 @@ export function verifyHash(reference, dist, settings = {}) {
 
 export default verifyHash;
 
-/** @param {Options} options */
+/**
+ * Compares files by relative path and content hash.
+ * @param {Options} options - Configuration for `compareDirectories`.
+ */
 async function compareDirectories(options) {
   prepare(options);
   const distDir = path.resolve(options.dist);
@@ -1170,7 +1188,8 @@ async function compareDirectories(options) {
 }
 
 /**
- * @param {Options} options
+ * Runs the directory comparison and reports the outcome.
+ * @param {Options} options - Configuration for `main`.
  * @returns {Promise<number>} The exit code.
  */
 async function main(options) {

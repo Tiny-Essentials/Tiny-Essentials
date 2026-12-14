@@ -9,7 +9,7 @@ import TinyPromiseQueue from '../utils/TinyPromiseQueue.mjs';
  * Validates that a value is a non-empty string.
  * @param {unknown} value - The value to validate.
  * @param {string} [name='value'] - Parameter name used in the error message.
- * @returns {void}
+ * @returns {void} - No return value.
  * @throws {TypeError} If the value is not a non-empty string.
  */
 function assertNonEmptyString(value, name = 'value') {
@@ -56,6 +56,7 @@ class TinyTableDb {
   #hydrated = false;
 
   /**
+   * Creates a new `TinyTableDb` instance.
    * @param {{ storeName: string, openDatabase: () => Promise<IDBDatabase> }} options - Table options.
    * @throws {TypeError} If `storeName` is not a non-empty string.
    * @throws {TypeError} If `openDatabase` is not a function.
@@ -71,7 +72,7 @@ class TinyTableDb {
 
   /**
    * Name of the object store that backs this table.
-   * @returns {string}
+   * @returns {string} - Current value of the store name.
    * @since — v1.29.0
    */
   get storeName() {
@@ -80,7 +81,7 @@ class TinyTableDb {
 
   /**
    * Whether the in-memory cache was already hydrated from IndexedDB.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the in-memory cache was already hydrated from IndexedDB.
    * @since — v1.29.0
    */
   get isReady() {
@@ -98,7 +99,7 @@ class TinyTableDb {
   /**
    * Loads every persisted value into the in-memory cache.
    * Safe to call multiple times, the work happens only once.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `hydrate` completes.
    * @since — v1.29.0
    */
   hydrate() {
@@ -109,7 +110,7 @@ class TinyTableDb {
   /**
    * Runs an operation with exclusive access to the in-memory cache.
    * @param {() => Promise<void>} operation - The operation to run.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `_action` completes.
    * @since — v1.29.0
    */
   _action(operation) {
@@ -119,7 +120,7 @@ class TinyTableDb {
   /**
    * Runs a write operation with exclusive access to the object store.
    * @param {() => Promise<void>} operation - The operation to run.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `_write` completes.
    * @since — v1.29.0
    */
   _write(operation) {
@@ -129,7 +130,7 @@ class TinyTableDb {
   /**
    * Persists a single record.
    * @param {TinyTableDbRecord<TableValue, unknown>|TinySetDbRecord<TableValue>} record - The record to persist.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `_persist` completes.
    * @since — v1.29.0
    */
   async _persist(record) {
@@ -145,7 +146,7 @@ class TinyTableDb {
   /**
    * Deletes a single record by its key.
    * @param {TableValue} key - The key to delete.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `_remove` completes.
    * @since — v1.29.0
    */
   async _remove(key) {
@@ -160,7 +161,7 @@ class TinyTableDb {
 
   /**
    * Deletes every record from the object store.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `_clear` completes.
    * @since — v1.29.0
    */
   async _clear() {
@@ -175,7 +176,7 @@ class TinyTableDb {
 
   /**
    * Reads every stored value into the cache.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `hydrate` completes.
    * @since — v1.29.0
    */
   async #hydrate() {
@@ -189,7 +190,7 @@ class TinyTableDb {
    * Populates the in-memory cache from the persisted records.
    * @abstract
    * @param {(TinyTableDbRecord<TableValue, unknown>|TinySetDbRecord<TableValue>)[]} records - The persisted records.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   _load(records) {
@@ -268,6 +269,7 @@ class TinySetDb extends TinyTableDb {
   #cache = new Set();
 
   /**
+   * Creates a new `TinySetDb` instance.
    * @param {TinySetDbOptions<Value>} options - Table options.
    * @throws {TypeError} If `validate` is neither a function nor `null`.
    */
@@ -281,7 +283,7 @@ class TinySetDb extends TinyTableDb {
 
   /**
    * Number of values currently held in the in-memory cache.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.29.0
    */
   get size() {
@@ -353,7 +355,7 @@ class TinySetDb extends TinyTableDb {
 
   /**
    * Removes every value from both the cache and the object store.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `clear` completes.
    * @since — v1.29.0
    */
   async clear() {
@@ -427,7 +429,7 @@ class TinySetDb extends TinyTableDb {
    * Runs a callback for every stored value.
    * @param {TinySetDbForEachCallback<Value>} callbackFn - Callback invoked per value.
    * @param {unknown} [thisArg] - Value used as `this` inside the callback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `forEach` completes.
    * @throws {TypeError} If `callbackFn` is not a function.
    * @since — v1.29.0
    */
@@ -556,7 +558,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Populates the in-memory cache from the persisted records.
    * @param {TinySetDbRecord<Value>[]} records - The persisted records.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   _load(records) {
@@ -567,7 +569,7 @@ class TinySetDb extends TinyTableDb {
 
   /**
    * Normalizes a value source into a native `Set`.
-   * @template {TableValue} Value
+   * @template {TableValue} Value - Value type.
    * @param {TinySetDbSource<Value>} source - The value source to normalize.
    * @returns {Promise<Set<Value>>} A native `Set` with the same values.
    * @throws {TypeError} If `source` is not a `TinySetDb`, a `Set` or an array.
@@ -589,7 +591,7 @@ class TinySetDb extends TinyTableDb {
   /**
    * Runs the optional table validator against a candidate value.
    * @param {Value} value - The candidate value.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If the validator rejects the value.
    * @since — v1.29.0
    */
@@ -661,6 +663,7 @@ class TinyMapDb extends TinyTableDb {
   #cache = new Map();
 
   /**
+   * Creates a new `TinyMapDb` instance.
    * @param {TinyMapDbOptions<Key, Value>} options - Table options.
    * @throws {TypeError} If `validate` is neither a function nor `null`.
    */
@@ -674,7 +677,7 @@ class TinyMapDb extends TinyTableDb {
 
   /**
    * Number of entries currently held in the in-memory cache.
-   * @returns {number}
+   * @returns {number} - Current value of the size.
    * @since — v1.29.0
    */
   get size() {
@@ -757,7 +760,7 @@ class TinyMapDb extends TinyTableDb {
 
   /**
    * Removes every entry from both the cache and the object store.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `clear` completes.
    * @since — v1.29.0
    */
   async clear() {
@@ -835,7 +838,7 @@ class TinyMapDb extends TinyTableDb {
    * Runs a callback for every stored entry.
    * @param {TinyMapDbForEachCallback<Key, Value>} callbackFn - Callback invoked per entry.
    * @param {unknown} [thisArg] - Value used as `this` inside the callback.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `forEach` completes.
    * @throws {TypeError} If `callbackFn` is not a function.
    * @since — v1.29.0
    */
@@ -852,7 +855,7 @@ class TinyMapDb extends TinyTableDb {
   /**
    * Populates the in-memory cache from the persisted records.
    * @param {TinyMapDbRecord<Key, Value>[]} records - The persisted records.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   _load(records) {
@@ -865,7 +868,7 @@ class TinyMapDb extends TinyTableDb {
    * Runs the optional table validator against a candidate entry.
    * @param {Key} key - The candidate key.
    * @param {Value} value - The candidate value.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If the validator rejects the entry.
    * @since — v1.29.0
    */
@@ -942,6 +945,7 @@ class TinySetMapDatabase {
   #ready;
 
   /**
+   * Creates a new `TinySetMapDatabase` instance.
    * @param {string} name - Name of the IndexedDB database.
    * @param {TinyDatabaseMigration[]} migrations - Ordered schema history, one entry per version.
    * @throws {TypeError} If `name` is not a non-empty string.
@@ -987,7 +991,7 @@ class TinySetMapDatabase {
 
   /**
    * Name of the IndexedDB database in use.
-   * @returns {string}
+   * @returns {string} - Current value of the name.
    * @since — v1.29.0
    */
   get name() {
@@ -996,7 +1000,7 @@ class TinySetMapDatabase {
 
   /**
    * Schema version of the IndexedDB database in use.
-   * @returns {number}
+   * @returns {number} - Current value of the version.
    * @since — v1.29.0
    */
   get version() {
@@ -1005,7 +1009,7 @@ class TinySetMapDatabase {
 
   /**
    * Names of every table exposed by this database.
-   * @returns {string[]}
+   * @returns {string[]} - Current value of the table names.
    * @since — v1.29.0
    */
   get tableNames() {
@@ -1014,7 +1018,7 @@ class TinySetMapDatabase {
 
   /**
    * Resolves once the connection is open and every table is hydrated.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `ready` completes.
    * @since — v1.29.0
    */
   get ready() {
@@ -1073,7 +1077,7 @@ class TinySetMapDatabase {
 
   /**
    * Closes the underlying connection.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} - A promise that settles when `close` completes.
    * @since — v1.29.0
    */
   async close() {
@@ -1145,7 +1149,7 @@ class TinySetMapDatabase {
    * Applies a single migration to the version change transaction.
    * @param {IDBDatabase} database - The database being upgraded.
    * @param {TinyDatabaseNormalizedMigration} migration - The normalized migration.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   static #applyMigration(database, migration) {

@@ -53,9 +53,9 @@ import { NAMED_TAGS } from './constants.mjs';
  * Strings, template literals, regular expressions and line comments are skipped
  * so a `/**` inside a string is never mistaken for a block.
  *
- * @param {string} source
+ * @param {string} source - Source text to inspect.
  * @param {(start: number, end: number) => void} [skip] Receives comment and literal spans.
- * @returns {Array<{ start: number, end: number }>}
+ * @returns {Array<{ start: number, end: number }>} - Every block.
  * @since — v1.30.3
  */
 export function findBlocks(source, skip) {
@@ -138,7 +138,7 @@ export function findBlocks(source, skip) {
  * `*` and one optional space.
  *
  * @param {string} raw Full block, delimiters included.
- * @returns {string[]}
+ * @returns {string[]} - Source lines belonging to the documentation block.
  */
 function blockLines(raw) {
   const inner = raw.replace(/^\/\*\*/, '').replace(/\*\/$/, '');
@@ -148,9 +148,9 @@ function blockLines(raw) {
 /**
  * Finds the matching delimiter of a type or optional parameter, skipping quoted literals.
  *
- * @param {string} text
- * @param {string} open
- * @param {string} close
+ * @param {string} text - Text for `readDelimited`.
+ * @param {string} open - Open used by `readDelimited`.
+ * @param {string} close - Close used by `readDelimited`.
  * @returns {number | null} Index immediately after the closing delimiter.
  */
 function readDelimited(text, open, close) {
@@ -177,7 +177,7 @@ function readDelimited(text, open, close) {
  *
  * @param {string} text Line without the leading `* `.
  * @param {number} line 1-based line of the tag.
- * @returns {JsdocTag}
+ * @returns {JsdocTag} - Parsed tag fields.
  * @since — v1.30.3
  */
 export function parseTag(text, line) {
@@ -224,7 +224,7 @@ export function parseTag(text, line) {
  * @param {number} start Offset of `/**`.
  * @param {number} startLine 1-based line of the opening `/**`.
  * @param {string} indent Whitespace before the opening `/**`.
- * @returns {JsdocBlock}
+ * @returns {JsdocBlock} - Parsed block description and tags.
  * @since — v1.30.3
  */
 export function parseBlock(raw, start, startLine, indent) {
@@ -272,7 +272,7 @@ export function parseBlock(raw, start, startLine, indent) {
  *
  * @param {string} file Absolute path.
  * @param {string} source File contents.
- * @returns {ParsedFile}
+ * @returns {ParsedFile} - Parsed contents of the file.
  * @since — v1.30.3
  */
 export function parseFile(file, source) {
@@ -292,9 +292,9 @@ export function parseFile(file, source) {
 /**
  * Returns the tags of a block that match `name` (case insensitive).
  *
- * @param {JsdocBlock} block
- * @param {string} name
- * @returns {JsdocTag[]}
+ * @param {JsdocBlock} block - JSDoc block to process.
+ * @param {string} name - Name for `tagsOf`.
+ * @returns {JsdocTag[]} - The tags of a block that match `name` (case insensitive).
  * @since — v1.30.3
  */
 export function tagsOf(block, name) {
@@ -305,9 +305,9 @@ export function tagsOf(block, name) {
 /**
  * Returns the first value of `name`, or an empty string.
  *
- * @param {JsdocBlock} block
- * @param {string} name
- * @returns {string}
+ * @param {JsdocBlock} block - JSDoc block to process.
+ * @param {string} name - Name for `tagValue`.
+ * @returns {string} - The first value of `name`, or an empty string.
  * @since — v1.30.3
  */
 export function tagValue(block, name) {

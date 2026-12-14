@@ -16,8 +16,8 @@ offset and a 1-based line number. The two representations are cheap to build
 /**
  * Offsets where every line of `source` starts.
  *
- * @param {string} source
- * @returns {number[]}
+ * @param {string} source - Source text to inspect.
+ * @returns {number[]} - Offsets at which each source line begins.
  * @since — v1.30.6
  */
 export function computeLineStarts(source) {
@@ -32,8 +32,8 @@ export function computeLineStarts(source) {
  * 0-based line index of an absolute offset.
  *
  * @param {number[]} starts Result of {@link computeLineStarts}.
- * @param {number} offset
- * @returns {number}
+ * @param {number} offset - Starting offset in the input.
+ * @returns {number} - Line number containing the offset.
  * @since — v1.30.6
  */
 export function lineOfOffset(starts, offset) {
@@ -52,8 +52,8 @@ export function lineOfOffset(starts, offset) {
 /**
  * Builds a `lineOf(offset)` function for a source string.
  *
- * @param {string} source
- * @returns {(offset: number) => number}
+ * @param {string} source - Source text to inspect.
+ * @returns {(offset: number) => number} - A `lineOf(offset)` function for a source string.
  * @since — v1.30.6
  */
 export function createLineLocator(source) {

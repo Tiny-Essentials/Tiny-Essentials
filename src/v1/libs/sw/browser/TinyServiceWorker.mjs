@@ -129,6 +129,7 @@ class TinyServiceWorker extends TypedPluginCore {
   static postMessage = postMessage;
   static #PUSH_TYPE = PUSH_TYPE;
   /**
+   * Reads the push type.
    * @since — v1.29.0
    */
   static get PUSH_TYPE() {
@@ -218,6 +219,7 @@ class TinyServiceWorker extends TypedPluginCore {
   #eventBlacklist = new Set();
 
   /**
+   * Reads the push events.
    * @returns {PushEventEmitter} The emitter to receive push events.
    * @since — v1.29.0
    */
@@ -226,6 +228,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reports whether the instance is ready.
    * @returns {boolean} True if the service worker is ready.
    * @since — v1.29.0
    */
@@ -234,6 +237,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reports whether the instance has failed.
    * @returns {boolean} True if the registration process failed.
    * @since — v1.29.0
    */
@@ -242,6 +246,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reports whether the instance is destroyed.
    * @returns {boolean} True if the instance has been destroyed.
    * @since — v1.29.0
    */
@@ -259,6 +264,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reports whether a service worker is available.
    * @returns {boolean} True if a service worker is supported and an active controller exists.
    * @since — v1.29.0
    */
@@ -268,6 +274,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reads the id.
    * @returns {IdWorker} The instance ID.
    * @since — v1.29.0
    */
@@ -277,6 +284,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reads the sw url.
    * @returns {SwUrl} The service worker URL.
    * @since — v1.29.0
    */
@@ -286,6 +294,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reads the version.
    * @returns {string} The current version.
    * @since — v1.29.0
    */
@@ -295,6 +304,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Reads the registration.
    * @returns {ServiceWorkerRegistration | null} The current registration object.
    * @since — v1.29.0
    */
@@ -330,6 +340,7 @@ class TinyServiceWorker extends TypedPluginCore {
   #autoNotifyPush = true;
 
   /**
+   * Reads the auto notify push.
    * @returns {boolean} True if auto-notification is enabled.
    * @since — v1.29.0
    */
@@ -339,6 +350,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Updates the auto notify push.
    * @param {boolean} value - Whether to enable auto-notification.
    * @since — v1.29.0
    */
@@ -364,7 +376,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * Adds an event name to the blacklist. Blacklisted events are ignored when
    * they arrive from the Service Worker.
    * @param {string} type - The event name to ignore.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If the type is not a non-empty string.
    * @since — v1.29.0
    */
@@ -402,7 +414,7 @@ class TinyServiceWorker extends TypedPluginCore {
 
   /**
    * Removes every event name from the blacklist.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   clearEventBlacklist() {
@@ -411,6 +423,7 @@ class TinyServiceWorker extends TypedPluginCore {
   }
 
   /**
+   * Creates a new `TinyServiceWorker` instance.
    * @param {Object} options - Configuration options for the instance.
    * @param {IdWorker} options.id - The unique identifier for this manager instance.
    * @param {SwUrl} options.swUrl - The path to the service worker file.
@@ -674,7 +687,7 @@ class TinyServiceWorker extends TypedPluginCore {
    *
    * @param {TinyPushMessage & { notificationShown?: boolean }} pushData - The payload sent by the Service Worker.
    * @param {MessageEvent} event - The original message event.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   #handlePushReceived(pushData, event) {
@@ -684,8 +697,8 @@ class TinyServiceWorker extends TypedPluginCore {
 
     /**
      * Renders the notification in the page and wires the round trip back to the SW.
-     * @param {Partial<import('./TinyNotificationAdapter.mjs').BrowserNotificationOptions>} [overrides]
-     * @returns {Notification|null}
+     * @param {Partial<import('./TinyNotificationAdapter.mjs').BrowserNotificationOptions>} [overrides] - Overrides used by `showNotification`.
+     * @returns {Notification|null} - Created notification or `null` if unavailable.
      */
     const showNotification = (overrides = {}) => {
       if (!('Notification' in window)) {
@@ -696,7 +709,10 @@ class TinyServiceWorker extends TypedPluginCore {
       const browserNotification = TinyNotificationAdapter.toBrowser(swNotification, overrides);
       const instance = new Notification(browserNotification.title, browserNotification.options);
       // Browser -> SW
-      /** @param {string} type */
+      /**
+       * Sends a response to the original caller.
+       * @param {string} type - Type for `sendBack`.
+       */
       const sendBack = (type) => {
         const payload = TinyNotificationAdapter.toServiceWorker(browserNotification);
         this.#emitMessage(type, payload, false);
@@ -835,7 +851,10 @@ class TinyServiceWorker extends TypedPluginCore {
           }
 
           try {
-            /** @param {MessagePayload} [r] */
+            /**
+             * Sends the completed operation result.
+             * @param {MessagePayload} [r] - Red channel intensity.
+             */
             const sendResult = (r) =>
               postMessage({
                 correlationId: payload.correlationId,
@@ -963,7 +982,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * Registers a handler for API calls coming from the Service Worker.
    * @param {string} type - The call identifier.
    * @param {ApiHandlerCallback} callback - Function that processes the request and returns the result.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @throws {TypeError} If the type is not a non-empty string.
    * @throws {TypeError} If the callback is not a function.
    * @since — v1.29.0
@@ -1112,7 +1131,7 @@ class TinyServiceWorker extends TypedPluginCore {
 
   /**
    * Cleans up all event listeners and references to prevent memory leaks.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.29.0
    */
   destroy() {

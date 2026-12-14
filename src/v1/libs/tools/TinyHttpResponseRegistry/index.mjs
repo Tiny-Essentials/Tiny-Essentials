@@ -230,7 +230,7 @@ class TinyHttpResponseRegistry {
    * Retrieves a response by its ID.
    * @param {number} id - The HTTP status code.
    * @returns {HttpResponse | null} The response object or null if not found.
-   * @param {import('../../text/TinyI18/index.mjs').Dict} [params]
+   * @param {import('../../text/TinyI18/index.mjs').Dict} [params] - Params used by `get`.
    * @param {string} [locale] - The locale to use for retrieval.
    * @since — v1.29.0
    */

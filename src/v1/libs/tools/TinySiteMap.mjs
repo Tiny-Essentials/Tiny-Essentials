@@ -83,7 +83,7 @@ class TinySiteMap {
 
   /**
    * Gets the maximum number of URLs allowed in a single sitemap.
-   * @returns {number}
+   * @returns {number} - Current value of the max urls.
    * @since — v1.29.0
    */
   static get maxUrls() {
@@ -92,7 +92,7 @@ class TinySiteMap {
 
   /**
    * Sets the maximum number of URLs allowed in a single sitemap.
-   * @param {number} value
+   * @param {number} value - New value for the max urls.
    * @throws {TypeError} If the value is not a number.
    * @since — v1.29.0
    */
@@ -111,6 +111,7 @@ class TinySiteMap {
   static #xmlNameRegex = /^[a-zA-Z_:][\w:.-]*$/;
 
   /**
+   * Reads the xml name regex.
    * @type {RegExp} Regex to validate XML Names/Prefixes.
    *
    * From package "sitemap.js" by Eugene Kalinin.
@@ -255,9 +256,9 @@ class TinySiteMap {
 
   /**
    * Validates a single namespace object for correct structure and XML naming compliance.
-   * @param {SitemapNamespace} ns
-   * @param {RegExp} regex
-   * @throws {TypeError}
+   * @param {SitemapNamespace} ns - Namespace definition to validate.
+   * @param {RegExp} regex - Regular expression used to validate names.
+   * @throws {TypeError} - If the namespace structure or name is invalid.
    * @since — v1.29.0
    */
   #validateNamespace(ns, regex = TinySiteMap.#xmlNameRegex) {
@@ -288,8 +289,8 @@ class TinySiteMap {
 
   /**
    * Validates a collection of namespace objects.
-   * @param {SitemapNamespace[]} namespaces
-   * @throws {TypeError}
+   * @param {SitemapNamespace[]} namespaces - Namespace definitions to validate.
+   * @throws {TypeError} - If a namespace definition is invalid.
    * @since — v1.29.0
    */
   #validateNamespaceSet(namespaces) {
@@ -300,7 +301,7 @@ class TinySiteMap {
   /**
    * Escapes special XML characters to prevent XML injection.
    * @param {string} str - The raw string to be escaped.
-   * @param {boolean} isOtag
+   * @param {boolean} isOtag - Whether to enable `isOtag`.
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-xml.ts
    * @returns {string} The escaped string with characters like <, >, &, ", and ' replaced by entities.
    * @since — v1.29.0
@@ -325,7 +326,7 @@ class TinySiteMap {
   /**
    * Escapes special XML characters to prevent XML injection.
    * @param {string} str - The raw string to be escaped.
-   * @param {boolean} isOtag
+   * @param {boolean} isOtag - Whether to enable `isOtag`.
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-xml.ts
    * @returns {string} The escaped string with characters like <, >, &, ", and ' replaced by entities.
    * @since — v1.29.0
@@ -360,11 +361,11 @@ class TinySiteMap {
   /**
    * Resolves relative URLs, validates all fields, and returns a new normalized object.
    * @param {SitemapEntry | SitemapIndexEntry} entry - The entry object to process.
-   * @param {URL} baseUrl
-   * @param {'normal'|'index'} type
-   * @param {number} maxUrlSize
-   * @param {RegExp} regex
-   * @param {TinyURLSecurityVerifier} urlVerifier
+   * @param {URL} baseUrl - Base url used by `resolveAndValidate`.
+   * @param {'normal'|'index'} type - Type for `resolveAndValidate`.
+   * @param {number} maxUrlSize - Max url size used by `resolveAndValidate`.
+   * @param {RegExp} regex - Regular expression used to validate names.
+   * @param {TinyURLSecurityVerifier} urlVerifier - Url verifier used by `resolveAndValidate`.
    * @returns {SitemapEntry | SitemapIndexEntry} A new, normalized, and validated entry object.
    * @throws {TypeError} If the entry is invalid, if loc is not a string, if origin doesn't match, or if field values are invalid.
    * @throws {RangeError} If the resolved URL exceeds maxResolvedUrlSize or if priority is outside [0.0, 1.0].
@@ -455,11 +456,11 @@ class TinySiteMap {
   /**
    * Resolves relative URLs, validates all fields, and returns a new normalized object.
    * @param {SitemapEntry | SitemapIndexEntry} entry - The entry object to process.
-   * @param {URL} baseUrl
-   * @param {'normal'|'index'} type
-   * @param {number} maxUrlSize
-   * @param {RegExp} regex
-   * @param {TinyURLSecurityVerifier} urlVerifier
+   * @param {URL} baseUrl - Base url used by `resolveAndValidate`.
+   * @param {'normal'|'index'} type - Type for `resolveAndValidate`.
+   * @param {number} maxUrlSize - Max url size used by `resolveAndValidate`.
+   * @param {RegExp} regex - Regular expression used to validate names.
+   * @param {TinyURLSecurityVerifier} urlVerifier - Url verifier used by `resolveAndValidate`.
    * @returns {SitemapEntry | SitemapIndexEntry} A new, normalized, and validated entry object.
    * @throws {TypeError} If the entry is invalid, if loc is not a string, if origin doesn't match, or if field values are invalid.
    * @throws {RangeError} If the resolved URL exceeds maxResolvedUrlSize or if priority is outside [0.0, 1.0].
@@ -618,7 +619,7 @@ class TinySiteMap {
 
   /**
    * Gets the URL security verifier.
-   * @returns {TinyURLSecurityVerifier}
+   * @returns {TinyURLSecurityVerifier} - Current value of the url verifier.
    * @since — v1.29.0
    */
   get urlVerifier() {
@@ -640,7 +641,7 @@ class TinySiteMap {
 
   /**
    * Returns a copy of the manually added namespaces.
-   * @returns {SitemapNamespace[]}
+   * @returns {SitemapNamespace[]} - Current value of the namespaces.
    * @since — v1.29.0
    */
   get namespaces() {
@@ -787,7 +788,7 @@ class TinySiteMap {
 
   /**
    * Gets whether the XSL URL is treated as a pathname only.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the xsl url pathname only.
    * @since — v1.29.0
    */
   get xslUrlPathnameOnly() {
@@ -809,7 +810,7 @@ class TinySiteMap {
 
   /**
    * Gets the total number of entries in the sitemap.
-   * @returns {number}
+   * @returns {number} - Current value of the entries size.
    * @since — v1.29.0
    */
   get entriesSize() {
@@ -818,7 +819,7 @@ class TinySiteMap {
 
   /**
    * Gets the total number of namespaces in the sitemap.
-   * @returns {number}
+   * @returns {number} - Current value of the namespaces size.
    * @since — v1.29.0
    */
   get namespacesSize() {
@@ -836,10 +837,10 @@ class TinySiteMap {
 
   /**
    * Generates the XML header.
-   * @param {SitemapNamespace[]} namespaces
-   * @param {string} [xslUrl]
-   * @param {'normal'|'index'} [type]
-   * @returns {string}
+   * @param {SitemapNamespace[]} namespaces - Namespace definitions to validate.
+   * @param {string} [xslUrl] - Xsl url used by `generateHeader`.
+   * @param {'normal'|'index'} [type] - Type for `generateHeader`.
+   * @returns {string} - The XML header.
    * @since — v1.29.0
    */
   static #generateHeader(namespaces, xslUrl, type) {
@@ -869,10 +870,10 @@ class TinySiteMap {
 
   /**
    * Generates the XML fragment for a single entry.
-   * @param {SitemapEntry} entry
-   * @param {'normal'|'index'} type
-   * @param {boolean} [lastmodDateOnly=false]
-   * @returns {string}
+   * @param {SitemapEntry} entry - Entry for `generateEntry`.
+   * @param {'normal'|'index'} type - Type for `generateEntry`.
+   * @param {boolean} [lastmodDateOnly=false] - Whether to enable `lastmodDateOnly`.
+   * @returns {string} - The XML fragment for a single entry.
    * @since — v1.29.0
    */
   static #generateEntry(entry, type, lastmodDateOnly = false) {
@@ -911,8 +912,8 @@ class TinySiteMap {
 
   /**
    * Generates the XML footer.
-   * @param {'normal'|'index'} type
-   * @returns {string}
+   * @param {'normal'|'index'} type - Type for `generateFooter`.
+   * @returns {string} - The XML footer.
    * @since — v1.29.0
    */
   static #generateFooter(type) {
@@ -921,10 +922,10 @@ class TinySiteMap {
 
   /**
    * Generates the XML header.
-   * @param {SitemapNamespace[]} namespaces
-   * @param {string} [xslUrl]
-   * @param {'normal'|'index'} [type]
-   * @returns {string}
+   * @param {SitemapNamespace[]} namespaces - Namespace definitions to validate.
+   * @param {string} [xslUrl] - Xsl url used by `_generateHeader`.
+   * @param {'normal'|'index'} [type] - Type for `_generateHeader`.
+   * @returns {string} - The XML header.
    * @since — v1.29.0
    */
   static _generateHeader(namespaces, xslUrl, type) {
@@ -933,10 +934,10 @@ class TinySiteMap {
 
   /**
    * Generates the XML fragment for a single entry.
-   * @param {SitemapEntry} entry
-   * @param {'normal'|'index'} type
-   * @param {boolean} [lastmodDateOnly=false]
-   * @returns {string}
+   * @param {SitemapEntry} entry - Entry for `_generateEntry`.
+   * @param {'normal'|'index'} type - Type for `_generateEntry`.
+   * @param {boolean} [lastmodDateOnly=false] - Whether to enable `lastmodDateOnly`.
+   * @returns {string} - The XML fragment for a single entry.
    * @since — v1.29.0
    */
   static _generateEntry(entry, type, lastmodDateOnly = false) {
@@ -945,8 +946,8 @@ class TinySiteMap {
 
   /**
    * Generates the XML footer.
-   * @param {'normal'|'index'} type
-   * @returns {string}
+   * @param {'normal'|'index'} type - Type for `_generateFooter`.
+   * @returns {string} - The XML footer.
    * @since — v1.29.0
    */
   static _generateFooter(type) {
@@ -993,7 +994,7 @@ class TinySiteMap {
    *
    * The function name is a fun reference to name of Eugene Kalinin. This strategy is inspired in the original "sitemap.js" package.
    * @reference https://github.com/ekalinin/sitemap.js/blob/1a782cf41e0d391299029c9e00c8bfa8cdaad212/lib/sitemap-stream.ts
-   * @type {NamespaceStrategy}
+   * @type {NamespaceStrategy} - Type of the `kaliStrategy` function.
    * @since — v1.29.0
    */
   static kaliStrategy() {
@@ -1025,7 +1026,7 @@ class TinySiteMap {
 
   /**
    * Returns a basic namespace strategy that only includes the default XML sitemap ROOT namespace.
-   * @type {NamespaceStrategy}
+   * @type {NamespaceStrategy} - Type of the `simpleStrategy` function.
    * @since — v1.29.0
    */
   static simpleStrategy() {
@@ -1036,7 +1037,7 @@ class TinySiteMap {
    * Returns a comprehensive namespace strategy that includes the ROOT, XSI, and schemaLocation namespaces,
    * and conditionally includes custom namespaces based on the sitemap instance state.
    * @reference https://www.sitemaps.org/protocol.html
-   * @type {NamespaceStrategy}
+   * @type {NamespaceStrategy} - Type of the `protocolStrategy` function.
    * @since — v1.29.0
    */
   static protocolStrategy(instance) {

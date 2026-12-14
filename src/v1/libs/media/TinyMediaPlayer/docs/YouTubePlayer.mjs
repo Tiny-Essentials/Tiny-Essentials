@@ -214,7 +214,7 @@ class YouTubePlayer {
    * Plays the loaded/selected video.
    *
    * The final player state after this function executes will be playing (1).
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   playVideo() {}
@@ -225,7 +225,7 @@ class YouTubePlayer {
    * The final player state after this function executes will be paused (2)
    * unless the player is in the ended (0) state when the function is called,
    * in which case the player state will not change.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   pauseVideo() {}
@@ -237,7 +237,7 @@ class YouTubePlayer {
    * paused (2) state, the stopVideo function could put the player into any
    * not-playing state, including ended (0), paused (2), video cued (5) or
    * unstarted (-1).
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   stopVideo() {}
@@ -246,14 +246,14 @@ class YouTubePlayer {
    * Seeks to a specific time in the video.
    * @param {number} seconds - The time to seek to.
    * @param {boolean} [allowSeekAhead] - Whether to make a new request to the server if the time is outside the buffer.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   seekTo(seconds, allowSeekAhead) {}
 
   /**
    * Retrieves the current spherical properties for 360° video playback.
-   * @returns {YTSphericalProperties}
+   * @returns {YTSphericalProperties} - The current spherical properties for 360° video playback.
    * @since — v1.28.5
    */
   getSphericalProperties() {
@@ -263,21 +263,21 @@ class YouTubePlayer {
   /**
    * Sets the orientation for 360° video playback.
    * @param {YTSphericalProperties & { enableOrientationSensor?: boolean }} properties - The new orientation properties.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   setSphericalProperties(properties) {}
 
   /**
    * Loads and plays the next video in the playlist.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   nextVideo() {}
 
   /**
    * Loads and plays the previous video in the playlist.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   previousVideo() {}
@@ -285,28 +285,28 @@ class YouTubePlayer {
   /**
    * Loads and plays the video at the specified index in the playlist.
    * @param {number} index - The zero-based index of the video.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   playVideoAt(index) {}
 
   /**
    * Mutes the player.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   mute() {}
 
   /**
    * Unmutes the player.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   unMute() {}
 
   /**
    * Checks if the player is muted.
-   * @returns {boolean}
+   * @returns {boolean} - Whether the player is muted.
    * @since — v1.28.5
    */
   isMuted() {
@@ -316,14 +316,14 @@ class YouTubePlayer {
   /**
    * Sets the player volume.
    * @param {number} volume - Volume level between 0 and 100.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   setVolume(volume) {}
 
   /**
    * Gets the current player volume between 0 and 100.
-   * @returns {number}
+   * @returns {number} - The current player volume between 0 and 100.
    * @since — v1.28.5
    */
   getVolume() {
@@ -334,7 +334,7 @@ class YouTubePlayer {
    * Sets the size of the <iframe>.
    * @param {number|string} width - Width in pixels.
    * @param {number|string} height - Height in pixels.
-   * @returns {this}
+   * @returns {this} - The current instance for chaining.
    * @since — v1.28.5
    */
   setSize(width, height) {
@@ -343,7 +343,7 @@ class YouTubePlayer {
 
   /**
    * Gets the current playback rate.
-   * @returns {number}
+   * @returns {number} - The current playback rate.
    * @since — v1.28.5
    */
   getPlaybackRate() {
@@ -353,14 +353,14 @@ class YouTubePlayer {
   /**
    * Sets the suggested playback rate.
    * @param {number} suggestedRate - The playback rate (e.g., 0.5, 1, 1.5, 2).
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   setPlaybackRate(suggestedRate) {}
 
   /**
    * Gets the available playback rates for the current video.
-   * @returns {number[]}
+   * @returns {number[]} - The available playback rates for the current video.
    * @since — v1.28.5
    */
   getAvailablePlaybackRates() {
@@ -370,7 +370,7 @@ class YouTubePlayer {
   /**
    * Sets whether the playlist should loop.
    * @param {boolean} loopPlaylists - If true, the playlist repeats after the last video.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   setLoop(loopPlaylists) {}
@@ -378,7 +378,7 @@ class YouTubePlayer {
   /**
    * Sets whether the playlist should be shuffled.
    * @param {boolean} shufflePlaylist - If true, the playlist order is randomized.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   setShuffle(shufflePlaylist) {}
@@ -386,7 +386,7 @@ class YouTubePlayer {
   /**
    * Returns a number between 0 and 1 that specifies the percentage of the video
    * that the player shows as buffered.
-   * @returns {number}
+   * @returns {number} - A number between 0 and 1 that specifies the percentage of the video that the player shows as buffered.
    * @since — v1.28.5
    */
   getVideoLoadedFraction() {
@@ -395,7 +395,7 @@ class YouTubePlayer {
 
   /**
    * Returns the current player state.
-   * @returns {YTPlayerState}
+   * @returns {YTPlayerState} - The current player state.
    * @since — v1.28.5
    */
   getPlayerState() {
@@ -404,7 +404,7 @@ class YouTubePlayer {
 
   /**
    * Returns the current time in seconds.
-   * @returns {number}
+   * @returns {number} - The current time in seconds.
    * @since — v1.28.5
    */
   getCurrentTime() {
@@ -413,7 +413,7 @@ class YouTubePlayer {
 
   /**
    * Returns the URL of the current video.
-   * @returns {string}
+   * @returns {string} - The URL of the current video.
    * @since — v1.28.5
    */
   getVideoUrl() {
@@ -422,7 +422,7 @@ class YouTubePlayer {
 
   /**
    * Returns the embed code of the current video.
-   * @returns {string}
+   * @returns {string} - The embed code of the current video.
    * @since — v1.28.5
    */
   getVideoEmbedCode() {
@@ -431,7 +431,7 @@ class YouTubePlayer {
 
   /**
    * Returns the duration of the video in seconds.
-   * @returns {number}
+   * @returns {number} - The duration of the video in seconds.
    * @since — v1.28.5
    */
   getDuration() {
@@ -440,7 +440,7 @@ class YouTubePlayer {
 
   /**
    * Returns the array of video IDs in the current playlist.
-   * @returns {string[]}
+   * @returns {string[]} - The array of video IDs in the current playlist.
    * @since — v1.28.5
    */
   getPlaylist() {
@@ -449,7 +449,7 @@ class YouTubePlayer {
 
   /**
    * Returns the index of the current video in the playlist.
-   * @returns {number}
+   * @returns {number} - The index of the current video in the playlist.
    * @since — v1.28.5
    */
   getPlaylistIndex() {
@@ -461,7 +461,7 @@ class YouTubePlayer {
    * @param {string|VideoByIdOptions} videoId - The ID of the video.
    * @param {number} [startSeconds] - The time to start at.
    * @param {YTQuality} [quality] - The video quality
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   cueVideoById(videoId, startSeconds, quality) {}
@@ -471,7 +471,7 @@ class YouTubePlayer {
    * @param {string|VideoByIdOptions} videoId - The ID of the video.
    * @param {number} [startSeconds] - The time to start at.
    * @param {YTQuality} [quality] - The video quality
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   loadVideoById(videoId, startSeconds, quality) {}
@@ -481,7 +481,7 @@ class YouTubePlayer {
    * @param {string|VideoByUrlOptions} mediaContentUrl - The full URL of the YouTube video.
    * @param {number} [startSeconds] - The time to start at.
    * @param {YTQuality} [quality] - The video quality
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   cueVideoByUrl(mediaContentUrl, startSeconds, quality) {}
@@ -491,7 +491,7 @@ class YouTubePlayer {
    * @param {string|VideoByUrlOptions} mediaContentUrl - The full URL of the YouTube video.
    * @param {number} [startSeconds] - The time to start at.
    * @param {YTQuality} [quality] - The video quality.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   loadVideoByUrl(mediaContentUrl, startSeconds, quality) {}
@@ -501,7 +501,7 @@ class YouTubePlayer {
    * @param {string|string[]|YTPlaylistOptions} playlist - The playlist ID, array of IDs, or options object.
    * @param {number} [index=0] - The index of the first video.
    * @param {number} [startSeconds] - The time to start at.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   cuePlaylist(playlist, index, startSeconds) {}
@@ -511,7 +511,7 @@ class YouTubePlayer {
    * @param {string|string[]|YTPlaylistOptions} playlist - The playlist ID, array of IDs, or options object.
    * @param {number} [index=0] - The index of the first video.
    * @param {number} [startSeconds] - The time to start at.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   loadPlaylist(playlist, index, startSeconds) {}
@@ -521,7 +521,7 @@ class YouTubePlayer {
    * @param {EventNames} event - The event name.
    * @param {string} listener - The listener is a string that specifies the function
    * that will execute when the specified event fires.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   addEventListener(event, listener) {}
@@ -531,14 +531,14 @@ class YouTubePlayer {
    * @param {EventNames} event - The event name.
    * @param {string} listener - The listener is a string that identifies the function
    * that will no longer execute when the specified event fires.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   removeEventListener(event, listener) {}
 
   /**
    * Returns the DOM node of the <iframe>.
-   * @returns {HTMLElement}
+   * @returns {HTMLElement} - The DOM node of the <iframe>.
    * @since — v1.28.5
    */
   getIframe() {
@@ -548,7 +548,7 @@ class YouTubePlayer {
   /**
    * Returns the options available for the current module.
    * @param {string} [module] - The name of the module.
-   * @returns {Object<string, any>}
+   * @returns {Object<string, any>} - The options available for the current module.
    * @since — v1.28.5
    */
   getOptions(module) {
@@ -559,7 +559,7 @@ class YouTubePlayer {
    * Retrieves an option for a specific module.
    * @param {any} module - The name of the module.
    * @param {any} option - The name of the option.
-   * @returns {any}
+   * @returns {any} - An option for a specific module.
    * @since — v1.28.5
    */
   getOption(module, option) {
@@ -571,14 +571,14 @@ class YouTubePlayer {
    * @param {any} module - The name of the module.
    * @param {any} option - The name of the option.
    * @param {any} value - The value to set.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   setOption(module, option, value) {}
 
   /**
    * Destroys the player and removes the <iframe>.
-   * @returns {void}
+   * @returns {void} - No return value.
    * @since — v1.28.5
    */
   destroy() {}

@@ -59,7 +59,7 @@ export const SKIP_DIRECTORIES = Object.freeze(
  *
  * @param {string|string[]|undefined} value Comma separated list or array.
  * @param {readonly string[]} [fallback] Used when `value` is empty.
- * @returns {Set<string>}
+ * @returns {Set<string>} - List of accepted file extensions.
  * @since — v1.30.6
  */
 export function parseExtensions(value, fallback = DEFAULT_EXTENSIONS) {
@@ -76,11 +76,11 @@ export function parseExtensions(value, fallback = DEFAULT_EXTENSIONS) {
  * A folder that cannot be read is skipped instead of throwing, so a permission
  * error deep in the tree does not abort the whole run.
  *
- * @param {string} dir
- * @param {Set<string>|readonly string[]} extensions
+ * @param {string} dir - Directory to inspect.
+ * @param {Set<string>|readonly string[]} extensions - File extensions to include.
  * @param {string[]} [out] Accumulator, used by the recursion.
  * @param {{ ignore?: RegExp[] }} [options] Extra paths to skip.
- * @returns {string[]}
+ * @returns {string[]} - Paths collected during traversal.
  * @since — v1.30.6
  */
 export function walk(dir, extensions, out = [], options = {}) {

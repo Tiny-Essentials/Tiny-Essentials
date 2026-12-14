@@ -24,6 +24,7 @@ class TinyAfterScrollWatcher {
   #scrollTarget;
 
   /**
+   * Reads the scroll target.
    * @since — v1.27.0
    */
   get scrollTarget() {
@@ -38,6 +39,7 @@ class TinyAfterScrollWatcher {
   #afterScrollQueue = [];
 
   /**
+   * Reads the after scroll queue size.
    * @since — v1.27.0
    */
   get afterScrollQueueSize() {
@@ -58,6 +60,7 @@ class TinyAfterScrollWatcher {
   #destroyed = false;
 
   /**
+   * Reads the destroyed.
    * @since — v1.27.0
    */
   get destroyed() {
@@ -65,6 +68,7 @@ class TinyAfterScrollWatcher {
   }
 
   /**
+   * Creates a new `TinyAfterScrollWatcher` instance.
    * @param {ScrollElement} scrollTarget - The element or window to track scrolling on
    * @param {number} [inactivityTime=100] - Time in milliseconds to wait after scroll ends before executing the queue
    * @throws {TypeError} If scrollTarget is not a valid Element or Window
@@ -81,6 +85,7 @@ class TinyAfterScrollWatcher {
   }
 
   /**
+   * Checks the current timer state.
    * @private
    */
   _checkTimer = () => {
@@ -93,7 +98,7 @@ class TinyAfterScrollWatcher {
 
   /**
    * Gets the current inactivity time in milliseconds.
-   * @returns {number}
+   * @returns {number} - Current value of the inactivity time.
    * @since — v1.16.1
    */
   get inactivityTime() {
@@ -104,7 +109,7 @@ class TinyAfterScrollWatcher {
   /**
    * Sets a new inactivity time.
    * Must be a positive number (in milliseconds).
-   * @param {number} value
+   * @param {number} value - New value for the inactivity time.
    * @throws {Error} If value is not a positive number
    * @since — v1.16.1
    */

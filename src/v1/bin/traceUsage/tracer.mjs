@@ -47,8 +47,9 @@ import { describeSpecifier } from './resolver.mjs';
  */
 
 /**
- * @param {string} file
- * @returns {import('./parser.mjs').ParsedModule | null}
+ * Attempts to parse the input while handling syntax errors.
+ * @param {string} file - File path for `safeParse`.
+ * @returns {import('./parser.mjs').ParsedModule | null} - Parsed value or the fallback on invalid input.
  */
 function safeParse(file) {
   try {
@@ -64,8 +65,8 @@ function safeParse(file) {
  * @param {string[]} entryFiles Files the user selected.
  * @param {string[]} functionNames Names to start from. When empty every
  *   top-level declaration of the entry files is used.
- * @param {{ maxDepth?: number, extensions?: string[] }} [options]
- * @returns {TraceResult}
+ * @param {{ maxDepth?: number, extensions?: string[] }} [options] - Configuration for `trace`.
+ * @returns {TraceResult} - Dependencies of the selected declaration.
  * @since — v1.30.6
  */
 export function trace(entryFiles, functionNames, options = {}) {
@@ -85,8 +86,9 @@ export function trace(entryFiles, functionNames, options = {}) {
   };
 
   /**
-   * @param {string} file
-   * @returns {import('./parser.mjs').ParsedModule | null}
+   * Loads a source file for dependency tracing.
+   * @param {string} file - File path for `load`.
+   * @returns {import('./parser.mjs').ParsedModule | null} - Parsed module or `null` if unavailable.
    */
   const load = (file) => {
     if (!cache.has(file)) cache.set(file, safeParse(file));
@@ -100,10 +102,10 @@ export function trace(entryFiles, functionNames, options = {}) {
 
   /**
    * Merge requests before descending so cycles stop as soon as the set stabilizes.
-   * @param {string} file
-   * @param {Set<string> | null} wanted
-   * @param {string[]} via
-   * @param {number} depth
+   * @param {string} file - File path for `visit`.
+   * @param {Set<string> | null} wanted - Wanted used by `visit`.
+   * @param {string[]} via - Via used by `visit`.
+   * @param {number} depth - Depth used by `visit`.
    */
   const visit = (file, wanted, via, depth) => {
     if (depth > maxDepth) return;

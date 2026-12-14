@@ -66,8 +66,9 @@ const BOOLEAN_FLAGS = new Set([
 ]);
 
 /**
- * @param {string[]} argv
- * @returns {ParsedArgs}
+ * Parses the Args media data.
+ * @param {string[]} argv - Command-line arguments to parse.
+ * @returns {ParsedArgs} - Parsed command-line options.
  * @since — v1.30.3
  */
 export function parseArgs(argv) {
@@ -141,9 +142,9 @@ export function parseArgs(argv) {
 /**
  * Reads the last value of a flag.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {string|undefined}
+ * @param {ParsedArgs} args - Args for `value`.
+ * @param {string} name - Name for `value`.
+ * @returns {string|undefined} - The last value of a flag.
  * @since — v1.30.3
  */
 export function value(args, name) {
@@ -154,9 +155,9 @@ export function value(args, name) {
 /**
  * Reads every value of a flag.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {string[]}
+ * @param {ParsedArgs} args - Args for `values`.
+ * @param {string} name - Name for `values`.
+ * @returns {string[]} - Values supplied for the option.
  * @since — v1.30.3
  */
 export function values(args, name) {
@@ -166,9 +167,9 @@ export function values(args, name) {
 /**
  * `true` when the flag is present.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {boolean}
+ * @param {ParsedArgs} args - Args for `has`.
+ * @param {string} name - Name for `has`.
+ * @returns {boolean} - `true` when the flag is present.
  * @since — v1.30.3
  */
 export function has(args, name) {
@@ -181,9 +182,9 @@ export function has(args, name) {
  * Used to implement last-wins for pairs like `--no-description` and
  * `--has-description`: the one that appears last is the one that wins.
  *
- * @param {ParsedArgs} args
- * @param {string} name
- * @returns {number}
+ * @param {ParsedArgs} args - Args for `flagIndex`.
+ * @param {string} name - Name for `flagIndex`.
+ * @returns {number} - The position of a flag on the command line, or `-1`.
  * @since — v1.30.8
  */
 export function flagIndex(args, name) {

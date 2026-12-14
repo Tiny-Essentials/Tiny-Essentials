@@ -104,7 +104,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Gets the target HTML tag name.
-   * @returns {TagName}
+   * @returns {TagName} - Current value of the element’s `tagName` property.
    * @since — v1.29.0
    */
   get tagName() {
@@ -113,7 +113,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Gets a copy of the attributes to be captured.
-   * @returns {Attributes[]}
+   * @returns {Attributes[]} - Current value of the element’s `attributes` property.
    * @since — v1.29.0
    */
   get attributes() {
@@ -122,7 +122,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Gets the current free mode status.
-   * @returns {boolean}
+   * @returns {boolean} - Current value of the element’s `freeMode` property.
    * @since — v1.29.0
    */
   get freeMode() {
@@ -131,7 +131,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Sets the free mode status.
-   * @param {boolean} value
+   * @param {boolean} value - New value for the element’s `freeMode` property.
    * @since — v1.29.0
    */
   set freeMode(value) {
@@ -141,7 +141,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Gets the attribute capture mode.
-   * @returns {CaptureAllAttributes}
+   * @returns {CaptureAllAttributes} - Current value of the element’s `captureAllAttributes` property.
    * @since — v1.29.0
    */
   get captureAllAttributes() {
@@ -150,7 +150,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Gets the current regex pattern for the tag's content.
-   * @returns {string}
+   * @returns {string} - Current value of the element’s `contentPattern` property.
    * @since — v1.29.0
    */
   get contentPattern() {
@@ -159,7 +159,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Sets the regex pattern for the tag's content.
-   * @param {string} value
+   * @param {string} value - New value for the element’s `contentPattern` property.
    * @since — v1.29.0
    */
   set contentPattern(value) {
@@ -199,7 +199,7 @@ class TinyHtmlTagRegexBuilder {
 
   /**
    * Constructs and returns the final RegExp object.
-   * @param {string} [flag='g']
+   * @param {string} [flag='g'] - Flag used by `toRegExp`.
    * @returns {RegExp} The configured regular expression.
    * @since — v1.29.0
    */
