@@ -49,12 +49,20 @@ export const binEvents = Object.freeze({
 export function observe(binary, operation, args, execute) {
   const channel = binEvents[binary];
   const context = { binary, operation, args };
-  /** @param {unknown} result */
+  /**
+   * Emit the completion event and forward the resolved value.
+   *
+   * @param {unknown} result
+   */
   const complete = (result) => {
     channel.emit('complete', context, result);
     return result;
   };
-  /** @param {unknown} error */
+  /**
+   * Emit the failure event and rethrow the original error.
+   *
+   * @param {unknown} error
+   */
   const fail = (error) => {
     channel.emit('failure', context, error);
     throw error;

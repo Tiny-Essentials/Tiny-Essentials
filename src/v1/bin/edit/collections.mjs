@@ -344,10 +344,17 @@ export function attachments(options = {}) {
     storage('attachments', options)
   );
   const { guard = (path) => path, write } = options;
-  /** @param {string} id Validated attachment ID. */
+  /**
+   * Build the absolute path of an attachment payload file.
+   *
+   * @param {string} id Validated attachment ID.
+   */
   const payload = (id) => guard(resolve(guard(store.folder), 'attachment-' + id + '.bin'));
 
-  /** @param {AttachmentTarget} target Association to validate.
+  /**
+   * Validate the attachment target and, when requested, that the parent record exists.
+   *
+   * @param {AttachmentTarget} target Association to validate.
    * @param {boolean} [verify] Require an existing parent when saving.
    */
   function validate({ comment, task, item }, verify = false) {
