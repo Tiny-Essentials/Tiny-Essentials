@@ -150,6 +150,11 @@ With `--members`, it can also include normally skipped fields or constructors.
 |  1   | Selected tags are missing.      | A version could not be resolved.                                |
 |  2   | Command failed. Inspect stderr. | Command failed. Check stderr and any partial edits.             |
 
+The checker requires a Git working tree. If Git is missing from `PATH` or the system
+denies execution (`EACCES` or `EPERM`), the CLI reports the specific problem on stderr
+and exits with code 2, even with `--json`. Other Git failures include Git’s diagnostic.
+The JavaScript API throws an error with code `ESINCECHECK` for these failures.
+
 ## Inside the Tiny Essentials repository
 
 ```bash

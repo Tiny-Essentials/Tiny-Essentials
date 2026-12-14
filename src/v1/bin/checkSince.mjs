@@ -1408,11 +1408,18 @@ function scanSince(
       .map((value) => (value.startsWith('.') ? value : '.' + value)),
   );
   const git = createGit(root);
+  let insideWorkTree;
   try {
-    git(['rev-parse', '--is-inside-work-tree']);
-  } catch {
-    fail(`${root} is not inside a git repository.`);
+    insideWorkTree = git(['rev-parse', '--is-inside-work-tree']).trim();
+  } catch (error) {
+    if (error.code === 'ENOENT') fail('Git executable not found. Check your PATH.');
+    if (error.code === 'EACCES' || error.code === 'EPERM') {
+      fail(`Permission denied running Git in ${root} (${error.code}).`);
+    }
+    const detail = error.stderr?.trim() || error.message;
+    fail(`Git failed in ${root}: ${detail}`);
   }
+  if (insideWorkTree !== 'true') fail(`${root} is not inside a Git working tree.`);
 
   const files = walk(sourceDir, extensions);
   /** @type {Array<SymbolInfo & {file:string}>} */

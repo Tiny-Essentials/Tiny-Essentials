@@ -98,6 +98,30 @@ export default async function runTests() {
     t.equal(syncExports({ cwd }).changed, false, 'second pass is clean');
 
     section('release tags', '🔎');
+    const checker = fileURLToPath(new URL('../../dist/v1/bin/checkSince.mjs', import.meta.url));
+    const probe = (env) =>
+      spawnSync(process.execPath, [checker, '--json'], { cwd, encoding: 'utf8', env });
+    const outside = probe({ ...process.env, GIT_CEILING_DIRECTORIES: tmpdir(), LC_ALL: 'C' });
+    t.equal(outside.status, 2, 'outside a repository exits with 2');
+    t.match(outside.stderr, /not a git repository/i, 'preserves Git diagnostics');
+    const bare = join(cwd, 'bare.git');
+    execFileSync('git', ['init', '--bare', '--quiet', bare], { cwd });
+    const noTree = probe({ ...process.env, GIT_DIR: bare });
+    t.equal(noTree.status, 2, 'bare repository exits with 2');
+    t.match(noTree.stderr, /Git working tree/, 'rejects a repository without a working tree');
+    const emptyPath = join(cwd, 'empty');
+    mkdirSync(emptyPath);
+    const isolated = { ...process.env, PATH: emptyPath };
+    const missingGit = probe(isolated);
+    t.equal(missingGit.status, 2, 'missing Git exits with 2');
+    t.equal(missingGit.stdout, '', 'failed probe emits no JSON');
+    t.match(missingGit.stderr, /Git executable not found/, 'reports missing Git');
+    if (process.platform !== 'win32') {
+      writeFileSync(join(emptyPath, 'git'), '', { mode: 0o600 });
+      const denied = probe(isolated);
+      t.equal(denied.status, 2, 'blocked Git exits with 2');
+      t.match(denied.stderr, /Permission denied.*EACCES/, 'reports execution permissions');
+    }
     execFileSync('git', ['init', '--quiet'], { cwd });
     const options = { cwd, query: { name: 'read' } };
     t.equal(checkSince(options).missing.length, 1, 'reports undocumented declaration');
@@ -127,6 +151,22 @@ export default async function runTests() {
       const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
       t.equal(result.status, 0, command + ' succeeds with redirected output');
       t.ok(result.stdout.trim().length > 0, command + ' prints its normal report');
+      const env = { ...process.env, FORCE_COLOR: '1' };
+      delete env.NO_COLOR;
+      const run = (...flags) =>
+        spawnSync(process.execPath, [script, ...args, ...flags], { cwd, encoding: 'utf8', env });
+      const plain = run('--no-color');
+      const styled = run();
+      t.equal(plain.status, 0, command + ' succeeds without color');
+      t.equal(styled.status, 0, command + ' succeeds with color');
+      const output = plain.stdout + plain.stderr;
+      const ansi = styled.stdout + styled.stderr;
+      t.equal(stripVTControlCharacters(output), output, command + ' disables ANSI');
+      t.ok(stripVTControlCharacters(ansi) !== ansi, command + ' emits ANSI');
+      if (command === 'tiny-remove-since' || command === 'tiny-essentials-fork') continue;
+      const json = run(command === 'tiny-sync-exports' ? '--stdout' : '--json');
+      t.equal(json.status, 0, command + ' succeeds in JSON mode');
+      t.ok(JSON.parse(json.stdout), command + ' emits parseable JSON even with forced color');
     }
 
     t.equal(removeSince({ ...options, write: true }).total, 1, 'removes selected tag');
