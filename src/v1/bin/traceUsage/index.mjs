@@ -53,6 +53,7 @@ export function traceUsage(
         scopes.length === 0 || scopes.includes(declaration.name.toLowerCase());
       const rest = { ...query, in: undefined };
 
+      result.files = result.files.map((node) => ({ ...node }));
       for (const node of result.files) {
         node.declarations = node.declarations.filter((declaration) => {
           if (!inScope(declaration)) return false;

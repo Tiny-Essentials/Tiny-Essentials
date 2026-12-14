@@ -19,7 +19,87 @@ console.log(result.files, result.missing);
 Paths resolve from `cwd`. Omit `functions` to start from all top-level declarations.
 Use `extensions` and `maxDepth` to control resolution and `query` to filter the declarations
 reached. Missing names appear in `missing`. The module also exports `trace`, `parseModule`,
-`tokenize`, `renderReport` and `toJson(result, root)`.
+`tokenize`, `renderReport` and `toJson(result, root, options)`. Pass the original trace result to
+`toJson`. The formatter uses `root` for relative paths and returns a JavaScript value.
+Use `JSON.stringify` to serialize it.
+
+## JSON dependency tree
+
+Use `--json --tree` to get an array of selected declarations. Using `--tree` alone exits
+with code 2. In JavaScript, pass `{ tree: true }` to the JSON formatter.
+
+```bash
+npx tiny-trace-usage src/orders.mjs -f submitOrder --json --tree
+```
+
+```js
+import { traceUsage, toJson } from 'tiny-essentials/bin/traceUsage';
+
+const result = traceUsage(['src/orders.mjs'], { functions: ['submitOrder'] });
+const tree = toJson(result, process.cwd(), { tree: true });
+```
+
+The tree replaces the full report with an array of roots. Each node has `name`, `type`,
+`file` and `tree`. Each inner array of `tree` groups direct dependencies by file.
+Use `node.tree.flat()` to iterate over all immediate children.
+
+For example, these two files produce the tree below. The constant and class share one
+group. The Node import appears in a separate group under its original name.
+
+```js
+// src/orders.mjs
+import { Order, baseDir } from './settings.mjs';
+import { join as makePath } from 'node:path';
+
+export function submitOrder(id) {
+  return new Order(makePath(baseDir, id));
+}
+```
+
+```js
+// src/settings.mjs
+export class Order {}
+export const baseDir = 'orders';
+```
+
+```json
+[
+  {
+    "name": "submitOrder",
+    "type": "function",
+    "file": "src/orders.mjs",
+    "tree": [
+      [
+        { "name": "Order", "type": "class", "file": "src/settings.mjs", "tree": [] },
+        { "name": "baseDir", "type": "const", "file": "src/settings.mjs", "tree": [] }
+      ],
+      [
+        { "name": "join", "type": "builtin", "file": "node:path", "tree": [] }
+      ]
+    ]
+  }
+]
+```
+
+The tree follows static references,
+including values used without a call. For declarations, `type` is `function`, `class`, `const`,
+`let` or `var`. An arrow function assigned to a constant has type `const`.
+
+Imports without a matching declaration appear as leaves. Named imports use the original
+name. Default and whole namespace imports use the local binding name.
+
+| `type` | Meaning | `file` |
+| --- | --- | --- |
+| `builtin` | Node builtin | Original specifier, e.g. `node:path` |
+| `external` | Package dependency | Original specifier including subpath |
+| `unresolved` | Missing import target | Original specifier |
+| `import` | Internal binding without a traceable declaration | Relative path |
+| `module` | Internal import without bindings, such as a side effect | Relative path |
+
+Imports without bindings apply to the whole module and appear under its declarations.
+Named bindings appear only under declarations that reference them.
+Filters prune branches. Leaves and references back to an ancestor have an empty `tree`.
+Shared dependencies expand independently on each path, so large graphs can produce large reports.
 
 ## Workflow for AI agents
 
@@ -47,10 +127,12 @@ Use the local binary in a project with `tiny-essentials` installed. The examples
    npx tiny-trace-usage src/orders.mjs -f submitOrder --json
    ```
 
-   JSON includes declaration source even without `--source`. Keep it local and extract only
+   The full JSON report includes source even without `--source`. Keep it local and extract only
    the fields needed for the task. Avoid `--quiet` when collecting JSON. It suppresses stdout.
 
-4. **Verify the dependency path.** Read `files[].via` for one route to each file and inspect
+4. **Verify the dependency path.** Run the same command with `--json --tree` to follow
+   individual declarations. Check each root's `file`, `name` and `type`, then descend through
+   `tree[][]`. For source and line numbers, return to the full JSON report. Read `files[].via` for one route to each file and inspect
    `files[].imports[].bindings` for local aliases. Compare the reported lines with the current
    source. Check unresolved relative imports, dynamic loading and indirect calls manually.
    A missing edge alone cannot establish that code is unused or safe to remove.
@@ -66,11 +148,12 @@ These commands trace the implementation of the tracer itself.
 ```bash
 npm run trace-usage -- src/v1/bin/traceUsage/tracer.mjs -f trace --only files,imports --no-color
 npm run --silent trace-usage -- src/v1/bin/traceUsage/tracer.mjs -f trace --json
+npm run --silent trace-usage -- src/v1/bin/traceUsage/tracer.mjs -f trace --json --tree
 ```
 
 Look for `trace` and its local helper `safeParse` in `tracer.mjs`, then follow `parseModule`
-to `parser.mjs`. The first command is useful for reading. The second exposes the same
-dependencies as structured data.
+to `parser.mjs`. In the tree, `safeParse` also references `readFileSync` from `node:fs`,
+which appears as a `builtin` leaf.
 
 ## What the report shows
 
@@ -85,7 +168,7 @@ dependencies as structured data.
 5. **Node builtins** — `node:fs`, `node:path`, ... printed with the `@node:` prefix.
 6. **Source** — opt-in (`--source` or `--only source`). Prints declaration snippets with attached JSDoc.
 
-In JSON, `summary` contains `internalFiles`, `externalModules` and `nodeBuiltins`.
+In the full JSON report (`--json` alone), `summary` contains `internalFiles`, `externalModules` and `nodeBuiltins`.
 Each declaration has `startLine`, `endLine`, `jsdocStartLine` and `source`. For a range
 including documentation, use `jsdocStartLine ?? startLine`. Lines are one-based.
 The `externals` and `builtins` arrays record the first importer of each distinct display name.
@@ -106,7 +189,8 @@ An external package label does not confirm installation.
 | `--modifier <m>`   | The declaration must carry this modifier.                                                                            |
 | `--source`         | Also print the source of every detected item. Off by default.                                                        |
 | `--no-ranges`      | Do not print the line range of each declaration.                                                                     |
-| `--json`           | Include source and ranges. Text section and formatting options do not limit JSON.                                    |
+| `--tree`           | Return an array of typed dependency trees without source, ranges or summary. Requires `--json`. |
+| `--json`           | Print the full JSON report with source and ranges by default. Add `--tree` for nested dependencies.                                    |
 | `--quiet`          | Only print errors.                                                                                                   |
 | `--no-color`       | Disable ANSI colors.                                                                                                 |
 | `--cwd <dir>`      | Display paths relative to this folder. Input files resolve from the working directory.                               |
@@ -125,9 +209,11 @@ npx tiny-trace-usage src/index.mjs --kind class --name Router
 npx tiny-trace-usage src/index.mjs --not-kind const
 ```
 
-The filter is applied **after** the trace, to the declarations it reached: it narrows the report,
-it never changes which files are visited. A filter that matches nothing leaves `files` empty and exits with `0`. External modules
-and builtins still reflect the original trace. Repeated kinds use OR and repeated modifiers use AND.
+Filters apply **after** traversal. In the full report, external modules and builtins still
+reflect the original trace. In tree mode, removing a declaration also removes that branch.
+For example, `-f submitOrder --kind class --json --tree` returns `[]` with exit code `0`
+because the selected root is a function. Import categories like `builtin` are tree labels,
+not declaration kinds. Repeated kinds use OR and repeated modifiers use AND.
 
 > **`--in` is different here.** The tracer only reports top-level declarations, so there is no
 > enclosing scope to match against. `--in <name>` therefore keeps the declarations whose **own**
@@ -156,12 +242,11 @@ with exit code `1` before printing the graph. Output filters apply after name re
 `--quiet` suppresses JSON output too, and `--no-ranges` also applies to source headings.
 
 The tracer follows local helpers recursively and merges requests for different exports of the
-same module. Cycles terminate when no new names are requested. A shared module appears once.
+same module. Cycles terminate when no new names are requested. The full report lists each module once.
 For namespace imports, a static access such as `api.read()` selects the named member. Passing
 the namespace itself or indexing it dynamically can include the entire target module.
 
 The token-based analysis recognizes template substitutions, simple function and arrow parameters,
 and comma-separated variable names. Nested scopes and destructuring can still produce imprecise
 results. Dynamic `import()` and CommonJS `require()` calls are outside the static import scan.
-Unresolved imports can appear without a matching file. Traversal stops after 200 dependency
-levels. A successful exit does not guarantee a complete graph.
+Unresolved imports can appear without a matching file. By default, traversal follows up to 200 levels of imports. A successful exit does not guarantee a complete graph.

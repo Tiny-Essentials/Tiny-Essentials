@@ -35,6 +35,9 @@ import { describeSpecifier } from './resolver.mjs';
 
 /**
  * @typedef {Object} TraceResult
+ * @property {Set<import('./parser.mjs').Declaration>} entries Selected roots before filtering.
+ * @property {Map<import('./parser.mjs').ImportRecord, import('./resolver.mjs').ResolvedImport>} targets Import resolutions.
+ * @property {Map<string, TraceNode>} modules Reached modules before query filtering.
  * @property {string[]} missing Requested names absent from all entry files.
  * @property {TraceNode[]} files Internal files, in discovery order.
  * @property {Map<string, { specifier: string, from: string }>} externals
@@ -76,6 +79,9 @@ export function trace(entryFiles, functionNames, options = {}) {
 
   /** @type {TraceResult} */
   const result = {
+    entries: new Set(),
+    targets: new Map(),
+    modules: new Map(),
     files: [],
     missing: [],
     externals: new Map(),
@@ -96,7 +102,7 @@ export function trace(entryFiles, functionNames, options = {}) {
   };
 
   /** @type {Map<string, TraceNode>} */
-  const nodes = new Map();
+  const nodes = result.modules;
   /** @type {Map<string, Set<string> | null>} */
   const requests = new Map();
 
@@ -161,6 +167,7 @@ export function trace(entryFiles, functionNames, options = {}) {
     for (const record of imports) {
       const resolved = describeSpecifier(record.specifier, file, extensions);
 
+      result.targets.set(record, resolved);
       if (resolved.kind === 'builtin') {
         if (!result.builtins.has(resolved.display)) {
           result.builtins.set(resolved.display, { specifier: record.specifier, from: file });
@@ -195,17 +202,18 @@ export function trace(entryFiles, functionNames, options = {}) {
 
   const missing = new Set(names);
   for (const file of entryFiles) {
-    if (!names.size) {
-      visit(file, null, [], 0);
-      continue;
-    }
+    const declarations = load(file)?.declarations ?? [];
     const matched = new Set();
-    for (const item of load(file)?.declarations ?? []) {
-      if (names.has(item.name)) matched.add(item.name);
-      if (names.has('default') && item.modifiers.includes('default')) matched.add('default');
+    for (const item of declarations) {
+      const byName = names.has(item.name);
+      const byDefault = names.has('default') && item.modifiers.includes('default');
+      if (names.size && !byName && !byDefault) continue;
+      result.entries.add(item);
+      if (byName) matched.add(item.name);
+      if (byDefault) matched.add('default');
     }
     for (const name of matched) missing.delete(name);
-    if (matched.size) visit(file, matched, [], 0);
+    if (!names.size || matched.size) visit(file, names.size ? matched : null, [], 0);
   }
   result.missing = [...missing];
 

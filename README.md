@@ -111,11 +111,12 @@ All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ES
 | `npx tiny-check-since [dir]`                      | Reports (or backfills) the `@since` tag of every public symbol.  |
 | `npx tiny-remove-since [dir]`                     | Strips every `@since` tag, so the pipeline can be replayed.      |
 | `npx tiny-jsdoc [path...] <command>`              | Queries, edits and reports the JSDoc blocks of a tree.           |
-| `npx tiny-trace-usage <file...>`                  | Reports every file, import and external module a function needs. |
+| `npx tiny-trace-usage <file...>`                  | Traces dependencies of top-level declarations and imports. |
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-sync-exports`,
-`tiny-check-since`, `tiny-remove-since`, `tiny-jsdoc` and `tiny-trace-usage` default to the
-current directory, so they work with no argument at all.
+`tiny-check-since`, `tiny-remove-since` and `tiny-jsdoc` default to the current directory.
+[`tiny-trace-usage`](./docs/v1/bin/TraceUsage.md#json-dependency-tree) requires an entry file.
+Use `--json --tree` to group direct dependencies by file and see each item's type.
 
 ```bash
 npx tiny-verify-hash ../clone/dist ./dist
@@ -124,7 +125,7 @@ npx tiny-sync-exports
 npx tiny-check-since --members
 npx tiny-remove-since --dry-run
 npx tiny-jsdoc src coverage --check
-npx tiny-trace-usage src/index.mjs --function example1
+npx tiny-trace-usage src/index.mjs --function example1 --json --tree
 ```
 
 ## 🧪 Module Versions

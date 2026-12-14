@@ -211,14 +211,108 @@ export function renderReport(result, root, options = {}) {
 }
 
 /**
+ * @typedef {Object} TraceTreeNode
+ * @property {string} name Declaration name, imported name or module specifier.
+ * @property {import('./parser.mjs').Declaration['kind'] | 'external' | 'builtin' | 'unresolved' | 'import' | 'module'} type Declaration kind or import category.
+ * @property {string} file Relative path or original module specifier.
+ * @property {TraceTreeNode[][]} tree Direct dependencies grouped by file.
+ */
+
+/**
+ * Index only declarations retained by the query. Follow each binding from the
+ * declaration referencing it, since file-level imports combine multiple callers.
+ * @param {import('./tracer.mjs').TraceResult} result
+ * @param {string} root
+ * @returns {TraceTreeNode[]}
+ */
+function dependencyTree(result, root) {
+  const files = new Map(result.files.map((node) => [node.file, node]));
+  const ancestors = new Set();
+
+  /**
+   * @param {import('./tracer.mjs').TraceNode} node
+   * @param {import('./parser.mjs').Declaration} item
+   * @returns {TraceTreeNode}
+   */
+  function expand(node, item) {
+    /** @type {TraceTreeNode} */
+    const branch = { name: item.name, type: item.kind, file: toDisplay(node.file, root), tree: [] };
+    if (ancestors.has(item)) return branch;
+    ancestors.add(item);
+
+    const used = new Set(item.identifiers);
+    /** @type {Map<string, Map<string, TraceTreeNode>>} */
+    const groups = new Map();
+
+    function add(child) {
+      if (!groups.has(child.file)) groups.set(child.file, new Map());
+      groups.get(child.file).set(child.name, child);
+    }
+
+    for (const child of node.declarations) {
+      if (used.has(child.name)) add(expand(node, child));
+    }
+    for (const record of node.imports) {
+      const resolved = result.targets.get(record);
+      const internal = resolved.kind === 'internal';
+      const file = internal ? toDisplay(resolved.file, root) : record.specifier;
+      const type = internal ? 'import' : resolved.kind;
+      const target = result.modules.get(resolved.file);
+
+      if (!record.bindings.length) {
+        add({ name: record.specifier, type: internal ? 'module' : type, file, tree: [] });
+      }
+      for (const binding of record.bindings) {
+        if (!used.has(binding.local)) continue;
+        const names =
+          binding.imported === '*'
+            ? (item.members.get(binding.local) ?? new Set(['*']))
+            : new Set([binding.imported]);
+        for (const name of names.has('*') ? ['*'] : names) {
+          const matches = target?.declarations.filter(
+            (child) =>
+              name === '*' ||
+              name === child.name ||
+              (name === 'default' && child.modifiers.includes('default')),
+          );
+          if (!matches?.length) {
+            const label = name === '*' || name === 'default' ? binding.local : name;
+            add({ name: label, type, file, tree: [] });
+            continue;
+          }
+          // A query can hide a resolved declaration. Never restore it as an import leaf.
+          const visible = files.get(target.file);
+          for (const child of matches) {
+            if (visible?.declarations.includes(child)) add(expand(visible, child));
+          }
+        }
+      }
+    }
+    branch.tree = Array.from(groups.values(), (group) => [...group.values()]);
+    ancestors.delete(item);
+    return branch;
+  }
+
+  return result.files.flatMap((node) =>
+    node.declarations.filter((item) => result.entries.has(item)).map((item) => expand(node, item)),
+  );
+}
+
+/**
+ * @typedef {Object} TraceJsonOptions
+ * @property {boolean} [tree] Return only the nested dependency tree.
+ */
+
+/**
  * Returns the JSON friendly view of the trace result.
  *
  * @param {import('./tracer.mjs').TraceResult} result - Result for `toJson`.
  * @param {string} root - Root directory for path resolution.
- * @returns {unknown} - JSON representation of the input.
+ * @param {TraceJsonOptions} [options] JSON output format.
  * @since — v1.30.6
  */
-export function toJson(result, root) {
+export function toJson(result, root, { tree = false } = {}) {
+  if (tree) return dependencyTree(result, root);
   return {
     summary: {
       internalFiles: result.internalCount,

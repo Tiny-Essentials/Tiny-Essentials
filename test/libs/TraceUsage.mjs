@@ -10,6 +10,7 @@ import { execFile, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { traceUsage, toJson } from '../../dist/v1/bin/traceUsage/index.mjs';
 import { TestRunner, section } from './_helpers.mjs';
 
 const BIN = resolve(import.meta.dirname, '../../dist/v1/bin/traceUsage.mjs');
@@ -79,6 +80,105 @@ const testTraceUsage = async () => {
   const dirs = [];
 
   try {
+    section('trace-usage - JSON tree', '🌳');
+    {
+      const project = createProject({
+        'main.mjs': `import { one as first, two } from './helpers.mjs';
+        import * as other from './other.mjs';
+        function start() { first(); two(); other.run(); }
+        function extra() { other.skip(); }`,
+        'helpers.mjs': `export function one() { two(); }
+        export function two() { one(); }`,
+        'other.mjs': 'export function run() {} export function skip() {}',
+      });
+      dirs.push(project);
+      const entry = join(project, 'main.mjs');
+      const one = { name: 'one', type: 'function', file: 'helpers.mjs', tree: [] };
+      const two = { name: 'two', type: 'function', file: 'helpers.mjs', tree: [] };
+      const expected = [
+        {
+          name: 'start',
+          type: 'function',
+          file: 'main.mjs',
+          tree: [
+            [
+              { ...one, tree: [[{ ...two, tree: [[one]] }]] },
+              { ...two, tree: [[{ ...one, tree: [[two]] }]] },
+            ],
+            [{ name: 'run', type: 'function', file: 'other.mjs', tree: [] }],
+          ],
+        },
+      ];
+      const options = { cwd: project, functions: ['start'] };
+      const result = traceUsage(['main.mjs'], options);
+      t.deepEqual(
+        toJson(result, project, { tree: true }),
+        expected,
+        'Groups aliases and stops cycles per branch',
+      );
+      const filtered = traceUsage(['main.mjs'], { ...options, query: { name: 'start' } });
+      t.deepEqual(
+        toJson(filtered, project, { tree: true }),
+        [{ ...expected[0], tree: [] }],
+        'Filters children',
+      );
+      const treeRun = await run([entry, '-f', 'start', '--cwd', project, '--json', '--tree']);
+      t.equal(treeRun.code, 0, 'Tree command succeeds');
+      if (!treeRun.code) t.deepEqual(JSON.parse(treeRun.stdout), expected, 'CLI matches API');
+      const invalid = await run([entry, '--tree']);
+      t.equal(invalid.code, 2, 'Tree requires JSON');
+      t.equal(invalid.stdout, '', 'Invalid mode prints no report');
+    }
+    {
+      const cwd = createProject({
+        'main.mjs': `import { Config, limit } from './settings.mjs';
+          import { join as pathJoin } from 'node:path';
+          import client from 'pkg/client';
+          import * as missing from './missing.mjs';
+          import data from './data.json';
+          import './setup.mjs';
+          const options = new Config(limit);
+          function start() { return client(options, pathJoin(data.path, missing.base)); }`,
+        'settings.mjs': 'export class Config {} export const limit = 10;',
+        'data.json': '{}',
+        'setup.mjs': 'console.log("ready");',
+      });
+      dirs.push(cwd);
+      const result = traceUsage(['main.mjs'], { cwd, functions: ['start'] });
+      const leaf = (name, type, file) => ({ name, type, file, tree: [] });
+      t.deepEqual(
+        toJson(result, cwd, { tree: true }),
+        [
+          {
+            name: 'start',
+            type: 'function',
+            file: 'main.mjs',
+            tree: [
+              [
+                {
+                  name: 'options',
+                  type: 'const',
+                  file: 'main.mjs',
+                  tree: [
+                    [
+                      leaf('Config', 'class', 'settings.mjs'),
+                      leaf('limit', 'const', 'settings.mjs'),
+                    ],
+                    [leaf('./setup.mjs', 'module', 'setup.mjs')],
+                  ],
+                },
+              ],
+              [leaf('join', 'builtin', 'node:path')],
+              [leaf('client', 'external', 'pkg/client')],
+              [leaf('base', 'unresolved', './missing.mjs')],
+              [leaf('data', 'import', 'data.json')],
+              [leaf('./setup.mjs', 'module', 'setup.mjs')],
+            ],
+          },
+        ],
+        'Includes typed local and imported values, module loads and opaque bindings',
+      );
+    }
     section('trace-usage - help', '🖥️');
     const help = await run(['--help']);
     t.equal(help.code, 0, 'Exits with 0 for --help');

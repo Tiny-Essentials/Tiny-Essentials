@@ -297,7 +297,8 @@ const CLI_METADATA = {
       'without executing it. It follows dependencies. Search separately for callers.',
     audience:
       'For AI agents, check the exit code before parsing JSON stdout. Keep stderr separate. ' +
-      'JSON includes source. Verify matches and unresolved imports before editing. ' +
+      'Use --json for source and ranges or --json --tree for nested dependencies grouped by file. ' +
+      'Tree nodes contain name, type, file and tree. Verify unresolved imports before editing. ' +
       'An incomplete graph cannot prove that code is unused.',
     docs: 'docs/v1/bin/TraceUsage.md',
     examples: [
@@ -312,6 +313,10 @@ const CLI_METADATA = {
       {
         comment: 'Machine readable report',
         command: 'npx tiny-trace-usage src/index.mjs -f example1 --json',
+      },
+      {
+        comment: 'Trace typed dependencies grouped by file',
+        command: 'npx tiny-trace-usage src/index.mjs -f example1 --json --tree',
       },
     ],
   },

@@ -29,6 +29,7 @@
  *   --source               Also print the source of every detected item.
  *   --no-ranges            Do not print the line range of each declaration.
  *   --json                 Print JSON with source and ranges. Parse stdout only.
+ *   --tree                 Group direct dependencies by file. Requires --json.
  *   --quiet                Suppress reports, including JSON.
  *   --no-color             Disable ANSI colors.
  *   --cwd <dir>            Base for displayed paths only. Inputs use the working directory.
@@ -190,6 +191,9 @@ function main() {
     fail('You must inform at least one file.\n\n  tiny-trace-usage <file...> [--function <name>]');
   }
 
+  const tree = args.flags.has('--tree');
+  if (tree && !args.flags.has('--json')) fail('--tree requires --json.');
+
   const cwd = resolve(process.cwd(), args.values.get('--cwd')?.[0] ?? '.');
   const files = args.positional.map((file) => resolve(process.cwd(), file));
 
@@ -240,7 +244,7 @@ function main() {
 
   if (args.flags.has('--quiet')) return 0;
   if (args.flags.has('--json')) {
-    console.log(JSON.stringify(toJson(result, cwd), null, 2));
+    console.log(JSON.stringify(toJson(result, cwd, { tree }), null, 2));
     return 0;
   }
 
