@@ -331,6 +331,7 @@ To get started, navigate to the appropriate directory and explore the files list
 Library authors can use [TinyFork](../TinyFork.md) to extract modules, named exports
 or self-contained static methods. See the [setup instructions](../TinyFork.md#setup)
 for Babel dependencies and the [JavaScript API](../TinyFork.md#javascript-api) for previews.
+Pass `--no-color` to disable ANSI styling in the terminal.
 
 ---
 

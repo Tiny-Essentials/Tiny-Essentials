@@ -24,7 +24,7 @@ npm run tinyfork -- --out-dir=./vendor/example basics/array
 ## Usage
 
 ```text
-npx tiny-essentials-fork [--out-dir=path] <target> [target ...]
+npx tiny-essentials-fork [--no-color] [--out-dir=path] <target> [target ...]
 ```
 
 - Use paths relative to `dist/v1/`, with forward slashes and no file extension.
@@ -36,6 +36,8 @@ npx tiny-essentials-fork [--out-dir=path] <target> [target ...]
   Use `--out-dir=path` once, with the equals sign, to change it. Quote the entire option
   if the path contains spaces. Matching files and `LICENSE` are overwritten. Unrelated
   files remain in place.
+- Colors are automatic on terminals. Use `--no-color` or `NO_COLOR=1` to disable ANSI styling,
+  or `FORCE_COLOR=1` to enable it for redirected output. Both opt-outs override `FORCE_COLOR`.
 - `-h` and `--help` print help and exit successfully without writing.
   Exit code 0 indicates success. Invalid arguments and extraction errors return 1.
   A write error can leave partial output.
@@ -101,5 +103,6 @@ The module exports `fork` as both a named and default export. It also exposes
    external. Static analysis can retain extra code or miss computed imports and side effects.
    Wildcard re-exports can prevent validation of individual names.
 3. Write once, inspect the diff and test the generated imports in the consuming project.
+   When capturing CLI output, pass `--no-color` and check the exit code.
    Detached static methods can lose access to `this`, private fields or other class members.
    Use the whole module when the method depends on its class.

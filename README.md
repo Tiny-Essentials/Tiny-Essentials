@@ -95,6 +95,8 @@ npx tiny-essentials-fork libs/array/TinyArrayComparator/generateHash
 npx tiny-essentials-fork --out-dir=src/assets/tiny-modules libs/html/TinyHtml basics/array
 ```
 
+TinyFork uses colors automatically in a terminal. Pass `--no-color` or set `NO_COLOR=1` for plain text.
+
 Paths are relative to the installed API directory (currently `dist/v1/`). Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
 
 All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ESM imports and TypeScript declarations.

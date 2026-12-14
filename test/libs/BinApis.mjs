@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import { TestRunner, section } from './_helpers.mjs';
 import checkExports from '../../dist/v1/bin/checkExports.mjs';
 import syncExports from '../../dist/v1/bin/syncExports.mjs';
@@ -132,12 +133,22 @@ export default async function runTests() {
     t.equal(checkSince(options).missing.length, 1, 'removal visible on next scan');
 
     section('TinyFork CLI', '🍴');
+    const forkScript = fileURLToPath(new URL(bin['tiny-essentials-fork'], root));
     const runFork = (...args) =>
-      spawnSync(process.execPath, [fileURLToPath(new URL(bin['tiny-essentials-fork'], root)), ...args],
-        { cwd, encoding: 'utf8' });
+      spawnSync(process.execPath, [forkScript, ...args], {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, FORCE_COLOR: '1', NO_COLOR: '' },
+      });
     const help = runFork('--help', 'basics/array');
     t.equal(help.status, 0, 'help succeeds');
     t.ok(help.stdout.includes('basics/array'), 'help shows real targets');
+    for (const [arg, stream] of [['--help', 'stdout'], ['--unknown', 'stderr']]) {
+      const styled = runFork(arg)[stream];
+      const plain = stripVTControlCharacters(styled);
+      t.ok(styled !== plain, arg + ' uses ANSI styles');
+      t.equal(runFork(arg, '--no-color')[stream], plain, arg + ' supports plain text');
+    }
     for (const args of [
       [], ['--out-dir=', 'basics/array'], ['--unknown', 'basics/array'],
       ['basics/array/multiplyArrayBlocks,missing'], ['v0/basics/array'],
@@ -148,6 +159,7 @@ export default async function runTests() {
     const combined = runFork('--out-dir=modules=test', 'v1/basics/array/multiplyArrayBlocks',
       'libs/html/TinyHtml', 'libs/array/TinyArrayComparator/generateHash');
     t.equal(combined.status, 0, 'extracts multiple targets');
+    t.ok(combined.stdout.includes('\x1b['), 'extraction report uses ANSI styles');
     const generated = (file) => import(pathToFileURL(join(cwd, 'modules=test', file)).href);
     const array = await generated('basics/array.mjs');
     t.deepEqual(Object.keys(array), ['diffArrayList', 'multiplyArrayBlocks'],
@@ -166,6 +178,9 @@ export default async function runTests() {
         readFileSync(new URL('dist/v1/bin/BinEvents.mjs', root)),
       );
     }
+    const styleFile = 'dist/v1/bin/shared/style.mjs';
+    mkdirSync(join(cwd, 'dist/v1/bin/shared'), { recursive: true });
+    writeFileSync(join(cwd, styleFile), readFileSync(new URL(styleFile, root)));
     writeFileSync(cli, readFileSync(new URL(executable, root)));
     for (const [mode, dir] of [
       ['development', 'src'],

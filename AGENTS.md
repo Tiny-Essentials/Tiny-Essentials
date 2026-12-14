@@ -102,7 +102,8 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 Use the npm scripts above to run the source commands locally. TinyFork reads compiled
 modules from `dist/`, so run `npm run build` before extraction. Preview with `fork` from
 `tiny-essentials/bin/fork` before writing. The CLI writes immediately, for example
-`npm run tinyfork -- --out-dir=./vendor/example basics/array`.
+`npm run tinyfork -- --no-color --out-dir=./vendor/example basics/array`.
+Use `--no-color` for logs without ANSI escape sequences.
 
 When using `tiny-check-exports`, follow the [AI workflow](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents).
 After building, run `npm run --silent check-exports -- --cwd . --json` from the repository root.

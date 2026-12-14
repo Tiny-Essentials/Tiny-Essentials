@@ -80,12 +80,12 @@ const PATH_LEGEND = {
 const CLI_METADATA = {
   'tiny-essentials-fork': {
     summary: 'Generate ESM files from selected modules, exports or standalone static methods.',
-    usage: 'npx tiny-essentials-fork [--out-dir=path] <target> [target ...]',
+    usage: 'npx tiny-essentials-fork [--no-color] [--out-dir=path] <target> [target ...]',
     description:
       'Install @babel/parser, @babel/traverse, @babel/generator and @babel/types for extraction. ' +
       'Use paths relative to `dist/v1/` without extensions. The CLI writes modules and `LICENSE` ' +
       'to `./vendor/tiny-essentials` by default, overwriting matching files. Preview with ' +
-      '`fork` from `tiny-essentials/bin/fork`. Run `npx tiny-essentials-fork --help` for examples.',
+      '`fork` from `tiny-essentials/bin/fork`. Use `--no-color` for plain text and `--help` for examples.',
     audience:
       'Only for developers **publishing a module or library** that must ship without a runtime ' +
       'dependency on this package. If you are building an application, import the module normally ' +

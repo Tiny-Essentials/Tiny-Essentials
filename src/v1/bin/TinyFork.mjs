@@ -4,6 +4,7 @@ import { copyFile, readFile, mkdir, writeFile } from 'fs/promises';
 import { existsSync, realpathSync } from 'fs';
 import { createRequire } from 'node:module';
 import path from 'path';
+import { createStyle } from './shared/style.mjs';
 import { fileURLToPath } from 'url';
 
 // npm packages only contain dist. A checkout can also run before the first build.
@@ -769,14 +770,17 @@ export default fork;
  * Main execution function for the CLI tool.
  */
 async function runCLI() {
-  const args = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const style = createStyle(argv.includes('--no-color') ? false : undefined);
+  const args = argv.filter((arg) => arg !== '--no-color');
 
-  const usage = `Usage: npx tiny-essentials-fork [--out-dir=path] <target> [target ...]
-Targets: [v1/]module/path[/name[,name...]] (omit the file extension)
-  --out-dir=path  Write modules and LICENSE here (default: ./vendor/tiny-essentials)
-  -h, --help      Show this help without writing files
+  const usage = `${style.heading('Usage:')} npx tiny-essentials-fork [--no-color] [--out-dir=path] <target> [target ...]
+${style.heading('Targets:')} [v1/]module/path[/name[,name...]] (omit the file extension)
+  ${style.cyan('--out-dir=path')}  Write modules and LICENSE here (default: ./vendor/tiny-essentials)
+  ${style.cyan('--no-color')}      Disable ANSI colors
+  ${style.cyan('-h, --help')}      Show this help without writing files
 
-Examples:
+${style.heading('Examples:')}
   npx tiny-essentials-fork basics/array
   npx tiny-essentials-fork v1/basics/array/multiplyArrayBlocks,diffArrayList
   npx tiny-essentials-fork --out-dir=vendor libs/array/TinyArrayComparator/generateHash`;
@@ -791,7 +795,8 @@ Examples:
     else if (arg.startsWith('--out-dir=') && !customOutDir && arg.slice(10).trim()) {
       customOutDir = arg.slice(10);
     } else {
-      console.error(`Invalid or repeated option: ${arg}\n${usage}`);
+      console.error(style.status('error', `Invalid or repeated option: ${style.bold(arg)}`));
+      console.error(usage);
       return 1;
     }
   }
@@ -801,13 +806,19 @@ Examples:
   }
 
   try {
-    console.log(`Starting extraction to: ${PATHS.getVendorDir(customOutDir)}\n`);
+    console.log(
+      style.status(
+        'info',
+        `Starting extraction to: ${style.cyan(PATHS.getVendorDir(customOutDir))}\n`,
+      ),
+    );
     const { files } = await fork(rawTargets, { outDir: customOutDir, write: true });
-    for (const file of files) console.log(`> Created: ${file.path}`);
-    console.log(`\nGenerated modules: ${files.length}`);
-    console.log('> Copied: LICENSE');
+    for (const file of files)
+      console.log(style.status('success', `Created: ${style.cyan(file.path)}`));
+    console.log(style.status('success', `Copied: ${style.cyan('LICENSE')}`));
+    console.log(`\n${style.heading('Generated modules:')} ${style.bold(String(files.length))}`);
   } catch (error) {
-    console.error('\nError extracting modules:');
+    console.error('\n' + style.status('error', style.bold('Error extracting modules:')));
     console.error(error.message);
     return 1;
   }
