@@ -53,6 +53,11 @@ the root of the Tiny Essentials repository (see [`package.json`](./package.json)
   Preview with `npm run --silent remove-since -- --dry-run --no-color` and the intended filters.
   Verify paths and counts. Only apply requested removals, then inspect the diff and preview again.
 - [`tiny-jsdoc` agent workflow](./docs/v1/bin/JsDoc-Manager.md#workflow-for-ai-agents).
+  Use [targeted queries](./docs/v1/bin/JsDoc-Manager.md#targeting-functions-methods-and-exports)
+  before scanning a directory. For directly exported functions, use
+  `--kind function --top-level --modifier export`. For direct methods of a top-level class,
+  use `--kind method --in Calculator --depth 1` with the actual class name.
+  Keep the same filters for coverage, preview and verification.
   Start with `npm run --silent jsdoc -- <file> list --json` for existing blocks or
   `coverage --no-jsdoc --json` for missing documentation. Inspect `order --json` before
   moving tags. Verify matches, preview without `--fix`, then check the diff after writing.

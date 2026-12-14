@@ -9,9 +9,11 @@ and TypeScript files. Its scanners use heuristics. Verify the source when a resu
 ambiguous or a declaration is missing from a report.
 
 ```bash
-npx tiny-jsdoc src list                 # every block under src/
-npx tiny-jsdoc src coverage --check     # fail the build when a declaration is undocumented
-npx tiny-jsdoc src search 'cache'       # free text search
+# Find undocumented functions exported directly from one module
+npx tiny-jsdoc src/math.mjs coverage --no-jsdoc --kind function --top-level --modifier export --json
+
+# Inspect the existing block for Calculator.add
+npx tiny-jsdoc src/math.mjs list --kind method --in Calculator --depth 1 --name '/^add$/' --json
 ```
 
 ## Workflow for AI agents
@@ -22,7 +24,7 @@ with `tiny-essentials` installed. From the root of the Tiny Essentials repositor
 does not prepend its script banner. Parse stdout only. The beta notice goes to stderr.
 
 1. **Read the source first.** Identify the declaration, its contract and any existing
-   local changes. Choose an explicit file path. Omitting the path scans the working directory.
+   local changes. Choose an explicit file and [select the API surface](#targeting-functions-methods-and-exports). Omitting the path scans the working directory.
 2. **Check the selection.** Use `list --json` for existing blocks. For missing documentation,
    use `coverage --no-jsdoc --json`. A plain name is a substring. Use an anchored pattern
    such as `--name '/^sum$/'` and check the file, scope, line and match count. For a
@@ -56,6 +58,64 @@ fixed, inspect the indexes and use `--swap` instead. Never replay a swap to veri
 Follow the repository's release policy. In the Tiny Essentials repository, use `npm run check-since`
 and `npm run check-since:fix` for release provenance. Never assign a version with
 `tiny-jsdoc edit` or the JavaScript API.
+
+### Targeting functions, methods and exports
+
+Start with one implementation file. Reserve `src list` and unfiltered `src coverage`
+for project-wide inventories. `search` looks through comment text, so it can return
+unrelated mentions and cannot find a declaration that has no block.
+
+Choose one row for the task. Append its filters to `npx tiny-jsdoc src/math.mjs coverage --no-jsdoc`
+and finish with `--json`. To inspect existing blocks, replace `coverage --no-jsdoc` with `list`.
+
+| Target                                                        | Filters                                                     |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| Module functions, including local helpers and assigned arrows | `--kind function --top-level`                               |
+| Directly exported functions only                              | `--kind function --top-level --modifier export`             |
+| Directly exported classes only                                | `--kind class --top-level --modifier export`                |
+| Both exported functions and classes                           | `--kind function,class --top-level --modifier export`       |
+| Direct methods of a top-level class                           | `--kind method --in Calculator --depth 1`                   |
+| Only its static methods                                       | `--kind method --in Calculator --depth 1 --modifier static` |
+| Its constructor and accessors                                 | `--kind constructor,get,set --in Calculator --depth 1`      |
+
+**Follow exports to their declarations.** For `export { sum as total }` or a re-export
+from an index file, open the defining module and select the local name with
+`--kind function --top-level --name '/^sum$/'`. Use `--modifier export` only when
+the declaration itself carries `export`. An exported arrow such as `export const twice = n => n * 2`
+matches `--kind function` even when the coverage report labels it `const`.
+
+**Check class members separately.** Once you identify an exported class, drop
+`--modifier export` and `--top-level` for its members. Methods do not inherit the
+class's export modifier. `--kind method` also matches object methods, and `--in`
+matches any enclosing scope. For a top-level class, `--depth 1` excludes methods
+inside nested objects. Check the parent and skip private or internal members when
+documenting the public API. For a nested class, adjust the depth to match the source.
+
+#### Add one missing method block
+
+Suppose `Calculator.add(a, b)` takes two numbers and returns their sum. Check the
+signature and contract first. Keep the same selection throughout the operation.
+
+```bash
+npx tiny-jsdoc src/math.mjs coverage --no-jsdoc --kind method --in Calculator --depth 1 --name '/^add$/' --json
+
+# Preview only after finding exactly one missing entry under Calculator
+npx tiny-jsdoc src/math.mjs add --kind method --in Calculator --depth 1 --name '/^add$/' \
+  --description 'Adds two numbers.' \
+  --add-tag 'param={number} a - First operand.' \
+  --add-tag 'param={number} b - Second operand.' \
+  --add-tag 'returns={number} The sum.'
+```
+
+If `missing` is empty, run the `list` query below before widening the scope.
+Use `edit` for an existing block. If both queries are empty, check the file,
+local name, kind and depth against the source. For a verified preview, append
+`--fix` to the `add` command once, then confirm the block and review the diff.
+
+```bash
+npx tiny-jsdoc src/math.mjs list --kind method --in Calculator --depth 1 --name '/^add$/' --json
+git diff -- src/math.mjs
+```
 
 ## Argument order
 
@@ -240,7 +300,7 @@ npx tiny-jsdoc src list --max-depth 1          # at most one level
 ```
 
 `--in` matches the name of any enclosing class, function or object literal, so
-`--in Widget --kind method` is the list of the methods of `Widget`.
+`--in Widget --kind method` can include methods nested inside other members of `Widget`.
 
 ### Filtering by name and modifier
 

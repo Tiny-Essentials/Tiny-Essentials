@@ -283,6 +283,12 @@ Use the [AI workflow](./docs/v1/bin/JsDoc-Manager.md#workflow-for-ai-agents) whe
 or changing documentation. Run the local source with `npm run jsdoc --`. For JSON, use
 `npm run --silent jsdoc --` and parse stdout separately from stderr.
 
+Use [targeted queries](./docs/v1/bin/JsDoc-Manager.md#targeting-functions-methods-and-exports)
+before scanning a directory. For directly exported functions, use
+`--kind function --top-level --modifier export`. For direct methods of a top-level class,
+use `--kind method --in Calculator --depth 1` with the actual class name.
+Keep the same filters for coverage, preview and verification.
+
 1. Read the declaration and check existing edits. Start with a file and a narrow query.
    Verify the name, scope and match count. An empty JSON array can still mean exit code 0.
 2. Use `list` for existing blocks and `coverage --no-jsdoc` for missing blocks.

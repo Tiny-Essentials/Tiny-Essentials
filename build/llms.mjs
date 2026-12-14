@@ -262,7 +262,9 @@ const CLI_METADATA = {
       'Inspect JSDoc blocks, find undocumented declarations and preview tag edits or reordering.',
     usage: 'npx tiny-jsdoc [path...] <command> [arguments] [options]',
     description:
-      'Start with an explicit file. Read the declaration and inspect `list --json` for existing blocks ' +
+      'Choose one implementation file. For directly exported functions use `--kind function --top-level --modifier export`. ' +
+      'For direct methods of a top-level class use `--kind method --in Calculator --depth 1` with the actual class name. ' +
+      'Keep the same selection for preview and verification. Read the declaration and inspect `list --json` for existing blocks ' +
       'or `coverage --no-jsdoc --json` for missing documentation. Verify the path, scope and match count ' +
       'on stdout. A successful exit can include zero matches. Preview edits without `--fix`. ' +
       'For requested edits, repeat the verified command once with `--fix`, then re-query and inspect the diff.',
@@ -272,6 +274,16 @@ const CLI_METADATA = {
       'Avoid `--set` for repeated tags because it removes duplicates. Follow the project’s release policy.',
     docs: 'docs/v1/bin/JsDoc-Manager.md',
     examples: [
+      {
+        comment: 'Find missing blocks for directly exported functions',
+        command:
+          'npx tiny-jsdoc src/math.mjs coverage --no-jsdoc --kind function --top-level --modifier export --json',
+      },
+      {
+        comment: 'Check one method of a top-level class',
+        command:
+          "npx tiny-jsdoc src/math.mjs coverage --no-jsdoc --kind method --in Calculator --depth 1 --name '/^add$/' --json",
+      },
       {
         comment: 'Inspect a declaration by anchored name (substitute the real file and name)',
         command: "npx tiny-jsdoc src/math.mjs list --name '/^sum$/' --json",
