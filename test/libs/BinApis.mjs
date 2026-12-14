@@ -134,11 +134,14 @@ export default async function runTests() {
 
     section('TinyFork CLI', '🍴');
     const forkScript = fileURLToPath(new URL(bin['tiny-essentials-fork'], root));
+    const forkEnv = { ...process.env, FORCE_COLOR: '1' };
+    // Node 20 warns on stderr even when NO_COLOR is an empty string.
+    delete forkEnv.NO_COLOR;
     const runFork = (...args) =>
       spawnSync(process.execPath, [forkScript, ...args], {
         cwd,
         encoding: 'utf8',
-        env: { ...process.env, FORCE_COLOR: '1', NO_COLOR: '' },
+        env: forkEnv,
       });
     const help = runFork('--help', 'basics/array');
     t.equal(help.status, 0, 'help succeeds');
