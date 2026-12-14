@@ -11,7 +11,7 @@
  * - `text.mjs` — pure text helpers (ranges, globs, unified diff).
  * - `io.mjs` — atomic reads and writes.
  * - `ops.mjs` — the pure editing operations.
- * - `collections.mjs` — comment and checklist operations.
+ * - `collections.mjs` — comment, checklist and attachment operations.
  * - `cli.mjs` — the commands themselves.
  *
  * Usage:

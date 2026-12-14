@@ -1,5 +1,5 @@
 /**
- * Expose file edits, project comments and task lists to JavaScript callers.
+ * Expose file edits, project comments, task lists and attachments to JavaScript callers.
  * @fileoverview Public API of `tiny-essentials/bin/edit`.
  */
 import { observe, binEvents } from '../BinEvents.mjs';

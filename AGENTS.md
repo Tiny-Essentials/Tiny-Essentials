@@ -147,8 +147,14 @@ Keep the working directory and any `--comments` or `--tasks` override consistent
 Use full IDs from saved records. Preview deletions with `--dry-run` and verify with
 `show` or `list`. Use `tasks remove <list> <item>` for one item and `tasks delete <list>`
 for the whole file. These operations have no automatic history or backup.
+For [attachments](./docs/v1/bin/Edit.md#attachments), start with
+`npm run --silent edit -- attachments list --json`. Keep `--attachments <dir>` or the
+`attachments` setting in `.tiny-edit.json` consistent. Use `--comment <id>` or
+`--task <list> [--item <id>]` with `list`, `add` or `link`. Omit the target on `add`
+for a standalone copy. Use the saved `record.id`. Deleting a parent keeps the file
+and target IDs. Use `unlink` to detach or preview `delete <id> --dry-run` before removal.
 For [JavaScript](./docs/v1/bin/Edit.md#comments-and-task-lists-in-javascript), import
-`comments` and `tasks` from `tiny-essentials/bin/edit`. Pass `write: true` to persist changes.
+`comments`, `tasks` and `attachments` from `tiny-essentials/bin/edit`. Pass `write: true` to persist changes.
 
 Four of them (`tiny-jsdoc`, `tiny-check-since`, `tiny-remove-since`, `tiny-trace-usage`) share
 one selection language: `--kind`, `--not-kind`, `--name`, `--in` and `--modifier`. Only

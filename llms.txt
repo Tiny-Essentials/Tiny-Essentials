@@ -28,8 +28,14 @@ the root of the Tiny Essentials repository (see [`package.json`](./package.json)
   For [comments and task lists](./docs/v1/bin/Edit.md#comments-and-task-lists), run
   `npm run --silent edit -- comments list --json` or `npm run --silent edit -- tasks list --json`.
   Set their folders with `--comments` and `--tasks` or the matching keys in `.tiny-edit.json`.
+  For [attachments](./docs/v1/bin/Edit.md#attachments), start with
+  `npm run --silent edit -- attachments list --json`. Keep `--attachments <dir>` or the
+  `attachments` setting in `.tiny-edit.json` consistent. Use `--comment <id>` or
+  `--task <list> [--item <id>]` with `list`, `add` or `link`. Omit the target on `add`
+  for a standalone copy. Use the saved `record.id`. Deleting a parent keeps the file
+  and target IDs. Use `unlink` to detach or preview `delete <id> --dry-run` before removal.
   For [JavaScript](./docs/v1/bin/Edit.md#comments-and-task-lists-in-javascript), import
-  `comments` and `tasks` from `tiny-essentials/bin/edit`. Pass `write: true` to persist changes.
+  `comments`, `tasks` and `attachments` from `tiny-essentials/bin/edit`. Pass `write: true` to persist changes.
 - [`tiny-verify-hash` agent workflow](./docs/v1/bin/VerifyHash.md#workflow-for-ai-agents) `<referenceDir> <targetDir>`: compares
   two folders file by file. Use `npm run verify:hash -- <referenceDir>`
   (this script sets the target to `dist`).

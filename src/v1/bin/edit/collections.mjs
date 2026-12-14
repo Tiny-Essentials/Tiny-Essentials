@@ -1,6 +1,6 @@
 /**
- * Share comment and task operations between the CLI and JavaScript API.
- * @fileoverview Local comments and task lists managed by tiny-edit.
+ * Share comment, task and attachment operations between the CLI and JavaScript API.
+ * @fileoverview Local comments, task lists and attachments managed by tiny-edit.
  */
 import { randomUUID } from 'node:crypto';
 import {
@@ -130,7 +130,7 @@ function storage(kind, { dir, write, author, guard = (path) => path }) {
   /**
    * Load one regular file and verify its identity and record shape.
    * @param {string} id - Full record ID.
-   * @returns {T} - Saved comment or checklist.
+   * @returns {T} - Saved collection record.
    */
   function show(id) {
     if (!uuid.test(id)) throw new Error('Invalid ID: ' + id);

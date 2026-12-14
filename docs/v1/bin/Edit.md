@@ -5,7 +5,7 @@
 
 `tiny-edit` inspects files, previews text edits and applies changes from the command line.
 It also records [edit history](#edit-history-audit-log) and manages local
-[comments and task lists](#comments-and-task-lists).
+[comments and task lists](#comments-and-task-lists) and [attachments](#attachments).
 Use `tiny-edit` on PATH or `npx tiny-edit` with Tiny Essentials installed locally.
 From the root of the Tiny Essentials repository, use `npm run edit -- <command> ...`.
 For JSON, use
@@ -27,6 +27,8 @@ succeed. The result includes `changed`, `written` and the backup path or `null`.
 This helper does not load CLI configuration, sandbox rules, validators or history automatically.
 For custom workflows import `createSandbox`, `readConfig`, `applyOperations`, `applyPatch`,
 `applyTransform`, `unifiedDiff`, `runValidator` or `readHistory`.
+
+For file copies and links to records, see the [attachments API example](#attachments).
 
 ### Comments and task lists in JavaScript
 
@@ -96,6 +98,19 @@ including the removed record for `delete(id)`. The module exports the types
 4. Apply once. Verify with `show` or, after deleting a record, with `list`. On exit 2,
    inspect stderr before retrying. The [command examples](#comments-and-task-lists)
    cover individual items and whole lists.
+
+### Working with attachments
+
+1. Run `attachments list --json` in the intended working directory. Keep the same
+   `--attachments`, `--comments` and `--tasks` overrides throughout the operation.
+2. For a standalone copy, use `attachments add <file>`. For a linked copy, confirm
+   the parent with `comments show` or `tasks show` and pass its full ID with
+   `--comment <id>` or `--task <list> [--item <id>]`. Use `link <id>` to reassign a copy.
+3. Preview with `--dry-run --json`. Check the name, byte size and target. Apply once
+   and use the saved `record.id` for `attachments show <id> --json`.
+4. Use `unlink` to keep the copy independent. Before deleting, verify the attachment
+   ID and preview `attachments delete <id> --dry-run --json`. Verify removal with
+   `attachments list --json`. See [attachments](#attachments) for export and recovery limits.
 
 ### Example for an existing file
 
@@ -240,6 +255,7 @@ root.
   "history": ".tiny-edit-history",
   "comments": ".tiny-edit-comments",
   "tasks": ".tiny-edit-tasks",
+  "attachments": ".tiny-edit-attachments",
   "sandbox": {
     "root": ".",
     "allow": ["../shared/**"],
@@ -254,6 +270,7 @@ root.
 | `validateTimeout` | `number`   | `--validate-timeout` |
 | `comments`        | `string`   | `--comments`         |
 | `tasks`           | `string`   | `--tasks`            |
+| `attachments`     | `string`   | `--attachments`      |
 | `history`         | `string`   | `--history`          |
 | `sandbox.root`    | `string`   | `--root`             |
 | `sandbox.allow`   | `string[]` | `--allow`            |
@@ -339,6 +356,8 @@ backup and history locations separately. Validators can run shell commands.
 | `remove`                                                                      | every path                     |
 | `replace-all`                                                                 | every matched file             |
 | `bulk`                                                                        | every file in the plan         |
+| `comments`, `tasks`                                                           | collection and record paths    |
+| `attachments`                                                                 | storage, parent, source, export |
 
 ---
 
@@ -373,14 +392,20 @@ its target IDs. Use `unlink` to clear them. Only `attachments delete` removes
 the managed copy and metadata. There is no history or undo.
 
 ```js
-import { attachments } from 'tiny-essentials/bin/edit';
+import { attachments, comments } from 'tiny-essentials/bin/edit';
 
 const files = attachments({ dir: 'project/files', comments: 'notes', tasks: 'lists', write: true });
 const file = files.add('report.pdf');
+const commentId = comments({ dir: 'notes', write: true }).add('Review report').id;
 files.link(file.id, { comment: commentId });
 const reports = files.list({ comment: commentId });
 files.export(file.id, 'restored.pdf');
 ```
+
+Each record includes `id`, `createdAt`, `author`, `name`, `size` in bytes and `target`.
+A standalone attachment has an empty target object. For a task item use
+`{ task: listId, item: itemId }` as the second argument to `add` or `link`, or as
+the filter for `list`. The CLI returns metadata only. Use `export` to retrieve the bytes.
 
 The JavaScript API previews changes by default. Pass directories explicitly to
 match CLI overrides. Use `files.show(id)`, `files.unlink(id)` and `files.delete(id)`
@@ -816,7 +841,10 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 | `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.                           |
 | `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.                            |
 | `--comments <dir>`        | Override the comment folder for this invocation.                               |
-| `--attachments <dir>` | Override the attachment folder. |
+| `--attachments <dir>`     | Override the attachment folder for this invocation.                            |
+| `--comment <id>`          | Select a comment for attachment add, link or list.                             |
+| `--task <list>`           | Select a task list for attachment add, link or list.                           |
+| `--item <id>`             | Select an item within the list specified by `--task`.                          |
 | `--tasks <dir>`           | Override the task list folder for this invocation.                             |
 | `--title <text>`          | Required title for `tasks create`.                                             |
 | `--description <text>`    | Optional description for `tasks create`.                                       |

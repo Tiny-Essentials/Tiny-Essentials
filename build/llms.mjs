@@ -111,7 +111,7 @@ const CLI_METADATA = {
     ],
   },
   'tiny-edit': {
-    summary: 'Inspect files, preview edits with `--dry-run`, and manage comments and task lists.',
+    summary: 'Inspect files, preview edits with `--dry-run`, and manage comments, task lists and attachments.',
     usage: 'npx tiny-edit <command> [arguments] [options]',
     description:
       'Check existing changes and project configuration. Read the target with `view`. ' +
@@ -124,8 +124,12 @@ const CLI_METADATA = {
       'and `tasks delete <list>` for the entire file. Verify with `show` or `list`. ' +
       'Use `attachments list --json` with optional `--comment <id>` or `--task <list>`. ' +
       'Set `attachments` in `.tiny-edit.json` or pass `--attachments <dir>`. ' +
-      'In JavaScript, import `comments` and `tasks` from `tiny-essentials/bin/edit`. ' +
-      'Both factories preview mutations unless passed `{ write: true }`.',
+      'Use `attachments add <file>` for a standalone copy. To attach it, pass `--comment <id>` ' +
+      'or `--task <list> [--item <id>]` on add or `attachments link <id>`. ' +
+      'Use the saved `record.id`. Deleting a parent preserves both the file and target IDs. ' +
+      'Use `unlink` to detach, `export` to copy to a new path and `delete` to remove the copy. ' +
+      'In JavaScript, import `comments`, `tasks` and `attachments` from `tiny-essentials/bin/edit`. ' +
+      'All three factories preview mutations unless passed `{ write: true }`.',
     audience:
       'For agents, check replacement totals even on success with `replace-all`. ' +
       'Use `--dry-run` for `copy`, `move` and `remove`. These commands can write with `--check`.',
@@ -142,6 +146,10 @@ const CLI_METADATA = {
       {
         comment: 'Read task lists and their item IDs',
         command: 'npx tiny-edit tasks list --json',
+      },
+      {
+        comment: 'List standalone and linked attachments with their IDs',
+        command: 'npx tiny-edit attachments list --json',
       },
       {
         comment: 'Preview exactly one substitution',

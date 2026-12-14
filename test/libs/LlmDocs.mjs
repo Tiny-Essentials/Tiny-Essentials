@@ -212,6 +212,14 @@ const testLlmDocs = async () => {
       'Explains that the command targets module authors',
     );
 
+    const edit = api.bins['tiny-edit'];
+    t.ok(edit.summary.includes('attachments'), 'Lists attachments in the tiny-edit summary');
+    t.ok(edit.description.includes('--attachments'), 'Documents the attachment directory option');
+    t.ok(
+      agents.includes('npx tiny-edit attachments list --json'),
+      'Shows how to discover attachment IDs in AGENTS.md',
+    );
+
     const syncExports = api.bins['tiny-sync-exports'];
     t.ok(!!syncExports, 'Describes tiny-sync-exports');
     t.equal(syncExports.docs, 'docs/v1/bin/SyncExports.md', 'Links the tiny-sync-exports page');
