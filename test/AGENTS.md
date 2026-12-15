@@ -164,3 +164,16 @@ npm test
 
 Both must be green. `npm test` alone is not enough: it does not build, and a
 stale `dist/` will happily test yesterday's code.
+
+## Unicode emoji regression tests
+
+Run `npm run build && npm run test:mjs:emoji`. The suite reads the unmodified
+[Unicode Emoji 17.0 test file](https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt)
+from `test/fixtures/unicode/` offline. See [Unicode License](../Unicode-LICENSE.txt).
+The SHA-256 digest, qualification totals and literal lookup are independent of
+the generated expressions. Keep the fixture unchanged when refactoring the parser.
+
+For a Unicode upgrade, obtain the new official file, review the version, digest and
+status totals, then update the fixture, generator and test expectations together.
+Run `node build/emoji.mjs test/fixtures/unicode/emoji-test-17.0.txt` with the relevant
+filename before rebuilding. Never derive expected entries from the generated regex.
