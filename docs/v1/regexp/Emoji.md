@@ -127,3 +127,55 @@ A text `query` includes matches for an emoji name fragment and for an exact grou
 or subgroup name. For example, `query: 'heart'` includes the entire heart subgroup
 and names containing “heart” elsewhere. Use `subgroup: 'heart'` to restrict the
 results to that category. The `name` filter can be combined with all other filters.
+
+### Optional typo tolerance
+
+Set `maxTypos` to a non-negative safe integer. The default is `0`, which preserves
+the usual search behavior. Start with `1` for short names or `2` for longer phrases.
+Each insertion, deletion, substitution or adjacent transposition costs one edit.
+Large limits can match most of the catalog, especially for short queries.
+
+```js
+searchEmojis({ name: 'red haert', maxTypos: 1 }); // ❤️ and ❤
+searchEmojis({ query: 'grining', maxTypos: 1 }); // matches "grinning" inside names
+searchEmojis({ name: 'grining fase', maxTypos: 2 }); // includes 😀
+```
+
+### Independent limits
+
+Each option accepts a non-negative safe integer. Explicit zero disables tolerance
+for that field even when it would inherit a positive value.
+
+| Option              | Default    | Compared values                                              |
+| ------------------- | ---------- | ------------------------------------------------------------ |
+| `maxNameTypos`      | `maxTypos` | Each complete name in `name`                                 |
+| `maxQueryTypos`     | `maxTypos` | Name fragments in text queries                               |
+| `maxGroupTypos`     | `0`        | Complete group names in `group` or `query`                   |
+| `maxSubgroupTypos`  | `0`        | Complete subgroup names in `subgroup` or `query`             |
+| `maxEmojiTypos`     | `0`        | Unicode scalar values in literal emoji queries               |
+| `maxHexTypos`       | `0`        | Canonical hexadecimal text in hexadecimal queries            |
+| `maxCodePointTypos` | `0`        | Canonical hexadecimal text derived from numeric `codePoints` |
+
+```js
+searchEmojis({
+  group: 'Smileys & Emotin',
+  subgroup: 'face-smilng',
+  name: 'grining fase',
+  maxGroupTypos: 1,
+  maxSubgroupTypos: 1,
+  maxNameTypos: 2,
+}); // includes 😀
+
+searchEmojis({ maxTypos: 1, maxNameTypos: 0, name: 'grinning face', query: 'grining' });
+searchEmojis({ query: 'U+1F601', maxHexTypos: 1, pageSize: 20 });
+```
+
+Text queries can match a name fragment, group or subgroup. Separate filter fields
+must all match. Qualification selections stay exact. Matches remain in Unicode
+display order, with pagination applied after filtering.
+
+Hexadecimal and numeric inputs must decode to valid scalars. Both are compared as
+lowercase hex values with at least four digits each, separated by single spaces.
+Prefixes such as `U+` and `0x` do not count as edits. One scalar substitution can
+match any single-scalar emoji, so use `maxEmojiTypos` with a category filter or a
+longer sequence when looking for variants.

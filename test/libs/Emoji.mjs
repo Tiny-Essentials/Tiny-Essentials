@@ -265,10 +265,128 @@ function checkSearchVisibility(t, expected) {
   t.equal(searchEmojis({ name: 'grinning' }).total, 0, 'exact name excludes partial matches');
 }
 
+function checkTypos(t) {
+  section('Optional typo tolerance — full names and fragments');
+  const target = { codePoints: 0x1f600 };
+  for (const name of ['grinning fac', 'grinning faace', 'grinning faxe', 'grinning faec']) {
+    t.equal(searchEmojis({ ...target, name }).total, 0, 'disabled by default — ' + name);
+    t.equal(searchEmojis({ ...target, name, maxTypos: 1 }).total, 1, 'one edit — ' + name);
+  }
+  const query = 'rinnxng z';
+  for (const maxTypos of [0, 1, 2, 3]) {
+    t.equal(
+      searchEmojis({ ...target, query, maxTypos }).total,
+      Number(maxTypos >= 2),
+      'partial query with limit ' + maxTypos,
+    );
+  }
+  t.equal(
+    searchEmojis({ ...target, name: 'grinning', maxTypos: 1 }).total,
+    0,
+    'name still matches the whole string',
+  );
+  const filters = { name: ['RED HAERT', 'grining face'], maxTypos: 1 };
+  const matches = searchEmojis(filters);
+  t.deepEqual(
+    matches.items.map((row) => row.emoji),
+    ['😀', '❤️', '❤'],
+    'multiple names, variants and CLDR order',
+  );
+  t.deepEqual(
+    searchEmojis({ ...filters, pageSize: 1, page: 2 }).items,
+    matches.items.slice(1, 2),
+    'pagination after fuzzy matching',
+  );
+  t.equal(
+    searchEmojis({ ...filters, subgroup: 'heart', selection: 'strict' }).total,
+    1,
+    'nested filters and strict qualification',
+  );
+  t.equal(
+    searchEmojis({ ...filters, subgroup: 'haert' }).total,
+    0,
+    'category filters remain exact',
+  );
+  for (const literal of ['😀', 'U+1F600', '0x1f600'])
+    t.equal(searchEmojis({ query: literal, maxTypos: 5 }).total, 1, 'exact lookup — ' + literal);
+  for (const maxTypos of [-1, 0.5, NaN, Infinity, '1', null])
+    t.throws(() => searchEmojis({ maxTypos }), 'invalid maxTypos ' + String(maxTypos));
+}
+
+function checkFieldLimits(t) {
+  section('Independent typo limits');
+  const target = { codePoints: 0x1f600 };
+  const cases = [
+    ['maxNameTypos', { ...target, name: ['grining face', 'unknown'] }],
+    ['maxQueryTypos', { ...target, query: 'grining' }],
+    ['maxGroupTypos', { ...target, group: ['Smileys & Emotin'] }],
+    ['maxSubgroupTypos', { ...target, subgroup: 'face-smilng' }],
+    ['maxGroupTypos', { ...target, query: 'Smileys & Emotin' }],
+    ['maxSubgroupTypos', { ...target, query: 'face-smilng' }],
+    ['maxEmojiTypos', { ...target, query: '😁' }],
+    ['maxHexTypos', { ...target, query: 'U+1F601' }],
+    ['maxCodePointTypos', { codePoints: 0x1f601, query: '😀' }],
+  ];
+  for (const [key, filters] of cases) {
+    t.equal(searchEmojis(filters).total, 0, key + ' defaults to exact');
+    t.equal(searchEmojis({ ...filters, [key]: 1 }).total, 1, key + ' allows one edit');
+    t.equal(searchEmojis({ ...filters, maxTypos: 1, [key]: 0 }).total, 0, key + ' explicit zero');
+    t.throws(() => searchEmojis({ [key]: -1 }), key + ' rejects negative limits');
+  }
+  const combined = {
+    group: 'Smileys & Emotin',
+    subgroup: 'face-smilng',
+    name: 'grining fase',
+    query: 'grinnnng',
+    maxGroupTypos: 1,
+    maxSubgroupTypos: 1,
+    maxNameTypos: 2,
+    maxQueryTypos: 1,
+  };
+  t.deepEqual(
+    searchEmojis(combined).items.map((row) => row.emoji),
+    ['😀'],
+    'different limits intersect',
+  );
+  t.equal(
+    searchEmojis({ ...combined, maxNameTypos: 1 }).total,
+    0,
+    'one stricter field excludes the result',
+  );
+  t.equal(
+    searchEmojis({ query: '👩‍💻', maxEmojiTypos: 1, codePoints: [0x1f469, 0x1f3fd, 0x200d, 0x1f4bb] })
+      .total,
+    1,
+    'one supplementary scalar insertion',
+  );
+  t.equal(
+    searchEmojis({ query: 'U+1F600', maxEmojiTypos: 1 }).total,
+    1,
+    'literal tolerance does not expand hex',
+  );
+  t.equal(
+    searchEmojis({ query: '😀', maxHexTypos: 1 }).total,
+    1,
+    'hex tolerance does not expand literal',
+  );
+  t.equal(
+    searchEmojis({ query: 'U+1F600', maxHexTypos: 1, pageSize: 2 }).items.length,
+    2,
+    'hex lookup expands before pagination',
+  );
+  t.equal(
+    searchEmojis({ codePoints: 0x110000, maxCodePointTypos: 2 }).total,
+    0,
+    'invalid scalars remain invalid',
+  );
+}
+
 function checkCatalog(t, entries) {
   const expected = Array.from(entries, ([emoji, record]) => ({ emoji, ...record }));
   checkPayload(t, expected);
   checkSearchVisibility(t, expected);
+  checkTypos(t);
+  checkFieldLimits(t);
   section('Group, subgroup and nested category filters');
   const result = searchEmojis();
   t.ok(
