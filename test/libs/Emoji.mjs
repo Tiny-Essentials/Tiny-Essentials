@@ -7,10 +7,54 @@ import {
   extractEmojis,
   parseEmojis,
 } from '../../dist/v1/regexp/Emoji.mjs';
-import { TestRunner } from './_helpers.mjs';
+import { all as patterns } from '../../dist/v1/regexp/_/emoji.mjs';
+import { section, TestRunner } from './_helpers.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+
+// Pin the compiled patterns separately from the official corpus. This catches
+// extra branches and duplicates even if they pass every positive example.
+const integrity = {
+  'fully-qualified': [3944, '1fdb89bfc42b2082116b513c22d1f5d1b4e946910cdc5d4b8cec8c2866bcc7d8'],
+  'minimally-qualified': [1029, '0a935311bd6264ed4f386be3bc21752fedfcb736c18e67477774fae52264a30e'],
+  unqualified: [243, '341ad0b1963cb1df86ab132a92d176064b03f7b3922f3a0f2cf9386658ebe43e'],
+  component: [9, 'a8c2a63d30c3f7b19feaa52006229951e4fbbc88ac0548582962be76bf070d34'],
+};
+const statuses = Object.keys(integrity);
+
+function checkLists(t, entries) {
+  section('Unicode Emoji 17.0 — list integrity');
+  t.deepEqual(Object.keys(patterns), statuses, 'exact list names and order');
+  for (const [status, [total, digest]] of Object.entries(integrity)) {
+    const serialized = JSON.stringify(patterns[status]);
+    const actual = serialized && createHash('sha256').update(serialized).digest('hex');
+    t.equal(actual, digest, status + ' — generated patterns SHA-256');
+    const regex = emojiRegex(status);
+    const missing = [];
+    const unexpected = [];
+    let accepted = 0;
+    for (const [emoji, entry] of entries) {
+      const matches = regex.test(emoji);
+      if (matches) accepted++;
+      if (matches !== (entry.status === status)) {
+        (matches ? unexpected : missing).push(emoji);
+      }
+    }
+    t.ok(
+      accepted === total && !missing.length && !unexpected.length,
+      status +
+        ' — ' +
+        accepted +
+        '/' +
+        total +
+        ' accepted, ' +
+        (entries.size - accepted) +
+        ' rejected',
+      { missing: missing.slice(0, 5), unexpected: unexpected.slice(0, 5) },
+    );
+  }
+}
 
 // Independent of build/emoji.mjs and the runtime's Unicode property tables.
 // https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt
@@ -22,7 +66,7 @@ function readCorpus(t) {
     'official Emoji 17.0 file is byte-for-byte intact',
   );
   const entries = new Map();
-  const counts = {};
+
   for (const [index, line] of data.toString('utf8').split('\n').entries()) {
     if (!line.trim() || line.startsWith('#')) continue;
     const [fields, comment] = line.split(/\s+# /, 2);
@@ -33,19 +77,10 @@ function readCorpus(t) {
       throw new Error('Duplicate or mismatched emoji on line ' + (index + 1) + ': ' + hex);
     }
     entries.set(emoji, { codePoints, status });
-    counts[status] = (counts[status] ?? 0) + 1;
+    if (!statuses.includes(status))
+      throw new Error('Unknown Unicode status on line ' + (index + 1));
   }
   t.equal(entries.size, 5225, 'unique official entries');
-  t.ok(
-    isDeepStrictEqual(counts, {
-      'fully-qualified': 3944,
-      'minimally-qualified': 1029,
-      unqualified: 243,
-      component: 9,
-    }),
-    'exact totals by qualification',
-    counts,
-  );
   return entries;
 }
 
@@ -177,6 +212,10 @@ function checkCorpus(t, entries, strict) {
 
 export default async function testEmoji() {
   const t = new TestRunner('Emoji');
+  section('Official Unicode Emoji 17.0 fixture');
+  const entries = readCorpus(t);
+  checkLists(t, entries);
+  section('Search, validation, repetitions and UTF-16 offsets');
   const england = '🏴\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}';
   const emojis = ['👩🏽‍💻', '🇧🇷', '1️⃣', england, '🫪', '❤️', '❤️'];
   t.deepEqual(extractEmojis(emojis.join(''), true), emojis, 'adjacent sequences and repeats');
@@ -197,11 +236,12 @@ export default async function testEmoji() {
     [{ emoji: '👩🏽‍💻', start: 2, end: 9, codePoints: [0x1f469, 0x1f3fd, 0x200d, 0x1f4bb] }],
     'UTF-16 offsets and scalar values',
   );
-  const entries = readCorpus(t);
+  section('Full corpus, Unicode code points and mutations');
   for (const strict of [false, true]) checkCorpus(t, entries, strict);
-  const statuses = ['fully-qualified', 'minimally-qualified', 'unqualified', 'component'];
+  section('All 16 list combinations');
   for (let mask = 0; mask < 16; mask++) {
     const lists = statuses.filter((_, index) => mask & (1 << index));
+    const label = lists.join(' + ') || 'empty selection';
     const validator = emojiRegex(lists);
     const dictionary = new Map([...entries].filter(([, entry]) => lists.includes(entry.status)));
     const text = [...entries.keys()].join(' ');
@@ -212,13 +252,14 @@ export default async function testEmoji() {
     );
     t.ok(
       [...entries.keys()].every((e) => validator.test(e) === dictionary.has(e)),
-      'validation ' + mask,
+      label + ' — validation',
     );
     t.ok(
       isDeepStrictEqual(parseEmojis(text, lists.reverse()), expected),
-      'longest matches ' + mask,
+      label + ' — longest matches',
     );
   }
+  section('Presets and standalone components');
   t.deepEqual(extractEmojis('👩‍⚕ ❤ 🏽 👍🏽', 'text'), ['👩‍⚕', '❤', '👍🏽'], 'text preset');
   t.ok(isValidEmoji('🏽', 'component') && !isValidEmoji('🏽', 'text'), 'standalone component');
   t.equal(findEmojiRegex('strict').source, findEmojiRegex(true).source, 'strict preset');

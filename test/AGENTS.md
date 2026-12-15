@@ -198,3 +198,8 @@ For a Unicode upgrade, obtain the new official file, review the version, digest 
 status totals, then update the fixture, generator and test expectations together.
 Run `node build/emoji.mjs test/fixtures/unicode/emoji-test-17.0.txt` with the relevant
 filename before rebuilding. Never derive expected entries from the generated regex.
+
+The Emoji suite also pins a SHA-256 digest per list over the JSON serialization of
+its compiled length groups. When the generator or Unicode data changes intentionally,
+review the changed patterns and compare membership against the official fixture
+before updating the affected digests in `test/libs/Emoji.mjs`.
