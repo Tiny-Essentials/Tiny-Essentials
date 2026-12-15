@@ -1,225 +1,223 @@
 ---
 name: Typed EventEmitter (ICustomEventEmitter)
-description: Standard workflow for documenting Node.js EventEmitter classes with strongly typed JSDoc. Use this when you need autocomplete and type checking for event names and for the arguments of emit/on/once/off, without migrating to TypeScript.
+description: Use when adding, reviewing or debugging typed events in Tiny Essentials. Covers ICustomEventEmitter, ITypedEventEmitter, Node EventEmitter, TinyDebugger and TinyPluginCore subclasses, dynamic routes, generic payloads, autocomplete and strict consumer tests.
 ---
 
-# Skill: Typed EventEmitter with `ICustomEventEmitter`
+# Typed events in Tiny Essentials
 
-## 1. When to use this skill
+Read [the shared definitions](../../../../src/v1/jsdoc/EventEmitter.mjs) before
+changing an event contract. Both exports are **types only**. Use JSDoc
+`@import` or inline `import(...)` in JavaScript and `import type` in TypeScript.
+The public type entry point is `tiny-essentials/jsdoc/EventEmitter`.
 
-Use this skill whenever you need to:
+## Choose the integration
 
-- Document a class that extends the Node.js `EventEmitter` using JSDoc.
-- Get autocomplete for event names and type checking for the arguments of `emit`.
-- Standardize how events are declared across the whole project.
+| Existing runtime                     | Type to use                                                              | Reference                                                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Standalone emitter                   | `ICustomEventEmitter<Events>` on the instance                            | [Binary channels](../../../../src/v1/bin/BinEvents.mjs)                                                                                          |
+| Direct subclass of Node EventEmitter | A typed constructor returning `ICustomEventEmitter<Events>`              | [Media loader](../../../../src/v1/libs/html/loader/TinyMediaLoader.mjs)                                                                          |
+| Generic emitter                      | Forward the value type through the event map, constructor and `@extends` | [Map cache](../../../../src/v1/libs/storage/TinyMapCache.mjs)                                                                                    |
+| Existing debugger or plugin base     | `ITypedEventEmitter<Events, typeof Base<Events>>`                        | [Media player](../../../../src/v1/libs/media/TinyMediaPlayer.mjs) and [service worker](../../../../src/v1/libs/sw/browser/TinyServiceWorker.mjs) |
 
-Do **not** use this skill for classes that do not extend `EventEmitter`, or for projects that already use native TypeScript (in that case, declare an `interface` directly).
+Trace the actual `emit`, `super.emit`, listener and forwarding sites. Check event
+names, payload order, optional arguments, overloads and the runtime constructor.
+Preserve the existing transport. For example, [TinyWebWorkerEngine](../../../../src/v1/libs/worker/engine/TinyWebWorkerEngine.mjs)
+uses `emit` to post messages and `super.emit` for local lifecycle events.
 
----
+The JavaScript examples below are independent modules under `src/v1/libs/tools/`.
+Adjust paths for the real file. Keep the runtime import appropriate to the target:
+shared browser code uses `events`, while Node-only CLI code can use `node:events`.
 
-## 2. Where the typedef lives
+## Define the event map
 
-The `ICustomEventEmitter` typedef is already mapped in:
-
-```
-src/v1/jsdoc/EventEmitter.mjs
-```
-
-`ICustomEventEmitter` is a **generic type alias** (it declares `@template {Record<...>} MyEvents`). You have three supported ways to reference it in your code without losing its generic type parameter.
-
-### 2.1. `@import` tag (TypeScript 5.5+)
-
-The cleanest approach for modern environments.
-
-```javascript
-/** @import { ICustomEventEmitter } from '../jsdoc/EventEmitter.mjs' */
-```
-
-> **Note:** adjust the relative path so it points to `src/v1/jsdoc/EventEmitter.mjs`.
-
-### 2.2. Inline `import()` (works everywhere)
-
-If you don't want to declare a type alias, you can type it inline when needed:
-
-```javascript
-/** @type {new () => import('../jsdoc/EventEmitter.mjs').ICustomEventEmitter<DownloaderEvents>} */
-```
-
-### 2.3. `@typedef` with `@template` (Traditional)
-
-If you use `@typedef`, you **must** include `@template T` so the generic parameter is not lost:
-
-```javascript
-/**
- * @template T
- * @typedef {import('../jsdoc/EventEmitter.mjs').ICustomEventEmitter<T>} ICustomEventEmitter
- */
-```
-
----
-
-## 3. The problem we are solving
-
-A plain `EventEmitter` accepts **any string** as an event name and **any argument** in `emit`. JSDoc cannot warn you when you:
-
-- Misspell the event name (`'mesage'` instead of `'message'`).
-- Pass the arguments in the wrong order.
-- Forget to handle an event.
-
-The `ICustomEventEmitter<MyEvents>` typedef fixes this: it rebuilds `on`, `emit`, `once`, `off`, and friends using the types **you** define.
-
----
-
-## 4. Two ways to declare the event map
-
-The generic parameter `MyEvents` is a `Record` where the **key** is the event name and the **value** is the listener signature. You can build it in two ways.
-
-### 4.1. Object typedef (explicit events)
-
-Use this when every event has a **distinct name and signature**.
-
-```javascript
-/**
- * @typedef {Object} DownloaderEvents
- * @property {(url: string) => void} start
- * @property {(url: string, received: number, total: number) => void} progress
- * @property {(url: string, error: Error) => void} error
- * @property {(url: string) => void} complete
- */
-```
-
-### 4.2. `Record<string, ...>` (repeating pattern)
-
-Use this when **any event name** follows the same shape. Common cases: dynamic channels, namespaced events, or a single payload contract shared by many events.
-
-```javascript
-/**
- * Every event name is a string, and every listener receives the same payload.
- *
- * @typedef {Record<string, (payload: { id: number; at: number }) => void>} ChannelEvents
- */
-```
-
-You can also combine a fixed prefix with a template literal type:
-
-```javascript
-/**
- * @typedef {Record<`user:${string}`, (id: number) => void>} UserChannelEvents
- */
-```
-
----
-
-## 5. Two ways to apply the typedef
-
-### 5.1. On a class that extends `EventEmitter`
-
-**Never use `@implements` for this.** `@implements` does not override inherited methods from the base class, so your `this.emit()` would remain untyped. Furthermore, TypeScript rejects type aliases with mapped types inside `@implements`.
-
-Instead, use the **Typed Base Class trick**. Cast `EventEmitter` to your custom type before extending it.
+Each string or symbol key maps to a **listener function**. Its parameters are the
+arguments after the event key in `emit`. Use `@typedef {Object}` with `@property`
+for ordinary identifiers. Use computed literal keys for names containing punctuation.
+Bare quoted keys in multiline JSDoc can leak comment asterisks into emitted
+`.d.mts` declarations. See the [Socket.IO client](../../../../src/v1/webTemplates/socket.io/4.8/stream/Client.mjs).
 
 ```javascript
 import { EventEmitter } from 'events';
 
-/** @import { ICustomEventEmitter } from '../jsdoc/EventEmitter.mjs' */
+/** @import { ICustomEventEmitter } from '../../jsdoc/EventEmitter.mjs' */
 
 /**
- * @typedef {Object} DownloaderEvents
- * @property {(url: string) => void} start
- * @property {(url: string, received: number, total: number) => void} progress
+ * @typedef {{
+ *   ['download:start']: (url: string) => void,
+ *   progress: (received: number, total?: number) => void,
+ *   complete: () => void,
+ * }} DownloadEvents
  */
 
-// 1. We cast EventEmitter to our generic type to inherit the correct signatures
-/** @type {new () => ICustomEventEmitter<DownloaderEvents>} */
+/** @type {ICustomEventEmitter<DownloadEvents>} */
+export const downloads = new EventEmitter();
+
+downloads.on('progress', (received, total) => {
+  console.log(received, total);
+});
+downloads.emit('progress', 42);
+```
+
+Choose the narrowest key set that fits the runtime.
+
+- **Closed map:** list the events explicitly. Unknown event names should fail.
+- **Dynamic channels:** use `Record<string, (payload: Payload) => void>` for
+  arbitrary names sharing a signature. Use a template literal index for a prefix.
+- **Known events plus arbitrary strings:** preserve the literal keys with
+  `Builtins & Record<string & {}, (...args: any[]) => void>`. Plain `string`
+  can erase completion suggestions. An open map intentionally accepts unknown
+  names. Test invalid payloads on known keys.
+- **Different signatures by route:** put the broad and specific indexes in the
+  same object type. Intersecting two records can widen the routed callback to
+  `any`. See [TinyIframeEvents](../../../../src/v1/libs/html/events/TinyIframeEvents.mjs).
+
+```javascript
+/**
+ * @typedef {{
+ *   [name: string]: (...args: any[]) => void,
+ *   [route: `win:${string}`]: (payload: any, event: MessageEvent) => void,
+ * }} WindowEvents
+ */
+```
+
+## Type a direct subclass
+
+Type the constructor before extending it. An `@implements` annotation alone
+leaves the inherited Node method signatures in place. Keep any necessary cast
+at the runtime constructor boundary. Preserve the actual constructor parameters
+when the base takes arguments.
+
+```javascript
+import { EventEmitter } from 'events';
+
+/**
+ * @template T
+ * @typedef {Object} StoreEvents
+ * @property {(entry: {key: string, data: T}) => void} set
+ * @property {() => void} clear
+ */
+
+/**
+ * @template T
+ * @typedef {import('../../jsdoc/EventEmitter.mjs').ICustomEventEmitter<StoreEvents<T>>} StoreEmitter
+ */
+
+/** @type {new <T>() => StoreEmitter<T>} */
 const TypedEmitter = /** @type {any} */ (EventEmitter);
 
 /**
- * @class
- * @augments TypedEmitter
+ * @template T
+ * @extends {TypedEmitter<T>}
  */
-export class Downloader extends TypedEmitter {
+export class Store extends TypedEmitter {
   /**
-   * @param {string} url
-   * @returns {void}
+   * @param {string} key
+   * @param {T} data
+   * @returns {boolean}
    */
-  download(url) {
-    this.emit('start', url); // Autocomplete is now 100% working here!
-    this.emit('progress', url, 0, 100);
+  publish(key, data) {
+    return this.emit('set', { key, data });
   }
 }
 ```
 
-### 5.2. On a standalone `EventEmitter`
+For a fixed map use `new () => ICustomEventEmitter<DownloadEvents>` and
+`class Downloader extends TypedEmitter`. For generic values, keep the same
+type parameter through every layer. A constructor returning `StoreEmitter<any>`
+silently loses the type of `entry.data`.
 
-When you do not need a subclass, type the variable directly with `@type`.
+## Extend TinyDebugger or TinyPluginCore
+
+Pass the same concrete map to the helper and to the generic base. Omitting
+the inner type argument lets an inherited open overload accept a wrong payload
+for a known subclass event.
 
 ```javascript
-import { EventEmitter } from 'events';
+import TinyDebugger from './TinyDebugger.mjs';
+
+/** @import { ITypedEventEmitter } from '../../jsdoc/EventEmitter.mjs' */
 
 /**
- * @typedef {Object} ServerEvents
- * @property {(port: number) => void} listening
- * @property {(error: Error) => void} error
+ * @typedef {{
+ *   ['track:change']: (index: number) => void,
+ * }} PlayerEvents
  */
 
-/** @type {import('../jsdoc/EventEmitter.mjs').ICustomEventEmitter<ServerEvents>} */
-export const server = new EventEmitter();
+/** @type {ITypedEventEmitter<PlayerEvents, typeof TinyDebugger<PlayerEvents>>} */
+const TypedDebugger = TinyDebugger;
+
+/** Player with debugger and track events. */
+export class Player extends TypedDebugger {
+  /**
+   * @param {number} index
+   * @returns {boolean}
+   */
+  select(index) {
+    return this.emit('track:change', index);
+  }
+}
 ```
 
-Both forms give you the same autocomplete and type checking.
+For [TinyPluginCore](../../../../src/v1/libs/plugin/TinyPlugin.mjs), import the
+named class and use `ITypedEventEmitter<EngineEvents, typeof TinyPluginCore<EngineEvents>>`.
+For a non-generic base, use `typeof Base`. Keep the original class as the runtime
+constructor and preserve its `super(...)` contract.
 
----
+When maintaining the helpers themselves, preserve these invariants:
 
-## 6. API reference
+- `ITypedEventEmitter` keeps the static side via `Omit<T, 'prototype'>`, forwards
+  `ConstructorParameters<T>` and intersects the emitter with `InstanceType<T>`.
+  Applying `Omit` to the instance loses private-field identity. An unrestricted
+  rest parameter on the constructor loses argument checking.
+- [TinyDebugger](../../../../src/v1/libs/tools/TinyDebugger.mjs) keeps a built-in
+  `emit` signature and passes the extra string keys into the open map.
+  `TinyPluginCore` forwards its own `Extra` through `@extends`. Verify built-in,
+  subclass and custom events whenever either base changes.
 
-| Method                | Signature                     | Description                                                     |
-| --------------------- | ----------------------------- | --------------------------------------------------------------- |
-| `on`                  | `(event, listener) => this`   | Registers a listener.                                           |
-| `once`                | `(event, listener) => this`   | Registers a listener that runs only once.                       |
-| `off`                 | `(event, listener) => this`   | Alias of `removeListener`.                                      |
-| `addListener`         | `(event, listener) => this`   | Alias of `on`.                                                  |
-| `removeListener`      | `(event, listener) => this`   | Removes a listener.                                             |
-| `removeAllListeners`  | `(event?: string              | symbol) => this`                                                |
-| `prependListener`     | `(event, listener) => this`   | Adds the listener to the front of the queue.                    |
-| `prependOnceListener` | `(event, listener) => this`   | Adds a one-shot listener to the front of the queue.             |
-| `emit`                | `(event, ...args) => boolean` | Emits the event. `args` are typed by `Parameters<MyEvents[K]>`. |
-| `listeners`           | `(event) => Function[]`       | Returns a copy of the listeners.                                |
-| `rawListeners`        | `(event) => Function[]`       | Returns a copy including wrappers.                              |
-| `listenerCount`       | `(event, listener) => number` | Counts how many identical listeners exist.                      |
+## Check the 12 typed methods
 
----
+For `E` equal to the event map and `K extends keyof E`, the listener type is
+`E[K]`. Remaining Node emitter methods retain their inherited signatures.
 
-## 7. Best practices
+| Methods                                                                                        | Arguments                             | Declared result          |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------ |
+| `on`, `once`, `off`, `addListener`, `removeListener`, `prependListener`, `prependOnceListener` | `event: K, listener: E[K]`            | `ICustomEventEmitter<E>` |
+| `removeAllListeners`                                                                           | `event?: K`                           | `ICustomEventEmitter<E>` |
+| `emit`                                                                                         | `event: K, ...args: Parameters<E[K]>` | `boolean`                |
+| `listeners`, `rawListeners`                                                                    | `event: K`                            | `E[K][]`                 |
+| `listenerCount`                                                                                | `event: K, listener?: E[K]`           | `number`                 |
 
-1. **One event map per class or per module.** Name it in the plural: `ServerEvents`, `DownloaderEvents`.
-2. **Always import `EventEmitter` from `events`** to make it explicit that it is a native module.
-3. **Document `@returns {void}`** on listeners that return nothing. It improves IntelliSense.
-4. **Never pass a raw string to `emit`.** If the name is not in the map, the type breaks. That is the point.
-5. **Keep the event typedef close** to the class that uses it.
-6. **Prefer the object typedef** when events have distinct signatures. **Prefer `Record<string, ...>`** when the shape repeats.
-7. **Preserve generic arguments.** If you alias `ICustomEventEmitter` with `@typedef`, always use `@template T` so the generic argument evaluates correctly.
-8. **Never use `@implements`.** Always use the typed base class trick `const TypedEmitter = EventEmitter` to inherit method signatures properly.
+Emitter methods can be chained. Keep the original instance when calling
+subclass-specific methods after registration. The helper's return type only
+guarantees the emitter interface.
 
----
+## Verify the published types
 
-## 8. Common errors
+Follow the [consumer type test guide](../../../../test/AGENTS.md#consumer-type-tests).
+Use [the main fixture](../../../../test/types/EventEmitter.mts) for Node and browser
+consumers and [the worker fixture](../../../../test/types/worker/EventEmitter.mts)
+for worker globals. Import from `dist/` and build first. Keep strict mode and
+declaration checking enabled. Avoid leaking ambient types defined only in the
+source project, such as the service worker's local `SyncEvent`.
 
-| Symptom                                                    | Likely cause                                                                      | Fix                                                                               |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `A class can only implement an object type...`             | You tried to use `@implements` with a generic type alias containing mapped types. | Remove `@implements` and use the typed base class trick (`extends TypedEmitter`). |
-| `emit` accepts any argument                                | You extended `EventEmitter` directly instead of your `TypedEmitter` reference.    | Create `const TypedEmitter` casted to your custom type, and `extend` it.          |
-| `Type 'ICustomEventEmitter' is not generic`                | The type was aliased with `@typedef` without declaring `@template T`.             | Use `@import`, inline `import()`, or add `@template T` to the typedef.            |
-| No autocomplete on `on`                                    | The event typedef is out of scope.                                                | Move the typedef to the same file or import it with `@import`.                    |
-| `listenerCount` complains about `undefined`                | The second parameter is required by the typedef.                                  | Pass `undefined` explicitly: `emitter.listenerCount('x', undefined)`.             |
-| `Record<string, ...>` erases autocomplete for known events | The index signature accepts any string.                                           | Use the object typedef when you need a closed set of names.                       |
+1. Test valid calls on the real class, inferred callback arguments, constructor
+   arguments and listener chaining. Include symbol keys and dynamic routes where relevant.
+2. Put a reasoned `@ts-expect-error` immediately above each invalid call. Try
+   a wrong argument on a known event, a wrong callback and a missing property
+   on an inferred value. An unused directive can reveal a fallback overload or `any`.
+3. Check the named keys in the fixture's `KnownListeners` or worker assertions.
+   Inspect completions inside `on('')` and `emit('')` in source and a compiled
+   consumer. Check inherited debugger events and subclass events. A transport
+   override or a dynamic-only route needs its own signature test.
+4. Format changed files and run the checks from the repository root.
 
----
+```bash
+npm run build
+npm run test:types:events
+npm run test:types
+npm test
+```
 
-## 9. Quick checklist
-
-- [ ] Did I import `EventEmitter` from `events`?
-- [ ] Did I pass the generic argument properly using `@import`, inline `import()`, or a `@template` typedef?
-- [ ] Did I choose between the object typedef and `Record<string, ...>`?
-- [ ] Did I create the `TypedEmitter` intermediate class correctly and `extend` it?
-- [ ] Do all `emit` calls use names that exist in the map?
-- [ ] Do the `emit` arguments match the listener signature?
+Inspect emitted declarations on failure. Fix the owning JSDoc and rebuild.
+Never edit `dist/` by hand. See the [1.30.14 audit](../../../../test/reports/1.30.14/EventEmitter.md)
+for reproductions of earlier declaration and autocomplete failures.
