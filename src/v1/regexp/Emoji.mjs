@@ -2,13 +2,13 @@ import { all, qualified } from './_/emoji.mjs';
 
 /**
  * Global Unicode Emoji 17.0 search, including variants and components.
- * @since — v1.30.11
+ * @since — v1.30.12
  */
 export const EMOJI_REGEX = new RegExp(all, 'gu');
 
 /**
  * Global Unicode Emoji 17.0 search restricted to fully qualified sequences.
- * @since — v1.30.11
+ * @since — v1.30.12
  */
 export const FULLY_QUALIFIED_EMOJI_REGEX = new RegExp(qualified, 'gu');
 
@@ -16,7 +16,7 @@ export const FULLY_QUALIFIED_EMOJI_REGEX = new RegExp(qualified, 'gu');
  * Create an independent global search expression.
  * @param {boolean} [strict] Only match fully qualified emoji.
  * @returns {RegExp} A fresh Unicode expression.
- * @since — v1.30.11
+ * @since — v1.30.12
  */
 export function findEmojiRegex(strict = false) {
   return new RegExp(strict ? qualified : all, 'gu');
@@ -26,7 +26,7 @@ export function findEmojiRegex(strict = false) {
  * Create a validator for exactly one emoji.
  * @param {boolean} [strict] Only match fully qualified emoji.
  * @returns {RegExp} A non-global Unicode expression.
- * @since — v1.30.11
+ * @since — v1.30.12
  */
 export function emojiRegex(strict = false) {
   return new RegExp('^' + (strict ? qualified : all) + '$', 'u');
@@ -37,7 +37,7 @@ export function emojiRegex(strict = false) {
  * @param {string} text Input string.
  * @param {boolean} [strict] Only match fully qualified emoji.
  * @returns {boolean} Whether the input is a single emoji.
- * @since — v1.30.11
+ * @since — v1.30.12
  */
 export function isValidEmoji(text, strict = false) {
   return emojiRegex(strict).test(text);
@@ -48,7 +48,7 @@ export function isValidEmoji(text, strict = false) {
  * @param {string} text Input string.
  * @param {boolean} [strict] Only match fully qualified emoji.
  * @returns {string[]} Matched sequences.
- * @since — v1.30.11
+ * @since — v1.30.12
  */
 export function extractEmojis(text, strict = false) {
   return text.match(findEmojiRegex(strict)) ?? [];
@@ -59,7 +59,7 @@ export function extractEmojis(text, strict = false) {
  * @param {string} text Input string.
  * @param {boolean} [strict] Only match fully qualified emoji.
  * @returns {{emoji:string, start:number, end:number, codePoints:number[]}[]} Matches with exclusive ends.
- * @since — v1.30.11
+ * @since — v1.30.12
  */
 export function parseEmojis(text, strict = false) {
   return Array.from(text.matchAll(findEmojiRegex(strict)), (match) => ({
