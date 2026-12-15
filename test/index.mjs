@@ -32,6 +32,7 @@ import testMedia from './libs/TinyMedia.mjs';
 import testRouter from './libs/TinyRouter.mjs';
 import testIPFSHasher from './libs/TinyIPFSHasher.mjs';
 import testBrowserMonitor from './libs/TinyBrowserMonitor.mjs';
+import testEmoji from './libs/Emoji.mjs';
 import testProcessTextFilter from './libs/TinyProcessTextFilter.mjs';
 import testTextRangeEditor from './libs/TinyTextRangeEditor.mjs';
 import testClipboard from './libs/TinyClipboard.mjs';
@@ -101,6 +102,7 @@ const suites = {
   router: testRouter,
   ipfsHasher: testIPFSHasher,
   browserMonitor: testBrowserMonitor,
+  emoji: testEmoji,
   processTextFilter: testProcessTextFilter,
   textRangeEditor: testTextRangeEditor,
   clipboard: testClipboard,

@@ -58,6 +58,7 @@
     "test:mjs:ipfshasher": "npm run test:resolver test/index.mjs ipfsHasher",
     "test:mjs:browsermonitor": "npm run test:resolver test/index.mjs browserMonitor",
     "test:mjs:processtextfilter:marathon": "node --expose-gc test/reports/TinyProcessTextFilter.mjs --bench",
+    "test:mjs:emoji": "npm run test:resolver test/index.mjs emoji",
     "test:mjs:processtextfilter": "npm run test:resolver test/index.mjs processTextFilter",
     "test:mjs:textrangeeditor": "npm run test:resolver test/index.mjs textRangeEditor",
     "test:mjs:clipboard": "npm run test:resolver test/index.mjs clipboard",
@@ -2003,6 +2004,16 @@
       "types": "./dist/v1/regexp/index.d.mts",
       "require": "./dist/v1/regexp/index.cjs",
       "import": "./dist/v1/regexp/index.mjs"
+    },
+    "./regexp/Emoji.js": {
+      "types": "./dist/v1/regexp/Emoji.d.mts",
+      "require": "./dist/v1/regexp/Emoji.cjs",
+      "import": "./dist/v1/regexp/Emoji.mjs"
+    },
+    "./regexp/Emoji": {
+      "types": "./dist/v1/regexp/Emoji.d.mts",
+      "require": "./dist/v1/regexp/Emoji.cjs",
+      "import": "./dist/v1/regexp/Emoji.mjs"
     },
     "./regexp/SegmentExtractor.js": {
       "types": "./dist/v1/regexp/SegmentExtractor.d.mts",

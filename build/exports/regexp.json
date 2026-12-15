@@ -4,6 +4,11 @@
     "require": "./dist/v1/regexp/index.cjs",
     "import": "./dist/v1/regexp/index.mjs"
   },
+  "./regexp/Emoji": {
+    "types": "./dist/v1/regexp/Emoji.d.mts",
+    "require": "./dist/v1/regexp/Emoji.cjs",
+    "import": "./dist/v1/regexp/Emoji.mjs"
+  },
   "./regexp/SegmentExtractor": {
     "types": "./dist/v1/regexp/SegmentExtractor.d.mts",
     "require": "./dist/v1/regexp/SegmentExtractor.cjs",

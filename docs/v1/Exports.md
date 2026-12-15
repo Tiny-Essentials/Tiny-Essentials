@@ -95,6 +95,7 @@ Direct access to file utilities:
 ## 🧩 Regexp
 
 - `regexp`
+- `regexp/Emoji`
 - `regexp/SegmentExtractor`
 - `regexp/UrlDetector`
 - `regexp/Ipv4`

@@ -387,6 +387,30 @@ export default async function runTests() {
       'fork saves generated code',
     );
     t.ok(existsSync(join(outDir, 'LICENSE')), 'fork includes license');
+    t.ok(
+      !existsSync(join(outDir, 'Unicode-LICENSE.txt')),
+      'unrelated modules omit Unicode license',
+    );
+    const emojiDir = join(cwd, 'emoji');
+    const emojiPreview = await fork(['regexp/Emoji'], { outDir: emojiDir });
+    t.deepEqual(
+      emojiPreview.licenses,
+      ['LICENSE', 'Unicode-LICENSE.txt'],
+      'preview lists both licenses',
+    );
+    t.ok(!existsSync(emojiDir), 'preview writes no licenses');
+    const emojiRun = runFork('--out-dir=emoji', 'v1/regexp/Emoji/extractEmojis');
+    t.equal(emojiRun.status, 0, 'extracts a single emoji export');
+    t.ok(emojiRun.stdout.includes('Unicode-LICENSE.txt'), 'CLI reports Unicode license');
+    for (const name of emojiPreview.licenses) {
+      t.equal(
+        readFileSync(join(emojiDir, name), 'utf8'),
+        readFileSync(new URL(name, root), 'utf8'),
+        'copies ' + name,
+      );
+    }
+    const emoji = await import(pathToFileURL(join(emojiDir, 'regexp/Emoji.mjs')).href);
+    t.deepEqual(emoji.extractEmojis('Hi 👩🏽‍💻'), ['👩🏽‍💻'], 'forked emoji data works');
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

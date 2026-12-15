@@ -55,3 +55,4 @@ export {
   findIPv6Regex,
   extractIPsV6,
 };
+export * from './Emoji.mjs';

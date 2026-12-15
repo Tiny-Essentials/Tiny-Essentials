@@ -2,7 +2,9 @@
 
 TinyFork helps library authors ship selected Tiny Essentials modules with their package.
 It reads compiled JavaScript from the installed package, follows relative imports and
-writes ESM files plus a copy of `LICENSE`. For application code, prefer regular imports.
+writes ESM files plus a copy of `LICENSE`. When the extraction includes the Unicode data
+used by `regexp/Emoji`, TinyFork also copies `Unicode-LICENSE.txt` into the output directory.
+This applies to individual exports and transitive dependencies.
 
 ## Setup
 
@@ -34,7 +36,7 @@ npx tiny-essentials-fork [--no-color] [--out-dir=path] <target> [target ...]
   A whole-module request takes precedence over partial requests for the same file.
 - The CLI writes immediately to `./vendor/tiny-essentials` under the working directory.
   Use `--out-dir=path` once, with the equals sign, to change it. Quote the entire option
-  if the path contains spaces. Matching files and `LICENSE` are overwritten. Unrelated
+  if the path contains spaces. Matching files and applicable licenses are overwritten. Unrelated
   files remain in place.
 - Colors are automatic on terminals. Use `--no-color` or `NO_COLOR=1` to disable ANSI styling,
   or `FORCE_COLOR=1` to enable it for redirected output. Both opt-outs override `FORCE_COLOR`.
@@ -84,9 +86,9 @@ console.log(preview.files.map(({ path }) => path));
 ```
 
 After review, use `await fork(targets, { ...options, write: true })` to regenerate the
-modules, save them and copy the license. The promise rejects on failure. Its result includes
+modules, save them and copy the licenses. The promise rejects on failure. Its result includes
 the absolute `outDir`, a boolean `written` and `files`, an array of objects with relative
-`path` and generated `code`. The license is separate from this array.
+`path` and generated `code`. The separate `licenses` array lists license filenames in both preview and write mode.
 
 The module exports `fork` as both a named and default export. It also exposes
 [plugin events](./v1/bin/events.md), via `events`, and two helpers.

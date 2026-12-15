@@ -206,28 +206,6 @@ export async function resolveSourceFile(targetVersion, basePath) {
 }
 
 /**
- * Copies the LICENSE file from the project root to the destination vendor directory.
- *
- * @param {string} destDir - The final vendor output directory.
- * @returns {Promise<void>} Resolves when the file is copied (or skipped if missing).
- */
-async function copyLicense(destDir) {
-  /**
-   * Absolute path to the original LICENSE file.
-   * @type {string}
-   */
-  const licenseSrc = path.join(PATHS.cliRoot, 'LICENSE');
-
-  /**
-   * Absolute path to the destination LICENSE file.
-   * @type {string}
-   */
-  const licenseDest = path.join(destDir, 'LICENSE');
-
-  await copyFile(licenseSrc, licenseDest);
-}
-
-/**
  * Advanced Multi-File Dependency Extractor.
  * Parses files, traces dependencies, and extracts everything mirroring the original structure.
  */
@@ -718,14 +696,14 @@ class MultiFileExtractor {
 /**
  * @typedef {Object} ForkOptions
  * @property {string} [outDir] Destination relative to the current working directory.
- * @property {boolean} [write] Save generated files and LICENSE. Defaults to preview.
+ * @property {boolean} [write] Save generated files and their licenses. Defaults to preview.
  */
 
 /**
  * Extract modules and their dependencies from the compiled library.
  * @param {string[]} targets Module paths with optional version and export names.
  * @param {ForkOptions} [options]
- * @returns {Promise<{outDir:string,files:Array<{path:string,code:string}>,written:boolean}>}
+ * @returns {Promise<{outDir:string,files:Array<{path:string,code:string}>,licenses:string[],written:boolean}>}
  * @since — v1.30.9
  */
 export async function fork(targets, { outDir, write = false } = {}) {
@@ -753,15 +731,21 @@ export async function fork(targets, { outDir, write = false } = {}) {
 
     await extractor.processQueue();
     const files = extractor.files();
+    const licenses = ['LICENSE'];
+    if (files.some((file) => file.path === path.join('regexp', '_', 'emoji.mjs'))) {
+      licenses.push('Unicode-LICENSE.txt');
+    }
     if (write === true) {
       for (const file of files) {
         const dest = path.join(finalVendorDir, file.path);
         await mkdir(path.dirname(dest), { recursive: true });
         await writeFile(dest, file.code, 'utf-8');
       }
-      await copyLicense(finalVendorDir);
+      for (const name of licenses) {
+        await copyFile(path.join(PATHS.cliRoot, name), path.join(finalVendorDir, name));
+      }
     }
-    return { outDir: finalVendorDir, files, written: write === true };
+    return { outDir: finalVendorDir, files, licenses, written: write === true };
   });
 }
 export default fork;
@@ -776,7 +760,7 @@ async function runCLI() {
 
   const usage = `${style.heading('Usage:')} npx tiny-essentials-fork [--no-color] [--out-dir=path] <target> [target ...]
 ${style.heading('Targets:')} [v1/]module/path[/name[,name...]] (omit the file extension)
-  ${style.cyan('--out-dir=path')}  Write modules and LICENSE here (default: ./vendor/tiny-essentials)
+  ${style.cyan('--out-dir=path')}  Write modules and licenses here (default: ./vendor/tiny-essentials)
   ${style.cyan('--no-color')}      Disable ANSI colors
   ${style.cyan('-h, --help')}      Show this help without writing files
 
@@ -812,10 +796,11 @@ ${style.heading('Examples:')}
         `Starting extraction to: ${style.cyan(PATHS.getVendorDir(customOutDir))}\n`,
       ),
     );
-    const { files } = await fork(rawTargets, { outDir: customOutDir, write: true });
+    const { files, licenses } = await fork(rawTargets, { outDir: customOutDir, write: true });
     for (const file of files)
       console.log(style.status('success', `Created: ${style.cyan(file.path)}`));
-    console.log(style.status('success', `Copied: ${style.cyan('LICENSE')}`));
+    for (const name of licenses)
+      console.log(style.status('success', `Copied: ${style.cyan(name)}`));
     console.log(`\n${style.heading('Generated modules:')} ${style.bold(String(files.length))}`);
   } catch (error) {
     console.error('\n' + style.status('error', style.bold('Error extracting modules:')));

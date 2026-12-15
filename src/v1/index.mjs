@@ -501,3 +501,4 @@ export {
   toTitleCase,
   toTitleCaseLowerFirst,
 };
+export * from './regexp/Emoji.mjs';
