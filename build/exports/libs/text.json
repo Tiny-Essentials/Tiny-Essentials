@@ -4,6 +4,11 @@
     "require": "./dist/v1/libs/text/TinyProcessTextFilter.cjs",
     "import": "./dist/v1/libs/text/TinyProcessTextFilter.mjs"
   },
+  "./libs/text/TinyProcessTextFilter/plugins/HtmlEscape": {
+    "types": "./dist/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.d.mts",
+    "require": "./dist/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.cjs",
+    "import": "./dist/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.mjs"
+  },
   "./libs/text/TinyTextRangeEditor": {
     "types": "./dist/v1/libs/text/TinyTextRangeEditor.d.mts",
     "require": "./dist/v1/libs/text/TinyTextRangeEditor.cjs",

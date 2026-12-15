@@ -1,3 +1,4 @@
+import HtmlEscape from '/src/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.mjs';
 import TinyProcessTextFilter from '/src/v1/libs/text/TinyProcessTextFilter.mjs';
 
 import { cases, checkCase, createFilter, htmlSamples } from './cases.mjs';
@@ -176,7 +177,7 @@ function renderCounts(body, result) {
   return colors;
 }
 
-function renderBatch(filter) {
+function renderBatch(filter, applyEscapes) {
   const output = document.querySelector('#batchOutput');
   const message = document.querySelector('#batchError');
   try {
@@ -186,10 +187,10 @@ function renderBatch(filter) {
     document.querySelector('#batchTags').textContent = batch.totalTagCharacters;
     renderCounts(document.querySelector('#batchCounts'), batch);
     document.querySelector('#batchRaw').textContent = JSON.stringify(
-      batch.results.map((item) => filter.unprocess(item)),
+      batch.results.map((item) => filter.unprocess(item, 'rawText', applyEscapes)),
     );
     document.querySelector('#batchText').textContent = JSON.stringify(
-      batch.results.map((item) => filter.unprocess(item, 'text')),
+      batch.results.map((item) => filter.unprocess(item, 'text', applyEscapes)),
     );
     document.querySelector('#batchJson').textContent = JSON.stringify(batch, null, 2);
     output.hidden = false;
@@ -227,7 +228,9 @@ function renderReplacement(filter, text) {
   }
 }
 
-for (const control of document.querySelectorAll('#replaceMode, #replaceField, #replaceMap')) {
+for (const control of document.querySelectorAll(
+  '#replaceMode, #replaceField, #replaceMap, #htmlPolicies, #escapeOrder, #escapeOutput',
+)) {
   control.addEventListener('input', render);
 }
 
@@ -240,6 +243,16 @@ function render() {
     document.querySelector('#settingsJson').textContent = JSON.stringify(settings, null, 2);
     const filter = createFilter(TinyProcessTextFilter, definitions, settings);
     const text = source.value;
+    const order = document.querySelector('#escapeOrder').value;
+    const htmlOutput = document.querySelector('#htmlOutput');
+    htmlOutput.value = '';
+    const policy = JSON.parse(document.querySelector('#htmlPolicies').value);
+    const plugins = {
+      html: (value) => HtmlEscape(value, policy),
+      upper: (value) => value.toUpperCase(),
+    };
+    htmlOutput.value = plugins.html(text);
+    for (const id of order.split(',').filter(Boolean)) filter.registerEscape(id, plugins[id]);
     const result = filter.process(text);
     document.querySelector('#total').textContent = result.totalCharacters;
     const colors = renderCounts(body, result);
@@ -251,14 +264,17 @@ function render() {
       mark.textContent = value;
       preview.append(mark);
     }
-    const raw = filter.unprocess(result);
+    const applyEscapes = document.querySelector('#escapeOutput').checked;
+    const raw = filter.unprocess(result, 'rawText', applyEscapes);
     document.querySelector('#rawOutput').value = raw;
-    document.querySelector('#textOutput').value = filter.unprocess(result, 'text');
+    document.querySelector('#textOutput').value = filter.unprocess(result, 'text', applyEscapes);
     document.querySelector('#roundTrip').textContent =
-      raw === text ? 'Original text restored exactly.' : 'Restored text differs from the input.';
+      raw === text
+        ? 'Original text restored exactly.'
+        : 'Reconstructed text includes automatic escapes.';
     document.querySelector('#json').textContent = JSON.stringify(result, null, 2);
     renderReplacement(filter, text);
-    renderBatch(filter);
+    renderBatch(filter, applyEscapes);
     error.textContent = '';
     results.hidden = false;
   } catch (err) {
@@ -339,10 +355,20 @@ function runChecks() {
   document.querySelector('#checkSummary').textContent = passed + ' / ' + cases.length + ' passed';
   const dom = document.querySelector('#domChecks');
   try {
+    const sample = '<b title=">">Hello</b><script>alert(1)</script>&amp;';
+    const encoded = new TinyProcessTextFilter()
+      .registerEscape('html', HtmlEscape)
+      .escape('html', sample);
+    const parsed = new DOMParser().parseFromString(encoded, 'text/html');
+    if (parsed.body.childElementCount || parsed.body.textContent !== sample)
+      throw new Error('HTML escape plugin failed the literal text check.');
     checkDom();
     checkPresets();
     dom.textContent =
-      htmlSamples.length + ' DOM comparisons and ' + presets.length + ' example round trips passed';
+      htmlSamples.length +
+      ' DOM comparisons, HTML escape plugin and ' +
+      presets.length +
+      ' example round trips passed';
     dom.className = 'pass';
     return passed === cases.length;
   } catch (err) {

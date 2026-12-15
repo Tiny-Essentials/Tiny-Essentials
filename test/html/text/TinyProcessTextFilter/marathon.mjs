@@ -18,31 +18,35 @@ const assert = {
     eq(JSON.stringify(actual), JSON.stringify(expected), label);
   },
 };
-export function runSuite(Filter) {
+export function runSuite(Filter, HtmlEscape) {
   let count = 0;
-  testFilter(Filter, {
-    equal(...args) {
-      eq(...args);
-      count++;
-    },
-    ok(value, label, details) {
-      assert.ok(value, details?.error || label);
-      count++;
-    },
-    deepEqual(...args) {
-      assert.deepEqual(...args);
-      count++;
-    },
-    throws(fn, label) {
-      try {
-        fn();
-      } catch {
+  testFilter(
+    Filter,
+    {
+      equal(...args) {
+        eq(...args);
         count++;
-        return;
-      }
-      throw new Error(label + ' did not throw');
+      },
+      ok(value, label, details) {
+        assert.ok(value, details?.error || label);
+        count++;
+      },
+      deepEqual(...args) {
+        assert.deepEqual(...args);
+        count++;
+      },
+      throws(fn, label) {
+        try {
+          fn();
+        } catch {
+          count++;
+          return;
+        }
+        throw new Error(label + ' did not throw');
+      },
     },
-  });
+    HtmlEscape,
+  );
   return count;
 }
 

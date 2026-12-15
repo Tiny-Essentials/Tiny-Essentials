@@ -82,6 +82,12 @@ const defaults = Object.freeze({
 
 /** @typedef {Record<keyof typeof defaults, boolean> & {categories: Record<string, boolean>}} ProcessingRules */
 /** @typedef {Partial<ProcessingRules>} ProcessingOptions */
+/**
+ * @typedef {object} EscapeOptions
+ * @property {readonly string[]} [escapes] Ordered selection. Omit for all or pass [] for none.
+ * @property {Record<string,unknown>} [escapeOptions] Plugin options keyed by ID.
+ */
+/** @typedef {ProcessingOptions & EscapeOptions} ProcessOptions */
 
 /**
  * @typedef {object} ReplaceContext
@@ -101,6 +107,8 @@ const defaults = Object.freeze({
  */
 /**
  * @typedef {object} ReplaceOptions
+ * @property {EscapeOptions['escapes']} [escapes] Ordered plugin selection.
+ * @property {EscapeOptions['escapeOptions']} [escapeOptions] Plugin options keyed by ID.
  * @property {ProcessingOptions} [rules] Processing overrides for this call.
  * @property {'text'|'rawText'} [field='text'] Target counted content or complete segments.
  * @property {(event:ReplaceEvent)=>void} [onTrace] Synchronous observer of processing and edits.
@@ -466,6 +474,145 @@ class TinyProcessTextFilter {
   /** @type {RegisteredRule[]} */
   #filters = [];
 
+  /** @type {Map<string, (source: string, options?: any) => string>} */
+  #escapes = new Map();
+
+  /**
+   * List installed escape IDs in execution order.
+   * @returns {string[]} Detached list.
+   * @since — v1.30.12
+   */
+  get escapes() {
+    return [...this.#escapes.keys()];
+  }
+
+  /**
+   * Register a synchronous escape plugin for this instance.
+   * @param {string} id Unique plugin ID.
+   * @param {(source: string, options?: any) => string} handler Text transformation.
+   * @param {number} [index] Zero-based insertion position. Defaults to the end.
+   * @returns {this} This filter for chaining.
+   * @since — v1.30.12
+   */
+  registerEscape(id, handler, index = this.#escapes.size) {
+    if (typeof id !== 'string' || !id.trim() || typeof handler !== 'function')
+      throw new TypeError('Expected an escape ID and a function.');
+    if (this.#escapes.has(id)) throw new Error('Escape already registered: ' + id);
+    if (!Number.isInteger(index) || index < 0 || index > this.#escapes.size)
+      throw new RangeError('Invalid escape insertion index.');
+    if (index === this.#escapes.size) this.#escapes.set(id, handler);
+    else {
+      const entries = [...this.#escapes];
+      entries.splice(index, 0, [id, handler]);
+      this.#escapes = new Map(entries);
+    }
+    return this;
+  }
+
+  /**
+   * @param {string} id Escape ID.
+   * @returns {boolean} Whether the plugin is registered.
+   * @since — v1.30.12
+   */
+  hasEscape(id) {
+    return this.#escapes.has(id);
+  }
+
+  /**
+   * @param {string} id Escape ID.
+   * @returns {boolean} Whether the plugin was removed.
+   * @since — v1.30.12
+   */
+  unregisterEscape(id) {
+    return this.#escapes.delete(id);
+  }
+
+  /**
+   * Remove all escape plugins without changing category filters.
+   * @returns {this} This filter for chaining.
+   * @since — v1.30.12
+   */
+  clearEscapes() {
+    this.#escapes.clear();
+    return this;
+  }
+
+  /**
+   * Run one registered plugin independently of text processing.
+   * @param {string} id Escape ID.
+   * @param {string} source Input text.
+   * @param {unknown} [options] Options forwarded to the plugin.
+   * @returns {string} Escaped text.
+   * @since — v1.30.12
+   */
+  escape(id, source, options) {
+    const handler = this.#escapes.get(id);
+    if (!handler) throw new RangeError('Unknown escape: ' + id);
+    if (typeof source !== 'string') throw new TypeError('Expected a string.');
+    const result = handler(source, options);
+    if (typeof result !== 'string') throw new TypeError('Escape plugins must return a string.');
+    return result;
+  }
+
+  /**
+   * Change the default order without adding or removing plugins.
+   * @param {readonly string[]} ids All installed IDs exactly once.
+   * @returns {this} This filter for chaining.
+   * @since — v1.30.12
+   */
+  setEscapeOrder(ids) {
+    if (!Array.isArray(ids) || ids.length !== this.#escapes.size)
+      throw new RangeError('Expected all installed escape IDs.');
+    this.#escapes = this.#selectEscapes(ids);
+    return this;
+  }
+
+  /**
+   * @param {readonly string[]} ids Ordered plugin IDs.
+   * @returns {Map<string, (source: string, options?: any) => string>} Validated selection.
+   * @since — v1.30.12
+   */
+  #selectEscapes(ids) {
+    if (!Array.isArray(ids)) throw new TypeError('Expected an array of escape IDs.');
+    const selected = new Map();
+    for (const id of ids) {
+      const handler = this.#escapes.get(id);
+      if (!handler || selected.has(id)) throw new RangeError('Unknown or duplicate escape ID.');
+      selected.set(id, handler);
+    }
+    return selected;
+  }
+
+  /**
+   * Snapshot the pipeline once per call, including for an entire batch.
+   * @param {ProcessOptions} [options] Processing and escape overrides.
+   * @returns {{rules:ProcessingRules, apply:(text:string)=>string}} Effective input processing.
+   * @since — v1.30.12
+   */
+  #prepare(options) {
+    if (options !== undefined && !isValidObj(options))
+      throw new TypeError('Expected processing options.');
+    const { escapes, escapeOptions = {}, ...overrides } = options ?? {};
+    const rules = options === undefined ? this.#rules : resolveRules(overrides, this.#rules);
+    if (!isValidObj(escapeOptions)) throw new TypeError('Expected options keyed by escape ID.');
+    const selected = escapes === undefined ? this.#escapes : this.#selectEscapes(escapes);
+    const steps = Array.from(selected, ([id, handler]) => ({
+      handler,
+      config: Object.hasOwn(escapeOptions, id) ? escapeOptions[id] : undefined,
+    }));
+    return {
+      rules,
+      apply(text) {
+        if (typeof text !== 'string') throw new TypeError('Expected a string.');
+        for (const { handler, config } of steps) {
+          text = handler(text, config);
+          if (typeof text !== 'string') throw new TypeError('Escape plugins must return a string.');
+        }
+        return text;
+      },
+    };
+  }
+
   /** @type {ProcessingRules} */
   #rules;
 
@@ -632,17 +779,15 @@ class TinyProcessTextFilter {
   }
 
   /**
-   * Analyze a string without modifying it.
+   * Apply selected escapes and classify the resulting string.
    * @param {string} text Source text.
-   * @param {ProcessingOptions} [options] Rule overrides for this call only.
+   * @param {ProcessOptions} [options] Rule and escape overrides for this call only.
    * @returns {TextFilterResult} Counts, ranges and groups.
    * @since — v1.30.11
    */
   process(text, options) {
-    return this.#process(
-      text,
-      options === undefined ? this.#rules : resolveRules(options, this.#rules),
-    );
+    const input = this.#prepare(options);
+    return this.#process(input.apply(text), input.rules);
   }
 
   /**
@@ -826,13 +971,13 @@ class TinyProcessTextFilter {
   /**
    * Process independent strings in input order without adding separators.
    * @param {readonly string[]} texts Source strings.
-   * @param {ProcessingOptions} [options] Overrides shared by every input in this batch.
+   * @param {ProcessOptions} [options] Overrides shared by every input in this batch.
    * @returns {TextFilterResult & {totalSegments: number, totalTagCharacters: number, results: TextFilterResult[]}}
    * Combined counts and groups, offsets relative to the joined source, and individual results.
    * @since — v1.30.11
    */
   processMany(texts, options) {
-    const rules = options === undefined ? this.#rules : resolveRules(options, this.#rules);
+    const input = this.#prepare(options);
     if (!Array.isArray(texts)) throw new TypeError('Expected an array of strings.');
     const results = [];
     const vectorData = [];
@@ -844,8 +989,9 @@ class TinyProcessTextFilter {
     let totalCharacters = 0;
     let totalTagCharacters = 0;
     let offset = 0;
-    for (const text of texts) {
-      const result = this.#process(text, rules);
+    for (const source of texts) {
+      const text = input.apply(source);
+      const result = this.#process(text, input.rules);
       results.push(result);
       totalCharacters += result.totalCharacters;
       for (const segment of result.vectorData) {
@@ -898,12 +1044,14 @@ class TinyProcessTextFilter {
     }
     /** @type {ReplacementRange[]} */
     const ranges = [];
-    const result = this.#process(
-      text,
-      resolveRules(rules, this.#rules),
-      field === 'text' ? ranges : undefined,
-      onTrace,
-    );
+    if (!isValidObj(rules)) throw new TypeError('Expected processing rules.');
+    const input = this.#prepare({
+      ...rules,
+      escapes: options.escapes,
+      escapeOptions: options.escapeOptions,
+    });
+    text = input.apply(text);
+    const result = this.#process(text, input.rules, field === 'text' ? ranges : undefined, onTrace);
     onTrace?.({ type: 'processed', result: structuredClone(result) });
     if (field === 'rawText') {
       result.vectorData.forEach(({ start, end }, index) =>
@@ -954,15 +1102,23 @@ class TinyProcessTextFilter {
   /**
    * Join the ordered segments of a processed result without running filters again.
    * @param {TextFilterResult} result Output of process().
-   * @param {'rawText'|'text'} [field='rawText'] Original source or counted content.
+   * @param {'rawText'|'text'|boolean} [field='rawText'] Field to join, or a boolean shorthand for rawText.
+   * @param {boolean} [applyEscapes=false] Run the current escapes once after joining.
+   * @param {EscapeOptions} [options] Ordered selection and plugin settings when enabled.
    * @returns {string} Reconstructed string.
    * @since — v1.30.11
    */
-  unprocess(result, field = 'rawText') {
+  unprocess(result, field = 'rawText', applyEscapes = false, options) {
+    if (typeof field === 'boolean') {
+      applyEscapes = field;
+      field = 'rawText';
+    }
+    if (typeof applyEscapes !== 'boolean') throw new TypeError('Expected a boolean escape flag.');
     if (field !== 'rawText' && field !== 'text') {
       throw new RangeError('Expected rawText or text.');
     }
-    return result.vectorData.map((segment) => segment[field]).join('');
+    const joined = result.vectorData.map((segment) => segment[field]).join('');
+    return applyEscapes ? this.#prepare(options).apply(joined) : joined;
   }
 }
 

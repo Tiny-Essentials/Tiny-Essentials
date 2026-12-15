@@ -2,6 +2,54 @@
 
 TinyProcessTextFilter counts captured text by category in one string or a batch. Register regular expressions, use process() or processMany(), then call unprocess() to restore the original source or join the counted content.
 
+## Escape registry
+
+Each instance starts with an empty registry independent of category filters.
+Plugins are synchronous functions that receive `(source, options)` and return a string.
+By default, `process()`, `processMany()` and `replace()` run all registered plugins before
+matching. Each plugin receives the previous output once per input string. A batch uses
+the same snapshot of handlers for every entry. Changes to the registry take effect on
+the next call.
+
+Throughout this guide, **source** means the text after automatic escapes. All counts,
+raw segments, UTF-16 offsets, replacement callbacks and trace events refer to that text.
+By default, `unprocess()` joins segments without running or reversing plugins. Keep the initial input
+separately if you need it later.
+
+```js
+const editor = new TinyProcessTextFilter();
+editor.registerEscape('brackets', (text) => text.replaceAll('[', '&#91;'));
+editor.registerEscape('upper', text => text.toUpperCase(), 0);
+editor.escapes; // ['upper', 'brackets']
+editor.setEscapeOrder(['brackets', 'upper']);
+editor.unprocess(editor.process('[hello]')); // '&#91;HELLO]'
+editor.replace('[hello]', {}, { escapes: ['upper'] }); // '[HELLO]'
+editor.unprocess(editor.process('[hello]', { escapes: [] })); // '[hello]'
+editor.escape('brackets', '[hello]'); // '&#91;hello]'
+editor.hasEscape('brackets'); // true
+editor.unregisterEscape('brackets'); // true
+editor.clearEscapes();
+```
+
+- `registerEscape(id, handler, index?)` appends by default. An integer from zero through
+  the current list length inserts at that position, shifting later entries. It returns the instance. IDs are nonblank, case-sensitive
+  strings. Unregister an existing ID before reusing it.
+- `escapes` returns a detached array of IDs in execution order.
+- `setEscapeOrder(ids)` changes the default order and returns the instance. Supply every
+  registered ID exactly once. Invalid orders leave the previous order intact.
+- Pass `{ escapes: ['second', 'first'] }` to select and order plugins for a single call.
+  Omit the array for the instance default or pass `[]` to bypass all escapes. Unknown
+  and duplicate IDs throw. Use `escapeOptions` to supply per-plugin settings by ID.
+  Both options belong at the top level of the options object, including for `replace()`.
+- `hasEscape(id)` checks membership. `unregisterEscape(id)` reports whether it removed an entry.
+- `clearEscapes()` removes all plugins and returns the instance. Category filters are preserved.
+- `escape(id, source, options?)` runs only the named plugin and forwards its options. Unknown IDs,
+  non-string input and non-string output throw. Plugin errors propagate.
+
+### Official plugins
+
+- [HtmlEscape](./TinyProcessTextFilter/plugins/HtmlEscape.md) escapes HTML using configurable tag lists and callbacks.
+
 ## Getting started
 
 Each instance starts empty. Register expressions in priority order before processing.
@@ -94,7 +142,7 @@ for (const { id, pattern, includeTags, priority, nested } of snapshot) {
 - `register(id, patterns, includeTags = false, options = {})` accepts a RegExp or a nonempty array of expressions and returns the instance. Registering the same ID again appends patterns. Use a nonblank string other than `unfiltered`.
 - `unregister(id)` removes all expressions for that ID and returns whether it existed.
 - `clear()` removes every category.
-- `process(text)` scans the original text independently with each expression. It enables global matching and capture indices internally and preserves the caller's lastIndex. Use the Unicode flag for code point matching.
+- `process(text)` scans the prepared source independently with each expression. It enables global matching and capture indices internally and preserves the caller's lastIndex. Use the Unicode flag for code point matching.
 
 The earliest start wins. For ties, the higher numeric `options.priority` wins (default 0),
 then registration order. Empty matches and partially overlapping ranges are skipped.
@@ -220,7 +268,7 @@ The emoji occupies two UTF-16 positions and counts as one code point.
 
 ## Reconstructing text
 
-Pass the result of `process()` or `processMany()` to `unprocess()` to restore the original string.
+Pass the result of `process()` or `processMany()` to `unprocess()` to restore the classified source, including automatic escapes.
 Select `'text'` to join the counted content instead. This preserves markup for
 registrations with `includeTags` enabled. Both modes read `vectorData` in order
 and work even after clearing the filters.
@@ -230,6 +278,25 @@ const parsed = filter.process('Hello **world**!');
 filter.unprocess(parsed); // 'Hello **world**!'
 filter.unprocess(parsed, 'text'); // 'Hello world!'
 ```
+
+### Optional output escapes
+
+Pass `true` after the field to run the current escape registry once on the joined string.
+`unprocess(result, true)` is shorthand for `unprocess(result, 'rawText', true)`.
+The optional fourth argument accepts `escapes` and `escapeOptions` just like `process()`.
+
+```js
+const output = new TinyProcessTextFilter().registerEscape('upper', s => s.toUpperCase());
+const data = output.process('Hello', { escapes: [] });
+output.unprocess(data); // 'Hello'
+output.unprocess(data, true); // 'HELLO'
+output.unprocess(data, 'text', true, { escapes: ['upper'] }); // 'HELLO'
+```
+
+For a batch, passing the aggregate result runs the plugins once across all joined entries.
+Map over `batch.results` to escape each entry separately. Enabling both input and output
+escapes can encode HTML twice. Use `{ escapes: [] }` on input for output-only escaping.
+The internal reconstruction in `replace()` keeps output escapes disabled.
 
 ## Replacing classified text
 

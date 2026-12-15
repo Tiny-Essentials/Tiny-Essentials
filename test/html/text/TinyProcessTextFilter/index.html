@@ -96,6 +96,26 @@ Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</te
           <pre id="settingsJson"></pre>
         </details>
       </details>
+      <h2>Escape plugins</h2>
+      <label
+        >Automatic escapes for all operations
+        <select id="escapeOrder">
+          <option value="">None (original examples)</option>
+          <option value="html">HTML</option>
+          <option value="html,upper">HTML then uppercase</option>
+          <option value="upper,html">Uppercase then HTML</option>
+          <option value="upper">Uppercase only</option>
+        </select>
+      </label>
+      <p>Uses the source above. Preserved tags retain all attributes. Only trust known markup.</p>
+      <label
+        >Tag policies (JSON). Omit blacklist to escape all tags.
+        <textarea id="htmlPolicies" rows="3" spellcheck="false">{"whitelist":[]}</textarea>
+      </label>
+      <label
+        >HTML plugin alone
+        <textarea id="htmlOutput" rows="3" readonly></textarea>
+      </label>
       <p role="alert" id="error"></p>
       <section id="results">
         <h2>Coverage</h2>
@@ -113,6 +133,10 @@ Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</te
         <h2>Classified text</h2>
         <pre id="preview"></pre>
         <h2>Test unprocess()</h2>
+        <label
+          ><input type="checkbox" id="escapeOutput" /> Run selected escapes again after joining
+          (also applies to batch output)</label
+        >
         <p id="roundTrip" role="status"></p>
         <label
           >Original markup · <code>unprocess(result)</code>

@@ -1,7 +1,193 @@
 import { cases, checkCase, htmlSamples } from './cases.mjs';
 
 // Use the same public API checks in the Node runner and the browser worker.
-export function testFilter(Filter, t) {
+export function testFilter(Filter, t, HtmlEscape) {
+  testHtmlEscape(Filter, t, HtmlEscape);
+  testOrder(Filter, t);
+  testCore(Filter, t);
+}
+
+function testHtmlEscape(Filter, t, HtmlEscape) {
+  const plain = new Filter().register('bold', Filter.htmlTag('b'));
+  const keys = Reflect.ownKeys(plain);
+  t.deepEqual(plain.escapes, [], 'no default escapes');
+  t.throws(() => plain.escape('html', 'x'), 'unknown plugin');
+  t.equal(plain.registerEscape('html', HtmlEscape), plain, 'chainable registration');
+  t.deepEqual(Reflect.ownKeys(plain), keys, 'no properties injected');
+  t.equal('escapeHtml' in plain, false, 'no plugin method injected');
+  t.equal(plain.hasEscape('html'), true, 'registered plugin');
+  t.equal(new Filter().hasEscape('html'), false, 'per-instance registry');
+  t.throws(() => plain.registerEscape('html', () => ''), 'duplicate plugin');
+  t.throws(() => plain.registerEscape(' ', HtmlEscape), 'empty ID');
+  t.throws(() => plain.registerEscape('bad', {}), 'invalid handler');
+  const markup = '<b>ok</b>';
+  t.equal(
+    plain.unprocess(plain.process(markup)),
+    '&lt;b&gt;ok&lt;/b&gt;',
+    'HTML before classification exactly once',
+  );
+  t.equal(plain.process(markup).stats.bold, 0, 'escaped tags no longer match');
+  t.equal(plain.process(markup, { escapes: [] }).totalCharacters, 2, 'disable automatic escapes');
+  const options = { escapeOptions: { html: { whitelist: ['b'] } } };
+  t.equal(
+    plain.replace(markup, { bold: 'yes' }, options),
+    '<b>yes</b>',
+    'automatic plugin options',
+  );
+  const batch = plain.processMany(['&', '😀', markup]);
+  t.equal(batch.vectorData[2].start, 7, 'batch uses transformed UTF-16 lengths');
+  t.equal(plain.unprocess(batch), '&amp;😀&lt;b&gt;ok&lt;/b&gt;', 'batch escapes once');
+  t.equal(batch.totalCharacters, 5 + 1 + 21, 'escaped batch counts');
+  t.equal(plain.processMany([markup], options).stats.bold, 1, 'batch plugin options');
+  t.equal(plain.replace(markup, { bold: 'yes' }, { escapes: [] }), '<b>yes</b>', 'replace bypass');
+  const original = plain.process(markup, { escapes: [] });
+  t.equal(
+    plain.unprocess(original, true),
+    '&lt;b&gt;ok&lt;/b&gt;',
+    'raw shorthand enables escapes',
+  );
+  t.equal(plain.unprocess(original, 'rawText', true, options), markup, 'unprocess plugin options');
+  t.equal(plain.unprocess(original, 'rawText', false), markup, 'disabled output escapes');
+  t.equal(plain.unprocess(plain.process('&'), true), '&amp;amp;', 'explicit second encoding');
+  t.equal(plain.unprocess(original), markup, 'output escapes leave input result intact');
+  const html = (text, options) => plain.escape('html', text, options);
+  t.equal(html(''), '', 'empty HTML');
+  t.equal(
+    html(`<a title="x > y">'&amp;😀</a>`),
+    '&lt;a title=&quot;x &gt; y&quot;&gt;&#39;&amp;amp;😀&lt;/a&gt;',
+    'escape all including existing entities',
+  );
+  t.equal(
+    html('<B x=">"><i>x</i></B>', { whitelist: ['b'] }),
+    '<B x=">">&lt;i&gt;x&lt;/i&gt;</B>',
+    'whitelist preserves quoted attributes',
+  );
+  t.equal(html('<i><br/></i>', { blacklist: ['BR'] }), '<i>&lt;br/&gt;</i>', 'selective blacklist');
+  t.equal(html('<x-a/>', { blacklist: ['x-a'], whitelist: ['X-A'] }), '<x-a/>', 'whitelist wins');
+  t.equal(html('<b>&</b>', { blacklist: [] }), '<b>&amp;</b>', 'literal text remains encoded');
+  t.equal(
+    html('<!--<b>--><!DOCTYPE html><b', { whitelist: ['b'] }),
+    '&lt;!--&lt;b&gt;--&gt;&lt;!DOCTYPE html&gt;&lt;b',
+    'comments declarations and incomplete tags',
+  );
+  const calls = [];
+  t.equal(
+    html('😀<b>ok</b><i>', {
+      blacklist: (tag) => tag.name !== 'i',
+      whitelist: ({ closing, start, end, source }) => {
+        calls.push([start, source.slice(start, end)]);
+        return !closing;
+      },
+    }),
+    '😀<b>ok&lt;/b&gt;<i>',
+    'custom policy decisions',
+  );
+  t.deepEqual(
+    calls,
+    [
+      [2, '<b>'],
+      [7, '</b>'],
+    ],
+    'policy offsets and short circuit',
+  );
+  t.equal(html('<b>'), '&lt;b&gt;', 'policies are per call');
+  t.throws(() => html(42), 'invalid HTML source');
+  t.throws(() => html('x', { blacklist: 'b' }), 'invalid blacklist');
+  t.throws(() => html('<b>', { whitelist: () => 1 }), 'invalid predicate result');
+  t.throws(() => html('x', { whitelist: ['<a>'] }), 'invalid tag name');
+  plain.registerEscape('__proto__', (text, options) => options.prefix + text);
+  const ids = plain.escapes;
+  ids.pop();
+  t.deepEqual(plain.escapes, ['html', '__proto__'], 'ordered registry snapshot');
+  t.equal(plain.escape('__proto__', 'hi', { prefix: '!' }), '!hi', 'custom plugin options');
+  t.equal(plain.unregisterEscape('html'), true, 'unregister');
+  t.equal(plain.unregisterEscape('html'), false, 'already removed');
+  t.throws(() => html('x'), 'removed plugin unavailable');
+  plain.registerEscape('bad', () => null);
+  t.throws(() => plain.escape('bad', 'x'), 'invalid plugin result');
+  t.deepEqual(plain.clearEscapes().escapes, [], 'clear registry');
+  t.equal(plain.process('<b>x</b>').totalCharacters, 1, 'clear preserves categories');
+}
+
+function testOrder(Filter, t) {
+  const filter = new Filter()
+    .registerEscape('b', (text) => text + 'B')
+    .registerEscape('a', (text) => text + 'A', 0)
+    .registerEscape('c', (text) => text + 'C')
+    .registerEscape('mid', (text) => text + 'M', 1);
+  t.deepEqual(
+    filter.escapes,
+    ['a', 'mid', 'b', 'c'],
+    'insert before existing plugin and append by default',
+  );
+  t.equal(filter.unprocess(filter.process('x')), 'xAMBC', 'default pipeline');
+  t.equal(
+    filter.unprocess(filter.processMany(['x', 'y'], { escapes: ['b', 'a'] })),
+    'xBAyBA',
+    'batch ordered selection',
+  );
+  const joined = filter.processMany(['x', 'y'], { escapes: [] });
+  t.equal(
+    filter.unprocess(joined, 'text', true),
+    'xyAMBC',
+    'output escapes run once after joining',
+  );
+  t.equal(
+    filter.unprocess(joined, 'rawText', true, { escapes: ['b', 'a'] }),
+    'xyBA',
+    'output escape selection',
+  );
+  t.equal(filter.unprocess(joined, 'text', true, { escapes: [] }), 'xy', 'empty output selection');
+  t.throws(() => filter.unprocess(joined, 'text', 'true'), 'require boolean output flag');
+  t.throws(
+    () => filter.unprocess(joined, 'text', true, { escapes: ['unknown'] }),
+    'unknown output escape',
+  );
+  t.equal(filter.replace('x', {}, { escapes: ['mid'] }), 'xM', 'replace selection');
+  t.equal(filter.escape('c', 'x'), 'xC', 'explicit escape runs only its own plugin');
+  filter.setEscapeOrder(['mid', 'c', 'b', 'a']).registerEscape('d', (text) => text + 'D');
+  filter.register('letters', /MCBAD/);
+  const seen = [];
+  t.equal(
+    filter.replace('😀', {
+      letters: (value, ctx) => {
+        seen.push(ctx.source, ctx.from, ctx.to);
+        return '!';
+      },
+    }),
+    '😀!',
+    'replace after reordering',
+  );
+  t.deepEqual(seen, ['😀MCBAD', 2, 7], 'replace uses transformed offsets');
+  t.equal(filter.process('').stats.letters, 1, 'escapes before classification on empty input');
+  for (const index of [-1, 1.5, 6])
+    t.throws(() => filter.registerEscape('bad', (x) => x, index), 'invalid position');
+  t.throws(() => filter.setEscapeOrder(['a']), 'incomplete order');
+  t.throws(() => filter.setEscapeOrder(['a', 'a', 'b', 'c', 'd']), 'duplicate order');
+  t.throws(() => filter.process('x', { escapes: ['bad'] }), 'unknown selection');
+  t.throws(
+    () => filter.processMany([], { escapes: ['a', 'a'] }),
+    'duplicate selection in empty batch',
+  );
+  t.throws(() => filter.replace('x', {}, { escapes: 'a' }), 'invalid selection');
+  t.deepEqual(
+    filter.escapes,
+    ['mid', 'c', 'b', 'a', 'd'],
+    'failed calls leave default order intact',
+  );
+  const changing = new Filter().registerEscape('once', (text) => {
+    changing.clearEscapes();
+    return text + '!';
+  });
+  t.equal(
+    changing.unprocess(changing.processMany(['x', 'y'])),
+    'x!y!',
+    'pipeline snapshot per batch',
+  );
+  t.equal(changing.unprocess(changing.process('z')), 'z', 'registry changes visible on next call');
+}
+
+function testCore(Filter, t) {
   const filter = new Filter();
   const text = '😀 <B title="x">two\nwords</B> **bold text** 42 42';
   t.deepEqual(filter.process(text).stats, { unfiltered: 1 }, 'starts empty');
