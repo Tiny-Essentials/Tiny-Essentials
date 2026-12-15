@@ -101,3 +101,18 @@ export default function HtmlEscape(source, options = {}) {
   }
   return output + encode(source.slice(cursor));
 }
+
+const decoded = new Map(Object.entries(entities).map(([character, entity]) => [entity, character]));
+
+/**
+ * Decode one encoding pass, leaving trusted tags and their attributes intact.
+ * @param {string} source Encoded text.
+ * @returns {string} Restored literal text.
+ */
+HtmlEscape.inverse = function (source) {
+  if (typeof source !== 'string') throw new TypeError('Expected encoded HTML text.');
+  return source.replace(
+    /<(?:[^<>"']|"[^"]*"|'[^']*')*>|&(?:amp|lt|gt|quot|#39);/g,
+    (token) => decoded.get(token) ?? token,
+  );
+};

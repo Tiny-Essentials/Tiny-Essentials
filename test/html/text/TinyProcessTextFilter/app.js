@@ -178,7 +178,7 @@ function renderCounts(body, result) {
   return colors;
 }
 
-function renderBatch(filter, applyEscapes) {
+function renderBatch(filter, applyEscapes, restoreOptions) {
   const output = document.querySelector('#batchOutput');
   const message = document.querySelector('#batchError');
   try {
@@ -188,10 +188,10 @@ function renderBatch(filter, applyEscapes) {
     document.querySelector('#batchTags').textContent = batch.totalTagCharacters;
     renderCounts(document.querySelector('#batchCounts'), batch);
     document.querySelector('#batchRaw').textContent = JSON.stringify(
-      batch.results.map((item) => filter.unprocess(item, 'rawText', applyEscapes)),
+      batch.results.map((item) => filter.unprocess(item, 'rawText', applyEscapes, restoreOptions)),
     );
     document.querySelector('#batchText').textContent = JSON.stringify(
-      batch.results.map((item) => filter.unprocess(item, 'text', applyEscapes)),
+      batch.results.map((item) => filter.unprocess(item, 'text', applyEscapes, restoreOptions)),
     );
     document.querySelector('#batchJson').textContent = JSON.stringify(batch, null, 2);
     output.hidden = false;
@@ -230,7 +230,7 @@ function renderReplacement(filter, text) {
 }
 
 for (const control of document.querySelectorAll(
-  '#replaceMode, #replaceField, #replaceMap, #htmlPolicies, #escapeOrder, #escapeOutput',
+  '#replaceMode, #replaceField, #replaceMap, #htmlPolicies, #escapeOrder, #escapeOutput, #keepEncoded',
 )) {
   control.addEventListener('input', render);
 }
@@ -249,7 +249,7 @@ function render() {
     htmlOutput.value = '';
     const policy = JSON.parse(document.querySelector('#htmlPolicies').value);
     const plugins = {
-      html: (value) => HtmlEscape(value, policy),
+      html: Object.assign((value) => HtmlEscape(value, policy), { inverse: HtmlEscape.inverse }),
       upper: (value) => value.toUpperCase(),
     };
     htmlOutput.value = plugins.html(text);
@@ -266,16 +266,24 @@ function render() {
       preview.append(mark);
     }
     const applyEscapes = document.querySelector('#escapeOutput').checked;
-    const raw = filter.unprocess(result, 'rawText', applyEscapes);
+    const restoreOptions = document.querySelector('#keepEncoded').checked
+      ? { restore: false }
+      : undefined;
+    const raw = filter.unprocess(result, 'rawText', applyEscapes, restoreOptions);
     document.querySelector('#rawOutput').value = raw;
-    document.querySelector('#textOutput').value = filter.unprocess(result, 'text', applyEscapes);
+    document.querySelector('#textOutput').value = filter.unprocess(
+      result,
+      'text',
+      applyEscapes,
+      restoreOptions,
+    );
     document.querySelector('#roundTrip').textContent =
       raw === text
         ? 'Original text restored exactly.'
         : 'Reconstructed text includes automatic escapes.';
     document.querySelector('#json').textContent = JSON.stringify(result, null, 2);
     renderReplacement(filter, text);
-    renderBatch(filter, applyEscapes);
+    renderBatch(filter, applyEscapes, restoreOptions);
     error.textContent = '';
     results.hidden = false;
   } catch (err) {
@@ -365,7 +373,10 @@ function runChecks() {
     ];
     const parser = new DOMParser();
     for (const [index, input] of domSamples.entries()) {
-      const encoded = encoder.unprocess(encoder.process(input));
+      const result = encoder.process(input);
+      if (encoder.unprocess(result) !== input)
+        throw new Error('HTML round trip mismatch at ' + index);
+      const encoded = encoder.unprocess(result, 'rawText', false, { restore: false });
       const parsed = parser.parseFromString(
         '<!doctype html><body><div>' + encoded + '</div></body>',
         'text/html',

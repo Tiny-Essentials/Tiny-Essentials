@@ -87,6 +87,10 @@ const defaults = Object.freeze({
  * @property {readonly string[]} [escapes] Ordered selection. Omit for all or pass [] for none.
  * @property {Record<string,unknown>} [escapeOptions] Plugin options keyed by ID.
  */
+/** @typedef {(source: string, options?: any) => string} EscapeTransform */
+/** @typedef {EscapeTransform & {inverse?: EscapeTransform}} EscapePlugin */
+/** @typedef {{restore: (text:string)=>string, lengths?: number[]}} EscapeHistory */
+/** @typedef {EscapeOptions & {restore?:boolean}} UnprocessOptions */
 /** @typedef {ProcessingOptions & EscapeOptions} ProcessOptions */
 
 /**
@@ -474,8 +478,11 @@ class TinyProcessTextFilter {
   /** @type {RegisteredRule[]} */
   #filters = [];
 
-  /** @type {Map<string, (source: string, options?: any) => string>} */
+  /** @type {Map<string, EscapePlugin>} */
   #escapes = new Map();
+
+  /** @type {WeakMap<TextFilterResult, EscapeHistory>} */
+  #history = new WeakMap();
 
   /**
    * List installed escape IDs in execution order.
@@ -489,7 +496,7 @@ class TinyProcessTextFilter {
   /**
    * Register a synchronous escape plugin for this instance.
    * @param {string} id Unique plugin ID.
-   * @param {(source: string, options?: any) => string} handler Text transformation.
+   * @param {EscapePlugin} handler Text transformation with an optional inverse function.
    * @param {number} [index] Zero-based insertion position. Defaults to the end.
    * @returns {this} This filter for chaining.
    * @since — v1.30.12
@@ -497,6 +504,12 @@ class TinyProcessTextFilter {
   registerEscape(id, handler, index = this.#escapes.size) {
     if (typeof id !== 'string' || !id.trim() || typeof handler !== 'function')
       throw new TypeError('Expected an escape ID and a function.');
+    if (
+      Object.hasOwn(handler, 'inverse') &&
+      handler.inverse !== undefined &&
+      typeof handler.inverse !== 'function'
+    )
+      throw new TypeError('Expected an inverse function.');
     if (this.#escapes.has(id)) throw new Error('Escape already registered: ' + id);
     if (!Number.isInteger(index) || index < 0 || index > this.#escapes.size)
       throw new RangeError('Invalid escape insertion index.');
@@ -569,7 +582,7 @@ class TinyProcessTextFilter {
 
   /**
    * @param {readonly string[]} ids Ordered plugin IDs.
-   * @returns {Map<string, (source: string, options?: any) => string>} Validated selection.
+   * @returns {Map<string, EscapePlugin>} Validated selection.
    * @since — v1.30.12
    */
   #selectEscapes(ids) {
@@ -586,7 +599,7 @@ class TinyProcessTextFilter {
   /**
    * Snapshot the pipeline once per call, including for an entire batch.
    * @param {ProcessOptions} [options] Processing and escape overrides.
-   * @returns {{rules:ProcessingRules, apply:(text:string)=>string}} Effective input processing.
+   * @returns {{rules:ProcessingRules, apply:(text:string)=>string, restore?:EscapeHistory['restore']}} Effective input processing.
    * @since — v1.30.12
    */
   #prepare(options) {
@@ -600,8 +613,24 @@ class TinyProcessTextFilter {
       handler,
       config: Object.hasOwn(escapeOptions, id) ? escapeOptions[id] : undefined,
     }));
+    const inverses = steps
+      .flatMap(({ handler, config }) => {
+        const inverse = Object.hasOwn(handler, 'inverse') ? handler.inverse : undefined;
+        return inverse ? [{ inverse, config }] : [];
+      })
+      .reverse();
     return {
       rules,
+      restore: inverses.length
+        ? (text) => {
+            for (const { inverse, config } of inverses) {
+              text = inverse(text, config);
+              if (typeof text !== 'string')
+                throw new TypeError('Inverse escapes must return a string.');
+            }
+            return text;
+          }
+        : undefined,
       apply(text) {
         if (typeof text !== 'string') throw new TypeError('Expected a string.');
         for (const { handler, config } of steps) {
@@ -787,7 +816,9 @@ class TinyProcessTextFilter {
    */
   process(text, options) {
     const input = this.#prepare(options);
-    return this.#process(input.apply(text), input.rules);
+    const result = this.#process(input.apply(text), input.rules);
+    if (input.restore) this.#history.set(result, { restore: input.restore });
+    return result;
   }
 
   /**
@@ -992,6 +1023,7 @@ class TinyProcessTextFilter {
     for (const source of texts) {
       const text = input.apply(source);
       const result = this.#process(text, input.rules);
+      if (input.restore) this.#history.set(result, { restore: input.restore });
       results.push(result);
       totalCharacters += result.totalCharacters;
       for (const segment of result.vectorData) {
@@ -1006,7 +1038,7 @@ class TinyProcessTextFilter {
       offset += text.length;
     }
     const separatedTexts = Array.from(groups, ([id, segments]) => ({ id, segments }));
-    return {
+    const batch = {
       totalCharacters,
       totalSegments: vectorData.length,
       totalTagCharacters,
@@ -1016,6 +1048,12 @@ class TinyProcessTextFilter {
       separatedTexts,
       results,
     };
+    if (input.restore)
+      this.#history.set(batch, {
+        restore: input.restore,
+        lengths: results.map((result) => result.vectorData.length),
+      });
+    return batch;
   }
 
   /**
@@ -1105,7 +1143,8 @@ class TinyProcessTextFilter {
    * @param {TextFilterResult} result Output of process().
    * @param {'rawText'|'text'|boolean} [field='rawText'] Field to join, or a boolean shorthand for rawText.
    * @param {boolean} [applyEscapes=false] Run the current escapes once after joining.
-   * @param {EscapeOptions} [options] Ordered selection and plugin settings when enabled.
+   * @param {UnprocessOptions} [options] Restore recorded inverses by default unless applying output escapes.
+   * Set restore to false to keep the classified representation.
    * @returns {string} Reconstructed string.
    * @since — v1.30.11
    */
@@ -1118,8 +1157,29 @@ class TinyProcessTextFilter {
     if (field !== 'rawText' && field !== 'text') {
       throw new RangeError('Expected rawText or text.');
     }
-    const joined = result.vectorData.map((segment) => segment[field]).join('');
-    return applyEscapes ? this.#prepare(options).apply(joined) : joined;
+    if (options !== undefined && !isValidObj(options))
+      throw new TypeError('Expected output options.');
+    const { restore = !applyEscapes, ...output } = { __proto__: null, ...options };
+    if (typeof restore !== 'boolean') throw new TypeError('Expected a boolean restore flag.');
+    const history = restore ? this.#history.get(result) : undefined;
+    const parts = result.vectorData.map((segment) => segment[field]);
+    let joined;
+    if (history?.lengths) {
+      // Restore each input separately, even when an escape produced an empty string.
+      let start = 0;
+      joined = history.lengths
+        .map((length) => {
+          const end = start + length;
+          const value = history.restore(parts.slice(start, end).join(''));
+          start = end;
+          return value;
+        })
+        .join('');
+    } else {
+      joined = parts.join('');
+      if (history) joined = history.restore(joined);
+    }
+    return applyEscapes ? this.#prepare(output).apply(joined) : joined;
   }
 }
 

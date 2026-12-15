@@ -29,7 +29,9 @@ trusted tags, or use an empty selection to skip all escapes for a call.
 const source = '<b>Hi</b>';
 const options = { escapeOptions: { html: { whitelist: ['b'] } } };
 filter.unprocess(filter.process(source, { escapes: [] }), true); // '&lt;b&gt;Hi&lt;/b&gt;'
-filter.unprocess(filter.process(source)); // '&lt;b&gt;Hi&lt;/b&gt;'
+const result = filter.process(source);
+filter.unprocess(result); // '<b>Hi</b>'
+filter.unprocess(result, 'rawText', false, { restore: false }); // '&lt;b&gt;Hi&lt;/b&gt;'
 filter.unprocess(filter.process(source, options)); // '<b>Hi</b>'
 filter.processMany([source, '&'], { escapes: ['html'], ...options });
 filter.replace(source, {}, { escapes: [] }); // '<b>Hi</b>'
@@ -37,6 +39,14 @@ filter.replace(source, {}, { escapes: [] }); // '<b>Hi</b>'
 
 Avoid calling `escape('html', ...)` on text that will pass through automatic HTML
 escaping again. Each pass encodes existing ampersands.
+
+## Restoring literal text
+
+`HtmlEscape.inverse(encoded)` decodes one pass of the five entities emitted by this
+plugin. The instance calls it automatically on reconstruction. Original entities such
+as `&amp;lt;` survive the round trip. Tags preserved by a policy keep their attributes verbatim.
+Restored output may contain live HTML markup. Display it with `textContent` or a text area.
+Keep the encoded representation when inserting encoded text into HTML element content.
 
 ## Choosing a policy
 

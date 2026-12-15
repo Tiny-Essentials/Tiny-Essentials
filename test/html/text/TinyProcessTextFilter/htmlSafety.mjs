@@ -39,12 +39,12 @@ export function checkHtmlSafety(Filter, t, HtmlEscape) {
   );
   t.equal(HtmlEscape(raw, Object.create({ blacklist: [] })), encoded, 'ignore inherited blacklist');
   t.equal(
-    filter.unprocess(filter.process(raw, inherited)),
+    filter.unprocess(filter.process(raw, inherited), 'rawText', false, { restore: false }),
     encoded,
     'ignore inherited process selection',
   );
   t.equal(
-    filter.unprocess(filter.processMany([raw], inherited)),
+    filter.unprocess(filter.processMany([raw], inherited), 'rawText', false, { restore: false }),
     encoded,
     'ignore inherited batch selection',
   );
@@ -113,7 +113,8 @@ export function checkHtmlSafety(Filter, t, HtmlEscape) {
       HtmlEscape(input) !== output ||
       HtmlEscape(input, { whitelist: [] }) !== output ||
       filter.replace(input, {}) !== output ||
-      filter.unprocess(batch.results[i]) !== output ||
+      filter.unprocess(batch.results[i]) !== input ||
+      filter.unprocess(batch.results[i], 'rawText', false, { restore: false }) !== output ||
       batch.vectorData[i].start !== offset
     )
       throw new Error('Literal encoding mismatch at index ' + i);

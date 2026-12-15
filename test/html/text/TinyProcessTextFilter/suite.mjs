@@ -24,7 +24,7 @@ function testHtmlEscape(Filter, t, HtmlEscape) {
   t.throws(() => plain.registerEscape('bad', {}), 'invalid handler');
   const markup = '<b>ok</b>';
   t.equal(
-    plain.unprocess(plain.process(markup)),
+    plain.unprocess(plain.process(markup), 'rawText', false, { restore: false }),
     '&lt;b&gt;ok&lt;/b&gt;',
     'HTML before classification exactly once',
   );
@@ -38,10 +38,59 @@ function testHtmlEscape(Filter, t, HtmlEscape) {
   );
   const batch = plain.processMany(['&', '😀', markup]);
   t.equal(batch.vectorData[2].start, 7, 'batch uses transformed UTF-16 lengths');
-  t.equal(plain.unprocess(batch), '&amp;😀&lt;b&gt;ok&lt;/b&gt;', 'batch escapes once');
+  t.equal(plain.unprocess(batch), '&😀' + markup, 'batch restores once');
   t.equal(batch.totalCharacters, 5 + 1 + 21, 'escaped batch counts');
   t.equal(plain.processMany([markup], options).stats.bold, 1, 'batch plugin options');
   t.equal(plain.replace(markup, { bold: 'yes' }, { escapes: [] }), '<b>yes</b>', 'replace bypass');
+  const literal = '<b title="&amp; > &lt;">&lt; &amp; &#39; & " 😀</b>';
+  const prepared = plain.process(literal, options);
+  t.equal(plain.unprocess(prepared), literal, 'restore original entities and trusted attributes');
+  t.equal(plain.unprocess(prepared, 'text'), '&lt; &amp; &#39; & " 😀', 'restore counted text');
+  t.equal(
+    plain.unprocess(plain.process('&lt;', { escapes: [] })),
+    '&lt;',
+    'never undo a skipped plugin',
+  );
+  t.equal(
+    plain.unprocess(plain.process('&'), true),
+    '&amp;amp;',
+    'explicit forward escape preserved',
+  );
+  t.equal(
+    plain.unprocess(plain.process('&'), 'rawText', true, { restore: true }),
+    '&amp;',
+    'restore before optional forward pass',
+  );
+  t.equal(HtmlEscape.inverse('&amp;lt;'), '&lt;', 'decode exactly one layer');
+  const custom = new Filter();
+  const wrapper = Object.assign((text, o) => o.prefix + text + '!', {
+    inverse: (text, o) => text.slice(o.prefix.length, -1),
+  });
+  custom.registerEscape('wrap', wrapper).registerEscape('html', HtmlEscape);
+  const settings = { escapeOptions: { wrap: { prefix: '<&' } } };
+  const many = custom.processMany(['', literal, '&'], settings);
+  const reversed = custom.process(literal, { ...settings, escapes: ['html', 'wrap'] });
+  custom.clearEscapes();
+  t.equal(custom.unprocess(many), literal + '&', 'undo per batch entry after registry clear');
+  t.equal(custom.unprocess(many.results[1]), literal, 'undo individual batch result');
+  t.equal(custom.unprocess(reversed), literal, 'undo recorded order, including custom options');
+  t.equal(custom.unprocess(reversed), literal, 'restoration repeatable');
+  const changed = plain.process('<hi>');
+  changed.vectorData[0].rawText = '&lt;edited&gt;';
+  t.equal(plain.unprocess(changed), '<edited>', 'inverse honors edited segments');
+  t.throws(
+    () =>
+      custom.registerEscape(
+        'bad',
+        Object.assign((x) => x, { inverse: true }),
+      ),
+    'invalid inverse',
+  );
+  custom.registerEscape(
+    'bad',
+    Object.assign((x) => x, { inverse: () => null }),
+  );
+  t.throws(() => custom.unprocess(custom.process('x')), 'invalid inverse output');
   const original = plain.process(markup, { escapes: [] });
   t.equal(
     plain.unprocess(original, true),

@@ -13,8 +13,8 @@ the next call.
 
 Throughout this guide, **source** means the text after automatic escapes. All counts,
 raw segments, UTF-16 offsets, replacement callbacks and trace events refer to that text.
-By default, `unprocess()` joins segments without running or reversing plugins. Keep the initial input
-separately if you need it later.
+By default, `unprocess()` reverses the recorded escapes that provide an inverse.
+Plugins without an inverse leave their transformations in place.
 
 ```js
 const editor = new TinyProcessTextFilter();
@@ -268,7 +268,7 @@ The emoji occupies two UTF-16 positions and counts as one code point.
 
 ## Reconstructing text
 
-Pass the result of `process()` or `processMany()` to `unprocess()` to restore the classified source, including automatic escapes.
+Pass the result of `process()` or `processMany()` to `unprocess()` to join the segments and undo reversible input escapes.
 Select `'text'` to join the counted content instead. This preserves markup for
 registrations with `includeTags` enabled. Both modes read `vectorData` in order
 and work even after clearing the filters.
@@ -279,9 +279,38 @@ filter.unprocess(parsed); // 'Hello **world**!'
 filter.unprocess(parsed, 'text'); // 'Hello world!'
 ```
 
+### Reversible plugins
+
+Give the registered function an optional `inverse` property. Both functions take the
+text and the same options argument and must return a string synchronously.
+
+```js
+const wrap = Object.assign(
+  text => '[' + text + ']',
+  { inverse: text => text.slice(1, -1) },
+);
+const reversible = new TinyProcessTextFilter().registerEscape('wrap', wrap);
+const result = reversible.process('abc');
+reversible.unprocess(result); // 'abc'
+reversible.unprocess(result, 'rawText', false, { restore: false }); // '[abc]'
+```
+
+The instance remembers inverse handlers in reverse execution order for each result,
+even if the registry changes later. For a batch it restores each entry separately
+before concatenation. Keep plugin options stable until restoration. The private history
+is associated with the result object on the processing instance. Copies, serialized
+results, and results passed to another instance only join their stored segments.
+
+Exact reconstruction requires unchanged `rawText` segments and reversible transformations.
+Editing segments changes the input to the inverse. The `text` field can omit markup.
+The `replace()` method keeps the prepared representation and never automatically decodes
+the replacement output.
+
 ### Optional output escapes
 
 Pass `true` after the field to run the current escape registry once on the joined string.
+This explicitly requests another forward pass and skips restoration by default.
+Use `{ restore: true }` as the fourth argument to restore before that forward pass.
 `unprocess(result, true)` is shorthand for `unprocess(result, 'rawText', true)`.
 The optional fourth argument accepts `escapes` and `escapeOptions` just like `process()`.
 
