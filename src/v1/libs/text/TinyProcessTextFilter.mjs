@@ -592,7 +592,7 @@ class TinyProcessTextFilter {
   #prepare(options) {
     if (options !== undefined && !isValidObj(options))
       throw new TypeError('Expected processing options.');
-    const { escapes, escapeOptions = {}, ...overrides } = options ?? {};
+    const { escapes, escapeOptions = {}, ...overrides } = { __proto__: null, ...options };
     const rules = options === undefined ? this.#rules : resolveRules(overrides, this.#rules);
     if (!isValidObj(escapeOptions)) throw new TypeError('Expected options keyed by escape ID.');
     const selected = escapes === undefined ? this.#escapes : this.#selectEscapes(escapes);
@@ -1029,7 +1029,8 @@ class TinyProcessTextFilter {
    */
   replace(text, replacements, options = {}) {
     if (!isValidObj(options)) throw new TypeError('Expected replacement options.');
-    const { field = 'text', rules = {}, onTrace } = options;
+    const ownOptions = { __proto__: null, ...options };
+    const { field = 'text', rules = {}, onTrace, escapes, escapeOptions } = ownOptions;
     if (field !== 'text' && field !== 'rawText') throw new RangeError('Expected rawText or text.');
     if (onTrace !== undefined && typeof onTrace !== 'function')
       throw new TypeError('Expected an onTrace function.');
@@ -1047,8 +1048,8 @@ class TinyProcessTextFilter {
     if (!isValidObj(rules)) throw new TypeError('Expected processing rules.');
     const input = this.#prepare({
       ...rules,
-      escapes: options.escapes,
-      escapeOptions: options.escapeOptions,
+      escapes,
+      escapeOptions,
     });
     text = input.apply(text);
     const result = this.#process(text, input.rules, field === 'text' ? ranges : undefined, onTrace);

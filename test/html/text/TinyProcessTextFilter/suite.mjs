@@ -1,8 +1,10 @@
+import { checkHtmlSafety } from './htmlSafety.mjs';
 import { cases, checkCase, htmlSamples } from './cases.mjs';
 
 // Use the same public API checks in the Node runner and the browser worker.
 export function testFilter(Filter, t, HtmlEscape) {
   testHtmlEscape(Filter, t, HtmlEscape);
+  checkHtmlSafety(Filter, t, HtmlEscape);
   testOrder(Filter, t);
   testCore(Filter, t);
 }

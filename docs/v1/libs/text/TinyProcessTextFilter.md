@@ -403,3 +403,6 @@ Run `npm run dev` and open the [playground](http://localhost:3145/text/TinyProce
 and both matrices in a worker. Load tests and compiled ESM/Webpack checks are selectable.
 **Cancel** stops the worker without changing the editor. CommonJS and process memory
 measurements are specific to Node.
+
+The Node and worker suites both run the [HTML escape regression checks](./TinyProcessTextFilter/plugins/HtmlEscape.md#defensive-checks).
+Browser quick checks also verify literal text with the DOM parser.

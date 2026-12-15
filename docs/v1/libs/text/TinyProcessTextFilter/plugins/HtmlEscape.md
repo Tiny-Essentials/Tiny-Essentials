@@ -79,3 +79,20 @@ const output = filter.escape('html', '<b>yes</b><br><br id="x">', {
 
 The browser playground includes a JSON policy editor and a read-only output area.
 The shared Node and browser suite tests both arrays and predicates.
+
+## Defensive checks
+
+Supply policies as own properties. Inherited policies and inherited escape selections
+are ignored. When selective escaping is active, the scanner checks attribute boundaries
+and encodes malformed candidates such as missing values, adjacent quoted attributes
+without a separator, end tags with attributes and tags containing a null character.
+This check does not validate the meaning of attributes on trusted tags.
+
+Escaping runs before replacements by default. A later callback can introduce markup.
+For literal display of the final result, assign it to `textContent`. If you need encoded
+HTML text instead, apply `filter.escape('html', finalText)` once after all transformations,
+with automatic input escapes disabled to prevent double encoding.
+
+The shared regression suite checks 4,096 literal combinations, policy isolation and
+malformed tags. The browser quick checks also parse 273 literal samples and verify that
+the resulting element contains the expected text without nested elements.

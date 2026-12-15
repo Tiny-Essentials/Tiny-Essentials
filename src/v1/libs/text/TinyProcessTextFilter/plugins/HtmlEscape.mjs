@@ -41,7 +41,7 @@ function compilePolicy(policy, fallback) {
   if (!Array.isArray(policy)) throw new TypeError('Expected tag names or an HTML predicate.');
   const names = new Set();
   for (const name of policy) {
-    if (typeof name !== 'string' || !/^[a-z][^\s/<>"']*$/i.test(name))
+    if (typeof name !== 'string' || !/^[a-z][^\s/<>"'=\x60\x00-\x1f]*$/i.test(name))
       throw new TypeError('Invalid HTML tag name.');
     names.add(name.toLowerCase());
   }
@@ -58,24 +58,39 @@ function compilePolicy(policy, fallback) {
 export default function HtmlEscape(source, options = {}) {
   if (typeof source !== 'string' || !isJsonObject(options))
     throw new TypeError('Expected text and HTML escape options.');
-  const { blacklist, whitelist } = options;
+  // Only explicit settings may relax the default encoding policy.
+  const blacklist = Object.hasOwn(options, 'blacklist') ? options.blacklist : undefined;
+  const whitelist = Object.hasOwn(options, 'whitelist') ? options.whitelist : undefined;
   if (blacklist === undefined && whitelist === undefined) return encode(source);
   const blocked = compilePolicy(blacklist, true);
   const allowed = compilePolicy(whitelist, false);
   // Skip comments and declarations as a unit. Only complete tags can bypass encoding.
   const tokens =
-    /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?](?:[^<>"']|"[^"]*"|'[^']*')*>|<\/?([a-z][^\s/<>"']*)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+    /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?](?:[^<>"']|"[^"]*"|'[^']*')*>|<\/?([a-z][^\s/<>"'=\x60\x00-\x1f]*)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+  // Only well-delimited attributes may cross the trusted-tag boundary.
+  const attribute =
+    /[\t\n\f\r ]+[^\s"'<>\x60=\/\x00-\x1f]+(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"[^"]*"|'[^']*'|[^\s"'<>\x60=]+))?/y;
+  const boundary = /[\t\n\f\r ]*\/?>$/y;
   let cursor = 0;
   let output = '';
   for (const match of source.matchAll(tokens)) {
     if (!match[1]) continue;
     const start = match.index;
     const raw = match[0];
+    if (raw.includes('\0')) continue;
+    const closing = raw.startsWith('</');
+    let position = (closing ? 2 : 1) + match[1].length;
+    if (!closing) {
+      attribute.lastIndex = position;
+      while (attribute.test(raw)) position = attribute.lastIndex;
+    }
+    boundary.lastIndex = position;
+    if (!boundary.test(raw) || (closing && raw.endsWith('/>'))) continue;
     const end = start + raw.length;
     const tag = Object.freeze({
       name: match[1].toLowerCase(),
       raw,
-      closing: raw.startsWith('</'),
+      closing,
       start,
       end,
       source,

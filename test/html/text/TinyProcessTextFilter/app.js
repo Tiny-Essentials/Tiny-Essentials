@@ -1,3 +1,4 @@
+import { literals } from './htmlSafety.mjs';
 import HtmlEscape from '/src/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.mjs';
 import TinyProcessTextFilter from '/src/v1/libs/text/TinyProcessTextFilter.mjs';
 
@@ -356,17 +357,35 @@ function runChecks() {
   const dom = document.querySelector('#domChecks');
   try {
     const sample = '<b title=">">Hello</b><script>alert(1)</script>&amp;';
-    const encoded = new TinyProcessTextFilter()
-      .registerEscape('html', HtmlEscape)
-      .escape('html', sample);
-    const parsed = new DOMParser().parseFromString(encoded, 'text/html');
-    if (parsed.body.childElementCount || parsed.body.textContent !== sample)
-      throw new Error('HTML escape plugin failed the literal text check.');
+    const encoder = new TinyProcessTextFilter().registerEscape('html', HtmlEscape);
+    const domSamples = [
+      sample,
+      ...literals,
+      ...literals.flatMap((a) => literals.map((b) => a + b)),
+    ];
+    const parser = new DOMParser();
+    for (const [index, input] of domSamples.entries()) {
+      const encoded = encoder.unprocess(encoder.process(input));
+      const parsed = parser.parseFromString(
+        '<!doctype html><body><div>' + encoded + '</div></body>',
+        'text/html',
+      );
+      const container = parsed.body.firstElementChild;
+      if (
+        parsed.body.childNodes.length !== 1 ||
+        container?.childElementCount !== 0 ||
+        container.textContent !== input ||
+        parsed.head.childNodes.length
+      )
+        throw new Error('HTML literal DOM mismatch at index ' + index);
+    }
     checkDom();
     checkPresets();
     dom.textContent =
       htmlSamples.length +
-      ' DOM comparisons, HTML escape plugin and ' +
+      ' DOM comparisons, ' +
+      domSamples.length +
+      ' HTML literal checks and ' +
       presets.length +
       ' example round trips passed';
     dom.className = 'pass';
