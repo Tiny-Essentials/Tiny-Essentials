@@ -67,7 +67,8 @@ Rules:
 ## 3. The three mandatory files
 
 Every playground starts as exactly three files. A fourth (`suite.js`) is added when the
-module has behaviour worth asserting.
+module has behaviour worth asserting. Section 3.4 covers the escape hatch for external
+dependencies.
 
 ### 3.1. `index.html` — structure only
 
@@ -183,6 +184,56 @@ Rules for the stylesheet:
   (regex source, JSON) goes inside `pre { overflow: auto }`.
 - **Class names are semantic**, not visual: `.card`, `.field`, `.hint`, `.verdict`,
   `.meta`. Never `.blue` or `.mt-10`.
+
+---
+
+### 3.4. External imports — use an import map
+
+The dev server only rewrites a fixed list of bare specifiers (`fs`, `fs/promises`, `path`,
+`os`, `crypto` — see `nodePolyfills` in [`test/dev-server.mjs`](../dev-server.mjs)) and the
+pre-bundled globals (`/__buffer.js`, `/__jquery.js`, `/node_modules`). **Any other bare
+specifier fails in the browser** with `Failed to resolve module specifier`.
+
+When the module under test imports a package that the server cannot resolve, do **not** copy
+a vendor file into the folder and do **not** add a bundler. Declare the dependency in an
+**import map** in `index.html`, before the module script:
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "events": "https://esm.sh/events@3.3.0"
+    }
+  }
+</script>
+<script type="module" src="app.js"></script>
+```
+
+Rules for the import map:
+
+- **One `<script type="importmap">` per page**, in `<head>` or before the module script.
+  Browsers ignore any map declared after the first module has loaded.
+- **Pin an exact version** (`events@3.3.0`, never `events` or `events@latest`). The page
+  must keep working when the CDN publishes a new release.
+- **Prefer a CDN that serves ESM** — `https://esm.sh/` for Node built-ins and most
+  packages, `https://cdn.jsdelivr.net/npm/<pkg>@<version>/+esm` as a fallback.
+- **Map only what the page needs.** An import map is not a `package.json`; list the one or
+  two specifiers the module actually imports.
+- **Say why in a comment.** A one-line HTML comment above the map explaining which import
+  forced it saves the next reader a debugging session.
+- **The page now needs a network connection.** Mention it in the pull request and prefer a
+  module that works offline when there is a choice.
+
+```html
+<!-- `src/v1/libs/foo/Bar.mjs` imports the `events` built-in. -->
+<script type="importmap">
+  {
+    "imports": {
+      "events": "https://esm.sh/events@3.3.0"
+    }
+  }
+</script>
+```
 
 ---
 
@@ -330,6 +381,8 @@ Copy this into the pull request.
 - [ ] `app.js` imports from `/src/...` and exposes the namespace on `window`.
 - [ ] Every module call is wrapped in `try`/`catch` and renders the error.
 - [ ] `styles.css` starts from the token block and uses no hard-coded colour.
+- [ ] Every bare specifier the module imports is either handled by the dev server or
+      declared in an `<script type="importmap">` with a pinned version.
 - [ ] `suite.js` exists when the module has documented behaviour, and asserts the
       documented values.
 - [ ] The page works after a hard reload with no console errors.
@@ -348,3 +401,4 @@ Copy this into the pull request.
 | Use `console.log` as the only output        | The result belongs on the page.                                        |
 | Leave a `TODO` or a dead button             | A playground is documentation; a dead control lies.                    |
 | Assert implementation details in `suite.js` | Assert the documented contract, or the suite breaks on every refactor. |
+| Vendor a package by hand                    | Declare it in an `<script type="importmap">` with a pinned version.    |
