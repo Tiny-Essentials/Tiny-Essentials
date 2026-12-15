@@ -169,7 +169,7 @@ stale `dist/` will happily test yesterday's code.
 
 Run `npm run build && npm run test:mjs:emoji`. The suite reads the unmodified
 [Unicode Emoji 17.0 test file](https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt)
-from `test/fixtures/unicode/` offline. See [Unicode License](../Unicode-LICENSE.txt).
+from `test/fixtures/unicode/` offline. See [Unicode License](../src/v1/regexp/_/Unicode-LICENSE.txt).
 The SHA-256 digest, qualification totals and literal lookup are independent of
 the generated expressions. Keep the fixture unchanged when refactoring the parser.
 

@@ -36,4 +36,4 @@ Use `isValidEmoji` to check the whole input.
 
 Both array helpers return an empty array for no matches. Their results are independent of
 the shared expressions' state. The patterns are generated from a fixed data file so the
-runtime's Unicode version does not affect matching. See [Unicode License](../../../Unicode-LICENSE.txt).
+runtime's Unicode version does not affect matching. See [Unicode License](../../../src/v1/regexp/_/Unicode-LICENSE.txt).

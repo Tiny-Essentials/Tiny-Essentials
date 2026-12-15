@@ -731,9 +731,9 @@ export async function fork(targets, { outDir, write = false } = {}) {
 
     await extractor.processQueue();
     const files = extractor.files();
-    const licenses = ['LICENSE'];
+    const licensePaths = [path.join(PATHS.cliRoot, 'LICENSE')];
     if (files.some((file) => file.path === path.join('regexp', '_', 'emoji.mjs'))) {
-      licenses.push('Unicode-LICENSE.txt');
+      licensePaths.push(path.join(PATHS.cliRoot, 'dist/v1/regexp/_/Unicode-LICENSE.txt'));
     }
     if (write === true) {
       for (const file of files) {
@@ -741,10 +741,11 @@ export async function fork(targets, { outDir, write = false } = {}) {
         await mkdir(path.dirname(dest), { recursive: true });
         await writeFile(dest, file.code, 'utf-8');
       }
-      for (const name of licenses) {
-        await copyFile(path.join(PATHS.cliRoot, name), path.join(finalVendorDir, name));
+      for (const source of licensePaths) {
+        await copyFile(source, path.join(finalVendorDir, path.basename(source)));
       }
     }
+    const licenses = licensePaths.map((source) => path.basename(source));
     return { outDir: finalVendorDir, files, licenses, written: write === true };
   });
 }

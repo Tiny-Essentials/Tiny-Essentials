@@ -230,6 +230,8 @@ class BuildManager {
 
       // 5. Asset Management
       this.#managePwaAssets();
+      const unicodeLicense = 'v1/regexp/_/Unicode-LICENSE.txt';
+      cpSync(resolve('src', unicodeLicense), resolve(this.#config.distDir, unicodeLicense));
 
       // 6. Remove the node_modules folders copied from the web templates
       this.#cleanNodeModules();

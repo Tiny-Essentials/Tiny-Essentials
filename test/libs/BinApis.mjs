@@ -403,9 +403,10 @@ export default async function runTests() {
     t.equal(emojiRun.status, 0, 'extracts a single emoji export');
     t.ok(emojiRun.stdout.includes('Unicode-LICENSE.txt'), 'CLI reports Unicode license');
     for (const name of emojiPreview.licenses) {
+      const original = name === 'LICENSE' ? name : 'src/v1/regexp/_/' + name;
       t.equal(
         readFileSync(join(emojiDir, name), 'utf8'),
-        readFileSync(new URL(name, root), 'utf8'),
+        readFileSync(new URL(original, root), 'utf8'),
         'copies ' + name,
       );
     }
