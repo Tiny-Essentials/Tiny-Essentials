@@ -104,7 +104,7 @@ a missing value cannot consume `--dry-run`.
 | `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Accepts a comma-separated list. |
 | `--dry-run`                               | Report without writing anything.                                                 |
 | `--no-color`                              | Disable ANSI colors.                                                             |
-| `--json` | Stream progress and report `dryRun`, `total`, `touched` and `changes`. |
+| `--json`                                  | Stream progress and report `dryRun`, `total`, `touched` and `changes`.           |
 | `--quiet`                                 | Only print errors.                                                               |
 | `--help`, `-h`                            | Show the help message.                                                           |
 | `--version`, `-v`                         | Show the version of the command.                                                 |

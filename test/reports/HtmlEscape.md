@@ -11,13 +11,13 @@ Full encoding met the tested contract for literal HTML element text. The claim o
 applies to the final string after full encoding. Selective policies preserve markup,
 and automatic restoration intentionally returns the original text.
 
-| Operation | Verified behavior | Integration guidance |
-| --- | --- | --- |
-| `HtmlEscape(text)` | Encodes ampersand, angle brackets and both quotes, including existing entities | Use only for ordinary HTML element text |
-| `process` with the plugin | Classifies encoded text | Preserve the encoded representation explicitly if needed |
-| `unprocess(result)` | Reverses recorded reversible plugins on the original instance | Assign the restored value to a normal element's `textContent` |
-| `replace` | Callback output is inserted after input encoding | Treat the final result as plain text |
-| Selective tag policies | Allowed tags retain original attributes | Restrict to trusted markup and trusted configuration |
+| Operation                 | Verified behavior                                                              | Integration guidance                                          |
+| ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `HtmlEscape(text)`        | Encodes ampersand, angle brackets and both quotes, including existing entities | Use only for ordinary HTML element text                       |
+| `process` with the plugin | Classifies encoded text                                                        | Preserve the encoded representation explicitly if needed      |
+| `unprocess(result)`       | Reverses recorded reversible plugins on the original instance                  | Assign the restored value to a normal element's `textContent` |
+| `replace`                 | Callback output is inserted after input encoding                               | Treat the final result as plain text                          |
+| Selective tag policies    | Allowed tags retain original attributes                                        | Restrict to trusted markup and trusted configuration          |
 
 For ordinary DOM text display, use `element.textContent = value` directly. For HTML
 serialization, apply full encoding once after all transformations to the final literal

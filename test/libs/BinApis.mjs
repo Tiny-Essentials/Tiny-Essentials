@@ -134,7 +134,9 @@ export default async function runTests() {
       const listener = (context, update) => {
         if (context === start) updates.push(update);
       };
-      channel.once('start', (context) => { start = context; });
+      channel.once('start', (context) => {
+        start = context;
+      });
       channel.on('progress', listener);
       try {
         const report = run({ ...options, fix: true, onProgress: (item) => callbacks.push(item) });

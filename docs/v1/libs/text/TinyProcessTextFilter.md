@@ -19,7 +19,7 @@ Plugins without an inverse leave their transformations in place.
 ```js
 const editor = new TinyProcessTextFilter();
 editor.registerEscape('brackets', (text) => text.replaceAll('[', '&#91;'));
-editor.registerEscape('upper', text => text.toUpperCase(), 0);
+editor.registerEscape('upper', (text) => text.toUpperCase(), 0);
 editor.escapes; // ['upper', 'brackets']
 editor.setEscapeOrder(['brackets', 'upper']);
 editor.unprocess(editor.process('[hello]')); // '&#91;HELLO]'
@@ -99,24 +99,24 @@ call. Category settings merge by ID. Use `true` to restore a disabled rule or ca
 for that call. Disabled registrations remain in the totals with zero matches unless
 another enabled rule shares their ID. Unmatched text falls through to `unfiltered`.
 
-| Switch | Effect when false |
-| --- | --- |
-| `html` | Skip registered HTML templates |
-| `markdown` | Skip registered Markdown templates |
-| `regexp` | Skip ordinary regular expressions |
-| `htmlComments` | Scan inside comments and CDATA |
-| `htmlRawText` | Scan inside raw element bodies such as scripts |
-| `htmlVoidElements` | Stop automatically treating void names as standalone |
-| `htmlSelfClosing` | Ignore the self-closing slash when pairing elements |
-| `htmlImplicitEnds` | Require explicit closing tags for optional-end elements |
-| `markdownEscapes` | Treat escape characters literally |
-| `markdownExact` | Allow a marker to match within a longer punctuation run |
-| `markdownSkipHtml` | Allow Markdown markers inside HTML syntax |
-| `ignoreCode` | Allow templates inside Markdown code spans and fences |
-| `nested` | Keep the outer match without processing contained matches |
-| `priority` | Break same-start ties by registration order alone |
-| `captures` | Count and return complete matches while retaining markup sizes |
-| `mergeNested` | Keep nested fragments of the same category separate |
+| Switch             | Effect when false                                              |
+| ------------------ | -------------------------------------------------------------- |
+| `html`             | Skip registered HTML templates                                 |
+| `markdown`         | Skip registered Markdown templates                             |
+| `regexp`           | Skip ordinary regular expressions                              |
+| `htmlComments`     | Scan inside comments and CDATA                                 |
+| `htmlRawText`      | Scan inside raw element bodies such as scripts                 |
+| `htmlVoidElements` | Stop automatically treating void names as standalone           |
+| `htmlSelfClosing`  | Ignore the self-closing slash when pairing elements            |
+| `htmlImplicitEnds` | Require explicit closing tags for optional-end elements        |
+| `markdownEscapes`  | Treat escape characters literally                              |
+| `markdownExact`    | Allow a marker to match within a longer punctuation run        |
+| `markdownSkipHtml` | Allow Markdown markers inside HTML syntax                      |
+| `ignoreCode`       | Allow templates inside Markdown code spans and fences          |
+| `nested`           | Keep the outer match without processing contained matches      |
+| `priority`         | Break same-start ties by registration order alone              |
+| `captures`         | Count and return complete matches while retaining markup sizes |
+| `mergeNested`      | Keep nested fragments of the same category separate            |
 
 `categories` maps category IDs to booleans. Disabling a category skips all of its
 registrations. The family switches control matching independently of scanner protections.
@@ -198,20 +198,24 @@ not implement browser error recovery, sanitize HTML or compute rendered text.
 There are no named presets. `markdown('bold')` captures `hello` from `boldhellobold`.
 Use `markdown('**')` for `**hello**` and `markdown('[[', ']]')` for nested pairs.
 
-| Option | Default | Effect |
-| --- | --- | --- |
-| `escape` | Backslash | One escape character, or `false` to disable escaping |
-| `exact` | `true` | Distinguish repeated punctuation markers such as single and double stars |
-| `ignoreCode` | `true` | Skip inline backtick spans and backtick or tilde fences for other markers |
-| `lineStart` | `false` | Require the opening marker at the start of a line |
-| `lineEnd` | `false` | Capture to the next line break or end of input |
-| `suffix` | Omitted | Require a balanced delimiter pair after the closing marker and exclude its contents from the capture |
+| Option       | Default   | Effect                                                                                               |
+| ------------ | --------- | ---------------------------------------------------------------------------------------------------- |
+| `escape`     | Backslash | One escape character, or `false` to disable escaping                                                 |
+| `exact`      | `true`    | Distinguish repeated punctuation markers such as single and double stars                             |
+| `ignoreCode` | `true`    | Skip inline backtick spans and backtick or tilde fences for other markers                            |
+| `lineStart`  | `false`   | Require the opening marker at the start of a line                                                    |
+| `lineEnd`    | `false`   | Capture to the next line break or end of input                                                       |
+| `suffix`     | Omitted   | Require a balanced delimiter pair after the closing marker and exclude its contents from the capture |
 
 ```js
 const custom = new TinyProcessTextFilter();
-custom.register('heading', TinyProcessTextFilter.markdown('## ', undefined, {
-  lineStart: true, lineEnd: true,
-}));
+custom.register(
+  'heading',
+  TinyProcessTextFilter.markdown('## ', undefined, {
+    lineStart: true,
+    lineEnd: true,
+  }),
+);
 custom.register('link', TinyProcessTextFilter.markdown('[', ']', { suffix: ['(', ')'] }));
 const linked = custom.process('## Read [this](docs/v1/example(a))');
 console.log(custom.unprocess(linked, 'text')); // 'Read this'
@@ -285,10 +289,7 @@ Give the registered function an optional `inverse` property. Both functions take
 text and the same options argument and must return a string synchronously.
 
 ```js
-const wrap = Object.assign(
-  text => '[' + text + ']',
-  { inverse: text => text.slice(1, -1) },
-);
+const wrap = Object.assign((text) => '[' + text + ']', { inverse: (text) => text.slice(1, -1) });
 const reversible = new TinyProcessTextFilter().registerEscape('wrap', wrap);
 const result = reversible.process('abc');
 reversible.unprocess(result); // 'abc'
@@ -315,7 +316,7 @@ Use `{ restore: true }` as the fourth argument to restore before that forward pa
 The optional fourth argument accepts `escapes` and `escapeOptions` just like `process()`.
 
 ```js
-const output = new TinyProcessTextFilter().registerEscape('upper', s => s.toUpperCase());
+const output = new TinyProcessTextFilter().registerEscape('upper', (s) => s.toUpperCase());
 const data = output.process('Hello', { escapes: [] });
 output.unprocess(data); // 'Hello'
 output.unprocess(data, true); // 'HELLO'
@@ -335,14 +336,18 @@ and returns a string assembled by `unprocess()`. Replacement strings are literal
 
 ```js
 const events = [];
-const output = filter.replace('<strong title="hi">hi</strong> **ok** #art', {
-  strong: (value) => value.toUpperCase(),
-  tag: 'design',
-}, {
-  onTrace(event) {
-    events.push(event);
+const output = filter.replace(
+  '<strong title="hi">hi</strong> **ok** #art',
+  {
+    strong: (value) => value.toUpperCase(),
+    tag: 'design',
   },
-});
+  {
+    onTrace(event) {
+      events.push(event);
+    },
+  },
+);
 // <strong title="hi">HI</strong> **OK** #design
 const original = events.find((event) => event.type === 'processed').result;
 console.log(original.stats);
@@ -354,11 +359,15 @@ observers run synchronously. Errors propagate to the caller.
 
 ```js
 const edits = [];
-const updated = filter.replace('**hi** #art', (value, { segment, index, from, to, source }) => {
-  if (segment.filterId !== 'strong') return undefined;
-  edits.push({ index, from, to, before: source.slice(from, to) });
-  return value.toUpperCase();
-}, { rules: { categories: { tag: false } } });
+const updated = filter.replace(
+  '**hi** #art',
+  (value, { segment, index, from, to, source }) => {
+    if (segment.filterId !== 'strong') return undefined;
+    edits.push({ index, from, to, before: source.slice(from, to) });
+    return value.toUpperCase();
+  },
+  { rules: { categories: { tag: false } } },
+);
 // **HI** #art
 ```
 
@@ -376,13 +385,13 @@ const updated = filter.replace('**hi** #art', (value, { segment, index, from, to
 
 `onTrace` receives the following events in order. The observer's return value is ignored.
 
-| Type | Data |
-| --- | --- |
-| `start` | Original `source`, effective `rules` and active filter IDs in `active`. |
+| Type               | Data                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start`            | Original `source`, effective `rules` and active filter IDs in `active`.                                                                     |
 | `accept`, `reject` | Each sorted candidate's `filterId`, raw `start` and `end`, capture `from` and `to`. Rejected candidates conflict with an earlier selection. |
-| `processed` | A detached `result` with all counts, groups and segments before editing. |
-| `replace`, `keep` | Callback context plus `before` and `after` for each targeted range. |
-| `done` | Final `output` after reconstruction. |
+| `processed`        | A detached `result` with all counts, groups and segments before editing.                                                                    |
+| `replace`, `keep`  | Callback context plus `before` and `after` for each targeted range.                                                                         |
+| `done`             | Final `output` after reconstruction.                                                                                                        |
 
 ## Processing multiple strings
 
