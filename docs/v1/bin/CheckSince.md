@@ -3,7 +3,7 @@
 > 🏷️ **Since v1.30.3**
 
 `tiny-check-since` reports missing `@since` tags in a Git work tree. It checks for a tag
-on recognized declarations. It does not verify the version in an existing tag. Only
+on recognized declarations and a release line in each Markdown header. It does not verify the version in an existing tag. Only
 `--fix` can write files.
 
 When stderr is a terminal, the CLI shows progress there.
@@ -13,8 +13,8 @@ Use `--quiet` or `--json` to hide the terminal indicator.
 
 ## Markdown documents
 
-Each `.md` or `.markdown` file has one release comment after its opening H1
-(`# Title` or a title underlined with equals signs). Without a title the comment goes
+Each `.md` or `.markdown` file has one release line after its opening H1
+(`# Title` or a title underlined with equals signs). Without a title the line goes
 before the body, after optional YAML or TOML front matter. Code samples remain untouched.
 Use `--kind markdown` to select documents and `--name` to match the title or, for
 untitled files, the filename without its extension. The title serves as the description.
@@ -22,31 +22,48 @@ Documents have no JSDoc, modifiers or parent scope.
 
 The checker follows file renames in Git and uses the earliest release containing
 the file's creation commit. Unreleased files use the same fallback as JavaScript.
-The generated HTML comment contains `@since — vX.Y.Z`. Existing versions are left alone.
+Existing versions are left alone. A guide can first appear in a different release
+from the API it describes.
+
+The standalone CLI and JavaScript API default to `<!-- @since — vX.Y.Z -->`.
+The Tiny Essentials repository uses `> 🏷️ **Since v{version}**` instead.
+Its npm scripts already set the extensions and template.
 
 ```sh
 npm run --silent check-since:docs -- --json
 npm run --silent check-since:fix:docs -- --dry-run --json
 ```
 
-Omit `--dry-run` after reviewing the preview. In JavaScript use `checkSince({ src: 'docs', extensions: ['md', 'markdown'] })`.
-
 ### Custom release lines
 
-Use `--markdown-format` with a single line containing exactly one `{version}`.
-The placeholder expands to the version number without a leading `v`.
-All other characters are literal. JavaScript and TypeScript keep their JSDoc format.
+Pass a single line containing exactly one `{version}` to `--markdown-format`.
+The placeholder expands to the version number without a leading `v`. All other
+characters are literal. JavaScript and TypeScript keep their JSDoc format.
+For example, in a project that uses bold release lines, run the following commands.
 
 ```sh
-npm run check-since:docs -- --markdown-format '**Since v{version}**'
-npm run check-since:fix:docs -- --markdown-format '**Since v{version}**' --dry-run
-npm run remove-since:docs -- --markdown-format '**Since v{version}**' --dry-run
+npx tiny-check-since docs --kind markdown --markdown-format '**Since v{version}**' --json
+npx tiny-check-since docs --kind markdown --markdown-format '**Since v{version}**' --fix --dry-run --json
+npx tiny-remove-since docs --kind markdown --markdown-format '**Since v{version}**' --dry-run --no-color
 ```
 
-In JavaScript pass `markdownFormat: '**Since v{version}**'` to `checkSince`,
-`inspectFile` or `removeSinceFiles`. Omit the option for the default HTML comment.
-Use the same template for checking, fixing and removing. To switch formats, preview
-and remove the old line first. A fix with a different template can add a second line.
+Use the same template throughout. A fix with a different template can add a
+second line. To migrate, preview removal with the old template, verify the
+selected paths, apply the requested removal and preview the fix with the new template.
+
+For this repository, the equivalent JavaScript report uses the following options.
+
+```js
+import { checkSince } from 'tiny-essentials/bin/checkSince';
+
+const report = checkSince({
+  src: 'docs',
+  extensions: ['md', 'markdown'],
+  markdownFormat: '> 🏷️ **Since v{version}**',
+});
+```
+
+Pass the same `markdownFormat` to `inspectFile` when inspecting a single guide.
 
 ## JavaScript API
 
@@ -91,6 +108,11 @@ Use a streaming parser for live updates or call `JSON.parse` after completion.
 Discard partial output on exit 2.
 
 ## Workflow for AI agents
+
+For [Markdown documents](#markdown-documents), first confirm the project's template.
+Use the documentation commands above with the same filters at each step. Check the
+matched paths even when using `--name` because several guides can share a title.
+The examples below target source declarations.
 
 1. Check the working directory, existing edits and intended source folder. The examples
    assume a project with source in `src`. Use a narrower directory when possible.
@@ -148,6 +170,7 @@ missing tags or renamed declarations can affect the result.
 | `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                                                                                                          |
 | `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                                                                                                            |
 | `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown`.                                                                                |
+| `--markdown-format <text>`                | Markdown only. Use one literal line with one `{version}`. Defaults to an HTML comment.                                                                           |
 | `--members`                               | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Fields require explicit opt-in. |
 | `--kind <kind>`                           | Only symbols of this kind. Use a comma-separated list.                                                                                                           |
 | `--not-kind <k>`                          | Exclude this kind. Accepts a comma-separated list.                                                                                                               |

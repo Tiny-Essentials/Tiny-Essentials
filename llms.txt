@@ -47,6 +47,13 @@ the root of the Tiny Essentials repository (see [`package.json`](./package.json)
   `build/exports.json` tree and generates aliases. Preview with
   `npm run --silent sync-exports -- --stdout`, then run `npm run check:sync-exports`
   separately. Only run `npm run sync-exports` for requested updates. Review the diff and recheck.
+- For Markdown guides, follow [release provenance](./AGENTS.md#51-never-edit-since-manually).
+  Run `npm run --silent check-since:docs -- --json`. Preview requested fixes with
+  `npm run --silent check-since:fix:docs -- --dry-run --json` and requested removals with
+  `npm run --silent remove-since:docs -- --dry-run --no-color`. All three scripts supply
+  `> 🏷️ **Since v{version}**`. Keep the template and filters consistent. Standalone
+  commands default to HTML comments. The document's first release can differ from the API's.
+  `npm test` checks source provenance only.
 - [`tiny-check-since`](./docs/v1/bin/CheckSince.md#workflow-for-ai-agents).
   Report with `npm run --silent check-since -- --json`. Preview requested fixes with
   `npm run --silent check-since:fix -- --dry-run --json`. Verify versions and skipped entries.

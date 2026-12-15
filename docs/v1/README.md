@@ -297,8 +297,8 @@ All nine commands have [Node.js APIs](./Exports.md#command-apis) with ESM import
 
 - 🧾 **[Check Exports](./bin/CheckExports.md)** — `tiny-check-exports` fails the build when a path in `package.json#exports` does not exist on disk.
 - 🔄 **[Sync Exports](./bin/SyncExports.md)** — `tiny-sync-exports` expands `build/exports.json` into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution needs.
-- 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` fails the build when a public symbol is missing its `@since` tag, and backfills it from the git history with `--fix`.
-- 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` removes standalone `@since` lines from JSDoc. [Preview before writing](./bin/RemoveSince.md#workflow-for-ai-agents).
+- 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` checks JSDoc tags and Markdown release lines. Use `--fix` to recover versions from Git.
+- 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` removes JSDoc release tags and matching Markdown release lines. [Preview before writing](./bin/RemoveSince.md#workflow-for-ai-agents).
 - 🔎 **[Browse](./bin/Browse.md)** — Search the generated API index with `tiny-browse`.
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares included files in two folders. See the [AI workflow](./bin/VerifyHash.md#workflow-for-ai-agents).
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).

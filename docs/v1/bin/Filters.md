@@ -445,8 +445,15 @@ Start from the narrowest row, not from the total.
 | `tiny-remove-since` | ✅                |  always on  | Only the selected `@since` tags are removed.        |
 | `tiny-trace-usage`  | ✅                |     n/a     | Filters the declarations the trace reached.         |
 
-Only the core flags (`--kind`, `--not-kind`, `--name`, `--in`, `--modifier`) are shared by the
-four commands. Everything else is `tiny-jsdoc`-only and is silently ignored by the others:
+For both since commands, `--kind markdown` selects one entry per document.
+`--name` matches the opening title or the filename without its extension when
+untitled. The title supplies the description. Documents have no parent, modifiers
+or JSDoc. A recognized release line supplies the `since` tag for removal filters.
+Use the same [Markdown template](./CheckSince.md#custom-release-lines) for both commands.
+
+All four commands share `--kind`, `--not-kind`, `--name`, `--in` and `--modifier`.
+The two release commands also support description and tag filters such as
+`--has-description` and `--has-tag`. The following flags are specific to `tiny-jsdoc`.
 
 - the kind intersection and location flags: `--all-kinds`, `--file`, `--line` and the depth
   family (`--depth`, `--min-depth`, `--max-depth`, `--top-level`, `--nested`);

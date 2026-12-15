@@ -15,21 +15,22 @@ Adding one is a design decision, not a refactor — see [Boundaries](#boundaries
 
 ## Essential commands
 
-| Task                   | Command                                   |
-| :--------------------- | :---------------------------------------- |
-| Build (required first) | `npm run build`                           |
-| Test (everything)      | `npm test`                                |
-| Test (ESM suite only)  | `npm run test:mjs`                        |
-| Test (CJS smoke)       | `npm run test:cjs`                        |
-| Test (event types)     | `npm run test:types:events`               |
-| Test (published types) | `npm run test:types`                      |
-| Test (Babel smoke)     | `npm run test:js`                         |
-| Test a single suite    | `npm run test:mjs -- <command>`           |
-| List the commands      | `grep -o 'test:mjs:[a-z:]*' package.json` |
-| Check `exports` map    | `npm run check-exports`                   |
-| Sync `exports` map     | `npm run sync-exports`                    |
-| Check `@since` tags    | `npm run check-since`                     |
-| Browser playground     | `npm run dev`                             |
+| Task                                    | Command                                       |
+| :-------------------------------------- | :-------------------------------------------- |
+| Build (required first)                  | `npm run build`                               |
+| Test (everything)                       | `npm test`                                    |
+| Test (ESM suite only)                   | `npm run test:mjs`                            |
+| Test (CJS smoke)                        | `npm run test:cjs`                            |
+| Test (event types)                      | `npm run test:types:events`                   |
+| Test (published types)                  | `npm run test:types`                          |
+| Test (Babel smoke)                      | `npm run test:js`                             |
+| Test a single suite                     | `npm run test:mjs -- <command>`               |
+| List the commands                       | `grep -o 'test:mjs:[a-z:]*' package.json`     |
+| Check `exports` map                     | `npm run check-exports`                       |
+| Sync `exports` map                      | `npm run sync-exports`                        |
+| Check source release tags               | `npm run check-since`                         |
+| Check Markdown release lines separately | `npm run --silent check-since:docs -- --json` |
+| Browser playground                      | `npm run dev`                                 |
 
 `npm test` is `test:mjs && test:cjs && test:js && test:types && check-exports && check-since`.
 It needs a `dist/` from `npm run build`; the suite imports from `dist/`, never

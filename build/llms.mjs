@@ -234,12 +234,16 @@ const CLI_METADATA = {
   },
   'tiny-check-since': {
     summary:
-      'Fail the build when a public symbol or Markdown document is missing its `@since` tag.',
-    usage: 'npx tiny-check-since [dir] [--members] [--fix] [--dry-run] [--json]',
+      'Check JSDoc tags and Markdown release lines. Use `--markdown-format` for custom templates.',
+    usage:
+      'npx tiny-check-since [dir] [--markdown-format <text>] [--members] [--fix] [--dry-run] [--json]',
     description:
       'Choose a source directory in a Git work tree. Include `--members` for methods. ' +
       'Parse JSON stdout on exit 0 or 1 and inspect stderr on exit 2. Verify `missing` against the source. ' +
-      'For requested fixes, preview with `--fix --dry-run --json` and check versions, `skipped` and `unresolved`.',
+      'For requested fixes, preview with `--fix --dry-run --json` and check versions, `skipped` and `unresolved`.' +
+      ' For Markdown, the checker follows renames to find the first release of each document. ' +
+      'It defaults to an HTML comment. Use one line with exactly one `{version}` (the number without v). ' +
+      'Keep `--markdown-format` (`markdownFormat` in JavaScript) consistent to avoid duplicate lines.',
     audience:
       'For a review, stop before writing. Apply the verified command once without `--dry-run`, ' +
       'inspect the diff and rerun the report. An empty selection can pass. Existing versions are not validated.',
@@ -250,17 +254,24 @@ const CLI_METADATA = {
         comment: 'Preview changes',
         command: 'npx tiny-check-since src --members --fix --dry-run --json',
       },
+      {
+        comment: 'Preview a fix for Markdown guides using a visible release line',
+        command:
+          "npx tiny-check-since docs --kind markdown --markdown-format '**Since v{version}**' --fix --dry-run --json",
+      },
     ],
   },
   'tiny-remove-since': {
     summary:
-      'Remove standalone `@since` lines from JSDoc and release comments from Markdown headers. Preview with `--dry-run` before writing.',
-    usage: 'npx tiny-remove-since [dir] [--dry-run] [--quiet]',
+      'Remove standalone `@since` lines from JSDoc and matching Markdown release lines (`--markdown-format`). Preview with `--dry-run` before writing.',
+    usage: 'npx tiny-remove-since [dir] [--markdown-format <text>] [--dry-run] [--quiet]',
     description:
       'Writes by default. Start with an explicit directory and `--dry-run --no-color`. ' +
       'Check file paths and counts against the source. Exit 0 includes zero matches. ' +
       'On exit 2, inspect stderr and check for partial edits. There is no JSON mode. ' +
-      'Unknown options such as `--file` can be ignored.',
+      'Unknown options such as `--file` can be ignored.' +
+      ' Markdown defaults to an HTML comment. Match the original template with `--markdown-format` ' +
+      '(`markdownFormat` in JavaScript). Use one line with exactly one `{version}` (the number without v).',
     audience:
       'Stop after preview for reviews. Only for requested removals, repeat the verified command ' +
       'without `--dry-run`, inspect the diff and preview again. A later checker run may not restore every tag.',
@@ -269,6 +280,11 @@ const CLI_METADATA = {
       {
         comment: 'Preview removal from Widget methods',
         command: 'npx tiny-remove-since src --in Widget --kind method --dry-run --no-color',
+      },
+      {
+        comment: 'Preview removal from Markdown guides using a visible release line',
+        command:
+          "npx tiny-remove-since docs --kind markdown --markdown-format '**Since v{version}**' --dry-run --no-color",
       },
     ],
   },

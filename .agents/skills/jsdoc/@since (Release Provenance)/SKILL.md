@@ -1,6 +1,6 @@
 ---
 name: '@since (Release Provenance)'
-description: Mandatory rule for the `@since` JSDoc tag. The tag is NEVER written by hand - it is applied only by `npm run check-since:fix` and verified by `npm run check-since`. Use this skill whenever you create or change a symbol under src/, or notice one that is missing the tag.
+description: Mandatory rule for the `@since` JSDoc tag. The tag is NEVER written by hand - it is applied only by `npm run check-since:fix` and verified by `npm run check-since`. Use for source symbols and Markdown release lines under docs/.
 ---
 
 # Skill: `@since` — Release Provenance
@@ -125,41 +125,38 @@ This repository ships the whole procedure as a `bin`, so you never have to run t
 commands by hand. It works in **any** git repository, not only here:
 
 ```bash
-npx tiny-check-since                     # report the symbols missing @since
-npx tiny-check-since --fix               # backfill from git history
-npx tiny-check-since --fix --dry-run     # show what --fix would change
-npx tiny-check-since --json              # machine readable report
-npx tiny-check-since ./packages/api      # scan another folder
-npx tiny-check-since --cwd ../other-repo # same thing, explicit
+npx tiny-check-since src --members --json
+npx tiny-check-since src --members --fix --dry-run --json
 ```
 
-It always runs against the **current working directory**, so `cd` into the project
-first (or pass `--cwd`). The exit code is `0` when everything is tagged, `1` when
-something is missing and `2` when the command could not run.
+Omitting the directory scans the working directory, including Markdown.
+For a report, parse JSON on exit 0 or 1. On exit 2, inspect stderr.
+Check paths and versions before applying a requested fix without `--dry-run`.
 
-| Option                                    | Meaning                                                          |
-| :---------------------------------------- | :--------------------------------------------------------------- |
-| `--cwd <dir>`                             | Folder to scan. Default: `process.cwd()`.                        |
-| `--src <dir>`                             | Source folder inside `--cwd`. Default: the whole `--cwd` folder. |
-| `--ext <list>`                            | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.      |
-| `--members`                               | Also check the functions declared inside classes.                |
-| `--kind <k>`                              | Only symbols of this kind. Repeatable, comma separated.          |
-| `--not-kind <k>`                          | Exclude this kind. Repeatable.                                   |
-| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.          |
-| `--in <name>`                             | Only symbols nested in this scope.                               |
-| `--modifier <m>`                          | The symbol must carry this modifier.                             |
-| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                 |
-| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.            |
-| `--tag-has-description <tag>`             | The tag must exist and have a description.                       |
-| `--tag-no-description <tag>`              | The tag must exist and have no description.                      |
-| `--description-length <r>`                | Range over the description length (`10`, `10..20`, `>=10`).      |
-| `--tag-description-length <tag=range>`    | Range over a tag description length.                             |
-| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                      |
-| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag.                 |
-| `--fix`                                   | Insert the missing tags using the git history.                   |
-| `--dry-run`                               | With `--fix`, report without writing.                            |
-| `--json`                                  | Print the report as JSON.                                        |
-| `--quiet`                                 | Only print errors.                                               |
+| Option                                    | Meaning                                                                   |
+| :---------------------------------------- | :------------------------------------------------------------------------ |
+| `--cwd <dir>`                             | Folder to scan. Default: `process.cwd()`.                                 |
+| `--src <dir>`                             | Source folder inside `--cwd`. Default: the whole `--cwd` folder.          |
+| `--ext <list>`                            | Extensions to scan. Default: `.mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown`. |
+| `--markdown-format <text>`                | One line containing exactly one `{version}`. Defaults to an HTML comment. |
+| `--members`                               | Also check the functions declared inside classes.                         |
+| `--kind <k>`                              | Only symbols of this kind. Use a comma-separated list.                    |
+| `--not-kind <k>`                          | Exclude a comma-separated list of kinds.                                  |
+| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.                   |
+| `--in <name>`                             | Only symbols nested in this scope.                                        |
+| `--modifier <m>`                          | The symbol must carry this modifier.                                      |
+| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                          |
+| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.                     |
+| `--tag-has-description <tag>`             | The tag must exist and have a description.                                |
+| `--tag-no-description <tag>`              | The tag must exist and have no description.                               |
+| `--description-length <r>`                | Range over the description length (`10`, `10..20`, `>=10`).               |
+| `--tag-description-length <tag=range>`    | Range over a tag description length.                                      |
+| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                               |
+| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag.                          |
+| `--fix`                                   | Insert the missing tags using the git history.                            |
+| `--dry-run`                               | With `--fix`, report without writing.                                     |
+| `--json`                                  | Print the report as JSON.                                                 |
+| `--quiet`                                 | Only print errors.                                                        |
 
 #### Filtering the symbols
 
@@ -169,7 +166,7 @@ or one name:
 
 ```bash
 npx tiny-check-since src --kind class       # only classes
-npx tiny-check-since src --in TinyRouter    # only the members of a class
+npx tiny-check-since src --members --in TinyRouter    # only the members of a class
 npx tiny-check-since src --name '/^_/'      # only the private helpers
 npx tiny-check-since src --not-kind const   # everything but constants
 ```
@@ -274,8 +271,8 @@ The version of a member follows two rules, in this order:
    class version.
 
 ```bash
-npx tiny-check-since --members            # report
-npx tiny-check-since --members --fix      # backfill
+npx tiny-check-since src --members            # report
+npx tiny-check-since src --members --fix --dry-run # preview
 ```
 
 ```javascript
@@ -302,27 +299,39 @@ class Thing {
 Inside this repository the same command is available as `npm run check-since` and
 `npm run check-since:fix`, and it runs as part of `npm test`.
 
-### 3.4.2. Removing every tag again
+### 3.4.2. Removing release markers
 
-`tiny-remove-since` is the inverse of `--fix`. It strips every `@since` from the
-tree so the whole pipeline can be tested from scratch:
+`tiny-remove-since` writes by default. Only remove markers on explicit request.
+Preview with the intended [filters](../../../../docs/v1/bin/Filters.md).
+Methods are included automatically. The removal command has no JSON mode.
 
 ```bash
-npx tiny-remove-since                  # remove every tag under the current folder
-npx tiny-remove-since --dry-run        # show what would change
-npx tiny-remove-since src              # scan another folder
-npx tiny-remove-since src --kind method  # only the tags of the methods
+npm run --silent remove-since -- --kind method --in Widget --dry-run --no-color
 ```
 
-It accepts the same `--kind`, `--not-kind`, `--name`, `--in` and `--modifier`
-filters as `tiny-check-since`, so a round trip can be scoped to one kind of symbol. The
-reference for all of them is [`docs/v1/bin/Filters.md`](../../../../docs/v1/bin/Filters.md).
+Check paths and counts before dropping `--dry-run`. Inspect the diff and repeat
+the preview. Removing the last tag can delete an empty JSDoc block. A later
+fix may skip a declaration without a block.
 
-Unlike `tiny-check-since`, `tiny-remove-since` has **no `--members` flag**: it always walks
-the class body, so `--kind method` reaches a method out of the box.
+### 3.4.3. Markdown guides
 
-A block that only had the tag is removed as a whole, so a `remove` followed by
-`--fix` gives back the same file. Inside this repository use `npm run remove-since`.
+Use the separate documentation scripts for `.md` and `.markdown`. Never write
+release lines by hand. Each guide has one line after its opening title or before
+the body when untitled. Git history follows the file across renames. Its first
+release can differ from the release of the documented symbol.
+
+```bash
+npm run --silent check-since:docs -- --json
+npm run --silent check-since:fix:docs -- --dry-run --json
+npm run --silent remove-since:docs -- --dry-run --no-color
+```
+
+These scripts supply `> 🏷️ **Since v{version}**`. The standalone CLI uses
+HTML comments by default. Keep `--markdown-format` (`markdownFormat` in JavaScript)
+consistent across checking, fixing and removal to avoid duplicate lines.
+Use `--kind markdown` in mixed trees. Match titles or untitled file stems with
+`--name`. Follow the [checker](../../../../docs/v1/bin/CheckSince.md#workflow-for-ai-agents)
+and [removal](../../../../docs/v1/bin/RemoveSince.md#workflow-for-ai-agents) workflows.
 
 ### 3.5. One-shot helper
 

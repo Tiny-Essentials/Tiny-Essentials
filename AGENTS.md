@@ -303,31 +303,32 @@ not regenerated from `build/exports.json` with `npm run sync-exports`.
 
 ### 5.1. Never edit `@since` manually
 
-> **Forbidden.** While generating a response you must **not** add, edit or remove a `@since`
-> tag — not in a new file, not in an existing one, not as a "while I am here" cleanup. The tag
-> is owned exclusively by the two commands below.
+Never add, change or remove release markers by hand. This covers JSDoc tags and
+the release line after a Markdown title. Use the scripts for the intended tree.
 
-| Task                                        | Command                   |
-| :------------------------------------------ | :------------------------ |
-| Check whether any `@since` is missing       | `npm run check-since`     |
-| Write the missing `@since` from git history | `npm run check-since:fix` |
+| Operation       | JavaScript and TypeScript in `src/`                     | Markdown in `docs/`                                          |
+| --------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
+| Report          | `npm run --silent check-since -- --json`                | `npm run --silent check-since:docs -- --json`                |
+| Preview a fix   | `npm run --silent check-since:fix -- --dry-run --json`  | `npm run --silent check-since:fix:docs -- --dry-run --json`  |
+| Preview removal | `npm run --silent remove-since -- --dry-run --no-color` | `npm run --silent remove-since:docs -- --dry-run --no-color` |
 
-```bash
-npm run check-since       # report only, never writes
-npm run check-since:fix   # applies the tags resolved from the git history
-```
+For a review, stop at the report or preview. For a requested fix, check the paths,
+versions, `skipped` and `unresolved`. Remove only on explicit request after checking
+paths and counts. Apply the reviewed command once without `--dry-run`, inspect the
+diff and repeat the report or removal preview with the same filters.
 
-Why the rule exists:
-
-- The value is **not** the current version. It is the first release that shipped the symbol,
-  recovered with `git log -S` + `git tag --contains` (see the skill below). A hand-written tag
-  is almost always wrong and silently corrupts the published provenance.
-- `check-since:fix` is idempotent and resolves the whole tree; a manual edit only creates a
-  diff that the next run has to undo.
-
-So when you add or change a symbol, **stop after the code and the JSDoc description**. Do not
-write the tag yourself: run `npm run check-since` to confirm nothing is missing and let
-`npm run check-since:fix` write it.
+- Source checks include members. Add the JSDoc description and let the checker
+  recover the symbol's first release from Git. Existing versions are left alone.
+- Each guide has one release line. The checker follows file renames and uses the
+  first release containing the document's creation commit. A guide and its API
+  can have different versions. Unreleased guides normally use the package version.
+- The three `:docs` scripts already select `.md` and `.markdown` and pass
+  `--markdown-format "> 🏷️ **Since v{version}**"`. Keep this template consistent.
+  The standalone commands default to HTML comments. Running a fix with a different
+  template can add a second line. Use `--name` for the title or the filename stem
+  of an untitled guide. Verify paths because titles can repeat.
+- Run the Markdown report separately when working on guides. Neither `npm test`
+  nor `npm run prettier` runs the documentation scripts.
 
 Full procedure: [`.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`](<./.agents/skills/jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
 
@@ -346,7 +347,8 @@ npm run dev             # browser playground on test/html
 npm run check-exports   # validate export targets on disk
 npm run check-since     # every public symbol has @since
 npm run check-since:fix # backfill @since from git history
-npm run remove-since    # strip every @since (inverse of the two above)
+npm run --silent remove-since -- --dry-run --no-color # preview source removal
+npm run --silent check-since:docs -- --json # separate Markdown check
 npm run verify:hash -- <referenceDir> # diff a reference build against dist/
 npm run jsdoc -- --help # the JSDoc manager (see section 8)
 ```
