@@ -82,7 +82,7 @@ const READY_EVENT_TYPE = 'ww:EngineReady';
  */
 
 /**
- * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyWebWorkerEngineEvents, typeof TinyPluginCore>}
+ * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyWebWorkerEngineEvents, typeof TinyPluginCore<TinyWebWorkerEngineEvents>>}
  */
 const TypedPluginCore = TinyPluginCore;
 

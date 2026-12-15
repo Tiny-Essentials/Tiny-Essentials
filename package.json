@@ -19,7 +19,8 @@
   "scripts": {
     "dev": "node test/dev-server.mjs",
     "test": "npm run test:mjs && npm run test:cjs && npm run test:js && npm run test:types && npm run check-exports && npm run check-since",
-    "test:types": "tsc --ignoreConfig --noEmit --strict --module NodeNext --types node test/fixtures/consumer.mts",
+    "test:types": "tsc --ignoreConfig --noEmit --strict --module NodeNext --types node test/fixtures/consumer.mts && npm run test:types:events",
+    "test:types:events": "tsc -p test/types && tsc -p test/types/worker",
     "test:js": "node -r @babel/register test/index.js",
     "test:cjs": "node test/index.cjs",
     "test:resolver": "node --import ./test/registerWebTemplatesResolver.mjs",

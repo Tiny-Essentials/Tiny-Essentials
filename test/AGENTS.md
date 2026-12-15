@@ -21,6 +21,7 @@ Adding one is a design decision, not a refactor — see [Boundaries](#boundaries
 | Test (everything)      | `npm test`                                |
 | Test (ESM suite only)  | `npm run test:mjs`                        |
 | Test (CJS smoke)       | `npm run test:cjs`                        |
+| Test (event types)     | `npm run test:types:events`               |
 | Test (published types) | `npm run test:types`                      |
 | Test (Babel smoke)     | `npm run test:js`                         |
 | Test a single suite    | `npm run test:mjs -- <command>`           |
@@ -34,8 +35,8 @@ Adding one is a design decision, not a refactor — see [Boundaries](#boundaries
 It needs a `dist/` from `npm run build`; the suite imports from `dist/`, never
 from `src/`.
 
-`npm run test:types` checks the compiled root and event signatures using
-`test/fixtures/consumer.mts` with strict NodeNext resolution and library checking enabled.
+`npm run test:types` checks [the package root](./fixtures/consumer.mts) and runs
+the [consumer type tests](#consumer-type-tests) against the compiled declarations.
 
 ### Running one suite
 
@@ -109,10 +110,33 @@ not equivalent and will fail on those four suites.
 2. Register it in the `suites` object of [`test/index.mjs`](./index.mjs).
 3. Add a `test:mjs:<name>` script to `package.json` (one line, copy a neighbour
    and keep the `--import ./test/registerWebTemplatesResolver.mjs` flag).
-4. Run `npm run test:mjs -- <name>`.
+4. Add [consumer type tests](#consumer-type-tests) for the public contract.
+5. Run `npm run build`, `npm run test:types` and `npm run test:mjs -- <name>`.
 
 Step 3 is not optional: `npm test` runs the whole file, but the per-suite
 scripts are how a contributor runs one thing without waiting for 62 suites.
+
+## Consumer type tests
+
+When adding or expanding a suite for a public API, test its types as well as its
+runtime behavior. For a types-only module, a compile-only fixture is the suite.
+
+1. Add a `.mts` fixture in [types](./types/) for Node and browser declarations or
+   [types/worker](./types/worker/) for worker globals. The projects discover files
+   directly in those directories. Keep DOM and WebWorker libraries separate.
+2. Import compiled entry points from `dist/`. Exercise the real consumer surface
+   without executing the fixture. Use `declare const` for environment-dependent objects.
+3. Check valid inputs, inferred return types, generics and callback payloads. Put
+   `// @ts-expect-error` with a reason immediately above each invalid call. Include
+   a wrong operation on an inferred value so a regression to `any` fails the test.
+   Keep strict mode and declaration checking enabled.
+4. For event emitters, extend [EventEmitter.mts](./types/EventEmitter.mts) or its
+   [worker counterpart](./types/worker/EventEmitter.mts). Check every named event
+   against the listener keys and test inherited, custom and invalid payloads on
+   real class types. Test dynamic routes separately. For autocomplete changes,
+   also inspect editor or language service suggestions on source and built types.
+5. Run `npm run build && npm run test:types`, then `npm test`. New projects must
+   be wired into `test:types`. Compile-only fixtures do not use the runtime runner.
 
 ## Rules
 

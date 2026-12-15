@@ -76,13 +76,14 @@ import { EventEmitter } from 'events';
  * @typedef {import('../../jsdoc/EventEmitter.mjs').ICustomEventEmitter<TinyMapCacheEvents<T>>} TinyMapCacheEmitter
  */
 
-/** @type {new () => TinyMapCacheEmitter<any>} */
+/** @type {new <T>() => TinyMapCacheEmitter<T>} */
 const TypedEventEmitter = /** @type {any} */ (EventEmitter);
 
 /**
  * In-memory cache manager to prevent duplicate requests.
  *
  * @template {any} T
+ * @extends {TypedEventEmitter<T>}
  * @since — v1.29.0
  */
 class TinyMapCache extends TypedEventEmitter {

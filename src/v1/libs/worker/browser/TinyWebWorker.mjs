@@ -35,7 +35,7 @@ const checkDestroy = createCheckDestroyed('TinyWebWorker');
  */
 
 /**
- * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyWebWorkerEvents, typeof TinyPluginCore>}
+ * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyWebWorkerEvents, typeof TinyPluginCore<TinyWebWorkerEvents>>}
  */
 const TypedPluginCore = TinyPluginCore;
 

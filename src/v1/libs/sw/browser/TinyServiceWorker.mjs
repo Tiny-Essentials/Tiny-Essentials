@@ -114,7 +114,7 @@ const postMessage = (message, transfer) => {
  */
 
 /**
- * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyServiceWorkerEvents, typeof TinyPluginCore>}
+ * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyServiceWorkerEvents, typeof TinyPluginCore<TinyServiceWorkerEvents>>}
  */
 const TypedPluginCore = TinyPluginCore;
 
@@ -578,7 +578,7 @@ class TinyServiceWorker extends TypedPluginCore {
 
       /**
        * Handler for when a registration error occurs during the wait.
-       * @param {Error} error - The error thrown during registration.
+       * @param {unknown} error - The failure supplied by the registration listener.
        */
       const onRegistrationFailed = (error) => {
         cleanup();

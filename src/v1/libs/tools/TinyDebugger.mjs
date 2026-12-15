@@ -54,9 +54,9 @@ import { browserIs } from '../../basics/browserDetector.mjs';
 /**
  * Event map for {@link TinyDebugger}.
  *
- * `TinyDebugger` is a base class that is widely extended, so the event map is kept
- * open (`Record<string, ...>`) to allow subclasses to emit their own events while
- * still providing autocomplete for the well-known debug events.
+ * The `string & {}` key lets subclasses emit custom events while preserving
+ * literal keys in `keyof TinyDebuggerEvents` for editor completion. A plain
+ * string index would hide the built-in names from on() and emit().
  *
  * @typedef {{
  *   setLogSubId: (value: string) => void,
@@ -70,14 +70,25 @@ import { browserIs } from '../../basics/browserDetector.mjs';
  *   ['debug:dir']: (item?: any, options?: any) => void,
  *   ['debug:table']: (tabularData?: any, properties?: string[]) => void,
  *   ['debug:log']: (prefix: string, message: string, ...args: any[]) => void,
- * } & Record<string, (...args: any[]) => void>} TinyDebuggerEvents
+ * }} DebuggerBuiltins
+ * @typedef {DebuggerBuiltins & Record<string & {}, (...args: any[]) => void>} TinyDebuggerEvents
  */
 
-/** @type {new () => import('../../jsdoc/EventEmitter.mjs').ICustomEventEmitter<TinyDebuggerEvents>} */
+/** @import { ICustomEventEmitter } from '../../jsdoc/EventEmitter.mjs' */
+/**
+ * Keep the built-in emit signatures available inside the generic base. The
+ * open signature also carries the concrete subclass map, so its fallback
+ * cannot accept invalid arguments for known subclass events.
+ * @type {new <Extra = {}>() => {
+ *   emit<K extends keyof DebuggerBuiltins>(event: K, ...args: Parameters<DebuggerBuiltins[K]>): boolean;
+ * } & ICustomEventEmitter<Pick<Extra, Extract<keyof Extra, string>> & TinyDebuggerEvents>}
+ */
 const TypedEventEmitter = /** @type {any} */ (EventEmitter);
 
 /**
  * A lightweight debugging utility that wraps console methods and provides event emission.
+ * @template [Extra={}]
+ * @extends {TypedEventEmitter<Extra>}
  * @since — v1.28.8
  */
 class TinyDebugger extends TypedEventEmitter {

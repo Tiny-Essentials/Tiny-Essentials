@@ -82,7 +82,7 @@ const checkDestroy = createCheckDestroyed('TinyMediaPlayer');
  */
 
 /**
- * @type {import('../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyMediaPlayerEvents, typeof TinyDebugger>}
+ * @type {import('../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyMediaPlayerEvents, typeof TinyDebugger<TinyMediaPlayerEvents>>}
  */
 const TypedTinyDebugger = TinyDebugger;
 

@@ -36,7 +36,7 @@ const instances = new WeakMap();
 /**
  * Event map for {@link TinyIframeEvents}.
  * All routed events are prefixed with `win:` followed by the event name.
- * @typedef {Record<`win:${string}`, (payload: any, event: MessageEvent) => void> & Record<string, (...args: any[]) => void>} TinyIframeEventsMap
+ * @typedef {{ [name: string]: (...args: any[]) => void, [route: `win:${string}`]: (payload: any, event: MessageEvent) => void }} TinyIframeEventsMap
  */
 
 /** @type {new (config?: TinyIframeEventsConfig) => import('../../../jsdoc/EventEmitter.mjs').ICustomEventEmitter<TinyIframeEventsMap>} */

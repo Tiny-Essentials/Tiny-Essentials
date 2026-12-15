@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "module": "NodeNext",
+    "types": ["node"],
+    "skipLibCheck": false
+  },
+  "include": ["./*.mts"]
+}

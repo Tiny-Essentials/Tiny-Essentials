@@ -235,7 +235,8 @@ Short version:
 4. Add a browser global to `webpack.config.mjs` **only** if the module must be reachable
    from a `<script>` tag.
 5. Write `test/libs/<Name>.mjs`, register it in `test/index.mjs` and add a
-   `test:mjs:<name>` script to `package.json`.
+   `test:mjs:<name>` script to `package.json`. Add [consumer type tests](./test/AGENTS.md#consumer-type-tests)
+   for the public API alongside the runtime tests.
 6. Write `docs/v1/<same/path/as/src>/<Name>.md` and link it from `docs/v1/README.md`
    and `docs/v1/Exports.md`.
 7. Add `changelog/1/<minor>/<patch>.md`.
@@ -298,6 +299,8 @@ Full procedure: [`.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`](<.
 ```bash
 npm run build           # required first: the suite imports from dist/
 npm test                # mjs + cjs + js + types + check-exports + check-since
+npm run test:types      # strict consumer checks for compiled declarations
+npm run test:types:events # EventEmitter contracts in browser/Node and worker environments
 npm run test:mjs        # Node ESM suite only
 npm run test:mjs:color  # a single module
 npm run dev             # browser playground on test/html
@@ -311,6 +314,12 @@ npm run jsdoc -- --help # the JSDoc manager (see section 8)
 
 The test environment has its own guide: [`test/AGENTS.md`](./test/AGENTS.md).
 Read it before touching `test/`, and keep it in sync when the runner changes.
+
+When creating or expanding a test suite for a public API, include compile-only
+tests of the published types. Cover valid calls, inferred results and invalid calls
+that must fail. For type-only modules, test their declarations directly. Follow
+[Consumer type tests](./test/AGENTS.md#consumer-type-tests) and run `npm run test:types`
+after building. Runtime assertions alone cannot detect a lost generic or autocomplete.
 
 ### Test reports
 

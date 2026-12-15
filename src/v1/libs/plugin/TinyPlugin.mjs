@@ -734,6 +734,8 @@ class TinyPluginLayer extends TinyDebugger {
 /**
  * The core engine class responsible for managing the plugin lifecycle and registry.
  * It extends TinyDebugger to provide debugging capabilities alongside plugin management.
+ * @template [Extra={}]
+ * @extends {TinyDebugger<Extra>}
  * @since — v1.29.0
  */
 class TinyPluginCore extends TinyDebugger {
@@ -1005,7 +1007,8 @@ class TinyPluginCore extends TinyDebugger {
   destroyPlugins() {
     this.#verifiedPlugins.clear();
     this.#plugins.forEach((plugin) => plugin.destroy());
-    this.emit(TinyPluginCore.#pluginsDestroyEventName);
+    // The lifecycle event name is configured at runtime, outside the subclass map.
+    /** @type {TinyDebugger} */ (this).emit(TinyPluginCore.#pluginsDestroyEventName);
   }
 }
 

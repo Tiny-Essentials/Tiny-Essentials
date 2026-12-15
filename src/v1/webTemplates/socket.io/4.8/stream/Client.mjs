@@ -108,13 +108,13 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * Every event emitted by `TinySocketStreamClient`.
  *
  * @typedef {{
- *   'stream:start': (payload: StreamStartEvent) => void,
- *   'stream:chunk': (payload: StreamChunkEvent) => void,
- *   'stream:end': (payload: StreamEndEvent) => void,
- *   'stream:error': (payload: StreamErrorEvent) => void,
- *   'stream:abort': (payload: StreamAbortEvent) => void,
- *   'stream:clear': (payload: StreamClearEvent) => void,
- *   'stream:destroy': (payload: StreamDestroyEvent) => void,
+ *   ['stream:start']: (payload: StreamStartEvent) => void,
+ *   ['stream:chunk']: (payload: StreamChunkEvent) => void,
+ *   ['stream:end']: (payload: StreamEndEvent) => void,
+ *   ['stream:error']: (payload: StreamErrorEvent) => void,
+ *   ['stream:abort']: (payload: StreamAbortEvent) => void,
+ *   ['stream:clear']: (payload: StreamClearEvent) => void,
+ *   ['stream:destroy']: (payload: StreamDestroyEvent) => void,
  * }} TinySocketStreamClientEvents
  */
 
@@ -466,7 +466,7 @@ function assertStreamEnd(payload) {
 }
 
 /**
- * @type {import('../../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinySocketStreamClientEvents, typeof TinyDebugger>}
+ * @type {import('../../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinySocketStreamClientEvents, typeof TinyDebugger<TinySocketStreamClientEvents>>}
  */
 const TypedTinyDebugger = TinyDebugger;
 

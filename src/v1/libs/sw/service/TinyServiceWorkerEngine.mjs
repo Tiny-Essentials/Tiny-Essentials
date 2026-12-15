@@ -612,7 +612,7 @@ class MockNotificationEvent extends Event {
 }
 
 /**
- * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyServiceWorkerEngineEvents, typeof TinyPluginCore>}
+ * @type {import('../../../jsdoc/EventEmitter.mjs').ITypedEventEmitter<TinyServiceWorkerEngineEvents, typeof TinyPluginCore<TinyServiceWorkerEngineEvents>>}
  */
 const TypedPluginCore = TinyPluginCore;
 
