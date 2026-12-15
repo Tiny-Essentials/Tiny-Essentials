@@ -297,6 +297,7 @@ All nine commands have [Node.js APIs](./Exports.md#command-apis) with ESM import
 - 🔄 **[Sync Exports](./bin/SyncExports.md)** — `tiny-sync-exports` expands `build/exports.json` into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution needs.
 - 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` fails the build when a public symbol is missing its `@since` tag, and backfills it from the git history with `--fix`.
 - 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` removes standalone `@since` lines from JSDoc. [Preview before writing](./bin/RemoveSince.md#workflow-for-ai-agents).
+- 🔎 **[Browse](./bin/Browse.md)** — Search the generated API index with `tiny-browse`.
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares included files in two folders. See the [AI workflow](./bin/VerifyHash.md#workflow-for-ai-agents).
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).
 - ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files, review [edit history](./bin/Edit.md#edit-history-audit-log) and manage [comments and task lists](./bin/Edit.md#comments-and-task-lists) and [attachments](./bin/Edit.md#attachments). The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.

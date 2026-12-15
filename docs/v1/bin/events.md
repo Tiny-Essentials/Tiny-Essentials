@@ -50,6 +50,7 @@ try {
 | removeSince  | removeSinceFiles (also called via removeSince)               |
 | edit         | edit                                                         |
 | traceUsage   | traceUsage                                                   |
+| browse       | browse                                                       |
 | verifyHash   | verifyHash                                                   |
 | jsdoc        | parseSource and JsdocManager methods including load and save |
 | fork         | fork                                                         |

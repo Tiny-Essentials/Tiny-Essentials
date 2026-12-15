@@ -52,7 +52,7 @@ export default async function runTests() {
           const { entrypoints } = JSON.parse(readFileSync('dist/api.json', 'utf8'));
           const names = [
             'checkExports', 'syncExports', 'checkSince', 'removeSince',
-            'edit', 'traceUsage', 'verifyHash', 'fork', 'jsdoc',
+            'edit', 'traceUsage', 'browse', 'verifyHash', 'fork', 'jsdoc',
           ];
           for (const name of names) {
             const path = 'tiny-essentials/bin/' + name;

@@ -31,6 +31,10 @@
     "types": "./dist/v1/bin/edit/index.d.mts",
     "import": "./dist/v1/bin/edit/index.mjs"
   },
+  "./bin/browse": {
+    "types": "./dist/v1/bin/browse.d.mts",
+    "import": "./dist/v1/bin/browse.mjs"
+  },
   "./bin/verifyHash": {
     "types": "./dist/v1/bin/verifyHash.d.mts",
     "import": "./dist/v1/bin/verifyHash.mjs"

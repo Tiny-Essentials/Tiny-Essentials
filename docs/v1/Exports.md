@@ -415,6 +415,7 @@ File changes require `write: true` on these high-level functions. The JSDoc mana
 | `tiny-essentials/bin/removeSince`  | [removeSince](./bin/RemoveSince.md#javascript-api)      |
 | `tiny-essentials/bin/traceUsage`   | [traceUsage](./bin/TraceUsage.md#javascript-api)        |
 | `tiny-essentials/bin/edit`         | [edit](./bin/Edit.md#javascript-api)                    |
+| `tiny-essentials/bin/browse`       | [browse](./bin/Browse.md#javascript-api)                |
 | `tiny-essentials/bin/verifyHash`   | [verifyHash](./bin/VerifyHash.md#javascript-api)        |
 | `tiny-essentials/bin/fork`         | [fork](../TinyFork.md#javascript-api)                   |
 

@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { isPromise } from 'node:util/types';
 
 /**
- * @typedef {'checkExports' | 'syncExports' | 'checkSince' | 'removeSince' | 'edit' | 'traceUsage' | 'verifyHash' | 'jsdoc' | 'fork'} Binary
+ * @typedef {'checkExports' | 'syncExports' | 'checkSince' | 'removeSince' | 'edit' | 'traceUsage' | 'browse' | 'verifyHash' | 'jsdoc' | 'fork'} Binary
  */
 
 /**
@@ -32,6 +32,7 @@ export const binEvents = Object.freeze({
   removeSince: new EventEmitter(),
   edit: new EventEmitter(),
   traceUsage: new EventEmitter(),
+  browse: new EventEmitter(),
   verifyHash: new EventEmitter(),
   jsdoc: new EventEmitter(),
   fork: new EventEmitter(),

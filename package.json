@@ -7,6 +7,7 @@
   },
   "bin": {
     "tiny-essentials-fork": "dist/v1/bin/TinyFork.mjs",
+    "tiny-browse": "dist/v1/bin/browse.mjs",
     "tiny-verify-hash": "dist/v1/bin/verifyHash.mjs",
     "tiny-check-exports": "dist/v1/bin/checkExports.mjs",
     "tiny-sync-exports": "dist/v1/bin/syncExports.mjs",
@@ -92,6 +93,8 @@
     "test:mjs:binevents": "npm run test:resolver test/index.mjs binEvents",
     "test:mjs:jsdocManager": "npm run test:resolver test/index.mjs jsdocManager",
     "test:mjs:traceusage": "npm run test:resolver test/index.mjs traceUsage",
+    "browse": "node src/v1/bin/browse.mjs",
+    "test:mjs:browse": "npm run test:resolver test/index.mjs browse",
     "test:mjs:verifyhash": "npm run test:resolver test/index.mjs verifyHash",
     "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:check_exports && npm run prettier:markdown && npm run prettier:jsdoc && npm run check-since:fix",
     "prettier:src": "prettier --write ./src/*",
@@ -390,6 +393,14 @@
     "./bin/edit": {
       "types": "./dist/v1/bin/edit/index.d.mts",
       "import": "./dist/v1/bin/edit/index.mjs"
+    },
+    "./bin/browse.mjs": {
+      "types": "./dist/v1/bin/browse.d.mts",
+      "import": "./dist/v1/bin/browse.mjs"
+    },
+    "./bin/browse": {
+      "types": "./dist/v1/bin/browse.d.mts",
+      "import": "./dist/v1/bin/browse.mjs"
     },
     "./bin/verifyHash.mjs": {
       "types": "./dist/v1/bin/verifyHash.d.mts",

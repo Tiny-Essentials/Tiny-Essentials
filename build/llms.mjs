@@ -159,6 +159,20 @@ const CLI_METADATA = {
       },
     ],
   },
+  'tiny-browse': {
+    summary: 'Find package entrypoints by symbol, alias, path or description.',
+    usage: 'npx tiny-browse [query] [--group name] [--exact] [--limit n] [--offset n] [--json]',
+    description:
+      'Search dist/api.json. Use --exact for a known symbol or module and inspect matches for source and documentation paths.',
+    audience: 'For agents, check version and total before paging through results.',
+    docs: 'docs/v1/bin/Browse.md',
+    examples: [
+      {
+        comment: 'Locate an exported function',
+        command: 'npx tiny-browse shuffleArray --exact --json',
+      },
+    ],
+  },
   'tiny-verify-hash': {
     summary: 'Compare included files in a reference directory and a target directory.',
     usage: 'npx tiny-verify-hash <referenceDir> <targetDir> [options]',

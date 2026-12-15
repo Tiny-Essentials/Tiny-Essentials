@@ -140,6 +140,7 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 | `tiny-remove-since`    | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents)   |
 | `tiny-trace-usage`     | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)                            |
 | `tiny-edit`            | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents)                 |
+| `tiny-browse`          | `src/v1/bin/browse.mjs`           | `dist/v1/bin/browse.mjs`       | `npm run browse --`      | [Browse](./docs/v1/bin/Browse.md#workflow-for-ai-agents)                              |
 | `tiny-verify-hash`     | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)                            |
 
 Use the npm scripts above to run the source commands locally. TinyFork reads compiled

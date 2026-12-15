@@ -74,6 +74,7 @@ import testBinApis from './libs/BinApis.mjs';
 import testBinEvents from './libs/BinEvents.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
 import testTraceUsage from './libs/TraceUsage.mjs';
+import testBrowse from './libs/Browse.mjs';
 import testVerifyHash from './libs/VerifyHash.mjs';
 import testEdit from './libs/Edit.mjs';
 
@@ -144,6 +145,7 @@ const suites = {
   binEvents: testBinEvents,
   jsdocManager: testJsdocManager,
   traceUsage: testTraceUsage,
+  browse: testBrowse,
   verifyHash: testVerifyHash,
   edit: testEdit,
 };
