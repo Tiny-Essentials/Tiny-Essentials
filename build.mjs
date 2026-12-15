@@ -1,6 +1,7 @@
 import { execSync } from 'child_process';
 import { mkdirSync, cpSync, rmSync, existsSync } from 'fs';
 import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { removeNodeModules } from './build/cleanNodeModules.mjs';
 import { buildLlmDocs } from './build/llms.mjs';
 
@@ -210,6 +211,12 @@ class BuildManager {
   execute() {
     try {
       this.#log('Starting the build process...', 'bright');
+
+      // Never ship artifacts left by a previous build of a renamed or removed module.
+      if (this.#config.distDir !== fileURLToPath(new URL('./dist', import.meta.url))) {
+        throw new Error('Run the build from the repository root.');
+      }
+      rmSync(this.#config.distDir, { recursive: true, force: true });
 
       // 1. Compile PWA Service Worker
       this.#runCommand(`npx tsc -p ${this.#config.swTsConfig}`);

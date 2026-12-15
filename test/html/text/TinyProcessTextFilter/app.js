@@ -374,7 +374,9 @@ function runChecks() {
     const parser = new DOMParser();
     for (const [index, input] of domSamples.entries()) {
       const result = encoder.process(input);
-      if (encoder.unprocess(result) !== input)
+      const restored = document.createElement('div');
+      restored.textContent = encoder.unprocess(result);
+      if (restored.childElementCount || restored.textContent !== input)
         throw new Error('HTML round trip mismatch at ' + index);
       const encoded = encoder.unprocess(result, 'rawText', false, { restore: false });
       const parsed = parser.parseFromString(
@@ -384,7 +386,9 @@ function runChecks() {
       const container = parsed.body.firstElementChild;
       if (
         parsed.body.childNodes.length !== 1 ||
-        container?.childElementCount !== 0 ||
+        container?.localName !== 'div' ||
+        container.childNodes.length !== 1 ||
+        container.firstChild?.nodeType !== Node.TEXT_NODE ||
         container.textContent !== input ||
         parsed.head.childNodes.length
       )

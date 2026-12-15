@@ -63,7 +63,11 @@ ESM + CJS + `.d.mts` by `tsc` and bundled by Rollup/Webpack.
 
 ## 3. The build pipeline
 
-`npm run build` runs [`build.mjs`](./build.mjs), which executes, in order:
+`npm run build` runs [`build.mjs`](./build.mjs) from the repository root. It removes
+the generated `dist/` directory first so renamed or deleted modules cannot survive a rebuild.
+The `prepack` hook runs this full build for both `npm pack` and `npm publish`. Use
+`npm pack --dry-run --ignore-scripts --json` to inspect an existing build without rebuilding.
+The full build then executes these steps in order.
 
 | #   | Step                 | Command                                                   |
 | :-- | :------------------- | :-------------------------------------------------------- |
