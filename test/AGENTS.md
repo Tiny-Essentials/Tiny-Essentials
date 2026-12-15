@@ -203,3 +203,9 @@ The Emoji suite also pins a SHA-256 digest per list over the JSON serialization 
 its compiled length groups. When the generator or Unicode data changes intentionally,
 review the changed patterns and compare membership against the official fixture
 before updating the affected digests in `test/libs/Emoji.mjs`.
+
+The search suite derives expected catalog records, aliases and category paths
+from the pinned fixture. Compare complete records, order and page metadata.
+For typo checks, an independent exact filter isolates each intended sequence.
+The unrestricted name and category checks verify the full result sets. Keep
+temporary translations inside `try`/`finally` and restore the original catalog.

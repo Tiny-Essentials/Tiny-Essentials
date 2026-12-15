@@ -1,3 +1,4 @@
+import { isJsonObject } from '../basics/objChecker.mjs';
 import { all, catalogData } from './_/emoji.mjs';
 
 /**
@@ -123,12 +124,19 @@ export function parseEmojis(text, selection = false) {
 
 /**
  * @typedef {object} EmojiSearchOptions
- * @property {string | readonly string[]} [group] Exact Unicode group names, ignoring case.
- * @property {string | readonly string[]} [subgroup] Exact subgroup names, ignoring case.
+ * @property {string | readonly string[]} [selectedGroup] Exact menu selection, independent of typed filters.
+ * @property {string | readonly string[]} [selectedSubgroup] Exact submenu selection.
+ * @property {string | readonly string[]} [group] Typed group names.
+ * @property {string | readonly string[]} [subgroup] Typed subgroup names.
  * @property {EmojiSelection} [selection='all'] Qualification filter.
- * @property {string | readonly string[]} [name] Exact English emoji names, ignoring case.
+ * @property {string | readonly string[]} [name] Complete emoji names or aliases.
  * @property {string} [query] Name fragment, exact category, literal emoji or hexadecimal sequence.
  * @property {number | readonly number[]} [codePoints] Exact Unicode scalar or complete sequence.
+ * @property {boolean} [allowUnderscores=false] Treat underscores as spaces in text searches.
+ * @property {boolean} [allowNameUnderscores=allowUnderscores] Name filters.
+ * @property {boolean} [allowQueryUnderscores=allowUnderscores] Name fragments in query.
+ * @property {boolean} [allowGroupUnderscores=allowUnderscores] Group labels and typed group queries.
+ * @property {boolean} [allowSubgroupUnderscores=allowUnderscores] Subgroup labels and typed subgroup queries.
  * @property {number} [maxTypos=0] Maximum edits per name or text query. Zero disables fuzzy matching.
  * @property {number} [maxNameTypos=maxTypos] Edits per complete name.
  * @property {number} [maxQueryTypos=maxTypos] Edits in a name fragment.
@@ -144,7 +152,8 @@ export function parseEmojis(text, selection = false) {
 /**
  * @typedef {object} EmojiRecord
  * @property {string} emoji Literal sequence.
- * @property {string} name English Unicode name.
+ * @property {string} name Primary display name.
+ * @property {string[]} aliases Derived labels and additional names supplied by plugins.
  * @property {string} version Emoji version without the E prefix.
  * @property {EmojiStatus} status Qualification.
  * @property {string} group Unicode group.
@@ -152,12 +161,44 @@ export function parseEmojis(text, selection = false) {
  * @property {number[]} codePoints Unicode scalar values in sequence order.
  */
 
-/** @type {Record<string, Record<string, EmojiRow[]>> | undefined} */
+/** @typedef {Record<string, Record<string, EmojiRow[]>>} EmojiCatalog */
+/** @type {EmojiCatalog | undefined} */
 let catalog;
 
-/** @returns {NonNullable<typeof catalog>} Lazily decoded Unicode data. */
+/**
+ * Extract explicit parts of an emoji-test label once, without duplicating
+ * strings in the generated payload or changing the official display name.
+ * @param {string} name Full Unicode label.
+ * @returns {string[]} Unique alternative labels in source order.
+ */
+function defaultAliases(name) {
+  const aliases = new Set();
+  const [base, details] = name.split(': ');
+  if (details) {
+    aliases.add(base);
+    aliases.add(details);
+    for (const part of details.split(', ')) aliases.add(part);
+  }
+  const parenthesis = /^(.+) \(([^)]+)\)$/.exec(name);
+  if (parenthesis) {
+    aliases.add(parenthesis[1]);
+    aliases.add(parenthesis[2]);
+  }
+  for (const match of name.matchAll(/“([^”]+)”/g)) aliases.add(match[1]);
+  return [...aliases];
+}
+
+/** @returns {EmojiCatalog} Lazily decoded Unicode data. */
 function getCatalog() {
-  return (catalog ??= JSON.parse(catalogData));
+  if (catalog) return catalog;
+  /** @type {EmojiCatalog} */
+  const data = JSON.parse(catalogData);
+  for (const children of Object.values(data)) {
+    for (const rows of Object.values(children)) {
+      for (const row of rows) row[4] = defaultAliases(row[1]);
+    }
+  }
+  return (catalog = data);
 }
 
 /**
@@ -173,17 +214,28 @@ export function listEmojiGroups() {
 }
 
 /**
- * @param {string | readonly string[] | undefined} values Name or category filter.
- * @returns {Set<string> | undefined} Normalized names.
+ * @param {string} value Label or input.
+ * @param {boolean} underscores Whether underscores stand for spaces.
+ * @returns {string} Comparable text.
  */
-function normalizedNames(values) {
-  return values === undefined
-    ? undefined
-    : new Set([values].flat().map((value) => value.trim().toLowerCase()));
+function normalizeLabel(value, underscores) {
+  const lower = value.trim().toLowerCase();
+  return underscores ? lower.replaceAll('_', ' ') : lower;
 }
 
 /**
- * @typedef {[string, string, string, number]} EmojiRow
+ * @param {string | readonly string[] | undefined} values Name or category filter.
+ * @param {boolean} underscores Enable space equivalence.
+ * @returns {Set<string> | undefined} Normalized names.
+ */
+function normalizedNames(values, underscores) {
+  return values === undefined
+    ? undefined
+    : new Set([values].flat().map((value) => normalizeLabel(value, underscores)));
+}
+
+/**
+ * @typedef {[string, string, string, number, string[]?]} EmojiRow
  * @typedef {{group:string, subgroup:string, row:EmojiRow}} CatalogHit
  */
 
@@ -205,6 +257,127 @@ function lookupEmoji(emoji) {
     }
   }
   return lookup.get(emoji);
+}
+
+/**
+ * @typedef {object} EmojiPlugin
+ * @property {Record<string,string>} [groups] Current group label to replacement label.
+ * @property {Record<string,string>} [subgroups] Current subgroup label to replacement label.
+ * @property {Record<string,string | readonly string[]>} [names] Replace all names by literal sequence. First name is primary.
+ * @property {Record<string,string | readonly string[]>} [aliases] Append searchable names by literal sequence.
+ * @property {Record<string,{group:string,subgroup:string,name:string}>} [additions] New sequences in existing category paths.
+ */
+
+/**
+ * @typedef {object} EmojiPluginOptions
+ * @property {boolean} [allowNewEmojis=false] Permit new catalog sequences for this installation.
+ */
+
+/**
+ * @param {string} value Plugin label.
+ * @returns {string} Trimmed nonempty label.
+ */
+function pluginLabel(value) {
+  if (value !== String(value) || !value.trim())
+    throw new TypeError('Expected a nonempty emoji label.');
+  return value.trim();
+}
+
+/**
+ * @param {string | readonly string[]} values Replacement names or aliases.
+ * @returns {string[]} Validated names detached from the plugin.
+ */
+function pluginNames(values) {
+  const result = [values].flat().map(pluginLabel);
+  if (!result.length) throw new TypeError('At least one emoji name is required.');
+  return result;
+}
+
+/**
+ * Install a catalog overlay atomically. Uninstall in reverse installation order.
+ * Unicode regexes remain tied to the official data.
+ * @param {EmojiPlugin} plugin Translations, aliases and optional additions.
+ * @param {EmojiPluginOptions} [options] Permissions granted by the caller.
+ * @returns {() => void} Restore the preceding catalog.
+ * @since — v1.30.14
+ */
+export function installEmojiPlugin(plugin, options = {}) {
+  const allowed = new Set(['groups', 'subgroups', 'names', 'aliases', 'additions']);
+  if (!isJsonObject(plugin)) throw new TypeError('Expected an emoji plugin object.');
+  for (const [key, value] of Object.entries(plugin)) {
+    if (!allowed.has(key) || !isJsonObject(value))
+      throw new TypeError('Invalid emoji plugin field: ' + key);
+  }
+  const previous = getCatalog();
+  const groups = new Map(Object.entries(plugin.groups ?? {}));
+  const subgroups = new Map(Object.entries(plugin.subgroups ?? {}));
+  const names = new Map(Object.entries(plugin.names ?? {}));
+  const aliases = new Map(Object.entries(plugin.aliases ?? {}));
+  const additions = Object.entries(plugin.additions ?? {});
+  if (
+    additions.length &&
+    (!Object.hasOwn(options, 'allowNewEmojis') || options.allowNewEmojis !== true)
+  )
+    throw new Error('New emojis require allowNewEmojis.');
+  const groupLabels = new Set();
+  const subgroupLabels = new Set();
+  /** @type {EmojiCatalog} */
+  const next = Object.create(null);
+  for (const [group, children] of Object.entries(previous)) {
+    const label = groups.has(group) ? pluginLabel(groups.get(group) ?? '') : group;
+    groups.delete(group);
+    if (groupLabels.has(label.toLowerCase())) throw new Error('Duplicate group: ' + label);
+    groupLabels.add(label.toLowerCase());
+    const target = (next[label] = Object.create(null));
+    for (const [subgroup, rows] of Object.entries(children)) {
+      const child = subgroups.has(subgroup) ? pluginLabel(subgroups.get(subgroup) ?? '') : subgroup;
+      subgroups.delete(subgroup);
+      if (subgroupLabels.has(child.toLowerCase())) throw new Error('Duplicate subgroup: ' + child);
+      subgroupLabels.add(child.toLowerCase());
+      target[child] = rows.map((row) => {
+        const [emoji, name, version, index, extra = []] = row;
+        if (!names.has(emoji) && !aliases.has(emoji)) return row;
+        const replacements = names.has(emoji)
+          ? pluginNames(names.get(emoji) ?? '')
+          : [name, ...extra];
+        if (aliases.has(emoji)) replacements.push(...pluginNames(aliases.get(emoji) ?? ''));
+        names.delete(emoji);
+        aliases.delete(emoji);
+        const [primary, ...rest] = new Set(replacements);
+        return [emoji, primary, version, index, rest];
+      });
+    }
+  }
+  for (const [emoji, entry] of additions) {
+    if (!emoji || emoji.trim() !== emoji || /[\uD800-\uDFFF]/u.test(emoji) || lookupEmoji(emoji))
+      throw new Error('Invalid or duplicate emoji: ' + emoji);
+    if (
+      !isJsonObject(entry) ||
+      Object.keys(entry).some((key) => !['name', 'group', 'subgroup'].includes(key))
+    )
+      throw new TypeError('Invalid new emoji record.');
+    const rows = next[pluginLabel(entry.group)]?.[pluginLabel(entry.subgroup)];
+    if (!rows) throw new Error('Unknown category for new emoji: ' + emoji);
+    const extra = aliases.has(emoji) ? pluginNames(aliases.get(emoji) ?? '') : [];
+    aliases.delete(emoji);
+    rows.push([
+      emoji,
+      pluginLabel(entry.name),
+      'custom',
+      statuses.indexOf('fully-qualified'),
+      extra,
+    ]);
+  }
+  for (const pending of [groups, subgroups, names, aliases]) {
+    if (pending.size) throw new Error('Unknown emoji or category: ' + pending.keys().next().value);
+  }
+  catalog = next;
+  lookup = undefined;
+  return () => {
+    if (catalog !== next) throw new Error('Uninstall emoji plugins in reverse order.');
+    catalog = previous;
+    lookup = undefined;
+  };
 }
 
 /**
@@ -264,17 +437,16 @@ function matchesWithTypos(name, term, limit, partial) {
 
 /**
  * @param {Set<string> | undefined} terms Normalized filter values.
- * @param {string} value Catalog label.
+ * @param {string} value Normalized catalog label.
  * @param {number} limit Allowed edits.
  * @returns {boolean} Whether any selected label matches.
  */
 function matchesLabel(terms, value, limit) {
   if (!terms) return true;
-  const label = value.toLowerCase();
-  if (terms.has(label)) return true;
+  if (terms.has(value)) return true;
   if (limit)
     for (const term of terms) {
-      if (matchesWithTypos(label, term, limit, false)) return true;
+      if (matchesWithTypos(value, term, limit, false)) return true;
     }
   return false;
 }
@@ -301,6 +473,11 @@ export function searchEmojis(options = {}) {
     page = 1,
     pageSize,
     selection = 'all',
+    allowUnderscores = false,
+    allowNameUnderscores = allowUnderscores,
+    allowQueryUnderscores = allowUnderscores,
+    allowGroupUnderscores = allowUnderscores,
+    allowSubgroupUnderscores = allowUnderscores,
     maxTypos = 0,
     maxNameTypos = maxTypos,
     maxQueryTypos = maxTypos,
@@ -310,6 +487,15 @@ export function searchEmojis(options = {}) {
     maxHexTypos = 0,
     maxCodePointTypos = 0,
   } = options;
+  for (const [key, flag] of Object.entries({
+    allowUnderscores,
+    allowNameUnderscores,
+    allowQueryUnderscores,
+    allowGroupUnderscores,
+    allowSubgroupUnderscores,
+  })) {
+    if (flag !== true && flag !== false) throw new TypeError(key + ' must be a boolean.');
+  }
   for (const [key, limit] of Object.entries({
     maxTypos,
     maxNameTypos,
@@ -331,9 +517,13 @@ export function searchEmojis(options = {}) {
     throw new RangeError(
       'Use positive integer page and pageSize values. Pages after 1 require pageSize.',
     );
-  const names = normalizedNames(options.name);
-  const groups = normalizedNames(options.group);
-  const subgroups = normalizedNames(options.subgroup);
+  const selectedGroups =
+    options.selectedGroup === undefined ? undefined : new Set([options.selectedGroup].flat());
+  const selectedSubgroups =
+    options.selectedSubgroup === undefined ? undefined : new Set([options.selectedSubgroup].flat());
+  const names = normalizedNames(options.name, allowNameUnderscores);
+  const groups = normalizedNames(options.group, allowGroupUnderscores);
+  const subgroups = normalizedNames(options.subgroup, allowSubgroupUnderscores);
   const mask = selectionMask(selection);
   const input = options.query?.trim() ?? '';
   const query = input.toLowerCase();
@@ -354,6 +544,10 @@ export function searchEmojis(options = {}) {
       (maxEmojiTypos &&
         /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u20e3]/u.test(input)));
   const textQuery = query && !hexQuery && !emojiQuery;
+  const nameTerm = normalizeLabel(input, allowQueryUnderscores);
+  const groupTerm = normalizeLabel(input, allowGroupUnderscores);
+  const subgroupTerm = normalizeLabel(input, allowSubgroupUnderscores);
+  const fuzzyText = maxQueryTypos > 0 && /\p{L}/u.test(nameTerm);
   const queryLimit = hexQuery ? maxHexTypos : maxEmojiTypos;
   const exactQuery = (hexQuery || emojiQuery) && !queryLimit;
   const exactPoints = exact !== undefined && !maxCodePointTypos;
@@ -371,21 +565,31 @@ export function searchEmojis(options = {}) {
   const items = [];
   let total = 0;
   for (const [group, children] of Object.entries(candidates)) {
-    if (!matchesLabel(groups, group, maxGroupTypos)) continue;
+    if (selectedGroups && !selectedGroups.has(group)) continue;
+    const groupLabel = normalizeLabel(group, allowGroupUnderscores);
+    if (!matchesLabel(groups, groupLabel, maxGroupTypos)) continue;
     const groupMatch =
       textQuery &&
-      (query === group.toLowerCase() ||
-        matchesWithTypos(group.toLowerCase(), query, maxGroupTypos, false));
+      (groupTerm === groupLabel || matchesWithTypos(groupLabel, groupTerm, maxGroupTypos, false));
     for (const [subgroup, rows] of Object.entries(children)) {
-      if (!matchesLabel(subgroups, subgroup, maxSubgroupTypos)) continue;
+      if (selectedSubgroups && !selectedSubgroups.has(subgroup)) continue;
+      const subgroupLabel = normalizeLabel(subgroup, allowSubgroupUnderscores);
+      if (!matchesLabel(subgroups, subgroupLabel, maxSubgroupTypos)) continue;
       const categoryMatch =
         groupMatch ||
         (textQuery &&
-          (query === subgroup.toLowerCase() ||
-            matchesWithTypos(subgroup.toLowerCase(), query, maxSubgroupTypos, false)));
-      for (const [emoji, name, version, index] of rows) {
+          (subgroupTerm === subgroupLabel ||
+            matchesWithTypos(subgroupLabel, subgroupTerm, maxSubgroupTypos, false)));
+      for (const [emoji, name, version, index, aliases] of rows) {
         if (!(mask & (1 << index))) continue;
-        if (!matchesLabel(names, name, maxNameTypos)) continue;
+        const labels = aliases?.length ? [name, ...aliases] : [name];
+        if (
+          names &&
+          !labels.some((label) =>
+            matchesLabel(names, normalizeLabel(label, allowNameUnderscores), maxNameTypos),
+          )
+        )
+          continue;
         if (
           exact !== undefined &&
           emoji !== exact &&
@@ -407,12 +611,13 @@ export function searchEmojis(options = {}) {
         if (
           textQuery &&
           !categoryMatch &&
-          !name.toLowerCase().includes(query) &&
-          !(
-            maxQueryTypos &&
-            /\p{L}/u.test(query) &&
-            matchesWithTypos(name.toLowerCase(), query, maxQueryTypos, true)
-          )
+          !labels.some((label) => {
+            const text = normalizeLabel(label, allowQueryUnderscores);
+            return (
+              text.includes(nameTerm) ||
+              (fuzzyText && matchesWithTypos(text, nameTerm, maxQueryTypos, true))
+            );
+          })
         )
           continue;
         total++;
@@ -420,6 +625,7 @@ export function searchEmojis(options = {}) {
         items.push({
           emoji,
           name,
+          aliases: aliases?.slice() ?? [],
           version,
           status: statuses[index],
           group,

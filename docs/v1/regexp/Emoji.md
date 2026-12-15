@@ -58,40 +58,97 @@ runtime's Unicode version does not affect matching. See [Unicode License](../../
 
 ## Browse and search Unicode Emoji 17.0
 
+Use `searchEmojis(options)` to look up catalog entries. To find emoji **inside a
+message**, start with `parseEmojis(message)` or `extractEmojis(message)` instead.
+The catalog is decoded locally on first use and requires no network access.
+
+### Start with a searchable picker
+
 ```js
 import { listEmojiGroups, searchEmojis } from 'tiny-essentials/regexp/Emoji';
 
-const menu = listEmojiGroups(); // [{ group: 'Smileys & Emotion', subgroups: ['face-smiling', ...] }, ...]
-const catalog = searchEmojis(); // all 5,225 entries in Unicode display order
-const { items, total, page, pageSize, totalPages } = searchEmojis({
-  group: 'Smileys & Emotion',
-  subgroup: ['face-smiling', 'face-affection'],
-  selection: 'strict',
-  query: 'face',
+const menu = listEmojiGroups(); // 10 groups with 100 subgroups in the default catalog
+const result = searchEmojis({
+  selectedGroup: 'Smileys & Emotion', // exact label from the menu
+  selectedSubgroup: 'face-smiling',
+  query: 'grinning', // text typed into the search box
+  selection: 'strict', // fully qualified forms only
+  pageSize: 2,
   page: 1,
-  pageSize: 12,
 });
 
-searchEmojis({ query: 'U+1F600' }).items[0];
-// { emoji: '😀', name: 'grinning face', version: '1.0', status: 'fully-qualified',
-//   group: 'Smileys & Emotion', subgroup: 'face-smiling', codePoints: [128512] }
+result.items.map((row) => row.emoji); // ['😀', '😃']
+result.total; // 5 matches across all pages
+result.totalPages; // 3
 ```
 
-Use `listEmojiGroups()` to populate a menu of 10 groups and 100 subgroups.
-Both category filters accept a name or an array of names. Names match exactly
-after trimming and ignoring case. A match in any selected group must also satisfy
-the subgroup, query and qualification filters. Unknown categories yield no matches.
-Use `selection: 'strict'` for a picker without alternate qualification forms.
-The default `'all'` includes components and variants.
+The examples use the default catalog without plugins. Call `searchEmojis()` with
+no arguments for all 5,225 records. For one match, read `items[0]` and handle
+`undefined` if there are no matches.
 
-Search by a case-insensitive English name fragment, an exact emoji, or a complete
-space-separated hexadecimal sequence such as `2764 FE0F` or `U+2764 U+FE0F`.
-The catalog is decoded locally on first use and requires no network access.
+### Choose a filter
 
-Omit `pageSize` to receive every match in one response. Otherwise pages start at 1.
-Both values must be positive safe integers. A page after the first requires a size.
-Invalid pagination throws a `RangeError`. The total counts all filtered records.
-An out-of-range page has empty items and preserves the total. No matches yield zero pages.
+| What you have            | Option                              | How it matches                                                                               |
+| ------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| Search box text          | `query: 'grinning'`                 | Fragment of a name or alias, or a complete group or subgroup label                           |
+| Full name or alias       | `name: 'Brazil'`                    | Entire label, including aliases shared by several variants                                   |
+| Emoji pasted by the user | `query: '❤️'`                       | Entire literal sequence, including variation selectors                                       |
+| Hexadecimal text         | `query: 'U+2764 U+FE0F'`            | One 4–6 digit hex value per code point, separated by whitespace. Bare hex and `0x` also work |
+| Numeric values           | `codePoints: [0x2764, 0xfe0f]`      | One ordered sequence. A single number works for a single code point                          |
+| Selected menu labels     | `selectedGroup`, `selectedSubgroup` | Exact, case-sensitive labels from `listEmojiGroups()`                                        |
+| Typed category labels    | `group`, `subgroup`                 | Complete labels, ignoring case and surrounding whitespace                                    |
+| Qualification            | `selection`                         | A preset, one status or a list of statuses                                                   |
+
+**Combine filters.** Different fields must all match. Within `name`, either menu
+field, either typed category field or a status list, an array means any listed
+value. An empty list matches nothing. Omit a filter to leave it unrestricted.
+The order of the input list does not change Unicode display order or duplicate
+results. A `codePoints` array always describes one sequence.
+
+```js
+searchEmojis({ query: 'heart' }).total; // 243, including names in other categories
+searchEmojis({ subgroup: 'heart' }).total; // 29 entries in this subgroup
+searchEmojis({ name: 'heart' }).total; // 0, no complete name or alias is "heart"
+searchEmojis({ name: 'red heart' }).total; // 2, ❤️ and ❤
+searchEmojis({ name: 'red heart', selection: 'strict' }).total; // 1, ❤️
+searchEmojis({ selectedGroup: 'Flags', subgroup: 'heart' }).total; // 0
+```
+
+### Choose which variants to show
+
+| `selection`                              | Default catalog count | Use                                                         |
+| ---------------------------------------- | --------------------: | ----------------------------------------------------------- |
+| `'all'`, `false` or omitted              |                 5,225 | Include every sequence and standalone component             |
+| `'text'`                                 |                 5,216 | Include spelling variants and exclude standalone components |
+| `'strict'` or `true`                     |                 3,944 | Use fully qualified sequences for an emoji picker           |
+| `['minimally-qualified', 'unqualified']` |                 1,272 | Inspect only these two variant lists                        |
+| `'component'`                            |                     9 | Find standalone skin tone and hair components               |
+
+All four [qualification lists](#selecting-lists) can be used individually or
+combined. A status filter never converts one sequence into another.
+
+### Read results and paginate
+
+```js
+searchEmojis({ query: 'U+1F600' }).items[0];
+// { emoji: '😀', name: 'grinning face', aliases: [], version: '1.0',
+//   status: 'fully-qualified', group: 'Smileys & Emotion',
+//   subgroup: 'face-smiling', codePoints: [128512] }
+
+const filters = { selectedGroup: 'Flags', selection: 'strict', pageSize: 24 };
+const first = searchEmojis(filters);
+for (let page = 2; page <= first.totalPages; page++) {
+  const next = searchEmojis({ ...filters, page });
+  // Append next.items to the already displayed first.items.
+}
+```
+
+`items` contains the current page. `total` counts all matching sequences.
+`page` starts at 1. Omit `pageSize` to return every match, with `pageSize` equal
+to `total`. An empty search result has `totalPages: 0`. A page beyond the last
+returns empty `items` and preserves the totals. Reset to page 1 whenever filters
+change. Supplied page numbers and sizes must be positive safe integers. A page
+after the first requires a size.
 
 ### Exact sequences and nested filters
 
@@ -106,13 +163,27 @@ searchEmojis({ subgroup: 'country-flag' });
 searchEmojis({ group: 'Flags', subgroup: 'country-flag', query: '🇧🇷' });
 ```
 
+A literal or recognized hexadecimal sequence takes priority over name matching.
+Use `name` if a plugin label also looks like a code. Plain words such as `face`
+still work as text queries. Use numeric code points to distinguish a bare symbol
+from its emoji presentation form.
+
+```js
+import { parseEmojis } from 'tiny-essentials/regexp/Emoji';
+
+const records = parseEmojis('Hello 👋🏽!').map(
+  ({ codePoints }) => searchEmojis({ codePoints }).items[0],
+);
+records[0].aliases; // ['waving hand', 'medium skin tone']
+```
+
 Pass the numeric `codePoints` from a parsed emoji directly to search for the entire
 sequence. Invalid scalar values and empty sequences return no matches. Combine
 `codePoints` with a name, category or qualification to require all filters to match.
 
 ### Search by name
 
-Use `name` for one exact English name or an array of names. The search ignores case
+Use `name` for an exact primary name, alias or array of names. The search ignores case
 and surrounding whitespace and returns every matching qualification variant in
 catalog order. Repeated names do not duplicate results. An empty array selects nothing.
 
@@ -179,3 +250,105 @@ lowercase hex values with at least four digits each, separated by single spaces.
 Prefixes such as `U+` and `0x` do not count as edits. One scalar substitution can
 match any single-scalar emoji, so use `maxEmojiTypos` with a category filter or a
 longer sequence when looking for variants.
+
+### Menu selections and typed filters
+
+Use the labels returned by `listEmojiGroups()` as `selectedGroup` and
+`selectedSubgroup`. Each accepts a string or an array. These menu filters compare
+exact labels, including case, and never apply typo tolerance or underscore conversion.
+Use `group` and `subgroup` for typed category names. All supplied filters intersect.
+
+```js
+searchEmojis({
+  selectedGroup: 'Smileys & Emotion',
+  selectedSubgroup: 'face-smiling',
+  group: 'Smileys_&_Emotin',
+  maxGroupTypos: 1,
+  allowGroupUnderscores: true,
+  query: 'grinning_face',
+  allowQueryUnderscores: true,
+});
+```
+
+Set `allowUnderscores: true` to treat underscores and spaces alike on both sides of
+a text comparison. It defaults to false. Override it independently with
+`allowNameUnderscores`, `allowQueryUnderscores`, `allowGroupUnderscores` and
+`allowSubgroupUnderscores`. A field set to false keeps the literal separator.
+Normalization happens before edit distance, so equivalent separators cost no edits.
+The group and subgroup flags also apply when matching category labels through
+`query`. Literal emoji, hexadecimal and numeric sequences keep their own matching rules.
+
+### Default aliases
+
+The Unicode test file supplies one display name per sequence. Tiny Essentials keeps
+that name and derives an `aliases` array from its labeled parts. A colon contributes
+the base label and details. Comma-separated details also contribute individual
+qualifiers. Parenthetical labels contribute the base and qualifier, and quoted
+labels contribute the quoted text. Entries with no extra labels return an empty array.
+These are search aids derived from the file, not a separate Unicode keyword list.
+
+```js
+searchEmojis({ query: '🇧🇷' }).items[0].aliases; // ['flag', 'Brazil']
+searchEmojis({ name: 'Brazil' }).items[0].emoji; // 🇧🇷
+searchEmojis({ query: '👋🏽' }).items[0].aliases; // ['waving hand', 'medium skin tone']
+```
+
+### Troubleshooting a search
+
+- **No results.** Reset `page` to 1, check the selected path, and try `selection: 'all'`.
+  Clear inactive list filters by omitting them. An empty text `query` applies no text filter.
+- **Too many results.** Try `name` for a complete label, narrow the category or lower
+  the typo limits. Results follow catalog order rather than a relevance score.
+- **Unexpected variants.** A name can be shared across qualifications and skin tones.
+  For a single sequence use a literal or numeric code points.
+- **Invalid options.** Unknown qualification values, invalid pagination and invalid
+  typo limits throw `RangeError`. Underscore flags must be booleans or they throw
+  `TypeError`. An unknown category normally yields an empty result.
+
+### Catalog plugins
+
+`installEmojiPlugin()` changes the active catalog for all callers of the same
+module instance. It validates the complete plugin before switching catalogs.
+Keep the returned function to restore the preceding catalog. Remove stacked plugins
+in reverse installation order. Refresh menu selections after switching languages.
+
+```js
+import { installEmojiPlugin, searchEmojis } from 'tiny-essentials/regexp/Emoji';
+
+const uninstall = installEmojiPlugin({
+  groups: { 'Smileys & Emotion': 'Rostos e Emoções' },
+  subgroups: { 'face-smiling': 'Rostos felizes' },
+  names: { '😀': ['rosto sorridente', 'cara feliz'] },
+  aliases: { '🇧🇷': ['Brasil', 'bandeira brasileira'] },
+});
+try {
+  searchEmojis({ selectedGroup: 'Rostos e Emoções', name: 'cara feliz' });
+  searchEmojis({ query: 'bandeira_brasileira', allowUnderscores: true });
+} finally {
+  uninstall();
+}
+```
+
+Category keys refer to current labels. Emoji keys are exact sequences, including
+variation selectors. `names` replaces the entire name list, with the first value as
+the primary name. `aliases` appends to existing names without replacing them.
+Supply a string or an array for either. Use separate keys for qualification variants.
+Plugins cannot change existing sequences, code points, qualifications, versions or
+category membership. Duplicate category labels and unknown keys reject installation.
+
+New sequences require explicit permission from the caller. Use the resulting
+category labels after translations. New rows appear in catalog searches with
+version `custom` and the fully qualified search status. They do not extend the
+official Unicode regular expressions, validation or text extraction.
+
+```js
+const remove = installEmojiPlugin(
+  {
+    additions: {
+      '😀‍😀': { group: 'Smileys & Emotion', subgroup: 'face-smiling', name: 'double smile' },
+    },
+  },
+  { allowNewEmojis: true },
+);
+remove();
+```
