@@ -1,10 +1,397 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <title>Unicode Emoji 17.0</title>
-  <h1>Unicode Emoji 17.0</h1>
-  <label>Text <input id="text" value="👩🏽‍💻 🇧🇷 ❤ ❤️ 1️⃣" /></label>
-  <label><input type="checkbox" id="strict" /> Fully qualified only</label>
-  <pre id="matches"></pre>
-  <script type="module" src="app.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unicode Emoji 17.0 — Test Panel</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <a class="back" href="/">&larr; All tests</a>
+      <h1>Unicode Emoji 17.0</h1>
+      <p class="subtitle">
+        Browser playground for <code>src/v1/regexp/Emoji.mjs</code> — every export and every option,
+        live.
+      </p>
+      <p id="catalog-stats" class="stats">Loading catalog…</p>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button type="button" class="tab active" data-tab="tab-extract">Extract & parse</button>
+      <button type="button" class="tab" data-tab="tab-regex">Regex builders</button>
+      <button type="button" class="tab" data-tab="tab-search">Catalog search</button>
+      <button type="button" class="tab" data-tab="tab-groups">Groups</button>
+      <button type="button" class="tab" data-tab="tab-plugins">Plugins</button>
+      <button type="button" class="tab" data-tab="tab-suite">Test suite</button>
+    </nav>
+
+    <main>
+      <!-- ============================ EXTRACT ============================ -->
+      <section class="panel active" id="tab-extract">
+        <h2>Extract & parse</h2>
+        <p class="hint">
+          <code>extractEmojis</code>, <code>parseEmojis</code> and <code>isValidEmoji</code> share
+          the same qualification filter.
+        </p>
+
+        <div class="card">
+          <label class="field">
+            <span>Text</span>
+            <textarea id="extract-input" rows="3" spellcheck="false">
+Olá 👩🏽‍💻! 🇧🇷 ❤ ❤️ 1️⃣ 👍🏽 © 🏽</textarea>
+          </label>
+
+          <div class="row">
+            <label class="field">
+              <span>Selection preset</span>
+              <select id="extract-preset">
+                <option value="all">all (false) — every sequence and component</option>
+                <option value="strict">strict (true) — fully qualified only</option>
+                <option value="text">text — variants, no standalone components</option>
+                <option value="custom">custom — pick statuses below</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>Statuses (custom only)</span>
+              <div class="checks" id="extract-statuses">
+                <label
+                  ><input type="checkbox" name="extract-status" value="fully-qualified" checked />
+                  fully-qualified</label
+                >
+                <label
+                  ><input type="checkbox" name="extract-status" value="minimally-qualified" />
+                  minimally-qualified</label
+                >
+                <label
+                  ><input type="checkbox" name="extract-status" value="unqualified" />
+                  unqualified</label
+                >
+                <label
+                  ><input type="checkbox" name="extract-status" value="component" />
+                  component</label
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button type="button" data-fill="1 🇧🇷1️⃣🇧🇷">keycap + flags</button>
+            <button type="button" data-fill="👩🏽‍💻">ZWJ sequence</button>
+            <button type="button" data-fill="👍🏽">skin tone</button>
+            <button type="button" data-fill="©">unqualified ©</button>
+            <button type="button" data-fill="🏽">standalone component</button>
+            <button type="button" data-fill="❤ ❤️">text vs emoji</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>isValidEmoji</h3>
+            <p id="extract-valid" class="verdict">—</p>
+            <p class="hint">True only when the whole string is exactly one emoji.</p>
+          </div>
+          <div class="card">
+            <h3>extractEmojis</h3>
+            <p id="extract-count" class="verdict">—</p>
+            <p class="hint">Matches in source order, duplicates preserved.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Highlighted input</h3>
+          <p id="extract-highlight" class="highlight"></p>
+        </div>
+
+        <div class="card">
+          <h3>parseEmojis</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>emoji</th>
+                  <th>start</th>
+                  <th>end</th>
+                  <th>codePoints</th>
+                </tr>
+              </thead>
+              <tbody id="extract-parse"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= REGEX ============================= -->
+      <section class="panel" id="tab-regex">
+        <h2>Regex builders</h2>
+        <p class="hint">
+          <code>findEmojiRegex</code> returns a fresh global expression, <code>emojiRegex</code> a
+          fresh anchored one. The exported constants are shared and stateful.
+        </p>
+
+        <div class="card">
+          <div class="row">
+            <label class="field">
+              <span>Selection preset</span>
+              <select id="regex-preset">
+                <option value="all">all (false)</option>
+                <option value="strict">strict (true)</option>
+                <option value="text">text</option>
+                <option value="custom">custom</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>Statuses (custom only)</span>
+              <div class="checks" id="regex-statuses">
+                <label
+                  ><input type="checkbox" name="regex-status" value="fully-qualified" checked />
+                  fully-qualified</label
+                >
+                <label
+                  ><input type="checkbox" name="regex-status" value="minimally-qualified" />
+                  minimally-qualified</label
+                >
+                <label
+                  ><input type="checkbox" name="regex-status" value="unqualified" />
+                  unqualified</label
+                >
+                <label
+                  ><input type="checkbox" name="regex-status" value="component" /> component</label
+                >
+              </div>
+            </div>
+          </div>
+          <label class="field">
+            <span>Sample to test against <code>emojiRegex(selection)</code></span>
+            <input id="regex-sample" type="text" value="👩🏽‍💻" spellcheck="false" />
+          </label>
+          <p id="regex-verdict" class="verdict">—</p>
+        </div>
+
+        <div class="card">
+          <h3>Generated sources</h3>
+          <dl class="kv">
+            <dt>findEmojiRegex(selection).flags</dt>
+            <dd><code id="regex-find-flags">—</code></dd>
+            <dt>findEmojiRegex(selection).source.length</dt>
+            <dd><code id="regex-find-length">—</code></dd>
+            <dt>emojiRegex(selection).source.length</dt>
+            <dd><code id="regex-emoji-length">—</code></dd>
+            <dt>EMOJI_REGEX.flags</dt>
+            <dd><code id="regex-all-flags">—</code></dd>
+            <dt>FULLY_QUALIFIED_EMOJI_REGEX.flags</dt>
+            <dd><code id="regex-strict-flags">—</code></dd>
+          </dl>
+          <details>
+            <summary>findEmojiRegex(selection).source (first 2000 chars)</summary>
+            <pre id="regex-find-source" class="scroll"></pre>
+          </details>
+        </div>
+
+        <div class="card">
+          <h3>Shared expression state</h3>
+          <p class="hint">
+            <code>EMOJI_REGEX</code> and <code>FULLY_QUALIFIED_EMOJI_REGEX</code> are shared and
+            keep <code>lastIndex</code> between calls.
+          </p>
+          <p><code>EMOJI_REGEX.lastIndex</code> = <strong id="regex-lastindex">0</strong></p>
+          <div class="quick-actions">
+            <button type="button" id="regex-exec">exec() once</button>
+            <button type="button" id="regex-reset">Reset lastIndex</button>
+          </div>
+          <pre id="regex-exec-log" class="scroll"></pre>
+        </div>
+      </section>
+
+      <!-- ============================= SEARCH ============================ -->
+      <section class="panel" id="tab-search">
+        <h2>Catalog search</h2>
+        <p class="hint">
+          Every <code>searchEmojis</code> option. Leave a field empty to leave it unrestricted.
+        </p>
+
+        <form class="card" id="search-form">
+          <div class="grid-3">
+            <label class="field">
+              <span>query</span>
+              <input id="search-query" type="text" placeholder="grinning, heart, 🇧🇷, U+1F600" />
+            </label>
+            <label class="field">
+              <span>name (separate with |)</span>
+              <input id="search-name" type="text" placeholder="red heart|grinning face" />
+            </label>
+            <label class="field">
+              <span>codePoints</span>
+              <input id="search-codepoints" type="text" placeholder="0x1F600 or 0x2764,0xFE0F" />
+            </label>
+            <label class="field">
+              <span>group</span>
+              <input id="search-group" type="text" placeholder="Flags" />
+            </label>
+            <label class="field">
+              <span>subgroup</span>
+              <input id="search-subgroup" type="text" placeholder="country-flag" />
+            </label>
+            <label class="field">
+              <span>selection</span>
+              <select id="search-selection">
+                <option value="all">all</option>
+                <option value="strict">strict</option>
+                <option value="text">text</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>selectedGroup</span>
+              <select id="search-selected-group"></select>
+            </label>
+            <label class="field">
+              <span>selectedSubgroup</span>
+              <select id="search-selected-subgroup"></select>
+            </label>
+            <label class="field">
+              <span>page / pageSize</span>
+              <span class="inline">
+                <input id="search-page" type="number" min="1" value="1" />
+                <input id="search-pagesize" type="number" min="1" placeholder="all" />
+              </span>
+            </label>
+          </div>
+
+          <details class="advanced">
+            <summary>Typo tolerance</summary>
+            <div class="grid-4">
+              <label class="field"
+                ><span>maxTypos</span
+                ><input id="search-maxtypos" type="number" min="0" placeholder="0"
+              /></label>
+              <label class="field"
+                ><span>maxNameTypos</span
+                ><input id="search-maxnametypos" type="number" min="0" placeholder="inherit"
+              /></label>
+              <label class="field"
+                ><span>maxQueryTypos</span
+                ><input id="search-maxquerytypos" type="number" min="0" placeholder="inherit"
+              /></label>
+              <label class="field"
+                ><span>maxGroupTypos</span
+                ><input id="search-maxgrouptypos" type="number" min="0" placeholder="0"
+              /></label>
+              <label class="field"
+                ><span>maxSubgroupTypos</span
+                ><input id="search-maxsubgrouptypos" type="number" min="0" placeholder="0"
+              /></label>
+              <label class="field"
+                ><span>maxEmojiTypos</span
+                ><input id="search-maxemojitypos" type="number" min="0" placeholder="0"
+              /></label>
+              <label class="field"
+                ><span>maxHexTypos</span
+                ><input id="search-maxhextypos" type="number" min="0" placeholder="0"
+              /></label>
+              <label class="field"
+                ><span>maxCodePointTypos</span
+                ><input id="search-maxcodepointtypos" type="number" min="0" placeholder="0"
+              /></label>
+            </div>
+          </details>
+
+          <details class="advanced">
+            <summary>Underscore handling</summary>
+            <div class="checks">
+              <label><input type="checkbox" id="search-allowunderscores" /> allowUnderscores</label>
+              <label
+                ><input type="checkbox" id="search-allownameunderscores" />
+                allowNameUnderscores</label
+              >
+              <label
+                ><input type="checkbox" id="search-allowqueryunderscores" />
+                allowQueryUnderscores</label
+              >
+              <label
+                ><input type="checkbox" id="search-allowgroupunderscores" />
+                allowGroupUnderscores</label
+              >
+              <label
+                ><input type="checkbox" id="search-allowsubgroupunderscores" />
+                allowSubgroupUnderscores</label
+              >
+            </div>
+          </details>
+
+          <div class="quick-actions">
+            <button type="submit" class="primary">Search</button>
+            <button type="button" id="search-reset">Reset</button>
+            <button type="button" data-preset="heart">heart</button>
+            <button type="button" data-preset="brazil">Brazil</button>
+            <button type="button" data-preset="typo">typos</button>
+            <button type="button" data-preset="hex">hex</button>
+          </div>
+        </form>
+
+        <p id="search-meta" class="meta">—</p>
+        <div id="search-results" class="emoji-grid"></div>
+        <div class="pagination">
+          <button type="button" id="search-prev">Previous</button>
+          <span id="search-page-label">Page 1</span>
+          <button type="button" id="search-next">Next</button>
+        </div>
+      </section>
+
+      <!-- ============================= GROUPS ============================ -->
+      <section class="panel" id="tab-groups">
+        <h2>listEmojiGroups</h2>
+        <p class="hint">
+          Click a subgroup to run a catalog search for it. Click a group name to filter by group.
+        </p>
+        <div id="groups-list" class="groups"></div>
+      </section>
+
+      <!-- ============================ PLUGINS ============================ -->
+      <section class="panel" id="tab-plugins">
+        <h2>installEmojiPlugin</h2>
+        <p class="hint">Plugins change the catalog for every caller. Uninstall in reverse order.</p>
+
+        <div class="card">
+          <label class="field">
+            <span>Plugin JSON</span>
+            <textarea id="plugin-json" rows="12" spellcheck="false"></textarea>
+          </label>
+          <label class="checkbox-line">
+            <input type="checkbox" id="plugin-allow-new" />
+            allowNewEmojis (required for <code>additions</code>)
+          </label>
+          <div class="quick-actions">
+            <button type="button" id="plugin-install" class="primary">Install</button>
+            <button type="button" id="plugin-uninstall">Uninstall last</button>
+            <button type="button" id="plugin-reset">Uninstall all</button>
+            <button type="button" data-plugin="translation">Load translation</button>
+            <button type="button" data-plugin="aliases">Load aliases</button>
+            <button type="button" data-plugin="addition">Load addition</button>
+            <button type="button" data-plugin="invalid">Load invalid</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Installed plugins: <span id="plugin-count">0</span></h3>
+          <pre id="plugin-log" class="scroll"></pre>
+        </div>
+      </section>
+
+      <!-- ============================= SUITE ============================= -->
+      <section class="panel" id="tab-suite">
+        <h2>Automated suite</h2>
+        <p class="hint">Runs the documented behaviour of every export against the live module.</p>
+        <div class="quick-actions">
+          <button type="button" id="suite-run" class="primary">Run suite</button>
+          <span id="suite-summary" class="meta">Not run yet.</span>
+        </div>
+        <ul id="suite-output" class="suite"></ul>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="app.js"></script>
+  </body>
 </html>
