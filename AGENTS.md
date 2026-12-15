@@ -30,6 +30,7 @@ each review will check, which external sources and commands you will use, and wh
 you will write each report. Ask the user for permission and wait for explicit approval.
 Run only the approved reviews following the
 [test guide](./test/AGENTS.md#scheduled-maintenance-reports).
+Write approved reports in English following [Test reports](#test-reports).
 
 - `HtmlEscape.md` records whether the security scripts and regression checks are current.
 - `UnicodeEmoji.md` records whether a newer stable Unicode Emoji release is available.
@@ -292,6 +293,38 @@ npm run jsdoc -- --help # the JSDoc manager (see section 8)
 
 The test environment has its own guide: [`test/AGENTS.md`](./test/AGENTS.md).
 Read it before touching `test/`, and keep it in sync when the runner changes.
+
+### Test reports
+
+**Write every test report in English, regardless of the language of the request.**
+This applies to requested module audits and scheduled reviews, including headings,
+tables, example comments and recommendations. Preserve literal test inputs, identifiers,
+commands and quoted output exactly so readers can reproduce the results.
+
+For a requested module audit, save the report as `test/reports/<version>/<Module>.md`.
+Use the exact root package version. See the [Emoji report](./test/reports/1.30.14/Emoji.md)
+for an example. Scheduled reviews retain their own triggers, approval requirements,
+filenames and preservation rules under [Scheduled maintenance reviews](#scheduled-maintenance-reviews).
+
+1. **Establish scope.** Record the date, version, Git revision, relevant local changes
+   and runtime. Read the source, public documentation, existing tests and fixtures.
+   Identify the expected behavior of each export and any gaps in the suite.
+2. **Run the baseline.** Run `npm run build`, the focused suite and `npm test`.
+   Record commands and outcomes separately. For function coverage, run the focused
+   suite with `NODE_V8_COVERAGE` set to a fresh temporary directory and inspect the
+   compiled module's entry. Give the numerator, denominator and metric. Calling every
+   function does not establish branch coverage.
+3. **Check behavior independently.** Use the documented contract and independent
+   fixtures to derive expectations. Probe boundaries, invalid inputs, option combinations
+   and state restoration. Compare ESM and CommonJS where available. Keep temporary
+   probes separate from permanent tests and restore shared state in `finally`.
+4. **Write the findings.** Lead with the verdict. Separate suite results from additional
+   probes. Give counts and denominators, link to evidence and include minimal reproductions
+   with expected and observed results, impact and recommended action. Distinguish confirmed
+   failures from ambiguous requirements and environment errors.
+5. **Verify the report.** Check links, counts and examples against the recorded runs.
+   State which environments or cases remain untested and disclose any retries or blockers.
+   For blocked scheduled reviews, follow the test guide and leave the report absent.
 
 ---
 
