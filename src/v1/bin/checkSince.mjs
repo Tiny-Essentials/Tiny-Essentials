@@ -23,6 +23,7 @@
  *   --src <dir>       Only scan this sub folder of --cwd.
  *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown
  *   Markdown          One HTML release comment after the title (--kind markdown).
+ *   --markdown-format <text>  Markdown only. Example: "**Since v{version}**"
  *   --members         Also check the functions declared inside every class: methods,
  *                     static methods and get/set accessors, private (#name) included.
  *                     Class fields are ignored. Off by default so existing projects
@@ -74,7 +75,7 @@ import { observe, binEvents } from './BinEvents.mjs';
  * @since — v1.30.9
  */
 export const events = binEvents.checkSince;
-import { isMarkdown, markdownHeader } from './shared/markdownSince.mjs';
+import { isMarkdown, markdownHeader, validateMarkdownFormat } from './shared/markdownSince.mjs';
 import { createProgress } from './shared/progress.mjs';
 import { isMain } from './shared/isMain.mjs';
 import { execFileSync } from 'node:child_process';
@@ -229,6 +230,7 @@ function parseArgs(argv) {
     '--cwd',
     '--src',
     '--ext',
+    '--markdown-format',
     '--kind',
     '--not-kind',
     '--name',
@@ -879,7 +881,7 @@ function reachableNames(exported, parents, classes) {
  * Collects the public declarations of a file and whether they already have `@since`.
  *
  * @param {string} file Absolute path.
- * @param {{ members?: boolean }} [options] - Configuration for `inspectFile`.
+ * @param {{ members?: boolean, markdownFormat?: string }} [options] - Configuration for `inspectFile`.
  * @returns {SymbolInfo[]} - The public declarations of a file and whether they already have `@since`.
  * @since — v1.30.0
  */
@@ -887,7 +889,10 @@ export function inspectFile(file, options = {}) {
   return observe('checkSince', 'inspectFile', Array.from(arguments), () => {
     const source = readFileSync(file, 'utf8');
     if (isMarkdown(file))
-      return [markdownHeader(file, source.replace(/^\uFEFF/, '').split(/\r?\n/)).symbol];
+      return [
+        markdownHeader(file, source.replace(/^\uFEFF/, '').split(/\r?\n/), options.markdownFormat)
+          .symbol,
+      ];
     const lines = source.split(EOL);
     const found = [];
 
@@ -1346,6 +1351,7 @@ function printHelp() {
  * @property {string} [cwd] Project root.
  * @property {string} [src] Directory relative to cwd.
  * @property {string[]} [extensions] Source extensions.
+ * @property {string} [markdownFormat] Markdown release line with one {version} placeholder.
  * @property {import('./shared/query.mjs').Query} [query] Symbol filters.
  * @property {boolean} [write] Apply changes to disk. Defaults to preview.
  * @property {boolean} [members] Include class members.
@@ -1384,6 +1390,7 @@ function scanSince(
     cwd = '.',
     src = '',
     extensions: ext = DEFAULT_EXTENSIONS,
+    markdownFormat,
     query = {},
     members = false,
     fix = false,
@@ -1394,6 +1401,7 @@ function scanSince(
   onChange,
 ) {
   const dryRun = write !== true;
+  validateMarkdownFormat(markdownFormat);
   const root = resolveRoot(cwd);
   const sourceDir = resolveSourceDir(root, src);
   const hasQuery = !isEmptyQuery(query);
@@ -1449,7 +1457,7 @@ function scanSince(
   let scanned = 0;
   progress.update('check', scanned, files.length);
   for (const file of files) {
-    for (const symbol of inspectFile(file, { members })) {
+    for (const symbol of inspectFile(file, { members, markdownFormat })) {
       if (symbol.hasSince) continue;
       if (!keep(symbol, file)) continue;
       missing.push({ file, ...symbol });
@@ -1545,8 +1553,9 @@ function scanSince(
       }
       const create = Boolean(entry.parent) || Boolean(entry.forced);
       if (entry.kind === 'markdown') {
-        const { insert, symbol } = markdownHeader(file, lines);
-        const marker = `<!-- ${SINCE} — v${version} -->`;
+        const { insert, symbol } = markdownHeader(file, lines, markdownFormat);
+        const marker =
+          markdownFormat?.replace('{version}', () => version) ?? `<!-- ${SINCE} — v${version} -->`;
         if (symbol.description) lines.splice(insert, 0, '', marker);
         else lines.splice(insert, 0, marker, '');
       } else if (!insertSince(lines, entry.line, version, { create })) {
@@ -1663,6 +1672,7 @@ function main(context) {
       cwd: args.values.get('--cwd') || args.positional[0],
       src: args.values.get('--src'),
       extensions,
+      markdownFormat: args.values.get('--markdown-format'),
       query,
       members,
       fix,

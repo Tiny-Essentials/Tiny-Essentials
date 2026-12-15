@@ -246,6 +246,35 @@ export default async function runTests() {
       t.equal(removeSince(docs).total, 1, 'previews header removal');
       t.equal(removeSince({ ...docs, write: true }).total, 1, 'removes header');
       t.equal(readFileSync(page, 'utf8'), body, 'restores original bytes');
+      const markdownFormat = '**Desde [v{version}]**';
+      const custom = { ...docs, markdownFormat };
+      const remover = fileURLToPath(new URL('../../dist/v1/bin/removeSince.mjs', import.meta.url));
+      const args = ['--markdown-format', markdownFormat, '--kind', 'markdown'];
+      execFileSync(process.execPath, [checker, ...args, '--fix'], { cwd });
+      t.ok(
+        readFileSync(page, 'utf8').includes('**Desde [v0.2.0]**'),
+        'CLI writes literal Markdown',
+      );
+      t.ok(checkSince(custom).ok, 'recognizes the custom format');
+      t.equal(
+        checkSince({ ...custom, fix: true }).changes.length,
+        0,
+        'custom format is idempotent',
+      );
+      t.equal(removeSince(docs).total, 0, 'default removal leaves custom lines intact');
+      t.equal(removeSince(custom).total, 1, 'custom removal previews one line');
+      execFileSync(process.execPath, [remover, ...args], { cwd });
+      t.equal(readFileSync(page, 'utf8'), body, 'CLI removes the custom line only');
+      for (const command of [checker, remover]) {
+        for (const invalid of ['Missing', '{version} {version}', 'Since\n{version}']) {
+          const run = spawnSync(process.execPath, [command, '--markdown-format', invalid], { cwd });
+          t.equal(run.status, 2, 'rejects invalid Markdown format');
+        }
+      }
+      const js = { ...options, extensions: ['mjs'], markdownFormat, write: true };
+      checkSince({ ...js, fix: true });
+      t.ok(readFileSync(file, 'utf8').includes('@since'), 'JavaScript still uses JSDoc');
+      t.equal(removeSince(js).total, 1, 'custom Markdown option preserves JS removal');
       const untitled = join(cwd, 'notes.markdown');
       const sample = '```md\n# Example\n' + readFileSync(page, 'utf8') + '\n```';
       writeFileSync(untitled, sample);

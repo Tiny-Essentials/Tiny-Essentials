@@ -22,6 +22,7 @@
  *   --src <dir>       Only scan this sub folder of --cwd.
  *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown
  *   Markdown          One HTML release comment after the title (--kind markdown).
+ *   --markdown-format <text>  Markdown only. Example: "**Since v{version}**"
  *   --kind <kind>     Only symbols of this kind (repeatable, comma separated,
  *                     aliases accepted: fn, ctor, getter, property, ...).
  *   --not-kind <kind> Exclude this kind (repeatable).
@@ -57,7 +58,7 @@ import { observe, binEvents } from './BinEvents.mjs';
  * @since — v1.30.9
  */
 export const events = binEvents.removeSince;
-import { isMarkdown, markdownHeader } from './shared/markdownSince.mjs';
+import { isMarkdown, markdownHeader, validateMarkdownFormat } from './shared/markdownSince.mjs';
 import { createProgress } from './shared/progress.mjs';
 import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -118,6 +119,7 @@ function parseArgs(argv) {
     '--cwd',
     '--src',
     '--ext',
+    '--markdown-format',
     '--kind',
     '--not-kind',
     '--name',
@@ -288,6 +290,7 @@ function printHelp() {
  * @property {string} [cwd] Project root.
  * @property {string} [src] Directory relative to cwd.
  * @property {string[]} [extensions] Source extensions.
+ * @property {string} [markdownFormat] Markdown release line with one {version} placeholder.
  * @property {import('./shared/query.mjs').Query} [query] Symbol filters.
  * @property {boolean} [write] Apply changes to disk. Defaults to preview.
  */
@@ -309,10 +312,18 @@ export function removeSinceFiles(options = {}) {
  * @param {ReturnType<typeof createProgress>} progress Progress reporter.
  */
 function scanRemovals(
-  { cwd = '.', src = '', extensions: ext = DEFAULT_EXTENSIONS, query = {}, write = false },
+  {
+    cwd = '.',
+    src = '',
+    extensions: ext = DEFAULT_EXTENSIONS,
+    markdownFormat,
+    query = {},
+    write = false,
+  },
   progress,
 ) {
   const changes = [];
+  validateMarkdownFormat(markdownFormat);
   const root = resolveRoot(cwd);
   const sourceDir = resolveSourceDir(root, src);
   const hasQuery = !isEmptyQuery(query);
@@ -360,7 +371,7 @@ function scanRemovals(
     if (isMarkdown(file)) {
       const bom = source.startsWith('\uFEFF') ? '\uFEFF' : '';
       const lines = source.slice(bom.length).split(eol);
-      const { symbol, indexes, insert } = markdownHeader(file, lines);
+      const { symbol, indexes, insert } = markdownHeader(file, lines, markdownFormat);
       if (!symbol.hasSince || !keep(symbol, file)) continue;
       for (const i of indexes.reverse()) {
         if (symbol.description && i > insert && lines[i - 1] === '') lines.splice(i - 1, 2);
@@ -475,6 +486,7 @@ function main(context) {
       cwd: root,
       src: sourceDir,
       extensions,
+      markdownFormat: args.values.get('--markdown-format'),
       query,
       write: !dryRun,
     },

@@ -29,6 +29,23 @@ npm run --silent check-since:fix:docs -- --dry-run --json
 
 Omit `--dry-run` after reviewing the preview. In JavaScript use `checkSince({ src: 'docs', extensions: ['md', 'markdown'] })`.
 
+### Custom release lines
+
+Use `--markdown-format` with a single line containing exactly one `{version}`.
+The placeholder expands to the version number without a leading `v`.
+All other characters are literal. JavaScript and TypeScript keep their JSDoc format.
+
+```sh
+npm run check-since:docs -- --markdown-format '**Since v{version}**'
+npm run check-since:fix:docs -- --markdown-format '**Since v{version}**' --dry-run
+npm run remove-since:docs -- --markdown-format '**Since v{version}**' --dry-run
+```
+
+In JavaScript pass `markdownFormat: '**Since v{version}**'` to `checkSince`,
+`inspectFile` or `removeSinceFiles`. Omit the option for the default HTML comment.
+Use the same template for checking, fixing and removing. To switch formats, preview
+and remove the old line first. A fix with a different template can add a second line.
+
 ## JavaScript API
 
 ```js
