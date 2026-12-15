@@ -1,4 +1,7 @@
 import { isValidObj } from '../../basics/objChecker.mjs';
+import { createCheckDestroyed } from '../utils/tools.mjs';
+
+const checkDestroy = createCheckDestroyed('TinyProcessTextFilter');
 
 /**
  * @typedef {object} TextFilterSegment
@@ -475,6 +478,16 @@ function markdownRanges(text, spec, tokens, code, rules, paired) {
  * @since — v1.30.11
  */
 class TinyProcessTextFilter {
+  #destroyed = false;
+
+  /**
+   * @returns {boolean} Whether this instance has been destroyed.
+   * @since — v1.30.12
+   */
+  get destroyed() {
+    return this.#destroyed;
+  }
+
   /** @type {RegisteredRule[]} */
   #filters = [];
 
@@ -490,6 +503,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.12
    */
   get escapes() {
+    checkDestroy(this.#destroyed);
     return [...this.#escapes.keys()];
   }
 
@@ -502,6 +516,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.12
    */
   registerEscape(id, handler, index = this.#escapes.size) {
+    checkDestroy(this.#destroyed);
     if (typeof id !== 'string' || !id.trim() || typeof handler !== 'function')
       throw new TypeError('Expected an escape ID and a function.');
     if (
@@ -528,6 +543,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.12
    */
   hasEscape(id) {
+    checkDestroy(this.#destroyed);
     return this.#escapes.has(id);
   }
 
@@ -537,6 +553,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.12
    */
   unregisterEscape(id) {
+    checkDestroy(this.#destroyed);
     return this.#escapes.delete(id);
   }
 
@@ -546,6 +563,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.12
    */
   clearEscapes() {
+    checkDestroy(this.#destroyed);
     this.#escapes.clear();
     return this;
   }
@@ -559,6 +577,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.12
    */
   escape(id, source, options) {
+    checkDestroy(this.#destroyed);
     const handler = this.#escapes.get(id);
     if (!handler) throw new RangeError('Unknown escape: ' + id);
     if (typeof source !== 'string') throw new TypeError('Expected a string.');
@@ -574,6 +593,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.12
    */
   setEscapeOrder(ids) {
+    checkDestroy(this.#destroyed);
     if (!Array.isArray(ids) || ids.length !== this.#escapes.size)
       throw new RangeError('Expected all installed escape IDs.');
     this.#escapes = this.#selectEscapes(ids);
@@ -659,6 +679,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   get rules() {
+    checkDestroy(this.#destroyed);
     return resolveRules({}, this.#rules);
   }
 
@@ -668,6 +689,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   get filters() {
+    checkDestroy(this.#destroyed);
     return this.#filters.map((rule) => {
       const copy = structuredClone(rule);
       // WeakMap associations do not survive cloning. Keep the template private
@@ -687,6 +709,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   register(id, patterns, includeTags = false, options = {}) {
+    checkDestroy(this.#destroyed);
     if (
       !isValidObj(options) ||
       (options.priority !== undefined && !Number.isFinite(options.priority)) ||
@@ -725,6 +748,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   unregister(id) {
+    checkDestroy(this.#destroyed);
     const size = this.#filters.length;
     this.#filters = this.#filters.filter((entry) => entry.id !== id);
     return size !== this.#filters.length;
@@ -735,6 +759,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   clear() {
+    checkDestroy(this.#destroyed);
     this.#filters.length = 0;
   }
 
@@ -815,6 +840,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   process(text, options) {
+    checkDestroy(this.#destroyed);
     const input = this.#prepare(options);
     const result = this.#process(input.apply(text), input.rules);
     if (input.restore) this.#history.set(result, { restore: input.restore });
@@ -1008,6 +1034,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   processMany(texts, options) {
+    checkDestroy(this.#destroyed);
     const input = this.#prepare(options);
     if (!Array.isArray(texts)) throw new TypeError('Expected an array of strings.');
     const results = [];
@@ -1066,6 +1093,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   replace(text, replacements, options = {}) {
+    checkDestroy(this.#destroyed);
     if (!isValidObj(options)) throw new TypeError('Expected replacement options.');
     const ownOptions = { __proto__: null, ...options };
     const { field = 'text', rules = {}, onTrace, escapes, escapeOptions } = ownOptions;
@@ -1149,6 +1177,7 @@ class TinyProcessTextFilter {
    * @since — v1.30.11
    */
   unprocess(result, field = 'rawText', applyEscapes = false, options) {
+    checkDestroy(this.#destroyed);
     if (typeof field === 'boolean') {
       applyEscapes = field;
       field = 'rawText';
@@ -1180,6 +1209,20 @@ class TinyProcessTextFilter {
       if (history) joined = history.restore(joined);
     }
     return applyEscapes ? this.#prepare(output).apply(joined) : joined;
+  }
+  /**
+   * Release registered filters, plugins, rules and inverse history permanently.
+   * Repeated calls are safe.
+   * @returns {void}
+   * @since — v1.30.12
+   */
+  destroy() {
+    if (this.#destroyed) return;
+    this.#destroyed = true;
+    this.#filters = [];
+    this.#escapes.clear();
+    this.#history = new WeakMap();
+    this.#rules = resolveRules({});
   }
 }
 

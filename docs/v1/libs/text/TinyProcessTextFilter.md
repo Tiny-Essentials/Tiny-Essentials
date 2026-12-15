@@ -419,6 +419,14 @@ const content = batch.results.map((item) => filter.unprocess(item, 'text'));
 // content = ['Hello', '', 'art']
 ```
 
+## Instance lifetime
+
+Call `filter.destroy()` to release registered categories, escape plugins, processing settings
+and inverse history. Calling it again is safe. The `filter.destroyed` getter remains available
+and returns `true`. Other instance methods and getters throw after destruction. Static templates
+and other instances remain usable. Reconstruct any results that need inverse plugins before
+destroying the instance. To reuse the instance, use `clear()` or `clearEscapes()` instead.
+
 ## Testing in the repository
 
 Run `npm run build` and `npm run test:mjs:processtextfilter` for the class suite.

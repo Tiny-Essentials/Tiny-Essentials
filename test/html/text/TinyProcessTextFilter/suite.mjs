@@ -5,8 +5,48 @@ import { cases, checkCase, htmlSamples } from './cases.mjs';
 export function testFilter(Filter, t, HtmlEscape) {
   testHtmlEscape(Filter, t, HtmlEscape);
   checkHtmlSafety(Filter, t, HtmlEscape);
+  testDestroy(Filter, t, HtmlEscape);
   testOrder(Filter, t);
   testCore(Filter, t);
+}
+
+function testDestroy(Filter, t, HtmlEscape) {
+  const filter = new Filter()
+    .register('bold', Filter.htmlTag('b'))
+    .registerEscape('html', HtmlEscape);
+  const result = filter.process('<b>hi</b>');
+  t.equal(filter.destroyed, false, 'new instance is active');
+  filter.destroy();
+  filter.destroy();
+  t.equal(filter.destroyed, true, 'destroy is permanent and idempotent');
+  for (const key of ['filters', 'rules', 'escapes']) {
+    t.throws(() => filter[key], 'destroy blocks ' + key);
+  }
+  const calls = {
+    register: ['x', /x/],
+    unregister: ['bold'],
+    clear: [],
+    registerEscape: ['x', HtmlEscape],
+    unregisterEscape: ['html'],
+    hasEscape: ['html'],
+    clearEscapes: [],
+    setEscapeOrder: [[]],
+    escape: ['html', 'x'],
+    process: ['x'],
+    processMany: [[]],
+    replace: ['x', {}],
+    unprocess: [result],
+  };
+  for (const [name, args] of Object.entries(calls)) {
+    t.throws(() => filter[name](...args), 'destroy blocks ' + name);
+  }
+  t.equal(result.vectorData[0].rawText, '&lt;b&gt;hi&lt;/b&gt;', 'destroy preserves returned data');
+  const fresh = new Filter().register('bold', Filter.htmlTag('b'));
+  t.equal(
+    fresh.process('<b>hi</b>').totalCharacters,
+    2,
+    'static templates and other instances remain usable',
+  );
 }
 
 function testHtmlEscape(Filter, t, HtmlEscape) {
