@@ -1,5 +1,7 @@
 # 🎨 TinyColorValidator Documentation
 
+> 🏷️ **Since v1.24.0**
+
 ## 📑 Table of Contents
 
 - [📐 Angle Units](#-angle-units)

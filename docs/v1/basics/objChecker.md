@@ -1,5 +1,7 @@
 # 🧠 objChecker.mjs
 
+> 🏷️ **Since v1.18.1**
+
 ## 📑 Table of Contents
 
 - [📘 Object & Type Utilities](#-object--type-utilities)

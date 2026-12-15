@@ -1,5 +1,7 @@
 # Sync Exports (`tiny-sync-exports`)
 
+> 🏷️ **Since v1.30.7**
+
 `tiny-sync-exports` reads `build/exports.json` and its optional `$include` tree, generates
 aliases for eligible subpaths and replaces the entire `exports` field in an existing
 `package.json`. Running it without a mode flag can write to disk.

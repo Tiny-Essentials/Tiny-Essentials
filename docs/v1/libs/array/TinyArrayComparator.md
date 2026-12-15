@@ -1,5 +1,7 @@
 # 🔍 TinyArrayComparator
 
+> 🏷️ **Since v1.25.4**
+
 A lightweight, highly optimized JavaScript utility class designed to compare two arrays and efficiently detect which items were **added**, **deleted**, or **edited**.
 
 ## 📑 Table of Contents

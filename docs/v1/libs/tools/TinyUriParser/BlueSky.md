@@ -1,5 +1,7 @@
 # 🦋 BlueSky (AT Protocol) URI Toolkit
 
+> 🏷️ **Since v1.29.12**
+
 > A dependency-free toolkit for parsing and rebuilding BlueSky URIs — handles,
 > DIDs, AT URIs, `bsky.app` permalinks and hashtags — with strict runtime
 > validation.

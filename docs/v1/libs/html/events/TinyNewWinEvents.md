@@ -1,5 +1,7 @@
 # 🪟 TinyNewWinEvents
 
+> 🏷️ **Since v1.20.0**
+
 Structured and reliable `postMessage`-based communication between a **main window** and a **popup window** (created using `window.open`).
 Ideal for secure, bidirectional messaging with route-based logic.
 

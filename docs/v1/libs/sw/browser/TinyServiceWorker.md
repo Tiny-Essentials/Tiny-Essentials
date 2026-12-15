@@ -1,5 +1,7 @@
 # 🚀 TinyServiceWorker Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official documentation for `TinyServiceWorker`. This module is a professional-grade utility designed to simplify the complexities of **Service Worker registration**, **PWA (Progressive Web App) lifecycle management**, and **bidirectional messaging**.
 
 Instead of dealing with the verbose and often confusing native Service Worker API, `TinyServiceWorker` provides a clean, event-driven interface that handles versioning and memory management automatically.

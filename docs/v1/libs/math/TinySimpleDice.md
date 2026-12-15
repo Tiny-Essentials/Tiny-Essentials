@@ -1,5 +1,7 @@
 # 🎲 TinySimpleDice
 
+> 🏷️ **Since v1.21.2**
+
 A **lightweight, flexible dice rolling utility** for generating random numbers.  
 You can configure the dice to **allow zero**, set a **maximum value**, and even roll values suitable for **indexing arrays or Sets**.
 

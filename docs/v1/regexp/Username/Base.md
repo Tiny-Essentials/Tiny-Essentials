@@ -1,5 +1,7 @@
 # 🛠️ Username Regex Utility
 
+> 🏷️ **Since v1.29.0**
+
 A robust, highly configurable JavaScript utility designed to generate regular expressions for **validating**, **finding**, and **extracting** usernames from text. This tool supports complex rules like specific prefixes, domains, length constraints, and automated text transformations.
 
 ## 📑 Table of Contents

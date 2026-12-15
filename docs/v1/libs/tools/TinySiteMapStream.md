@@ -1,5 +1,7 @@
 # 🗺️ TinySiteMapStream Documentation
 
+> 🏷️ **Since v1.29.0**
+
 `TinySiteMapStream` is a high-performance Node.js **Transform stream** designed for generating XML sitemaps incrementally.
 
 Instead of building a massive XML string in your computer's memory (which can cause crashes if your website has millions of pages), this class processes one entry at a time and "streams" it to its destination (like a file or an HTTP response).

@@ -1,5 +1,7 @@
 # Browse
 
+> 🏷️ **Since v1.30.15**
+
 Find a Tiny Essentials module by its exported symbols, executable name, import path or documentation summary.
 
 ## Workflow for AI agents

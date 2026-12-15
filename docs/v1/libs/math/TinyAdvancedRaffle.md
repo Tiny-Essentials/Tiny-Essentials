@@ -1,5 +1,7 @@
 # 🎯 TinyAdvancedRaffle
 
+> 🏷️ **Since v1.21.0**
+
 **TinyAdvancedRaffle** is an advanced, event-driven raffle system designed for complex probability-based selections.
 It goes beyond simple random draws by offering **weighted probabilities**, **normalization modes**, **pity mechanics**, **temporary modifiers**, and **seedable randomness** for reproducible outcomes.
 

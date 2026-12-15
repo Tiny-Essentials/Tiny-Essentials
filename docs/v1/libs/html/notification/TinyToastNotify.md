@@ -1,5 +1,7 @@
 # 🍞✨ `TinyToastNotify` Class
 
+> 🏷️ **Since v1.11.0**
+
 A lightweight notification system designed to display timed messages inside a container. It supports positioning, duration customization, HTML rendering, click handling, and optional avatar display.
 
 ---

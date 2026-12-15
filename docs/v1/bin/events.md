@@ -1,5 +1,7 @@
 # Binary plugins
 
+> 🏷️ **Since v1.30.9**
+
 All nine commands expose a native Node.js EventEmitter. Import `events` from an
 individual API or use the same instance through `binEvents` from
 `tiny-essentials/bin/events`. Each installed package instance has its own registry.

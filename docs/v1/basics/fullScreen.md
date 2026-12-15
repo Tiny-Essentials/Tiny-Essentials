@@ -1,5 +1,7 @@
 # 📺 Fullscreen Utility API
 
+> 🏷️ **Since v1.12.0**
+
 A lightweight JavaScript utility to manage fullscreen behavior easily with cross-browser support! 🚀
 
 ---

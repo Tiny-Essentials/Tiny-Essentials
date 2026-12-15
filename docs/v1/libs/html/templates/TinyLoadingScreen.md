@@ -1,5 +1,7 @@
 # 📦✨ TinyLoadingScreen
 
+> 🏷️ **Since v1.23.0**
+
 A lightweight, fully-configurable **loading overlay component** that can be appended to any HTML element.
 
 It allows you to display a customizable overlay with a spinner and message while your app is loading content.

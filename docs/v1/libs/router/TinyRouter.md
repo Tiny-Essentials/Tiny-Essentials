@@ -1,5 +1,7 @@
 # 🚀 TinyRouter Documentation
 
+> 🏷️ **Since v1.29.0**
+
 `TinyRouter` is a lightweight, framework-agnostic JavaScript router designed for managing client-side navigation. It allows developers to map URL paths to specific functions, handle dynamic parameters, and manage browser history seamlessly.
 
 ## 📋 Table of Contents

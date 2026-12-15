@@ -1,5 +1,7 @@
 # 🛠️ TinyDebugger Documentation
 
+> 🏷️ **Since v1.28.9**
+
 `TinyDebugger` is a lightweight, event-driven debugging utility designed to wrap standard `console` methods. It provides enhanced features such as custom prefixes, color support, and the ability to emit events whenever a log occurs, making it perfect for complex applications where you might want to redirect logs to an external service or a UI component.
 
 ## 📑 Table of Contents

@@ -1,5 +1,7 @@
 # 🍴 TinyFork CLI (beta)
 
+> 🏷️ **Since v1.26.0**
+
 TinyFork helps library authors ship selected Tiny Essentials modules with their package.
 It reads compiled JavaScript from the installed package, follows relative imports and
 writes ESM files plus a copy of `LICENSE`. When the extraction includes the Unicode data

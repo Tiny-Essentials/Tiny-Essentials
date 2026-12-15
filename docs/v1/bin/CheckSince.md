@@ -1,5 +1,7 @@
 # Check Since (`tiny-check-since`)
 
+> 🏷️ **Since v1.30.3**
+
 `tiny-check-since` reports missing `@since` tags in a Git work tree. It checks for a tag
 on recognized declarations. It does not verify the version in an existing tag. Only
 `--fix` can write files.

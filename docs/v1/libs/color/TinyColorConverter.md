@@ -1,5 +1,7 @@
 # 🎨 `TinyColorConverter`
 
+> 🏷️ **Since v1.19.0**
+
 A JavaScript class for **color conversion and manipulation** between Hex, RGB(A), HSL(A), and integer formats. It also supports generation of color gradients and random color generation.
 
 ---

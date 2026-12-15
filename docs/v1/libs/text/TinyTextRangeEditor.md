@@ -1,5 +1,7 @@
 # 📦 `TinyTextRangeEditor` Documentation
 
+> 🏷️ **Since v1.18.0**
+
 A lightweight but powerful text range utility class for `<input>` and `<textarea>` elements, ideal for building BBCode or other tag-based markup editors.
 
 ---

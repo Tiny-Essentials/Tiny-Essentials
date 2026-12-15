@@ -1,5 +1,7 @@
 # 🚀 TabManager Plugin Documentation
 
+> 🏷️ **Since v1.29.0**
+
 The **TabManager Plugin** is a robust synchronization system designed for Progressive Web Apps (PWAs). It allows your application to maintain a "Single Source of Truth" regarding all open browser tabs. By leveraging a **Service Worker** as a central coordinator, it enables real-time communication, data persistence via **IndexedDB**, and advanced control over tab lifecycles.
 
 ---

@@ -1,5 +1,7 @@
 # 📣 TinyNotifications
 
+> 🏷️ **Since v1.14.0**
+
 > A utility class to manage browser notifications with sound, custom icons, text truncation, and click behavior.
 
 ---

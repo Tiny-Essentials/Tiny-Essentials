@@ -1,5 +1,7 @@
 # 📡 TinyPingPwa
 
+> 🏷️ **Since v1.29.0**
+
 A lightweight utility to verify that the `TinyServiceWorkerEngine` is communicating correctly.
 
 ## 📑 Table of Contents

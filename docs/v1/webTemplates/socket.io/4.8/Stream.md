@@ -1,5 +1,7 @@
 # 🔌 Socket.io Stream (4.8)
 
+> 🏷️ **Since v1.29.14**
+
 > Split large Socket.io payloads into small `stream-start` / `stream-chunk` / `stream-end` events so a single packet never blocks the tab or exceeds the transport limit.
 
 ---

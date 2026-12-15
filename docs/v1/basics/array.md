@@ -1,5 +1,7 @@
 # 📦 array.mjs
 
+> 🏷️ **Since v1.1.0**
+
 A minimal and handy module offering a couple of focused utilities for working with arrays — from shuffling items randomly to generating smart sort functions for object arrays. Ideal for quick scripting or modular use in larger projects.
 
 ---

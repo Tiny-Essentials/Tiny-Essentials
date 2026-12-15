@@ -1,5 +1,7 @@
 # 📦 TinyMediaLoader
 
+> 🏷️ **Since v1.29.2**
+
 `TinyMediaLoader` is the abstract base class that powers every media loader in the library. It owns the whole lifecycle of a media element — download, cache, progress, state machine and cleanup — while subclasses only describe **how** a specific kind of media is created and decoded.
 
 > **Note:** this class cannot be instantiated directly. Use [`TinyImageLoader`](./TinyImageLoader.md), [`TinyFetchLoader`](./TinyFetchLoader.md) or extend it with your own `_createElement` / `_startLoad` implementation.

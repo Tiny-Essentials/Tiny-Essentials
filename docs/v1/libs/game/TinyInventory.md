@@ -1,5 +1,7 @@
 # 📦 TinyInventory
 
+> 🏷️ **Since v1.21.0**
+
 **TinyInventory** is a lightweight yet powerful inventory management system designed for games, simulations, and applications that require structured item handling. It provides:
 
 - **Stack management** (items merge up to configurable stack limits).

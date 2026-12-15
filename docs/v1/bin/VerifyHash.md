@@ -1,5 +1,7 @@
 # Verify Hash (`tiny-verify-hash`)
 
+> 🏷️ **Since v1.30.3**
+
 Use `tiny-verify-hash` to compare a known reference with a target build. In a project with
 `tiny-essentials` installed, supply both directories in this order.
 

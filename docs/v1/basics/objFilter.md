@@ -1,5 +1,7 @@
 # 🧠 objFilter.mjs
 
+> 🏷️ **Since v1.1.0**
+
 Type detection, extension, and analysis made easy — simple and extensible type validation in pure JavaScript.
 
 ## 📑 Table of Contents

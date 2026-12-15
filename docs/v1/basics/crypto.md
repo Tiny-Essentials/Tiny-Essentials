@@ -1,5 +1,7 @@
 # 🔐 Crypto Utils Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the **Crypto Utils** documentation! This module provides a simple way to generate cryptographic hashes using the built-in Web Crypto API. It is designed to be lightweight and easy to integrate into any modern JavaScript project. 🚀
 
 ## 📑 Table of Contents

@@ -1,5 +1,7 @@
 # Trace Usage (`tiny-trace-usage`)
 
+> 🏷️ **Since v1.30.6**
+
 Use `tiny-trace-usage` to investigate **which declarations and imports a piece of JavaScript
 depends on**. It reads source files without executing them. The search goes from a declaration
 to its dependencies. To find callers, search for references separately.

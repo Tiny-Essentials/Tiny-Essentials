@@ -1,5 +1,7 @@
 # 📻 TinyRadioFm Documentation
 
+> 🏷️ **Since v1.27.0**
+
 `TinyRadioFm` is a powerful, deterministic, and seed-based radio management system. It is designed to handle complex playback sequences, including music and voice playlists, scheduled timeline mutations, and custom content injections, all while maintaining absolute reproducibility through a mathematical seed. 🎯
 
 > **Beta Status:** This engine is currently in beta.

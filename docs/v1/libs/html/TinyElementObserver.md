@@ -1,5 +1,7 @@
 # 📌 TinyElementObserver
 
+> 🏷️ **Since v1.22.1**
+
 A utility class for tracking **DOM element mutations** 🧬.
 It leverages the native `MutationObserver` API, providing a higher-level abstraction with a configurable **detector system** ⚙️ that can dispatch custom events or run custom logic.
 

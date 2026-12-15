@@ -1,5 +1,7 @@
 # 📁 Node.js File & Directory Utilities
 
+> 🏷️ **Since v1.12.0**
+
 A powerful and flexible utility toolkit for managing files and directories in Node.js using `fs` and `path`. Includes support for JSON operations, text handling, backups, renaming strategies, and more!
 
 ---

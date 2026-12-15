@@ -1,5 +1,7 @@
 # 🚀 TinyTabManager: Tab Orchestration
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the **TinyTabManager** documentation! 🌐 This system provides a robust, persistent, and synchronized way to track, manage, and communicate with multiple browser tabs through a Service Worker.
 
 Whether you are building a complex PWA (Progressive Web App) or a multi-window dashboard, `TinyTabManager` ensures your Service Worker always knows exactly which tabs are open, what they are doing, and allows you to control them remotely.

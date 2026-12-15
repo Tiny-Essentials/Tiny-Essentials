@@ -1,5 +1,7 @@
 # 🗄️ TinyMediaCache
 
+> 🏷️ **Since v1.29.2**
+
 `TinyMediaCache` is the shared memory cache used by every media loader. It stores blobs and their object URLs, reference-counts the consumers and releases the underlying `Blob` only when the last cache that knows about it is gone.
 
 ---

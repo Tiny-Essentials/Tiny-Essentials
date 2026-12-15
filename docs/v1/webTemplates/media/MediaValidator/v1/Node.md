@@ -1,5 +1,7 @@
 # 🛡️ Secure Media Validator
 
+> 🏷️ **Since v1.29.0**
+
 A multi-layered validation toolkit designed to ensure file integrity and prevent security exploits such as **MIME-spoofing** (where a malicious file is disguised with a fake extension).
 
 ## 📑 Table of Contents

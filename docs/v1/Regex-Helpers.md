@@ -1,5 +1,7 @@
 # 🔍 Regex Helpers
 
+> 🏷️ **Since v1.21.10**
+
 Welcome to the **Regex Helpers** guide! ✨
 This document provides a collection of **ready-to-use regex patterns** to help you **transform JavaScript code** more efficiently.
 It’s especially useful when **migrating from jQuery to TinyHtml**, making your workflow faster, cleaner, and less error-prone. 🚀

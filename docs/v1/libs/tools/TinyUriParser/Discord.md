@@ -1,5 +1,7 @@
 # 📡 TinyUriParser & Discord URI Toolkit
 
+> 🏷️ **Since v1.29.0**
+
 > A tiny, dependency-free toolkit for parsing and rebuilding Discord URIs,
 > mentions, invites, CDN assets, and more — with strict runtime validation.
 

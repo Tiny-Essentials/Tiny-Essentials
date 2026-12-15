@@ -1,5 +1,7 @@
 # 🌞 TinyDayNightCycle Documentation
 
+> 🏷️ **Since v1.21.0**
+
 **TinyDayNightCycle** is a lightweight and flexible JavaScript library designed to simulate day and night cycles along with seasonal changes, moons, weather patterns, and in-game time tracking. It allows you to manage and customize time progression, including hours, minutes, and seconds, as well as date transitions with support for variable month lengths and years.
 
 This system also supports dynamic weather changes, moon phases, and seasonal adjustments, making it ideal for game development, simulations, or any interactive experience that requires realistic or custom time and environmental cycles.

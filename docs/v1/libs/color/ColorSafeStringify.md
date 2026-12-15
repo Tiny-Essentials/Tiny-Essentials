@@ -1,5 +1,7 @@
 # 🎨 Color Safe Stringify
 
+> 🏷️ **Since v1.8.0**
+
 Color Safe Stringify is a lightweight JavaScript class for transforming boring JSON strings into colorful, readable terminal output using ANSI escape codes. Whether you're debugging, logging, or just want your JSONs to sparkle a bit more, this tool is here to help ✨
 
 ---

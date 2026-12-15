@@ -1,5 +1,7 @@
 # 🛠️ TinyClassManager
 
+> 🏷️ **Since v1.26.2**
+
 Welcome to **TinyClassManager**! This is a lightweight, linear mixin manager designed to compose base classes with optional modules (like features or "DLCs") in a safe, predictable, and sequential way. It handles dependencies and prevents multiple class reuses automatically.
 
 ---

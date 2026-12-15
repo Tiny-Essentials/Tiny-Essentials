@@ -583,6 +583,8 @@ function readDocSummary(filePath) {
       if (paragraph.length) break;
       continue;
     }
+    // Keep the release note added by the documentation scripts out of search summaries.
+    if (!paragraph.length && /^> 🏷️ \*\*Since v\S+\*\*$/.test(line)) continue;
     // Skip headings, badges, HTML comments and horizontal rules.
     if (/^(#{1,6}\s|\[!\[|<!--|={3,}$|-{3,}$)/.test(line)) {
       if (paragraph.length) break;

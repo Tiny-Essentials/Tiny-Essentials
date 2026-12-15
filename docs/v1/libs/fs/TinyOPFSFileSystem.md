@@ -1,5 +1,7 @@
 # 🗂️ TinyFS OPFS Backend
 
+> 🏷️ **Since v1.29.0**
+
 > An Origin Private File System backend for [`TinyFSCore`](./TinyFS.md), running in the browser.
 
 This backend maps the `TinyFSCore` contract onto the

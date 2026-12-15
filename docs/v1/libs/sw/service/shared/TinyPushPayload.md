@@ -1,5 +1,7 @@
 # 📬 TinyPushPayload
 
+> 🏷️ **Since v1.29.0**
+
 > A tiny, isomorphic contract for **Web Push** messages. 🚀
 > One single source of truth shared between your **Service Worker** and your **page**.
 

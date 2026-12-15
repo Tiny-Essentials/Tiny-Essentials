@@ -1,5 +1,7 @@
 # The filter language (`--kind`, `--name`, `--in`, ...)
 
+> 🏷️ **Since v1.30.7**
+
 Every binary that walks a source tree — [`tiny-jsdoc`](./JsDoc-Manager.md),
 [`tiny-check-since`](./CheckSince.md), [`tiny-remove-since`](./RemoveSince.md) and
 [`tiny-trace-usage`](./TraceUsage.md) — accepts the **same** core selection flags (`--kind`,

@@ -1,5 +1,7 @@
 # 🍪 TinyCookieConsent
 
+> 🏷️ **Since v1.21.0**
+
 A flexible and customizable **cookie consent manager** for the web.
 It displays a consent bar, lets users manage categories, and stores preferences in `localStorage`.
 

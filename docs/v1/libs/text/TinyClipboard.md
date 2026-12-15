@@ -1,5 +1,7 @@
 # 📋 TinyClipboard Documentation
 
+> 🏷️ **Since v1.18.0**
+
 A lightweight utility class for clipboard interactions with support for modern Clipboard API, custom overrides, and legacy fallback methods like `execCommand`.
 
 ## 📑 Table of Contents

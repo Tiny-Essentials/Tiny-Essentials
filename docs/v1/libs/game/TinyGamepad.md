@@ -1,5 +1,7 @@
 # 🎮 TinyGamepad
 
+> 🏷️ **Since v1.21.0**
+
 TinyGamepad is a powerful and flexible JavaScript library designed to manage gamepad, keyboard, and mouse inputs seamlessly.
 It supports advanced features like input mapping, combo detection, haptic feedback, and multiple event callbacks — all in a clean, easy-to-use API.
 

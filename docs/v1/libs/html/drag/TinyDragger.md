@@ -1,5 +1,7 @@
 # 🧲 TinyDragger
 
+> 🏷️ **Since v1.12.0**
+
 TinyDragger enables customizable **drag-and-drop** behavior for HTML elements.  
 It supports visual proxies, jail boundaries, collision detection, vibration feedback, drop restrictions, and custom events — all with a lightweight and flexible architecture.
 

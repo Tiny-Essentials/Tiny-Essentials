@@ -1,5 +1,7 @@
 # 🌐 URL Regex Utility Module
 
+> 🏷️ **Since v1.29.0**
+
 A robust and highly customizable JavaScript utility for building, validating, and extracting URLs using precise Regular Expressions. This module is designed for developers who need strict control over what constitutes a "valid" URL in their specific application context. 🚀
 
 ## 📋 Table of Contents

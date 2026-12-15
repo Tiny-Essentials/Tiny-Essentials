@@ -1,5 +1,7 @@
 # 🛠️ Path Segment Extractor Utility
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the documentation for the **Path Segment Extractor**. This utility is a powerful, lightweight factory designed to transform string-based path patterns (like `/user/:id`) into highly efficient regular expressions capable of extracting dynamic parameters from URLs.
 
 If you are building a custom router or a URL parser, this tool is your best friend! 🚀

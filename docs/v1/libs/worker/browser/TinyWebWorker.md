@@ -1,5 +1,7 @@
 # 🧵 TinyWebWorker
 
+> 🏷️ **Since v1.29.0**
+
 A tiny, strictly-typed wrapper around the native `Worker` API with a built-in
 request/response (RPC) layer, lifecycle management, and a plugin system.
 

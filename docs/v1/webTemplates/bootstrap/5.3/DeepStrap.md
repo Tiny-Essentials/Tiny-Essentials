@@ -1,5 +1,7 @@
 # 🎨 DeepStrap (Bootstrap 5.3 theme)
 
+> 🏷️ **Since v1.29.2**
+
 **DeepStrap** is a token-driven Bootstrap 5.3 theme shipped as SCSS partials. Instead of overriding Bootstrap after the fact, it feeds Bootstrap's own Sass maps, so every component — including the ones you write later — inherits the same design tokens.
 
 ---

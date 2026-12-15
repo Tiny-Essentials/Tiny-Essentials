@@ -1,5 +1,7 @@
 # 🚀 GlobCachePlugin Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official documentation for the **GlobCachePlugin**. This plugin is designed for the `TinyServiceWorkerEngine` ecosystem. It provides an easy and efficient way to manage runtime caching by using **glob patterns** (like `**/*.js`) instead of writing complex Regular Expressions manually.
 
 ## 📑 Table of Contents

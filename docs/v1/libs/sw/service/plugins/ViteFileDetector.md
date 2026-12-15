@@ -1,5 +1,7 @@
 # 🚀 Vite File Detector Plugin
 
+> 🏷️ **Since v1.29.0**
+
 A specialized plugin for the `TinyServiceWorkerEngine` designed to identify and bypass Vite-specific network requests. This ensures that during development, Vite's internal processes (like Hot Module Replacement) are not interrupted by the Service Worker.
 
 ## 📑 Table of Contents

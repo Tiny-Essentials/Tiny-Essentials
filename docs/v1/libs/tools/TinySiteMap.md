@@ -1,5 +1,7 @@
 # 🗺️ TinySiteMap Documentation
 
+> 🏷️ **Since v1.29.0**
+
 `TinySiteMap` is a robust, secure, and lightweight JavaScript service designed to manage and generate XML sitemaps or sitemap indexes. It is built to handle the complexities of XML namespaces, URL resolution, and security validation automatically.
 
 ## 📑 Table of Contents

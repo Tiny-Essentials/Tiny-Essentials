@@ -1,5 +1,7 @@
 # Remove Since (`tiny-remove-since`)
 
+> 🏷️ **Since v1.30.3**
+
 **This command writes by default.** It removes standalone `@since` lines inside JSDoc
 blocks. Use `--dry-run` to preview. For missing tags, use
 [`tiny-check-since`](./CheckSince.md#workflow-for-ai-agents) directly.

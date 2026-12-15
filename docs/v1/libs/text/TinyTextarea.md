@@ -1,5 +1,7 @@
 # ✨ `TinyTextarea`
 
+> 🏷️ **Since v1.20.3**
+
 A lightweight JavaScript utility for automatically resizing `<textarea>` elements as users type — without ugly scrollbars!
 
 ---

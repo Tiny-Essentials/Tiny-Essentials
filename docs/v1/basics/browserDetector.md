@@ -1,5 +1,7 @@
 # 🌐 Browser Detection Toolkit
 
+> 🏷️ **Since v1.28.9**
+
 A multi-layered JavaScript utility for identifying the user's web browser and rendering engine.
 
 ## 📋 Table of Contents

@@ -1,5 +1,7 @@
 # 🖱️ TinyUserActivationDetector Documentation
 
+> 🏷️ **Since v1.29.11**
+
 `TinyUserActivationDetector` queues callbacks until the browser reports a **user activation**.
 
 Browsers only allow a few APIs to start without a previous interaction — media playback, fullscreen, clipboard writes, sensors, and so on. When the action is triggered by something other than the visitor (a scroll position, a timer, a route change), the call is silently rejected. This class holds those requests and runs them **in order** as soon as the document is activated.

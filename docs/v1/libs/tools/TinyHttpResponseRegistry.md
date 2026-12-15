@@ -1,5 +1,7 @@
 # 📦 Tiny HTTP Response Registry
 
+> 🏷️ **Since v1.29.0**
+
 A robust, immutable, and internationalized registry for managing HTTP status codes. This module ensures that your application's HTTP response data (names, summaries, and descriptions) remains consistent, validated, and ready for multi-language support.
 
 ## 📑 Table of Contents

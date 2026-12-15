@@ -1,5 +1,7 @@
 # Check Exports (`tiny-check-exports`)
 
+> 🏷️ **Since v1.30.3**
+
 After building the package, use `tiny-check-exports` to check declared export targets
 on disk. It checks each condition and array entry. A wildcard needs at least one matching
 file. The command does not import modules or inspect the contents of an npm tarball.

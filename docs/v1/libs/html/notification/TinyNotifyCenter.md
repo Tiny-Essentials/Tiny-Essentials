@@ -1,5 +1,7 @@
 # 🛎️ TinyNotifyCenter
 
+> 🏷️ **Since v1.11.0**
+
 ## 📑 Table of Contents
 
 - [Overview](#overview)

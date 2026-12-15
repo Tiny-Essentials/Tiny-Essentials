@@ -1,5 +1,7 @@
 # 📬 TinyPushRouter
 
+> 🏷️ **Since v1.29.0**
+
 > A tiny, transport-agnostic router that sends normalized push messages to the right handler — nothing more, nothing less.
 
 `TinyPushRouter` is a small routing engine for service worker `push` events. It does **not** touch the Notification API. It only decides **which handler runs** for a given message. That separation keeps your code testable in plain Node.js, with zero browser mocks.

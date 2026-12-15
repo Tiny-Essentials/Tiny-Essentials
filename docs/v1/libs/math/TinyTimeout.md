@@ -1,5 +1,7 @@
 # 🕒 TinyTimeout
 
+> 🏷️ **Since v1.19.0**
+
 `TinyTimeout` is a smart utility class designed to help manage dynamically scaled `setTimeout` calls based on how frequently a given ID is triggered. It also supports condition polling (`waitForTrue`) for asynchronous workflows. This is especially useful for cooldown systems, progressive delays, or throttling logic.
 
 ---

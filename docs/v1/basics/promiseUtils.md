@@ -1,5 +1,7 @@
 # 🔁 Promise Utils
 
+> 🏷️ **Since v1.28.5**
+
 ## 📑 Table of Contents
 
 - [🔁 `waitForTrue(getValue, checkInterval = 100)`](#-waitfortruegetvalue-checkinterval--100)

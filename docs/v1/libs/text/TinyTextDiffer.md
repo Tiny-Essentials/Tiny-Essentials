@@ -1,5 +1,7 @@
 # 📝 TinyTextDiffer — Text Comparison Tool
 
+> 🏷️ **Since v1.25.1**
+
 Welcome to **TinyTextDiffer**! This is a lightweight, history-based utility designed to compute granular differences between text versions, mimicking the logic used by modern version control systems like GitHub.
 
 It uses the **Longest Common Subsequence (LCS)** algorithm to ensure that changes are detected accurately at the character level, providing a clean "Added/Deleted/Normal" parse for your UI.

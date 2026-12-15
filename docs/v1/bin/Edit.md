@@ -1,5 +1,7 @@
 # Edit (`tiny-edit`) — Beta
 
+> 🏷️ **Since v1.30.8**
+
 > **Beta.** The interface may change. `--version` and `--help` show `1.0.0-beta`.
 > Commands print a beta notice to stderr unless you pass `--quiet`.
 

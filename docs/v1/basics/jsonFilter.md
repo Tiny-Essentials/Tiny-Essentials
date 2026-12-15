@@ -1,5 +1,7 @@
 # 🛠️ Object Filtering Utilities Documentation
 
+> 🏷️ **Since v1.28.17**
+
 A collection of powerful, high-precision JavaScript utilities designed to filter objects based on keys, values, or complex nested conditions.
 
 ## 📋 Table of Contents

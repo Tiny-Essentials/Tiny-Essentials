@@ -1,5 +1,7 @@
 # 📦 TinyPkgExportValidator
 
+> 🏷️ **Since v1.28.16**
+
 `TinyPkgExportValidator` is a specialized utility designed to ensure that the paths defined in the `"exports"` field of your `package.json` file actually exist on your file system.
 
 When developing Node.js packages, it is easy to misspell a path or forget to include a file in your repository. This tool automates the validation process, preventing "Module not found" errors for your end-users. 🚀

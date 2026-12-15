@@ -1,5 +1,7 @@
 # 📦 TinyInventoryTrader
 
+> 🏷️ **Since v1.21.0**
+
 `TinyInventoryTrader` is a helper class designed to manage item transfers between two [`TinyInventory`](./TinyInventory.md) instances.
 It ensures safe and configurable trading with support for strict validation, slot targeting, and batch operations.
 

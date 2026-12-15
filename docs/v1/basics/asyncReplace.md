@@ -1,5 +1,7 @@
 # 🔄 AsyncReplace
 
+> 🏷️ **Since v1.5.0**
+
 ## 📑 Table of Contents
 
 - [🔄 `asyncReplace(str, regex, asyncFn)`](#-asyncreplacestr-regex-asyncfn)

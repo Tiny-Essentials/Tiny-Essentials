@@ -1,5 +1,7 @@
 # 🧠 Fuzzy Logic Engine Documentation
 
+> 🏷️ **Since v1.25.5**
+
 Welcome to the official documentation for the **Fuzzy Logic Engine**! 🚀 This robust, type-safe JavaScript module provides an implementation of a Mamdani Inference System, allowing you to model logic using trapezoidal membership functions.
 
 ---

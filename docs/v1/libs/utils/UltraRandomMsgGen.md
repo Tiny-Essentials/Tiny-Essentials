@@ -1,5 +1,7 @@
 # 🍮 UltraRandomMsgGen - Configuration & Constructor
 
+> 🏷️ **Since v1.17.0**
+
 A powerful and playful message generator with grammar support, emoji magic ✨, and chaos knobs 🔧.
 
 ---

@@ -1,5 +1,7 @@
 # 🧩 Matrix Protocol Parser Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official documentation for the **Matrix Protocol Parser** module! 🚀
 
 This module is a specialized tool designed to identify, parse, and reconstruct various types of Matrix-related URIs. Whether you are dealing with MXC content, Matrix scheme URIs, shorthand identifiers, or web URLs, this module provides a unified interface to handle them safely and predictably.

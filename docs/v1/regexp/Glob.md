@@ -1,5 +1,7 @@
 # 🌟 GlobMaster Utility
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the **GlobMaster** documentation! 🚀 This utility is a professional-grade tool designed to bridge the gap between human-readable **GLOB patterns** (commonly used in file systems) and machine-executable **JavaScript Regular Expressions (RegExp)**.
 
 Whether you are building a file explorer, a routing system, or a search filter, GlobMaster makes pattern matching intuitive and powerful.

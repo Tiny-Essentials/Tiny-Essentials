@@ -1,5 +1,7 @@
 # 🎧 TinyMediaPlayer Documentation
 
+> 🏷️ **Since v1.27.0**
+
 `TinyMediaPlayer` is a robust, universal media player manager designed to orchestrate playback across multiple different media providers (such as YouTube, Spotify, etc.) using an **Adapter Pattern**. It inherits debugging capabilities from `TinyDebugger`.
 
 ---

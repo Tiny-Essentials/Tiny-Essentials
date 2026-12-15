@@ -1,5 +1,7 @@
 # 🎵 Media Content Module
 
+> 🏷️ **Since v1.27.0**
+
 Welcome to the documentation for the media content module! This module is the heart of the media processing pipeline, responsible for downloading audio, extracting rich metadata (ID3 tags), managing memory for image blobs, and preparing finalized `MediaContent` objects for the radio system. 🚀
 
 ---

@@ -1,5 +1,7 @@
 # 🛡️ TinyURLSecurityVerifier Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official documentation for **TinyURLSecurityVerifier**. This library is a specialized tool designed to protect your applications from malicious URL-based attacks, such as Cross-Site Scripting (XSS), phishing, and credential theft.
 
 ## 📝 Table of Contents

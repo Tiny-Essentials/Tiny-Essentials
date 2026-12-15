@@ -1,5 +1,7 @@
 # 🛠️ TinyHtmlTagRegexBuilder
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official documentation for `TinyHtmlTagRegexBuilder`. This utility is designed to make parsing specific HTML tags using Regular Expressions much more structured, predictable, and easy to manage in your daily development workflow.
 
 ## 📑 Table of Contents

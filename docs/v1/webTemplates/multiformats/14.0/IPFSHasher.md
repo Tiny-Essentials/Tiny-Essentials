@@ -1,5 +1,7 @@
 # 🧬 IPFS Hasher
 
+> 🏷️ **Since v1.29.0**
+
 > Generate **IPFS Content Identifiers (CIDs)** locally, in pure JavaScript, without running an IPFS node.
 
 ---

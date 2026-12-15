@@ -1,5 +1,7 @@
 # 🧩 TinyIframeEvents
 
+> 🏷️ **Since v1.20.0**
+
 A flexible event routing system for structured communication between a **parent window** and its **iframe** using `MessageChannel`.
 
 This module abstracts the complexity of cross-origin communication by establishing a direct, un-interceptable port connection after a secure initial handshake. It allows **modular, bidirectional, and secure communication** across frames, completely bypassing the broadcast vulnerabilities of standard `postMessage`.

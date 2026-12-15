@@ -1,5 +1,7 @@
 # 📦 TinyLocalStorage
 
+> 🏷️ **Since v1.19.0**
+
 Tiny wrapper for `localStorage` with full support for complex structures like `Map`, `Set`, `Date`, `RegExp`, `BigInt`, and even custom types. Offers a type-safe interface and a powerful event system.
 
 ---

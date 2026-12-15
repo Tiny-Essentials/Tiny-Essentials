@@ -1,5 +1,7 @@
 # 🚀 TinyWebWorkerEngine Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official documentation for the **TinyWebWorkerEngine**. This engine is a robust, lightweight solution designed to manage complex communication patterns between a **Main Thread** and a **Web Worker**. It provides structured messaging, a request-response API pattern, and a plugin-ready architecture.
 
 ---

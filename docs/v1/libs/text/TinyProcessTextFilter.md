@@ -1,5 +1,7 @@
 # TinyProcessTextFilter
 
+> 🏷️ **Since v1.30.11**
+
 TinyProcessTextFilter counts captured text by category in one string or a batch. Register regular expressions, use process() or processMany(), then call unprocess() to restore the original source or join the counted content.
 
 ## Escape registry

@@ -1,5 +1,7 @@
 # 🚀 GitHub Pages SPA Support Plugin
 
+> 🏷️ **Since v1.29.0**
+
 This project provides a lightweight **Vite plugin** designed specifically for developers deploying **Single Page Applications (SPAs)** to **GitHub Pages**.
 
 ## 📑 Table of Contents

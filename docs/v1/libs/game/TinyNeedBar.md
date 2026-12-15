@@ -1,5 +1,7 @@
 # 🛠️ TinyNeedBar Documentation
 
+> 🏷️ **Since v1.21.1**
+
 `TinyNeedBar` is a utility class for simulating a **"need bar" system**.
 It allows tracking of values that decrease over time, with configurable decay factors.
 

@@ -1,5 +1,7 @@
 # 🔢 simpleMath.mjs
 
+> 🏷️ **Since v1.1.0**
+
 A collection of simple math utilities that make basic calculations a breeze.
 
 ## 📑 Table of Contents

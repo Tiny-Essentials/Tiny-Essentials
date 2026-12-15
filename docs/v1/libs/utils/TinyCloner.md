@@ -1,5 +1,7 @@
 # 🧩 TinyCloner Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the **TinyCloner** official documentation! 🚀
 
 `TinyCloner` is a highly modular, plugin-based deep cloning engine. Unlike standard `JSON.parse(JSON.stringify(obj))` hacks, TinyCloner is designed for professional environments where you need precision, extensibility, and total control over how specific data types are duplicated.

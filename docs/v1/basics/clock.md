@@ -1,5 +1,7 @@
 # ⏰ clock.mjs
 
+> 🏷️ **Since v1.1.0**
+
 A versatile time utility module for JavaScript that helps you calculate and format time durations with style. Whether you're building countdowns, timers, or just need a nice "HH\:MM\:SS" string, this module has your back!
 
 ## 📑 Table of Contents

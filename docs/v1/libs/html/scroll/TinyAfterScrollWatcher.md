@@ -1,5 +1,7 @@
 # 📜 TinyAfterScrollWatcher
 
+> 🏷️ **Since v1.16.1**
+
 A minimalistic scroll watcher that queues and executes functions **after scrolling has stopped** on a given element or the window.
 Perfect for optimizing logic that should only run **after** the user has finished scrolling.
 

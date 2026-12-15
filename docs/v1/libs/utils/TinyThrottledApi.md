@@ -1,5 +1,7 @@
 # 🚀 TinyThrottledApi Documentation
 
+> 🏷️ **Since v1.29.0**
+
 `TinyThrottledApi` is a professional-grade utility designed to manage asynchronous operations. It acts as a "gatekeeper" for your API calls, ensuring you do not overwhelm a server by sending too many requests at once (**Concurrency Control**) and helping you stay within rate limits (**Rate Throttling**).
 
 ## 📋 Table of Contents

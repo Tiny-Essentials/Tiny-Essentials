@@ -1,5 +1,7 @@
 # ✍️ text.mjs
 
+> 🏷️ **Since v1.1.0**
+
 A simple utility for transforming text into title case formats.
 
 ## 📑 Table of Contents

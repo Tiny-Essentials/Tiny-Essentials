@@ -1,5 +1,7 @@
 # 🧩 Matrix Protocol Regex Templates
 
+> 🏷️ **Since v1.29.0**
+
 > A battle-tested collection of Regular Expression templates for parsing
 > [Matrix](https://matrix.org) identifiers: users, rooms, events, groups,
 > permalinks, URIs, HTML mentions, and media URIs.

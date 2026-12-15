@@ -1,5 +1,7 @@
 # 📦 `TinySmartScroller` Class
 
+> 🏷️ **Since v1.17.0**
+
 A utility class for managing smart scroll behavior in DOM containers or the window. Ideal for dynamic content like chat UIs or live feeds.
 
 ---

@@ -1,5 +1,7 @@
 # 📦 Package Exports Map
 
+> 🏷️ **Since v1.24.2**
+
 This package provides multiple entry points depending on what you need.
 Most modules support both ESM and CommonJS. The command APIs use Node.js ESM.
 

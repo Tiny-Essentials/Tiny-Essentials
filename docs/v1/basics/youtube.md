@@ -1,5 +1,7 @@
 # 🎬 YouTube Utils Documentation
 
+> 🏷️ **Since v1.29.2**
+
 A tiny, dependency-free toolkit for everything you need to do with a YouTube link: **extract the video id**, **build thumbnail URLs** and **fetch the official oEmbed metadata** — with strict validation at every step. 🚀
 
 ```javascript

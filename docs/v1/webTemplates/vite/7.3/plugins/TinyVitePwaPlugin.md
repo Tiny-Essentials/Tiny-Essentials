@@ -1,5 +1,7 @@
 # 🚀 Tiny Vite PWA: Developer Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official guide for **`tiny-vite-pwa`**! This plugin is designed to make Progressive Web App integration seamless within a Vite-based project. It handles the "heavy lifting" of PWA requirements so you can focus on building your application.
 
 ## 📋 Table of Contents

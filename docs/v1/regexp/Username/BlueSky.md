@@ -1,5 +1,7 @@
 # 🦋 BlueSky Pattern Templates
 
+> 🏷️ **Since v1.29.12**
+
 > A small, frozen catalog of **regular-expression templates** that describe the
 > BlueSky / AT Protocol identifiers: handles, DIDs, AT URIs and hashtags.
 

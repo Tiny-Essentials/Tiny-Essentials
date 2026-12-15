@@ -1,5 +1,7 @@
 # 📚 TinyLevelUp Documentation
 
+> 🏷️ **Since v1.5.0**
+
 A lightweight XP-based leveling system for managing user experience and levels. Great for games, communities, or reward-based applications! 🎮✨
 
 ---

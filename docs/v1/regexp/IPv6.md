@@ -1,5 +1,7 @@
 # 🌐 IPv6 Utility Library
 
+> 🏷️ **Since v1.29.0**
+
 A lightweight JavaScript utility for validating and extracting IPv6 addresses using optimized Regular Expressions.
 
 ## 📑 Table of Contents

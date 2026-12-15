@@ -1,5 +1,7 @@
 # 📧 Email Validation Toolkit
 
+> 🏷️ **Since v1.29.0**
+
 A robust, highly configurable JavaScript utility for validating email addresses and extracting them from text using customizable Regular Expressions and strict filtering rules.
 
 ## 📑 Table of Contents

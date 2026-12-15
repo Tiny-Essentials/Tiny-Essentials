@@ -1,5 +1,7 @@
 # 🕰️ TinyAnalogClock
 
+> 🏷️ **Since v1.25.1**
+
 **TinyAnalogClock** is a dependency-free JavaScript class for rendering fully customizable analog clocks. It supports dynamic resizing, custom skins (background images), flexible coloring, advanced geometry tuning, and rigorous input validation.
 
 ## 📑 Table of Contents

@@ -1,5 +1,7 @@
 # 🗄️ TinyFS Core
 
+> 🏷️ **Since v1.29.0**
+
 > A tiny, dependency-free, `node:fs/promises`-compatible file system core written in pure ESM JavaScript.
 
 TinyFS Core is an **abstract base class**. It gives you a complete, promise-based file system

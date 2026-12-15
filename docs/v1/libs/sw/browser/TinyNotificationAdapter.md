@@ -1,5 +1,7 @@
 # 🔔 TinyNotificationAdapter
 
+> 🏷️ **Since v1.29.0**
+
 > **One adapter. Two worlds: the Service Worker and the Page.**
 > Stop guessing which properties survive the trip from `ServiceWorkerRegistration.showNotification()` to `new Notification()`.
 

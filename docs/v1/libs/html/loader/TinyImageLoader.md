@@ -1,5 +1,7 @@
 # 🖼️ TinyImageLoader
 
+> 🏷️ **Since v1.29.2**
+
 `TinyImageLoader` is the image implementation of [`TinyMediaLoader`](./TinyMediaLoader.md). On top of the shared lifecycle it adds intrinsic size helpers, streaming, and a complete animation engine capable of decoding and replaying `GIF`, `APNG`, `WebP` and `AVIF` frames by hand.
 
 ---

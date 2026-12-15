@@ -1,5 +1,7 @@
 # 📚 TinyArrayPaginator
 
+> 🏷️ **Since v1.21.0**
+
 A small but powerful utility for **paginating arrays or sets** 🔄.
 It allows you to filter data using **objects**, **functions**, or **regular expressions**, and retrieve paginated results along with useful metadata.
 

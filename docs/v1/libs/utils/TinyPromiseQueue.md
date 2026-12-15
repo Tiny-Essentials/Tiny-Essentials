@@ -1,5 +1,7 @@
 # 🎉 `TinyPromiseQueue` Documentation
 
+> 🏷️ **Since v1.5.0**
+
 `TinyPromiseQueue` is a queue system designed to manage and execute asynchronous tasks in a sequential, one-at-a-time order. Tasks are executed in the order they are added to the queue, with support for optional delays ⏳, task cancellation ❌, and task reordering 🔄.
 
 ---

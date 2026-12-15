@@ -1,5 +1,7 @@
 # 🛡️ MediaShield: Robust Media Validation Library
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to **MediaShield**! This library is designed to provide security, multi-layered validation for media files (Images, Audio, and Video).
 
 When building modern web applications, users often upload files. A common security risk is "File Spoofing," where a malicious actor renames a dangerous script (like `.exe` or `.js`) to a harmless extension (like `.jpg`). **MediaShield** prevents this by looking _inside_ the file, not just at the filename.

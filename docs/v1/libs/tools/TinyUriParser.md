@@ -1,5 +1,7 @@
 # 🧩 TinyUriParser Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the **TinyUriParser** documentation! 🚀
 
 This project provides a lightweight, highly extensible engine designed to transform complex URI strings (like those used in the Matrix protocol) into structured JavaScript objects, and then reconstruct those objects back into their original URI strings.

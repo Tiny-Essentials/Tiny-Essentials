@@ -1,5 +1,7 @@
 # 🕒 TinyDomReadyManager
 
+> 🏷️ **Since v1.13.0**
+
 A flexible, customizable JavaScript class to execute code **only when the DOM is ready**, or when additional asynchronous requirements (like Promises or asset loads) are met.
 Supports **prioritized callbacks**, **filters**, and now even **DOM-only fast execution**!
 

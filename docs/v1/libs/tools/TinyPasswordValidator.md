@@ -1,5 +1,7 @@
 # 🛡️ TinyPasswordValidator
 
+> 🏷️ **Since v1.29.0**
+
 A lightweight, robust, and highly customizable JavaScript utility for validating password strength and security requirements. This library is designed for developers who need precise control over password policies and detailed feedback for end-users.
 
 ## 📑 Table of Contents

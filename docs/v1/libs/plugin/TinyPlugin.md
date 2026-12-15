@@ -1,5 +1,7 @@
 # 📖 API REFERENCE: TINY PLUGIN SYSTEM
 
+> 🏷️ **Since v1.29.0**
+
 This section provides a detailed technical breakdown of all classes, functions, and types exported by the system.
 
 ## 📑 Table of Contents

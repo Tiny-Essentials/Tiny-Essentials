@@ -1,5 +1,7 @@
 # 🧠 `TinyRateLimiter` – A Simple Per-User Rate Limiter
 
+> 🏷️ **Since v1.9.0**
+
 The `TinyRateLimiter` is a flexible and lightweight JavaScript class designed to help you limit actions (like requests or commands) per user. You can define rules like **maximum hits**, **time windows**, and benefit from automatic memory cleanup. ✨
 
 ---

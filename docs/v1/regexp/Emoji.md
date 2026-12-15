@@ -1,5 +1,7 @@
 # Unicode emoji
 
+> 🏷️ **Since v1.30.12**
+
 Import from `tiny-essentials/regexp/Emoji`, `tiny-essentials/regexp` or the package root.
 
 ```js

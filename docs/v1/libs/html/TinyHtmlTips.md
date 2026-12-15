@@ -1,5 +1,7 @@
 # 🔧 TinyHtml Shortcuts & Aliases
 
+> 🏷️ **Since v1.22.14**
+
 One of the coolest things about **TinyHtml** is that you can give its static methods **custom names (aliases)** 🎉.
 This allows you to mimic the style of jQuery, native browser functions, or even create your own conventions for working with the DOM.
 

@@ -1,5 +1,7 @@
 # 🧩 GlobBypassPlugin
 
+> 🏷️ **Since v1.29.0**
+
 A `TinyServiceWorkerEngine` plugin that skips router validation for requests whose pathname matches a set of glob patterns.
 
 ---

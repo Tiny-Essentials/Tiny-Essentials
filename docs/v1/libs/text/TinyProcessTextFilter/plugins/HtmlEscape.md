@@ -1,5 +1,7 @@
 # HtmlEscape plugin
 
+> 🏷️ **Since v1.30.12**
+
 Register the plugin under a local ID on a [TinyProcessTextFilter](../../TinyProcessTextFilter.md)
 instance. The plugin receives only the source string and options. It never receives the filter.
 

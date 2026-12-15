@@ -1,5 +1,7 @@
 # Documentation Menu
 
+> 🏷️ **Since v1.1.0**
+
 Welcome to the documentation! This is the central hub for exploring all available resources.
 
 Here, you can navigate through different sections of the project. Below are the main directories:

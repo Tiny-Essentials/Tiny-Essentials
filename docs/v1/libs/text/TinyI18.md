@@ -1,5 +1,7 @@
 # 📚✨ TinyI18 Documentation
 
+> 🏷️ **Since v1.21.0**
+
 ## 📑 Table of Contents
 
 - [🏷️ Class: `TinyI18`](#️-class-tinyi18)

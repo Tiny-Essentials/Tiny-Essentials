@@ -1,5 +1,7 @@
 # 🗃️ TinySetMapDatabase
 
+> 🏷️ **Since v1.29.0**
+
 > Persistent `Set` and `Map` collections backed by **IndexedDB** — with a tiny, promise-based API.
 
 `TinySetMapDatabase` gives you two familiar data structures (`Set` and `Map`) that survive page reloads, service-worker restarts, and browser sessions. You get the ergonomics of the standard collections, plus a migration system that keeps your schema under control.

@@ -1,5 +1,7 @@
 # 🚀 TinyServiceWorkerEngine Documentation
 
+> 🏷️ **Since v1.29.0**
+
 Welcome to the official documentation for the **TinyServiceWorkerEngine**. This engine is a professional-grade tool designed to manage the complexities of a Service Worker, specifically focusing on **Fetch Interception**, **Messaging Communication**, and **Lifecycle Management**.
 
 Instead of writing hundreds of lines of repetitive `addEventListener` logic, this engine provides a structured, plugin-based architecture to handle network requests and cross-context communication.

@@ -1,5 +1,7 @@
 # 📦 Collision Detection Module
 
+> 🏷️ **Since v1.15.0**
+
 This module provides a complete and flexible system for detecting collisions between rectangles (like DOM elements), extracting direction, depth, and center alignment data.
 
 ---

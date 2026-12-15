@@ -1,5 +1,7 @@
 # 🎮 Discord Pattern Templates
 
+> 🏷️ **Since v1.29.0**
+
 > A declarative catalog of **35 regular-expression templates** that describe Discord's
 > markup, mentions, links and CDN assets.
 

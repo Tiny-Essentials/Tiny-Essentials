@@ -1,5 +1,7 @@
 # 📬 TinyPushManager
 
+> 🏷️ **Since v1.29.0**
+
 > A tiny, framework-agnostic, zero-dependency wrapper around the browser **Push API**.
 > It owns the full `PushSubscription` lifecycle and keeps your backend in sync.
 

@@ -1,5 +1,7 @@
 # JavaScript RegExp: Reuse vs. Re-instantiation
 
+> 🏷️ **Since v1.29.0**
+
 This document serves as a guide for professional developers on when it is efficient and safe to reuse a `RegExp` object in JavaScript, and when doing so can lead to critical bugs.
 
 ## 📑 Table of Contents

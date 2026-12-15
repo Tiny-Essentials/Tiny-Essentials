@@ -1,5 +1,7 @@
 # 📦 TinyVersion Documentation
 
+> 🏷️ **Since v1.29.0**
+
 `TinyVersion` is a lightweight, precise JavaScript utility designed to parse and compare **Semantic Versioning (SemVer)** strings. It provides strict validation to ensure your versioning logic remains error-free.
 
 ## 📖 Table of Contents

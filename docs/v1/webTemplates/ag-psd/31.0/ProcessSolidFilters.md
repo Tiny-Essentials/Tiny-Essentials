@@ -1,5 +1,7 @@
 # 🎨 ProcessSolidFilters
 
+> 🏷️ **Since v1.29.0**
+
 > Extract solid colors from PSD layers, generate separated images per filter, and get pixel statistics — in **Node.js** and the **Browser**, with the exact same API.
 
 ---

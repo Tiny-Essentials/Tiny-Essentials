@@ -1,5 +1,7 @@
 # 📚 TinyHtml Class
 
+> 🏷️ **Since v1.16.0**
+
 `TinyHtml` is a lightweight utility class that provides DOM element manipulation and querying utilities, inspired by jQuery — but built with modern native browser APIs.
 
 It supports both static and instance-level operations, making it easy to work with elements’ dimensions, collisions, and more in a readable and performant way.

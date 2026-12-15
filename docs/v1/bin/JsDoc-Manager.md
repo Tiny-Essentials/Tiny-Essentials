@@ -1,5 +1,7 @@
 # JSDoc Manager (`tiny-jsdoc`) — Beta
 
+> 🏷️ **Since v1.30.3**
+
 > **Beta.** The command is usable and tested, but the flags and the output format may
 > still change in a backwards incompatible way. `tiny-jsdoc --version` prints
 > `1.0.0-beta` while the beta lasts.

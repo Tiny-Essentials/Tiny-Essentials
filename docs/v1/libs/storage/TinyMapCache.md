@@ -1,5 +1,7 @@
 # 📦 TinyMapCache Documentation
 
+> 🏷️ **Since v1.29.0**
+
 `TinyMapCache` is a lightweight, event-driven, in-memory cache manager designed for JavaScript environments. It is optimized for preventing duplicate requests and managing temporary data with automatic expiration.
 
 ## 📑 Table of Contents

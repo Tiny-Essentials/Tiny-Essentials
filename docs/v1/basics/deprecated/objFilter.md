@@ -1,5 +1,7 @@
 # 🔍 ObjFilter (deprecated)
 
+> 🏷️ **Since v1.28.3**
+
 ### 🔍 `objType(obj, [type])`
 
 Get the type of any value, or check it against a known type.

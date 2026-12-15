@@ -1,5 +1,7 @@
 # 🌐 IPv4 Utility Library
 
+> 🏷️ **Since v1.29.0**
+
 A lightweight, high-performance JavaScript module designed to validate and extract IPv4 addresses. This library is ideal for form validation, log parsing, and network security filtering.
 
 ## 📑 Table of Contents

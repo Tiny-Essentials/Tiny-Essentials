@@ -1,5 +1,7 @@
 # 📦 TinyUploadClicker
 
+> 🏷️ **Since v1.12.0**
+
 A tiny but good JavaScript utility that lets you bind any clickable element (buttons, icons, divs, etc.) to trigger a hidden `<input type="file">`. This allows full control over file upload behavior, visual customization, and events — without ever showing the native file input element.
 
 ---

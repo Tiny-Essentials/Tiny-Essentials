@@ -1,5 +1,7 @@
 # 🪣 TinyFS Storage Bucket Backend
 
+> 🏷️ **Since v1.29.0**
+
 > A [`TinyFSCore`](./TinyFS.md) backend that scopes the entire file system to a single
 > [Storage Bucket](https://developer.mozilla.org/en-US/docs/Web/API/Storage_Buckets_API).
 

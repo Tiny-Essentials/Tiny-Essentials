@@ -1,5 +1,7 @@
 # 🛠️ TinyPluginInliner
 
+> 🏷️ **Since v1.27.0**
+
 `TinyPluginInliner` is a powerful **build-time utility** designed specifically to complement the `TinyClassManager`.
 
 When using `TinyClassManager`, you compose classes using a mixin pattern via the `.insert()` method. While this is incredibly flexible for development, it creates a challenge for deployment: you end up with many small, interconnected files and complex import paths.

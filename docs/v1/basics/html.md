@@ -1,5 +1,7 @@
 # 🖼️ Html
 
+> 🏷️ **Since v1.12.0**
+
 ## 📑 Table of Contents
 
 - [📖 `readBase64Blob(file: File, isDataUrl?: boolean | string): Promise<string>`](#-readbase64blobfile-file-isdataurl-boolean--string-promisestring)
