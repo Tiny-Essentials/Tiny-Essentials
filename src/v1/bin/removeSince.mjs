@@ -20,7 +20,8 @@
  * Options:
  *   --cwd <dir>       Folder to scan. Default: the current working directory.
  *   --src <dir>       Only scan this sub folder of --cwd.
- *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
+ *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown
+ *   Markdown          One HTML release comment after the title (--kind markdown).
  *   --kind <kind>     Only symbols of this kind (repeatable, comma separated,
  *                     aliases accepted: fn, ctor, getter, property, ...).
  *   --not-kind <kind> Exclude this kind (repeatable).
@@ -56,6 +57,7 @@ import { observe, binEvents } from './BinEvents.mjs';
  * @since — v1.30.9
  */
 export const events = binEvents.removeSince;
+import { isMarkdown, markdownHeader } from './shared/markdownSince.mjs';
 import { createProgress } from './shared/progress.mjs';
 import { isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -70,7 +72,7 @@ import { sinceTags } from './shared/symbols.mjs';
 const VERSION = '1.0.0';
 
 const EOL = '\n';
-const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts'];
+const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts', '.md', '.markdown'];
 
 /** Folders that are never scanned, even when they are not ignored by git. */
 const SKIP_DIRECTORIES = new Set([
@@ -164,7 +166,7 @@ function walk(dir, extensions, out = []) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       walk(full, extensions, out);
-    } else if (entry.isFile() && extensions.has(extname(entry.name))) {
+    } else if (entry.isFile() && extensions.has(extname(entry.name).toLowerCase())) {
       out.push(full);
     }
   }
@@ -340,7 +342,7 @@ function scanRemovals(
 
   const extensions = new Set(
     ext
-      .map((value) => value.trim())
+      .map((value) => value.trim().toLowerCase())
       .filter(Boolean)
       .map((value) => (value.startsWith('.') ? value : '.' + value)),
   );
@@ -353,16 +355,29 @@ function scanRemovals(
     progress.update(phase, index, files.length);
     const source = readFileSync(file, 'utf8');
     const eol = source.includes('\r\n') ? '\r\n' : EOL;
-    const normalized = eol === EOL ? source : source.split(eol).join(EOL);
-    // Map every `@since` line to the symbol it documents, so the query can
-    // decide whether the tag is in scope.
-    const tags = hasQuery ? sinceTags(normalized) : [];
-    const allowed = new Set(
-      tags.filter((tag) => tag.symbol && keep(tag.symbol, file)).map((tag) => tag.line),
-    );
 
-    const result = stripSince(normalized, (line) => !hasQuery || allowed.has(line));
+    let result;
+    if (isMarkdown(file)) {
+      const bom = source.startsWith('\uFEFF') ? '\uFEFF' : '';
+      const lines = source.slice(bom.length).split(eol);
+      const { symbol, indexes, insert } = markdownHeader(file, lines);
+      if (!symbol.hasSince || !keep(symbol, file)) continue;
+      for (const i of indexes.reverse()) {
+        if (symbol.description && i > insert && lines[i - 1] === '') lines.splice(i - 1, 2);
+        else lines.splice(i, !symbol.description && lines[i + 1] === '' ? 2 : 1);
+      }
+      result = { source: bom + lines.join(eol), removed: indexes.length };
+    } else {
+      const normalized = eol === EOL ? source : source.split(eol).join(EOL);
+      // Map every `@since` line to the symbol it documents, so the query can
+      // decide whether the tag is in scope.
+      const tags = hasQuery ? sinceTags(normalized) : [];
+      const allowed = new Set(
+        tags.filter((tag) => tag.symbol && keep(tag.symbol, file)).map((tag) => tag.line),
+      );
 
+      result = stripSince(normalized, (line) => !hasQuery || allowed.has(line));
+    }
     if (result.removed === 0) continue;
 
     touched += 1;
@@ -370,7 +385,8 @@ function scanRemovals(
     changes.push({ file: relative(root, file), removed: result.removed });
     if (write !== true) continue;
 
-    const output = eol === EOL ? result.source : result.source.split(EOL).join(eol);
+    const output =
+      isMarkdown(file) || eol === EOL ? result.source : result.source.split(EOL).join(eol);
     writeFileSync(file, output);
   }
 

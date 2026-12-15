@@ -233,7 +233,8 @@ const CLI_METADATA = {
     ],
   },
   'tiny-check-since': {
-    summary: 'Fail the build when a public symbol is missing its `@since` tag.',
+    summary:
+      'Fail the build when a public symbol or Markdown document is missing its `@since` tag.',
     usage: 'npx tiny-check-since [dir] [--members] [--fix] [--dry-run] [--json]',
     description:
       'Choose a source directory in a Git work tree. Include `--members` for methods. ' +
@@ -253,7 +254,7 @@ const CLI_METADATA = {
   },
   'tiny-remove-since': {
     summary:
-      'Remove standalone `@since` lines from JSDoc. Preview with `--dry-run` before writing.',
+      'Remove standalone `@since` lines from JSDoc and release comments from Markdown headers. Preview with `--dry-run` before writing.',
     usage: 'npx tiny-remove-since [dir] [--dry-run] [--quiet]',
     description:
       'Writes by default. Start with an explicit directory and `--dry-run --no-color`. ' +

@@ -9,6 +9,26 @@ The percentage tracks files checked. With `--fix`, a second percentage tracks
 version lookups by symbol, including skipped and unresolved symbols.
 Use `--quiet` or `--json` to hide the terminal indicator.
 
+## Markdown documents
+
+Each `.md` or `.markdown` file has one release comment after its opening H1
+(`# Title` or a title underlined with equals signs). Without a title the comment goes
+before the body, after optional YAML or TOML front matter. Code samples remain untouched.
+Use `--kind markdown` to select documents and `--name` to match the title or, for
+untitled files, the filename without its extension. The title serves as the description.
+Documents have no JSDoc, modifiers or parent scope.
+
+The checker follows file renames in Git and uses the earliest release containing
+the file's creation commit. Unreleased files use the same fallback as JavaScript.
+The generated HTML comment contains `@since — vX.Y.Z`. Existing versions are left alone.
+
+```sh
+npm run --silent check-since:docs -- --json
+npm run --silent check-since:fix:docs -- --dry-run --json
+```
+
+Omit `--dry-run` after reviewing the preview. In JavaScript use `checkSince({ src: 'docs', extensions: ['md', 'markdown'] })`.
+
 ## JavaScript API
 
 ```js
@@ -108,7 +128,7 @@ missing tags or renamed declarations can affect the result.
 | :---------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                                                                                                          |
 | `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                                                                                                            |
-| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.                                                                                              |
+| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown`.                                                                                |
 | `--members`                               | Also check the functions declared inside every class: methods, static methods and get/set accessors, private (`#name`) included. Fields require explicit opt-in. |
 | `--kind <kind>`                           | Only symbols of this kind. Use a comma-separated list.                                                                                                           |
 | `--not-kind <k>`                          | Exclude this kind. Accepts a comma-separated list.                                                                                                               |

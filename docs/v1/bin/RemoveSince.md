@@ -8,6 +8,20 @@ When stderr is a terminal, the CLI shows progress there.
 The percentage counts all files processed, including files without matching tags.
 It also appears during `--dry-run`. Use `--quiet` to hide the terminal indicator.
 
+## Markdown documents
+
+Each `.md` or `.markdown` file has one release comment after its opening H1
+(`# Title` or a title underlined with equals signs). Without a title the comment goes
+before the body, after optional YAML or TOML front matter. Code samples remain untouched.
+Use `--kind markdown` to select documents and `--name` to match the title or, for
+untitled files, the filename without its extension. The title serves as the description.
+Documents have no JSDoc, modifiers or parent scope.
+
+Only standalone HTML release comments in the document header are removed.
+Preview with `npm run --silent remove-since:docs -- --dry-run --no-color`.
+Omit `--dry-run` to apply. In JavaScript use `removeSinceFiles({ src: 'docs', extensions: ['md', 'markdown'] })` to preview.
+The string helper `stripSince` processes JSDoc only.
+
 ## JavaScript API
 
 ```js
@@ -84,30 +98,30 @@ a missing value cannot consume `--dry-run`.
 
 ## Options
 
-| Option                                    | Description                                                                      |
-| :---------------------------------------- | :------------------------------------------------------------------------------- |
-| `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                          |
-| `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                            |
-| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts`.              |
-| `--kind <kind>`                           | Only symbols of this kind. Use a comma-separated list.                           |
-| `--not-kind <k>`                          | Exclude this kind. Accepts a comma-separated list.                               |
-| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.                          |
-| `--in <name>`                             | Only symbols nested in this scope.                                               |
-| `--modifier <m>`                          | The symbol must carry this modifier.                                             |
-| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                                 |
-| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.                            |
-| `--tag-has-description <tag>`             | The tag must exist and have a description. Accepts a comma-separated list.       |
-| `--tag-no-description <tag>`              | The tag must exist and have no description. Accepts a comma-separated list.      |
-| `--description-length <range>`            | Range over the description length (`10`, `10..20`, `>=10`).                      |
-| `--tag-description-length <tag=range>`    | Range over a tag description length. Accepts a comma-separated list.             |
-| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                                      |
-| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Accepts a comma-separated list. |
-| `--dry-run`                               | Report without writing anything.                                                 |
-| `--no-color`                              | Disable ANSI colors.                                                             |
-| `--json`                                  | Stream progress and report `dryRun`, `total`, `touched` and `changes`.           |
-| `--quiet`                                 | Only print errors.                                                               |
-| `--help`, `-h`                            | Show the help message.                                                           |
-| `--version`, `-v`                         | Show the version of the command.                                                 |
+| Option                                    | Description                                                                       |
+| :---------------------------------------- | :-------------------------------------------------------------------------------- |
+| `--cwd <dir>`                             | Folder to scan. Default: the current working directory.                           |
+| `--src <dir>`                             | Only scan this sub folder of `--cwd`.                                             |
+| `--ext <list>`                            | Comma separated extensions. Default: `.mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown`. |
+| `--kind <kind>`                           | Only symbols of this kind. Use a comma-separated list.                            |
+| `--not-kind <k>`                          | Exclude this kind. Accepts a comma-separated list.                                |
+| `--name <pat>`                            | Substring or `/regex/` matched against the symbol name.                           |
+| `--in <name>`                             | Only symbols nested in this scope.                                                |
+| `--modifier <m>`                          | The symbol must carry this modifier.                                              |
+| `--has-jsdoc` / `--no-jsdoc`              | Only symbols that have (or have no) JSDoc block.                                  |
+| `--has-description` / `--no-description`  | Only symbols whose block has (or has no) description.                             |
+| `--tag-has-description <tag>`             | The tag must exist and have a description. Accepts a comma-separated list.        |
+| `--tag-no-description <tag>`              | The tag must exist and have no description. Accepts a comma-separated list.       |
+| `--description-length <range>`            | Range over the description length (`10`, `10..20`, `>=10`).                       |
+| `--tag-description-length <tag=range>`    | Range over a tag description length. Accepts a comma-separated list.              |
+| `--min-tags <n>` / `--max-tags <n>`       | Range over the number of tags of the block.                                       |
+| `--has-tag <name>` / `--lacks-tag <name>` | The block must have (or must not have) this tag. Accepts a comma-separated list.  |
+| `--dry-run`                               | Report without writing anything.                                                  |
+| `--no-color`                              | Disable ANSI colors.                                                              |
+| `--json`                                  | Stream progress and report `dryRun`, `total`, `touched` and `changes`.            |
+| `--quiet`                                 | Only print errors.                                                                |
+| `--help`, `-h`                            | Show the help message.                                                            |
+| `--version`, `-v`                         | Show the version of the command.                                                  |
 
 ## Filtering the tags
 

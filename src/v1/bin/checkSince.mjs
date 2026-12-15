@@ -21,7 +21,8 @@
  * Options:
  *   --cwd <dir>       Folder to scan. Default: the current working directory.
  *   --src <dir>       Only scan this sub folder of --cwd.
- *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts
+ *   --ext <list>      Comma separated extensions. Default: .mjs,.js,.cjs,.mts,.ts,.cts,.md,.markdown
+ *   Markdown          One HTML release comment after the title (--kind markdown).
  *   --members         Also check the functions declared inside every class: methods,
  *                     static methods and get/set accessors, private (#name) included.
  *                     Class fields are ignored. Off by default so existing projects
@@ -73,6 +74,7 @@ import { observe, binEvents } from './BinEvents.mjs';
  * @since — v1.30.9
  */
 export const events = binEvents.checkSince;
+import { isMarkdown, markdownHeader } from './shared/markdownSince.mjs';
 import { createProgress } from './shared/progress.mjs';
 import { isMain } from './shared/isMain.mjs';
 import { execFileSync } from 'node:child_process';
@@ -130,7 +132,7 @@ function hasForceDirective(text) {
 }
 
 const EOL = '\n';
-const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts'];
+const DEFAULT_EXTENSIONS = ['.mjs', '.js', '.cjs', '.mts', '.ts', '.cts', '.md', '.markdown'];
 
 /** Folders that are never scanned, even when they are not ignored by git. */
 const SKIP_DIRECTORIES = new Set([
@@ -275,7 +277,7 @@ function walk(dir, extensions, out = []) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       walk(full, extensions, out);
-    } else if (entry.isFile() && extensions.has(extname(entry.name))) {
+    } else if (entry.isFile() && extensions.has(extname(entry.name).toLowerCase())) {
       if (IGNORED_PATHS.some((pattern) => pattern.test(full))) continue;
       out.push(full);
     }
@@ -884,6 +886,8 @@ function reachableNames(exported, parents, classes) {
 export function inspectFile(file, options = {}) {
   return observe('checkSince', 'inspectFile', Array.from(arguments), () => {
     const source = readFileSync(file, 'utf8');
+    if (isMarkdown(file))
+      return [markdownHeader(file, source.replace(/^\uFEFF/, '').split(/\r?\n/)).symbol];
     const lines = source.split(EOL);
     const found = [];
 
@@ -1060,6 +1064,19 @@ function pickaxeCommits(git, rel, needle) {
 function resolveVersion(context, file, kind, name) {
   const { git, root, fallbackVersion } = context;
   const rel = relative(root, file);
+
+  if (kind === 'markdown') {
+    try {
+      const commit = git(['log', '--follow', '--diff-filter=A', '--format=%H', '--', rel])
+        .trim()
+        .split('\n')
+        .at(-1);
+      return (commit && firstTagFor(context, commit)) || fallbackVersion;
+    } catch {
+      // A newly initialized repository has no HEAD yet.
+      return fallbackVersion;
+    }
+  }
 
   // A new declaration can be added to a file that shipped years ago.
   const commits = pickaxeCommits(git, rel, `${kind} ${name}`);
@@ -1407,7 +1424,7 @@ function scanSince(
     );
   const extensions = new Set(
     ext
-      .map((value) => value.trim())
+      .map((value) => value.trim().toLowerCase())
       .filter(Boolean)
       .map((value) => (value.startsWith('.') ? value : '.' + value)),
   );
@@ -1505,7 +1522,8 @@ function scanSince(
   for (const [file, entries] of byFile) {
     const source = readFileSync(file, 'utf8');
     const eol = source.includes('\r\n') ? '\r\n' : EOL;
-    const lines = source.split(eol);
+    const bom = isMarkdown(file) && source.startsWith('\uFEFF') ? '\uFEFF' : '';
+    const lines = source.slice(bom.length).split(eol);
     let changed = false;
 
     const ordered = [...entries].sort((a, b) => b.line - a.line);
@@ -1526,7 +1544,12 @@ function scanSince(
         continue;
       }
       const create = Boolean(entry.parent) || Boolean(entry.forced);
-      if (!insertSince(lines, entry.line, version, { create })) {
+      if (entry.kind === 'markdown') {
+        const { insert, symbol } = markdownHeader(file, lines);
+        const marker = `<!-- ${SINCE} — v${version} -->`;
+        if (symbol.description) lines.splice(insert, 0, '', marker);
+        else lines.splice(insert, 0, marker, '');
+      } else if (!insertSince(lines, entry.line, version, { create })) {
         skipped += 1;
         continue;
       }
@@ -1538,7 +1561,7 @@ function scanSince(
     }
 
     if (changed && !dryRun) {
-      writeFileSync(file, lines.join(eol));
+      writeFileSync(file, bom + lines.join(eol));
       written += 1;
     }
   }

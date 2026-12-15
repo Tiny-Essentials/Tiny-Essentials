@@ -207,6 +207,58 @@ export default async function runTests() {
     t.equal(removeSince({ ...options, write: true }).total, 1, 'removes selected tag');
     t.equal(checkSince(options).missing.length, 1, 'removal visible on next scan');
 
+    {
+      section('Markdown release history', '📖');
+      const page = join(cwd, 'Guide.md');
+      const body =
+        '\uFEFF---\r\nlayout: guide\r\n---\r\n# Guide\r\n\r\n```js\r\n' +
+        readFileSync(file, 'utf8') +
+        '\r\n```\r\n';
+      writeFileSync(page, body);
+      const docs = { cwd, query: { kind: ['markdown'] } };
+      t.equal(checkSince(docs).missing[0].line, 4, 'locates title after front matter');
+      t.equal(
+        checkSince({ ...docs, fix: true }).changes[0].version,
+        '1.0.0',
+        'uses package before the first commit',
+      );
+      t.equal(readFileSync(page, 'utf8'), body, 'preview preserves Markdown');
+      const git = (...args) => execFileSync('git', args, { cwd });
+      git('add', 'Guide.md');
+      git(
+        '-c',
+        'user.name=Fixture',
+        '-c',
+        'user.email=test@example.org',
+        'commit',
+        '-qm',
+        'Introduce guide',
+      );
+      git('tag', 'v0.2.0');
+      const plan = checkSince({ ...docs, fix: true, write: true });
+      t.equal(plan.changes[0].version, '0.2.0', 'resolves first release of document');
+      t.ok(
+        readFileSync(page, 'utf8').includes('# Guide\r\n\r\n<!-- ' + '@since — v0.2.0 -->'),
+        'places release after title',
+      );
+      t.ok(checkSince(docs).ok, 'document check is idempotent');
+      t.equal(removeSince({ cwd, query: { name: 'Other' } }).total, 0, 'respects document name');
+      t.equal(removeSince(docs).total, 1, 'previews header removal');
+      t.equal(removeSince({ ...docs, write: true }).total, 1, 'removes header');
+      t.equal(readFileSync(page, 'utf8'), body, 'restores original bytes');
+      const untitled = join(cwd, 'notes.markdown');
+      const sample = '```md\n# Example\n' + readFileSync(page, 'utf8') + '\n```';
+      writeFileSync(untitled, sample);
+      const notes = { cwd, extensions: ['markdown'], write: true };
+      t.equal(
+        checkSince({ ...notes, fix: true }).changes[0].symbol,
+        'notes',
+        'uses basename without title',
+      );
+      removeSince(notes);
+      t.equal(readFileSync(untitled, 'utf8'), sample, 'preserves fenced example');
+    }
+
     section('TinyFork CLI', '🍴');
     const forkScript = fileURLToPath(new URL(bin['tiny-essentials-fork'], root));
     const forkEnv = { ...process.env, FORCE_COLOR: '1' };
