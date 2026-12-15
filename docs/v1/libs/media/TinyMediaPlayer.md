@@ -23,6 +23,10 @@
   - [🎶 Playback Events](#-playback-events)
   - [🔄 State & Configuration Events](#-state--configuration-events)
   - [💀 Lifecycle Events](#-lifecycle-events)
+- [⚖️ Terms of Use for Third-Party Adapter APIs](#️-terms-of-use-for-third-party-adapter-apis)
+  - [📢 Attribution Requirement](#-attribution-requirement)
+  - [🔗 Source Link Requirement](#-source-link-requirement)
+  - [✅ Compliance Checklist](#-compliance-checklist)
 - [⚠️ Error Handling](#️-error-handling)
 
 ---
@@ -387,6 +391,65 @@ _Use these methods to manage which events from the underlying adapters are proxi
 | Event       | Data Type | Description                                                 |
 | :---------- | :-------- | :---------------------------------------------------------- |
 | `destroyed` | `void`    | Emitted when the `destroy()` method has finished executing. |
+
+---
+
+## ⚖️ Terms of Use for Third-Party Adapter APIs
+
+Some adapters shipped with `TinyMediaPlayer` (for example `YoutubeMediaAdapter` and `SoundCloudMediaAdapter`) are thin wrappers around **third-party platforms**. The media is not hosted, transcoded, or distributed by `Tiny-Essentials`: it is streamed directly from the original platform, and that platform's own Terms of Service and Developer/API policies apply to you and to your end users.
+
+By using these adapters you agree to the terms below. They exist to keep the playback attribution intact and to keep your integration compliant with the platforms you consume.
+
+### 📢 Attribution Requirement
+
+`TinyMediaPlayer` makes it possible to build **fully custom players** that hide the original embed/iframe provided by the platform. If you hide the original player, you **must** display, inside your own player interface, a clear notice stating that the audio or video is being played **directly from the selected platform**.
+
+The notice must be visible during playback and must identify the platform, for example:
+
+- "Playing from YouTube"
+- "Audio provided by SoundCloud"
+- "Streaming from YouTube Music"
+
+> ⚠️ **Mandatory:** hiding the original player without showing an equivalent attribution notice is a violation of these terms and may also violate the platform's own terms of service.
+
+### 🔗 Source Link Requirement
+
+Because the original player is hidden, the end user loses the only way to reach the source of the content. You **must** provide a button (or an equivalent, clearly visible control) inside your player that opens the **source of the currently playing content** in a new tab/window.
+
+| Requirement  | Details                                                                                 |
+| :----------- | :-------------------------------------------------------------------------------------- |
+| Placement    | Inside the player UI, always reachable while the media is playing.                      |
+| Target       | The canonical URL of the current track/video on the original platform.                  |
+| Behavior     | Opens the source in a new tab/window (`target="_blank"` + `rel="noopener noreferrer"`). |
+| Content      | A label or icon that makes it obvious the link leaves your site and opens the platform. |
+| Availability | Must update whenever the current track changes.                                         |
+
+```javascript
+import TinyMediaPlayer from 'tiny-essentials/libs/media/TinyMediaPlayer';
+import { YoutubeMediaAdapter } from 'tiny-essentials/libs/media/TinyMediaPlayer/Youtube';
+
+const player = new TinyMediaPlayer();
+player.registerAdapter(new YoutubeMediaAdapter());
+
+// Keep a visible link to the source of the current track.
+player.on('trackChange', async () => {
+  const content = await player.getContentData();
+  const sourceLink = document.querySelector('#player-source-link');
+
+  sourceLink.href = content.url;
+  sourceLink.textContent = `Open on ${content.platform ?? 'source'}`;
+  sourceLink.target = '_blank';
+  sourceLink.rel = 'noopener noreferrer';
+});
+```
+
+### ✅ Compliance Checklist
+
+- [ ] The player shows a visible notice that the media is streamed from the selected platform.
+- [ ] The notice names the platform (YouTube, SoundCloud, …) and stays visible during playback.
+- [ ] A visible control opens the source of the current track on the original platform.
+- [ ] The source control updates on every track change.
+- [ ] Your application still complies with the platform's own Terms of Service and API/Developer policies.
 
 ---
 
