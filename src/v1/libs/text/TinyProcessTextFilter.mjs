@@ -84,6 +84,30 @@ const defaults = Object.freeze({
 /** @typedef {Partial<ProcessingRules>} ProcessingOptions */
 
 /**
+ * @typedef {object} ReplaceContext
+ * @property {string} source Original input.
+ * @property {TextFilterSegment} segment Detached original segment.
+ * @property {number} index Index in vectorData.
+ * @property {number} from Inclusive UTF-16 replacement offset in source.
+ * @property {number} to Exclusive UTF-16 replacement offset in source.
+ */
+/** @typedef {(value:string, context:ReplaceContext) => string|undefined} TextReplacer */
+/**
+ * @typedef {{type:'start', source:string, rules:ProcessingRules, active:string[]} |
+ * ({type:'accept'|'reject', filterId:string} & TemplateRange) |
+ * {type:'processed', result:TextFilterResult} |
+ * ({type:'replace'|'keep', before:string, after:string} & ReplaceContext) |
+ * {type:'done', output:string}} ReplaceEvent
+ */
+/**
+ * @typedef {object} ReplaceOptions
+ * @property {ProcessingOptions} [rules] Processing overrides for this call.
+ * @property {'text'|'rawText'} [field='text'] Target counted content or complete segments.
+ * @property {(event:ReplaceEvent)=>void} [onTrace] Synchronous observer of processing and edits.
+ */
+/** @typedef {{index:number,from:number,to:number}} ReplacementRange */
+
+/**
  * Resolve a detached configuration without changing other calls or instances.
  * @param {ProcessingOptions} options Requested switches.
  * @param {ProcessingRules} [base] Inherited switches.
@@ -624,10 +648,12 @@ class TinyProcessTextFilter {
   /**
    * @param {string} text Source text.
    * @param {ProcessingRules} rules Effective settings for this input.
+   * @param {ReplacementRange[]} [ranges] Collect contiguous counted ranges before merging.
+   * @param {ReplaceOptions['onTrace']} [trace] Observe candidate selection.
    * @returns {TextFilterResult} Counts, ranges and groups.
    * @since — v1.30.11
    */
-  #process(text, rules) {
+  #process(text, rules, ranges, trace) {
     if (typeof text !== 'string') throw new TypeError('Expected a string.');
     /** @type {Map<string, string[]>} */
     const groups = new Map([['unfiltered', []]]);
@@ -637,6 +663,12 @@ class TinyProcessTextFilter {
       if (!groups.has(id)) groups.set(id, []);
       if (rules.categories[id] === false) return false;
       return !template ? rules.regexp : 'tag' in template ? rules.html : rules.markdown;
+    });
+    trace?.({
+      type: 'start',
+      source: text,
+      rules: structuredClone(rules),
+      active: active.map((rule) => rule.id),
     });
     const markdown = active.flatMap(({ template }) =>
       template && 'open' in template ? [template] : [],
@@ -739,6 +771,15 @@ class TinyProcessTextFilter {
           end,
         });
       }
+      // A merged segment may contain several captures separated by markup.
+      if (
+        ranges &&
+        (value.length ||
+          (owner && owner.from === owner.to && owner.start === offset && owner.end === end))
+      ) {
+        const from = value === rawText ? offset : Math.max(offset, owner?.from ?? offset);
+        ranges.push({ index: vectorData.length - 1, from, to: from + value.length });
+      }
       previousRoot = stack[0];
       offset = end;
     }
@@ -748,16 +789,19 @@ class TinyProcessTextFilter {
         stack.pop();
       }
       const parent = stack.at(-1);
-      if (
+      const rejected =
         parent &&
         (!rules.nested ||
           !parent.rule.nested ||
           parent.rule.includeTags ||
           hit.start === parent.start ||
           hit.start < parent.from ||
-          hit.end > parent.to)
-      )
-        continue;
+          hit.end > parent.to);
+      if (trace) {
+        const { start, end, from, to, rule } = hit;
+        trace({ type: rejected ? 'reject' : 'accept', filterId: rule.id, start, end, from, to });
+      }
+      if (rejected) continue;
       append(hit.start);
       stack.push(hit);
     }
@@ -826,6 +870,85 @@ class TinyProcessTextFilter {
       separatedTexts,
       results,
     };
+  }
+
+  /**
+   * Transform classified source ranges once, then reconstruct the string with unprocess().
+   * A callback sees every range, including unfiltered text. Return undefined to keep it.
+   * @param {string} text Source text.
+   * @param {TextReplacer|Record<string,string|TextReplacer>} replacements Callback or category handlers.
+   * @param {ReplaceOptions} [options] Target field, processing rules and trace observer.
+   * @returns {string} Reconstructed text with literal substitutions.
+   * @since — v1.30.11
+   */
+  replace(text, replacements, options = {}) {
+    if (!isValidObj(options)) throw new TypeError('Expected replacement options.');
+    const { field = 'text', rules = {}, onTrace } = options;
+    if (field !== 'text' && field !== 'rawText') throw new RangeError('Expected rawText or text.');
+    if (onTrace !== undefined && typeof onTrace !== 'function')
+      throw new TypeError('Expected an onTrace function.');
+    if (
+      typeof replacements !== 'function' &&
+      (!isValidObj(replacements) ||
+        Object.values(replacements).some(
+          (item) => typeof item !== 'string' && typeof item !== 'function',
+        ))
+    ) {
+      throw new TypeError('Expected a callback or category IDs mapped to strings or callbacks.');
+    }
+    /** @type {ReplacementRange[]} */
+    const ranges = [];
+    const result = this.#process(
+      text,
+      resolveRules(rules, this.#rules),
+      field === 'text' ? ranges : undefined,
+      onTrace,
+    );
+    onTrace?.({ type: 'processed', result: structuredClone(result) });
+    if (field === 'rawText') {
+      result.vectorData.forEach(({ start, end }, index) =>
+        ranges.push({ index, from: start, to: end }),
+      );
+    }
+
+    // Splice original slices in order so edits never shift subsequent source offsets.
+    let next = 0;
+    const vectorData = result.vectorData.map((segment, index) => {
+      let cursor = segment.start;
+      let rawText = '';
+      while (ranges[next]?.index === index) {
+        const { from, to } = ranges[next++];
+        const before = text.slice(from, to);
+        const handler =
+          typeof replacements === 'function'
+            ? replacements
+            : Object.hasOwn(replacements, segment.filterId)
+              ? replacements[segment.filterId]
+              : undefined;
+        const context = { source: text, index, from, to, segment: { ...segment } };
+        const replacement = typeof handler === 'function' ? handler(before, context) : handler;
+        if (replacement !== undefined && typeof replacement !== 'string') {
+          throw new TypeError('Replacement callbacks must return a string or undefined.');
+        }
+        const after = replacement ?? before;
+        onTrace?.({
+          type: replacement === undefined ? 'keep' : 'replace',
+          source: text,
+          index,
+          from,
+          to,
+          segment: { ...segment },
+          before,
+          after,
+        });
+        rawText += text.slice(cursor, from) + after;
+        cursor = to;
+      }
+      return { ...segment, rawText: rawText + text.slice(cursor, segment.end) };
+    });
+    const output = this.unprocess({ ...result, vectorData });
+    onTrace?.({ type: 'done', output });
+    return output;
   }
 
   /**

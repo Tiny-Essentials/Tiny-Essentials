@@ -231,6 +231,63 @@ filter.unprocess(parsed); // 'Hello **world**!'
 filter.unprocess(parsed, 'text'); // 'Hello world!'
 ```
 
+## Replacing classified text
+
+`replace(source, replacements, options?)` processes the input once, applies edits in source order
+and returns a string assembled by `unprocess()`. Replacement strings are literal, including
+`$&` and `$1`. New content is never scanned again.
+
+```js
+const events = [];
+const output = filter.replace('<strong title="hi">hi</strong> **ok** #art', {
+  strong: (value) => value.toUpperCase(),
+  tag: 'design',
+}, {
+  onTrace(event) {
+    events.push(event);
+  },
+});
+// <strong title="hi">HI</strong> **OK** #design
+const original = events.find((event) => event.type === 'processed').result;
+console.log(original.stats);
+```
+
+Pass a category map to change only its own keys, or a single callback to visit every range,
+including `unfiltered`. Return `undefined` to keep a range or `''` to delete it. Callbacks and
+observers run synchronously. Errors propagate to the caller.
+
+```js
+const edits = [];
+const updated = filter.replace('**hi** #art', (value, { segment, index, from, to, source }) => {
+  if (segment.filterId !== 'strong') return undefined;
+  edits.push({ index, from, to, before: source.slice(from, to) });
+  return value.toUpperCase();
+}, { rules: { categories: { tag: false } } });
+// **HI** #art
+```
+
+- `options.rules` accepts the same overrides as `process()` for this call.
+- `field: 'text'` targets counted content by default. With `includeTags` or disabled
+  `captures`, counted content includes markup. A merged segment can trigger multiple calls
+  with the same `index` to preserve intervening tags. Tag-only fragments of split parents
+  are skipped. Empty captures allow insertion, including immediately after a standalone tag.
+- `field: 'rawText'` targets each entire segment once, including its markup. Nested categories
+  can split one HTML element across segments.
+- `segment` is a detached copy of the original `vectorData[index]`. The half-open range
+  `[from, to)` uses UTF-16 offsets in the original `source`, even after length-changing edits.
+
+### Trace events
+
+`onTrace` receives the following events in order. The observer's return value is ignored.
+
+| Type | Data |
+| --- | --- |
+| `start` | Original `source`, effective `rules` and active filter IDs in `active`. |
+| `accept`, `reject` | Each sorted candidate's `filterId`, raw `start` and `end`, capture `from` and `to`. Rejected candidates conflict with an earlier selection. |
+| `processed` | A detached `result` with all counts, groups and segments before editing. |
+| `replace`, `keep` | Callback context plus `before` and `after` for each targeted range. |
+| `done` | Final `output` after reconstruction. |
+
 ## Processing multiple strings
 
 `processMany(texts)` applies the same registered filters independently to every string.

@@ -200,6 +200,37 @@ function renderBatch(filter) {
   }
 }
 
+function renderReplacement(filter, text) {
+  const mode = document.querySelector('#replaceMode').value;
+  const output = document.querySelector('#replaceOutput');
+  const trace = document.querySelector('#replaceTrace');
+  document.querySelector('#replaceMapLabel').hidden = mode !== 'map';
+  const events = [];
+  try {
+    const handler =
+      mode === 'map'
+        ? JSON.parse(document.querySelector('#replaceMap').value)
+        : (value, { segment }) => {
+            if (segment.filterId === 'unfiltered') return undefined;
+            return mode === 'upper' ? value.toUpperCase() : value.toLowerCase();
+          };
+    output.value = filter.replace(text, handler, {
+      field: document.querySelector('#replaceField').value,
+      onTrace({ source, ...event }) {
+        events.push(event);
+      },
+    });
+    trace.textContent = JSON.stringify(events, null, 2);
+  } catch (err) {
+    output.value = err.message;
+    trace.textContent = '';
+  }
+}
+
+for (const control of document.querySelectorAll('#replaceMode, #replaceField, #replaceMap')) {
+  control.addEventListener('input', render);
+}
+
 function render() {
   try {
     const definitions = JSON.parse(rules.value);
@@ -226,6 +257,7 @@ function render() {
     document.querySelector('#roundTrip').textContent =
       raw === text ? 'Original text restored exactly.' : 'Restored text differs from the input.';
     document.querySelector('#json').textContent = JSON.stringify(result, null, 2);
+    renderReplacement(filter, text);
     renderBatch(filter);
     error.textContent = '';
     results.hidden = false;

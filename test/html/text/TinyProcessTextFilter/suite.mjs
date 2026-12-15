@@ -13,6 +13,111 @@ export function testFilter(Filter, t) {
     .register('fallback', /42/)
     .register('empty', /(?=.)/);
   const result = filter.process(text);
+  const events = [];
+  const input = '😀<b title="x">x<b>y</b>z</b> **a** 42';
+  const offsets = [];
+  const output = filter.replace(
+    input,
+    {
+      strong(value, { source, segment, index, from, to }) {
+        offsets.push([index, from, source.slice(from, to)]);
+        segment.filterId = 'changed';
+        return value.toUpperCase();
+      },
+      numbers: '$&',
+      fallback: 'wrong',
+    },
+    {
+      onTrace(event) {
+        events.push(event);
+        if (event.type === 'processed') event.result.vectorData.length = 0;
+      },
+    },
+  );
+  t.equal(
+    output,
+    '😀<b title="x">X<b>Y</b>Z</b> **A** $&',
+    'replace preserves nested markup and attributes',
+  );
+  t.deepEqual(
+    offsets,
+    [
+      [1, 15, 'x'],
+      [1, 19, 'y'],
+      [1, 24, 'z'],
+      [3, 32, 'a'],
+    ],
+    'original UTF-16 ranges across merged fragments',
+  );
+  t.equal(events[0].type, 'start', 'trace begins before matching');
+  t.equal(events.at(-1).output, output, 'trace ends with reconstructed string');
+  t.ok(
+    events.some((e) => e.type === 'reject' && e.filterId === 'fallback'),
+    'trace overlapping candidate',
+  );
+  t.equal(events.filter((e) => e.type === 'replace').length, 5, 'trace each edit');
+  const order = [];
+  t.equal(
+    filter.replace('x42', (value, ctx) => (ctx.segment.filterId === 'numbers' ? '' : undefined), {
+      onTrace: (e) => order.push(e.type),
+    }),
+    'x',
+    'delete and keep',
+  );
+  t.deepEqual(
+    order,
+    ['start', 'accept', 'reject', 'processed', 'keep', 'replace', 'done'],
+    'trace order',
+  );
+  t.equal(
+    filter.replace(input, (value) => value),
+    input,
+    'identity replacement',
+  );
+  t.equal(
+    filter.replace('<b>a<b>b</b></b>', { strong: 'c' }, { field: 'rawText' }),
+    'c',
+    'replace whole merged segment',
+  );
+  t.equal(filter.replace('<b></b>', { strong: 'new' }), '<b>new</b>', 'insert into empty capture');
+  t.equal(
+    filter.replace('**a**', { strong: 'b' }, { rules: { markdown: false } }),
+    '**a**',
+    'local processing switches',
+  );
+  t.equal(filter.replace('**a**', { strong: '**b**' }), '****b****', 'no recursive processing');
+  t.equal(new Filter().replace('abc', { unfiltered: 'xyz' }), 'xyz', 'unfiltered category');
+  t.equal(new Filter().register('constructor', /x/).replace('x', {}), 'x', 'own keys only');
+  t.equal(
+    new Filter().register('x', /a(?<text>a)a/).replace('aaa', { x: 'B' }),
+    'aBa',
+    'repeated capture value',
+  );
+  t.equal(
+    new Filter()
+      .register('outer', Filter.htmlTag('b'))
+      .register('inner', Filter.htmlTag('i'))
+      .replace('<b><i>x</i></b>', { outer: 'oops', inner: 'y' }),
+    '<b><i>y</i></b>',
+    'skip tag-only parent fragments',
+  );
+  t.throws(() => filter.replace(text, () => null), 'invalid callback return');
+  t.throws(() => filter.replace(text, { strong: 123 }), 'invalid handler');
+  t.throws(() => filter.replace(text, {}, { field: 'invalid' }), 'invalid replacement field');
+  t.throws(() => filter.replace(text, {}, { onTrace: false }), 'invalid trace');
+  t.throws(
+    () =>
+      filter.replace(
+        text,
+        {},
+        {
+          onTrace() {
+            throw new Error('stop');
+          },
+        },
+      ),
+    'observer errors propagate',
+  );
   t.deepEqual(
     result.stats,
     { unfiltered: 4, strong: 2, numbers: 2, fallback: 0, empty: 0 },

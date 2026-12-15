@@ -126,6 +126,35 @@ Hello &lt;strong&gt;Tiny Essentials&lt;/strong&gt;! **Bold text** and #tags.</te
           <summary>Full result (JSON)</summary>
           <pre id="json"></pre>
         </details>
+        <h2>Test replace()</h2>
+        <label
+          >Replacement strategy
+          <select id="replaceMode">
+            <option value="upper">Uppercase matched text</option>
+            <option value="lower">Lowercase matched text</option>
+            <option value="map">Literal replacements by category (JSON)</option>
+          </select>
+        </label>
+        <label
+          >Target
+          <select id="replaceField">
+            <option value="text">Counted text</option>
+            <option value="rawText">Whole segments including markup</option>
+          </select>
+        </label>
+        <label id="replaceMapLabel" hidden
+          >Category IDs and replacement strings
+          <textarea id="replaceMap" rows="2" spellcheck="false">
+{"strong":"Hello","tag":"World"}</textarea>
+        </label>
+        <label
+          >Replacement output
+          <textarea id="replaceOutput" rows="3" readonly></textarea>
+        </label>
+        <details>
+          <summary>Replacement trace</summary>
+          <pre id="replaceTrace"></pre>
+        </details>
         <h2>Test processMany()</h2>
         <label
           >Strings (JSON array, using the categories above)
