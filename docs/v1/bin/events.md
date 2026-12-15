@@ -2,7 +2,7 @@
 
 > 🏷️ **Since v1.30.9**
 
-All nine commands expose a native Node.js EventEmitter. Import `events` from an
+All ten commands expose a native Node.js EventEmitter. Import `events` from an
 individual API or use the same instance through `binEvents` from
 `tiny-essentials/bin/events`. Each installed package instance has its own registry.
 
@@ -52,7 +52,7 @@ try {
 | removeSince  | removeSinceFiles (also called via removeSince)               |
 | edit         | edit                                                         |
 | traceUsage   | traceUsage                                                   |
-| browse       | browse                                                       |
+| browse       | [browse](./Browse.md#javascript-api)                         |
 | verifyHash   | verifyHash                                                   |
 | jsdoc        | parseSource and JsdocManager methods including load and save |
 | fork         | fork                                                         |

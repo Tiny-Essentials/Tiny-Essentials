@@ -99,12 +99,14 @@ TinyFork uses colors automatically in a terminal. Pass `--no-color` or set `NO_C
 
 Paths are relative to the installed API directory (currently `dist/v1/`). Full reference: [**TinyFork CLI**](./docs/TinyFork.md).
 
-All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ESM imports and TypeScript declarations.
+All ten commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ESM imports and TypeScript declarations.
 
 ### 🧰 Other commands
 
 | Command                                           | What it does                                                         |
 | :------------------------------------------------ | :------------------------------------------------------------------- |
+| `npx tiny-browse [query]`                         | Finds modules by symbol, command, alias, path or summary.            |
+| `npx tiny-edit <command>`                         | Inspects and edits files and manages comments and tasks.             |
 | `npx tiny-verify-hash <referenceDir> <targetDir>` | Compares two folders file by file and shows where they diverge.      |
 | `npx tiny-check-exports [dir]`                    | Fails when a path in `package.json#exports` does not exist.          |
 | `npx tiny-sync-exports [dir]`                     | Expands `build/exports.json` into `package.json#exports`.            |
@@ -112,6 +114,11 @@ All nine commands have [Node.js APIs](./docs/v1/Exports.md#command-apis) with ES
 | `npx tiny-remove-since [dir]`                     | Removes JSDoc or Markdown release markers. Preview with `--dry-run`. |
 | `npx tiny-jsdoc [path...] <command>`              | Queries, edits and reports the JSDoc blocks of a tree.               |
 | `npx tiny-trace-usage <file...>`                  | Traces dependencies of top-level declarations and imports.           |
+
+[`tiny-browse`](./docs/v1/bin/Browse.md) reads the installed package's `dist/api.json`.
+For example, `npx tiny-browse shuffleArray --exact --json` returns
+`tiny-essentials/basics/array` in `matches[0].specifier`. Omit the query to list
+modules or use `--no-color` for plain text.
 
 `tiny-verify-hash` needs both folders. `tiny-check-exports`, `tiny-sync-exports`,
 `tiny-check-since`, `tiny-remove-since` and `tiny-jsdoc` default to the current directory.
@@ -126,6 +133,7 @@ By default, the tracer stops at package imports. Add [`--follow-external`](./doc
 to inspect installed packages in text, full JSON or tree output.
 
 ```bash
+npx tiny-browse --group bin --no-color
 npx tiny-verify-hash ../clone/dist ./dist
 npx tiny-check-exports
 npx tiny-sync-exports

@@ -4,6 +4,34 @@
 
 Find a Tiny Essentials module by its exported symbols, executable name, import path or documentation summary.
 
+## Find a command or import
+
+Run these examples in a project with `tiny-essentials` installed.
+
+```sh
+npx tiny-browse --group bin --no-color
+npx tiny-browse tiny-check-exports --exact --json
+npx tiny-browse shuffleArray --exact --json
+```
+
+The first command lists the [command APIs](../Exports.md#command-apis), including the shared
+event registry. The second maps the executable to `tiny-essentials/bin/checkExports`.
+The third finds the module that exports `shuffleArray`. Use the returned `specifier` in your import.
+
+```js
+import { shuffleArray } from 'tiny-essentials/basics/array';
+```
+
+An executable name matches exactly when its target is also the API entrypoint.
+For commands with separate CLI and API files, pass the API subpath to `--exact`.
+
+| Executable             | Query            |
+| ---------------------- | ---------------- |
+| `tiny-edit`            | `bin/edit`       |
+| `tiny-essentials-fork` | `bin/fork`       |
+| `tiny-jsdoc`           | `bin/jsdoc`      |
+| `tiny-trace-usage`     | `bin/traceUsage` |
+
 ## Workflow for AI agents
 
 Run `npm run build` in the repository after changing exports or documentation. The installed command reads its own package's `dist/api.json` from any working directory. It searches indexed entrypoints only. Private files and full document contents are outside the index.

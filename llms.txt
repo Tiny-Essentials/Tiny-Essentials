@@ -18,6 +18,12 @@ In a project with `tiny-essentials` installed, run the commands through `npx`.
 The `npm run` examples below assume you are working from
 the root of the Tiny Essentials repository (see [`package.json`](./package.json)).
 
+- [`tiny-browse` agent workflow](./docs/v1/bin/Browse.md#workflow-for-ai-agents) finds public modules
+  in `dist/api.json`. Run `npm run build` if the local index is missing or stale.
+  Use `--exact` for a known symbol or subpath. If an executable name has no match,
+  list the command APIs with `--group bin` and check their subpaths.
+  Parse `--json` on exit 0. Check `version` and `total`, then use each match's `specifier`,
+  `source` and `doc`. Page with `--limit` and `--offset`. On exit 2, inspect stderr.
 - [`tiny-essentials-fork`](./docs/TinyFork.md#workflow-for-ai-agents) helps library authors
   ship selected modules. Install the four Babel packages in the guide. In this checkout,
   build first with `npm run build`. Preview with `fork` from `tiny-essentials/bin/fork`.
@@ -90,6 +96,7 @@ current directory.
 
 ```bash
 # Consumer project
+npx tiny-browse shuffleArray --exact --json
 npx tiny-essentials-fork basics/array
 npx tiny-verify-hash ../clone/dist ./dist
 npx tiny-check-exports
@@ -99,6 +106,7 @@ npx tiny-jsdoc src coverage --check
 npx tiny-trace-usage src/index.mjs --function example1
 
 # Same commands inside the Tiny Essentials repository
+npm run --silent browse -- shuffleArray --exact --json
 npm run tinyfork -- basics/array
 npm run verify:hash -- ../clone/dist
 npm run check-exports

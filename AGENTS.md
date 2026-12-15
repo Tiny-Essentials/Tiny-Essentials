@@ -178,7 +178,7 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 | `tiny-remove-since`    | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents)   |
 | `tiny-trace-usage`     | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)                            |
 | `tiny-edit`            | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents)                 |
-| `tiny-browse`          | `src/v1/bin/browse.mjs`           | `dist/v1/bin/browse.mjs`       | `npm run browse --`      | [Browse](./docs/v1/bin/Browse.md#workflow-for-ai-agents)                              |
+| `tiny-browse`          | `src/v1/bin/browse.mjs`           | `dist/v1/bin/browse.mjs`       | `npm run browse --`      | [`docs/v1/bin/Browse.md`](./docs/v1/bin/Browse.md#workflow-for-ai-agents)             |
 | `tiny-verify-hash`     | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)                            |
 
 Use the npm scripts above to run the source commands locally. TinyFork reads compiled
@@ -186,6 +186,15 @@ modules from `dist/`, so run `npm run build` before extraction. Preview with `fo
 `tiny-essentials/bin/fork` before writing. The CLI writes immediately, for example
 `npm run tinyfork -- --no-color --out-dir=./vendor/example basics/array`.
 Use `--no-color` for logs without ANSI escape sequences.
+
+To locate a public symbol or executable, follow the [`tiny-browse` workflow](./docs/v1/bin/Browse.md#workflow-for-ai-agents).
+Build first if `dist/api.json` is missing or stale. Run
+`npm run --silent browse -- shuffleArray --exact --json` with the desired name.
+On exit 0, check `version` against `package.json` and inspect `total` and `matches`.
+Use `specifier` for imports, `source` for implementation and `doc` for the guide.
+Drop `--exact` for partial matches. If an executable name returns no matches, use
+`--group bin` without a query and look up the API subpath. Some CLI files differ from their APIs.
+On exit 2, read stderr. Search the repository separately for private declarations.
 
 When using `tiny-check-exports`, follow the [AI workflow](./docs/v1/bin/CheckExports.md#workflow-for-ai-agents).
 After building, run `npm run --silent check-exports -- --cwd . --json` from the repository root.

@@ -160,16 +160,26 @@ const CLI_METADATA = {
     ],
   },
   'tiny-browse': {
-    summary: 'Find package entrypoints by symbol, alias, path or description.',
-    usage: 'npx tiny-browse [query] [--group name] [--exact] [--limit n] [--offset n] [--json]',
+    summary:
+      'Find an import or guide by symbol, command, alias, path or summary with `npx tiny-browse shuffleArray --exact --json`.',
+    usage:
+      'npx tiny-browse [query] [--group name] [--exact] [--limit n] [--offset n] [--json] [--no-color]',
     description:
-      'Search dist/api.json. Use --exact for a known symbol or module and inspect matches for source and documentation paths.',
-    audience: 'For agents, check version and total before paging through results.',
+      'Search the installed package’s `dist/api.json`. Use `--exact` for a known symbol or subpath. ' +
+      'If an executable name has no match, run `npx tiny-browse --group bin` to find its API. ' +
+      'Use `matches[].specifier` for imports and `matches[].doc` for package-relative guides. ' +
+      'In Node.js, import `browse` from `tiny-essentials/bin/browse` for the same report.',
+    audience:
+      'Parse JSON on exit 0. Check `version` and `total` before paging with `--limit` and `--offset`. On exit 2, inspect stderr.',
     docs: 'docs/v1/bin/Browse.md',
     examples: [
       {
         comment: 'Locate an exported function',
         command: 'npx tiny-browse shuffleArray --exact --json',
+      },
+      {
+        comment: 'List command APIs without terminal colors',
+        command: 'npx tiny-browse --group bin --no-color',
       },
     ],
   },

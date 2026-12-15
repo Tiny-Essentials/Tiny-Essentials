@@ -48,7 +48,9 @@ npm run test:mjs -- array        # or: npm run test:mjs:array
 ```
 
 With no argument **every** suite runs. The `--` is required, otherwise npm eats
-the flag. Use `npm run test:mjs:verifyhash` to run the CLI comparison suite.
+the flag. After `npm run build` generates `dist/api.json`, use `npm run test:mjs:browse`
+to check `tiny-browse` searches, output modes and API events.
+Use `npm run test:mjs:verifyhash` to run the CLI comparison suite.
 
 ## Test layout
 

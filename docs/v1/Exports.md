@@ -400,10 +400,14 @@ Each library can be imported separately:
 
 ## Command APIs
 
+To find the API behind an executable, run `npx tiny-browse tiny-check-exports --exact --json`.
+The matching `specifier` is `tiny-essentials/bin/checkExports`. In Node.js,
+[`browse()`](./bin/Browse.md#javascript-api) returns the same report synchronously.
+
 Import these modules in Node.js. Each path also accepts the `.mjs` suffix.
 Running an executable prints its normal report, including when output is redirected.
 The command's quiet and machine-readable options still apply.
-Imports do not run commands or change the process exit code. The eight functions below
+Imports do not run commands or change the process exit code. The nine functions below
 are both named and default exports. They return reports and throw or reject on execution errors.
 File changes require `write: true` on these high-level functions. The JSDoc manager uses `save()`.
 

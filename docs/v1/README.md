@@ -293,13 +293,13 @@ Here, you can navigate through different sections of the project. Below are the 
 Command line tools published by the package (`package.json#bin`). Every command is installed by
 `npm install` and can be run with `npx`.
 
-All nine commands have [Node.js APIs](./Exports.md#command-apis) with ESM imports and TypeScript declarations.
+All ten commands have [Node.js APIs](./Exports.md#command-apis) with ESM imports and TypeScript declarations.
 
 - 🧾 **[Check Exports](./bin/CheckExports.md)** — `tiny-check-exports` fails the build when a path in `package.json#exports` does not exist on disk.
 - 🔄 **[Sync Exports](./bin/SyncExports.md)** — `tiny-sync-exports` expands `build/exports.json` into `package.json#exports`, adding the `.js` alias that TypeScript `NodeNext` resolution needs.
 - 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` checks JSDoc tags and Markdown release lines. Use `--fix` to recover versions from Git.
 - 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` removes JSDoc release tags and matching Markdown release lines. [Preview before writing](./bin/RemoveSince.md#workflow-for-ai-agents).
-- 🔎 **[Browse](./bin/Browse.md)** — Search the generated API index with `tiny-browse`.
+- 🔎 **[Browse](./bin/Browse.md)** — Use `tiny-browse` to find import paths and guides by symbol, alias or command. See the [AI workflow](./bin/Browse.md#workflow-for-ai-agents) for JSON results and pagination.
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares included files in two folders. See the [AI workflow](./bin/VerifyHash.md#workflow-for-ai-agents).
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).
 - ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files, review [edit history](./bin/Edit.md#edit-history-audit-log) and manage [comments and task lists](./bin/Edit.md#comments-and-task-lists) and [attachments](./bin/Edit.md#attachments). The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.
