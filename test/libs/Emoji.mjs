@@ -9,7 +9,7 @@ import {
   extractEmojis,
   parseEmojis,
 } from '../../dist/v1/regexp/Emoji.mjs';
-import { all as patterns } from '../../dist/v1/regexp/_/emoji.mjs';
+import { all as patterns, catalogData } from '../../dist/v1/regexp/_/emoji.mjs';
 import { section, TestRunner } from './_helpers.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -97,9 +97,179 @@ function readCorpus(t) {
   return entries;
 }
 
+function checkPayload(t, expected) {
+  section('Unicode 17.0 — raw payload and exact lookup coverage');
+  const reference = {};
+  for (const { group, subgroup, emoji, name, version, status } of expected) {
+    const children = (reference[group] ??= {});
+    const rows = (children[subgroup] ??= []);
+    rows.push([emoji, name, version, statuses.indexOf(status)]);
+  }
+  const payload = JSON.parse(catalogData);
+  t.deepEqual(Object.keys(payload), Object.keys(reference), 'exact group names and order');
+  t.ok(
+    isDeepStrictEqual(
+      listEmojiGroups(),
+      Object.entries(reference).map(([group, children]) => ({
+        group,
+        subgroups: Object.keys(children),
+      })),
+    ),
+    'all category paths and menu order',
+  );
+  const errors = [];
+  let count = 0;
+  for (const [group, children] of Object.entries(reference)) {
+    const actual = payload[group] ?? {};
+    if (!isDeepStrictEqual(Object.keys(actual), Object.keys(children)))
+      errors.push({ group, reason: 'subgroup names or order' });
+    for (const [subgroup, rows] of Object.entries(children)) {
+      const data = actual[subgroup] ?? [];
+      count += data.length;
+      if (data.length !== rows.length)
+        errors.push({ group, subgroup, expected: rows.length, actual: data.length });
+      rows.forEach((row, index) => {
+        if (!isDeepStrictEqual(data[index], row))
+          errors.push({ group, subgroup, index, expected: row, actual: data[index] });
+      });
+    }
+  }
+  t.ok(
+    !errors.length && count === expected.length,
+    count + ' payload rows — exact sequences, names, versions, status indexes and positions',
+    errors.slice(0, 5),
+  );
+
+  const probes = {
+    'literal emoji': (row) => ({ query: row.emoji }),
+    'Unicode U+ sequence': (row) => ({
+      query: row.codePoints.map((cp) => 'U+' + cp.toString(16).padStart(4, '0')).join(' '),
+    }),
+    'bare hexadecimal sequence': (row) => ({
+      query: row.codePoints.map((cp) => cp.toString(16).padStart(4, '0')).join(' '),
+    }),
+    'numeric code points': (row) => ({ codePoints: row.codePoints }),
+    'emoji within group, subgroup and qualification': (row) => ({
+      query: row.emoji,
+      group: row.group,
+      subgroup: row.subgroup,
+      selection: row.status,
+    }),
+  };
+  for (const [label, options] of Object.entries(probes)) {
+    const failures = [];
+    for (const row of expected) {
+      const result = searchEmojis(options(row));
+      if (result.total !== 1 || !isDeepStrictEqual(result.items, [row]))
+        failures.push({ expected: row, total: result.total, first: result.items[0] });
+    }
+    t.ok(
+      !failures.length,
+      label + ' — ' + (expected.length - failures.length) + '/' + expected.length,
+      failures.slice(0, 3),
+    );
+  }
+}
+
+function checkSearchVisibility(t, expected) {
+  section('Catalog visibility — official names, categories and pages');
+  const byName = new Map();
+  const categories = new Set();
+  for (const row of expected) {
+    const key = row.name.toLowerCase();
+    if (!byName.has(key)) byName.set(key, []);
+    byName.get(key).push(row);
+    categories.add(row.group.toLowerCase());
+    categories.add(row.subgroup.toLowerCase());
+  }
+  t.equal(byName.size, 3953, 'distinct Unicode 17.0 names');
+  const failures = [];
+  const visible = new Set();
+  for (const [name, rows] of byName) {
+    const { items, total } = searchEmojis({ name });
+    if (total !== rows.length || !isDeepStrictEqual(items, rows))
+      failures.push({ name, expected: rows.length, total });
+    for (const row of items) visible.add(row.emoji);
+  }
+  t.ok(
+    !failures.length,
+    'exact name and all qualification variants — ' +
+      (byName.size - failures.length) +
+      '/' +
+      byName.size,
+    failures.slice(0, 3),
+  );
+  t.equal(
+    visible.size,
+    expected.length,
+    'unique sequences returned by exact names — ' + visible.size + '/' + expected.length,
+  );
+  const normalized = expected.map(({ name, group, subgroup }) => [
+    name.toLowerCase(),
+    group.toLowerCase(),
+    subgroup.toLowerCase(),
+  ]);
+  for (const [label, terms] of [
+    ['emoji names', byName],
+    ['group and subgroup names', categories],
+  ]) {
+    const errors = [];
+    const found = new Set();
+    for (const query of terms.keys()) {
+      const matches = expected.filter((_, i) => {
+        const [name, group, subgroup] = normalized[i];
+        return name.includes(query) || group === query || subgroup === query;
+      });
+      const { items, total } = searchEmojis({ query });
+      if (total !== matches.length || !isDeepStrictEqual(items, matches))
+        errors.push({ query, expected: matches.length, total });
+      for (const row of items) found.add(row.emoji);
+    }
+    t.ok(
+      !errors.length && found.size === expected.length,
+      `query by ${label} — ${terms.size - errors.length}/${terms.size} terms, ${found.size}/${expected.length} sequences`,
+      errors.slice(0, 3),
+    );
+  }
+  const names = [...byName.keys()];
+  const pageSize = 64;
+  const pages = Math.ceil(expected.length / pageSize);
+  const incorrectPages = [];
+  for (let page = 1; page <= pages; page++) {
+    const start = (page - 1) * pageSize;
+    const result = searchEmojis({ name: names, page, pageSize });
+    if (
+      result.total !== expected.length ||
+      result.totalPages !== pages ||
+      !isDeepStrictEqual(result.items, expected.slice(start, start + pageSize))
+    )
+      incorrectPages.push(page);
+  }
+  t.ok(
+    !incorrectPages.length,
+    `all names across ${pages} pages — ${expected.length} records in order without gaps or duplicates`,
+    { incorrectPages },
+  );
+  const options = {
+    name: [' RED HEART ', 'grinning face', 'red heart'],
+    group: 'Smileys & Emotion',
+    subgroup: 'heart',
+    selection: 'strict',
+  };
+  t.deepEqual(
+    searchEmojis(options).items.map((row) => row.emoji),
+    ['❤️'],
+    'exact names intersect with nested filters and qualification',
+  );
+  t.equal(searchEmojis({ name: [] }).total, 0, 'empty name list');
+  t.equal(searchEmojis({ name: 'grinning' }).total, 0, 'exact name excludes partial matches');
+}
+
 function checkCatalog(t, entries) {
-  section('Unicode catalog — groups, subgroups and metadata');
   const expected = Array.from(entries, ([emoji, record]) => ({ emoji, ...record }));
+  checkPayload(t, expected);
+  checkSearchVisibility(t, expected);
+  section('Group, subgroup and nested category filters');
   const result = searchEmojis();
   t.ok(
     result.total === 5225 && result.totalPages === 1 && isDeepStrictEqual(result.items, expected),
@@ -113,12 +283,13 @@ function checkCatalog(t, entries) {
     t.ok(
       isDeepStrictEqual(searchEmojis({ group }).items, rows) &&
         isDeepStrictEqual(subgroups, [...new Set(rows.map((row) => row.subgroup))]) &&
-        subgroups.every((subgroup) =>
-          isDeepStrictEqual(
-            searchEmojis({ subgroup }).items,
-            rows.filter((row) => row.subgroup === subgroup),
-          ),
-        ),
+        subgroups.every((subgroup) => {
+          const subset = rows.filter((row) => row.subgroup === subgroup);
+          return (
+            isDeepStrictEqual(searchEmojis({ subgroup }).items, subset) &&
+            isDeepStrictEqual(searchEmojis({ group, subgroup }).items, subset)
+          );
+        }),
       group + ' — ' + subgroups.length + ' subgroups, ' + rows.length + ' entries',
     );
   }
@@ -126,6 +297,19 @@ function checkCatalog(t, entries) {
   for (const query of ['😀', 'U+1F600', '1f600'])
     t.ok(isDeepStrictEqual(searchEmojis({ query }).items, [expected[0]]), query);
   t.equal(searchEmojis({ query: '2764 FE0F' }).items[0]?.emoji, '❤️', 'multi-code-point lookup');
+  t.equal(searchEmojis({ codePoints: 0x1f600 }).items[0]?.emoji, '😀', 'numeric scalar');
+  t.equal(searchEmojis({ query: '0x2764 0xFE0F' }).items[0]?.emoji, '❤️', '0x sequence');
+  t.equal(searchEmojis({ codePoints: 0x1f600, query: 'grinning' }).total, 1, 'code point and name');
+  for (const options of [
+    { codePoints: [] },
+    { codePoints: [0xd83d, 0xde00] },
+    { codePoints: 0x110000 },
+    { query: '😀', group: 'Flags' },
+    { query: '😀', subgroup: 'country-flag' },
+    { query: '😀', codePoints: 0x1f601 },
+    { query: '❤', selection: 'strict' },
+  ])
+    t.equal(searchEmojis(options).total, 0, 'no match for ' + JSON.stringify(options));
   const filters = {
     group: ['smileys & emotion', 'Flags'],
     subgroup: ['face-smiling', 'face-affection'],

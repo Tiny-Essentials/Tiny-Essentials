@@ -126,7 +126,9 @@ export function parseEmojis(text, selection = false) {
  * @property {string | readonly string[]} [group] Exact Unicode group names, ignoring case.
  * @property {string | readonly string[]} [subgroup] Exact subgroup names, ignoring case.
  * @property {EmojiSelection} [selection='all'] Qualification filter.
- * @property {string} [query] English name fragment, literal emoji or hexadecimal sequence.
+ * @property {string | readonly string[]} [name] Exact English emoji names, ignoring case.
+ * @property {string} [query] Name fragment, exact category, literal emoji or hexadecimal sequence.
+ * @property {number | readonly number[]} [codePoints] Exact Unicode scalar or complete sequence.
  * @property {number} [page=1] One-based page. Pages after the first require pageSize.
  * @property {number} [pageSize] Positive number of entries per page. Omit for all matches.
  */
@@ -142,7 +144,7 @@ export function parseEmojis(text, selection = false) {
  * @property {number[]} codePoints Unicode scalar values in sequence order.
  */
 
-/** @type {Record<string, Record<string, [string, string, string, number][]>> | undefined} */
+/** @type {Record<string, Record<string, EmojiRow[]>> | undefined} */
 let catalog;
 
 /** @returns {NonNullable<typeof catalog>} Lazily decoded Unicode data. */
@@ -163,13 +165,52 @@ export function listEmojiGroups() {
 }
 
 /**
- * @param {string | readonly string[] | undefined} values Category filter.
+ * @param {string | readonly string[] | undefined} values Name or category filter.
  * @returns {Set<string> | undefined} Normalized names.
  */
-function categoryNames(values) {
+function normalizedNames(values) {
   return values === undefined
     ? undefined
     : new Set([values].flat().map((value) => value.trim().toLowerCase()));
+}
+
+/**
+ * @typedef {[string, string, string, number]} EmojiRow
+ * @typedef {{group:string, subgroup:string, row:EmojiRow}} CatalogHit
+ */
+
+/** @type {Map<string, CatalogHit> | undefined} */
+let lookup;
+
+/**
+ * Index complete sequences only when an exact lookup is requested.
+ * @param {string} emoji Literal sequence.
+ * @returns {CatalogHit | undefined} Matching catalog row and category path.
+ */
+function lookupEmoji(emoji) {
+  if (!lookup) {
+    lookup = new Map();
+    for (const [group, children] of Object.entries(getCatalog())) {
+      for (const [subgroup, rows] of Object.entries(children)) {
+        for (const row of rows) lookup.set(row[0], { group, subgroup, row });
+      }
+    }
+  }
+  return lookup.get(emoji);
+}
+
+/**
+ * @param {readonly number[]} points Complete Unicode sequence.
+ * @returns {string} Literal sequence or an empty string for invalid input.
+ */
+function decodePoints(points) {
+  if (
+    !points.every(
+      (cp) => Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff && (cp < 0xd800 || cp > 0xdfff),
+    )
+  )
+    return '';
+  return points.map((cp) => String.fromCodePoint(cp)).join('');
 }
 
 /**
@@ -189,28 +230,42 @@ export function searchEmojis(options = {}) {
     throw new RangeError(
       'Use positive integer page and pageSize values. Pages after 1 require pageSize.',
     );
-  const groups = categoryNames(options.group);
-  const subgroups = categoryNames(options.subgroup);
+  const names = normalizedNames(options.name);
+  const groups = normalizedNames(options.group);
+  const subgroups = normalizedNames(options.subgroup);
   const mask = selectionMask(selection);
-  const query = options.query?.trim().toLowerCase() ?? '';
-  const hex = /^(?:(?:u\+)?[a-f\d]{4,6})(?:\s+(?:u\+)?[a-f\d]{4,6})*$/.test(query)
-    ? query.split(/\s+/).map((value) => parseInt(value.replace(/^u\+/, ''), 16))
-    : [];
-  const literal =
-    hex.length && hex.every((cp) => cp <= 0x10ffff)
-      ? hex.map((cp) => String.fromCodePoint(cp)).join('')
-      : query;
+  const input = options.query?.trim() ?? '';
+  const query = input.toLowerCase();
+  const exact =
+    options.codePoints === undefined ? undefined : decodePoints([options.codePoints].flat());
+  const hex = /^(?:u\+|0x)?[a-f\d]{4,6}(?:\s+(?:u\+|0x)?[a-f\d]{4,6})*$/.test(query);
+  const literal = hex
+    ? decodePoints(
+        query.split(/\s+/).map((value) => parseInt(value.replace(/^(?:u\+|0x)/, ''), 16)),
+      )
+    : input;
+  // A word such as "face" can be hexadecimal without identifying an emoji.
+  const hit = literal ? lookupEmoji(literal) : undefined;
+  const target = exact === undefined ? hit : lookupEmoji(exact);
+  const candidates = target
+    ? { [target.group]: { [target.subgroup]: [target.row] } }
+    : exact !== undefined || (hex && /\d/.test(query))
+      ? {}
+      : getCatalog();
   const start = (page - 1) * (pageSize ?? 0);
   /** @type {EmojiRecord[]} */
   const items = [];
   let total = 0;
-  for (const [group, children] of Object.entries(getCatalog())) {
+  for (const [group, children] of Object.entries(candidates)) {
     if (groups && !groups.has(group.toLowerCase())) continue;
     for (const [subgroup, rows] of Object.entries(children)) {
       if (subgroups && !subgroups.has(subgroup.toLowerCase())) continue;
+      const categoryMatch = query === group.toLowerCase() || query === subgroup.toLowerCase();
       for (const [emoji, name, version, index] of rows) {
         if (!(mask & (1 << index))) continue;
-        if (query && emoji !== literal && !name.toLowerCase().includes(query)) continue;
+        if (names && !names.has(name.toLowerCase())) continue;
+        if (hit && emoji !== literal) continue;
+        if (query && !hit && !categoryMatch && !name.toLowerCase().includes(query)) continue;
         total++;
         if (total <= start || (pageSize !== undefined && items.length >= pageSize)) continue;
         items.push({

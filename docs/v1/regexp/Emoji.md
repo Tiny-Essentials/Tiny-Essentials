@@ -92,3 +92,38 @@ Omit `pageSize` to receive every match in one response. Otherwise pages start at
 Both values must be positive safe integers. A page after the first requires a size.
 Invalid pagination throws a `RangeError`. The total counts all filtered records.
 An out-of-range page has empty items and preserves the total. No matches yield zero pages.
+
+### Exact sequences and nested filters
+
+```js
+searchEmojis({ query: 'Ⓜ️' }); // preserve case and variation selectors
+searchEmojis({ query: 'U+24C2 U+FE0F' });
+searchEmojis({ query: '0x24C2 0xFE0F' });
+searchEmojis({ codePoints: [0x24c2, 0xfe0f] });
+searchEmojis({ codePoints: 0x1f600 }); // 😀
+searchEmojis({ group: 'Flags' });
+searchEmojis({ subgroup: 'country-flag' });
+searchEmojis({ group: 'Flags', subgroup: 'country-flag', query: '🇧🇷' });
+```
+
+Pass the numeric `codePoints` from a parsed emoji directly to search for the entire
+sequence. Invalid scalar values and empty sequences return no matches. Combine
+`codePoints` with a name, category or qualification to require all filters to match.
+
+### Search by name
+
+Use `name` for one exact English name or an array of names. The search ignores case
+and surrounding whitespace and returns every matching qualification variant in
+catalog order. Repeated names do not duplicate results. An empty array selects nothing.
+
+```js
+searchEmojis({ name: 'red heart' }).items.map((row) => row.emoji); // ['❤️', '❤']
+searchEmojis({ name: ['red heart', 'grinning face'], selection: 'strict' });
+searchEmojis({ query: 'grinning' }); // partial emoji name
+searchEmojis({ query: 'face-smiling' }); // subgroup name
+```
+
+A text `query` includes matches for an emoji name fragment and for an exact group
+or subgroup name. For example, `query: 'heart'` includes the entire heart subgroup
+and names containing “heart” elsewhere. Use `subgroup: 'heart'` to restrict the
+results to that category. The `name` filter can be combined with all other filters.
