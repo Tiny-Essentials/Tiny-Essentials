@@ -57,7 +57,7 @@ import { EventEmitter } from 'events';
 /**
  * A plain object representation of the cache, where keys are strings and values are CacheEntry objects.
  * @template T
- * @typedef {Object.<string, CacheEntry<T>>} CacheObject
+ * @typedef {Record<string, CacheEntry<T>>} CacheObject
  */
 
 /**

@@ -28,9 +28,9 @@ const checkDestroy = createCheckDestroyed('TinyWebWorker');
  * `{ data, event }` payload.
  *
  * @typedef {{
- *   'ww:Started': () => void,
- *   'ww:Error': (payload: { error: ErrorEvent }) => void,
- *   'ww:Terminated': () => void,
+ *   ['ww:Started']: () => void,
+ *   ['ww:Error']: (payload: { error: ErrorEvent }) => void,
+ *   ['ww:Terminated']: () => void,
  * }} TinyWebWorkerEvents
  */
 

@@ -65,6 +65,19 @@ class TinyDragger {
 
   /** @typedef {(event: TouchEvent) => void} TouchDragEvent */
 
+  /** @private @type {(event: MouseEvent) => void} */
+  _onMouseDown;
+  /** @private @type {(event: MouseEvent) => void} */
+  _onMouseMove;
+  /** @private @type {(event: MouseEvent) => void} */
+  _onMouseUp;
+  /** @private @type {TouchDragEvent} */
+  _onTouchStart;
+  /** @private @type {TouchDragEvent} */
+  _onTouchMove;
+  /** @private @type {TouchDragEvent} */
+  _onTouchEnd;
+
   /**
    * Creates a new `TinyDragger` instance.
    * @param {HTMLTarget} targetElement - The element to make draggable.
@@ -168,29 +181,14 @@ class TinyDragger {
     if (typeof options.dropInJailOnly === 'boolean') this.#dropInJailOnly = options.dropInJailOnly;
     if (typeof options.multiCollision === 'boolean') this.#multiCollision = options.multiCollision;
 
-    /** @private */
     this._onMouseDown = this.#startDrag.bind(this);
-    /** @private */
     this._onMouseMove = this.#drag.bind(this);
-    /** @private */
     this._onMouseUp = this.#endDrag.bind(this);
 
-    /**
-     * @type {TouchDragEvent}
-     * @private
-     */
     this._onTouchStart = (e) => this.#startDrag(e.touches[0]);
 
-    /**
-     * @type {TouchDragEvent}
-     * @private
-     */
     this._onTouchMove = (e) => this.#drag(e.touches[0]);
 
-    /**
-     * @type {TouchDragEvent}
-     * @private
-     */
     this._onTouchEnd = (e) => this.#endDrag(e.changedTouches[0]);
 
     this.#target.addEventListener('mousedown', this._onMouseDown);

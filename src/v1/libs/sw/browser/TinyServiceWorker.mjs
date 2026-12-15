@@ -102,14 +102,14 @@ const postMessage = (message, transfer) => {
  * `ICustomEventEmitter<TinyServiceWorkerEvents>`.
  *
  * @typedef {{
- *   'sw:NoSwControllerWarn': () => void,
- *   'sw:DisplayModeChanged': (payload: { displayMode: 'twa' | 'standalone' | 'browser' }) => void,
- *   'sw:BeforeInstallPrompt': (payload: { event: Event }) => void,
- *   'sw:AppInstalled': () => void,
- *   'sw:NotificationPermissionChanged': (payload: { permission: NotificationPermission }) => void,
- *   'sw:VersionUpdateAvailable': () => void,
- *   'sw:NewVersionReady': (payload: { event: Event }) => void,
- *   'sw:RegistrationFailed': (payload: { event: Event }) => void,
+ *   ['sw:NoSwControllerWarn']: () => void,
+ *   ['sw:DisplayModeChanged']: (payload: { displayMode: 'twa' | 'standalone' | 'browser' }) => void,
+ *   ['sw:BeforeInstallPrompt']: (payload: { event: Event }) => void,
+ *   ['sw:AppInstalled']: () => void,
+ *   ['sw:NotificationPermissionChanged']: (payload: { permission: NotificationPermission }) => void,
+ *   ['sw:VersionUpdateAvailable']: () => void,
+ *   ['sw:NewVersionReady']: (payload: { event: Event }) => void,
+ *   ['sw:RegistrationFailed']: (payload: { event: Event }) => void,
  * }} TinyServiceWorkerEvents
  */
 

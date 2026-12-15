@@ -62,14 +62,14 @@ import { browserIs } from '../../basics/browserDetector.mjs';
  *   setLogSubId: (value: string) => void,
  *   setUseLogColors: (value: boolean) => void,
  *   setDebugMode: (value: boolean) => void,
- *   'debug:clear': () => void,
- *   'debug:groupEnd': () => void,
- *   'debug:logLabel': (logType: string, label?: string) => void,
- *   'debug:timeLog': (label?: string, ...args: any[]) => void,
- *   'debug:assert': (condition?: boolean, ...args: any[]) => void,
- *   'debug:dir': (item?: any, options?: any) => void,
- *   'debug:table': (tabularData?: any, properties?: string[]) => void,
- *   'debug:log': (prefix: string, message: string, ...args: any[]) => void,
+ *   ['debug:clear']: () => void,
+ *   ['debug:groupEnd']: () => void,
+ *   ['debug:logLabel']: (logType: string, label?: string) => void,
+ *   ['debug:timeLog']: (label?: string, ...args: any[]) => void,
+ *   ['debug:assert']: (condition?: boolean, ...args: any[]) => void,
+ *   ['debug:dir']: (item?: any, options?: any) => void,
+ *   ['debug:table']: (tabularData?: any, properties?: string[]) => void,
+ *   ['debug:log']: (prefix: string, message: string, ...args: any[]) => void,
  * } & Record<string, (...args: any[]) => void>} TinyDebuggerEvents
  */
 

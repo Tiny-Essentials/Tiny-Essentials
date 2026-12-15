@@ -279,7 +279,7 @@ Full procedure: [`.agents/skills/jsdoc/@since (Release Provenance)/SKILL.md`](<.
 
 ```bash
 npm run build           # required first: the suite imports from dist/
-npm test                # mjs + cjs + js + check-exports + check-since
+npm test                # mjs + cjs + js + types + check-exports + check-since
 npm run test:mjs        # Node ESM suite only
 npm run test:mjs:color  # a single module
 npm run dev             # browser playground on test/html

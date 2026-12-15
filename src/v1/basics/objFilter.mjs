@@ -53,7 +53,7 @@ const typeValidator = {
  * A mapping of type names to their corresponding validation functions.
  *
  * @template {any} Value - The type of the value being mapped.
- * @typedef {Object.<string, ExtendObjTypeFunc<Value, any>>} ExtendObjType
+ * @typedef {Record<string, ExtendObjTypeFunc<Value, any>>} ExtendObjType
  */
 
 /**

@@ -21,6 +21,7 @@ Adding one is a design decision, not a refactor — see [Boundaries](#boundaries
 | Test (everything)      | `npm test`                                |
 | Test (ESM suite only)  | `npm run test:mjs`                        |
 | Test (CJS smoke)       | `npm run test:cjs`                        |
+| Test (published types) | `npm run test:types`                      |
 | Test (Babel smoke)     | `npm run test:js`                         |
 | Test a single suite    | `npm run test:mjs -- <command>`           |
 | List the commands      | `grep -o 'test:mjs:[a-z:]*' package.json` |
@@ -29,9 +30,12 @@ Adding one is a design decision, not a refactor — see [Boundaries](#boundaries
 | Check `@since` tags    | `npm run check-since`                     |
 | Browser playground     | `npm run dev`                             |
 
-`npm test` is `test:mjs && test:cjs && test:js && check-exports && check-since`.
+`npm test` is `test:mjs && test:cjs && test:js && test:types && check-exports && check-since`.
 It needs a `dist/` from `npm run build`; the suite imports from `dist/`, never
 from `src/`.
+
+`npm run test:types` checks the compiled root and event signatures using
+`test/fixtures/consumer.mts` with strict NodeNext resolution and library checking enabled.
 
 ### Running one suite
 
