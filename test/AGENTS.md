@@ -165,6 +165,27 @@ npm test
 Both must be green. `npm test` alone is not enough: it does not build, and a
 stale `dist/` will happily test yesterday's code.
 
+## Scheduled maintenance reports
+
+Follow the [root review procedure](../AGENTS.md#scheduled-maintenance-reviews).
+Explain the pending work and obtain explicit user approval before starting research,
+running review commands or writing reports. Keep external research separate from the offline suite.
+
+- **HtmlEscape** — Review the [plugin](../src/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.mjs)
+  and [browser safety checks](./html/text/TinyProcessTextFilter/htmlSafety.mjs) against
+  current [OWASP guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html).
+  Build, run `npm run test:mjs:processtextfilter` and exercise the browser checks.
+  Document any gaps in encoding, selective policies and restoration. Use the
+  [earlier assessment](./reports/HtmlEscape.md) as a reference.
+- **Unicode Emoji** — Compare the version in the [generated header](../src/v1/regexp/_/emoji.mjs)
+  and local fixture with the latest stable release listed by [Unicode](https://www.unicode.org/emoji/charts/).
+  Record both versions and whether an upgrade is needed. Follow the regression instructions
+  below when performing an upgrade.
+
+Write each report only once its review is complete. Include the project version, date,
+sources, checks performed, results and recommended actions. If blocked, describe the
+blocker to the user and leave the report absent so another agent can retry.
+
 ## Unicode emoji regression tests
 
 Run `npm run build && npm run test:mjs:emoji`. The suite reads the unmodified

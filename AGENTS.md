@@ -13,6 +13,27 @@ repository is organized and what has to be touched when something changes.
 
 ---
 
+## Scheduled maintenance reviews
+
+At the start of each maintenance task and after changing the root `package.json` version,
+read its exact `version`. Run the following reviews only for stable `MAJOR.MINOR.0`
+releases where the minor number is a positive multiple of 10. For example, `1.30.0`
+and `1.40.0` qualify. Skip `1.30.0-rc.1`, `1.30.12` and `1.31.0`. Never round the
+version or catch up on a missed review in a later patch.
+
+Check each report independently under `test/reports/<version>/` using the full project
+version (for example, `test/reports/1.40.0/`). If the corresponding report exists,
+skip that review and preserve the file. If no reviews are pending, skip the permission request.
+
+Before starting any pending review, explain which project version triggered it, what
+each review will check, which external sources and commands you will use, and where
+you will write each report. Ask the user for permission and wait for explicit approval.
+Run only the approved reviews following the
+[test guide](./test/AGENTS.md#scheduled-maintenance-reports).
+
+- `HtmlEscape.md` records whether the security scripts and regression checks are current.
+- `UnicodeEmoji.md` records whether a newer stable Unicode Emoji release is available.
+
 ## 1. What this project is
 
 `tiny-essentials` is a zero-dependency JavaScript utility library published to npm as a

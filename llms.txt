@@ -8,6 +8,7 @@
 ## Start here
 
 - [AGENTS.md](./AGENTS.md): how the repository is organized and how to change it
+- [Scheduled maintenance reviews](./AGENTS.md#scheduled-maintenance-reviews) for HtmlEscape and Unicode Emoji
 - [docs/v1/README.md](./docs/v1/README.md): full documentation index
 - [docs/v1/Exports.md](./docs/v1/Exports.md): every public subpath, grouped by category
 
