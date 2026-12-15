@@ -13,9 +13,47 @@ repository is organized and what has to be touched when something changes.
 
 ---
 
+## Changelog entry for every task
+
+**Every task ends with a changelog entry, and it comes before the Prettier step.**
+After the code, the tests and the docs are done, and before you format anything:
+
+1. Read the exact `version` in the root [`package.json`](./package.json). Never guess it and
+   never bump it as part of this step.
+2. Translate the version to a path: `MAJOR.MINOR.PATCH` becomes
+   `changelog/<major>/<minor>/<patch>.md`, with the minor and the patch **without** leading
+   zeros. For example, `1.30.10` is [`changelog/1/30/10.md`](./changelog/1/30/10.md) and
+   `1.30.15` is [`changelog/1/30/15.md`](./changelog/1/30/15.md).
+3. If the file does not exist, create it. If it already exists, **edit it** and keep the
+   existing entries — never overwrite or reorder what is already there.
+4. Describe only what the current task changed, written for the person reading the release
+   notes.
+
+The file feeds the GitHub release notes, so it must stay publishable as-is:
+
+- **Always write it in English**, regardless of the language of the request or of the
+  conversation.
+- Use GitHub-flavored Markdown: `##` headings from a small, stable vocabulary
+  (`## Added`, `## Changed`, `## Fixed`, `## Deprecated`, `## Removed`, `## Security`,
+  `## Documentation`) with `-` bullets underneath. Never add a top-level `#` heading and
+  never repeat a heading that already exists in the file — append to the existing list.
+- Start each bullet with the public symbol, module or command it touches, in backticks, and
+  keep the entry to one or two lines. Follow the style of
+  [`changelog/1/30/15.md`](./changelog/1/30/15.md).
+- **Never link to files inside this repository.** Relative links such as
+  `[Emoji](./src/v1/regexp/Emoji.mjs)` or `[guide](../docs/v1/README.md)` break in the
+  GitHub release notes, because the notes are not rendered from the repository tree. Write
+  the path as inline code instead: `` `src/v1/regexp/Emoji.mjs` ``. Third-party URLs
+  (`https://…`), issue and pull request references (`#123`), `@mentions` and plain text
+  mentions of a module are all allowed.
+- **Never use emoji** anywhere in the file — not in headings, not in bullets, not as a
+  status marker. Release notes are plain text.
+- Never leave `TODO`, placeholders or commented-out drafts behind.
+
 ## Required final step for every task list
 
-**Always run Prettier after finishing the edits on a task list.** Before reporting
+**Always run Prettier after finishing the edits on a task list, and only after the
+[changelog entry](#changelog-entry-for-every-task) exists.** Before reporting
 completion, format every supported file you created or changed for the task and
 verify the same files. Replace the example paths with the actual paths.
 
@@ -240,7 +278,7 @@ Short version:
    for the public API alongside the runtime tests.
 6. Write `docs/v1/<same/path/as/src>/<Name>.md` and link it from `docs/v1/README.md`
    and `docs/v1/Exports.md`.
-7. Add `changelog/1/<minor>/<patch>.md`.
+7. Add the [changelog entry](#changelog-entry-for-every-task) for the current version.
 8. [Format and verify the edited files with Prettier](#required-final-step-for-every-task-list).
 9. Run `npm run build && npm test` on the formatted code.
 
