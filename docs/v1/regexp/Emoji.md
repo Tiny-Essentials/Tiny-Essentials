@@ -25,14 +25,32 @@ Plain digits, # and * require a keycap mark. Search prefers the longest listed s
 at each position. It can still extract valid parts of an unsupported sequence.
 Use `isValidEmoji` to check the whole input.
 
+### Selecting lists
+
+All five functions accept a preset, a single Unicode status or an array of statuses.
+Use `'strict'` (or `true`) for fully qualified input, `'text'` for ordinary text with
+variants but no standalone components, and `'all'` (default or `false`) for complete coverage.
+Modifiers inside selected sequences still match in text mode.
+
+```js
+const variants = ['minimally-qualified', 'unqualified'];
+extractEmojis('👩‍⚕ ❤ 🏽', variants); // ['👩‍⚕', '❤']
+isValidEmoji('🏽', 'component'); // true
+extractEmojis('👍🏽 🏽', 'text'); // ['👍🏽']
+```
+
+The lists are `fully-qualified`, `minimally-qualified`, `unqualified` and `component`.
+Order and duplicates do not affect matching. An empty list matches nothing.
+Unknown statuses throw a `RangeError`.
+
 | Export                                       | Result                                                                                                     |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `EMOJI_REGEX`, `FULLY_QUALIFIED_EMOJI_REGEX` | Shared global Unicode expressions (`gu`). Repeated `exec` and `test` calls advance `lastIndex`.            |
-| `findEmojiRegex(strict = false)`             | Fresh global search expression.                                                                            |
-| `emojiRegex(strict = false)`                 | Fresh anchored expression for exactly one emoji.                                                           |
-| `isValidEmoji(text, strict = false)`         | Boolean whole-string validation.                                                                           |
-| `extractEmojis(text, strict = false)`        | Matched strings in order, including duplicates.                                                            |
-| `parseEmojis(text, strict = false)`          | Matches with numeric code points and UTF-16 offsets. Use `text.slice(start, end)` to recover the sequence. |
+| `findEmojiRegex(selection = false)`          | Fresh global search expression.                                                                            |
+| `emojiRegex(selection = false)`              | Fresh anchored expression for exactly one emoji.                                                           |
+| `isValidEmoji(text, selection = false)`      | Boolean whole-string validation.                                                                           |
+| `extractEmojis(text, selection = false)`     | Matched strings in order, including duplicates.                                                            |
+| `parseEmojis(text, selection = false)`       | Matches with numeric code points and UTF-16 offsets. Use `text.slice(start, end)` to recover the sequence. |
 
 Both array helpers return an empty array for no matches. Their results are independent of
 the shared expressions' state. The patterns are generated from a fixed data file so the

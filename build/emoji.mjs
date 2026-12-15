@@ -16,20 +16,14 @@ const entries = [...data.matchAll(/^([A-F0-9 ]+)\s*; (\S+)/gm)].map(([, codes, s
   status,
 }));
 
-// Group branches with identical suffixes. Optional tails are greedy so a
-// complete sequence always wins over an emoji that is also its prefix.
+// Each group contains only equal-length sequences. Merge identical suffixes.
 function pattern(sequences) {
   const branches = new Map();
-  let optional = false;
+  if (!sequences[0].length) return '';
   for (const [head, ...tail] of sequences) {
-    if (!head) {
-      optional = true;
-      continue;
-    }
     if (!branches.has(head)) branches.set(head, []);
     branches.get(head).push(tail);
   }
-  if (!branches.size) return '';
   const groups = new Map();
   for (const [head, tails] of branches) {
     const suffix = pattern(tails);
@@ -40,23 +34,38 @@ function pattern(sequences) {
     ([suffix, chars]) => (chars.length === 1 ? chars[0] : '[' + chars.join('') + ']') + suffix,
   );
   const body = alternatives.join('|');
-  if (optional) return '(?:' + body + ')?';
   return alternatives.length === 1 ? body : '(?:' + body + ')';
 }
 
 const target = new URL('../src/v1/regexp/_/emoji.mjs', import.meta.url);
-let output = readFileSync(target, 'utf8');
-for (const strict of [false, true]) {
-  const selected = entries.filter((entry) => !strict || entry.status === 'fully-qualified');
-  const source = pattern(selected.map((entry) => entry.codes));
-  const regex = new RegExp(source, 'u');
-  for (const { codes } of selected) {
-    const emoji = String.fromCodePoint(...codes.map((code) => parseInt(code, 16)));
-    if (emoji.match(regex)?.[0] !== emoji) throw new Error(codes.join(' '));
+
+const statuses = ['fully-qualified', 'minimally-qualified', 'unqualified', 'component'];
+const lists = {};
+for (const status of statuses) {
+  const lengths = new Map();
+  for (const entry of entries) {
+    if (entry.status !== status) continue;
+    const length = entry.codes.length;
+    if (!lengths.has(length)) lengths.set(length, []);
+    lengths.get(length).push(entry.codes);
   }
-  const name = strict ? 'qualified' : 'all';
-  const declaration = new RegExp('^export const ' + name + ' = .*$', 'm');
-  if (!declaration.test(output)) throw new Error('Missing declaration for ' + name);
-  output = output.replace(declaration, 'export const ' + name + ' = String.raw`' + source + '`;');
+  lists[status] = {};
+  for (const [length, sequences] of lengths) {
+    const source = pattern(sequences);
+    const regex = new RegExp('^' + source + '$', 'u');
+    for (const codes of sequences) {
+      const emoji = String.fromCodePoint(...codes.map((code) => parseInt(code, 16)));
+      if (!regex.test(emoji)) throw new Error(codes.join(' '));
+    }
+    lists[status][length] = source;
+  }
 }
-writeFileSync(target, output);
+
+// Keep the existing declarations and their release metadata across regeneration.
+const previous = readFileSync(target, 'utf8');
+const declarations = previous.slice(previous.indexOf('/**'));
+if (!declarations.includes('export const all = lists;'))
+  throw new Error('Missing emoji declarations');
+const serialized = JSON.stringify(lists, null, 2);
+const header = previous.split('\n')[0];
+writeFileSync(target, header + '\nconst lists = ' + serialized + ';\n' + declarations);

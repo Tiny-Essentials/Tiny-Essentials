@@ -199,5 +199,29 @@ export default async function testEmoji() {
   );
   const entries = readCorpus(t);
   for (const strict of [false, true]) checkCorpus(t, entries, strict);
+  const statuses = ['fully-qualified', 'minimally-qualified', 'unqualified', 'component'];
+  for (let mask = 0; mask < 16; mask++) {
+    const lists = statuses.filter((_, index) => mask & (1 << index));
+    const validator = emojiRegex(lists);
+    const dictionary = new Map([...entries].filter(([, entry]) => lists.includes(entry.status)));
+    const text = [...entries.keys()].join(' ');
+    const expected = referenceMatches(
+      text,
+      dictionary,
+      Math.max(0, ...[...dictionary.keys()].map((e) => e.length)),
+    );
+    t.ok(
+      [...entries.keys()].every((e) => validator.test(e) === dictionary.has(e)),
+      'validation ' + mask,
+    );
+    t.ok(
+      isDeepStrictEqual(parseEmojis(text, lists.reverse()), expected),
+      'longest matches ' + mask,
+    );
+  }
+  t.deepEqual(extractEmojis('👩‍⚕ ❤ 🏽 👍🏽', 'text'), ['👩‍⚕', '❤', '👍🏽'], 'text preset');
+  t.ok(isValidEmoji('🏽', 'component') && !isValidEmoji('🏽', 'text'), 'standalone component');
+  t.equal(findEmojiRegex('strict').source, findEmojiRegex(true).source, 'strict preset');
+  t.equal(findEmojiRegex('all').source, findEmojiRegex(false).source, 'all preset');
   return t.summary();
 }
