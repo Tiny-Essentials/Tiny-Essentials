@@ -1,3 +1,4 @@
+import TinyTimeRemaining from '../../libs/tools/TinyTimeRemaining.mjs';
 import { binEvents } from '../BinEvents.mjs';
 
 /**
@@ -20,6 +21,8 @@ export function createProgress(context, onProgress, mode = 'silent') {
   };
   /** @type {ProgressUpdate[]} */
   const history = [];
+  /** @type {TinyTimeRemaining | undefined} */
+  let timer;
   let previous = '';
 
   function clear() {
@@ -46,7 +49,9 @@ export function createProgress(context, onProgress, mode = 'silent') {
       }
     }
     if (mode !== 'terminal' || !process.stderr.isTTY) return;
-    const line = labels[phase] + ' ' + percent + '%';
+    if (total && last?.phase !== phase) timer = new TinyTimeRemaining(total);
+    const remaining = total ? timer.update(done).format() : '00:00:00';
+    const line = labels[phase] + ' ' + percent + '% | Time remaining: ' + remaining;
     if (line === previous) return;
     process.stderr.write('\r' + line + (done === total ? '\n' : ''));
     previous = done === total ? '' : line;

@@ -127,16 +127,20 @@ export const testSinceIndentation = async (t) => {
     const terminal = (bin, flags) =>
       run('--import', ['data:text/javascript,process.stderr.isTTY=true', bin, ...flags]);
     const preview = await terminal(CHECK_SINCE, [...args, '--dry-run']);
-    t.match(preview.stderr, /Checking files 0%.*Checking files 100%/s, 'Tracks scanned files');
     t.match(
       preview.stderr,
-      /Resolving versions 0%.*Resolving versions 50%.*Resolving versions 100%/s,
+      /Checking files 0% \| Time remaining: --:--:--.*Checking files 100% \| Time remaining: 00:00:00/s,
+      'Tracks scanned files',
+    );
+    t.match(
+      preview.stderr,
+      /Resolving versions 0% \| Time remaining: --:--:--.*Resolving versions 50% \| Time remaining: \d{2,}:\d{2}:\d{2}.*Resolving versions 100% \| Time remaining: 00:00:00/s,
       'Tracks both version lookups',
     );
     const removal = await terminal(REMOVE_SINCE, [dir, '--dry-run']);
     t.match(
       removal.stderr,
-      /Previewing files 0%.*Previewing files 100%/s,
+      /Previewing files 0% \| Time remaining: --:--:--.*Previewing files 100% \| Time remaining: 00:00:00/s,
       'Counts unchanged files',
     );
     const quiet = await terminal(CHECK_SINCE, [...args, '--dry-run', '--quiet']);

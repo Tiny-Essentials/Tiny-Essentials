@@ -6,7 +6,9 @@
 on recognized declarations and a release line in each Markdown header. It does not verify the version in an existing tag. Only
 `--fix` can write files.
 
-When stderr is a terminal, the CLI shows progress there.
+When stderr is a terminal, the CLI shows the percentage and estimated time remaining
+for the current phase. `TinyTimeRemaining` displays `--:--:--` until it can estimate
+the duration from average speed and `00:00:00` at completion.
 The percentage tracks files checked. With `--fix`, a second percentage tracks
 version lookups by symbol, including skipped and unresolved symbols.
 Use `--quiet` or `--json` to hide the terminal indicator.
