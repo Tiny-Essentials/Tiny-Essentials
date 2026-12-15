@@ -40,7 +40,7 @@ This module splits the payload into small chunks on the server and reassembles t
   stream-start  { id, event, total, size }  ──▶  buffer
   stream-chunk  { id, index, data }         ──▶  buffer
   stream-chunk  { id, index, data }         ──▶  buffer
-  stream-end    { id }                      ──▶  parse + dispatch
+  stream-end    { id, hash }                ──▶  verify + parse + dispatch
 ```
 
 Small payloads are sent untouched, so the chunked path is only paid for by the messages that actually need it.
@@ -66,7 +66,18 @@ The server exposes a small protocol on top of three events, configurable through
 | -------------- | --------------- | ----------------------------- |
 | `stream-start` | server → client | `{ id, event, total, size? }` |
 | `stream-chunk` | server → client | `{ id, index, data }`         |
-| `stream-end`   | server → client | `{ id }`                      |
+| `stream-end`   | server → client | `{ id, hash }`                |
+
+Upgrade the server first. Updated clients require a lowercase hexadecimal SHA-256 digest in
+`stream-end`. The server hashes the full serialized string as UTF-8 before splitting it.
+Custom serializers must return well-formed Unicode. Both peers need Web Crypto (HTTPS or localhost
+in browsers). Messages sent without chunking bypass this check.
+
+The client verifies the joined string before calling any parser or emitting `stream:end`.
+Missing chunks (`incomplete-stream`), missing or malformed digests (`invalid-end`), unequal
+digests (`hash-mismatch`) and verification failures (`hash-error`) trigger `stream:error`
+and discard the transfer. The digest detects corruption. Use TLS to protect against someone
+replacing both the data and digest. The sender receives no delivery acknowledgement.
 
 `TinySocketStreamClient` listens to those three events, buffers the chunks and, once the payload is complete, parses it and replays it to the local listeners of the original event name — so the rest of the application keeps using plain `socket.on('some-event', handler)`.
 
@@ -103,6 +114,32 @@ socket.on('history', (history) => render(history));
 ```
 
 ---
+
+### Sending in both directions
+
+Each endpoint can use both classes. `TinySocketStreamServer` sends and `TinySocketStreamClient`
+receives, including when the browser sends to Node. Create a separate receiver for each connected
+socket and destroy it on disconnect. On the server, restrict replay to the application events you
+accept from that client. A matching digest does not authorize an event.
+
+```js
+// Run on each peer with its own connected socket and both classes imported.
+const sender = new TinySocketStreamServer({ threshold: 0 });
+const receiver = new TinySocketStreamClient({
+  on: socket.on.bind(socket),
+  off: socket.off.bind(socket),
+  listeners: (event) => (event === 'item' ? socket.listeners(event) : []),
+});
+socket.on('item', (item) => console.log('Received', item));
+receiver.on('stream:error', ({ code }) => console.error(code));
+socket.on('disconnect', () => {
+  receiver.destroy();
+  sender.destroy();
+});
+
+// Send from either peer after both receivers are attached.
+await sender.emitStreamed(socket.emit.bind(socket), 'item', { text: 'Hello' });
+```
 
 ## 🖥️ Server API
 

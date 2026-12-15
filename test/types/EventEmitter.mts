@@ -185,6 +185,11 @@ worker.on('ww:Error', ({ error }) => {
   // @ts-expect-error Worker error payloads have an ErrorEvent.
   error.notAField;
 });
+socket.on('stream:error', ({ code }) => {
+  const mismatch: typeof code = 'hash-mismatch';
+  // @ts-expect-error Unknown error codes must remain invalid.
+  const invalid: typeof code = 'unchecked';
+});
 socket.on('stream:start', (payload) => {
   payload.total.toFixed();
   // @ts-expect-error The stream id is a string.

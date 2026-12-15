@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { hashText } from '../../../../basics/crypto.mjs';
 import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 
 /**
@@ -233,7 +233,7 @@ function resolveEventNames(eventNames = {}) {
  * @returns {Promise<void>} Resolves on the next macrotask.
  */
 function yieldToEventLoop() {
-  return new Promise((resolve) => setImmediate(resolve));
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 /**
@@ -331,7 +331,7 @@ class TinySocketStreamServer extends TinyDebugger {
   static getPayloadSize(data, serializer = DEFAULT_SERIALIZER) {
     try {
       const json = serializer(data, { event: '', id: '', threshold: 0 });
-      return typeof json === 'string' ? Buffer.byteLength(json, 'utf8') : 0;
+      return typeof json === 'string' ? new TextEncoder().encode(json).byteLength : 0;
     } catch {
       return 0;
     }
@@ -367,7 +367,7 @@ class TinySocketStreamServer extends TinyDebugger {
 
     const threshold = assertNonNegativeNumber(options.threshold ?? this.#threshold, 'threshold');
     const chunkSize = assertPositiveInteger(options.chunkSize ?? this.#chunkSize, 'chunkSize');
-    const id = options.streamId ?? randomUUID();
+    const id = options.streamId ?? crypto.randomUUID();
 
     // `AbortSignal.any` keeps the caller signal and the instance signal in a
     // single object, so the loop below only has to check one of them.
@@ -386,7 +386,7 @@ class TinySocketStreamServer extends TinyDebugger {
       return { streamed: false, id: '', size: 0, chunks: 1 };
     }
 
-    const size = Buffer.byteLength(json, 'utf8');
+    const size = new TextEncoder().encode(json).byteLength;
 
     if (size <= threshold) {
       this.log(
@@ -397,6 +397,10 @@ class TinySocketStreamServer extends TinyDebugger {
       return { streamed: false, id: '', size, chunks: 1 };
     }
 
+    // UTF-8 would silently replace isolated surrogates with U+FFFD.
+    if (/[\uD800-\uDFFF]/u.test(json)) {
+      throw new TypeError('Stream serializers must return well-formed Unicode.');
+    }
     const total = Math.max(1, Math.ceil(json.length / chunkSize));
 
     this.log(
@@ -407,6 +411,8 @@ class TinySocketStreamServer extends TinyDebugger {
     this.#active.add(id);
 
     try {
+      const hash = await hashText(json, 'SHA-256');
+      if (signal.aborted) throw createAbortError(id, 'the signal was aborted.');
       emit(this.#eventNames.streamStart, { id, event: eventName, total, size });
 
       for (let index = 0; index < total; index += 1) {
@@ -427,7 +433,7 @@ class TinySocketStreamServer extends TinyDebugger {
         }
       }
 
-      emit(this.#eventNames.streamEnd, { id });
+      emit(this.#eventNames.streamEnd, { id, hash });
     } finally {
       // Runs on success, on abort and on a throwing `emit`, so `#active` never
       // leaks an id and `destroy()` never reports a transfer that already ended.

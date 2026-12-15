@@ -1,3 +1,4 @@
+import { hashText } from '../../../../basics/crypto.mjs';
 import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 
 /**
@@ -23,7 +24,7 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
 /**
  * Reason attached to every `stream:error` event.
  *
- * @typedef {'invalid-start' | 'invalid-chunk' | 'invalid-end' | 'out-of-range' | 'limit-exceeded' | 'parse-error' | 'restarted' | 'unknown-stream'} StreamErrorCode
+ * @typedef {'invalid-start' | 'invalid-chunk' | 'invalid-end' | 'incomplete-stream' | 'hash-mismatch' | 'hash-error' | 'out-of-range' | 'limit-exceeded' | 'parse-error' | 'restarted' | 'unknown-stream'} StreamErrorCode
  */
 
 /**
@@ -199,6 +200,7 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * Last event of a chunked payload.
  *
  * @typedef {Object} SocketStreamEnd
+ * @property {unknown} hash - SHA-256 checked after locating the transfer.
  * @property {string} id - Transfer id, shared by every chunk.
  */
 
@@ -462,7 +464,7 @@ function assertStreamChunk(payload) {
  */
 function assertStreamEnd(payload) {
   const source = assertPlainObject(payload, 'stream-end');
-  return { id: assertNonEmptyString(source.id, 'stream-end.id') };
+  return { id: assertNonEmptyString(source.id, 'stream-end.id'), hash: source.hash };
 }
 
 /**
@@ -681,29 +683,36 @@ class TinySocketStreamClient extends TypedTinyDebugger {
   #handleStreamEnd = (payload) => {
     if (this.#destroyed) return;
 
-    let id;
+    let end;
     try {
-      id = assertStreamEnd(payload).id;
+      end = assertStreamEnd(payload);
     } catch (error) {
       this.#emitError('', 'invalid-end', 'Malformed "stream-end" event.', error);
       return;
     }
 
+    const { id, hash } = end;
     const stream = this.#streams.get(id);
     if (!stream) {
       this.#emitError(id, 'unknown-stream', 'no transfer is buffered under this id.');
       return;
     }
 
-    this.#streams.delete(id);
-
-    if (stream.receivedChunks < stream.total) {
-      this.log(
-        'warn',
-        `[stream] Transfer finished with ${stream.receivedChunks}/${stream.total} chunks.`,
-      );
+    if (stream.receivedChunks !== stream.total) {
+      this.#failStream(id, 'incomplete-stream', 'Missing one or more chunks.');
+      return;
     }
 
+    let expectedHash;
+    try {
+      expectedHash = assertNonEmptyString(hash, 'stream-end.hash');
+      if (!/^[a-f0-9]{64}$/.test(expectedHash)) throw new TypeError('Invalid SHA-256 digest.');
+    } catch (error) {
+      this.#failStream(id, 'invalid-end', 'Missing or malformed SHA-256 digest.', error);
+      return;
+    }
+
+    this.#streams.delete(id);
     const parser = this.#resolveParser(stream.event);
 
     /** @type {StreamParserContext} */
@@ -715,7 +724,9 @@ class TinySocketStreamClient extends TypedTinyDebugger {
       durationMs: Date.now() - stream.startedAt,
     };
 
-    this.#enqueue(() => this.#finishStream(stream, stream.parts.join(''), parser, context));
+    this.#enqueue(() =>
+      this.#finishStream(stream, stream.parts.join(''), expectedHash, parser, context),
+    );
   };
 
   /**
@@ -726,12 +737,35 @@ class TinySocketStreamClient extends TypedTinyDebugger {
    *
    * @param {PendingStream} stream - Transfer that just finished.
    * @param {string} raw - Reassembled payload.
+   * @param {string} expectedHash - Server SHA-256 digest.
    * @param {StreamParser} parser - Parser resolved for this event name.
    * @param {StreamParserContext} context - Metadata handed to the parser.
    * @returns {Promise<void>} Resolves once the listeners were notified.
    * @since — v1.29.14
    */
-  async #finishStream(stream, raw, parser, context) {
+  async #finishStream(stream, raw, expectedHash, parser, context) {
+    if (this.#destroyed) return;
+    let actualHash;
+    try {
+      if (/[\uD800-\uDFFF]/u.test(raw)) throw new TypeError('Invalid Unicode payload.');
+      actualHash = await hashText(raw, 'SHA-256');
+    } catch (error) {
+      if (this.#destroyed) return;
+      this.#failedCount += 1;
+      this.#emitError(context.id, 'hash-error', 'Cannot verify the payload.', error);
+      return;
+    }
+    if (this.#destroyed) return;
+    if (actualHash !== expectedHash) {
+      this.#failedCount += 1;
+      this.#emitError(
+        context.id,
+        'hash-mismatch',
+        'Payload SHA-256 differs from the server digest.',
+      );
+      return;
+    }
+
     let data;
     try {
       data = await parser(raw, context);

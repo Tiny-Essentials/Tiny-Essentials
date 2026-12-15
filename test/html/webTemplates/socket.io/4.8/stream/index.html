@@ -5,21 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Socket.io Stream — Test Console</title>
     <link rel="stylesheet" href="style.css" />
-    <script>
-      // Node.js globals used by the source modules, polyfilled for the browser.
-      if (typeof globalThis.setImmediate !== 'function') {
-        globalThis.setImmediate = (callback, ...args) => setTimeout(callback, 0, ...args);
-      }
-
-      if (typeof globalThis.Buffer === 'undefined') {
-        const encoder = new TextEncoder();
-        globalThis.Buffer = {
-          byteLength(value) {
-            return encoder.encode(String(value)).length;
-          },
-        };
-      }
-    </script>
     <script type="importmap">
       {
         "imports": {
@@ -33,7 +18,8 @@
       <h1>Socket.io Stream <span class="tag">Test Console</span></h1>
       <p class="subtitle">
         Chunked payload transfer between <code>TinySocketStreamServer</code> and
-        <code>TinySocketStreamClient</code>, wired through an in-memory socket.
+        <code>TinySocketStreamClient</code>, using separate in-memory sockets. Each side sends and
+        verifies SHA-256.
       </p>
     </header>
 
@@ -58,11 +44,37 @@
           <label for="input-data">Message</label>
           <textarea id="input-data" rows="5">Hello from the chunked stream protocol!</textarea>
         </div>
+        <div class="field">
+          <label for="direction">Direction</label>
+          <select id="direction">
+            <option value="server">Server → Client</option>
+            <option value="client">Client → Server</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fault">In transit</label>
+          <select id="fault">
+            <option value="none">Unchanged</option>
+            <option value="edit">Change a chunk</option>
+            <option value="wrong">Change the hash</option>
+            <option value="missing">Remove the hash</option>
+          </select>
+        </div>
         <button id="btn-send" class="btn primary">Send through the stream</button>
       </section>
 
       <section class="panel full">
-        <h2>3. Output</h2>
+        <h2>3. SHA-256 checks</h2>
+        <p>
+          Isolated transfers with a fixed payload and 8-character chunks, independent of the
+          settings above.
+        </p>
+        <button class="btn primary" id="btn-suite">Run both directions</button>
+        <p id="summary" role="status"></p>
+        <ul id="results"></ul>
+      </section>
+      <section class="panel full">
+        <h2>4. Output</h2>
         <div class="output-actions">
           <button id="btn-clear" class="btn ghost">Clear</button>
         </div>

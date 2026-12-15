@@ -157,3 +157,24 @@ body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+#btn-suite,
+#summary,
+#results {
+  margin-top: 1rem;
+}
+#results {
+  list-style: none;
+  columns: 2 20rem;
+  overflow-wrap: anywhere;
+}
+#results .ok {
+  color: var(--color-success);
+}
+#results .err {
+  color: var(--color-error);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

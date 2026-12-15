@@ -1,3 +1,5 @@
+import runSuite from '../html/webTemplates/socket.io/4.8/stream/suite.js';
+import { EventEmitter } from 'node:events';
 import { TestRunner, section, color } from './_helpers.mjs';
 
 /**
@@ -56,6 +58,14 @@ class FakeSocket {
 
 const testTinySocketStream = async () => {
   const t = new TestRunner('TinySocketStream');
+  for (const check of await runSuite({
+    Sender: TinySocketStreamServer,
+    Receiver: TinySocketStreamClient,
+    Socket: EventEmitter,
+  })) {
+    if ('group' in check) section(check.group);
+    else t.ok(check.pass, check.name + (check.message ? ' ' + check.message : ''));
+  }
 
   // -------------------------------------------------------------------
   // Construction
@@ -103,6 +113,53 @@ const testTinySocketStream = async () => {
   t.equal(report.completed, 1, 'Report counts the completed transfer');
   t.equal(report.failed, 0, 'No transfer failed');
   t.equal(report.pending, 0, 'No transfer is left pending');
+
+  section('TinySocketStream - integrity');
+  const errors = [];
+  const deliveries = [];
+  client.on('stream:error', ({ code }) => errors.push(code));
+  client.on('stream:end', () => deliveries.push('end'));
+  client.registerParser('verified', (raw) => {
+    deliveries.push('parse');
+    return JSON.parse(raw);
+  });
+  socket.on('verified', (value) => deliveries.push(value));
+  // The opening quote and six letters place the surrogate pair across chunks.
+  const value = 'abcdef🌍';
+  for (const fault of ['edit', 'drop', 'missing', 'malformed', 'wrong']) {
+    await server.emitStreamed(
+      (name, packet) => {
+        if (name === 'stream-chunk' && packet.index === 0) {
+          if (fault === 'drop') return;
+          if (fault === 'edit') packet.data = packet.data.replace('a', 'z');
+        }
+        if (name === 'stream-end') {
+          if (fault === 'missing') delete packet.hash;
+          if (fault === 'malformed') packet.hash = 'xyz';
+          if (fault === 'wrong') packet.hash = '0'.repeat(64);
+        }
+        socket.emit(name, packet);
+      },
+      'verified',
+      value,
+    );
+    await client.flush();
+  }
+  t.deepEqual(
+    errors,
+    ['hash-mismatch', 'incomplete-stream', 'invalid-end', 'invalid-end', 'hash-mismatch'],
+    'Each damaged transfer reports its failure',
+  );
+  t.deepEqual(deliveries, [], 'No parser or listener receives unverified data');
+  t.equal(client.getReport().failed, 5, 'Failures counted once');
+  t.equal(client.getReport().pending, 0, 'Failed streams released');
+  await server.emitStreamed(socket.emit.bind(socket), 'verified', value);
+  await client.flush();
+  t.deepEqual(
+    deliveries,
+    ['parse', 'end', value],
+    'Valid Unicode survives split chunks after failures',
+  );
 
   // -------------------------------------------------------------------
   // Custom parser
