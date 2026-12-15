@@ -13,6 +13,23 @@ repository is organized and what has to be touched when something changes.
 
 ---
 
+## Required final step for every task list
+
+**Always run Prettier after finishing the edits on a task list.** Before reporting
+completion, format every supported file you created or changed for the task and
+verify the same files. Replace the example paths with the actual paths.
+
+```bash
+npx prettier --write src/v1/regexp/Emoji.mjs docs/v1/regexp/Emoji.md
+npx prettier --check src/v1/regexp/Emoji.mjs docs/v1/regexp/Emoji.md
+```
+
+Follow [`.prettierrc.json`](./.prettierrc.json) and [`.prettierignore`](./.prettierignore).
+Review the diff, preserve unrelated edits and resolve formatting failures before
+finishing. If you make further edits, repeat both commands on the affected files.
+Reserve `npm run prettier` for repository-wide formatting because it also runs
+JSDoc maintenance and `check-since:fix`.
+
 ## Scheduled maintenance reviews
 
 At the start of each maintenance task and after changing the root `package.json` version,
@@ -222,7 +239,8 @@ Short version:
 6. Write `docs/v1/<same/path/as/src>/<Name>.md` and link it from `docs/v1/README.md`
    and `docs/v1/Exports.md`.
 7. Add `changelog/1/<minor>/<patch>.md`.
-8. Run `npm run build && npm test`.
+8. [Format and verify the edited files with Prettier](#required-final-step-for-every-task-list).
+9. Run `npm run build && npm test` on the formatted code.
 
 `npm run check-exports` (part of `npm test`) checks declared export targets on disk.
 Inspect both the export map and build outputs when validation fails.
@@ -238,7 +256,7 @@ not regenerated from `build/exports.json` with `npm run sync-exports`.
 | Never use `@readonly` on a getter                | `tsc` fails with `TS1024`. Use `@returns {T}`.           |
 | Every public symbol needs JSDoc                  | `checkJs` is on and declarations are emitted from JSDoc. |
 | **Never write `@since` by hand**                 | See [section 5.1](#51-never-edit-since-manually).        |
-| Prettier: `printWidth: 100`, `singleQuote: true` | `npm run prettier`                                       |
+| Prettier: `printWidth: 100`, `singleQuote: true` | Required before completing every task list.              |
 | No new runtime dependency                        | The package ships with zero dependencies.                |
 | `src/v1/basics/` must stay DOM/Node free         | It is imported by browser and Node entrypoints alike.    |
 | Use `src/v1/basics/objChecker.mjs`               | Do not hand-roll `typeof`/`instanceof` checks.           |

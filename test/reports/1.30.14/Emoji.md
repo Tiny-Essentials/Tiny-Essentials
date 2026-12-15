@@ -19,11 +19,11 @@ cannot find.
   The suite also verified all four hashes of the generated patterns.
 
 | Qualification tested in isolation | Accepted | Rejected out of 5,225 |
-| --- | ---: | ---: |
-| fully-qualified | 3,944 | 1,281 |
-| minimally-qualified | 1,029 | 4,196 |
-| unqualified | 243 | 4,982 |
-| component | 9 | 5,216 |
+| --------------------------------- | -------: | --------------------: |
+| fully-qualified                   |    3,944 |                 1,281 |
+| minimally-qualified               |    1,029 |                 4,196 |
+| unqualified                       |      243 |                 4,982 |
+| component                         |        9 |                 5,216 |
 
 The [project suite](../../libs/Emoji.mjs) checked 64,483 mutations in each of
 the two modes (all forms and strict), 4,433 distinct names, 82 pages, filters,
@@ -103,7 +103,7 @@ and testing every page after renaming categories.
 
 ```js
 const entry = { group: 'Flags', subgroup: 'country-flag', name: 'test' };
-const remove = installEmojiPlugin({ additions: { '1234': entry } }, { allowNewEmojis: true });
+const remove = installEmojiPlugin({ additions: { 1234: entry } }, { allowNewEmojis: true });
 try {
   searchEmojis({ query: '1234' }).total; // 0
   searchEmojis({ codePoints: [49, 50, 51, 52] }).total; // 1
