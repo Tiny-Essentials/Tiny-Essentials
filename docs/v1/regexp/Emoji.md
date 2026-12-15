@@ -55,3 +55,40 @@ Unknown statuses throw a `RangeError`.
 Both array helpers return an empty array for no matches. Their results are independent of
 the shared expressions' state. The patterns are generated from a fixed data file so the
 runtime's Unicode version does not affect matching. See [Unicode License](../../../src/v1/regexp/_/Unicode-LICENSE.txt).
+
+## Browse and search Unicode Emoji 17.0
+
+```js
+import { listEmojiGroups, searchEmojis } from 'tiny-essentials/regexp/Emoji';
+
+const menu = listEmojiGroups(); // [{ group: 'Smileys & Emotion', subgroups: ['face-smiling', ...] }, ...]
+const catalog = searchEmojis(); // all 5,225 entries in Unicode display order
+const { items, total, page, pageSize, totalPages } = searchEmojis({
+  group: 'Smileys & Emotion',
+  subgroup: ['face-smiling', 'face-affection'],
+  selection: 'strict',
+  query: 'face',
+  page: 1,
+  pageSize: 12,
+});
+
+searchEmojis({ query: 'U+1F600' }).items[0];
+// { emoji: '😀', name: 'grinning face', version: '1.0', status: 'fully-qualified',
+//   group: 'Smileys & Emotion', subgroup: 'face-smiling', codePoints: [128512] }
+```
+
+Use `listEmojiGroups()` to populate a menu of 10 groups and 100 subgroups.
+Both category filters accept a name or an array of names. Names match exactly
+after trimming and ignoring case. A match in any selected group must also satisfy
+the subgroup, query and qualification filters. Unknown categories yield no matches.
+Use `selection: 'strict'` for a picker without alternate qualification forms.
+The default `'all'` includes components and variants.
+
+Search by a case-insensitive English name fragment, an exact emoji, or a complete
+space-separated hexadecimal sequence such as `2764 FE0F` or `U+2764 U+FE0F`.
+The catalog is decoded locally on first use and requires no network access.
+
+Omit `pageSize` to receive every match in one response. Otherwise pages start at 1.
+Both values must be positive safe integers. A page after the first requires a size.
+Invalid pagination throws a `RangeError`. The total counts all filtered records.
+An out-of-range page has empty items and preserves the total. No matches yield zero pages.

@@ -1,4 +1,6 @@
 import {
+  listEmojiGroups,
+  searchEmojis,
   EMOJI_REGEX,
   FULLY_QUALIFIED_EMOJI_REGEX,
   emojiRegex,
@@ -66,8 +68,11 @@ function readCorpus(t) {
     'official Emoji 17.0 file is byte-for-byte intact',
   );
   const entries = new Map();
+  let group, subgroup;
 
   for (const [index, line] of data.toString('utf8').split('\n').entries()) {
+    if (line.startsWith('# group:')) group = line.split(': ')[1];
+    if (line.startsWith('# subgroup:')) subgroup = line.split(': ')[1];
     if (!line.trim() || line.startsWith('#')) continue;
     const [fields, comment] = line.split(/\s+# /, 2);
     const [hex, status] = fields.split(';').map((field) => field.trim());
@@ -76,12 +81,87 @@ function readCorpus(t) {
     if (entries.has(emoji) || comment?.split(' ')[0] !== emoji) {
       throw new Error('Duplicate or mismatched emoji on line ' + (index + 1) + ': ' + hex);
     }
-    entries.set(emoji, { codePoints, status });
+    const [, release, ...words] = comment.split(' ');
+    entries.set(emoji, {
+      codePoints,
+      status,
+      group,
+      subgroup,
+      version: release.slice(1),
+      name: words.join(' '),
+    });
     if (!statuses.includes(status))
       throw new Error('Unknown Unicode status on line ' + (index + 1));
   }
   t.equal(entries.size, 5225, 'unique official entries');
   return entries;
+}
+
+function checkCatalog(t, entries) {
+  section('Unicode catalog — groups, subgroups and metadata');
+  const expected = Array.from(entries, ([emoji, record]) => ({ emoji, ...record }));
+  const result = searchEmojis();
+  t.ok(
+    result.total === 5225 && result.totalPages === 1 && isDeepStrictEqual(result.items, expected),
+    'all 5,225 records, names, versions, qualifications, code points and CLDR order',
+  );
+  const groups = listEmojiGroups();
+  t.equal(groups.length, 10, '10 groups');
+  t.equal(groups.flatMap((g) => g.subgroups).length, 100, '100 subgroups');
+  for (const { group, subgroups } of groups) {
+    const rows = expected.filter((row) => row.group === group);
+    t.ok(
+      isDeepStrictEqual(searchEmojis({ group }).items, rows) &&
+        isDeepStrictEqual(subgroups, [...new Set(rows.map((row) => row.subgroup))]) &&
+        subgroups.every((subgroup) =>
+          isDeepStrictEqual(
+            searchEmojis({ subgroup }).items,
+            rows.filter((row) => row.subgroup === subgroup),
+          ),
+        ),
+      group + ' — ' + subgroups.length + ' subgroups, ' + rows.length + ' entries',
+    );
+  }
+  section('Catalog search and pagination');
+  for (const query of ['😀', 'U+1F600', '1f600'])
+    t.ok(isDeepStrictEqual(searchEmojis({ query }).items, [expected[0]]), query);
+  t.equal(searchEmojis({ query: '2764 FE0F' }).items[0]?.emoji, '❤️', 'multi-code-point lookup');
+  const filters = {
+    group: ['smileys & emotion', 'Flags'],
+    subgroup: ['face-smiling', 'face-affection'],
+    query: 'FACE',
+    selection: 'strict',
+  };
+  const matches = expected.filter(
+    (row) =>
+      filters.subgroup.includes(row.subgroup) &&
+      row.name.includes('face') &&
+      row.status === 'fully-qualified',
+  );
+  const first = searchEmojis({ ...filters, pageSize: 3 });
+  t.equal(first.total, matches.length, 'combined filters before pagination');
+  t.equal(first.totalPages, Math.ceil(matches.length / 3), 'page count');
+  const pages = Array.from(
+    { length: first.totalPages },
+    (_, i) => searchEmojis({ ...filters, page: i + 1, pageSize: 3 }).items,
+  );
+  t.ok(isDeepStrictEqual(pages.flat(), matches), 'pages preserve order without gaps or duplicates');
+  t.equal(
+    searchEmojis({ group: 'Flags', subgroup: 'face-smiling' }).totalPages,
+    0,
+    'incompatible categories',
+  );
+  t.equal(searchEmojis({ page: 999, pageSize: 20 }).items.length, 0, 'out-of-range page');
+  t.equal(searchEmojis({ selection: 'component' }).total, 9, 'standalone components');
+  t.equal(searchEmojis({ selection: 'text' }).total, 5216, 'text preset');
+  for (const options of [
+    { page: 0 },
+    { page: 2 },
+    { pageSize: 0 },
+    { pageSize: 1.5 },
+    { selection: 'invalid' },
+  ])
+    t.throws(() => searchEmojis(options), 'reject ' + JSON.stringify(options));
 }
 
 // Look up literal substrings, longest first. In strict mode a rejected sequence
@@ -215,6 +295,7 @@ export default async function testEmoji() {
   section('Official Unicode Emoji 17.0 fixture');
   const entries = readCorpus(t);
   checkLists(t, entries);
+  checkCatalog(t, entries);
   section('Search, validation, repetitions and UTF-16 offsets');
   const england = '🏴\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}';
   const emojis = ['👩🏽‍💻', '🇧🇷', '1️⃣', england, '🫪', '❤️', '❤️'];
