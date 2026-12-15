@@ -81,7 +81,7 @@ const PHASE_ORDER_KEY = Object.freeze({
 /**
  * Enriched event object for the sync event.
  * @typedef {Object} SyncEventObj
- * @property {SyncEvent} event - The native sync event.
+ * @property {ExtendableEvent & {readonly tag: string, readonly lastChance: boolean}} event - The native sync event.
  * @property {string} tag - The tag associated with the sync event.
  */
 
