@@ -16,6 +16,7 @@ import testRateLimit from './libs/TinyRateLimiter.mjs';
 import executeObjType from './libs/objType.mjs';
 import testI18 from './libs/TinyI18.mjs';
 import testTinySiteMap from './libs/TinySiteMap.mjs';
+import testTinyTimeRemaining from './libs/TinyTimeRemaining.mjs';
 import testTinyPasswordValidator from './libs/TinyPasswordValidator.mjs';
 import executeCrypto from './libs/crypto.mjs';
 import testArray from './libs/TinyArray.mjs';
@@ -88,6 +89,7 @@ const suites = {
   sitemap: testTinySiteMap,
   crypto: executeCrypto,
   i18: testI18,
+  timeRemaining: testTinyTimeRemaining,
   pwValidator: testTinyPasswordValidator,
   array: testArray,
   color: testColor,

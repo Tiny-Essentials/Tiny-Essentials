@@ -110,10 +110,10 @@ Not everything lives in `libs/`. Check the folder before assuming:
 
 ```
 [ ] 1. Source file(s) under src/v1/...
-[ ] 2. Build shim (only when webpack needs a browser global)
+[ ] 2. Build shim for default-exported browser classes
 [ ] 3. src/v1/index.mjs (import + export) — skip for sub-path-only modules
 [ ] 4. package.json -> exports["..."]
-[ ] 5. webpack.config.mjs -> addModule(...) — only for browser globals
+[ ] 5. webpack.config.mjs -> addModule(...) for every browser-compatible public class
 [ ] 6. test/libs/<Name>.mjs (Node test-suite)
 [ ] 7. test/index.mjs (register the test)
 [ ] 8. package.json -> scripts["test:mjs:<name>"]
@@ -179,9 +179,9 @@ npm run check-since:fix   # applies the tags resolved from the git history
 
 Full procedure: [`jsdoc/@since (Release Provenance)`](<../../jsdoc/@since%20(Release%20Provenance)/SKILL.md>).
 
-### 4.2. The build shim (optional)
+### 4.2. The build shim for browser classes
 
-The shim is **only** needed when the module must be exposed as a browser global by webpack. It is a 3-line re-export:
+For a default-exported browser class, create a shim that exposes the named export Webpack selects. If the entry already exports the matching name, use it directly.
 
 ```javascript
 // src/v1/build/<Name>.mjs
@@ -260,15 +260,15 @@ two files disagree.
 
 `npm test` ends with `check-exports`, which fails when a path here does not exist after the build.
 
-### 4.5. Webpack bundle (optional)
+### 4.5. Webpack registration
 
-`webpack.config.mjs` — add one line next to the other `addModule` calls, **only if the module should be a browser global**:
+Register every new browser-compatible public class in `webpack.config.mjs`, even when the root barrel already exports it. Skip Node-only, worker-only and type-only entries. Add the class alongside its peers:
 
 ```javascript
 addModule(1, './src/v1/build/<Name>.mjs', '<Name>', true);
 ```
 
-The last argument (`true`) marks the module as a class (`libraryExport`). This produces `dist/v1/<Name>.min.js` for `<script>` users.
+The last argument (`true`) marks the module as a class (`libraryExport`). After building, load `dist/v1/<Name>.min.js` alone and verify that `window.<Name>` exposes the constructor.
 
 Some entries point straight at the source (no shim):
 
@@ -458,10 +458,10 @@ SUCCESS: All exports are correctly mapped.
 - [ ] Source file(s) created in the right folder (section 2).
 - [ ] Class file with full JSDoc (no `@readonly` on getters).
 - [ ] `npm run check-since` is clean — the `@since` tag is never written by hand.
-- [ ] Build shim created — **only if** the module needs a browser global.
+- [ ] Default-exported browser classes have a named build shim.
 - [ ] `src/v1/index.mjs` imports and exports the class (unless sub-path only).
 - [ ] `package.json` has the `exports` subpath (pointing at the platform file when it has variants).
-- [ ] `webpack.config.mjs` has the `addModule` line (if applicable).
+- [ ] Every browser-compatible public class has an `addModule` entry in `webpack.config.mjs` and a verified standalone global.
 - [ ] `test/libs/<Name>.mjs` covers the happy path and the edge cases.
 - [ ] `test/index.mjs` registers the test and `package.json` has the `test:mjs:<name>` script.
 - [ ] Browser environment under `test/html/<category>/<Name>/` with the `events` import map when needed.

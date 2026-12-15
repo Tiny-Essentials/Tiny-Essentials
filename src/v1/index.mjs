@@ -1,3 +1,4 @@
+export { default as TinyTimeRemaining } from './libs/tools/TinyTimeRemaining.mjs';
 import TinyLevelUp from './libs/game/TinyLevelUp.mjs';
 import {
   diffArrayList,

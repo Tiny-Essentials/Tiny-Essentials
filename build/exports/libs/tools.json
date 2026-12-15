@@ -34,6 +34,11 @@
     "require": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.cjs",
     "import": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.mjs"
   },
+  "./libs/tools/TinyTimeRemaining": {
+    "types": "./dist/v1/libs/tools/TinyTimeRemaining.d.mts",
+    "require": "./dist/v1/libs/tools/TinyTimeRemaining.cjs",
+    "import": "./dist/v1/libs/tools/TinyTimeRemaining.mjs"
+  },
   "./libs/tools/TinyPasswordValidator": {
     "types": "./dist/v1/libs/tools/TinyPasswordValidator.d.mts",
     "require": "./dist/v1/libs/tools/TinyPasswordValidator.cjs",

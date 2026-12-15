@@ -138,6 +138,7 @@ Each library can be imported separately:
     - `libs/tools/TinyClassManager/TinyPluginInliner`
     - `libs/tools/TinyPkgExportValidator`
     - `libs/tools/TinyHtmlTagRegexBuilder`
+    - `libs/tools/TinyTimeRemaining`
     - `libs/tools/TinyPasswordValidator`
     - `libs/tools/TinyUriParser`
     - `libs/tools/TinyUriParser/MatrixProtocol`

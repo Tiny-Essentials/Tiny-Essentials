@@ -133,6 +133,7 @@ addModule(1, './src/v1/build/TinyWebWorker.mjs', 'TinyWebWorker', true);
 addModule(1, './src/v1/build/TinyCloner.mjs', 'TinyCloner', true);
 addModule(1, './src/v1/build/TinyHttpResponseRegistry.mjs', 'TinyHttpResponseRegistry', true);
 addModule(1, './src/v1/build/TinyPasswordValidator.mjs', 'TinyPasswordValidator', true);
+addModule(1, './src/v1/build/TinyTimeRemaining.mjs', 'TinyTimeRemaining', true);
 addModule(1, './src/v1/build/TinyHtmlTagRegexBuilder.mjs', 'TinyHtmlTagRegexBuilder', true);
 addModule(1, './src/v1/build/TinyUriParser.mjs', 'TinyUriParser', true);
 addModule(1, './src/v1/build/TinyBrowserMonitor.mjs', 'TinyBrowserMonitor', true);

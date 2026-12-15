@@ -33,6 +33,7 @@
     "test:mjs:ratelimit": "npm run test:resolver test/index.mjs rateLimit",
     "test:mjs:levelup": "npm run test:resolver test/index.mjs levelUp",
     "test:mjs:sitemap": "npm run test:resolver test/index.mjs sitemap",
+    "test:mjs:timeremaining": "npm run test:resolver test/index.mjs timeRemaining",
     "test:mjs:pwvalidator": "npm run test:resolver test/index.mjs pwValidator",
     "test:mjs:filemanager": "npm run test:resolver test/index.mjs fileManager",
     "test:mediavalidator": "node test/libs/MediaValidator.mjs",
@@ -1830,6 +1831,16 @@
       "types": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.d.mts",
       "require": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.cjs",
       "import": "./dist/v1/libs/tools/TinyHtmlTagRegexBuilder.mjs"
+    },
+    "./libs/tools/TinyTimeRemaining.js": {
+      "types": "./dist/v1/libs/tools/TinyTimeRemaining.d.mts",
+      "require": "./dist/v1/libs/tools/TinyTimeRemaining.cjs",
+      "import": "./dist/v1/libs/tools/TinyTimeRemaining.mjs"
+    },
+    "./libs/tools/TinyTimeRemaining": {
+      "types": "./dist/v1/libs/tools/TinyTimeRemaining.d.mts",
+      "require": "./dist/v1/libs/tools/TinyTimeRemaining.cjs",
+      "import": "./dist/v1/libs/tools/TinyTimeRemaining.mjs"
     },
     "./libs/tools/TinyPasswordValidator.js": {
       "types": "./dist/v1/libs/tools/TinyPasswordValidator.d.mts",

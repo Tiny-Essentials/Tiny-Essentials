@@ -280,8 +280,9 @@ Short version:
    `npm run sync-exports` to regenerate `package.json#exports` — `types`, `require` and
    `import`, plus the alias that `NodeNext` resolution needs (`.js` for `require` +
    `import`, `.mjs` for `import` only, `.cjs` for `require` only).
-4. Add a browser global to `webpack.config.mjs` **only** if the module must be reachable
-   from a `<script>` tag.
+4. Register every new browser-compatible public class with `addModule` in `webpack.config.mjs`.
+   Use a named export shim in `src/v1/build/` for default exports. After building, load
+   `dist/v1/<Name>.min.js` alone and verify the constructor on `window.<Name>`.
 5. Write `test/libs/<Name>.mjs`, register it in `test/index.mjs` and add a
    `test:mjs:<name>` script to `package.json`. Add [consumer type tests](./test/AGENTS.md#consumer-type-tests)
    for the public API alongside the runtime tests.
