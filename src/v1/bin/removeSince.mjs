@@ -465,6 +465,11 @@ function main(context) {
   const dryRun = args.flags.has('--dry-run');
   const asJson = args.flags.has('--json');
   const quiet = args.flags.has('--quiet');
+  if (!quiet && !asJson) {
+    process.once('exit', () => {
+      console.log(`Total time: ${process.uptime().toFixed(3)} s`);
+    });
+  }
   // `--no-color` wins; otherwise `createStyle` also honours `NO_COLOR` and the
   // fact that stdout is not a TTY, so a piped report stays plain text.
   const progress = createProgress(
@@ -493,7 +498,13 @@ function main(context) {
     progress,
   );
   if (asJson) {
-    progress.finish({ total, touched, changes, dryRun });
+    progress.finish({
+      total,
+      touched,
+      changes,
+      dryRun,
+      durationMs: Math.round(process.uptime() * 1000),
+    });
     return 0;
   }
   for (const result of changes) {

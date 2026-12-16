@@ -1614,6 +1614,11 @@ function main(context) {
   const fix = args.flags.has('--fix');
   const dryRun = args.flags.has('--dry-run');
   const quiet = args.flags.has('--quiet');
+  if (!quiet && !asJson) {
+    process.once('exit', () => {
+      console.log(`Total time: ${process.uptime().toFixed(3)} s`);
+    });
+  }
   const members = args.flags.has('--members') || args.flags.has('--class-members');
 
   // The same query language as `tiny-jsdoc`, applied to the symbols that are
@@ -1688,7 +1693,7 @@ function main(context) {
   );
   if (asJson) {
     const { progress: history, ...fields } = report;
-    progress.finish(fields);
+    progress.finish({ ...fields, durationMs: Math.round(process.uptime() * 1000) });
     return report.ok ? 0 : 1;
   }
   if (!missing.length) {

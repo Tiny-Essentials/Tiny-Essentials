@@ -226,11 +226,9 @@ export const testSinceHistory = async (t) => {
     );
 
     const fix = await run(CHECK_SINCE, [...args, '--json']);
-    t.deepEqual(
-      JSON.parse(fix.stdout),
-      { ...plan, dryRun: false },
-      'Applied changes match the preview',
-    );
+    const { durationMs, ...applied } = JSON.parse(fix.stdout);
+    const { durationMs: previewMs, ...previewReport } = plan;
+    t.deepEqual(applied, { ...previewReport, dryRun: false }, 'Applied changes match the preview');
     t.equal(fix.code, 0, 'Filtered fix succeeds');
     t.match(
       readFileSync(file, 'utf8'),
@@ -490,6 +488,21 @@ const testBinFilters = async () => {
       ].join('\n'),
     );
     dirs.push(since);
+
+    for (const bin of [CHECK_SINCE, REMOVE_SINCE]) {
+      const args = [since, '--dry-run'];
+      const result = await run(bin, args);
+      t.match(
+        result.stdout.trimEnd(),
+        /Total time: \d+\.\d{3} s$/,
+        `${bin} ends with elapsed time`,
+      );
+      const json = await run(bin, [...args, '--json']);
+      const { durationMs } = JSON.parse(json.stdout);
+      t.ok(Number.isInteger(durationMs) && durationMs >= 0, `${bin} reports milliseconds`);
+      const quiet = await run(bin, [...args, '--quiet']);
+      t.equal(quiet.stdout, '', `${bin} hides elapsed time in quiet mode`);
+    }
 
     t.deepEqual(
       await checkSinceNames(since, ['--no-jsdoc']),
