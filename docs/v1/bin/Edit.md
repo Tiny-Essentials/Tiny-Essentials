@@ -15,7 +15,7 @@ For JSON, use
 
 ## JavaScript API
 
-Use [TinyChat](../coder/TinyChat.md) from this entry point for persistent coding conversations with approved tool calls.
+Use [TinyCoder](../coder/TinyCoder.md) from this entry point for persistent coding conversations with approved tool calls.
 
 ```js
 import { edit } from 'tiny-essentials/bin/edit';
@@ -245,7 +245,7 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 ## Optional database storage
 
-Use `--env <file>` on each command to share [TinyChat storage](../coder/TinyChat.md#share-tool-data-with-the-binaries). The selected file sets `TINY_CHAT_STORAGE=sqlite` or `TINY_CHAT_STORAGE=pg`. Without the option, or in `files` mode, the usual folder rules apply.
+Use `--env <file>` on each command to share [TinyCoder storage](../coder/TinyCoder.md#share-tool-data-with-the-binaries). The selected file sets `TINY_CHAT_STORAGE=sqlite` or `TINY_CHAT_STORAGE=pg`. Without the option, or in `files` mode, the usual folder rules apply.
 
 ```sh
 tiny-edit comments add "Check imports" --env .env.chat --json
@@ -866,7 +866,7 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 | `--title <text>`          | Required title for `tasks create`.                                             |
 | `--description <text>`    | Optional description for `tasks create`.                                       |
 | `--author <name>`         | Author for new comments, lists and attachments.                                |
-| `--env <file>`            | Select TinyChat storage settings.                                              |
+| `--env <file>`            | Select TinyCoder storage settings.                                             |
 | `--history <dir>`         | Select the edit history directory or SQL scope.                                |
 | `--history-note <t>`      | Note stored with the history entry.                                            |
 | `--limit <n>`             | `history` only: how many entries to print.                                     |

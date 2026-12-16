@@ -1,23 +1,23 @@
-# TinyChat maintenance guide
+# TinyCoder maintenance guide
 
 ## Purpose and scope
 
 Reserve `src/v1/coder/` for the JavaScript classes and internal modules that implement
-TinyChat. This API extends `tiny-edit` so developers can build coding agent platforms
+TinyCoder. This API extends `tiny-edit` so developers can build coding agent platforms
 inspired by Roo Code. Keep the API reusable across applications and model providers.
 The host supplies the model adapter and user interface. Keep UI code, executable entry
 points, generated data and credentials outside this directory.
 
 The bin TypeScript project compiles this Node.js ESM API alongside `tiny-edit` and
 `verifyHash`. Preserve both public imports, the default class from
-`tiny-essentials/coder/TinyChat` and the named `TinyChat` export from
+`tiny-essentials/coder/TinyCoder` and the named `TinyCoder` export from
 `tiny-essentials/bin/edit`.
 
 ## Directory layout
 
 | Path                  | Responsibility                                                               |
 | --------------------- | ---------------------------------------------------------------------------- |
-| `TinyChat.mjs`        | Public class, conversation lifecycle, model loop and public type aliases.    |
+| `TinyCoder.mjs`       | Public class, conversation lifecycle, model loop and public type aliases.    |
 | `types.mjs`           | JSDoc contracts for messages, transcripts, callbacks and options.            |
 | `tools/calls.mjs`     | Tool request types discriminated by the `name` field.                        |
 | `tools/execute.mjs`   | Workspace path checks and dispatch to tiny-edit and verifyHash.              |
@@ -25,13 +25,13 @@ The bin TypeScript project compiles this Node.js ESM API alongside `tiny-edit` a
 | `storage/records.mjs` | SQL workspace collections, attachments, reports and CLI connection lifetime. |
 
 Keep type-only modules free of runtime dependencies. Expose consumer types through
-`TinyChat.mjs` and check their emitted declarations when changing JSDoc. The binaries
+`TinyCoder.mjs` and check their emitted declarations when changing JSDoc. The binaries
 import the shared workspace adapter directly so they can run without opening a chat.
 
 ## Initialization and storage
 
 - Require an explicit path to an existing, readable environment file at construction
-  with `new TinyChat(envFile, options)`. Reject missing or invalid paths. Never discover
+  with `new TinyCoder(envFile, options)`. Reject missing or invalid paths. Never discover
   an environment file automatically or substitute `process.env` for the selected file.
 - Resolve the workspace root from `options.root` relative to the environment file's
   directory. Default to that directory. Follow the configurable folder convention of
@@ -81,6 +81,6 @@ sandbox checks, attachment links, command output and exit codes.
 
 ## Cryptography
 
-Use the Web Crypto API throughout TinyChat. Generate conversation, branch and message
+Use the Web Crypto API throughout TinyCoder. Generate conversation, branch and message
 IDs with `globalThis.crypto.randomUUID()`. Do not import or require `node:crypto` in
 this directory.

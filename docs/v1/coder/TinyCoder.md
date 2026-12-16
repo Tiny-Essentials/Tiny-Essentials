@@ -1,8 +1,8 @@
-# TinyChat
+# TinyCoder
 
 > 🏷️ **Since v1.30.16**
 
-Build a Node.js coding assistant with your own model adapter. TinyChat persists each completed step, asks your host before executing model requests and keeps the full transcript available for branching.
+Build a Node.js coding assistant with your own model adapter. TinyCoder persists each completed step, asks your host before executing model requests and keeps the full transcript available for branching.
 
 ## Getting started
 
@@ -14,10 +14,10 @@ TINY_CHAT_STORAGE=files
 ```
 
 ```js
-import TinyChat from 'tiny-essentials/coder/TinyChat';
+import TinyCoder from 'tiny-essentials/coder/TinyCoder';
 // Also available as a named import from tiny-essentials/bin/edit.
 
-const chat = new TinyChat('/project/.env.chat');
+const chat = new TinyCoder('/project/.env.chat');
 try {
   const { id } = await chat.create('Inspect the README');
   await chat.append(id, 'system', 'Explain changes in plain English.');
@@ -41,7 +41,7 @@ The example uses a deterministic adapter. In a provider integration, translate t
 
 ## Configuration
 
-`new TinyChat(envFile, {root,dir})` reads an existing file using Node's dotenv parser. Relative environment paths start at the process working directory. The workspace root defaults to the file's directory. A relative root starts there. The chat folder resolves from the workspace using `dir`, then `TINY_CHAT_DIR`, then `.tiny-chat`. Select storage exclusively in the file. The first operation opens the store.
+`new TinyCoder(envFile, {root,dir})` reads an existing file using Node's dotenv parser. Relative environment paths start at the process working directory. The workspace root defaults to the file's directory. A relative root starts there. The chat folder resolves from the workspace using `dir`, then `TINY_CHAT_DIR`, then `.tiny-chat`. Select storage exclusively in the file. The first operation opens the store.
 
 | TINY_CHAT_STORAGE | Transcript storage                                                                                                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

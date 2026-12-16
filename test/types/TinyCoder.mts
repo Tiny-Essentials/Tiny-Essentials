@@ -1,6 +1,6 @@
-import TinyChat, { type Message, type Context } from '../../dist/v1/coder/TinyChat.mjs';
-import { TinyChat as FromEdit } from '../../dist/v1/bin/edit/index.mjs';
-const chat: TinyChat = new FromEdit('.env', { dir: 'chat' });
+import TinyCoder, { type Message, type Context } from '../../dist/v1/coder/TinyCoder.mjs';
+import { TinyCoder as FromEdit } from '../../dist/v1/bin/edit/index.mjs';
+const chat: TinyCoder = new FromEdit('.env', { dir: 'chat' });
 const reply: Promise<Message> = chat.run(
   'id',
   'prompt',
@@ -12,9 +12,9 @@ const reply: Promise<Message> = chat.run(
 );
 const context: Promise<Context> = chat.compact('id', { summarize: async (input) => input.summary });
 // @ts-expect-error Environment path is required
-new TinyChat();
+new TinyCoder();
 // @ts-expect-error Backend selection belongs to the environment file
-new TinyChat('.env', { storage: 'pg' });
+new TinyCoder('.env', { storage: 'pg' });
 // @ts-expect-error Both comparison directories are required
 chat.tool('id', { name: 'verifyHash', reference: 'a' });
 // @ts-expect-error Applications cannot impersonate tools

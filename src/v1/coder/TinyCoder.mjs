@@ -94,8 +94,8 @@ function active(chat) {
  * Each instance reads one environment file and opens storage on first use.
  * Await pending operations before closing the instance.
  * @example
- * import TinyChat from 'tiny-essentials/coder/TinyChat';
- * const chat = new TinyChat('./.env.chat');
+ * import TinyCoder from 'tiny-essentials/coder/TinyCoder';
+ * const chat = new TinyCoder('./.env.chat');
  * try {
  *   const { id } = await chat.create('Review');
  *   await chat.append(id, 'system', 'Explain changes concisely.');
@@ -106,7 +106,7 @@ function active(chat) {
  * }
  * @since — v1.30.16
  */
-class TinyChat {
+class TinyCoder {
   /** Canonical environment file path excluded from tool access. */
   #file;
   /** Canonical workspace root for tool requests. */
@@ -137,7 +137,7 @@ class TinyChat {
   constructor(envFile, options = {}) {
     this.#file = realpathSync(required(envFile));
     if (!statSync(this.#file).isFile()) throw new Error('Expected environment file');
-    if (!util.parseEnv) throw new Error('TinyChat requires Node.js with util.parseEnv');
+    if (!util.parseEnv) throw new Error('TinyCoder requires Node.js with util.parseEnv');
     this.#env = util.parseEnv(readFileSync(this.#file, 'utf8'));
     if (!['files', 'sqlite', 'pg'].includes(this.#env.TINY_CHAT_STORAGE ?? 'files'))
       throw new Error('Unknown TINY_CHAT_STORAGE');
@@ -154,7 +154,7 @@ class TinyChat {
    * @since — v1.30.16
    */
   #store() {
-    if (this.#closed) throw new Error('TinyChat is closed');
+    if (this.#closed) throw new Error('TinyCoder is closed');
     return (this.#connection ??= openStore(this.#env, this.#folder));
   }
 
@@ -460,4 +460,4 @@ class TinyChat {
   }
 }
 
-export default TinyChat;
+export default TinyCoder;

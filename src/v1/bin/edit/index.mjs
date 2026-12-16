@@ -66,4 +66,4 @@ export function edit(file, operations, { write = false, encoding, backup } = {})
   });
 }
 export default edit;
-export { default as TinyChat } from '../../coder/TinyChat.mjs';
+export { default as TinyCoder } from '../../coder/TinyCoder.mjs';

@@ -1,5 +1,5 @@
 /**
- * @fileoverview SQL workspace records shared by TinyChat, tiny-edit and tiny-verify-hash.
+ * @fileoverview SQL workspace records shared by TinyCoder, tiny-edit and tiny-verify-hash.
  * Each operation owns its metadata snapshot and queue of revision-checked writes.
  */
 import { readFileSync, realpathSync } from 'node:fs';
@@ -8,7 +8,7 @@ import * as util from 'node:util';
 import { openStore } from './store.mjs';
 
 /**
- * Run one binary invocation with the explicitly chosen TinyChat environment.
+ * Run one binary invocation with the explicitly chosen TinyCoder environment.
  * @template T
  * @param {string|undefined} envFile Environment path, omitted for ordinary filesystem commands.
  * @param {(records?:ReturnType<typeof workspaceRecords>)=>T|Promise<T>} action Command.

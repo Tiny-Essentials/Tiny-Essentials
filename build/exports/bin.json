@@ -27,9 +27,9 @@
     "types": "./dist/v1/bin/traceUsage/index.d.mts",
     "import": "./dist/v1/bin/traceUsage/index.mjs"
   },
-  "./coder/TinyChat": {
-    "types": "./dist/v1/coder/TinyChat.d.mts",
-    "import": "./dist/v1/coder/TinyChat.mjs"
+  "./coder/TinyCoder": {
+    "types": "./dist/v1/coder/TinyCoder.d.mts",
+    "import": "./dist/v1/coder/TinyCoder.mjs"
   },
   "./bin/edit": {
     "types": "./dist/v1/bin/edit/index.d.mts",

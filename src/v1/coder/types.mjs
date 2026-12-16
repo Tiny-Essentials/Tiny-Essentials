@@ -1,6 +1,6 @@
 /**
- * @fileoverview Public conversation and provider contracts exposed through TinyChat.
- * This module contains types only. Import the types from the TinyChat entry point.
+ * @fileoverview Public conversation and provider contracts exposed through TinyCoder.
+ * This module contains types only. Import the types from the TinyCoder entry point.
  */
 
 /**
@@ -21,7 +21,7 @@
  */
 
 /**
- * Detached transcript snapshot. Persist changes through TinyChat methods.
+ * Detached transcript snapshot. Persist changes through TinyCoder methods.
  * @typedef {Object} Conversation
  * @property {string} id UUID used to load or change this conversation.
  * @property {string} title Nonempty display title.

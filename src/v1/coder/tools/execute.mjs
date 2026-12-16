@@ -1,6 +1,6 @@
 /**
  * @fileoverview Dispatch trusted host calls and approved model requests to workspace tools.
- * TinyChat handles approval and persists the returned result as a tool message.
+ * TinyCoder handles approval and persists the returned result as a tool message.
  */
 import { resolve } from 'node:path';
 import { realpathSync } from 'node:fs';
@@ -42,7 +42,7 @@ export async function execute(root, secret, folder, id, call, records) {
     dir: collection(kind),
     guard,
     write: true,
-    author: 'TinyChat ' + id,
+    author: 'TinyCoder ' + id,
   });
   if (records && ['comments', 'tasks', 'attachments', 'history'].includes(call.name))
     await records.load(call.name, collection(call.name));

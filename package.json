@@ -96,7 +96,7 @@
     "test:mjs:traceusage": "npm run test:resolver test/index.mjs traceUsage",
     "browse": "node src/v1/bin/browse.mjs",
     "test:mjs:browse": "npm run test:resolver test/index.mjs browse",
-    "test:mjs:tinychat": "npm run test:resolver test/index.mjs tinyChat",
+    "test:mjs:tinycoder": "npm run test:resolver test/index.mjs tinyCoder",
     "test:mjs:verifyhash": "npm run test:resolver test/index.mjs verifyHash",
     "prettier": "npm run prettier:src && npm run prettier:build && npm run prettier:builder && npm run prettier:test && npm run prettier:rollup.config && npm run prettier:webpack.config && npm run prettier:check_exports && npm run prettier:markdown && npm run prettier:jsdoc && npm run check-since:fix",
     "prettier:src": "prettier --write ./src/*",
@@ -391,13 +391,13 @@
       "types": "./dist/v1/bin/traceUsage/index.d.mts",
       "import": "./dist/v1/bin/traceUsage/index.mjs"
     },
-    "./coder/TinyChat.mjs": {
-      "types": "./dist/v1/coder/TinyChat.d.mts",
-      "import": "./dist/v1/coder/TinyChat.mjs"
+    "./coder/TinyCoder.mjs": {
+      "types": "./dist/v1/coder/TinyCoder.d.mts",
+      "import": "./dist/v1/coder/TinyCoder.mjs"
     },
-    "./coder/TinyChat": {
-      "types": "./dist/v1/coder/TinyChat.d.mts",
-      "import": "./dist/v1/coder/TinyChat.mjs"
+    "./coder/TinyCoder": {
+      "types": "./dist/v1/coder/TinyCoder.d.mts",
+      "import": "./dist/v1/coder/TinyCoder.mjs"
     },
     "./bin/edit.mjs": {
       "types": "./dist/v1/bin/edit/index.d.mts",

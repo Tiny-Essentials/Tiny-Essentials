@@ -27,7 +27,7 @@ import { createRequire } from 'node:module';
  */
 
 /**
- * Persistence contract for a single TinyChat instance.
+ * Persistence contract for a single TinyCoder instance.
  * @typedef {Object} Store
  * @property {Query} [query] SQL adapter for workspace records. Absent in file mode.
  * @property {(id:string)=>Promise<Conversation>} get Read one saved snapshot by UUID.

@@ -118,7 +118,7 @@ const COLORS = {
  * @typedef {Object} Options
  * @property {string} reference - Reference directory informed by the user.
  * @property {string} dist - Directory that will be verified.
- * @property {string} [envFile] Explicit TinyChat environment file.
+ * @property {string} [envFile] Explicit TinyCoder environment file.
  * @property {string} algorithm - Hash algorithm name.
  * @property {string[]} ignore - Glob patterns that must be skipped.
  * @property {boolean} includeMinJs - Compare `*.min.js` files too.
@@ -472,7 +472,7 @@ Text changes use a line diff. Binary files, files over 5 MiB and differences
 hidden by text normalization use a hexadecimal preview.
 
 Options:
-  --env <file>          Save reports using TinyChat database settings
+  --env <file>          Save reports using TinyCoder database settings
   --algorithm <name>    Hash algorithm. Default: sha256
   --ignore <glob>       Skip paths matching the glob (repeatable)
   --include-min-js      Also compare *.min.js files (ignored by default)

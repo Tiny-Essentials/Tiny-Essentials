@@ -1902,7 +1902,7 @@ Common options:
   --title <title>       Required for tasks create.
   --description <text>  Optional description for tasks create.
   --author <name>       Author for new comments, lists and attachments.
-  --env <file>          Use TinyChat storage for collections and edit history.
+  --env <file>          Use TinyCoder storage for collections and edit history.
   --history <dir>       Append every edit to this folder as JSON (audit log).
   --history-note <t>    Note stored with the history entry.
   --file <path>         history: only entries whose path contains this.

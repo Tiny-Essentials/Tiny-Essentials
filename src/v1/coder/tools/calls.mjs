@@ -1,5 +1,5 @@
 /**
- * @fileoverview Workspace requests accepted by TinyChat.tool and returned by model adapters.
+ * @fileoverview Workspace requests accepted by TinyCoder.tool and returned by model adapters.
  * Paths resolve relative to the configured workspace root.
  */
 

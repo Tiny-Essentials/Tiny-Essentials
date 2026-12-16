@@ -7,30 +7,30 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as util from 'node:util';
 import { isBuiltin } from 'node:module';
-import TinyChat from '../../dist/v1/coder/TinyChat.mjs';
-import { TinyChat as EditChat } from '../../dist/v1/bin/edit/index.mjs';
+import TinyCoder from '../../dist/v1/coder/TinyCoder.mjs';
+import { TinyCoder as EditChat } from '../../dist/v1/bin/edit/index.mjs';
 import { TestRunner } from './_helpers.mjs';
 
-export default async function testTinyChat() {
-  const t = new TestRunner('TinyChat');
-  const root = await mkdtemp(join(tmpdir(), 'tinychat-'));
+export default async function testTinyCoder() {
+  const t = new TestRunner('TinyCoder');
+  const root = await mkdtemp(join(tmpdir(), 'tinycoder-'));
   const env = join(root, '.env');
   try {
-    t.equal(TinyChat, EditChat, 'tiny-edit exposes the same constructor');
-    assert.throws(() => new TinyChat());
-    assert.throws(() => new TinyChat(env));
+    t.equal(TinyCoder, EditChat, 'tiny-edit exposes the same constructor');
+    assert.throws(() => new TinyCoder());
+    assert.throws(() => new TinyCoder(env));
     if (!util.parseEnv) return t.summary();
     await writeFile(env, 'TINY_CHAT_STORAGE=unknown');
-    assert.throws(() => new TinyChat(env), /STORAGE/);
+    assert.throws(() => new TinyCoder(env), /STORAGE/);
     await writeFile(env, 'TINY_CHAT_STORAGE=pg');
-    await assert.rejects(new TinyChat(env).list(), /PostgreSQL URL/);
+    await assert.rejects(new TinyCoder(env).list(), /PostgreSQL URL/);
     for (const name of ['a', 'b']) {
       await mkdir(join(root, name));
       await writeFile(join(root, name, 'example'), 'hello');
     }
     for (const mode of isBuiltin('node:sqlite') ? ['files', 'sqlite'] : ['files']) {
       await writeFile(env, 'TINY_CHAT_STORAGE=' + mode + '\nTINY_CHAT_DIR=' + mode);
-      const chat = new TinyChat(env);
+      const chat = new TinyCoder(env);
       const { id } = await chat.create();
       const system = await chat.append(id, 'system', 'Stay concise');
       await chat.append(id, 'user', 'Hello');
@@ -56,7 +56,7 @@ export default async function testTinyChat() {
       await assert.rejects(
         chat.run(id, 'Cancel', async () => 'oops', { signal: AbortSignal.abort() }),
       );
-      const other = new TinyChat(env);
+      const other = new TinyCoder(env);
       await assert.rejects(
         chat.run(id, 'Race', async () => {
           await assert.rejects(chat.rename(id, 'busy'), /busy/);
@@ -113,7 +113,7 @@ export default async function testTinyChat() {
       const snapshot = await chat.get(id);
       await chat.close();
       await assert.rejects(chat.list(), /closed/);
-      const next = new TinyChat(env);
+      const next = new TinyCoder(env);
       assert.deepEqual(await next.get(id), snapshot);
       t.equal((await next.list())[0].title, 'winner', mode + ' persists conversations');
       await next.remove(id);
@@ -135,20 +135,20 @@ export default async function testTinyChat() {
         };
         const edit = (...args) => invoke('edit', args);
         const note = edit('comments', 'list')[0];
-        t.equal(note.text, 'note', 'CLI reads TinyChat notes');
+        t.equal(note.text, 'note', 'CLI reads TinyCoder notes');
         edit('comments', 'edit', note.id, 'updated');
         edit('comments', 'add', 'preview', '--dry-run');
         const task = edit('tasks', 'list')[0];
         const item = edit('tasks', 'add', task.id, 'step').record.items[0];
         edit('tasks', 'done', task.id, item.id);
-        const agent = new TinyChat(env);
+        const agent = new TinyCoder(env);
         const session = await agent.create();
         const load = async (name) => JSON.parse((await agent.tool(session.id, { name })).content);
         assert.deepEqual(
           (await load('comments')).map((row) => row.text),
           ['updated'],
         );
-        t.equal((await load('tasks'))[0].items[0].done, true, 'TinyChat reads CLI changes');
+        t.equal((await load('tasks'))[0].items[0].done, true, 'TinyCoder reads CLI changes');
         const bytes = Buffer.from([0, 255, 1, 128, 0]);
         await writeFile(join(root, 'binary'), bytes);
         const file = edit('attachments', 'add', 'binary', '--comment', note.id).record;
@@ -169,7 +169,7 @@ export default async function testTinyChat() {
             .prepare('SELECT body FROM tiny_chat_records WHERE scope LIKE ?')
             .all('["verifyHash",%')
             .map((row) => JSON.parse(row.body));
-          t.equal(reports.length, 2, 'Persist CLI and TinyChat hash reports');
+          t.equal(reports.length, 2, 'Persist CLI and TinyCoder hash reports');
           assert.deepEqual(reports.find((row) => !row.conversationId).summary, report.summary);
         } finally {
           db.close();
