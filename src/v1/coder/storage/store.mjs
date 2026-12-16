@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Transcript persistence for JSON files, SQLite and PostgreSQL.
+ * Every write checks the caller's revision before replacing saved data.
+ */
 import {
   mkdirSync,
   readFileSync,
@@ -12,7 +16,29 @@ import {
 import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 
-/** Open a private transcript store, resolving database configuration only from the selected file.
+/** @typedef {import('../types.mjs').Conversation} Conversation */
+
+/**
+ * Execute parameterized SQL on the selected driver.
+ * @callback Query
+ * @param {string} sql Shared SQL using numbered placeholders.
+ * @param {unknown[]} [args] Values in placeholder order.
+ * @returns {Promise<any>} Rows for SELECT, affected row count for mutations.
+ */
+
+/**
+ * Persistence contract for a single TinyChat instance.
+ * @typedef {Object} Store
+ * @property {Query} [query] SQL adapter for workspace records. Absent in file mode.
+ * @property {(id:string)=>Promise<Conversation>} get Read one saved snapshot by UUID.
+ * @property {()=>Promise<Conversation[]>} list Read all snapshots in storage order.
+ * @property {(chat:Conversation)=>Promise<void>} save Insert revision zero or replace a matching revision. The caller increments its copy after success.
+ * @property {(chat:Conversation)=>Promise<void>} remove Delete only if the expected revision still matches.
+ * @property {()=>Promise<void>} close Release resources owned by this store.
+ */
+
+/**
+ * Open a private transcript store, resolving database configuration only from the selected file.
  * @param {NodeJS.Dict<string>} env Parsed settings.
  * @param {string} folder Local chat folder.
  * @returns {Promise<Store>} Connected store.
@@ -51,18 +77,29 @@ export async function openStore(env, folder) {
   );
 }
 
-/** @typedef {import('./TinyChat.mjs').Conversation} Conversation */
-/** @typedef {{query?:(sql:string,args?:any[])=>Promise<any>,get:(id:string)=>Promise<Conversation>, list:()=>Promise<Conversation[]>, save:(chat:Conversation)=>Promise<void>, remove:(chat:Conversation)=>Promise<void>,close:()=>Promise<void>}} Store */
-
+/**
+ * Reject a stale transcript write or deletion.
+ * @returns {never} Always throws a revision conflict.
+ */
 function conflict() {
   throw new Error('Conversation changed. Reload and retry.');
 }
 
-/** @returns {Store} */
+/**
+ * Keep one JSON document per conversation and guard replacements with a per-ID lock.
+ * @param {string} folder Absolute chat data directory, created on demand.
+ * @returns {Store} Local store with atomic file replacement.
+ */
 function files(folder) {
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const path = (id) => join(folder, id + '.json');
   const read = (id) => JSON.parse(readFileSync(path(id), 'utf8'));
+  /**
+   * Check the revision while holding the lock and clean up even if the write fails.
+   * @param {Conversation} chat Snapshot with the expected revision.
+   * @param {boolean} remove Delete instead of replacing the document.
+   * @returns {void}
+   */
   function change(chat, remove) {
     const target = path(chat.id);
     const lock = target + '.lock';
@@ -102,7 +139,12 @@ function files(folder) {
   };
 }
 
-/** @returns {Promise<Store>} */
+/**
+ * Initialize the shared schema. Close the driver if initialization fails.
+ * @param {Query} query Adapter for the selected SQL dialect.
+ * @param {Store['close']} close Driver cleanup callback.
+ * @returns {Promise<Store>} Transcript access and the shared workspace query function.
+ */
 async function database(query, close) {
   try {
     await query(

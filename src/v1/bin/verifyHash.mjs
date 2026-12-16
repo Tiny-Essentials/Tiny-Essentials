@@ -41,7 +41,7 @@
  *   tiny-verify-hash ../clone/dist ./dist --ignore "**\/*.map"
  *   tiny-verify-hash ../clone/dist ./dist --json > report.json
  */
-import { withWorkspace } from '../coder/records.mjs';
+import { withWorkspace } from '../coder/storage/records.mjs';
 import { observe, binEvents } from './BinEvents.mjs';
 
 /**

@@ -29,7 +29,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 
-import { withWorkspace } from '../../coder/records.mjs';
+import { withWorkspace } from '../../coder/storage/records.mjs';
 import { collectionCommand } from './collections.mjs';
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
 import { normalizeEncoding, readSource, writeFileAtomic } from './io.mjs';

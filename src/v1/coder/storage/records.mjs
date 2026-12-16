@@ -1,13 +1,18 @@
+/**
+ * @fileoverview SQL workspace records shared by TinyChat, tiny-edit and tiny-verify-hash.
+ * Each operation owns its metadata snapshot and queue of revision-checked writes.
+ */
 import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import * as util from 'node:util';
 import { openStore } from './store.mjs';
 
-/** Run one binary invocation with the explicitly chosen TinyChat environment.
+/**
+ * Run one binary invocation with the explicitly chosen TinyChat environment.
  * @template T
- * @param {string} envFile Environment path, omitted for ordinary filesystem commands.
+ * @param {string|undefined} envFile Environment path, omitted for ordinary filesystem commands.
  * @param {(records?:ReturnType<typeof workspaceRecords>)=>T|Promise<T>} action Command.
- * @returns {Promise<T>} Command result after database writes finish.
+ * @returns {Promise<T>} Command result after releasing any connection opened here.
  * @since — v1.30.16
  */
 export async function withWorkspace(envFile, action) {
@@ -25,9 +30,30 @@ export async function withWorkspace(envFile, action) {
   }
 }
 
-/** Bridge one synchronous editor operation to the async database driver.
+/**
+ * Database operations for one command. Load metadata before reading or updating a scope.
+ * @typedef {Object} WorkspaceRecords
+ * @property {(kind:string,folder:string,exportId?:string)=>Promise<void>} load Cache the selected collection and optionally one attachment payload.
+ * @property {(kind:string,folder:string)=>RecordCollection} collection Access a scope identified by kind and absolute path.
+ * @property {()=>Promise<void>} flush Apply queued statements in order. A later failure does not roll back earlier statements.
+ * @property {(report:Awaited<ReturnType<typeof import('../../bin/verifyHash.mjs').verifyHash>>,conversationId?:string)=>Promise<void>} report Save a comparison immediately, optionally linked to a conversation.
+ */
+
+/**
+ * Snapshot access for a single workspace collection. Mutations are queued until flush.
+ * @typedef {Object} RecordCollection
+ * @property {()=>any[]} list Decode loaded metadata in descending ID order.
+ * @property {(id:string)=>any} show Decode one record or throw if absent.
+ * @property {(id:string)=>Buffer} payload Decode the attachment selected for export.
+ * @property {(record:Record<string,unknown>,payload?:string)=>void} save Queue an insert or revision-checked update. New attachment bytes are encoded as base64.
+ * @property {(id:string)=>void} remove Queue deletion of the loaded revision.
+ */
+
+/**
+ * Bridge one synchronous editor operation to the async database driver.
  * Load metadata only for the selected collections. Fetch binary data only for export.
  * @param {import('./store.mjs').Store} store Current chat connection.
+ * @returns {WorkspaceRecords|undefined} Operation-local adapter, absent in filesystem mode.
  * @since — v1.30.16
  */
 export function workspaceRecords(store) {
@@ -37,6 +63,10 @@ export function workspaceRecords(store) {
   const pending = [];
   const key = (kind, folder) => JSON.stringify([kind, resolve(folder)]);
   return {
+    /**
+     * Avoid retrieving binary content for listings. Verify the metadata revision
+     * when reading a payload so a concurrent change cannot mix two versions.
+     */
     async load(kind, folder, exportId = undefined) {
       const scope = key(kind, folder);
       const rows = await query(

@@ -13,6 +13,21 @@ The bin TypeScript project compiles this Node.js ESM API alongside `tiny-edit` a
 `tiny-essentials/coder/TinyChat` and the named `TinyChat` export from
 `tiny-essentials/bin/edit`.
 
+## Directory layout
+
+| Path                  | Responsibility                                                               |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `TinyChat.mjs`        | Public class, conversation lifecycle, model loop and public type aliases.    |
+| `types.mjs`           | JSDoc contracts for messages, transcripts, callbacks and options.            |
+| `tools/calls.mjs`     | Tool request types discriminated by the `name` field.                        |
+| `tools/execute.mjs`   | Workspace path checks and dispatch to tiny-edit and verifyHash.              |
+| `storage/store.mjs`   | JSON and SQL transcript persistence, revisions and schema setup.             |
+| `storage/records.mjs` | SQL workspace collections, attachments, reports and CLI connection lifetime. |
+
+Keep type-only modules free of runtime dependencies. Expose consumer types through
+`TinyChat.mjs` and check their emitted declarations when changing JSDoc. The binaries
+import the shared workspace adapter directly so they can run without opening a chat.
+
 ## Initialization and storage
 
 - Require an explicit path to an existing, readable environment file at construction

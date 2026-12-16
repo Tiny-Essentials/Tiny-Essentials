@@ -1,33 +1,84 @@
+/**
+ * @fileoverview Node.js entry point for persistent coding conversations.
+ * The host supplies a model adapter and decides which workspace tools may run.
+ */
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import * as util from 'node:util';
 import { realpathLoose } from '../bin/edit/sandbox.mjs';
-import { openStore } from './store.mjs';
-import { workspaceRecords } from './records.mjs';
-import { execute } from './tools.mjs';
+import { openStore } from './storage/store.mjs';
+import { workspaceRecords } from './storage/records.mjs';
+import { execute } from './tools/execute.mjs';
 
-/** @typedef {import('./tools.mjs').ToolCall} ToolCall */
-/** @typedef {{id:string,role:'user'|'assistant'|'tool'|'system',content:string,createdAt:string,call?:ToolCall}} Message */
-/** @typedef {{id:string,title:string,createdAt:string,updatedAt:string,revision:number,messages:Message[],summary:string,through:number}} Conversation */
-/** @typedef {{root?:string,dir?:string}} ChatOptions */
-/** @typedef {{summary:string,messages:Message[]}} Context */
-/** @typedef {(context:Context,signal?:AbortSignal)=>Promise<string>} Summarizer */
-/** @typedef {{summarize:Summarizer,keep?:number,signal?:AbortSignal}} CompactOptions */
-/** @typedef {{signal?:AbortSignal,emit:(chunk:string)=>void}} ModelControls */
-/** @typedef {(context:Context,controls:ModelControls)=>Promise<string|ToolCall>} Model */
-/** @typedef {{approve?:(call:ToolCall)=>boolean|Promise<boolean>,signal?:AbortSignal,onChunk?:(chunk:string)=>void,maxSteps?:number,compact?:CompactOptions & {maxChars:number}}} RunOptions */
+/**
+ * One workspace operation and its arguments.
+ * @typedef {import('./tools/calls.mjs').ToolCall} ToolCall
+ */
+/**
+ * A saved speaker message or tool result.
+ * @typedef {import('./types.mjs').Message} Message
+ */
+/**
+ * Full transcript and revision metadata.
+ * @typedef {import('./types.mjs').Conversation} Conversation
+ */
+/**
+ * Workspace and local storage paths.
+ * @typedef {import('./types.mjs').ChatOptions} ChatOptions
+ */
+/**
+ * Summary and messages sent to a provider.
+ * @typedef {import('./types.mjs').Context} Context
+ */
+/**
+ * Adapter that updates the accumulated summary.
+ * @typedef {import('./types.mjs').Summarizer} Summarizer
+ */
+/**
+ * Manual compaction policy.
+ * @typedef {import('./types.mjs').CompactOptions} CompactOptions
+ */
+/**
+ * Per-step streaming and cancellation hooks.
+ * @typedef {import('./types.mjs').ModelControls} ModelControls
+ */
+/**
+ * Provider adapter for one agent step.
+ * @typedef {import('./types.mjs').Model} Model
+ */
+/**
+ * Approval, compaction and execution limits.
+ * @typedef {import('./types.mjs').RunOptions} RunOptions
+ */
 
+/**
+ * Validate text while preserving whitespace in the stored value.
+ * @param {string} value Candidate path, title, ID or message.
+ * @returns {string} Original nonblank text.
+ * @throws {TypeError} If the value is blank or is not a string.
+ */
 function required(value) {
   if (Object.prototype.toString.call(value) !== '[object String]' || !value.trim())
     throw new TypeError('Expected nonempty text');
   return value;
 }
+
+/**
+ * Validate a message count, model step limit or character threshold.
+ * @param {number} value Requested limit.
+ * @returns {number} Positive safe integer.
+ * @throws {RangeError} If the value cannot be used as a positive integer limit.
+ */
 function positive(value) {
   if (!Number.isSafeInteger(value) || value < 1) throw new RangeError('Expected positive integer');
   return value;
 }
-/** @param {Conversation} chat
- * @returns {Context} */
+
+/**
+ * Build a detached model input while keeping system instructions in their original order.
+ * @param {Conversation} chat Full transcript and summary boundary.
+ * @returns {Context} Summary, system messages and uncompressed messages.
+ */
 function active(chat) {
   return structuredClone({
     summary: chat.summary,
@@ -39,21 +90,49 @@ function active(chat) {
 
 /**
  * Persistent, provider-independent coding conversations for Node.js.
+ *
+ * Each instance reads one environment file and opens storage on first use.
+ * Await pending operations before closing the instance.
+ * @example
+ * import TinyChat from 'tiny-essentials/coder/TinyChat';
+ * const chat = new TinyChat('./.env.chat');
+ * try {
+ *   const { id } = await chat.create('Review');
+ *   await chat.append(id, 'system', 'Explain changes concisely.');
+ *   const reply = await chat.run(id, 'Hello', async () => 'Ready.');
+ *   console.log(reply.content);
+ * } finally {
+ *   await chat.close();
+ * }
  * @since — v1.30.16
  */
 class TinyChat {
+  /** Canonical environment file path excluded from tool access. */
   #file;
+  /** Canonical workspace root for tool requests. */
   #root;
+  /** Resolved private chat directory. */
   #folder;
+  /** Settings parsed from the explicitly selected file. */
   #env;
-  /** @type {Promise<import('./store.mjs').Store>} */
+  /**
+   * Shared lazy connection.
+   * @type {Promise<import('./storage/store.mjs').Store>}
+   */
   #connection;
+  /** Whether this instance rejects further operations. */
   #closed = false;
+  /**
+   * Conversation IDs with a mutation in progress.
+   * @type {Set<string>}
+   */
   #busy = new Set();
 
-  /** Select an existing environment file and optional workspace paths.
+  /**
+   * Select an existing environment file and optional workspace paths.
    * @param {string} envFile Required environment path.
    * @param {ChatOptions} [options] Paths relative to the environment file and workspace respectively.
+   * @throws {Error} If the file or workspace cannot be resolved, dotenv parsing is unavailable, or the storage mode is unknown.
    */
   constructor(envFile, options = {}) {
     this.#file = realpathSync(required(envFile));
@@ -67,16 +146,23 @@ class TinyChat {
       resolve(this.#root, options.dir ?? this.#env.TINY_CHAT_DIR ?? '.tiny-chat'),
     );
   }
+
   /**
    * Open the configured backend once.
+   * @returns {Promise<import('./storage/store.mjs').Store>} Shared connection for this instance.
+   * @throws {Error} If close has already been called.
    * @since — v1.30.16
    */
   #store() {
     if (this.#closed) throw new Error('TinyChat is closed');
     return (this.#connection ??= openStore(this.#env, this.#folder));
   }
+
   /**
    * Commit the next transcript revision.
+   * @param {Conversation} chat Mutable working copy with the expected revision.
+   * @returns {Promise<Conversation>} The same copy with updated time and revision.
+   * @throws {Error} If another writer has changed the saved revision.
    * @since — v1.30.16
    */
   async #save(chat) {
@@ -85,8 +171,13 @@ class TinyChat {
     chat.revision++;
     return chat;
   }
+
   /**
-   * Serialize mutations per conversation within this instance.
+   * Reject overlapping mutations of the same conversation on this instance.
+   * @template T
+   * @param {string} id Conversation UUID.
+   * @param {(chat:Conversation)=>Promise<T>} action Operation on the latest saved snapshot.
+   * @returns {Promise<T>} Operation result after releasing the busy flag.
    * @since — v1.30.16
    */
   async #change(id, action) {
@@ -98,8 +189,14 @@ class TinyChat {
       this.#busy.delete(id);
     }
   }
+
   /**
    * Persist one completed step.
+   * @param {Conversation} chat Working transcript.
+   * @param {Message['role']} role Source of the message.
+   * @param {string} content Nonempty text or serialized tool result.
+   * @param {ToolCall} [call] Arguments for tool messages only.
+   * @returns {Promise<Message>} Message after the transcript is saved.
    * @since — v1.30.16
    */
   async #push(chat, role, content, call = undefined) {
@@ -114,8 +211,10 @@ class TinyChat {
     await this.#save(chat);
     return message;
   }
-  /** Create a conversation.
-   * @param {string} [title] Display title.
+
+  /**
+   * Create a conversation.
+   * @param {string} [title='New conversation'] Nonempty display title.
    * @returns {Promise<Conversation>} Initial snapshot.
    * @since — v1.30.16
    */
@@ -132,8 +231,10 @@ class TinyChat {
       through: 0,
     });
   }
-  /** List conversations by most recent activity.
-   * @returns {Promise<Omit<Conversation,'messages'|'summary'>[]>} Headers.
+
+  /**
+   * List conversations by most recent activity.
+   * @returns {Promise<Omit<Conversation,'messages'|'summary'>[]>} Conversation metadata without messages or summary, newest update first.
    * @since — v1.30.16
    */
   async list() {
@@ -141,9 +242,12 @@ class TinyChat {
       .map(({ messages, summary, ...header }) => header)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
-  /** Read the full transcript including compacted messages.
+
+  /**
+   * Read the full transcript including compacted messages.
    * @param {string} id Conversation ID.
    * @returns {Promise<Conversation>} Detached snapshot.
+   * @throws {Error} If the ID is invalid, missing or inconsistent with the stored record.
    * @since — v1.30.16
    */
   async get(id) {
@@ -153,10 +257,13 @@ class TinyChat {
     if (chat.id !== id) throw new Error('Invalid transcript');
     return chat;
   }
-  /** Start a branch from the original messages, without replaying tools.
+
+  /**
+   * Start a branch from the original messages, without replaying tools.
    * @param {string} id Conversation ID.
    * @param {string} [messageId] Last included message. Defaults to the latest.
    * @returns {Promise<Conversation>} Independent transcript.
+   * @throws {Error} If the supplied message ID is absent from the source.
    * @since — v1.30.16
    */
   async fork(id, messageId) {
@@ -176,7 +283,9 @@ class TinyChat {
       messages: source.messages.slice(0, end),
     });
   }
-  /** Rename a conversation.
+
+  /**
+   * Rename a conversation.
    * @param {string} id Conversation ID.
    * @param {string} title New title.
    * @returns {Promise<Conversation>} Updated snapshot.
@@ -188,7 +297,9 @@ class TinyChat {
       return this.#save(chat);
     });
   }
-  /** Delete only the transcript.
+
+  /**
+   * Delete the transcript. Shared workspace records and edited files remain intact.
    * @param {string} id Conversation ID.
    * @returns {Promise<void>} Resolves after removal.
    * @since — v1.30.16
@@ -196,7 +307,9 @@ class TinyChat {
   async remove(id) {
     await this.#change(id, async (chat) => (await this.#store()).remove(chat));
   }
-  /** Append a trusted application message.
+
+  /**
+   * Append a trusted application message.
    * @param {string} id Conversation ID.
    * @param {'user'|'system'|'assistant'} role Speaker.
    * @param {string} content Message body.
@@ -207,7 +320,9 @@ class TinyChat {
     if (!['user', 'system', 'assistant'].includes(role)) throw new Error('Invalid role');
     return this.#change(id, (chat) => this.#push(chat, role, content));
   }
-  /** Build the current model input.
+
+  /**
+   * Build the current model input.
    * @param {string} id Conversation ID.
    * @returns {Promise<Context>} Summary and recent messages.
    * @since — v1.30.16
@@ -215,8 +330,12 @@ class TinyChat {
   async context(id) {
     return active(await this.get(id));
   }
+
   /**
    * Advance the summary boundary after successful summarization.
+   * @param {Conversation} chat Working transcript.
+   * @param {CompactOptions} options Summarizer, recent message count and signal.
+   * @returns {Promise<Context>} Existing context if nothing qualifies, otherwise the saved summary and active messages.
    * @since — v1.30.16
    */
   async #compact(chat, { summarize, keep = 4, signal = undefined }) {
@@ -235,17 +354,25 @@ class TinyChat {
     }
     return active(chat);
   }
-  /** Summarize older messages while retaining the full transcript.
+
+  /**
+   * Summarize older messages while retaining the full transcript.
    * @param {string} id Conversation ID.
    * @param {CompactOptions} options Summary callback and recent message count.
    * @returns {Promise<Context>} Updated input.
+   * @example
+   * await chat.compact(id, { keep: 6, summarize: summarizeWithProvider });
    * @since — v1.30.16
    */
   async compact(id, options) {
     return this.#change(id, (chat) => this.#compact(chat, options));
   }
+
   /**
    * Record an approved operation alongside its result.
+   * @param {Conversation} chat Working transcript.
+   * @param {ToolCall} call Host request or approved model request.
+   * @returns {Promise<Message>} Saved tool message with the JSON result.
    * @since — v1.30.16
    */
   async #tool(chat, call) {
@@ -254,22 +381,38 @@ class TinyChat {
     await records?.flush();
     return this.#push(chat, 'tool', JSON.stringify(result), call);
   }
-  /** Execute a trusted host request and save the arguments and result.
+
+  /**
+   * Execute a trusted host request and save the arguments and result.
+   * This method bypasses the approval callback. Use run for model-generated requests.
+   * Workspace changes can succeed before the transcript is saved.
    * @param {string} id Conversation ID.
    * @param {ToolCall} call Explicit operation.
    * @returns {Promise<Message>} Tool message.
+   * @example
+   * const result = await chat.tool(id, { name: 'read', file: 'README.md' });
+   * const text = JSON.parse(result.content);
    * @since — v1.30.16
    */
   async tool(id, call) {
     const copy = structuredClone(call);
     return this.#change(id, (chat) => this.#tool(chat, copy));
   }
-  /** Run a bounded agent loop. Each successful step is saved independently.
+
+  /**
+   * Run a bounded agent loop. Each successful step is saved independently.
    * @param {string} id Conversation ID.
    * @param {string} prompt User request.
    * @param {Model} model Provider adapter.
    * @param {RunOptions} [options] Approval, cancellation, streaming and compaction.
    * @returns {Promise<Message>} Final assistant reply.
+   * @throws {Error} If the conversation is busy, a tool is denied, the provider fails,
+   * the signal aborts or the model exhausts its step budget.
+   * @example
+   * await chat.run(id, 'Read the project guide', model, {
+   *   approve: call => call.name === 'read' && call.file === 'README.md',
+   *   maxSteps: 3,
+   * });
    * @since — v1.30.16
    */
   async run(id, prompt, model, options = {}) {
@@ -293,7 +436,7 @@ class TinyChat {
         });
         signal?.throwIfAborted();
         if (Object.prototype.toString.call(reply) === '[object String]')
-          return this.#push(chat, 'assistant', reply);
+          return this.#push(chat, 'assistant', /** @type {string} */ (reply));
         const call = /** @type {ToolCall} */ (structuredClone(reply));
         if ((await approve?.(structuredClone(call))) !== true) throw new Error('Tool denied');
         signal?.throwIfAborted();
@@ -302,8 +445,11 @@ class TinyChat {
       throw new Error('Agent step limit reached');
     });
   }
-  /** Release database resources after pending work finishes.
+
+  /**
+   * Release storage resources. Await active operations before calling this method.
    * @returns {Promise<void>} Resolves when closed.
+   * @throws {Error} If a conversation mutation is still in progress.
    * @since — v1.30.16
    */
   async close() {

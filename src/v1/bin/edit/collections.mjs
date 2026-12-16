@@ -473,7 +473,7 @@ export function attachments(options = {}) {
 
 /**
  * Run a collection command. Only generated names belong to the collection.
- * @param {{args:import('./args.mjs').ParsedArgs,json:boolean,quiet:boolean,records?:ReturnType<typeof import("../../coder/records.mjs").workspaceRecords>}} context - Parsed arguments and output preferences.
+ * @param {{args:import('./args.mjs').ParsedArgs,json:boolean,quiet:boolean,records?:import('../../coder/storage/records.mjs').WorkspaceRecords}} context - Parsed arguments and output preferences.
  * @param {import("./config.mjs").EditConfig} config - Project directory setting before command-line overrides.
  * @param {(path:string)=>string} guard - Resolve and authorize a collection path.
  * @returns {Promise<number>} Exit code.

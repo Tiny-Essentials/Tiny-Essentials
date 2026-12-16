@@ -1,23 +1,34 @@
+/**
+ * @fileoverview Dispatch trusted host calls and approved model requests to workspace tools.
+ * TinyChat handles approval and persists the returned result as a tool message.
+ */
 import { resolve } from 'node:path';
 import { realpathSync } from 'node:fs';
-import * as editor from '../bin/edit/index.mjs';
-import { verifyHash } from '../bin/verifyHash.mjs';
+import * as editor from '../../bin/edit/index.mjs';
+import { verifyHash } from '../../bin/verifyHash.mjs';
 
-/** @typedef {{name:'read'|'attach',file:string}|{name:'edit',file:string,operations:Parameters<typeof editor.edit>[1],write?:boolean}|{name:'history'|'comments'|'tasks'|'attachments'}|{name:'comment',text:string}|{name:'task',title:string}|{name:'verifyHash',reference:string,target:string}} ToolCall */
+/** @typedef {import('./calls.mjs').ToolCall} ToolCall */
 
-/** Execute one approved workspace operation.
+/**
+ * Execute one approved workspace operation.
  * @param {string} root Workspace.
  * @param {string} secret Environment file.
  * @param {string} folder Chat data directory.
  * @param {string} id Conversation ID.
  * @param {ToolCall} call Approved arguments.
- * @param {ReturnType<typeof import('./records.mjs').workspaceRecords>} [records] Database records for this operation.
+ * @param {import('../storage/records.mjs').WorkspaceRecords} [records] Database records for this operation.
  * @returns {Promise<unknown>} Native tiny-edit or verifyHash result.
+ * @throws {Error} If a path is forbidden, the tool is unknown or the operation fails.
  * @since — v1.30.16
  */
 export async function execute(root, secret, folder, id, call, records) {
   const config = editor.readConfig(root)?.config ?? {};
   const sandbox = editor.createSandbox({ root, deny: config.sandbox?.deny });
+  /**
+   * Apply workspace rules before checking resolved paths for private chat data.
+   * @param {string} target Workspace-relative or absolute path.
+   * @returns {string} Authorized absolute path.
+   */
   const guard = (target) => {
     const path = sandbox(resolve(root, target));
     const real = editor.realpathLoose(path);
