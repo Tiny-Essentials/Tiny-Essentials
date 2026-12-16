@@ -29,6 +29,7 @@ import { createRequire } from 'node:module';
 /**
  * Persistence contract for a single TinyCoder instance.
  * @typedef {Object} Store
+ * @property {string} [recordsTable] Validated, quoted SQL identifier for shared workspace data.
  * @property {Query} [query] SQL adapter for workspace records. Absent in file mode.
  * @property {(id:string)=>Promise<Conversation>} get Read one saved snapshot by UUID.
  * @property {()=>Promise<Conversation[]>} list Read all snapshots in storage order.
@@ -38,6 +39,24 @@ import { createRequire } from 'node:module';
  */
 
 /**
+ * Validate both identifiers before opening the database. SQLite compares names
+ * without regard to case and PostgreSQL can truncate long identifiers.
+ * @param {NodeJS.Dict<string>} env Settings from the selected environment file.
+ * @returns {{transcripts:string,records:string}} Quoted SQL identifiers.
+ */
+function tableNames(env) {
+  const transcripts = env.TINY_CODER_TABLE ?? 'tiny_coder';
+  const records = env.TINY_CODER_RECORDS_TABLE ?? 'tiny_coder_records';
+  for (const name of [transcripts, records]) {
+    if (!/^[A-Za-z_][A-Za-z0-9_-]{0,62}$/.test(name))
+      throw new Error('Invalid TinyCoder table name');
+  }
+  if (transcripts.toLowerCase() === records.toLowerCase())
+    throw new Error('TinyCoder table names must be distinct');
+  return { transcripts: '"' + transcripts + '"', records: '"' + records + '"' };
+}
+
+/**
  * Open a private transcript store, resolving database configuration only from the selected file.
  * @param {NodeJS.Dict<string>} env Parsed settings.
  * @param {string} folder Local chat folder.
@@ -45,11 +64,18 @@ import { createRequire } from 'node:module';
  * @since — v1.30.16
  */
 export async function openStore(env, folder) {
-  const mode = env.TINY_CHAT_STORAGE ?? 'files';
+  const mode = env.TINY_CODER_STORAGE ?? 'files';
   if (mode === 'files') return files(folder);
+  const tables = tableNames(env);
+  const databaseName = env.TINY_CODER_DATABASE;
+  if (
+    databaseName !== undefined &&
+    (!databaseName.trim() || /[\\/\x00]/.test(databaseName) || ['.', '..'].includes(databaseName))
+  )
+    throw new Error('Invalid TINY_CODER_DATABASE');
   const load = createRequire(import.meta.url);
   if (mode === 'sqlite') {
-    const path = join(folder, 'chat.sqlite');
+    const path = join(folder, databaseName ?? 'tiny-coder.sqlite');
     const { DatabaseSync } = load('node:sqlite');
     mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
     const db = new DatabaseSync(path);
@@ -60,12 +86,18 @@ export async function openStore(env, folder) {
         return statement.run(...args).changes;
       },
       async () => db.close(),
+      tables,
     );
   }
-  if (mode !== 'pg') throw new Error('Unknown TINY_CHAT_STORAGE');
-  const connectionString = env.TINY_CHAT_PG_URL;
+  if (mode !== 'pg') throw new Error('Unknown TINY_CODER_STORAGE');
+  let connectionString = env.TINY_CODER_PG_URL;
   if (!connectionString || !/^postgres(ql)?:\/\//.test(connectionString))
     throw new Error('Missing PostgreSQL URL');
+  if (databaseName !== undefined) {
+    const url = new URL(connectionString);
+    url.pathname = encodeURIComponent(databaseName);
+    connectionString = url.href;
+  }
   const { Pool } = load('pg');
   const pool = new Pool({ connectionString });
   return database(
@@ -74,6 +106,7 @@ export async function openStore(env, folder) {
       return result.command === 'SELECT' ? result.rows : result.rowCount;
     },
     () => pool.end(),
+    tables,
   );
 }
 
@@ -143,15 +176,16 @@ function files(folder) {
  * Initialize the shared schema. Close the driver if initialization fails.
  * @param {Query} query Adapter for the selected SQL dialect.
  * @param {Store['close']} close Driver cleanup callback.
+ * @param {ReturnType<typeof tableNames>} tables Quoted identifiers for this connection.
  * @returns {Promise<Store>} Transcript access and the shared workspace query function.
  */
-async function database(query, close) {
+async function database(query, close, { transcripts, records }) {
   try {
     await query(
-      'CREATE TABLE IF NOT EXISTS tiny_chat (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL)',
+      `CREATE TABLE IF NOT EXISTS ${transcripts} (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL)`,
     );
     await query(
-      'CREATE TABLE IF NOT EXISTS tiny_chat_records (scope TEXT NOT NULL, id TEXT NOT NULL, revision INTEGER NOT NULL, body TEXT NOT NULL, payload TEXT, PRIMARY KEY(scope,id))',
+      `CREATE TABLE IF NOT EXISTS ${records} (scope TEXT NOT NULL, id TEXT NOT NULL, revision INTEGER NOT NULL, body TEXT NOT NULL, payload TEXT, PRIMARY KEY(scope,id))`,
     );
   } catch (error) {
     await close();
@@ -159,32 +193,33 @@ async function database(query, close) {
   }
   return {
     query,
+    recordsTable: records,
     close,
     async get(id) {
-      const [row] = await query('SELECT body FROM tiny_chat WHERE id=$1', [id]);
+      const [row] = await query(`SELECT body FROM ${transcripts} WHERE id=$1`, [id]);
       if (!row) throw new Error('Conversation not found');
       return JSON.parse(row.body);
     },
     async list() {
-      return (await query('SELECT body FROM tiny_chat')).map((row) => JSON.parse(row.body));
+      return (await query(`SELECT body FROM ${transcripts}`)).map((row) => JSON.parse(row.body));
     },
     async save(chat) {
       const body = JSON.stringify({ ...chat, revision: chat.revision + 1 });
       const count =
         chat.revision === 0
-          ? await query('INSERT INTO tiny_chat (id,revision,body) VALUES ($1,1,$2)', [
+          ? await query(`INSERT INTO ${transcripts} (id,revision,body) VALUES ($1,1,$2)`, [
               chat.id,
               body,
             ])
           : await query(
-              'UPDATE tiny_chat SET body=$1, revision=revision+1 WHERE id=$2 AND revision=$3',
+              `UPDATE ${transcripts} SET body=$1, revision=revision+1 WHERE id=$2 AND revision=$3`,
               [body, chat.id, chat.revision],
             );
       if (count !== 1) conflict();
     },
     async remove(chat) {
       if (
-        (await query('DELETE FROM tiny_chat WHERE id=$1 AND revision=$2', [
+        (await query(`DELETE FROM ${transcripts} WHERE id=$1 AND revision=$2`, [
           chat.id,
           chat.revision,
         ])) !== 1

@@ -36,16 +36,23 @@ import the shared workspace adapter directly so they can run without opening a c
 - Resolve the workspace root from `options.root` relative to the environment file's
   directory. Default to that directory. Follow the configurable folder convention of
   `tiny-edit` for all local chat data. Resolve relative paths from the workspace root
-  and use `options.dir`, then `TINY_CHAT_DIR`, then `.tiny-chat` in order of precedence.
+  and use `options.dir`, then `TINY_CODER_DIR`, then `.tiny-coder` in order of precedence.
 - Read the optional database selection and connection settings exclusively from the
   selected file. Never expose backend or connection overrides through constructor
   options, tool calls, model output or CLI flags. Reject unknown storage modes.
 
-| `TINY_CHAT_STORAGE` | Where conversations are saved                                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------------- |
-| `files` or omitted  | One JSON transcript per conversation in the selected folder.                                       |
-| `sqlite`            | The `chat.sqlite` database in the selected folder using `node:sqlite`.                             |
-| `pg`                | PostgreSQL using the host application's `pg` driver and `TINY_CHAT_PG_URL` from the selected file. |
+| `TINY_CODER_STORAGE` | Where conversations are saved                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `files` or omitted   | One JSON transcript per conversation in the selected folder.                                        |
+| `sqlite`             | The `tiny-coder.sqlite` database in the selected folder using `node:sqlite`.                        |
+| `pg`                 | PostgreSQL using the host application's `pg` driver and `TINY_CODER_PG_URL` from the selected file. |
+
+Use optional `TINY_CODER_DATABASE` for the SQLite filename or PostgreSQL database
+name overriding the URL. Read `TINY_CODER_TABLE` and `TINY_CODER_RECORDS_TABLE`
+for conversation and workspace tables, defaulting to `tiny_coder` and
+`tiny_coder_records`. Validate and quote both identifiers before schema creation.
+Use the same names for every query, including CLI writes. Preserve unrelated tables
+in existing databases and never migrate data implicitly.
 
 Keep messages, tool calls and results, summaries and conversation metadata together
 in the chosen store. Preserve revision checks against stale writes and release database
@@ -53,7 +60,7 @@ resources on close. Share the selected database with `tiny-edit` and `tiny-verif
 caller passes `--env <file>`. This flag selects the environment file only. Keep the
 existing filesystem behavior when omitted or when the mode is `files`. Store notes,
 task lists, attachment metadata and bytes, edit history and hash reports in
-`tiny_chat_records` in SQL modes. Keep edited project files on disk. Preserve dry runs,
+the selected records table in SQL modes. Keep edited project files on disk. Preserve dry runs,
 sandbox checks, attachment links, command output and exit codes.
 
 ## Conversations and context

@@ -245,13 +245,13 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 ## Optional database storage
 
-Use `--env <file>` on each command to share [TinyCoder storage](../coder/TinyCoder.md#share-tool-data-with-the-binaries). The selected file sets `TINY_CHAT_STORAGE=sqlite` or `TINY_CHAT_STORAGE=pg`. Without the option, or in `files` mode, the usual folder rules apply.
+Use `--env <file>` on each command to share [TinyCoder storage](../coder/TinyCoder.md#share-tool-data-with-the-binaries). The selected file sets `TINY_CODER_STORAGE=sqlite` or `TINY_CODER_STORAGE=pg`. Without the option, or in `files` mode, the usual folder rules apply.
 
 ```sh
-tiny-edit comments add "Check imports" --env .env.chat --json
-tiny-edit tasks create --title "Release" --env .env.chat
-tiny-edit attachments add sample.bin --env .env.chat
-tiny-edit history list --env .env.chat --json
+tiny-edit comments add "Check imports" --env .env.coder --json
+tiny-edit tasks create --title "Release" --env .env.coder
+tiny-edit attachments add sample.bin --env .env.coder
+tiny-edit history list --env .env.coder --json
 ```
 
 In SQL modes, collection paths identify separate sets of records in the database. Keep the same working directory and path overrides for later operations. Attachments include their binary content. Export writes a new file at the requested destination. History is enabled automatically for supported edits and the JSON result identifies the entry by ID. Preview commands do not write records. Project files remain on disk. A database failure can occur after a file has changed, so inspect the file before retrying.

@@ -25,3 +25,6 @@ const report = await verifyHash('a', 'b', { envFile: '.env' });
 const different: number = report.summary.different;
 // @ts-expect-error Only the environment file can select a backend
 verifyHash('a', 'b', { storage: 'sqlite' });
+
+// @ts-expect-error Database and table names are selected in the environment file
+new TinyCoder('.env', { database: 'app.db', table: 'conversations' });

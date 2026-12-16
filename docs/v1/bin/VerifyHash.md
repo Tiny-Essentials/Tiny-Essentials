@@ -99,11 +99,11 @@ Ignore patterns match relative paths with `/` separators. Use `*` or `?` within 
 
 ## Saving reports in a database
 
-Run `tiny-verify-hash reference dist --env .env.chat --json` or call
-`await verifyHash('reference', 'dist', {envFile: '.env.chat'})`.
+Run `tiny-verify-hash reference dist --env .env.coder --json` or call
+`await verifyHash('reference', 'dist', {envFile: '.env.coder'})`.
 The [TinyCoder environment file](../coder/TinyCoder.md#share-tool-data-with-the-binaries)
 selects SQLite or PostgreSQL. Each completed comparison saves the full report, including
-differences, in `tiny_chat_records` under the `verifyHash` scope for the target.
+differences, in the configured records table (default `tiny_coder_records`) under the `verifyHash` scope for the target.
 Keep the database outside the compared trees. The normal output and exit codes still apply.
 A storage failure returns exit code 2. Omitting the file or choosing `files` skips report storage.
 

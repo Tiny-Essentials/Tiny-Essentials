@@ -7,7 +7,7 @@
  * Workspace paths provided by the host. Only the environment file selects the backend.
  * @typedef {Object} ChatOptions
  * @property {string} [root] Existing workspace directory, relative to the environment file's directory by default.
- * @property {string} [dir] Local transcript or SQLite directory relative to the workspace. Overrides TINY_CHAT_DIR, which defaults to .tiny-chat.
+ * @property {string} [dir] Local transcript or SQLite directory relative to the workspace. Overrides TINY_CODER_DIR, which defaults to .tiny-coder.
  */
 
 /**

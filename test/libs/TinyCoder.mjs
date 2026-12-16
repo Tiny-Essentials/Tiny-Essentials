@@ -20,16 +20,64 @@ export default async function testTinyCoder() {
     assert.throws(() => new TinyCoder());
     assert.throws(() => new TinyCoder(env));
     if (!util.parseEnv) return t.summary();
-    await writeFile(env, 'TINY_CHAT_STORAGE=unknown');
+    await writeFile(env, 'TINY_CODER_STORAGE=unknown');
     assert.throws(() => new TinyCoder(env), /STORAGE/);
-    await writeFile(env, 'TINY_CHAT_STORAGE=pg');
+    await writeFile(env, 'TINY_CODER_STORAGE=pg');
     await assert.rejects(new TinyCoder(env).list(), /PostgreSQL URL/);
     for (const name of ['a', 'b']) {
       await mkdir(join(root, name));
       await writeFile(join(root, name, 'example'), 'hello');
     }
     for (const mode of isBuiltin('node:sqlite') ? ['files', 'sqlite'] : ['files']) {
-      await writeFile(env, 'TINY_CHAT_STORAGE=' + mode + '\nTINY_CHAT_DIR=' + mode);
+      const settings = ['TINY_CODER_STORAGE=' + mode, 'TINY_CODER_DIR=' + mode];
+      if (mode === 'sqlite') {
+        const { DatabaseSync } = await import('node:sqlite');
+        for (const invalid of [
+          'TINY_CODER_TABLE=bad;sql',
+          'TINY_CODER_RECORDS_TABLE=TINY_CODER',
+          'TINY_CODER_DATABASE=../other.db',
+        ]) {
+          await writeFile(env, settings.concat(invalid).join('\n'));
+          await assert.rejects(new TinyCoder(env).list(), /Invalid|distinct/);
+        }
+        assert.equal(existsSync(join(root, mode)), false);
+        await writeFile(env, 'TINY_CODER_STORAGE=sqlite');
+        const defaults = new TinyCoder(env);
+        await defaults.create();
+        await defaults.close();
+        const db = new DatabaseSync(join(root, '.tiny-coder', 'tiny-coder.sqlite'), {
+          readOnly: true,
+        });
+        try {
+          t.equal(
+            db.prepare('SELECT count(*) AS n FROM tiny_coder').get().n,
+            1,
+            'Default transcript table',
+          );
+          t.equal(
+            db.prepare('SELECT count(*) AS n FROM tiny_coder_records').get().n,
+            0,
+            'Default records table',
+          );
+        } finally {
+          db.close();
+        }
+        await mkdir(join(root, mode));
+        const app = new DatabaseSync(join(root, mode, 'app.db'));
+        try {
+          app.exec(
+            'CREATE TABLE accounts (id INTEGER PRIMARY KEY); INSERT INTO accounts VALUES (42)',
+          );
+        } finally {
+          app.close();
+        }
+        settings.push(
+          'TINY_CODER_DATABASE=app.db',
+          'TINY_CODER_TABLE=Order',
+          'TINY_CODER_RECORDS_TABLE=app-records',
+        );
+      }
+      await writeFile(env, settings.join('\n'));
       const chat = new TinyCoder(env);
       const { id } = await chat.create();
       const system = await chat.append(id, 'system', 'Stay concise');
@@ -163,10 +211,22 @@ export default async function testTinyCoder() {
         await agent.close();
         const report = invoke('verifyHash', ['a', 'b'], 1);
         const { DatabaseSync } = await import('node:sqlite');
-        const db = new DatabaseSync(join(root, mode, 'chat.sqlite'), { readOnly: true });
+        const db = new DatabaseSync(join(root, mode, 'app.db'), { readOnly: true });
         try {
+          t.equal(
+            db.prepare('SELECT id FROM accounts').get().id,
+            42,
+            'Preserve existing application rows',
+          );
+          assert.deepEqual(
+            db
+              .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+              .all()
+              .map((row) => row.name),
+            ['Order', 'accounts', 'app-records'],
+          );
           const reports = db
-            .prepare('SELECT body FROM tiny_chat_records WHERE scope LIKE ?')
+            .prepare('SELECT body FROM "app-records" WHERE scope LIKE ?')
             .all('["verifyHash",%')
             .map((row) => JSON.parse(row.body));
           t.equal(reports.length, 2, 'Persist CLI and TinyCoder hash reports');

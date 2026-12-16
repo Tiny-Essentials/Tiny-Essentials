@@ -21,8 +21,8 @@ export async function withWorkspace(envFile, action) {
   const file = realpathSync(envFile);
   if (!util.parseEnv) throw new Error('Database commands require Node.js with util.parseEnv');
   const env = util.parseEnv(readFileSync(file, 'utf8'));
-  if ((env.TINY_CHAT_STORAGE ?? 'files') === 'files') return action();
-  const store = await openStore(env, resolve(dirname(file), env.TINY_CHAT_DIR ?? '.tiny-chat'));
+  if ((env.TINY_CODER_STORAGE ?? 'files') === 'files') return action();
+  const store = await openStore(env, resolve(dirname(file), env.TINY_CODER_DIR ?? '.tiny-coder'));
   try {
     return await action(workspaceRecords(store));
   } finally {
@@ -57,7 +57,7 @@ export async function withWorkspace(envFile, action) {
  * @since — v1.30.16
  */
 export function workspaceRecords(store) {
-  const query = store.query;
+  const { query, recordsTable: recordsName } = store;
   if (!query) return undefined;
   const loaded = new Map();
   const pending = [];
@@ -70,7 +70,7 @@ export function workspaceRecords(store) {
     async load(kind, folder, exportId = undefined) {
       const scope = key(kind, folder);
       const rows = await query(
-        'SELECT id,body,revision FROM tiny_chat_records WHERE scope=$1 ORDER BY id DESC',
+        `SELECT id,body,revision FROM ${recordsName} WHERE scope=$1 ORDER BY id DESC`,
         [scope],
       );
       const records = new Map(rows.map((row) => [row.id, row]));
@@ -78,7 +78,7 @@ export function workspaceRecords(store) {
       if (exportId && records.has(exportId)) {
         const row = records.get(exportId);
         const [data] = await query(
-          'SELECT payload FROM tiny_chat_records WHERE scope=$1 AND id=$2 AND revision=$3',
+          `SELECT payload FROM ${recordsName} WHERE scope=$1 AND id=$2 AND revision=$3`,
           [scope, exportId, row.revision],
         );
         if (!data) throw new Error('Attachment changed. Retry export.');
@@ -103,18 +103,18 @@ export function workspaceRecords(store) {
           pending.push(
             existing
               ? [
-                  'UPDATE tiny_chat_records SET body=$1,revision=revision+1 WHERE scope=$2 AND id=$3 AND revision=$4',
+                  `UPDATE ${recordsName} SET body=$1,revision=revision+1 WHERE scope=$2 AND id=$3 AND revision=$4`,
                   [body, scope, record.id, existing.revision],
                 ]
               : [
-                  'INSERT INTO tiny_chat_records (scope,id,revision,body,payload) VALUES ($1,$2,1,$3,$4)',
+                  `INSERT INTO ${recordsName} (scope,id,revision,body,payload) VALUES ($1,$2,1,$3,$4)`,
                   [scope, record.id, body, payload],
                 ],
           );
         },
         remove(id) {
           pending.push([
-            'DELETE FROM tiny_chat_records WHERE scope=$1 AND id=$2 AND revision=$3',
+            `DELETE FROM ${recordsName} WHERE scope=$1 AND id=$2 AND revision=$3`,
             [scope, id, row(id).revision],
           ]);
         },

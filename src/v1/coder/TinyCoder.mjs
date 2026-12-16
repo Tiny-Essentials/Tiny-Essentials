@@ -95,7 +95,7 @@ function active(chat) {
  * Await pending operations before closing the instance.
  * @example
  * import TinyCoder from 'tiny-essentials/coder/TinyCoder';
- * const chat = new TinyCoder('./.env.chat');
+ * const chat = new TinyCoder('./.env.coder');
  * try {
  *   const { id } = await chat.create('Review');
  *   await chat.append(id, 'system', 'Explain changes concisely.');
@@ -139,11 +139,11 @@ class TinyCoder {
     if (!statSync(this.#file).isFile()) throw new Error('Expected environment file');
     if (!util.parseEnv) throw new Error('TinyCoder requires Node.js with util.parseEnv');
     this.#env = util.parseEnv(readFileSync(this.#file, 'utf8'));
-    if (!['files', 'sqlite', 'pg'].includes(this.#env.TINY_CHAT_STORAGE ?? 'files'))
-      throw new Error('Unknown TINY_CHAT_STORAGE');
+    if (!['files', 'sqlite', 'pg'].includes(this.#env.TINY_CODER_STORAGE ?? 'files'))
+      throw new Error('Unknown TINY_CODER_STORAGE');
     this.#root = realpathSync(resolve(dirname(this.#file), options.root ?? '.'));
     this.#folder = realpathLoose(
-      resolve(this.#root, options.dir ?? this.#env.TINY_CHAT_DIR ?? '.tiny-chat'),
+      resolve(this.#root, options.dir ?? this.#env.TINY_CODER_DIR ?? '.tiny-coder'),
     );
   }
 

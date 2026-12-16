@@ -6,18 +6,18 @@ Build a Node.js coding assistant with your own model adapter. TinyCoder persists
 
 ## Getting started
 
-Use Node.js 20.12+ or 22+. Create an explicit environment file, for example `/project/.env.chat`.
+Use Node.js 20.12+ or 22+. Create an explicit environment file, for example `/project/.env.coder`.
 
 ```dotenv
-TINY_CHAT_DIR=.local/conversations
-TINY_CHAT_STORAGE=files
+TINY_CODER_DIR=.local/conversations
+TINY_CODER_STORAGE=files
 ```
 
 ```js
 import TinyCoder from 'tiny-essentials/coder/TinyCoder';
 // Also available as a named import from tiny-essentials/bin/edit.
 
-const chat = new TinyCoder('/project/.env.chat');
+const chat = new TinyCoder('/project/.env.coder');
 try {
   const { id } = await chat.create('Inspect the README');
   await chat.append(id, 'system', 'Explain changes in plain English.');
@@ -41,24 +41,54 @@ The example uses a deterministic adapter. In a provider integration, translate t
 
 ## Configuration
 
-`new TinyCoder(envFile, {root,dir})` reads an existing file using Node's dotenv parser. Relative environment paths start at the process working directory. The workspace root defaults to the file's directory. A relative root starts there. The chat folder resolves from the workspace using `dir`, then `TINY_CHAT_DIR`, then `.tiny-chat`. Select storage exclusively in the file. The first operation opens the store.
+`new TinyCoder(envFile, {root,dir})` reads an existing file using Node's dotenv parser. Relative environment paths start at the process working directory. The workspace root defaults to the file's directory. A relative root starts there. The chat folder resolves from the workspace using `dir`, then `TINY_CODER_DIR`, then `.tiny-coder`. Select storage exclusively in the file. The first operation opens the store.
 
-| TINY_CHAT_STORAGE | Transcript storage                                                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| files (default)   | One JSON file per conversation, replaced atomically under a per-conversation lock.                                                                                                    |
-| sqlite            | `chat.sqlite` in the chat folder. Use Node 22.13+ with built-in SQLite enabled.                                                                                                       |
-| pg                | Set `TINY_CHAT_PG_URL=postgresql://user:password@localhost/app` in the same file. Install `pg` alongside tiny-essentials in the host application. Use a dedicated database or schema. |
+| TINY_CODER_STORAGE | Transcript storage                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| files (default)    | One JSON file per conversation, replaced atomically under a per-conversation lock.                                                                                                                      |
+| sqlite             | `tiny-coder.sqlite` in the chat folder. Use Node 22.13+ with built-in SQLite enabled.                                                                                                                   |
+| pg                 | Set `TINY_CODER_PG_URL=postgresql://user:password@localhost/app` in the same file. Install `pg` alongside tiny-essentials in the host application. The selected PostgreSQL database must already exist. |
 
-SQL modes create a `tiny_chat` table and store one JSON transcript per row. Switching backends does not migrate data. All callers sharing a store can access its conversations. Restrict filesystem and database access and keep secrets out of version control. Messages and tool results are stored in plain text. SQL modes also store tool data in `tiny_chat_records`.
+### Use an existing database
+
+Set the following optional names in the same environment file for TinyCoder and both binaries.
+
+| Setting                    | Default                                                                        | Purpose                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `TINY_CODER_DATABASE`      | `tiny-coder.sqlite` for SQLite, database in `TINY_CODER_PG_URL` for PostgreSQL | SQLite filename including its extension, or PostgreSQL database name overriding the URL path. |
+| `TINY_CODER_TABLE`         | `tiny_coder`                                                                   | Conversation transcripts, one JSON document per row.                                          |
+| `TINY_CODER_RECORDS_TABLE` | `tiny_coder_records`                                                           | Shared workspace records, attachment bytes and comparison reports.                            |
+
+For an application that already uses `/srv/app/data/app.db`, select the directory and filename separately. Keep this directory outside the files the agent needs to edit. Workspace tools protect the entire data directory.
+
+```dotenv
+TINY_CODER_STORAGE=sqlite
+TINY_CODER_DIR=/srv/app/data
+TINY_CODER_DATABASE=app.db
+TINY_CODER_TABLE=assistant_sessions
+TINY_CODER_RECORDS_TABLE=assistant_records
+```
+
+For PostgreSQL, use the same table settings with the following connection settings. Omit `TINY_CODER_DATABASE` to use the database specified in the URL.
+
+```dotenv
+TINY_CODER_STORAGE=pg
+TINY_CODER_PG_URL=postgresql://user:password@localhost/app
+TINY_CODER_DATABASE=app
+```
+
+On first use, TinyCoder runs `CREATE TABLE IF NOT EXISTS` for both names. Choose unused names or tables with the matching TinyCoder schema. Existing application tables are left in place. Use distinct names, ignoring case, of up to 63 ASCII characters. Start with a letter or underscore and use letters, digits, underscores or hyphens afterward. Names are quoted. PostgreSQL preserves their case.
+
+When upgrading, update the environment keys to the `TINY_CODER_` prefix and explicitly select the previous directory, database and table names to reuse saved data. Changing settings does not move or rename existing data. All callers sharing a store can access its conversations. Restrict access to the environment file, transcripts and workspace records.
 
 ### Share tool data with the binaries
 
-Run the commands from the chat workspace root with the same environment file. For SQLite, use the same resolved chat directory. The CLIs resolve `TINY_CHAT_DIR` relative to the environment file. Use an absolute path when the workspace and environment file live in different directories.
+Run the commands from the chat workspace root with the same environment file. For SQLite, use the same resolved chat directory. The CLIs resolve `TINY_CODER_DIR` relative to the environment file. Use an absolute path when the workspace and environment file live in different directories.
 
 ```sh
-tiny-edit comments add "Review parser" --env .env.chat --json
-tiny-edit history list --env .env.chat --json
-tiny-verify-hash reference dist --env .env.chat --json
+tiny-edit comments add "Review parser" --env .env.coder --json
+tiny-edit history list --env .env.coder --json
+tiny-verify-hash reference dist --env .env.coder --json
 ```
 
 Each SQL row has a `scope` (JSON pair of record kind and absolute collection path or hash target), `id`, `revision`, JSON `body` and optional base64 `payload`. Kinds are `comments`, `tasks`, `attachments`, `history` and `verifyHash`. Attachment bytes stay in the same row as their metadata. Hash reports include a timestamp, ID, summary, files and, for chat requests, the conversation ID. Removing a conversation preserves these shared records. Protect the database as you would the original files and diffs.
