@@ -97,6 +97,16 @@ Ignore patterns match relative paths with `/` separators. Use `*` or `?` within 
 `**` across directories. Quote globs to prevent shell expansion. Minified bundles (`*.min.js`) are ignored by default; use
 `--include-min-js` to compare them.
 
+## Saving reports in a database
+
+Run `tiny-verify-hash reference dist --env .env.chat --json` or call
+`await verifyHash('reference', 'dist', {envFile: '.env.chat'})`.
+The [TinyChat environment file](../coder/TinyChat.md#share-tool-data-with-the-binaries)
+selects SQLite or PostgreSQL. Each completed comparison saves the full report, including
+differences, in `tiny_chat_records` under the `verifyHash` scope for the target.
+Keep the database outside the compared trees. The normal output and exit codes still apply.
+A storage failure returns exit code 2. Omitting the file or choosing `files` skips report storage.
+
 ## Options
 
 | Option                | Description                                                    |

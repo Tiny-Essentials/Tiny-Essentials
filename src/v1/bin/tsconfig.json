@@ -15,5 +15,5 @@
     "moduleResolution": "NodeNext",
     "module": "NodeNext"
   },
-  "include": ["./**/*"]
+  "include": ["./**/*", "../coder/**/*"]
 }

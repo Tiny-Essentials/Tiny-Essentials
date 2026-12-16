@@ -22,7 +22,7 @@ function getAllInputFiles(dir = 'src') {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === 'node_modules') return [];
-      if (fullPath.endsWith(BIN_DIR)) return [];
+      if (fullPath.endsWith(BIN_DIR) || fullPath.endsWith(path.join('v1', 'coder'))) return [];
       return getAllInputFiles(fullPath);
     }
     if (entry.isFile() && entry.name.endsWith('.mjs')) return fullPath;

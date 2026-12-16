@@ -12,6 +12,7 @@ import {
   readdirSync,
   readFileSync,
   unlinkSync,
+  writeFileSync,
 } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { has, value } from './args.mjs';
@@ -113,13 +114,15 @@ function changeItem(list, action, params) {
  */
 
 /**
- * Shared storage for one record type. Reads always reflect the current disk state.
+ * Shared storage for one record type on disk or in a command-scoped database snapshot.
  * @template {Comment|TaskList|Attachment} T - Record shape stored in each file.
  * @param {'comments'|'tasks'|'attachments'} kind - Collection that determines the default folder and filename prefix.
  * @param {CollectionOptions} options - Directory, author and access policy for this collection.
  */
-function storage(kind, { dir, write, author, guard = (path) => path }) {
+function storage(kind, options) {
+  const { dir, write, author, guard = (path) => path } = options;
   const folder = resolve(dir || '.tiny-edit-' + kind);
+  const db = options['records']?.collection(kind, guard(folder));
   const prefix = kind.slice(0, -1) + '-';
   /**
    * Resolve a record path through the configured guard.
@@ -134,6 +137,7 @@ function storage(kind, { dir, write, author, guard = (path) => path }) {
    */
   function show(id) {
     if (!uuid.test(id)) throw new Error('Invalid ID: ' + id);
+    if (db) return db.show(id);
     const path = pathFor(id);
     if (!lstatSync(path, { throwIfNoEntry: false })?.isFile())
       throw new Error('Record not found: ' + id);
@@ -154,6 +158,7 @@ function storage(kind, { dir, write, author, guard = (path) => path }) {
    * @returns {T[]} Records ordered by creation time, newest first.
    */
   function list() {
+    if (db) return db.list().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const path = guard(folder);
     return (existsSync(path) ? readdirSync(path) : [])
       .filter((name) => name.startsWith(prefix) && name.endsWith('.json'))
@@ -179,6 +184,10 @@ function storage(kind, { dir, write, author, guard = (path) => path }) {
    * @returns {T} Proposed or saved record.
    */
   function save(record) {
+    if (db) {
+      if (write === true) db.save(record);
+      return record;
+    }
     const path = pathFor(record.id);
     if (write === true) writeFileAtomic(path, JSON.stringify(record, null, 2) + '\n');
     return record;
@@ -190,10 +199,13 @@ function storage(kind, { dir, write, author, guard = (path) => path }) {
    */
   function remove(id) {
     const record = show(id);
-    if (write === true) unlinkSync(pathFor(id));
+    if (write === true) {
+      if (db) db.remove(id);
+      else unlinkSync(pathFor(id));
+    }
     return record;
   }
-  return { folder, list, show, metadata, save, delete: remove };
+  return { db, folder, list, show, metadata, save, delete: remove };
 }
 
 /**
@@ -363,9 +375,9 @@ export function attachments(options = {}) {
     for (const id of [comment, task, item])
       if (id !== undefined && !uuid.test(id)) throw new Error('Invalid target ID: ' + id);
     if (!verify) return;
-    if (comment) comments({ dir: options.comments, guard }).show(comment);
+    if (comment) comments({ ...options, dir: options.comments, guard }).show(comment);
     if (task) {
-      const list = tasks({ dir: options.tasks, guard }).show(task);
+      const list = tasks({ ...options, dir: options.tasks, guard }).show(task);
       if (item && !list.items.some((entry) => entry.id === item))
         throw new Error('Item not found: ' + item);
     }
@@ -399,6 +411,10 @@ export function attachments(options = {}) {
       const record = { ...store.metadata(), name: basename(source), size: stat.size, target };
       const dest = payload(record.id);
       if (write !== true) return store.save(record);
+      if (store.db) {
+        store.db.save(record, readFileSync(source).toString('base64'));
+        return record;
+      }
       mkdirSync(guard(store.folder), { recursive: true });
       copyFileSync(source, dest, constants.COPYFILE_EXCL);
       try {
@@ -430,11 +446,14 @@ export function attachments(options = {}) {
     export(id, file) {
       const record = store.show(id);
       const source = payload(id);
-      if (!lstatSync(source).isFile()) throw new Error('Invalid attachment file');
+      if (!store.db && !lstatSync(source).isFile()) throw new Error('Invalid attachment file');
       const dest = guard(resolve(required(file, 'destination')));
       if (lstatSync(dest, { throwIfNoEntry: false }))
         throw new Error('Destination exists: ' + dest);
-      if (write === true) copyFileSync(source, dest, constants.COPYFILE_EXCL);
+      if (write === true) {
+        if (store.db) writeFileSync(dest, store.db.payload(id), { flag: 'wx', mode: 0o600 });
+        else copyFileSync(source, dest, constants.COPYFILE_EXCL);
+      }
       return record;
     },
     /** Remove the managed copy and metadata.
@@ -442,6 +461,7 @@ export function attachments(options = {}) {
      */
     delete(id) {
       const record = store.show(id);
+      if (store.db) return store.delete(id);
       const path = payload(id);
       const stat = lstatSync(path, { throwIfNoEntry: false });
       if (stat && !stat.isFile()) throw new Error('Invalid attachment file');
@@ -453,13 +473,13 @@ export function attachments(options = {}) {
 
 /**
  * Run a collection command. Only generated names belong to the collection.
- * @param {{args:import('./args.mjs').ParsedArgs,json:boolean,quiet:boolean}} context - Parsed arguments and output preferences.
+ * @param {{args:import('./args.mjs').ParsedArgs,json:boolean,quiet:boolean,records?:ReturnType<typeof import("../../coder/records.mjs").workspaceRecords>}} context - Parsed arguments and output preferences.
  * @param {import("./config.mjs").EditConfig} config - Project directory setting before command-line overrides.
  * @param {(path:string)=>string} guard - Resolve and authorize a collection path.
- * @returns {number} Exit code.
+ * @returns {Promise<number>} Exit code.
  * @since — v1.30.9
  */
-export function collectionCommand({ args, json, quiet }, config, guard) {
+export async function collectionCommand({ args, json, quiet, records }, config, guard) {
   const kind = args.command;
   const isTasks = kind === 'tasks';
   const files = kind === 'attachments';
@@ -500,7 +520,24 @@ export function collectionCommand({ args, json, quiet }, config, guard) {
   const mutation = action !== 'show' && action !== 'list';
   const check = mutation && has(args, '--check');
   const dryRun = mutation && has(args, '--dry-run');
-  const options = { dir: folder, guard, author: value(args, '--author'), write: !dryRun && !check };
+  if (records) {
+    const load = (kind) =>
+      records.load(
+        kind,
+        guard(resolve(value(args, '--' + kind) ?? config[kind] ?? '.tiny-edit-' + kind)),
+        action === 'export' ? params[0] : undefined,
+      );
+    await load(kind);
+    if (files && args.values.has('--comment')) await load('comments');
+    if (files && args.values.has('--task')) await load('tasks');
+  }
+  const options = {
+    records,
+    dir: folder,
+    guard,
+    author: value(args, '--author'),
+    write: !dryRun && !check,
+  };
   const target = {
     comment: value(args, '--comment'),
     task: value(args, '--task'),
@@ -527,6 +564,7 @@ export function collectionCommand({ args, json, quiet }, config, guard) {
       : action === 'create' && 'create' in collection
         ? collection.create(value(args, '--title'), value(args, '--description'))
         : collection[action](...params);
+  await records?.flush();
   if (json)
     console.log(JSON.stringify(mutation ? { action, dryRun, check, record } : record, null, 2));
   else if (!quiet) console.log((check || dryRun ? 'Preview ' : '') + action + ' ' + format(record));

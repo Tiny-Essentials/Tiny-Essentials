@@ -15,6 +15,8 @@ For JSON, use
 
 ## JavaScript API
 
+Use [TinyChat](../coder/TinyChat.md) from this entry point for persistent coding conversations with approved tool calls.
+
 ```js
 import { edit } from 'tiny-essentials/bin/edit';
 
@@ -241,6 +243,19 @@ The last matching rule wins, which is how `!` re-includes a file.
 
 ---
 
+## Optional database storage
+
+Use `--env <file>` on each command to share [TinyChat storage](../coder/TinyChat.md#share-tool-data-with-the-binaries). The selected file sets `TINY_CHAT_STORAGE=sqlite` or `TINY_CHAT_STORAGE=pg`. Without the option, or in `files` mode, the usual folder rules apply.
+
+```sh
+tiny-edit comments add "Check imports" --env .env.chat --json
+tiny-edit tasks create --title "Release" --env .env.chat
+tiny-edit attachments add sample.bin --env .env.chat
+tiny-edit history list --env .env.chat --json
+```
+
+In SQL modes, collection paths identify separate sets of records in the database. Keep the same working directory and path overrides for later operations. Attachments include their binary content. Export writes a new file at the requested destination. History is enabled automatically for supported edits and the JSON result identifies the entry by ID. Preview commands do not write records. Project files remain on disk. A database failure can occur after a file has changed, so inspect the file before retrying.
+
 ## Configuration (`.tiny-edit.json`)
 
 The file is looked up from the file being edited, so a monorepo can give each
@@ -429,7 +444,7 @@ tiny-edit comments delete "$comment" --dry-run
 ```
 
 Use the full IDs printed by the commands for `$comment`, `$list` and `$item`.
-Each comment and each list has its own JSON file, with an ID, author and ISO
+In filesystem mode, each comment and each list has its own JSON file, with an ID, author and ISO
 creation time (`createdAt`). The author defaults to `USER`, then `USERNAME`, then
 `anonymous`. A list requires a title and defaults to an empty description.
 
@@ -851,7 +866,8 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 | `--title <text>`          | Required title for `tasks create`.                                             |
 | `--description <text>`    | Optional description for `tasks create`.                                       |
 | `--author <name>`         | Author for new comments, lists and attachments.                                |
-| `--history <dir>`         | Record text edits as JSON.                                                     |
+| `--env <file>`            | Select TinyChat storage settings.                                              |
+| `--history <dir>`         | Select the edit history directory or SQL scope.                                |
 | `--history-note <t>`      | Note stored with the history entry.                                            |
 | `--limit <n>`             | `history` only: how many entries to print.                                     |
 | `--file <path>`           | `history` only: filter by path.                                                |

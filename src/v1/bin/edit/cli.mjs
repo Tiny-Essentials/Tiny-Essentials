@@ -29,6 +29,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 
+import { withWorkspace } from '../../coder/records.mjs';
 import { collectionCommand } from './collections.mjs';
 import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
 import { normalizeEncoding, readSource, writeFileAtomic } from './io.mjs';
@@ -144,6 +145,7 @@ const KNOWN_FLAGS = new Set([
   '--title',
   '--description',
   '--author',
+  '--env',
   '--history',
   '--history-note',
   '--limit',
@@ -164,10 +166,10 @@ const KNOWN_FLAGS = new Set([
  * Entry point. Returns the process exit code.
  *
  * @param {string[]} argv - Command-line arguments to parse.
- * @returns {number} - Command exit status.
+ * @returns {Promise<number>} - Command exit status.
  * @since — v1.30.8
  */
-export function run(argv) {
+export async function run(argv) {
   let args;
 
   try {
@@ -195,7 +197,15 @@ export function run(argv) {
   }
 
   try {
-    return dispatch(alias(args.command), context);
+    if (args.flags.has('--env') || args.values.get('--env')?.length > 1)
+      throw new EditError('Expected one path for --env');
+    return await withWorkspace(value(args, '--env'), async (records) => {
+      try {
+        return await dispatch(alias(args.command), { ...context, records });
+      } finally {
+        if (!['comments', 'tasks', 'attachments'].includes(args.command)) await records?.flush();
+      }
+    });
   } catch (error) {
     if (error instanceof EditError) {
       console.error(style.status('error', error.message));
@@ -229,7 +239,7 @@ function alias(command) {
  *
  * @param {string} command - Command to execute.
  * @param {any} context - Parsed command arguments and execution settings.
- * @returns {number} - Exit status for the command.
+ * @returns {number|Promise<number>} - Exit status for the command.
  */
 function dispatch(command, context) {
   switch (command) {
@@ -622,7 +632,9 @@ function backupOption(context) {
  */
 function recordHistory(context, file, before, after, summary) {
   const dir = resolveHistoryDir(
-    value(context.args, '--history') ?? configFor(context, file).history,
+    value(context.args, '--history') ??
+      configFor(context, file).history ??
+      (context.records ? DEFAULT_HISTORY_DIR : undefined),
   );
   if (!dir) return null;
 
@@ -636,6 +648,10 @@ function recordHistory(context, file, before, after, summary) {
       note: value(context.args, '--history-note') ?? '',
     });
 
+    if (context.records) {
+      context.records.collection('history', dir).save(entry);
+      return String(entry.id);
+    }
     return writeEntry(dir, entry);
   } catch (error) {
     console.error(
@@ -653,9 +669,9 @@ function recordHistory(context, file, before, after, summary) {
  * `history <dir>` — lists, shows or diffs the recorded edits.
  *
  * @param {any} context - Parsed command arguments and execution settings.
- * @returns {number} - Exit status for the command.
+ * @returns {Promise<number>} - Exit status for the command.
  */
-function historyCommand(context) {
+async function historyCommand(context) {
   const dir = resolveHistoryDir(
     value(context.args, '--history') ?? configFor(context).history ?? DEFAULT_HISTORY_DIR,
   );
@@ -673,14 +689,18 @@ function historyCommand(context) {
 
   // The filters are what turns the history into a memory: an agent asks for the
   // edits of a file, or of the last hour, instead of reading the whole folder.
-  const entries = filterHistory(readHistory(dir), {
-    file: value(context.args, '--file'),
-    since: value(context.args, '--since'),
-    until: value(context.args, '--until'),
-    grep: value(context.args, '--grep'),
-    command: value(context.args, '--command'),
-    limit,
-  });
+  await context.records?.load('history', dir);
+  const entries = filterHistory(
+    context.records ? context.records.collection('history', dir).list() : readHistory(dir),
+    {
+      file: value(context.args, '--file'),
+      since: value(context.args, '--since'),
+      until: value(context.args, '--until'),
+      grep: value(context.args, '--grep'),
+      command: value(context.args, '--command'),
+      limit,
+    },
+  );
 
   if (action === 'list') {
     if (context.json) {
@@ -1882,6 +1902,7 @@ Common options:
   --title <title>       Required for tasks create.
   --description <text>  Optional description for tasks create.
   --author <name>       Author for new comments, lists and attachments.
+  --env <file>          Use TinyChat storage for collections and edit history.
   --history <dir>       Append every edit to this folder as JSON (audit log).
   --history-note <t>    Note stored with the history entry.
   --file <path>         history: only entries whose path contains this.

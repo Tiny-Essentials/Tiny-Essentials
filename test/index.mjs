@@ -76,6 +76,7 @@ import testBinEvents from './libs/BinEvents.mjs';
 import testJsdocManager from './libs/JsdocManager.mjs';
 import testTraceUsage from './libs/TraceUsage.mjs';
 import testBrowse from './libs/Browse.mjs';
+import testTinyChat from './libs/TinyChat.mjs';
 import testVerifyHash from './libs/VerifyHash.mjs';
 import testEdit from './libs/Edit.mjs';
 
@@ -148,6 +149,7 @@ const suites = {
   jsdocManager: testJsdocManager,
   traceUsage: testTraceUsage,
   browse: testBrowse,
+  tinyChat: testTinyChat,
   verifyHash: testVerifyHash,
   edit: testEdit,
 };

@@ -35,7 +35,7 @@ if (isMain(import.meta)) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = observe('edit', 'cli', process.argv.slice(2), () =>
+    process.exitCode = await observe('edit', 'cli', process.argv.slice(2), () =>
       run(process.argv.slice(2)),
     );
   } catch (error) {

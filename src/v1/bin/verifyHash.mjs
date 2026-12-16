@@ -41,6 +41,7 @@
  *   tiny-verify-hash ../clone/dist ./dist --ignore "**\/*.map"
  *   tiny-verify-hash ../clone/dist ./dist --json > report.json
  */
+import { withWorkspace } from '../coder/records.mjs';
 import { observe, binEvents } from './BinEvents.mjs';
 
 /**
@@ -117,6 +118,7 @@ const COLORS = {
  * @typedef {Object} Options
  * @property {string} reference - Reference directory informed by the user.
  * @property {string} dist - Directory that will be verified.
+ * @property {string} [envFile] Explicit TinyChat environment file.
  * @property {string} algorithm - Hash algorithm name.
  * @property {string[]} ignore - Glob patterns that must be skipped.
  * @property {boolean} includeMinJs - Compare `*.min.js` files too.
@@ -341,6 +343,10 @@ function parseArgs(argv) {
       case '-h':
         options.help = true;
         break;
+      case '--env':
+        if (options.envFile !== undefined) usageError('Expected one path for --env');
+        options.envFile = readValue('--env');
+        break;
       case '--algorithm':
       case '--algo':
         options.algorithm = readValue('--algorithm');
@@ -466,6 +472,7 @@ Text changes use a line diff. Binary files, files over 5 MiB and differences
 hidden by text normalization use a hexadecimal preview.
 
 Options:
+  --env <file>          Save reports using TinyChat database settings
   --algorithm <name>    Hash algorithm. Default: sha256
   --ignore <glob>       Skip paths matching the glob (repeatable)
   --include-min-js      Also compare *.min.js files (ignored by default)
@@ -1086,7 +1093,7 @@ async function mapLimit(items, limit, worker) {
 }
 
 /**
- * @typedef {Partial<Pick<Options,'algorithm'|'ignore'|'includeMinJs'|'concurrency'|'context'|'contextLines'|'diff'>>} VerifyHashOptions
+ * @typedef {Partial<Pick<Options,'envFile'|'algorithm'|'ignore'|'includeMinJs'|'concurrency'|'context'|'contextLines'|'diff'>>} VerifyHashOptions
  */
 
 /**
@@ -1193,7 +1200,10 @@ async function compareDirectories(options) {
     missingInDist: results.filter((result) => result.status === STATUS.missingInDist).length,
   };
 
-  return { summary, files: results };
+  const report = { summary, files: results };
+  if (options.envFile !== undefined)
+    await withWorkspace(options.envFile, (records) => records?.report(report));
+  return report;
 }
 
 /**
