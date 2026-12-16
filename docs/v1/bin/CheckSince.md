@@ -13,6 +13,10 @@ The percentage tracks files checked. With `--fix`, a second percentage tracks
 version lookups by symbol, including skipped and unresolved symbols.
 Use `--quiet` or `--json` to hide the terminal indicator.
 
+The final line shows total elapsed time in seconds, including Node.js startup.
+`--quiet` hides this line. JSON reports include the elapsed time in milliseconds
+as `durationMs`.
+
 ## Markdown documents
 
 Each `.md` or `.markdown` file has one release line after its opening H1

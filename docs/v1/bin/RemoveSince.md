@@ -12,6 +12,10 @@ the duration from average speed and `00:00:00` at completion.
 The percentage counts all files processed, including files without matching tags.
 It also appears during `--dry-run`. Use `--quiet` to hide the terminal indicator.
 
+The final line shows total elapsed time in seconds, including Node.js startup.
+`--quiet` hides this line. JSON reports include the elapsed time in milliseconds
+as `durationMs`.
+
 ## Markdown documents
 
 Each `.md` or `.markdown` file has one release line after its opening H1
