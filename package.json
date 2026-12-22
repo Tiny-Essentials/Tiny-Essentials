@@ -2412,7 +2412,7 @@
     "lodash": "^4.17.21",
     "node-polyfill-webpack-plugin": "^4.1.0",
     "prettier": "^3.9.4",
-    "rollup": "^4.62.2",
+    "rollup": "^5.0.4",
     "rollup-preserve-directives": "^1.1.3",
     "safe-stable-stringify": "^2.5.0",
     "sass": "^1.101.0",
