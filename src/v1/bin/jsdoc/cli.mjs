@@ -11,6 +11,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { isJsonObject } from '../../basics/objChecker.mjs';
 import { supportsColor } from '../shared/style.mjs';
 import { flagIndex, has, parseArgs, value, values } from './args.mjs';
 import { BETA, VERSION, VERSION_SUFFIX } from './constants.mjs';
@@ -96,7 +97,8 @@ Examples:
   tiny-jsdoc src list --tag param
   tiny-jsdoc src search "rate limit"
   tiny-jsdoc src coverage --check
-  tiny-jsdoc src edit --missing-tag since --set since=1.31.0 --fix
+  tiny-jsdoc src/search.ts edit --name '/^submit$/' --description "Submit.\\nMore details."
+  tiny-jsdoc src/search.ts edit --name '/^submit$/' --ops /tmp/search.json
 
 Selection:
   --text <value>             Free text, anywhere in the block.
@@ -155,7 +157,10 @@ Tag order (order command, zero-based indexes):
 
 Mutation:
   --fix                      Write the changes (default is a dry run).
-  --set <tag=value>          Set a tag (repeatable).
+  --set <tag=value>          Update one entry, keeping omitted fields.
+  --ops <file>               Read add/edit values from a JSON object.
+  --replace <old> --with <new> Replace literal text in selected comments.
+  --prefix <text>            Prefix typed or named tag descriptions on edit.
   --add-tag <tag=value>      Add a tag (repeatable).
   --remove-tag <name>        Remove a tag (repeatable).
   --sort                     Sort the tags using the canonical order.
@@ -258,12 +263,50 @@ export function run(argv) {
   // `--quiet` means "only print errors": the report of a read command and the
   // progress of a mutation are dropped, but the exit code is untouched. An
   // explicit `--json` still wins, because it is a machine readable request.
-  if (!has(args, '--quiet') || has(args, '--json')) return dispatch();
 
   const previousLog = log;
-  log = () => {};
+  if (has(args, '--quiet') && !has(args, '--json')) log = () => {};
   try {
+    if (command === 'edit' || command === 'add') {
+      const fields = ['description', 'set', 'add-tag'];
+      if (command === 'edit') fields.push('remove-tag', 'replace', 'with', 'prefix');
+      const path = value(args, '--ops');
+      if (has(args, '--ops')) throw new Error('--ops requires a file.');
+      if (path !== undefined) {
+        const plan = JSON.parse(readFileSync(path, 'utf8'));
+        if (!isJsonObject(plan)) throw new Error('--ops expects a JSON object.');
+        for (const [key, input] of Object.entries(plan)) {
+          const flag = '--' + key;
+          const entries = [input].flat();
+          if (
+            !fields.includes(key) ||
+            args.values.has(flag) ||
+            !entries.length ||
+            !entries.every((item) => String(item) === item) ||
+            (entries.length > 1 && !['set', 'add-tag', 'remove-tag'].includes(key))
+          )
+            throw new Error('Invalid or duplicate operation: ' + key);
+          args.values.set(flag, entries.map(String));
+        }
+      }
+      for (const field of fields) {
+        const flag = '--' + field;
+        if (has(args, flag)) throw new Error(flag + ' requires a quoted value.');
+        const entries = values(args, flag);
+        if (!entries.length) continue;
+        if (entries.some((entry) => entry.includes('*/')))
+          throw new Error('Unexpected comment delimiter.');
+        if (!['--remove-tag', '--prefix'].includes(flag))
+          args.values.set(
+            flag,
+            entries.map((entry) => entry.replace(/\r\n/g, '\n').replace(/\\n/g, '\n')),
+          );
+      }
+    }
     return dispatch();
+  } catch (error) {
+    console.error(String(error));
+    return 2;
   } finally {
     log = previousLog;
   }
@@ -726,6 +769,10 @@ function commandAdd({ args, cwd, parsed, query, colors }) {
     return 1;
   }
 
+  for (const [file, lines] of targets) {
+    for (const line of lines)
+      validateTags(file.file, tags, [], file.lines.slice(line - 1, line + 9).join(' '));
+  }
   let changed = 0;
 
   for (const [file, lines] of targets) {
@@ -878,7 +925,24 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
   const description = value(args, '--description');
   const dryRun = !has(args, '--fix');
 
-  if (operations.length === 0 && !sort && description === undefined) {
+  const prefix = value(args, '--prefix');
+  const search = value(args, '--replace');
+  const replacement = value(args, '--with');
+  if (
+    (search === undefined) !== (replacement === undefined) ||
+    search === '' ||
+    search?.includes('\n')
+  )
+    throw new Error('Use --replace with nonempty single-line text and --with.');
+  if (prefix !== undefined && (!prefix.trim() || /[\r\n]/.test(prefix)))
+    throw new Error('Invalid prefix.');
+  if (
+    operations.length === 0 &&
+    !sort &&
+    description === undefined &&
+    prefix === undefined &&
+    search === undefined
+  ) {
     console.error('Nothing to do. Use --set, --add-tag, --remove-tag or --description.');
     return 2;
   }
@@ -888,7 +952,20 @@ function commandEdit({ args, cwd, parsed, query, colors }) {
 
   for (const { file, block } of matches) {
     const entry = byFile.get(file.file) || { source: file.source, edits: [] };
-    const text = applyTagOperations(block, operations, { sort, description });
+    validateTags(file.file, operations, block.tags, file.source.slice(block.end, block.end + 1000));
+    let text =
+      operations.length || sort || description !== undefined || prefix !== undefined
+        ? applyTagOperations(block, operations, { sort, description, prefix })
+        : block.raw;
+    if (search !== undefined) {
+      const continuation = file.eol + block.indent + ' * ';
+      const body = text.slice(3, -2).split(/(\r?\n[ \t]*\*? ?)/);
+      for (let i = 0; i < body.length; i += 2)
+        body[i] = body[i].replaceAll(search, () => replacement.split('\n').join(continuation));
+      text = '/**' + body.join('') + '*/';
+    }
+    if (search !== undefined && text === block.raw) continue;
+    if (text.slice(0, -2).includes('*/')) throw new Error('Unexpected comment delimiter.');
     entry.edits.push({ start: block.start, end: block.end, text });
     byFile.set(file.file, entry);
   }
@@ -1016,8 +1093,55 @@ function parseTagValue(entry) {
   const tag = (index === -1 ? entry : entry.slice(0, index)).trim();
   const rest = index === -1 ? '' : entry.slice(index + 1).trim();
 
+  if (!/^[\w$-]+$/.test(tag)) throw new Error('Invalid tag: ' + tag);
   if (!rest) return { tag };
 
   const { type, name, description } = parseTag(`@${tag} ${rest}`, 0);
-  return { tag, type, name, description };
+  if (rest.startsWith('{') && !type) throw new Error('Invalid type for @' + tag);
+  const separator = description && rest.slice(0, -description.length).match(/\s([—–-])\s*$/);
+  return {
+    tag,
+    type,
+    name,
+    description: separator ? separator[1] + ' ' + description : description,
+  };
+}
+
+/**
+ * Check new annotations before writing any files.
+ * @param {string} file Target path.
+ * @param {import('./writer.mjs').TagOperation[]} operations Requested changes.
+ * @param {import('./parser.mjs').JsdocTag[]} tags Existing tags.
+ * @param {string} declaration Source following the comment.
+ */
+function validateTags(file, operations, tags, declaration) {
+  for (const op of operations) {
+    if (op.op === 'remove') continue;
+    const key = op.tag.toLowerCase();
+    const named = /^(param|arg|argument|property|prop)$/.test(key);
+    if ((named || /^(template|typedef|callback)$/.test(key)) && !op.name)
+      throw new Error('@' + key + ' requires a name.');
+    if (!(named || /^(returns?|type|yields?)$/.test(key)) || op.type) continue;
+    const existing =
+      op.op === 'set' &&
+      tags.find(
+        (tag) =>
+          tag.tag.toLowerCase() === key &&
+          (!named || tag.name === op.name || tag.name.replace(/^\[([^=\]]+).*$/, '$1') === op.name),
+      );
+    if (existing?.type) continue;
+    if (/\.(?:[mc]?ts|tsx)$/i.test(file)) {
+      const signature = declaration.split(/[;{]/)[0];
+      const parameter = op.name?.replace(/^\[([^=\]]+).*$/, '$1');
+      if (
+        named &&
+        [...signature.matchAll(/([\w$]+)\s*\??\s*:\s*\S/g)].some((match) => match[1] === parameter)
+      )
+        continue;
+      if (!named && (key === 'type' ? /:\s*\S/.test(signature) : /\)\s*:\s*\S/.test(signature)))
+        continue;
+    }
+
+    throw new Error('@' + key + ' requires a type in ' + file);
+  }
 }

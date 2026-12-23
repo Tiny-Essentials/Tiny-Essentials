@@ -437,8 +437,10 @@ Keep the same filters for coverage, preview and verification.
    `--line` is one-based. For `add --line`, give one file and the declaration line.
    For `describe`, restrict the paths because the command ignores block filters.
 3. Preview requested edits without `--fix`. For tag order, inspect `order --json`
-   and use zero-based indexes per block. Avoid `--set` on repeated tags such as
-   `param` because it collapses all occurrences into one.
+   and use zero-based indexes per block. Quote text such as `--description "First line.\nSecond line."`.
+   For multiple edits, save JSON such as `{"set":["param={string} query - Search text."]}`
+   in a temporary directory and use `--ops "$work/search.json"`. Match parameters by name
+   and verify every type and sibling after writing. See the guide for complete examples.
 4. Apply the verified command once with `--fix`, then re-query and inspect the diff.
    For a review only, stop after the preview. Never assign release versions through
    this CLI or its API. Follow [section 5.1](#51-never-edit-since-manually).

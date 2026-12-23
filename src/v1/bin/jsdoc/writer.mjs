@@ -97,6 +97,7 @@ function renderAt(block, description, tags) {
  * @property {boolean} [sort] Use the canonical order.
  * @property {string[]|IndexOrder} [order] Priority names or an index operation.
  * @property {string} [description] Replacement prose.
+ * @property {string} [prefix] Separator before tag descriptions.
  */
 
 /**
@@ -273,8 +274,7 @@ function reorderBlock(block, ordered) {
  *
  * Supported operations:
  *
- * - `{ op: 'set', tag, type?, name?, description? }` — replace every tag with the
- *   same name, or append it when it does not exist.
+ * - `{ op: 'set', tag, type?, name?, description? }` — update one matching entry, keeping omitted fields, or append it.
  * - `{ op: 'add', tag, type?, name?, description? }` — always append.
  * - `{ op: 'remove', tag }` — remove every tag with this name.
  *
@@ -286,12 +286,22 @@ function reorderBlock(block, ordered) {
  */
 export function applyTagOperations(block, operations, options = {}) {
   const sorting = options.sort || options.order !== undefined;
-  if (sorting && operations.length === 0 && options.description === undefined) {
+  if (
+    options.prefix === undefined &&
+    sorting &&
+    operations.length === 0 &&
+    options.description === undefined
+  ) {
     return reorderBlock(block, sortTags(block.tags, options.order));
   }
   // A description-only edit is surgical: the tags are copied byte for byte, so
   // a `- ` after `@param` or a `— ` after `@since` survives untouched.
-  if (options.description !== undefined && operations.length === 0 && !sorting) {
+  if (
+    options.prefix === undefined &&
+    options.description !== undefined &&
+    operations.length === 0 &&
+    !sorting
+  ) {
     return setDescription(block, options.description);
   }
 
@@ -321,11 +331,31 @@ export function applyTagOperations(block, operations, options = {}) {
       continue;
     }
 
-    const index = tags.findIndex((tag) => tag.tag.toLowerCase() === name);
+    const keyed = /^(param|arg|argument|prop|property|template|typedef|callback)$/.test(name);
+    const index = tags.findIndex(
+      (tag) =>
+        tag.tag.toLowerCase() === name &&
+        (!keyed ||
+          tag.name === next.name ||
+          (name !== 'template' &&
+            tag.name.startsWith('[') &&
+            tag.name.slice(1).split(/[=\]]/)[0] === next.name)),
+    );
     if (index === -1) {
       tags.push(next);
     } else {
-      tags = tags.filter((tag, position) => position === index || tag.tag.toLowerCase() !== name);
+      const previous = tags[index];
+      next.type ||= previous.type;
+      next.name = previous.name || next.name;
+      next.description ||= previous.description;
+      if (next.type === previous.type && next.description === previous.description) continue;
+      const before = previous.raw.trimEnd();
+      const separator =
+        previous.description && before.endsWith(previous.description)
+          ? before.slice(0, -previous.description.length).match(/\s([—–-])\s*$/)
+          : null;
+      if (separator && !/^[—–-]\s/.test(next.description))
+        next.description = separator[1] + ' ' + next.description;
       tags[index] = next;
     }
   }
@@ -334,7 +364,21 @@ export function applyTagOperations(block, operations, options = {}) {
 
   const description = options.description === undefined ? block.description : options.description;
 
-  return renderAt(block, description, tags);
+  const rendered = tags.map((tag) => {
+    if (
+      options.prefix !== undefined &&
+      tag.description &&
+      (tag.type || tag.name) &&
+      !/^(template|typedef|callback)$/i.test(tag.tag)
+    ) {
+      const prefix = options.prefix.trim() + ' ';
+      const prose = tag.description.replace(/^[—–-]\s+/, '');
+      return { ...tag, description: prose.startsWith(prefix) ? prose : prefix + prose };
+    }
+    // Preserve untouched examples, separators, and continuation indentation.
+    return tag.raw ? { tag: tag.raw.slice(1).trimEnd() } : tag;
+  });
+  return renderAt(block, description, rendered);
 }
 
 /**
@@ -383,7 +427,11 @@ export function templateNames(block) {
 
   for (const tag of block.tags) {
     if (tag.tag.toLowerCase() !== 'template') continue;
-    const source = `${tag.name} ${tag.description}`.trim();
+    // Commas in prose and generic defaults do not declare extra parameters.
+    const source = `${tag.name} ${tag.description}`
+      .trim()
+      .split(/\s+[—–-]\s/)[0]
+      .replace(/\[[^\]]+\]/g, (value) => value.split('=')[0] + ']');
     for (const part of source.split(',')) {
       const name = part.trim().split(/\s+/)[0];
       if (name) names.push(name.match(/^\[([\w$]+)(?:=|\])/)?.[1] ?? name);

@@ -40,7 +40,7 @@ export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from '../shared/files.mjs';
  * @since — v1.30.3
  */
 export const DECL =
-  /^(export\s+)?(default\s+)?(async\s+)?(class|function|const|let|var)(?:\s*\*\s*|\s+)([A-Za-z_$][\w$]*)/;
+  /^(export\s+)?(default\s+)?(?:declare\s+)?(?:abstract\s+)?(async\s+)?(class|function|const|let|var|interface|type)(?:\s*\*\s*|\s+)([A-Za-z_$][\w$]*)/;
 
 /**
  * Matches a class member declaration.
@@ -55,7 +55,7 @@ export const DECL =
  * @since — v1.30.3
  */
 export const MEMBER =
-  /^([ \t]+)(?:(static)\s+)?(?:(async)\s+)?(?:(get|set)\s+)?(\*)?\s*(#?[A-Za-z_$][\w$]*)\s*(\(|=|;)/;
+  /^([ \t]+)(?:(?:public|private|protected|abstract|override)\s+)*(?:(static)\s+)?(?:(async)\s+)?(?:(get|set)\s+)?(\*)?\s*(#?[A-Za-z_$][\w$]*)\s*(?:<[^>]+>\s*)?(\(|=|;)/;
 
 /**
  * Tags whose first token after the type is a name.

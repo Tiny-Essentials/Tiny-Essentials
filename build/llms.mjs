@@ -312,7 +312,8 @@ const CLI_METADATA = {
     audience:
       'Use `order --json` before moving tags. Indexes start at zero per block. Source lines start at one. ' +
       'Use a single file with `add --line`. The `describe` command ignores block filters. ' +
-      'Avoid `--set` for repeated tags because it removes duplicates. Follow the project’s release policy.',
+      'Quote text and use `\\n` for line breaks. Save JSON such as `{"set":["param={string} query - Search text."]}` ' +
+      'in a temporary directory. Preview with `--ops "$work/search.json"`. Check each parameter name and type after editing. Follow the project’s release policy.',
     docs: 'docs/v1/bin/JsDoc-Manager.md',
     examples: [
       {

@@ -84,7 +84,7 @@ export function collectDeclarations(source, options = {}) {
       if (match) {
         result.push({
           name: match[5],
-          kind: match[4],
+          kind: ['interface', 'type'].includes(match[4]) ? 'typedef' : match[4],
           line: index + 1,
           parent: null,
           documented,

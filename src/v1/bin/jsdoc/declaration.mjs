@@ -96,7 +96,8 @@ export const KIND_ALIASES = Object.freeze({
 const TYPE_TAGS = new Set(['typedef', 'callback', 'interface']);
 
 /** `export default async function`, `class`, `const`... at the start of a line. */
-const TOP_LEVEL = /^(?:export\s+)?(?:default\s+)?(?:(async)\s+)?(class|function|const|let|var)\b/;
+const TOP_LEVEL =
+  /^(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:(async)\s+)?(class|function|const|let|var|interface|type)\b/;
 
 /** `function () {}` and `async function () {}`. */
 const FUNCTION_VALUE = /^(?:async\s+)?function\b/;
@@ -105,7 +106,7 @@ const FUNCTION_VALUE = /^(?:async\s+)?function\b/;
 const CLASS_VALUE = /^class\b/;
 
 /** `(a, b) =>`, `async a =>` and `() =>`. */
-const ARROW_VALUE = /^(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/;
+const ARROW_VALUE = /^(?:async\s+)?(?:<[^>]+>\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]+)?=>/;
 
 /** `constructor(` with an optional TS visibility modifier. */
 const CONSTRUCTOR = /^(?:(?:public|private|protected|readonly)\s+)*constructor\s*\(/;
@@ -250,7 +251,7 @@ export function declarationName(text) {
   if (!value) return '';
 
   const named = value.match(
-    /^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:class|function|const|let|var)\s+\*?\s*([A-Za-z_$][\w$]*)/,
+    /^(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(?:class|function|const|let|var|interface|type)\s+\*?\s*([A-Za-z_$][\w$]*)/,
   );
   if (named) return named[1];
 
@@ -258,7 +259,7 @@ export function declarationName(text) {
   if (assigned) return assigned[1];
 
   const method = value.match(
-    /^(?:static\s+)?(?:async\s+)?(?:get\s+|set\s+)?\*?\s*#?([A-Za-z_$][\w$]*)\s*\(/,
+    /^(?:(?:public|private|protected|abstract|override|static)\s+)*(?:async\s+)?(?:get\s+|set\s+)?\*?\s*#?([A-Za-z_$][\w$]*)\s*(?:<[^>]+>\s*)?\(/,
   );
   if (method) return method[1];
 
@@ -341,6 +342,7 @@ export function classifyLineKinds(line) {
   if (!top) return ['unknown'];
 
   const keyword = top[2];
+  if (keyword === 'type' || keyword === 'interface') return ['typedef'];
   if (keyword === 'class' || keyword === 'function') return [keyword];
 
   const value = assignedValue(text);

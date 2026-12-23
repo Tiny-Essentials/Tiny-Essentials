@@ -61,6 +61,81 @@ Follow the repository's release policy. In the Tiny Essentials repository, use `
 and `npm run check-since:fix` for release provenance. Never assign a version with
 `tiny-jsdoc edit` or the JavaScript API.
 
+### Writing comments from a temporary JSON file
+
+Quote each text argument, including the entire `tag=value` pair. Use `\n` for a new line
+and `\n\n` for a blank line. The writer supplies indentation and a leading `*` on each
+line. Do not put comment delimiters or leading stars in the text.
+
+```bash
+npx tiny-jsdoc src/images.js edit --name '/^format$/' \
+  --description "Formats the local fave data object.\n\nKeeps the original image." \
+  --set "param={ImageObj|ImageResult} img - The image object to format." \
+  --set "returns={ImageObj}"
+```
+
+For several edits, save a reusable JSON object in a temporary directory outside the
+source tree. Use `--ops` for input. The `--json` flag selects report output.
+This shell example previews an edit to an existing block with two parameters.
+
+```bash
+work=$(mktemp -d)
+cat > "$work/search.json" <<'JSON'
+{
+  "description": "Submits the search query.\n\nUses the selected mode.",
+  "set": [
+    "param={string} newQuery - Search text.",
+    "param={string} newMode - Search mode."
+  ],
+  "prefix": "-"
+}
+JSON
+npx tiny-jsdoc src/search.js list --name '/^submit$/' --json
+npx tiny-jsdoc src/search.js edit --name '/^submit$/' --ops "$work/search.json"
+```
+
+Verify the selection and preview before repeating the edit with `--fix`. Read the
+block again and check that **both names and both types** survived. Keep temporary
+plans out of commits. Use a separate plan per selection. Every match receives the
+same operations. Keep paths, filters, `--sort` and `--fix` on the command line.
+
+For a missing block, save the following as `$work/format.json` and preview with
+`npx tiny-jsdoc src/images.js add --name '/^format$/' --ops "$work/format.json"`.
+
+```json
+{
+  "description": "Formats the local fave data object.",
+  "add-tag": [
+    "param={ImageObj|ImageResult} img - The image object to format.",
+    "returns={ImageObj}"
+  ]
+}
+```
+
+Both commands accept `description`, `set` and `add-tag`. Only `edit` accepts
+`remove-tag`, `replace`, `with` and `prefix`. Use strings, or arrays of strings for
+repeatable tag operations. Supply each field in one place only.
+
+```bash
+npx tiny-jsdoc src/search.js edit --name '/^submit$/' --replace "Search text." --with "Query text.\nMay be empty."
+npx tiny-jsdoc src/search.js edit --name '/^submit$/' --prefix "-"
+npx tiny-jsdoc src/types.js edit --kind typedef --name '/^Dispatch$/' --description "Dispatches a value."
+```
+
+Replacement runs last and matches literal single-line text anywhere inside selected
+comments, including types and names. Use a narrow selection. A prefix standardizes
+the separator before existing descriptions on typed or named tags, for example
+`@param {string} newQuery - Search text.`. It leaves templates, typedefs and callbacks
+alone. Keep `@template T` in the same block as each generic alias, such as
+`@typedef {import('react').Dispatch<T>} Dispatch`. Select by alias name because
+several adjacent blocks can declare their own `T`.
+
+TypeScript files (`.ts`, `.tsx`, `.mts`, `.cts`) are included by default. Use
+`--kind typedef` for interfaces and type aliases. Only omit a type when it already
+exists in the tag or the TypeScript signature. For example, `--set "param=query - Text."`
+can document `declare function submit(query: string): void;`. The CLI checks common
+explicit annotations heuristically. Supply the full type for complex signatures.
+
 ### Targeting functions, methods and exports
 
 Start with one implementation file. Reserve `src list` and unfiltered `src coverage`
@@ -452,8 +527,9 @@ Omit `--fix` to preview. Append it after checking the selection. Use tag names w
 the leading `@` in edit flags. The CLI processes all `--set` operations first, then
 `--add-tag`, then `--remove-tag`.
 
-- `--set` replaces the first matching tag and removes other occurrences of that name.
-  Using `--set param=...` can discard other parameters.
+- `--set` updates the first matching entry and preserves its omitted fields. Parameters,
+  properties, templates, callbacks and typedefs match by name. Other occurrences stay
+  in place. If no entry matches, the writer appends one.
 - `--add-tag` appends a new occurrence. Repeating the command can create duplicates.
 - `--remove-tag` removes every occurrence of the name. `remove` deletes whole blocks.
 - `--description` alone replaces the prose. Tag edits may normalize formatting.

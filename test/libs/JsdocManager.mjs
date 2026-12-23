@@ -1455,6 +1455,138 @@ export default async function runTests() {
     t.doesNotMatch(read(editTarget), /@author/, 'edit --remove-tag drops a tag');
     t.equal(cli([editTarget, 'edit'], dir).code, 2, 'edit without an operation exits with 2');
 
+    const searchFile = makeFile(
+      'search.mjs',
+      '  /**\n   * @param {string} newQuery\n   * @param {string} newMode\n   */\n  function search(newQuery,newMode) {}',
+    );
+    const plan = makeFile(
+      'ops.json',
+      JSON.stringify({
+        description: 'Submits the search query.\n\nSecond line.',
+        set: ['param=newQuery', 'param=newMode Mode.'],
+        prefix: '-',
+      }),
+    );
+    const editSearch = [searchFile, 'edit', '--ops', plan];
+    const originalSearch = read(searchFile);
+    t.equal(cli(editSearch, dir).code, 0, 'JSON preview succeeds');
+    t.equal(read(searchFile), originalSearch, 'Preview leaves the file alone');
+    t.equal(cli([...editSearch, '--fix'], dir).code, 0, 'Apply JSON plan');
+    t.match(
+      read(searchFile),
+      /query\.\n   \*\n   \* Second line\.\n   \*\n   \* @param \{string\} newQuery\n   \* @param \{string\} newMode - Mode\./,
+      'Keep sibling, types, blank lines and indentation',
+    );
+    const invalidPlan = makeFile('invalid.json', JSON.stringify({ set: ['param=newQuery', 42] }));
+    const beforeInvalid = read(searchFile);
+    t.equal(
+      cli([searchFile, 'edit', '--ops', invalidPlan, '--fix'], dir).code,
+      2,
+      'Reject non-string JSON entries',
+    );
+    t.equal(read(searchFile), beforeInvalid, 'Invalid JSON operations leave all parameters intact');
+    const formatNotes = (source) => {
+      const block = parseSource(source).blocks[0];
+      return replaceBlock(source, block, applyTagOperations(block, [], { prefix: 'Note:' }));
+    };
+    const formatted = formatNotes(beforeInvalid);
+    t.match(formatted, /newMode Note: Mode\./, 'Custom prefix replaces the dash');
+    t.equal(
+      formatNotes(formatted),
+      formatted,
+      'Applying a custom prefix twice keeps a single copy',
+    );
+    const imageFile = makeFile(
+      'image.mjs',
+      '/**\n * @param {ImageObj|ImageResult} img\n * @returns {ImageObj}\n */\nfunction format(img) {}',
+    );
+    cli(
+      [
+        imageFile,
+        'edit',
+        '--description',
+        'Formats the local fave data object.',
+        '--set',
+        'param=img - The image object to format.',
+        '--fix',
+      ],
+      dir,
+    );
+    t.match(
+      read(imageFile),
+      /Formats the local fave data object\.\n \*\n \* @param \{ImageObj\|ImageResult\} img - The image object to format\.\n \* @returns \{ImageObj\}/,
+      'Preserve unions and separators',
+    );
+    const savedImage = read(imageFile);
+    t.equal(
+      cli([imageFile, 'edit', '--set', 'param=missing', '--fix'], dir).code,
+      2,
+      'Reject missing JS types',
+    );
+    t.equal(read(imageFile), savedImage, 'Invalid edit leaves file intact');
+    cli([imageFile, 'edit', '--replace', 'local fave', '--with', 'local\\nimage', '--fix'], dir);
+    t.match(
+      read(imageFile),
+      /Formats the local\n \* image data/,
+      'Literal replacement prefixes continuation lines',
+    );
+    const typedFile = makeFile(
+      'typed.ts',
+      'export declare function submit(query: string): void;\nexport type Result<T> = T;',
+    );
+    t.equal(
+      cli([typedFile, 'add', '--name', '/^submit$/', '--set', 'param=query - Text.', '--fix'], dir)
+        .code,
+      0,
+      'Use explicit TS parameter annotation',
+    );
+    cli(
+      [typedFile, 'add', '--name', '/^Result$/', '--description', 'Generic result.', '--fix'],
+      dir,
+    );
+    t.match(
+      read(typedFile),
+      /@param query - Text\.[\s\S]*Generic result\.[\s\S]*export type Result/,
+      'Document TypeScript declarations',
+    );
+    const aliases = ['SetStateAction', 'Dispatch', 'Ref'].map(
+      (name) => `/**\n * @template T\n * @typedef {import('react').${name}<T>} ${name}\n */`,
+    );
+    const reactFile = makeFile('types.js', aliases.join('\n\n'));
+    cli(
+      [
+        reactFile,
+        'edit',
+        '--kind',
+        'typedef',
+        '--name',
+        '/^Dispatch$/',
+        '--set',
+        'template=T',
+        '--description',
+        'Dispatches.',
+        '--fix',
+      ],
+      dir,
+    );
+    t.equal(
+      read(reactFile),
+      aliases
+        .join('\n\n')
+        .replace(aliases[1], aliases[1].replace('/**', '/**\n * Dispatches.\n *')),
+      'Select one generic alias and preserve adjacent templates',
+    );
+    t.equal(
+      cli([reactFile, 'templates', '--json'], dir).code,
+      0,
+      'Imported types use each local T',
+    );
+    t.deepEqual(
+      templateNames(parseSource('/** @template [T=Map<K, V>] */').blocks[0]),
+      ['T'],
+      'Ignore commas in template defaults',
+    );
+
     const descTarget = makeFile(
       'cli-description.mjs',
       '/**\n * @param {string} a - A.\n */\nexport function d(a) {}\n',
