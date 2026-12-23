@@ -427,3 +427,25 @@ code {
 .entry--muted {
   opacity: 0.65;
 }
+
+.test__heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.test__run,
+.group__run {
+  flex-shrink: 0;
+}
+@media (max-width: 1180px) {
+  .console {
+    grid-row: 1;
+    position: static;
+    max-height: 40vh;
+  }
+  .console__body {
+    min-height: 120px;
+  }
+  .topbar {
+    position: static;
+  }
+}

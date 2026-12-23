@@ -1,15 +1,16 @@
 /**
  * @file Bridge between the OPFS test harness UI and the file system module.
  *
- * The module under test is imported from `src/` — it is never copied or
+ * The module under test is imported from `dist/` — it is never copied or
  * re-implemented here. Every button in the UI maps to exactly one entry in the
  * {@link GROUPS} registry.
  */
 
-import TinyOPFSFileSystem from '/src/v1/libs/fs/plugins/OPFS/index.mjs';
-import * as path from '/src/v1/libs/fs/path.mjs';
-import * as encoding from '/src/v1/libs/fs/encoding.mjs';
-import { constants } from '/src/v1/libs/fs/constants.mjs';
+import { runSmoke } from './smoke.js';
+import TinyOPFSFileSystem from '/dist/v1/libs/fs/plugins/OPFS/index.mjs';
+import * as path from '/dist/v1/libs/fs/path.mjs';
+import * as encoding from '/dist/v1/libs/fs/encoding.mjs';
+import { constants } from '/dist/v1/libs/fs/constants.mjs';
 
 /* ------------------------------------------------------------------------ */
 /* State                                                                     */
@@ -21,7 +22,7 @@ const fs = new TinyOPFSFileSystem();
 /** @type {string} */
 const SANDBOX = '/__harness__';
 
-/** @type {import('./ui-test.js').FileHandle | null} */
+/** @type {import('/dist/v1/libs/fs/handle.mjs').FileHandle | null} */
 let activeHandle = null;
 
 /* ------------------------------------------------------------------------ */
@@ -56,6 +57,7 @@ const isDirent = (value) =>
  * @returns {unknown} A serialisable representation.
  */
 const serialize = (value, depth = 0) => {
+  if (value === undefined) return 'undefined';
   if (depth > 6) {
     return '[max depth]';
   }
@@ -66,6 +68,7 @@ const serialize = (value, depth = 0) => {
     return {
       __type: 'Uint8Array',
       byteLength: value.byteLength,
+      hex: encoding.bytesToHex(value),
       text: new TextDecoder().decode(value),
     };
   }
@@ -76,7 +79,14 @@ const serialize = (value, depth = 0) => {
     return value.toISOString();
   }
   if (value instanceof Error) {
-    return { name: value.name, message: value.message, code: value.code ?? null };
+    return {
+      name: value.name,
+      message: value.message,
+      code: value.code,
+      errno: value.errno,
+      syscall: value.syscall,
+      path: value.path,
+    };
   }
   if (Array.isArray(value)) {
     return value.map((item) => serialize(item, depth + 1));
@@ -91,7 +101,9 @@ const serialize = (value, depth = 0) => {
       gid: value.gid,
       ino: value.ino,
       nlink: value.nlink,
+      atime: value.atime.toISOString(),
       mtime: value.mtime.toISOString(),
+      birthtime: value.birthtime.toISOString(),
       isFile: value.isFile(),
       isDirectory: value.isDirectory(),
     };
@@ -99,6 +111,7 @@ const serialize = (value, depth = 0) => {
   if (isDirent(value)) {
     return {
       name: value.name,
+      parentPath: value.parentPath,
       kind: value.isDirectory() ? 'directory' : 'file',
     };
   }
@@ -202,6 +215,13 @@ const select = (id, label, values, value, hint) => ({
 /* Test registry                                                             */
 /* ------------------------------------------------------------------------ */
 
+const FLAGS = ['r', 'r+', 'w', 'w+', 'wx', 'wx+', 'a', 'a+', 'ax', 'ax+'];
+/** Return the last handle, including closed handles so EBADF remains observable. */
+function currentHandle() {
+  if (!activeHandle) throw new Error('Open a handle first (handle.open).');
+  return activeHandle;
+}
+
 const FILE = `${SANDBOX}/notes.txt`;
 const COPY = `${SANDBOX}/notes.copy.txt`;
 const MOVED = `${SANDBOX}/notes.moved.txt`;
@@ -252,11 +272,12 @@ const GROUPS = [
       {
         id: 'dir.mkdir',
         title: 'mkdir(path, { recursive })',
-        description: 'Creates a directory, optionally creating missing parents.',
+        description:
+          'Recursive mode returns the first new directory, or undefined if none was created.',
         fields: [text('path', 'path', NESTED), check('recursive', 'recursive', true)],
         run: ({ path: target, recursive }) =>
           fs.mkdir(target, { recursive: recursive === 'true' }).then((created) => ({
-            created: created ?? null,
+            created,
           })),
       },
       {
@@ -305,15 +326,19 @@ const GROUPS = [
     tests: [
       {
         id: 'file.writeFile',
-        title: 'writeFile(path, data, { encoding })',
-        description: 'Creates or replaces a file.',
+        title: 'writeFile(path, data, { encoding, flag })',
+        description:
+          'Use wx for exclusive creation, a to append, or r+ to overwrite from byte zero.',
         fields: [
           text('path', 'path', FILE),
           text('data', 'data', 'hello opfs'),
+          select('flag', 'flag', FLAGS, 'w'),
           select('encoding', 'encoding', ['utf8', 'base64', 'hex'], 'utf8'),
         ],
-        run: ({ path: target, data, encoding: kind }) =>
-          fs.writeFile(target, data, { encoding: kind }).then(() => `wrote ${data.length} chars`),
+        run: ({ path: target, data, encoding: kind, flag }) =>
+          fs
+            .writeFile(target, data, { encoding: kind, flag })
+            .then(() => `wrote ${data.length} chars`),
       },
       {
         id: 'file.readFile',
@@ -336,11 +361,17 @@ const GROUPS = [
       },
       {
         id: 'file.copyFile',
-        title: 'copyFile(source, destination)',
+        title: 'copyFile(source, destination, mode)',
         description: 'Copies a file and its in-memory metadata.',
-        fields: [text('source', 'source', FILE), text('destination', 'destination', COPY)],
-        run: ({ source, destination }) =>
-          fs.copyFile(source, destination).then(() => `copied to ${destination}`),
+        fields: [
+          text('source', 'source', FILE),
+          text('destination', 'destination', COPY),
+          check('exclusive', 'COPYFILE_EXCL', false),
+        ],
+        run: ({ source, destination, exclusive }) =>
+          fs
+            .copyFile(source, destination, exclusive === 'true' ? constants.COPYFILE_EXCL : 0)
+            .then(() => `copied to ${destination}`),
       },
       {
         id: 'file.rename',
@@ -374,17 +405,19 @@ const GROUPS = [
     tests: [
       {
         id: 'meta.stat',
-        title: 'stat(path)',
+        title: 'stat(path, { throwIfNoEntry })',
         description: 'Resolves the metadata snapshot.',
-        fields: [text('path', 'path', FILE)],
-        run: ({ path: target }) => fs.stat(target),
+        fields: [text('path', 'path', FILE), check('throwIfNoEntry', 'throwIfNoEntry', true)],
+        run: ({ path: target, throwIfNoEntry }) =>
+          fs.stat(target, { throwIfNoEntry: throwIfNoEntry === 'true' }),
       },
       {
         id: 'meta.lstat',
-        title: 'lstat(path)',
+        title: 'lstat(path, { throwIfNoEntry })',
         description: 'Alias of stat — OPFS has no symbolic links.',
-        fields: [text('path', 'path', FILE)],
-        run: ({ path: target }) => fs.lstat(target),
+        fields: [text('path', 'path', FILE), check('throwIfNoEntry', 'throwIfNoEntry', true)],
+        run: ({ path: target, throwIfNoEntry }) =>
+          fs.lstat(target, { throwIfNoEntry: throwIfNoEntry === 'true' }),
       },
       {
         id: 'meta.exists',
@@ -454,11 +487,18 @@ const GROUPS = [
     tests: [
       {
         id: 'handle.open',
-        title: 'open(path, flags)',
+        title: 'open(path, flags, mode)',
         description: 'Opens a handle and keeps it in the module scope.',
-        fields: [text('path', 'path', FILE), text('flags', 'flags', 'r')],
-        run: async ({ path: target, flags }) => {
-          activeHandle = await fs.open(target, flags);
+        fields: [
+          text('path', 'path', FILE),
+          select('flags', 'flags', FLAGS, 'r'),
+          text('mode', 'creation mode (octal)', '666'),
+        ],
+        run: async ({ path: target, flags, mode }) => {
+          if (!/^[0-7]{1,4}$/.test(mode)) throw new Error('Enter an octal mode.');
+          const next = await fs.open(target, flags, Number.parseInt(mode, 8));
+          await activeHandle?.close();
+          activeHandle = next;
           return {
             path: activeHandle.path,
             flags: activeHandle.flags,
@@ -469,37 +509,57 @@ const GROUPS = [
       {
         id: 'handle.readFile',
         title: 'handle.readFile()',
-        description: 'Reads through the active handle.',
-        run: async () => {
-          if (activeHandle === null) {
-            throw new Error('Open a handle first (handle.open).');
-          }
-          return activeHandle.readFile({ encoding: 'utf8' });
+        description:
+          'Reads from the current byte offset to EOF. Read again to see an empty string.',
+        run: () => currentHandle().readFile('utf8'),
+      },
+      {
+        id: 'handle.writeFile',
+        title: 'handle.writeFile(data)',
+        description: 'Writes at the current byte offset. Append handles always write at EOF.',
+        fields: [text('data', 'data', 'X')],
+        run: async ({ data }) => {
+          const handle = currentHandle();
+          await handle.writeFile(data);
+          return handle.stat();
+        },
+      },
+      {
+        id: 'handle.appendFile',
+        title: 'handle.appendFile(data)',
+        description: 'Use a or a+ to append at EOF. Other writable handles use the current offset.',
+        fields: [text('data', 'data', '!')],
+        run: async ({ data }) => {
+          const handle = currentHandle();
+          await handle.appendFile(data);
+          return handle.stat();
+        },
+      },
+      {
+        id: 'handle.truncate',
+        title: 'handle.truncate(length)',
+        description: 'Changes the file size without moving the current byte offset.',
+        fields: [text('length', 'length (bytes)', '3')],
+        run: async ({ length }) => {
+          const handle = currentHandle();
+          await handle.truncate(Number(length));
+          return handle.stat();
         },
       },
       {
         id: 'handle.stat',
         title: 'handle.stat()',
-        description: 'Stats through the active handle.',
-        run: () => {
-          if (activeHandle === null) {
-            throw new Error('Open a handle first (handle.open).');
-          }
-          return activeHandle.stat();
-        },
+        description: 'Reads metadata through the current handle.',
+        run: () => currentHandle().stat(),
       },
       {
         id: 'handle.close',
         title: 'handle.close()',
-        description: 'Releases the handle. Further calls must throw EBADF.',
+        description: 'Close the handle, then run readFile or stat to check EBADF.',
         run: async () => {
-          if (activeHandle === null) {
-            throw new Error('Open a handle first (handle.open).');
-          }
-          await activeHandle.close();
-          const closed = activeHandle.closed;
-          activeHandle = null;
-          return { closed };
+          const handle = currentHandle();
+          await handle.close();
+          return { closed: handle.closed };
         },
       },
     ],
@@ -597,36 +657,13 @@ const GROUPS = [
       {
         id: 'encoding.hex',
         title: 'hexToBytes() with an odd length',
-        description: 'Must throw a TypeError.',
+        description:
+          'Stops at the first invalid or incomplete pair. The default abc decodes to one byte, ab.',
         fields: [text('value', 'value', 'abc')],
         run: ({ value }) => ({ result: encoding.hexToBytes(value) }),
       },
     ],
   },
-];
-
-/* ------------------------------------------------------------------------ */
-/* Smoke suite                                                               */
-/* ------------------------------------------------------------------------ */
-
-/** @type {string[]} */
-const SMOKE_SUITE = [
-  'env.capabilities',
-  'dir.mkdir',
-  'file.writeFile',
-  'file.appendFile',
-  'file.readFile',
-  'meta.stat',
-  'meta.chmod',
-  'meta.access',
-  'dir.readdir',
-  'file.copyFile',
-  'file.rename',
-  'handle.open',
-  'handle.readFile',
-  'handle.close',
-  'file.unlink',
-  'dir.rm',
 ];
 
 /* ------------------------------------------------------------------------ */
@@ -683,6 +720,7 @@ const render = () => {
 
     for (const test of group.tests) {
       const testNode = testTemplate.content.firstElementChild.cloneNode(true);
+      testNode.dataset.test = test.id;
       testNode.querySelector('.test__title').textContent = test.title;
       testNode.querySelector('.test__description').textContent = test.description;
       const fields = testNode.querySelector('.test__fields');
@@ -706,15 +744,19 @@ const render = () => {
       };
 
       registry.set(test.id, { test, read });
-      testNode.querySelector('.test__run').addEventListener('click', () => execute(test.id));
+      testNode
+        .querySelector('.test__run')
+        .addEventListener('click', () => runExclusive(() => execute(test.id)));
       body.append(testNode);
     }
 
-    groupNode.querySelector('.group__run').addEventListener('click', async () => {
-      for (const test of group.tests) {
-        await execute(test.id);
-      }
-    });
+    groupNode.querySelector('.group__run').addEventListener('click', () =>
+      runExclusive(async () => {
+        for (const test of group.tests) {
+          await execute(test.id);
+        }
+      }),
+    );
 
     panels.append(groupNode);
   }
@@ -740,9 +782,13 @@ const execute = async (id) => {
   log('request', entry.test.title, values);
   try {
     const result = await entry.test.run(values);
-    log('success', `${entry.test.title} → ok`, result);
+    log(
+      'success',
+      `${entry.test.title} → ok`,
+      result === undefined ? 'undefined' : result === '' ? '""' : result,
+    );
   } catch (error) {
-    log('error', `${entry.test.title} → ${error.name}`, error.message);
+    log('error', `${entry.test.title} → ${error.name}`, error);
   }
 };
 
@@ -750,34 +796,76 @@ const execute = async (id) => {
 /* Bootstrap                                                                 */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * Prevent overlapping operations and restore controls even after an error.
+ * @param {() => Promise<void>} action Operation to execute.
+ */
+async function runExclusive(action) {
+  const buttons = document.querySelectorAll('button:enabled');
+  for (const button of buttons) button.disabled = true;
+  try {
+    await action();
+  } catch (error) {
+    log('error', 'Harness failed', error);
+  } finally {
+    for (const button of buttons) button.disabled = false;
+  }
+}
+
+/** Display check counts separately from manual operation results. */
+async function runSuite() {
+  const status = document.getElementById('suite-status');
+  let passed = 0,
+    failed = 0;
+  const update = (state) => {
+    status.textContent = `${state} · ${passed} passed · ${failed} failed`;
+  };
+  update('Running');
+  status.className = 'badge badge--pending';
+  try {
+    await runSmoke((label, ok, details) => {
+      if (ok) passed++;
+      else failed++;
+      log(ok ? 'success' : 'error', label, details);
+      update('Running');
+    });
+  } catch (error) {
+    failed++;
+    log('error', 'Suite interrupted', error);
+  } finally {
+    update(failed ? 'Failed' : 'Passed');
+    status.className = failed ? 'badge badge--failed' : 'badge badge--ready';
+    log(failed ? 'error' : 'success', status.textContent);
+  }
+}
+
+/** Wire the manual controls and the independent regression suite. */
 const bootstrap = () => {
   render();
-
   const badge = document.getElementById('environment');
-  const supported = typeof navigator !== 'undefined' && 'storage' in navigator;
+  const supported = Boolean(navigator.storage?.getDirectory);
   badge.textContent = supported ? 'OPFS available' : 'OPFS unavailable';
   badge.className = `badge ${supported ? 'badge--ready' : 'badge--failed'}`;
-
-  document.getElementById('action-run-all').addEventListener('click', async (event) => {
-    event.currentTarget.disabled = true;
-    for (const id of SMOKE_SUITE) {
-      await execute(id);
-    }
-    if (!event.currentTarget) return;
-    event.currentTarget.disabled = false;
-  });
-
-  document.getElementById('action-clean').addEventListener('click', async () => {
-    await fs.rm(SANDBOX, { recursive: true, force: true });
-    await fs.mkdir(SANDBOX, { recursive: true });
-    log('muted', 'harness', `Sandbox recreated at ${SANDBOX}`);
-  });
-
-  document.getElementById('action-clear').addEventListener('click', () => {
-    consoleBody.replaceChildren();
-  });
-
-  log('muted', 'harness', 'Ready. Start with "Run smoke suite".');
+  const run = document.getElementById('action-run-all');
+  const clean = document.getElementById('action-clean');
+  run.disabled = clean.disabled = !supported;
+  run.addEventListener('click', () => runExclusive(runSuite));
+  clean.addEventListener('click', () =>
+    runExclusive(async () => {
+      await activeHandle?.close();
+      activeHandle = null;
+      await fs.rm(SANDBOX, { recursive: true, force: true });
+      await fs.mkdir(SANDBOX, { recursive: true });
+      log('muted', 'harness', `Sandbox recreated at ${SANDBOX}`);
+    }),
+  );
+  document
+    .getElementById('action-clear')
+    .addEventListener('click', () => consoleBody.replaceChildren());
+  log(
+    'muted',
+    'harness',
+    'The smoke suite uses temporary files. For manual tests, start with mkdir or Clean sandbox.',
+  );
 };
-
 bootstrap();
