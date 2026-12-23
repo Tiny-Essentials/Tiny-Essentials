@@ -1,3 +1,5 @@
+import { Worker } from 'node:worker_threads';
+import { formatCustomTimer } from '../../basics/clock.mjs';
 import TinyTimeRemaining from '../../libs/tools/TinyTimeRemaining.mjs';
 import { binEvents } from '../BinEvents.mjs';
 
@@ -25,8 +27,23 @@ export function createProgress(context, onProgress, mode = 'silent') {
   let timer;
   let previous = '';
 
+  /** @type {Worker | undefined} */
+  let clock;
+  const revision = new Int32Array(new SharedArrayBuffer(4));
+
+  // Invalidate pending ticks before clearing or replacing the terminal line.
+  function pauseClock() {
+    for (;;) {
+      const current = Atomics.load(revision, 0);
+      if (current === -1) Atomics.wait(revision, 0, -1);
+      else if (Atomics.compareExchange(revision, 0, current, current + 1) === current)
+        return current + 1;
+    }
+  }
+
   function clear() {
-    if (previous) process.stderr.write('\r' + ' '.repeat(previous.length) + '\r');
+    if (clock) pauseClock();
+    if (previous) process.stderr.write('\r' + ' '.repeat(previous.length + 8) + '\r');
     previous = '';
   }
 
@@ -51,10 +68,27 @@ export function createProgress(context, onProgress, mode = 'silent') {
     if (mode !== 'terminal' || !process.stderr.isTTY) return;
     if (total && last?.phase !== phase) timer = new TinyTimeRemaining(total);
     const remaining = total ? timer.update(done).format() : '00:00:00';
-    const line = labels[phase] + ' ' + percent + '% | Time remaining: ' + remaining;
-    if (line === previous) return;
-    process.stderr.write('\r' + line + (done === total ? '\n' : ''));
-    previous = done === total ? '' : line;
+    const prefix =
+      labels[phase] + ' ' + percent + '% | Time remaining: ' + remaining + ' | Elapsed: ';
+    if (prefix === previous && done !== total) return;
+    const id = pauseClock();
+    const seconds = Math.floor(process.uptime());
+    const elapsed = formatCustomTimer(seconds, 'hours', '{hours}:{minutes}:{seconds}');
+    process.stderr.write('\r' + prefix + elapsed + (done === total ? '\n' : ''));
+    previous = done === total ? '' : prefix;
+    if (done === total) {
+      void clock?.terminate();
+      clock = undefined;
+    } else {
+      if (!clock) {
+        clock = new Worker(new URL('./progressClock.mjs', import.meta.url), {
+          workerData: revision,
+          execArgv: [],
+        });
+        clock.unref();
+      }
+      clock.postMessage({ id, prefix, seconds });
+    }
   }
 
   /** Close the streamed array and append the remaining report fields.

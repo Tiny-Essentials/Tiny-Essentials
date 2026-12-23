@@ -126,6 +126,23 @@ export const testSinceIndentation = async (t) => {
     const args = [dir, '--members', '--fix', '--name', '/^(scan|parse)$/'];
     const terminal = (bin, flags) =>
       run('--import', ['data:text/javascript,process.stderr.isTTY=true', bin, ...flags]);
+    const blocked = await run('--input-type=module', [
+      '--eval',
+      `
+      import { createProgress } from './dist/v1/bin/shared/progress.mjs';
+      process.stderr.isTTY = true;
+      const progress = createProgress({binary:'checkSince'}, undefined, 'terminal');
+      progress.update('check', 0, 1);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1600);
+      progress.update('check', 1, 1);
+    `,
+    ]);
+    t.equal(blocked.code, 0, blocked.stderr);
+    const ticks = [...blocked.stderr.matchAll(/Checking files 0% .*?Elapsed: (\d+:\d+:\d+)/g)];
+    t.ok(
+      ticks.length >= 2 && ticks[0][1] !== ticks[1][1],
+      'Elapsed time advances during synchronous work',
+    );
     const preview = await terminal(CHECK_SINCE, [...args, '--dry-run']);
     t.match(
       preview.stderr,

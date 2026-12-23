@@ -7,7 +7,9 @@ blocks and matching release lines from Markdown headers. Use `--dry-run` to prev
 [`tiny-check-since`](./CheckSince.md#workflow-for-ai-agents) directly.
 
 When stderr is a terminal, the CLI shows the percentage and estimated time remaining
-for the current phase. `TinyTimeRemaining` displays `--:--:--` until it can estimate
+for the current phase. `Elapsed` shows the total time since the command started
+and updates every second, even while the percentage stays the same.
+`TinyTimeRemaining` displays `--:--:--` until it can estimate
 the duration from average speed and `00:00:00` at completion.
 The percentage counts all files processed, including files without matching tags.
 It also appears during `--dry-run`. Use `--quiet` to hide the terminal indicator.
