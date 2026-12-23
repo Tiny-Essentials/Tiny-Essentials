@@ -134,6 +134,9 @@ Each library can be imported separately:
     - `libs/utils/TinyUserActivationDetector`
     - `libs/tools/TinyDebugger`
     - `libs/tools/TinyBrowserMonitor`
+    - `libs/tools/TinySiteMap`
+    - `libs/tools/TinySiteMapStream` (Node.js)
+    - `libs/tools/TinyURLSecurityVerifier`
     - `libs/tools/TinyClassManager`
     - `libs/tools/TinyClassManager/TinyPluginInliner`
     - `libs/tools/TinyPkgExportValidator`

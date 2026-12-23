@@ -93,5 +93,20 @@
     "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.d.mts",
     "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.cjs",
     "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.mjs"
+  },
+  "./libs/tools/TinySiteMap": {
+    "types": "./dist/v1/libs/tools/TinySiteMap.d.mts",
+    "require": "./dist/v1/libs/tools/TinySiteMap.cjs",
+    "import": "./dist/v1/libs/tools/TinySiteMap.mjs"
+  },
+  "./libs/tools/TinySiteMapStream": {
+    "types": "./dist/v1/libs/tools/TinySiteMapStream.d.mts",
+    "require": "./dist/v1/libs/tools/TinySiteMapStream.cjs",
+    "import": "./dist/v1/libs/tools/TinySiteMapStream.mjs"
+  },
+  "./libs/tools/TinyURLSecurityVerifier": {
+    "types": "./dist/v1/libs/tools/TinyURLSecurityVerifier.d.mts",
+    "require": "./dist/v1/libs/tools/TinyURLSecurityVerifier.cjs",
+    "import": "./dist/v1/libs/tools/TinyURLSecurityVerifier.mjs"
   }
 }

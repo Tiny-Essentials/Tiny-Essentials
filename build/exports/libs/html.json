@@ -118,5 +118,30 @@
     "types": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.d.mts",
     "require": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.cjs",
     "import": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.mjs"
+  },
+  "./libs/html/loader/formats/TinyImageLoader": {
+    "types": "./dist/v1/libs/html/loader/formats/TinyImageLoader.d.mts",
+    "require": "./dist/v1/libs/html/loader/formats/TinyImageLoader.cjs",
+    "import": "./dist/v1/libs/html/loader/formats/TinyImageLoader.mjs"
+  },
+  "./libs/html/loader/beta/formats/TinyContentLoader": {
+    "types": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.d.mts",
+    "require": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.cjs",
+    "import": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.mjs"
+  },
+  "./libs/html/loader/beta/formats/TinyAudioLoader": {
+    "types": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.d.mts",
+    "require": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.cjs",
+    "import": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.mjs"
+  },
+  "./libs/html/loader/beta/formats/TinyVideoLoader": {
+    "types": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.d.mts",
+    "require": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.cjs",
+    "import": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.mjs"
+  },
+  "./libs/html/loader/beta/probe/TinyMediaProbe": {
+    "types": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.d.mts",
+    "require": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.cjs",
+    "import": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.mjs"
   }
 }

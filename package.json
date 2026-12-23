@@ -1351,6 +1351,56 @@
       "require": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.cjs",
       "import": "./dist/v1/libs/html/loader/formats/TinyFetchLoader.mjs"
     },
+    "./libs/html/loader/formats/TinyImageLoader.js": {
+      "types": "./dist/v1/libs/html/loader/formats/TinyImageLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/formats/TinyImageLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/formats/TinyImageLoader.mjs"
+    },
+    "./libs/html/loader/formats/TinyImageLoader": {
+      "types": "./dist/v1/libs/html/loader/formats/TinyImageLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/formats/TinyImageLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/formats/TinyImageLoader.mjs"
+    },
+    "./libs/html/loader/beta/formats/TinyContentLoader.js": {
+      "types": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.mjs"
+    },
+    "./libs/html/loader/beta/formats/TinyContentLoader": {
+      "types": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/formats/TinyContentLoader.mjs"
+    },
+    "./libs/html/loader/beta/formats/TinyAudioLoader.js": {
+      "types": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.mjs"
+    },
+    "./libs/html/loader/beta/formats/TinyAudioLoader": {
+      "types": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/formats/TinyAudioLoader.mjs"
+    },
+    "./libs/html/loader/beta/formats/TinyVideoLoader.js": {
+      "types": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.mjs"
+    },
+    "./libs/html/loader/beta/formats/TinyVideoLoader": {
+      "types": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/formats/TinyVideoLoader.mjs"
+    },
+    "./libs/html/loader/beta/probe/TinyMediaProbe.js": {
+      "types": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.mjs"
+    },
+    "./libs/html/loader/beta/probe/TinyMediaProbe": {
+      "types": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.d.mts",
+      "require": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.cjs",
+      "import": "./dist/v1/libs/html/loader/beta/probe/TinyMediaProbe.mjs"
+    },
     "./libs/math/TinyAdvancedRaffle.js": {
       "types": "./dist/v1/libs/math/TinyAdvancedRaffle.d.mts",
       "require": "./dist/v1/libs/math/TinyAdvancedRaffle.cjs",
@@ -1960,6 +2010,36 @@
       "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.d.mts",
       "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.cjs",
       "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/JsDoc.mjs"
+    },
+    "./libs/tools/TinySiteMap.js": {
+      "types": "./dist/v1/libs/tools/TinySiteMap.d.mts",
+      "require": "./dist/v1/libs/tools/TinySiteMap.cjs",
+      "import": "./dist/v1/libs/tools/TinySiteMap.mjs"
+    },
+    "./libs/tools/TinySiteMap": {
+      "types": "./dist/v1/libs/tools/TinySiteMap.d.mts",
+      "require": "./dist/v1/libs/tools/TinySiteMap.cjs",
+      "import": "./dist/v1/libs/tools/TinySiteMap.mjs"
+    },
+    "./libs/tools/TinySiteMapStream.js": {
+      "types": "./dist/v1/libs/tools/TinySiteMapStream.d.mts",
+      "require": "./dist/v1/libs/tools/TinySiteMapStream.cjs",
+      "import": "./dist/v1/libs/tools/TinySiteMapStream.mjs"
+    },
+    "./libs/tools/TinySiteMapStream": {
+      "types": "./dist/v1/libs/tools/TinySiteMapStream.d.mts",
+      "require": "./dist/v1/libs/tools/TinySiteMapStream.cjs",
+      "import": "./dist/v1/libs/tools/TinySiteMapStream.mjs"
+    },
+    "./libs/tools/TinyURLSecurityVerifier.js": {
+      "types": "./dist/v1/libs/tools/TinyURLSecurityVerifier.d.mts",
+      "require": "./dist/v1/libs/tools/TinyURLSecurityVerifier.cjs",
+      "import": "./dist/v1/libs/tools/TinyURLSecurityVerifier.mjs"
+    },
+    "./libs/tools/TinyURLSecurityVerifier": {
+      "types": "./dist/v1/libs/tools/TinyURLSecurityVerifier.d.mts",
+      "require": "./dist/v1/libs/tools/TinyURLSecurityVerifier.cjs",
+      "import": "./dist/v1/libs/tools/TinyURLSecurityVerifier.mjs"
     },
     "./libs/utils/tools.js": {
       "types": "./dist/v1/libs/utils/tools.d.mts",
