@@ -1772,24 +1772,64 @@
       "import": "./dist/v1/libs/text/TinyTextarea.mjs"
     },
     "./libs/text/TinyI18.js": {
-      "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
-      "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
-      "import": "./dist/v1/libs/text/TinyI18/Node.mjs"
+      "browser": {
+        "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
+        "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
+        "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+        "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
+        "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
+        "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
+        "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
+      },
+      "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
+      "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
+      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
     },
     "./libs/text/TinyI18": {
+      "browser": {
+        "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
+        "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
+        "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+        "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
+        "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
+        "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
+        "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
+      },
+      "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
+      "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
+      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+    },
+    "./libs/text/TinyI18/Node.js": {
       "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
       "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
-      "import": "./dist/v1/libs/text/TinyI18/Node.mjs"
+      "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
+    },
+    "./libs/text/TinyI18/Node": {
+      "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
+      "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
+      "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
     },
     "./libs/text/TinyI18/Browser.js": {
       "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
       "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
-      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
     },
     "./libs/text/TinyI18/Browser": {
       "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
       "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
-      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
     },
     "./libs/text/TinyI18/Browser-NON-DOM.js": {
       "types": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.d.mts",
@@ -1942,24 +1982,64 @@
       "import": "./dist/v1/libs/tools/TinyPkgExportValidator.mjs"
     },
     "./libs/tools/TinyHttpResponseRegistry.js": {
-      "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
-      "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
-      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+      "browser": {
+        "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
+        "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
+        "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+        "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
+        "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
+        "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs",
+        "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+      },
+      "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
+      "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
     },
     "./libs/tools/TinyHttpResponseRegistry": {
+      "browser": {
+        "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
+        "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
+        "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+        "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
+        "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
+        "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs",
+        "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+      },
+      "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
+      "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+    },
+    "./libs/tools/TinyHttpResponseRegistry/Node.js": {
       "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
       "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
-      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+    },
+    "./libs/tools/TinyHttpResponseRegistry/Node": {
+      "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
+      "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
     },
     "./libs/tools/TinyHttpResponseRegistry/Browser.js": {
       "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
       "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
-      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
     },
     "./libs/tools/TinyHttpResponseRegistry/Browser": {
       "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
       "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
-      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
     },
     "./libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM.js": {
       "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM.d.mts",
@@ -2292,25 +2372,65 @@
       "require": "./dist/v1/webTemplates/vite/7.3/plugins/githubUtils.cjs",
       "import": "./dist/v1/webTemplates/vite/7.3/plugins/githubUtils.mjs"
     },
+    "./webTemplates/media/MediaValidator/v1.js": {
+      "browser": {
+        "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.d.mts",
+        "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.cjs",
+        "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs",
+        "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.d.mts",
+        "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.cjs",
+        "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs",
+        "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs"
+      },
+      "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.d.mts",
+      "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.cjs",
+      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs",
+      "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
+    },
+    "./webTemplates/media/MediaValidator/v1": {
+      "browser": {
+        "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.d.mts",
+        "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.cjs",
+        "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs",
+        "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.d.mts",
+        "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.cjs",
+        "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs",
+        "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs"
+      },
+      "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.d.mts",
+      "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.cjs",
+      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs",
+      "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
+    },
     "./webTemplates/media/MediaValidator/v1/Node.js": {
       "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.d.mts",
       "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.cjs",
-      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs"
+      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs",
+      "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs"
     },
     "./webTemplates/media/MediaValidator/v1/Node": {
       "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.d.mts",
       "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.cjs",
-      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs"
+      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs",
+      "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Node/index.mjs"
     },
     "./webTemplates/media/MediaValidator/v1/Browser.js": {
       "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.d.mts",
       "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.cjs",
-      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
+      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs",
+      "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
     },
     "./webTemplates/media/MediaValidator/v1/Browser": {
       "types": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.d.mts",
       "require": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.cjs",
-      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
+      "import": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs",
+      "default": "./dist/v1/webTemplates/media/MediaValidator/v1/Browser/index.mjs"
     },
     "./webTemplates/multiformats/14.0/IPFSHasher.js": {
       "types": "./dist/v1/webTemplates/multiformats/14.0/IPFSHasher/index.d.mts",
@@ -2323,14 +2443,52 @@
       "import": "./dist/v1/webTemplates/multiformats/14.0/IPFSHasher/index.mjs"
     },
     "./webTemplates/ag-psd/31.0/ProcessSolidFilters.js": {
-      "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.d.mts",
-      "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.cjs",
-      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs"
+      "browser": {
+        "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.d.mts",
+        "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.cjs",
+        "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs",
+        "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.d.mts",
+        "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.cjs",
+        "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs",
+        "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs"
+      },
+      "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.d.mts",
+      "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.cjs",
+      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs",
+      "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
     },
     "./webTemplates/ag-psd/31.0/ProcessSolidFilters": {
+      "browser": {
+        "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.d.mts",
+        "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.cjs",
+        "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs",
+        "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
+      },
+      "node": {
+        "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.d.mts",
+        "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.cjs",
+        "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs",
+        "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs"
+      },
+      "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.d.mts",
+      "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.cjs",
+      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs",
+      "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
+    },
+    "./webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.js": {
       "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.d.mts",
       "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.cjs",
-      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs"
+      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs",
+      "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs"
+    },
+    "./webTemplates/ag-psd/31.0/ProcessSolidFilters/Node": {
+      "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.d.mts",
+      "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.cjs",
+      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs",
+      "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Node.mjs"
     },
     "./webTemplates/ag-psd/31.0/ProcessSolidFilters/Template.js": {
       "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Template.d.mts",
@@ -2345,12 +2503,14 @@
     "./webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.js": {
       "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.d.mts",
       "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.cjs",
-      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
+      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs",
+      "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
     },
     "./webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser": {
       "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.d.mts",
       "require": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.cjs",
-      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
+      "import": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs",
+      "default": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser.mjs"
     },
     "./webTemplates/ag-psd/31.0/ProcessSolidFilters/FileInput.js": {
       "types": "./dist/v1/webTemplates/ag-psd/31.0/ProcessSolidFilters/FileInput.d.mts",

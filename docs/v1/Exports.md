@@ -5,6 +5,19 @@
 This package provides multiple entry points depending on what you need.
 Most modules support both ESM and CommonJS. The command APIs use Node.js ESM.
 
+For `TinyI18`, `TinyHttpResponseRegistry`, `MediaValidator/v1` and `ProcessSolidFilters`,
+import the base path to select the implementation by environment.
+
+```js
+import TinyI18 from 'tiny-essentials/libs/text/TinyI18';
+```
+
+The `browser` condition takes priority over `node`. If neither applies, the package
+uses the browser build, with browser ESM as the final `default`. Append `/Browser`
+or `/Node` to force a variant. The variants can accept different inputs, especially
+for media validation. For browser projects using TypeScript with NodeNext resolution,
+add `"customConditions": ["browser"]` to `compilerOptions` to match the bundler.
+
 ---
 
 ## 📑 Table of Contents
@@ -171,6 +184,7 @@ Each library can be imported separately:
     - `libs/text/TinyTextRangeEditor`
     - `libs/text/TinyTextarea`
     - `libs/text/TinyI18`
+    - `libs/text/TinyI18/Node`
     - `libs/text/TinyI18/Browser`
     - `libs/text/TinyI18/Browser-NON-DOM`
     - `libs/text/TinyClipboard`
@@ -241,6 +255,7 @@ Each library can be imported separately:
 
   - **HTTP Response Registry**
     - `libs/tools/TinyHttpResponseRegistry`
+    - `libs/tools/TinyHttpResponseRegistry/Node`
     - `libs/tools/TinyHttpResponseRegistry/Browser`
     - `libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM`
     - `libs/tools/TinyHttpResponseRegistry/MozillaRequestCodes`
@@ -381,6 +396,7 @@ Each library can be imported separately:
 
 ### 🎞️ Media Validator
 
+- `webTemplates/media/MediaValidator/v1`
 - `webTemplates/media/MediaValidator/v1/Node`
 - `webTemplates/media/MediaValidator/v1/Browser`
 
@@ -391,6 +407,7 @@ Each library can be imported separately:
 ### 🖼️ ag-psd 31.0
 
 - `webTemplates/ag-psd/31.0/ProcessSolidFilters`
+- `webTemplates/ag-psd/31.0/ProcessSolidFilters/Node`
 - `webTemplates/ag-psd/31.0/ProcessSolidFilters/Template`
 - `webTemplates/ag-psd/31.0/ProcessSolidFilters/Browser`
 - `webTemplates/ag-psd/31.0/ProcessSolidFilters/FileInput`

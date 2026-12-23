@@ -299,6 +299,23 @@ not regenerated from `build/exports.json` with `npm run sync-exports`.
 
 ---
 
+### 4.1. Universal Browser and Node exports
+
+When a module ships both variants, expose the base subpath and keep explicit
+`/Browser` and `/Node` subpaths. Preserve any specialized paths such as
+`/Browser-NON-DOM`. Follow `TinyI18` in `build/exports/libs/text.json`.
+
+- Put `browser` before `node` on the base entry so an explicit browser condition wins
+  even when both are active. Each branch must match its explicit subpath, including
+  `types`, `require`, `import` and a final `default` pointing to the ESM file.
+- After both branches, repeat the Browser targets at the top level in the same order.
+  These fields let the alias generator and documentation index read the entry and
+  keep Node dependencies out of the fallback. Keep `default` last.
+- Regenerate the manifest with `npm run sync-exports`. Check the base and its
+  `.js` alias against the explicit variants using `import.meta.resolve` and
+  `require.resolve` in Node, then repeat with `node --conditions=browser`.
+  Verify TypeScript resolution with NodeNext and the browser condition.
+
 ## 5. Conventions that break the build
 
 | Rule                                             | Why                                                      |

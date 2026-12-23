@@ -60,14 +60,34 @@
     "import": "./dist/v1/libs/tools/TinyPkgExportValidator.mjs"
   },
   "./libs/tools/TinyHttpResponseRegistry": {
+    "browser": {
+      "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
+      "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+    },
+    "node": {
+      "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
+      "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
+      "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs",
+      "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+    },
+    "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
+    "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+    "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+  },
+  "./libs/tools/TinyHttpResponseRegistry/Node": {
     "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.d.mts",
     "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.cjs",
-    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs",
+    "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Node.mjs"
   },
   "./libs/tools/TinyHttpResponseRegistry/Browser": {
     "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.d.mts",
     "require": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.cjs",
-    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
+    "import": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs",
+    "default": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser.mjs"
   },
   "./libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM": {
     "types": "./dist/v1/libs/tools/TinyHttpResponseRegistry/Browser-NON-DOM.d.mts",

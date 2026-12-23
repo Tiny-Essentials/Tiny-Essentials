@@ -20,14 +20,34 @@
     "import": "./dist/v1/libs/text/TinyTextarea.mjs"
   },
   "./libs/text/TinyI18": {
+    "browser": {
+      "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
+      "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
+      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+    },
+    "node": {
+      "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
+      "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
+      "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
+      "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
+    },
+    "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
+    "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
+    "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+    "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+  },
+  "./libs/text/TinyI18/Node": {
     "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
     "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
-    "import": "./dist/v1/libs/text/TinyI18/Node.mjs"
+    "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
+    "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
   },
   "./libs/text/TinyI18/Browser": {
     "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
     "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
-    "import": "./dist/v1/libs/text/TinyI18/Browser.mjs"
+    "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
+    "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
   },
   "./libs/text/TinyI18/Browser-NON-DOM": {
     "types": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.d.mts",
