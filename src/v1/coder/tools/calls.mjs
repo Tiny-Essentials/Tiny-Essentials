@@ -6,7 +6,7 @@
 /**
  * Read text or copy a file into the shared attachment collection.
  * @typedef {Object} FileCall
- * @property {'read'|'attach'} name Operation to perform.
+ * @property {'read'|'jsdoc'|'attach'} name Operation to perform.
  * @property {string} file Source file inside the workspace.
  */
 

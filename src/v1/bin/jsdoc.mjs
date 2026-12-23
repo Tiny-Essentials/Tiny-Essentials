@@ -16,6 +16,7 @@
  * @version 1.0.0
  */
 
+import { prompts } from './shared/prompts.mjs';
 import { observe } from './BinEvents.mjs';
 import { canRun, isMain } from './shared/isMain.mjs';
 import { run } from './jsdoc/cli.mjs';
@@ -26,9 +27,13 @@ if (isMain(import.meta) && canRun('tiny-jsdoc')) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = observe('jsdoc', 'cli', process.argv.slice(2), () =>
-      run(process.argv.slice(2)),
-    );
+    const args = process.argv.slice(2);
+    if (args[0] === '--prompt') {
+      args.shift();
+      console.error(prompts.jsdoc);
+      if (!args.length) args.push('--help');
+    }
+    process.exitCode = observe('jsdoc', 'cli', args, () => run(args));
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;

@@ -75,7 +75,8 @@ const COMMANDS = new Set([
 ]);
 
 const HELP = `
-Usage: tiny-jsdoc [path...] <command> [arguments] [options]
+Usage: tiny-jsdoc [--prompt] [path...] <command> [arguments] [options]
+Put --prompt first for AI instructions on stderr.
 ${BETA ? '\nBETA: the interface may change in a backwards incompatible way.\n' : ''}
 The path is optional and comes first. Without a path the current folder is used.
 Without a command the \`list\` command is used.

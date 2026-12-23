@@ -2,6 +2,7 @@
  * @fileoverview Dispatch trusted host calls and approved model requests to workspace tools.
  * TinyCoder handles approval and persists the returned result as a tool message.
  */
+import { parseFile } from '../../bin/jsdoc/parser.mjs';
 import { resolve } from 'node:path';
 import { realpathSync } from 'node:fs';
 import * as editor from '../../bin/edit/index.mjs';
@@ -47,6 +48,8 @@ export async function execute(root, secret, folder, id, call, records) {
   if (records && ['comments', 'tasks', 'attachments', 'history'].includes(call.name))
     await records.load(call.name, collection(call.name));
   switch (call.name) {
+    case 'jsdoc':
+      return parseFile(call.file, editor.readSource(guard(call.file))).blocks;
     case 'read':
       return editor.readSource(guard(call.file));
     case 'edit': {

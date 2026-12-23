@@ -110,12 +110,29 @@ const CLI_METADATA = {
       },
     ],
   },
+  'tiny-coder': {
+    summary: 'Manage local coding conversations and capture file or JSDoc context.',
+    usage:
+      'npx tiny-coder [--prompt] --env <file> list | create <title> | show <id> | read <id> <file> | jsdoc <id> <file>',
+    description:
+      'Select an existing settings file. List chats before creating one. Use the returned UUID for show, read and jsdoc. Both file commands append tool messages. No provider is contacted.',
+    audience:
+      'Parse stdout as JSON on success. Put --prompt first for instructions on stderr. Keep transcripts private and require host approval for model tools.',
+    docs: 'docs/v1/coder/TinyCoder.md',
+    examples: [
+      {
+        comment: 'Inspect conversations',
+        command: 'npx tiny-coder --prompt --env .env.coder list',
+      },
+      { comment: 'Start a review', command: 'npx tiny-coder --env .env.coder create "Review sum"' },
+    ],
+  },
   'tiny-edit': {
     summary:
       'Inspect files, preview edits with `--dry-run`, and manage comments, task lists and attachments.',
     usage: 'npx tiny-edit <command> [arguments] [options]',
     description:
-      'Check existing changes and project configuration. Read the target with `view`. ' +
+      'For JS and TS, locate the exact symbol with tiny-jsdoc first. Put --prompt before the command for guidance on stderr. Check existing changes and project configuration. Read the target with `view`. ' +
       'Preview a unique text replacement with `--literal --expect 1 --dry-run --diff`. ' +
       'Review every hunk, then remove `--dry-run` and apply once. Read back the file, ' +
       'inspect the resulting diff and run relevant tests. ' +
@@ -303,7 +320,7 @@ const CLI_METADATA = {
       'Inspect JSDoc blocks, find undocumented declarations and preview tag edits or reordering.',
     usage: 'npx tiny-jsdoc [path...] <command> [arguments] [options]',
     description:
-      'Choose one implementation file. For directly exported functions use `--kind function --top-level --modifier export`. ' +
+      'Put --prompt before the path for guidance on stderr. After tiny-edit changes a signature, refresh list and check each parameter against the new declaration. Choose one implementation file. For directly exported functions use `--kind function --top-level --modifier export`. ' +
       'For direct methods of a top-level class use `--kind method --in Calculator --depth 1` with the actual class name. ' +
       'Keep the same selection for preview and verification. Read the declaration and inspect `list --json` for existing blocks ' +
       'or `coverage --no-jsdoc --json` for missing documentation. Verify the path, scope and match count ' +
@@ -636,6 +653,7 @@ function resolveDocFile(docsRoot, subpath) {
     const readme = join(docsRoot, 'README.md');
     return existsSync(readme) ? readme : null;
   }
+  if (subpath === './coder/Browser') return join(docsRoot, 'coder/TinyCoder.md');
   if (subpath.startsWith('./bin/')) {
     const name = subpath.slice(6).replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
     const command = name === 'fork' ? 'tiny-essentials-fork' : 'tiny-' + name;
@@ -1023,6 +1041,15 @@ export function buildLlmDocs(options = {}) {
       '> `tiny-essentials-fork` is only for people **publishing a module or library**;',
       '> an application should import the package normally and ignore it. The other',
       '> commands are general purpose.',
+      '',
+      'For JS/TS, [choose a command](../docs/v1/README.md#choosing-a-command) and [pair source and JSDoc edits](../docs/v1/bin/Edit.md#pair-source-edits-with-jsdoc).',
+      'Select one declaration, inspect its body, preview the source diff, then refresh the JSDoc selection after applying it. Review documentation before --fix. Verify both changes and run tests.',
+      '',
+      '```bash',
+      "npx tiny-jsdoc --prompt src/math.ts list --name '/^next$/' --json",
+      'npx tiny-edit --prompt view src/math.ts --json',
+      "npx tiny-edit replace src/math.ts --literal --expect 1 --pattern 'return x + 1;' --replacement 'return x + 2;' --dry-run --diff",
+      '```',
       '',
     );
 

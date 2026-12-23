@@ -15,6 +15,7 @@
     "tiny-remove-since": "dist/v1/bin/removeSince.mjs",
     "tiny-jsdoc": "dist/v1/bin/jsdoc.mjs",
     "tiny-trace-usage": "dist/v1/bin/traceUsage.mjs",
+    "tiny-coder": "dist/v1/bin/coder.mjs",
     "tiny-edit": "dist/v1/bin/edit.mjs"
   },
   "scripts": {
@@ -112,6 +113,7 @@
     "check-exports": "node src/v1/bin/checkExports.mjs",
     "sync-exports": "node src/v1/bin/syncExports.mjs .",
     "check:sync-exports": "node src/v1/bin/syncExports.mjs . --check",
+    "coder": "node src/v1/bin/coder.mjs",
     "jsdoc": "node src/v1/bin/jsdoc.mjs",
     "check-since": "node src/v1/bin/checkSince.mjs src --members --ext mjs,js,cjs,mts,ts,cts",
     "check-since:docs": "node src/v1/bin/checkSince.mjs docs --ext md,markdown --markdown-format \"> 🏷️ **Since v{version}**\"",
@@ -390,6 +392,22 @@
     "./bin/traceUsage": {
       "types": "./dist/v1/bin/traceUsage/index.d.mts",
       "import": "./dist/v1/bin/traceUsage/index.mjs"
+    },
+    "./bin/coder.mjs": {
+      "types": "./dist/v1/bin/coder.d.mts",
+      "import": "./dist/v1/bin/coder.mjs"
+    },
+    "./bin/coder": {
+      "types": "./dist/v1/bin/coder.d.mts",
+      "import": "./dist/v1/bin/coder.mjs"
+    },
+    "./coder/Browser.mjs": {
+      "types": "./dist/v1/coder/Browser.d.mts",
+      "import": "./dist/v1/coder/Browser.mjs"
+    },
+    "./coder/Browser": {
+      "types": "./dist/v1/coder/Browser.d.mts",
+      "import": "./dist/v1/coder/Browser.mjs"
     },
     "./coder/TinyCoder.mjs": {
       "types": "./dist/v1/coder/TinyCoder.d.mts",

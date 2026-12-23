@@ -811,3 +811,9 @@ The CLI dispatches commands to modules under
 
 The parser records block offsets. The writer uses those offsets to replace selected
 ranges. Inspect the diff after edits because tag operations can reformat the block.
+
+## Combine with the editor
+
+Use `tiny-jsdoc --prompt src/math.ts list --json` for agent instructions on stderr and blocks
+on stdout. Follow the [paired editing recipe](./Edit.md#pair-source-edits-with-jsdoc) for
+existing and missing blocks, or use the [browser workspace](../coder/TinyCoder.md#browser-workspace).

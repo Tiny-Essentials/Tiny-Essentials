@@ -177,6 +177,7 @@ package. They are **excluded** from the root `tsconfig.json` and from the Rollup
 | `tiny-jsdoc`           | `src/v1/bin/jsdoc.mjs` + `jsdoc/` | `dist/v1/bin/jsdoc.mjs`        | `npm run jsdoc --`       | [`docs/v1/bin/JsDoc-Manager.md`](./docs/v1/bin/JsDoc-Manager.md)                      |
 | `tiny-remove-since`    | `src/v1/bin/removeSince.mjs`      | `dist/v1/bin/removeSince.mjs`  | `npm run remove-since`   | [`docs/v1/bin/RemoveSince.md`](./docs/v1/bin/RemoveSince.md#workflow-for-ai-agents)   |
 | `tiny-trace-usage`     | `src/v1/bin/traceUsage.mjs`       | `dist/v1/bin/traceUsage.mjs`   | `npm run trace-usage --` | [`docs/v1/bin/TraceUsage.md`](./docs/v1/bin/TraceUsage.md)                            |
+| `tiny-coder`           | `src/v1/bin/coder.mjs`            | `dist/v1/bin/coder.mjs`        | `npm run coder --`       | [TinyCoder](./docs/v1/coder/TinyCoder.md#local-command)                               |
 | `tiny-edit`            | `src/v1/bin/edit.mjs` + `edit/`   | `dist/v1/bin/edit.mjs`         | `npm run edit --`        | [`docs/v1/bin/Edit.md`](./docs/v1/bin/Edit.md#workflow-for-ai-agents)                 |
 | `tiny-browse`          | `src/v1/bin/browse.mjs`           | `dist/v1/bin/browse.mjs`       | `npm run browse --`      | [`docs/v1/bin/Browse.md`](./docs/v1/bin/Browse.md#workflow-for-ai-agents)             |
 | `tiny-verify-hash`     | `src/v1/bin/verifyHash.mjs`       | `dist/v1/bin/verifyHash.mjs`   | `npm run verify:hash --` | [`docs/v1/bin/VerifyHash.md`](./docs/v1/bin/VerifyHash.md)                            |
@@ -232,6 +233,15 @@ When using `tiny-verify-hash`, follow the [AI workflow](./docs/v1/bin/VerifyHash
 Use `npm run --silent verify:hash -- <referenceDir> --json --no-diff` for the compiled local
 `dist` target. Parse stdout on exit 0 or 1. Check the file count and exclusions before reporting
 a match. Omit `--no-diff` to inspect changes from target to reference.
+
+Use the [binary selector](./docs/v1/README.md#choosing-a-command) and [paired JS/TS workflow](./docs/v1/bin/Edit.md#pair-source-edits-with-jsdoc).
+For agent hints put `--prompt` first after the npm separator. Keep stderr separate.
+Run `npm run --silent coder -- --prompt --env .env.coder list` with a selected file.
+Both `read` and `jsdoc` append content to a saved conversation. Check for sensitive data first.
+
+For JS/TS changes use `jsdoc list` to identify the scope, then `edit view` and a unique
+replacement preview. Re-query after writing. Preview the documentation change without
+`--fix`, verify the parameter names, apply once and check both the final diff and tests.
 
 When using `tiny-edit`, follow the [AI workflow](./docs/v1/bin/Edit.md#workflow-for-ai-agents).
 Inspect existing changes, read the target and preview text edits with `--dry-run --diff`.

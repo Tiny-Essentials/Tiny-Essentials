@@ -931,3 +931,34 @@ result after errors. Validator side effects are outside this rollback.
 For text edits, `--backup` copies the previous contents to `<file>.bak`. Use
 `--backup=.orig` for a custom suffix. Check for existing backups before writing.
 Only clean up files you created for the task.
+
+## Pair source edits with JSDoc
+
+Put `--prompt` first on `tiny-edit`, `tiny-jsdoc` or `tiny-coder` for guidance on stderr.
+Keep stdout separate for JSON. For example, given a documented TypeScript function
+`export function next(x: number) { return x + 1; }`, change the increment and its description together.
+
+```bash
+tiny-jsdoc --prompt src/math.ts list --kind function --name '/^next$/' --json
+tiny-edit --prompt view src/math.ts --json
+tiny-edit replace src/math.ts --literal --expect 1 --pattern 'return x + 1;' --replacement 'return x + 2;' --dry-run --diff
+```
+
+Check that the single hunk belongs to the selected function. After approval repeat the replacement
+without `--dry-run`. Refresh the selection before editing documentation.
+
+```bash
+tiny-jsdoc src/math.ts list --kind function --name '/^next$/' --json
+tiny-jsdoc src/math.ts edit --kind function --name '/^next$/' --description 'Add two to x.'
+```
+
+Review the preview and repeat only the last command with `--fix`. Repeat the list and view
+commands, check the final diff and test the behavior. A successful empty query is a reason to
+stop and check the selector. For methods, add `--kind method --in Counter --depth 1` in place
+of `--kind function`. Never reuse line numbers from a previous revision.
+
+For JavaScript without a block, run `tiny-jsdoc src/math.js coverage --no-jsdoc --json`,
+read the declaration with `tiny-edit view src/math.js --range 8:20` using the reported range,
+then preview `tiny-jsdoc src/math.js add --line 12 --description 'Add two to x.'` with the
+actual declaration line. Verify parameter names and return types before applying with `--fix`.
+See the [browser workflow](../coder/TinyCoder.md#browser-workspace) for asynchronous editing.

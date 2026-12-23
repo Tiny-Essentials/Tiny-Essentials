@@ -25,6 +25,7 @@
  * @version 1.0.0
  */
 
+import { prompts } from './shared/prompts.mjs';
 import { observe } from './BinEvents.mjs';
 import { canRun, isMain } from './shared/isMain.mjs';
 import { run } from './edit/cli.mjs';
@@ -35,9 +36,13 @@ if (isMain(import.meta) && canRun('tiny-edit')) {
   // Assigning `process.exitCode` lets the process end on its own, after the
   // stream is drained, while still reporting the right code to the shell.
   try {
-    process.exitCode = await observe('edit', 'cli', process.argv.slice(2), () =>
-      run(process.argv.slice(2)),
-    );
+    const args = process.argv.slice(2);
+    if (args[0] === '--prompt') {
+      args.shift();
+      console.error(prompts.edit);
+      if (!args.length) args.push('--help');
+    }
+    process.exitCode = await observe('edit', 'cli', args, () => run(args));
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 2;

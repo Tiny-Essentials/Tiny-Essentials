@@ -2,7 +2,7 @@
 
 > 🏷️ **Since v1.30.16**
 
-Build a Node.js coding assistant with your own model adapter. TinyCoder persists each completed step, asks your host before executing model requests and keeps the full transcript available for branching.
+Build a Node.js or browser coding assistant with your own model adapter. TinyCoder persists each completed step, asks your host before executing model requests and keeps the full transcript available for branching.
 
 ## Getting started
 
@@ -134,6 +134,7 @@ Supply a `name` and the fields below. See [tiny-edit](../bin/Edit.md) for edit o
 
 | Name                                  | Input and behavior                                                                                                     |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| jsdoc                                 | `file` to inspect JSDoc blocks.                                                                                        |
 | read, attach                          | `file` to read as text or copy into the attachment collection.                                                         |
 | edit                                  | `file`, `operations` and optional `write:true`. Preview by default. Writes record the conversation ID in edit history. |
 | comment, task                         | `text` for a note or `title` for a new checklist.                                                                      |
@@ -143,3 +144,68 @@ Supply a `name` and the fields below. See [tiny-edit](../bin/Edit.md) for edit o
 Tool paths resolve under the workspace. The adapter uses the nearest `.tiny-edit.json` collection paths and sandbox deny patterns. Keep secrets outside tool directories. Review the full request and data exposure, including history and directory contents. Direct `tool` calls execute immediately. Model calls require an explicit true approval on every step. Denial, cancellation, provider errors and the step limit (default eight model calls) reject the run. Previously saved steps remain accessible.
 
 Use a single writer per conversation. Concurrent mutations on one instance reject while busy. Revision checks prevent stale saves across instances. Workspace changes and chat saves are separate operations. Inspect history before retrying interrupted writes. A crashed file writer can leave a UUID.json.lock directory. Verify the writer has stopped before removing its stale lock.
+
+## Local command
+
+Use Node.js 20.12+ or 22+ and an existing environment file. The CLI runs locally without a model.
+Put `--prompt` first to send agent guidance to stderr alongside the command. Read stdout as JSON
+on success. Exit 2 indicates a usage or execution error.
+
+```bash
+tiny-coder --prompt --env .env.coder list
+tiny-coder --env .env.coder create "Review sum"
+# Set id to the UUID returned by create or list.
+tiny-coder --env .env.coder jsdoc "$id" src/math.ts
+tiny-coder --env .env.coder read "$id" src/math.ts
+tiny-coder --env .env.coder show "$id"
+```
+
+Both `jsdoc` and `read` append a tool message to the selected conversation. Its `content`
+contains JSON for the parsed blocks or the file text. Check the file for secrets before capturing
+it. Use `tiny-essentials/bin/coder` for the Node constructor and CLI event channel.
+
+## Browser workspace
+
+Use a secure context such as localhost. Supply a dedicated, symlink-free filesystem implementing
+the TinyFSCore methods in `WorkspaceFS`. OPFS keeps data in the current origin. Scripts on that
+origin can read it. Use an explicit UTF-8 settings file with unquoted `KEY=value` lines, without
+credentials. Only file storage is supported. The private folder must be under the workspace.
+The browser adapter protects that folder and the settings file and does not load Node configuration.
+
+```js
+import OPFS from 'tiny-essentials/libs/fs/plugins/OPFS';
+import { openBrowserTools, prompts } from 'tiny-essentials/coder/Browser';
+
+const root = await (
+  await navigator.storage.getDirectory()
+).getDirectoryHandle('review', {
+  create: true,
+});
+const fs = new OPFS({ root });
+if (!(await fs.exists('.env'))) await fs.writeFile('.env', 'TINY_CODER_STORAGE=files');
+if (!(await fs.exists('math.ts')))
+  await fs.writeFile('math.ts', '/** Sum. */\nexport function sum(a:number,b:number){return a+b}');
+const tools = await openBrowserTools(fs, '.env');
+const { coder } = tools;
+try {
+  const { id } = await coder.create('Review sum');
+  await coder.append(id, 'system', prompts.coder);
+  console.log(await coder.tool(id, { name: 'jsdoc', file: 'math.ts' }));
+  const ops = [{ op: 'replace', pattern: 'a+b', replacement: 'a + b', literal: true, expect: 1 }];
+  console.log((await tools.edit('math.ts', ops)).diff);
+  const preview = await tools.describe('math.ts', 'sum', 'Add two numbers.', {
+    tags: [{ op: 'set', tag: 'param', name: 'a', description: 'First term.' }],
+  });
+  console.log(preview.diff);
+} finally {
+  await coder.close();
+}
+```
+
+Use `read(file)` for UTF-8 text and `jsdoc(file)` for blocks and declarations. After review,
+repeat `edit` or `describe` with `write: true` in its options, keeping any `tags` operations. Refresh the source after each
+write. The module also exports pure `operations`, JSDoc `writer` helpers, and `prompts.edit`,
+`prompts.jsdoc` and `prompts.coder`. Browser conversations support `read`, `jsdoc` and `edit`
+tool calls. Use the Node API for SQL, collections, separate edit history and hash comparisons.
+Use `run` with a host model and per-call approval for untrusted requests. Only call `tool`
+directly for trusted operations.

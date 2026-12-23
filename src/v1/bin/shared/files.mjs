@@ -17,42 +17,8 @@
 import { readdirSync } from 'node:fs';
 import { extname, join } from 'node:path';
 
-/**
- * Extensions scanned when the caller does not ask for a specific list.
- * @since — v1.30.6
- */
-export const DEFAULT_EXTENSIONS = Object.freeze([
-  '.mjs',
-  '.js',
-  '.cjs',
-  '.mts',
-  '.ts',
-  '.cts',
-  '.jsx',
-  '.tsx',
-]);
-
-/**
- * Folders that are never scanned, even when they are not ignored by git.
- * @since — v1.30.6
- */
-export const SKIP_DIRECTORIES = Object.freeze(
-  new Set([
-    '.git',
-    '.hg',
-    '.svn',
-    'node_modules',
-    'bower_components',
-    'jspm_packages',
-    'coverage',
-    'dist',
-    'build',
-    'out',
-    'tmp',
-    'temp',
-    'vendor',
-  ]),
-);
+import { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from './fileDefaults.mjs';
+export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES };
 
 /**
  * Normalises a `--ext` option into a `Set` of dot-prefixed extensions.

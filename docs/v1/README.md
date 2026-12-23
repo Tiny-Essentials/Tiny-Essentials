@@ -289,6 +289,25 @@ Here, you can navigate through different sections of the project. Below are the 
 
 ### 6. **`bin/`**
 
+#### Choosing a command
+
+Run installed commands with `npx`. Start with the read or preview step below. Keep JSON stdout
+separate from stderr. Use [paired edits](./bin/Edit.md#pair-source-edits-with-jsdoc) for JS and TS.
+
+| Goal                              | First command                                                   | What to check                                                     |
+| --------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Find imports                      | `tiny-browse shuffleArray --exact --json`                       | Version, match count and specifier                                |
+| Trace dependencies                | `tiny-trace-usage src/math.ts -f next --tree --json`            | Check callers separately                                          |
+| Select documentation              | `tiny-jsdoc --prompt src/math.ts list --name '/^next$/' --json` | One matching block in the intended scope                          |
+| Inspect source                    | `tiny-edit --prompt view src/math.ts --json`                    | Preview replacements with `--dry-run --diff --literal --expect 1` |
+| Resume a conversation             | `tiny-coder --prompt --env .env.coder list`                     | Use the full ID with `show`                                       |
+| Check release tags                | `tiny-check-since src --members --json`                         | Preview fixes with `--fix --dry-run`                              |
+| Review requested removals         | `tiny-remove-since src --kind method --in Counter --dry-run`    | Keep the preview until explicit authorization                     |
+| Expand export maps                | `tiny-sync-exports --stdout`                                    | Run `--check` before writing                                      |
+| Verify build targets              | `tiny-check-exports --cwd . --json`                             | Check manifest and nonempty results                               |
+| Compare builds                    | `tiny-verify-hash reference dist --json --no-diff`              | Review exclusions and compared file count                         |
+| Extract a module for distribution | `tiny-essentials-fork --help`                                   | Preview with the fork API. The CLI writes immediately.            |
+
 - [Binary plugins](./bin/events.md) — Observe CLI and JavaScript operations with EventEmitter.
 
 Command line tools published by the package (`package.json#bin`). Every command is installed by
@@ -301,7 +320,7 @@ All ten commands have [Node.js APIs](./Exports.md#command-apis) with ESM imports
 - 🏷️ **[Check Since](./bin/CheckSince.md)** — `tiny-check-since` checks JSDoc tags and Markdown release lines. Use `--fix` to recover versions from Git.
 - 🧹 **[Remove Since](./bin/RemoveSince.md)** — `tiny-remove-since` removes JSDoc release tags and matching Markdown release lines. [Preview before writing](./bin/RemoveSince.md#workflow-for-ai-agents).
 - 🔎 **[Browse](./bin/Browse.md)** — Use `tiny-browse` to find import paths and guides by symbol, alias or command. See the [AI workflow](./bin/Browse.md#workflow-for-ai-agents) for JSON results and pagination.
-- **[TinyCoder](./coder/TinyCoder.md)** — Build Node.js coding agents with persistent conversations, compaction and workspace tools.
+- **[TinyCoder](./coder/TinyCoder.md)** — Use `tiny-coder` and build Node.js or [browser](./coder/TinyCoder.md#browser-workspace) coding agents with persistent conversations, compaction and workspace tools.
 - 🔐 **[Verify Hash](./bin/VerifyHash.md)** — `tiny-verify-hash` compares included files in two folders. See the [AI workflow](./bin/VerifyHash.md#workflow-for-ai-agents).
 - 📚 **[JSDoc Manager](./bin/JsDoc-Manager.md)** — `tiny-jsdoc` inspects documentation, checks coverage and reorders tags. See the [AI workflow](./bin/JsDoc-Manager.md#workflow-for-ai-agents).
 - ✏️ **[Edit](./bin/Edit.md)** — Use `tiny-edit` to inspect and edit files, review [edit history](./bin/Edit.md#edit-history-audit-log) and manage [comments and task lists](./bin/Edit.md#comments-and-task-lists) and [attachments](./bin/Edit.md#attachments). The [AI agent workflow](./bin/Edit.md#workflow-for-ai-agents) covers previews, match counts, batch edits and verification.

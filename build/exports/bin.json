@@ -6,6 +6,8 @@
   "./bin/checkSince": { "$esm": "./dist/v1/bin/checkSince" },
   "./bin/removeSince": { "$esm": "./dist/v1/bin/removeSince" },
   "./bin/traceUsage": { "$esm": "./dist/v1/bin/traceUsage/index" },
+  "./bin/coder": { "$esm": "./dist/v1/bin/coder" },
+  "./coder/Browser": { "$esm": "./dist/v1/coder/Browser" },
   "./coder/TinyCoder": { "$esm": "./dist/v1/coder/TinyCoder" },
   "./bin/edit": { "$esm": "./dist/v1/bin/edit/index" },
   "./bin/browse": { "$esm": "./dist/v1/bin/browse" },

@@ -1914,7 +1914,8 @@ function printHelp() {
   console.log(`tiny-edit ${VERSION} — the file editing tool of the tiny-essentials tool belt.
 
 Usage:
-  tiny-edit <command> [options]
+  tiny-edit [--prompt] <command> [options]
+  Put --prompt first for AI instructions on stderr.
 
 Inspect:
   view <file> [--range 1:20] [--json]     Print the file with line numbers.

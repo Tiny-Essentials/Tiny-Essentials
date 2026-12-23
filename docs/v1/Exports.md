@@ -432,20 +432,22 @@ Imports do not run commands or change the process exit code. The nine functions 
 are both named and default exports. They return reports and throw or reject on execution errors.
 File changes require `write: true` on these high-level functions. The JSDoc manager uses `save()`.
 
-| ESM import                         | API reference                                           |
-| ---------------------------------- | ------------------------------------------------------- |
-| `tiny-essentials/bin/events`       | [binEvents](./bin/events.md)                            |
-| `tiny-essentials/bin/jsdoc`        | [JsdocManager](./bin/JsDoc-Manager.md#programmatic-api) |
-| `tiny-essentials/bin/checkExports` | [checkExports](./bin/CheckExports.md#javascript-api)    |
-| `tiny-essentials/bin/syncExports`  | [syncExports](./bin/SyncExports.md#javascript-api)      |
-| `tiny-essentials/bin/checkSince`   | [checkSince](./bin/CheckSince.md#javascript-api)        |
-| `tiny-essentials/bin/removeSince`  | [removeSince](./bin/RemoveSince.md#javascript-api)      |
-| `tiny-essentials/bin/traceUsage`   | [traceUsage](./bin/TraceUsage.md#javascript-api)        |
-| `tiny-essentials/coder/TinyCoder`  | [TinyCoder](./coder/TinyCoder.md)                       |
-| `tiny-essentials/bin/edit`         | [edit](./bin/Edit.md#javascript-api)                    |
-| `tiny-essentials/bin/browse`       | [browse](./bin/Browse.md#javascript-api)                |
-| `tiny-essentials/bin/verifyHash`   | [verifyHash](./bin/VerifyHash.md#javascript-api)        |
-| `tiny-essentials/bin/fork`         | [fork](../TinyFork.md#javascript-api)                   |
+| ESM import                         | API reference                                               |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `tiny-essentials/bin/events`       | [binEvents](./bin/events.md)                                |
+| `tiny-essentials/bin/jsdoc`        | [JsdocManager](./bin/JsDoc-Manager.md#programmatic-api)     |
+| `tiny-essentials/bin/checkExports` | [checkExports](./bin/CheckExports.md#javascript-api)        |
+| `tiny-essentials/bin/syncExports`  | [syncExports](./bin/SyncExports.md#javascript-api)          |
+| `tiny-essentials/bin/checkSince`   | [checkSince](./bin/CheckSince.md#javascript-api)            |
+| `tiny-essentials/bin/removeSince`  | [removeSince](./bin/RemoveSince.md#javascript-api)          |
+| `tiny-essentials/bin/traceUsage`   | [traceUsage](./bin/TraceUsage.md#javascript-api)            |
+| `tiny-essentials/bin/coder`        | [Local command](./coder/TinyCoder.md#local-command)         |
+| `tiny-essentials/coder/Browser`    | [Browser workspace](./coder/TinyCoder.md#browser-workspace) |
+| `tiny-essentials/coder/TinyCoder`  | [TinyCoder](./coder/TinyCoder.md)                           |
+| `tiny-essentials/bin/edit`         | [edit](./bin/Edit.md#javascript-api)                        |
+| `tiny-essentials/bin/browse`       | [browse](./bin/Browse.md#javascript-api)                    |
+| `tiny-essentials/bin/verifyHash`   | [verifyHash](./bin/VerifyHash.md#javascript-api)            |
+| `tiny-essentials/bin/fork`         | [fork](../TinyFork.md#javascript-api)                       |
 
 ## ✅ Import Examples
 

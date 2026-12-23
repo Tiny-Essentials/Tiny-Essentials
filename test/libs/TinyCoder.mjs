@@ -1,3 +1,5 @@
+import * as disk from 'node:fs/promises';
+import { openBrowserTools } from '../../dist/v1/coder/Browser.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
@@ -19,6 +21,88 @@ export default async function testTinyCoder() {
     t.equal(TinyCoder, EditChat, 'tiny-edit exposes the same constructor');
     assert.throws(() => new TinyCoder());
     assert.throws(() => new TinyCoder(env));
+    {
+      const file = join(root, 'example.ts');
+      const source = '/** Increment. */\nexport function inc(x: number) { return x + 1; }';
+      await writeFile(file, source);
+      await writeFile(env, 'TINY_CODER_STORAGE=files');
+      const fs = { ...disk, exists: async (path) => existsSync(path) };
+      const tools = await openBrowserTools(fs, env);
+      const { id: browserId } = await tools.coder.create();
+      const ops = [
+        { op: 'replace', literal: true, expect: 1, pattern: 'x + 1', replacement: 'x + 2' },
+      ];
+      const preview = await tools.edit('example.ts', ops);
+      t.ok(!preview.written && preview.diff.includes('x + 2'), 'browser preview includes diff');
+      t.equal(await tools.read('example.ts'), source, 'preview preserves source');
+      await assert.rejects(tools.read('.env'), /Private/);
+      await assert.rejects(tools.read('../example.ts'), /outside/);
+      await assert.rejects(tools.read('.tiny-coder/' + browserId + '.json'), /Private/);
+      await assert.rejects(
+        tools.coder.run(browserId, 'edit', async () => ({
+          name: 'edit',
+          file: 'example.ts',
+          operations: ops,
+          write: true,
+        })),
+        /denied/,
+      );
+      t.equal(await tools.read('example.ts'), source, 'model edits require approval');
+      await tools.coder.tool(browserId, {
+        name: 'edit',
+        file: 'example.ts',
+        operations: ops,
+        write: true,
+      });
+      t.ok((await tools.read('example.ts')).includes('x + 2'), 'browser host commits an edit');
+      await tools.describe('example.ts', 'inc', 'Add two.', {
+        write: true,
+        tags: [{ op: 'set', tag: 'param', name: 'x', description: 'Input.' }],
+      });
+      t.equal(
+        (await tools.jsdoc('example.ts')).blocks[0].tags[0].name,
+        'x',
+        'browser edits a named parameter',
+      );
+      t.equal(
+        (await tools.jsdoc('example.ts')).blocks[0].description,
+        'Add two.',
+        'updates exact JSDoc block',
+      );
+      await tools.coder.close();
+      const reopened = await openBrowserTools(fs, env);
+      t.equal(
+        (await reopened.coder.get(browserId)).messages.length,
+        2,
+        'browser transcript persists',
+      );
+      await reopened.coder.remove(browserId);
+      await reopened.coder.close();
+      const cli = (name, ...args) => {
+        const result = spawnSync(
+          process.execPath,
+          [
+            fileURLToPath(new URL('../../dist/v1/bin/' + name + '.mjs', import.meta.url)),
+            '--prompt',
+            ...args,
+          ],
+          { encoding: 'utf8' },
+        );
+        assert.equal(result.status, 0, result.stderr);
+        t.ok(result.stderr.includes('tiny-'), 'prompt on stderr for ' + name);
+        return JSON.parse(result.stdout);
+      };
+      cli('edit', 'view', file, '--json');
+      cli('jsdoc', file, 'list', '--json');
+      if (util.parseEnv) {
+        const chat = cli('coder', '--env', env, 'create', 'Review');
+        const message = cli('coder', '--env', env, 'jsdoc', chat.id, 'example.ts');
+        t.equal(JSON.parse(message.content)[0].description, 'Add two.', 'coder captures JSDoc');
+        const cleanup = new TinyCoder(env);
+        await cleanup.remove(chat.id);
+        await cleanup.close();
+      }
+    }
     if (!util.parseEnv) return t.summary();
     await writeFile(env, 'TINY_CODER_STORAGE=unknown');
     assert.throws(() => new TinyCoder(env), /STORAGE/);

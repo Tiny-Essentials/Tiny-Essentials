@@ -15,18 +15,24 @@ The bin TypeScript project compiles this Node.js ESM API alongside `tiny-edit` a
 
 ## Directory layout
 
-| Path                  | Responsibility                                                               |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `TinyCoder.mjs`       | Public class, conversation lifecycle, model loop and public type aliases.    |
-| `types.mjs`           | JSDoc contracts for messages, transcripts, callbacks and options.            |
-| `tools/calls.mjs`     | Tool request types discriminated by the `name` field.                        |
-| `tools/execute.mjs`   | Workspace path checks and dispatch to tiny-edit and verifyHash.              |
-| `storage/store.mjs`   | JSON and SQL transcript persistence, revisions and schema setup.             |
-| `storage/records.mjs` | SQL workspace collections, attachments, reports and CLI connection lifetime. |
+| Path                     | Responsibility                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `TinyCoder.mjs`          | Node.js setup, workspace adapter and public type aliases.                      |
+| `ConversationEngine.mjs` | Shared conversation lifecycle, model loop and approval checks.                 |
+| `Browser.mjs`            | Browser entry point for TinyFSCore-backed editing, JSDoc and JSON transcripts. |
+| `types.mjs`              | JSDoc contracts for messages, transcripts, callbacks and options.              |
+| `tools/calls.mjs`        | Tool request types discriminated by the `name` field.                          |
+| `tools/execute.mjs`      | Workspace path checks and dispatch to tiny-edit and verifyHash.                |
+| `storage/store.mjs`      | JSON and SQL transcript persistence, revisions and schema setup.               |
+| `storage/records.mjs`    | SQL workspace collections, attachments, reports and CLI connection lifetime.   |
 
 Keep type-only modules free of runtime dependencies. Expose consumer types through
 `TinyCoder.mjs` and check their emitted declarations when changing JSDoc. The binaries
 import the shared workspace adapter directly so they can run without opening a chat.
+
+Keep the browser import graph free of Node built-ins. Use a host-provided filesystem and
+the shared conversation engine. Test the page at `/coder/TinyCoder/`. The local CLI lives
+in `src/v1/bin/coder.mjs` and uses the Node constructor. Keep `--prompt` on stderr.
 
 ## Initialization and storage
 

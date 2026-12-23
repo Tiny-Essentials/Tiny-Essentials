@@ -33,3 +33,14 @@ const formatSetting: boolean | undefined = readConfig()?.config.prettier;
 // @ts-expect-error Prettier is a switch, not a shell command.
 const invalidSetting: NonNullable<ReturnType<typeof readConfig>>['config'] = { prettier: 'format' };
 void [formatSetting, invalidSetting];
+
+import { openBrowserTools, type WorkspaceFS } from '../../dist/v1/coder/Browser.mjs';
+declare const fs: WorkspaceFS;
+const tools = await openBrowserTools(fs, '.env');
+const content: Promise<string> = tools.read('file.ts');
+const written: boolean = (await tools.describe('file.ts', 'inc', 'Increment.')).written;
+const inspection: Promise<Message> = tools.coder.tool('id', { name: 'jsdoc', file: 'file.ts' });
+// @ts-expect-error Require the explicit environment file
+openBrowserTools(fs);
+// @ts-expect-error Writes require a boolean
+tools.edit('file.ts', [], { write: 'yes' });

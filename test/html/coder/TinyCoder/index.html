@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TinyCoder — Browser workspace</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/">← All tests</a>
+      <h1>TinyCoder</h1>
+      <p>
+        Try src/v1/coder/Browser.mjs in a private OPFS folder. The scripted model stays on this
+        device.
+      </p>
+      <p id="stats" role="status">Opening workspace…</p>
+    </header>
+    <main id="main-panel">
+      <section>
+        <h2>example.ts</h2>
+        <pre id="file-source"></pre>
+        <label>Find<input id="edit-find" value="x + 1" /></label>
+        <label>Replace with<input id="edit-replace" value="x + 2" /></label>
+        <div>
+          <button type="button" id="edit-preview">Preview diff</button>
+          <button type="button" id="edit-apply" disabled>Apply preview</button>
+          <button type="button" id="file-reset">Reset example</button>
+        </div>
+      </section>
+      <section>
+        <h2>Conversation</h2>
+        <label><input type="checkbox" id="chat-approve" /> Allow one JSDoc inspection</label>
+        <div>
+          <button type="button" id="chat-run">Ask for JSDoc</button>
+          <button type="button" id="chat-list">Saved chats</button>
+          <button type="button" id="suite-run">Run checks</button>
+        </div>
+        <pre id="chat-output" aria-live="polite">Preview an edit or inspect the documentation.</pre>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

@@ -31,9 +31,9 @@ export const BETA = true;
  */
 export const VERSION_SUFFIX = BETA ? '-beta' : '';
 
-// The file discovery constants live in `../shared/files.mjs` so that every
+// The file discovery constants live in `../shared/fileDefaults.mjs` so that every
 // binary in `src/v1/bin` agrees on them. Re-exported here for compatibility.
-export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from '../shared/files.mjs';
+export { DEFAULT_EXTENSIONS, SKIP_DIRECTORIES } from '../shared/fileDefaults.mjs';
 
 /**
  * Matches a top-level declaration we care about.
