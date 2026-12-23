@@ -58,7 +58,7 @@ import { observe, binEvents } from './BinEvents.mjs';
  * @since — v1.30.9
  */
 export const events = binEvents.syncExports;
-import { isMain } from './shared/isMain.mjs';
+import { canRun, isMain } from './shared/isMain.mjs';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { isJsonObject } from '../basics/objChecker.mjs';
@@ -460,7 +460,7 @@ function main() {
   return 0;
 }
 
-if (isMain(import.meta)) {
+if (isMain(import.meta) && canRun('tiny-sync-exports')) {
   // `process.exit()` would terminate the process before Node flushes a piped
   // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
   // Assigning `process.exitCode` lets the process end on its own, after the

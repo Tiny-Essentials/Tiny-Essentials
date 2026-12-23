@@ -309,6 +309,22 @@ All ten commands have [Node.js APIs](./Exports.md#command-apis) with ESM imports
 - 🧲 **[The filter language](./bin/Filters.md)** — the `--kind`, `--name`, `--in`, `--modifier` and depth flags shared by every command above, with the full kind table and the `--members` rules.
 - 🍴 **[TinyFork CLI](../TinyFork.md)** — `tiny-essentials-fork` writes selected ESM modules and a copy of the license to your project.
 
+#### Restrict where commands can start
+
+Set `TINY_ESSENTIALS_CONFIG` to an absolute JSON file path in your shell or CI environment to apply one rule to all ten executables, even outside a checkout. For example, save this as `/home/ana/cli.json` and run `export TINY_ESSENTIALS_CONFIG=/home/ana/cli.json`.
+
+```json
+{ "allowedCwd": ["projects", "/srv/build"] }
+```
+
+This allows commands in `/home/ana/projects`, `/srv/build` and their descendants. Paths are relative to the file containing the rule. Use existing directories. The check resolves symbolic links. Omit `allowedCwd` for no restriction or set it to `[]` to block every launch.
+
+For a single executable, uppercase its installed name, replace hyphens with underscores and append `_CONFIG`. For example, set `TINY_EDIT_CONFIG` or `TINY_ESSENTIALS_FORK_CONFIG` to another JSON path. These variables select execution rules only. Existing editor settings and TinyCoder's `--env` retain their own lookup rules.
+
+Commands also read `.tiny-essentials.json` and `.<command>.json` (such as `.tiny-edit.json`) in the working directory and each parent. Local files only apply within that tree. Every applicable list must permit the launch. For example, place `{"allowedCwd":["packages"]}` in a project's `.tiny-edit.json` to narrow editing sessions to its packages.
+
+Denied launches, invalid rules and unreadable configured files return exit code 2 with a message on stderr. The check covers the initial process working directory only. It leaves JavaScript imports, target paths and options such as `--cwd` unrestricted. Use filesystem permissions for access control.
+
 ---
 
 ## 📚 Tip Directories

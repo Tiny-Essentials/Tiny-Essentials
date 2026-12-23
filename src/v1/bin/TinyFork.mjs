@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import { copyFile, readFile, mkdir, writeFile } from 'fs/promises';
-import { existsSync, realpathSync } from 'fs';
+import { existsSync } from 'fs';
+import { canRun, isMain } from './shared/isMain.mjs';
 import { createRequire } from 'node:module';
 import path from 'path';
 import { createStyle } from './shared/style.mjs';
@@ -811,11 +812,5 @@ ${style.heading('Examples:')}
   return 0;
 }
 
-// TinyFork also runs before dist exists, so keep the Node 20 fallback local.
-if (
-  import.meta.main ??
-  (process.argv[1] &&
-    existsSync(process.argv[1]) &&
-    realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
-)
+if (isMain(import.meta) && canRun('tiny-essentials-fork'))
   process.exitCode = await observe('fork', 'cli', process.argv.slice(2), runCLI);

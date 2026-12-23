@@ -45,7 +45,7 @@
  */
 
 import { observe } from './BinEvents.mjs';
-import { isMain } from './shared/isMain.mjs';
+import { canRun, isMain } from './shared/isMain.mjs';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -264,7 +264,7 @@ function main() {
   return 0;
 }
 
-if (isMain(import.meta)) {
+if (isMain(import.meta) && canRun('tiny-trace-usage')) {
   // `process.exit()` would terminate the process before Node flushes a piped
   // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
   // Assigning `process.exitCode` lets the process end on its own, after the

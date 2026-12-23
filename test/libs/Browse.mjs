@@ -1,3 +1,5 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -42,5 +44,52 @@ export default function testBrowse() {
   const bad = run('--limit', '0', '--json');
   t.equal(bad.status, 2, 'usage error');
   t.equal(bad.stdout, '', 'clean stdout');
+  const base = mkdtempSync(join(tmpdir(), 'tiny-policy-'));
+  try {
+    const allowed = join(base, 'app');
+    const sibling = join(base, 'app-copy');
+    const nested = join(allowed, 'src');
+    mkdirSync(nested, { recursive: true });
+    mkdirSync(sibling);
+    const globalFile = join(base, 'policy.json');
+    writeFileSync(globalFile, JSON.stringify({ allowedCwd: ['app'] }));
+    const launch = (cwd, executable = cli, extra = {}) =>
+      spawnSync(process.execPath, [executable, '--help'], {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, TINY_ESSENTIALS_CONFIG: globalFile, ...extra },
+      });
+    const manifest = JSON.parse(
+      readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+    );
+    for (const [name, path] of Object.entries(manifest.bin)) {
+      const result = launch(sibling, fileURLToPath(new URL('../../' + path, import.meta.url)));
+      t.equal(result.status, 2, name + ' rejects a sibling with a matching prefix');
+      t.ok(result.stderr.includes('allowedCwd') && !result.stdout, name + ' fails before help');
+    }
+    t.equal(launch(nested).status, 0, 'global policy allows descendants');
+    const local = join(allowed, '.tiny-browse.json');
+    writeFileSync(local, JSON.stringify({ allowedCwd: ['src'] }));
+    t.equal(launch(allowed).status, 2, 'command policy narrows global policy');
+    t.equal(launch(nested).status, 0, 'both policies allow the same directory');
+    writeFileSync(local, JSON.stringify({ allowedCwd: [sibling] }));
+    t.equal(
+      launch(sibling, cli, { TINY_BROWSE_CONFIG: local }).status,
+      2,
+      'global restriction persists',
+    );
+    writeFileSync(local, '{}');
+    const custom = join(base, 'custom.json');
+    writeFileSync(custom, '{"allowedCwd":[]}');
+    t.equal(
+      launch(nested, cli, { TINY_BROWSE_CONFIG: custom }).status,
+      2,
+      'explicit empty list denies all',
+    );
+    writeFileSync(join(allowed, '.tiny-essentials.json'), '{"allowedCwd":"src"}');
+    t.equal(launch(nested).status, 2, 'malformed ancestor rule fails closed');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
   return t.summary();
 }

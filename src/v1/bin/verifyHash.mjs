@@ -49,7 +49,7 @@ import { observe, binEvents } from './BinEvents.mjs';
  * @since — v1.30.9
  */
 export const events = binEvents.verifyHash;
-import { isMain } from './shared/isMain.mjs';
+import { canRun, isMain } from './shared/isMain.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -1324,7 +1324,7 @@ async function main(options) {
   return 0;
 }
 
-if (isMain(import.meta)) {
+if (isMain(import.meta) && canRun('tiny-verify-hash')) {
   let exitCode = 0;
 
   try {

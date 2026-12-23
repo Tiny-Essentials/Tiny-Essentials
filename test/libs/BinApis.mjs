@@ -350,10 +350,16 @@ export default async function runTests() {
         readFileSync(new URL('dist/v1/bin/BinEvents.mjs', root)),
       );
     }
-    const styleFile = 'dist/v1/bin/shared/style.mjs';
     mkdirSync(join(cwd, 'dist/v1/bin/shared'), { recursive: true });
-    writeFileSync(join(cwd, styleFile), readFileSync(new URL(styleFile, root)));
-    writeFileSync(cli, readFileSync(new URL(executable, root)));
+    mkdirSync(join(cwd, 'dist/v1/basics'), { recursive: true });
+    for (const file of [
+      executable,
+      'dist/v1/bin/shared/style.mjs',
+      'dist/v1/bin/shared/isMain.mjs',
+      'dist/v1/basics/objChecker.mjs',
+    ]) {
+      writeFileSync(join(cwd, file), readFileSync(new URL(file, root)));
+    }
     for (const [mode, dir] of [
       ['development', 'src'],
       ['production', 'dist'],

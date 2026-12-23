@@ -77,7 +77,7 @@ import { observe, binEvents } from './BinEvents.mjs';
 export const events = binEvents.checkSince;
 import { isMarkdown, markdownHeader, validateMarkdownFormat } from './shared/markdownSince.mjs';
 import { createProgress } from './shared/progress.mjs';
-import { isMain } from './shared/isMain.mjs';
+import { canRun, isMain } from './shared/isMain.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -1741,7 +1741,7 @@ function main(context) {
   return 0;
 }
 
-if (isMain(import.meta)) {
+if (isMain(import.meta) && canRun('tiny-check-since')) {
   // `process.exit()` would terminate the process before Node flushes a piped
   // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
   // Assigning `process.exitCode` lets the process end on its own, after the

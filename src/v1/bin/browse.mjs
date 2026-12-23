@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { isValidObj } from '../basics/objChecker.mjs';
 import { binEvents, observe } from './BinEvents.mjs';
-import { isMain } from './shared/isMain.mjs';
+import { canRun, isMain } from './shared/isMain.mjs';
 import { createStyle } from './shared/style.mjs';
 
 /**
@@ -162,7 +162,7 @@ function main(args) {
   return 0;
 }
 
-if (isMain(import.meta)) {
+if (isMain(import.meta) && canRun('tiny-browse')) {
   const args = process.argv.slice(2);
   try {
     process.exitCode = observe('browse', 'cli', args, () => main(args));

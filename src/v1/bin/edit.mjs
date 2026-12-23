@@ -26,10 +26,10 @@
  */
 
 import { observe } from './BinEvents.mjs';
-import { isMain } from './shared/isMain.mjs';
+import { canRun, isMain } from './shared/isMain.mjs';
 import { run } from './edit/cli.mjs';
 
-if (isMain(import.meta)) {
+if (isMain(import.meta) && canRun('tiny-edit')) {
   // `process.exit()` would terminate the process before Node flushes a piped
   // stdout, truncating the report at the size of the pipe buffer (64/128 KiB).
   // Assigning `process.exitCode` lets the process end on its own, after the
