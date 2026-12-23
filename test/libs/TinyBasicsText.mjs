@@ -3,6 +3,7 @@ import {
   toTitleCase,
   toTitleCaseLowerFirst,
   safeTextTrim,
+  truncateText,
   diffObjList,
   addAiMarkerShortcut,
 } from '../../dist/v1/basics/text.mjs';
@@ -16,7 +17,7 @@ import { TestRunner, section, color } from './_helpers.mjs';
  *
  * - asyncReplace
  * - toTitleCase / toTitleCaseLowerFirst
- * - safeTextTrim
+ * - safeTextTrim / truncateText
  * - diffObjList
  * - addAiMarkerShortcut
  *
@@ -71,6 +72,39 @@ const testBasicsText = async () => {
   t.throws(() => safeTextTrim(5, 10), 'Rejects a non-string text');
   t.throws(() => safeTextTrim('a', 0), 'Rejects an invalid limit');
   t.throws(() => safeTextTrim('a', 1, 5), 'Rejects an invalid safeCutZone');
+
+  section('text - truncateText');
+  t.equal(truncateText('👩🏽‍💻éabc', 3), '👩🏽‍💻é…', 'Preserves complex graphemes');
+  t.equal(truncateText(' 🇧🇷 ', 3), ' 🇧🇷 ', 'Leaves exact fits untouched');
+  t.equal(truncateText('abc', 0), '', 'Zero budget');
+  t.equal(truncateText('abc', 1, { omission: '🇧🇷!' }), '🇧🇷', 'Clips marker by grapheme');
+  t.equal(truncateText('abcd', 2, { omission: '' }), 'ab', 'Allows a hard cut');
+  t.equal(truncateText('abcdef', 4, { position: 'start' }), '…def', 'Keeps suffix');
+  t.equal(truncateText('abcdef', 4, { position: 'middle' }), 'ab…f', 'Rounds toward prefix');
+  t.equal(
+    truncateText('abcdef', 5, { position: 'middle', prefixRatio: 0.25 }),
+    'a…def',
+    'Custom balance',
+  );
+  t.equal(truncateText('a bcd', 3, { trim: false }), 'a …', 'Keeps whitespace');
+  t.equal(
+    truncateText('one longer two', 11, { wholeWords: true, position: 'middle', locale: 'en' }),
+    'one…two',
+    'Drops partial words on both sides',
+  );
+  t.equal(truncateText('long', 3, { wholeWords: true }), '…', 'No whole word fits');
+  for (const limit of [-1, 1.5, Infinity, NaN])
+    t.throws(() => truncateText('x', limit), 'Rejects invalid limit');
+  for (const options of [
+    null,
+    [],
+    { position: 'left' },
+    { omission: 1 },
+    { prefixRatio: 2 },
+    { trim: 0 },
+    { wholeWords: 1 },
+  ])
+    t.throws(() => truncateText('x', 2, options), 'Validates options even for short text');
 
   // -------------------------------------------------------------------
   // diffObjList

@@ -1,3 +1,5 @@
+import { isJsonObject } from './objChecker.mjs';
+
 /**
  * Asynchronously replaces matches in a string using a regex and an async function.
  *
@@ -251,4 +253,96 @@ export function diffObjList(oldStrings, newStrings) {
   }
 
   return changes;
+}
+
+/**
+ * @typedef {object} TruncateTextOptions
+ * @property {'start'|'middle'|'end'} [position='end'] - Portion to replace.
+ * @property {string} [omission='…'] - Marker included in the limit. Use an empty string for none.
+ * @property {number} [prefixRatio=0.5] - Fraction of the middle cut budget reserved for the prefix, rounded to nearest.
+ * @property {boolean} [wholeWords=false] - Drop partial words, even if only the marker remains.
+ * @property {boolean} [trim=true] - Remove whitespace adjacent to the cut.
+ * @property {string|string[]} [locale] - Preferred locales for segmentation.
+ */
+
+/**
+ * Shorten plain text without splitting grapheme clusters. Requires Intl.Segmenter.
+ * Text that fits is returned unchanged. An oversized marker is clipped from the right.
+ *
+ * @param {string} text - Original plain text.
+ * @param {number} limit - Maximum graphemes including the marker, a non-negative safe integer.
+ * @param {TruncateTextOptions} [options] - Placement, marker and boundary preferences.
+ * @returns {string} The original or shortened text.
+ * @throws {TypeError} For invalid input or option types.
+ * @throws {RangeError} For invalid limits, positions, ratios or locale tags.
+ * @example
+ * truncateText('report-2026.pdf', 9, { position: 'middle' }); // 'repo….pdf'
+ * @since — v1.30.16
+ */
+export function truncateText(text, limit, options = {}) {
+  if (typeof text !== 'string' || !isJsonObject(options))
+    throw new TypeError('Expected a string and a plain options object.');
+  if (!Number.isSafeInteger(limit) || limit < 0)
+    throw new RangeError('limit must be a non-negative safe integer.');
+  const {
+    position = 'end',
+    omission = '…',
+    prefixRatio = 0.5,
+    wholeWords = false,
+    trim = true,
+    locale,
+  } = options;
+  if (!['start', 'middle', 'end'].includes(position))
+    throw new RangeError('Invalid truncation position.');
+  if (!Number.isFinite(prefixRatio) || prefixRatio < 0 || prefixRatio > 1)
+    throw new RangeError('prefixRatio must be between 0 and 1.');
+  if (typeof omission !== 'string' || typeof wholeWords !== 'boolean' || typeof trim !== 'boolean')
+    throw new TypeError('Expected a string omission and boolean wholeWords and trim options.');
+
+  const graphemes = new Intl.Segmenter(locale);
+  if (!limit) return '';
+  if (text.length <= limit) return text;
+
+  // Keep only the first limit + 1 boundaries, even for very long inputs.
+  const segments = graphemes.segment(text);
+  const starts = [];
+  for (const { index } of segments) {
+    starts.push(index);
+    if (starts.length > limit) break;
+  }
+  if (starts.length <= limit) return text;
+
+  let budget = limit;
+  for (const { index } of graphemes.segment(omission)) {
+    if (!budget) return omission.slice(0, index);
+    budget--;
+  }
+  if (!budget) return omission;
+
+  const count =
+    position === 'middle' ? Math.round(budget * prefixRatio) : position === 'end' ? budget : 0;
+  let left = starts[count];
+  let right = text.length;
+  for (let i = count; i < budget; i++) right = segments.containing(right - 1)?.index ?? 0;
+
+  if (wholeWords) {
+    const words = new Intl.Segmenter(locale, { granularity: 'word' }).segment(text);
+    const before = words.containing(left);
+    const after = words.containing(right);
+    if (before?.isWordLike) left = before.index;
+    if (after?.isWordLike && after.index < right) right = after.index + after.segment.length;
+  }
+  if (trim) {
+    while (left > 0) {
+      const part = segments.containing(left - 1);
+      if (!part || part.segment.trim()) break;
+      left = part.index;
+    }
+    while (right < text.length) {
+      const part = segments.containing(right);
+      if (!part || part.segment.trim()) break;
+      right += part.segment.length;
+    }
+  }
+  return text.slice(0, left) + omission + text.slice(right);
 }

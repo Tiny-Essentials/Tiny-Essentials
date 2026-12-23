@@ -2,7 +2,7 @@
 
 > 🏷️ **Since v1.1.0**
 
-A simple utility for transforming text into title case formats.
+Utilities for text truncation, capitalization and comparison.
 
 ## 📑 Table of Contents
 
@@ -19,6 +19,7 @@ A simple utility for transforming text into title case formats.
   - [🎨 CSS Integration Example](#-css-integration-example)
   - [💡 Tip](#-tip)
   - [📂 CSS Templates](#-css-templates)
+- [truncateText](#truncatetext)
 - [🎯 `safeTextTrim(text, limit, safeCutZone = 0.6)`](#-safetexttrimtext-limit-safecutzone--06)
   - [🔤 Syntax](#-syntax)
   - [🧾 Parameters](#-parameters)
@@ -31,7 +32,7 @@ A simple utility for transforming text into title case formats.
 
 ## Overview
 
-`text.mjs` provides two functions to help format strings into different types of title case. These functions are useful for formatting titles, headings, or any text that needs consistent capitalization. You can choose between capitalizing the first letter of each word or leaving the first letter of the string in lowercase.
+`text.mjs` includes two functions to help format strings into different types of title case. These functions are useful for formatting titles, headings, or any text that needs consistent capitalization. You can choose between capitalizing the first letter of each word or leaving the first letter of the string in lowercase.
 
 ---
 
@@ -141,6 +142,38 @@ You can use a pre-built CSS template for the `detect-made-by-ai` class, availabl
 - `/dist/v1/css/aiMarker.css` – The non-minified version for easier readability and customization.
 
 Simply include the appropriate file in your project to style the elements marked with the `detect-made-by-ai` class.
+
+---
+
+## truncateText
+
+Use `truncateText(text, limit, options?)` for plain text with a strict grapheme budget.
+It requires `Intl.Segmenter`. A combined accent or family emoji counts as one grapheme.
+Screen width and encoded byte size can vary.
+
+```js
+import { truncateText } from 'tiny-essentials/basics/text';
+
+truncateText('👩🏽‍💻 coding', 4); // '👩🏽‍💻 c…'
+truncateText('report-2026.pdf', 9, { position: 'middle' }); // 'repo….pdf'
+truncateText('order-1234', 5, { position: 'start' }); // '…1234'
+truncateText('one longer word', 8, { wholeWords: true, locale: 'en' }); // 'one…'
+```
+
+The limit must be a non-negative safe integer. Zero returns an empty string.
+Text that fits keeps its original spacing. For longer inputs, the following options apply.
+
+| Option        | Default         | Behavior                                                                                                |
+| ------------- | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `position`    | `'end'`         | Replace the `'start'`, `'middle'` or `'end'`.                                                           |
+| `omission`    | `'…'`           | Counts toward the limit. Oversized markers keep only the prefix that fits. Use `''` to omit the marker. |
+| `prefixRatio` | `0.5`           | Share of remaining space for the prefix in middle mode, from 0 to 1. Ties round up.                     |
+| `wholeWords`  | `false`         | Discard partial words on either side. Only the marker may remain.                                       |
+| `trim`        | `true`          | Strip whitespace at the cut edges before inserting the marker.                                          |
+| `locale`      | Runtime default | Locale tag or ordered list of tags for segmentation.                                                    |
+
+Word and whitespace adjustments can leave unused space. For a raw grapheme prefix,
+set both `omission: ''` and `trim: false`.
 
 ---
 
