@@ -1,67 +1,14 @@
 {
-  "./libs/text/TinyProcessTextFilter": {
-    "types": "./dist/v1/libs/text/TinyProcessTextFilter.d.mts",
-    "require": "./dist/v1/libs/text/TinyProcessTextFilter.cjs",
-    "import": "./dist/v1/libs/text/TinyProcessTextFilter.mjs"
-  },
+  "./libs/text/TinyProcessTextFilter": { "$module": "./dist/v1/libs/text/TinyProcessTextFilter" },
   "./libs/text/TinyProcessTextFilter/plugins/HtmlEscape": {
-    "types": "./dist/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.d.mts",
-    "require": "./dist/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.cjs",
-    "import": "./dist/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape.mjs"
+    "$module": "./dist/v1/libs/text/TinyProcessTextFilter/plugins/HtmlEscape"
   },
-  "./libs/text/TinyTextRangeEditor": {
-    "types": "./dist/v1/libs/text/TinyTextRangeEditor.d.mts",
-    "require": "./dist/v1/libs/text/TinyTextRangeEditor.cjs",
-    "import": "./dist/v1/libs/text/TinyTextRangeEditor.mjs"
-  },
-  "./libs/text/TinyTextarea": {
-    "types": "./dist/v1/libs/text/TinyTextarea.d.mts",
-    "require": "./dist/v1/libs/text/TinyTextarea.cjs",
-    "import": "./dist/v1/libs/text/TinyTextarea.mjs"
-  },
-  "./libs/text/TinyI18": {
-    "browser": {
-      "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
-      "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
-      "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
-      "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
-    },
-    "node": {
-      "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
-      "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
-      "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
-      "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
-    },
-    "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
-    "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
-    "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
-    "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
-  },
-  "./libs/text/TinyI18/Node": {
-    "types": "./dist/v1/libs/text/TinyI18/Node.d.mts",
-    "require": "./dist/v1/libs/text/TinyI18/Node.cjs",
-    "import": "./dist/v1/libs/text/TinyI18/Node.mjs",
-    "default": "./dist/v1/libs/text/TinyI18/Node.mjs"
-  },
-  "./libs/text/TinyI18/Browser": {
-    "types": "./dist/v1/libs/text/TinyI18/Browser.d.mts",
-    "require": "./dist/v1/libs/text/TinyI18/Browser.cjs",
-    "import": "./dist/v1/libs/text/TinyI18/Browser.mjs",
-    "default": "./dist/v1/libs/text/TinyI18/Browser.mjs"
-  },
+  "./libs/text/TinyTextRangeEditor": { "$module": "./dist/v1/libs/text/TinyTextRangeEditor" },
+  "./libs/text/TinyTextarea": { "$module": "./dist/v1/libs/text/TinyTextarea" },
+  "./libs/text/TinyI18": { "$universal": "./dist/v1/libs/text/TinyI18/{env}" },
   "./libs/text/TinyI18/Browser-NON-DOM": {
-    "types": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.d.mts",
-    "require": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.cjs",
-    "import": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM.mjs"
+    "$module": "./dist/v1/libs/text/TinyI18/Browser-NON-DOM"
   },
-  "./libs/text/TinyTextDiffer": {
-    "types": "./dist/v1/libs/text/TinyTextDiffer.d.mts",
-    "require": "./dist/v1/libs/text/TinyTextDiffer.cjs",
-    "import": "./dist/v1/libs/text/TinyTextDiffer.mjs"
-  },
-  "./libs/text/TinyClipboard": {
-    "types": "./dist/v1/libs/text/TinyClipboard.d.mts",
-    "require": "./dist/v1/libs/text/TinyClipboard.cjs",
-    "import": "./dist/v1/libs/text/TinyClipboard.mjs"
-  }
+  "./libs/text/TinyTextDiffer": { "$module": "./dist/v1/libs/text/TinyTextDiffer" },
+  "./libs/text/TinyClipboard": { "$module": "./dist/v1/libs/text/TinyClipboard" }
 }

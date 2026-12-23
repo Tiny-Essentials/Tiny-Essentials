@@ -19,6 +19,10 @@
  *
  * Wildcards, the root (`.`) and entries without `types` are copied untouched.
  *
+ * Optional entry values use extensionless paths, e.g. {"$module":"./dist/item"}.
+ * Use $esm for ESM only, $variant to add an ESM default, or
+ * {"$universal":"./dist/item/{env}"} for Browser and Node subpaths.
+ *
  * Use "$include" with a path or list of paths to merge nested maps before aliasing.
  * Directories include .json files recursively in sorted order, skipping symbolic links.
  * Each path is relative to the JSON file that declares it.
@@ -140,6 +144,72 @@ export function toAliasKey(key, extension) {
 }
 
 /**
+ * Build the ordered conditions for an extensionless output path.
+ * @param {string} stem - Path without the format suffix.
+ * @param {string} kind - Source directive.
+ * @returns {Record<string, string>} Conditions in resolution order.
+ */
+function moduleTargets(stem, kind) {
+  const esm = `${stem}.mjs`;
+  return {
+    types: `${stem}.d.mts`,
+    ...(kind === '$esm' ? {} : { require: `${stem}.cjs` }),
+    import: esm,
+    ...(kind === '$variant' ? { default: esm } : {}),
+  };
+}
+
+/**
+ * Expand compact entries before alias generation so explicit paths keep their positions.
+ * @param {Record<string, unknown>} map - Merged source entries.
+ * @returns {Record<string, unknown>} Ordinary package exports.
+ */
+function expandShortcuts(map) {
+  /** @type {Record<string, unknown>} */
+  const entries = Object.create(null);
+  for (const [key, value] of Object.entries(map)) {
+    entries[key] = value;
+    if (!isJsonObject(value)) continue;
+    const kind = ['$module', '$esm', '$variant', '$universal'].find((name) =>
+      Object.hasOwn(value, name),
+    );
+    if (!kind) continue;
+    const stem = value[kind];
+    if (
+      Object.keys(value).length !== 1 ||
+      typeof stem !== 'string' ||
+      !stem.startsWith('./') ||
+      !stem.slice(2).trim() ||
+      stem.endsWith('/') ||
+      MODULE_EXTENSION.test(stem) ||
+      stem.endsWith('.d.mts')
+    ) {
+      fail(`Expected only ${kind} with an extensionless ./ path for "${key}".`);
+    }
+    if (kind !== '$universal') {
+      entries[key] = moduleTargets(stem, kind);
+      continue;
+    }
+    if (
+      !stem.includes('{env}') ||
+      key.endsWith('/') ||
+      key.includes('*') ||
+      MODULE_EXTENSION.test(key)
+    ) {
+      fail(`Expected a base subpath and a $universal path containing {env} for "${key}".`);
+    }
+    const browser = moduleTargets(stem.replaceAll('{env}', 'Browser'), '$variant');
+    const node = moduleTargets(stem.replaceAll('{env}', 'Node'), '$variant');
+    entries[key] = { browser, node, ...browser };
+    for (const [suffix, targets] of Object.entries({ Node: node, Browser: browser })) {
+      const path = `${key}/${suffix}`;
+      if (!Object.hasOwn(map, path)) entries[path] = targets;
+    }
+  }
+  return entries;
+}
+
+/**
  * Returns a new `exports` map where every conditional entry is duplicated with
  * the extension that matches its conditions.
  *
@@ -148,14 +218,23 @@ export function toAliasKey(key, extension) {
  * @since — v1.30.7
  */
 export function expandExports(exportsMap) {
+  return addAliases(expandShortcuts(exportsMap));
+}
+
+/**
+ * Insert aliases after all explicit and generated subpaths are known.
+ * @param {Record<string, unknown>} entries - Expanded targets.
+ * @returns {Record<string, unknown>} Complete manifest map.
+ */
+function addAliases(entries) {
   /** @type {Record<string, unknown>} */
   const result = {};
 
-  for (const [key, value] of Object.entries(exportsMap)) {
+  for (const [key, value] of Object.entries(entries)) {
     const extension = getAliasExtension(value);
     const aliasKey = extension === null ? null : toAliasKey(key, extension);
     const shouldAlias =
-      aliasKey !== null && !Object.prototype.hasOwnProperty.call(exportsMap, aliasKey);
+      aliasKey !== null && !Object.prototype.hasOwnProperty.call(entries, aliasKey);
 
     if (shouldAlias) {
       result[aliasKey] = value;
@@ -427,7 +506,8 @@ function main() {
     : join(root, 'package.json');
 
   const { source, inputs } = readExportsTree(sourcePath);
-  const expanded = expandExports(source);
+  const entries = expandShortcuts(source);
+  const expanded = addAliases(entries);
 
   if (args.flags.has('--stdout')) {
     process.stdout.write(`${JSON.stringify(expanded, null, 2)}\n`);
@@ -448,7 +528,7 @@ function main() {
   }
 
   if (!quiet) {
-    const aliases = Object.keys(expanded).length - Object.keys(source).length;
+    const aliases = Object.keys(expanded).length - Object.keys(entries).length;
     console.log(
       style.status(
         'success',

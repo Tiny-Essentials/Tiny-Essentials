@@ -1,9 +1,5 @@
 {
   "./css/*.css": "./dist/v1/css/*.css",
-  ".": {
-    "types": "./dist/v1/index.d.mts",
-    "require": "./dist/v1/index.cjs",
-    "import": "./dist/v1/index.mjs"
-  },
+  ".": { "$module": "./dist/v1/index" },
   "$include": ["./exports/"]
 }

@@ -86,6 +86,58 @@ const testSyncExports = async () => {
       'Points the alias to the same target',
     );
 
+    section('sync-exports - compact entries', '📦');
+    const compact = createProject({
+      '.': { $module: './dist/index' },
+      './tool': { $esm: './dist/tool' },
+      './media': { $universal: './dist/{env}/index' },
+      './extra': './extra.js',
+      './media/Browser': { $variant: './dist/Browser/index' },
+      './media/Node.js': './custom.cjs',
+    });
+    dirs.push(compact.dir);
+    const compactPreview = await run([compact.dir, '--stdout']);
+    t.equal(compactPreview.code, 0, 'Expands compact source entries');
+    const compactMap = JSON.parse(compactPreview.stdout);
+    const browser = {
+      types: './dist/Browser/index.d.mts',
+      require: './dist/Browser/index.cjs',
+      import: './dist/Browser/index.mjs',
+      default: './dist/Browser/index.mjs',
+    };
+    const node = {
+      types: './dist/Node/index.d.mts',
+      require: './dist/Node/index.cjs',
+      import: './dist/Node/index.mjs',
+      default: './dist/Node/index.mjs',
+    };
+    t.deepEqual(
+      compactMap['.'],
+      { types: './dist/index.d.mts', require: './dist/index.cjs', import: './dist/index.mjs' },
+      'Dual root',
+    );
+    t.deepEqual(
+      compactMap['./tool.mjs'],
+      { types: './dist/tool.d.mts', import: './dist/tool.mjs' },
+      'ESM alias',
+    );
+    t.equal(
+      JSON.stringify(compactMap['./media']),
+      JSON.stringify({ browser, node, ...browser }),
+      'Condition order and fallback',
+    );
+    t.deepEqual(compactMap['./media.js'], compactMap['./media'], 'Universal alias');
+    t.deepEqual(compactMap['./media/Node'], node, 'Generated Node path');
+    t.deepEqual(compactMap['./media/Browser.js'], browser, 'Explicit Browser alias');
+    t.equal(compactMap['./media/Node.js'], './custom.cjs', 'Keeps explicit alias');
+    t.ok(
+      Object.keys(compactMap).indexOf('./extra') <
+        Object.keys(compactMap).indexOf('./media/Browser'),
+      'Keeps explicit variant position',
+    );
+    t.equal((await run([compact.dir])).code, 0, 'Writes expanded entries');
+    t.equal((await run([compact.dir, '--check'])).code, 0, 'Compact map stays synchronized');
+
     section('sync-exports - extension follows the conditions', '🧭');
     const extensions = createProject({
       './esm-only': { types: './e.d.mts', import: './e.mjs' },
@@ -295,6 +347,9 @@ const testSyncExports = async () => {
     t.equal(readFileSync(linked.source, 'utf8'), beforeLink, 'Preserves the linked source');
 
     for (const [label, args, sourceText, packageText] of [
+      ['Missing environment token', [], '{"./x":{"$universal":"./x"}}'],
+      ['Mixed directive', [], '{"./x":{"$module":"./x","types":"./x.d.ts"}}'],
+      ['Invalid stem', [], '{"./x":{"$esm":true}}'],
       ['Malformed source JSON', [], '{'],
       ['Malformed manifest JSON', [], '{}', '{'],
       ['Empty package option', ['--package=']],

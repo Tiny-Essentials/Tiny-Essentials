@@ -1,17 +1,5 @@
 {
-  "./libs/color/ColorSafeStringify": {
-    "types": "./dist/v1/libs/color/ColorSafeStringify.d.mts",
-    "require": "./dist/v1/libs/color/ColorSafeStringify.cjs",
-    "import": "./dist/v1/libs/color/ColorSafeStringify.mjs"
-  },
-  "./libs/color/TinyColorValidator": {
-    "types": "./dist/v1/libs/color/TinyColorValidator.d.mts",
-    "require": "./dist/v1/libs/color/TinyColorValidator.cjs",
-    "import": "./dist/v1/libs/color/TinyColorValidator.mjs"
-  },
-  "./libs/color/TinyColorConverter": {
-    "types": "./dist/v1/libs/color/TinyColorConverter.d.mts",
-    "require": "./dist/v1/libs/color/TinyColorConverter.cjs",
-    "import": "./dist/v1/libs/color/TinyColorConverter.mjs"
-  }
+  "./libs/color/ColorSafeStringify": { "$module": "./dist/v1/libs/color/ColorSafeStringify" },
+  "./libs/color/TinyColorValidator": { "$module": "./dist/v1/libs/color/TinyColorValidator" },
+  "./libs/color/TinyColorConverter": { "$module": "./dist/v1/libs/color/TinyColorConverter" }
 }

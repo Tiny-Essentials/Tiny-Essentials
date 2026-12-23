@@ -1,50 +1,14 @@
 {
-  "./bin/events": {
-    "types": "./dist/v1/bin/events.d.mts",
-    "import": "./dist/v1/bin/events.mjs"
-  },
-  "./bin/jsdoc": {
-    "types": "./dist/v1/bin/jsdoc/index.d.mts",
-    "import": "./dist/v1/bin/jsdoc/index.mjs"
-  },
-  "./bin/checkExports": {
-    "types": "./dist/v1/bin/checkExports.d.mts",
-    "import": "./dist/v1/bin/checkExports.mjs"
-  },
-  "./bin/syncExports": {
-    "types": "./dist/v1/bin/syncExports.d.mts",
-    "import": "./dist/v1/bin/syncExports.mjs"
-  },
-  "./bin/checkSince": {
-    "types": "./dist/v1/bin/checkSince.d.mts",
-    "import": "./dist/v1/bin/checkSince.mjs"
-  },
-  "./bin/removeSince": {
-    "types": "./dist/v1/bin/removeSince.d.mts",
-    "import": "./dist/v1/bin/removeSince.mjs"
-  },
-  "./bin/traceUsage": {
-    "types": "./dist/v1/bin/traceUsage/index.d.mts",
-    "import": "./dist/v1/bin/traceUsage/index.mjs"
-  },
-  "./coder/TinyCoder": {
-    "types": "./dist/v1/coder/TinyCoder.d.mts",
-    "import": "./dist/v1/coder/TinyCoder.mjs"
-  },
-  "./bin/edit": {
-    "types": "./dist/v1/bin/edit/index.d.mts",
-    "import": "./dist/v1/bin/edit/index.mjs"
-  },
-  "./bin/browse": {
-    "types": "./dist/v1/bin/browse.d.mts",
-    "import": "./dist/v1/bin/browse.mjs"
-  },
-  "./bin/verifyHash": {
-    "types": "./dist/v1/bin/verifyHash.d.mts",
-    "import": "./dist/v1/bin/verifyHash.mjs"
-  },
-  "./bin/fork": {
-    "types": "./dist/v1/bin/fork.d.mts",
-    "import": "./dist/v1/bin/fork.mjs"
-  }
+  "./bin/events": { "$esm": "./dist/v1/bin/events" },
+  "./bin/jsdoc": { "$esm": "./dist/v1/bin/jsdoc/index" },
+  "./bin/checkExports": { "$esm": "./dist/v1/bin/checkExports" },
+  "./bin/syncExports": { "$esm": "./dist/v1/bin/syncExports" },
+  "./bin/checkSince": { "$esm": "./dist/v1/bin/checkSince" },
+  "./bin/removeSince": { "$esm": "./dist/v1/bin/removeSince" },
+  "./bin/traceUsage": { "$esm": "./dist/v1/bin/traceUsage/index" },
+  "./coder/TinyCoder": { "$esm": "./dist/v1/coder/TinyCoder" },
+  "./bin/edit": { "$esm": "./dist/v1/bin/edit/index" },
+  "./bin/browse": { "$esm": "./dist/v1/bin/browse" },
+  "./bin/verifyHash": { "$esm": "./dist/v1/bin/verifyHash" },
+  "./bin/fork": { "$esm": "./dist/v1/bin/fork" }
 }

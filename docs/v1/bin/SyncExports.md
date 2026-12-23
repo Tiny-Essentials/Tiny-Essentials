@@ -134,6 +134,36 @@ A trailing slash is optional. The root `--source` still points to a file.
 - When replacing an explicit list, compare the preview with the current map, including
   key order. Review additions and removals whenever files move into or out of the tree.
 
+## Compact entries
+
+Use one directive per entry with an extensionless output path relative to the package.
+These optional forms work in included maps, the CLI, `syncExports()` and `expandExports()`.
+
+```json
+{
+  ".": { "$module": "./dist/index" },
+  "./cli": { "$esm": "./dist/cli" },
+  "./media": { "$universal": "./dist/media/{env}/index" },
+  "./standalone": { "$variant": "./dist/standalone" }
+}
+```
+
+| Directive    | Generated targets                                                   |
+| ------------ | ------------------------------------------------------------------- |
+| `$module`    | `types` (.d.mts), `require` (.cjs), `import` (.mjs)                 |
+| `$esm`       | `types` and `import` only                                           |
+| `$variant`   | Same as `$module` with a final ESM `default`                        |
+| `$universal` | Replaces `{env}` with `Browser` and `Node` and builds both variants |
+
+For `./media`, the conditions are `browser`, `node`, then the Browser variant's
+`types`, `require`, `import` and `default`. The command also generates `./media/Node`
+and `./media/Browser`. An explicit subpath keeps its own value and position without
+changing the base conditions. Aliases are added last, respecting explicit aliases.
+
+Keep ordinary strings, arrays and full condition objects for custom targets.
+Mixing a directive with other fields or omitting `{env}` from a universal path fails
+before writing. Use `--stdout` to review the complete result.
+
 ## Which extension the alias receives
 
 An eligible entry has a string `types` target and at least one string `import` or

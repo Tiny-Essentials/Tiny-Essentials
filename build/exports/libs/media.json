@@ -1,52 +1,24 @@
 {
-  "./libs/media/TinyMediaPlayer": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer.mjs"
-  },
-  "./libs/media/TinyMediaPlayer/Base": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/index.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/index.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/index.mjs"
-  },
+  "./libs/media/TinyMediaPlayer": { "$module": "./dist/v1/libs/media/TinyMediaPlayer" },
+  "./libs/media/TinyMediaPlayer/Base": { "$module": "./dist/v1/libs/media/TinyMediaPlayer/index" },
   "./libs/media/TinyMediaPlayer/Youtube": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/Youtube.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/Youtube.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/Youtube.mjs"
+    "$module": "./dist/v1/libs/media/TinyMediaPlayer/Youtube"
   },
   "./libs/media/TinyMediaPlayer/SoundCloud": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/SoundCloud.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/SoundCloud.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/SoundCloud.mjs"
+    "$module": "./dist/v1/libs/media/TinyMediaPlayer/SoundCloud"
   },
   "./libs/media/TinyMediaPlayer/HtmlAudio": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/HtmlAudio.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/HtmlAudio.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/HtmlAudio.mjs"
+    "$module": "./dist/v1/libs/media/TinyMediaPlayer/HtmlAudio"
   },
   "./libs/media/TinyMediaPlayer/HtmlVideo": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/HtmlVideo.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/HtmlVideo.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/HtmlVideo.mjs"
+    "$module": "./dist/v1/libs/media/TinyMediaPlayer/HtmlVideo"
   },
-  "./libs/media/TinyMediaPlayer/Mock": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/Mock.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/Mock.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/Mock.mjs"
-  },
+  "./libs/media/TinyMediaPlayer/Mock": { "$module": "./dist/v1/libs/media/TinyMediaPlayer/Mock" },
   "./libs/media/TinyMediaPlayer/docs/YouTubePlayer": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/docs/YouTubePlayer.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/docs/YouTubePlayer.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/docs/YouTubePlayer.mjs"
+    "$module": "./dist/v1/libs/media/TinyMediaPlayer/docs/YouTubePlayer"
   },
   "./libs/media/TinyMediaPlayer/docs/SoundCloudWidget": {
-    "types": "./dist/v1/libs/media/TinyMediaPlayer/docs/SoundCloudWidget.d.mts",
-    "require": "./dist/v1/libs/media/TinyMediaPlayer/docs/SoundCloudWidget.cjs",
-    "import": "./dist/v1/libs/media/TinyMediaPlayer/docs/SoundCloudWidget.mjs"
+    "$module": "./dist/v1/libs/media/TinyMediaPlayer/docs/SoundCloudWidget"
   },
-  "./libs/media/TinyRadioFm": {
-    "types": "./dist/v1/libs/media/TinyRadioFm.d.mts",
-    "require": "./dist/v1/libs/media/TinyRadioFm.cjs",
-    "import": "./dist/v1/libs/media/TinyRadioFm.mjs"
-  }
+  "./libs/media/TinyRadioFm": { "$module": "./dist/v1/libs/media/TinyRadioFm" }
 }

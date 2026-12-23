@@ -305,12 +305,16 @@ When a module ships both variants, expose the base subpath and keep explicit
 `/Browser` and `/Node` subpaths. Preserve any specialized paths such as
 `/Browser-NON-DOM`. Follow `TinyI18` in `build/exports/libs/text.json`.
 
-- Put `browser` before `node` on the base entry so an explicit browser condition wins
-  even when both are active. Each branch must match its explicit subpath, including
-  `types`, `require`, `import` and a final `default` pointing to the ESM file.
-- After both branches, repeat the Browser targets at the top level in the same order.
-  These fields let the alias generator and documentation index read the entry and
-  keep Node dependencies out of the fallback. Keep `default` last.
+- Prefer compact entries in `build/exports.json` and its included maps. Use
+  `{ "$module": "./dist/v1/path" }` for dual modules and `$esm` for ESM-only entries.
+  Omit file extensions. Keep custom conditions and asset strings in full form.
+- Use `{ "$universal": "./dist/v1/libs/text/TinyI18/{env}" }` for paired variants.
+  Place `{env}` before `/index` for directory variants. This generates both explicit
+  subpaths and the base with `browser` before `node`, then the Browser fallback with
+  `default` last. Use `$variant` for a standalone dual target with an ESM default
+  or to keep an explicit variant at its original position in the map.
+- For syntax-only migrations, compare the generated manifest byte for byte with
+  the original. See [compact entries](./docs/v1/bin/SyncExports.md#compact-entries).
 - Regenerate the manifest with `npm run sync-exports`. Check the base and its
   `.js` alias against the explicit variants using `import.meta.resolve` and
   `require.resolve` in Node, then repeat with `node --conditions=browser`.

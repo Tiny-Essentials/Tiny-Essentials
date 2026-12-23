@@ -1,32 +1,8 @@
 {
-  "./libs/game/TinyInventoryTrader": {
-    "types": "./dist/v1/libs/game/TinyInventoryTrader.d.mts",
-    "require": "./dist/v1/libs/game/TinyInventoryTrader.cjs",
-    "import": "./dist/v1/libs/game/TinyInventoryTrader.mjs"
-  },
-  "./libs/game/TinyInventory": {
-    "types": "./dist/v1/libs/game/TinyInventory.d.mts",
-    "require": "./dist/v1/libs/game/TinyInventory.cjs",
-    "import": "./dist/v1/libs/game/TinyInventory.mjs"
-  },
-  "./libs/game/TinyLevelUp": {
-    "types": "./dist/v1/libs/game/TinyLevelUp.d.mts",
-    "require": "./dist/v1/libs/game/TinyLevelUp.cjs",
-    "import": "./dist/v1/libs/game/TinyLevelUp.mjs"
-  },
-  "./libs/game/TinyGamepad": {
-    "types": "./dist/v1/libs/game/TinyGamepad.d.mts",
-    "require": "./dist/v1/libs/game/TinyGamepad.cjs",
-    "import": "./dist/v1/libs/game/TinyGamepad.mjs"
-  },
-  "./libs/game/TinyDayNightCycle": {
-    "types": "./dist/v1/libs/game/TinyDayNightCycle.d.mts",
-    "require": "./dist/v1/libs/game/TinyDayNightCycle.cjs",
-    "import": "./dist/v1/libs/game/TinyDayNightCycle.mjs"
-  },
-  "./libs/game/TinyNeedBar": {
-    "types": "./dist/v1/libs/game/TinyNeedBar.d.mts",
-    "require": "./dist/v1/libs/game/TinyNeedBar.cjs",
-    "import": "./dist/v1/libs/game/TinyNeedBar.mjs"
-  }
+  "./libs/game/TinyInventoryTrader": { "$module": "./dist/v1/libs/game/TinyInventoryTrader" },
+  "./libs/game/TinyInventory": { "$module": "./dist/v1/libs/game/TinyInventory" },
+  "./libs/game/TinyLevelUp": { "$module": "./dist/v1/libs/game/TinyLevelUp" },
+  "./libs/game/TinyGamepad": { "$module": "./dist/v1/libs/game/TinyGamepad" },
+  "./libs/game/TinyDayNightCycle": { "$module": "./dist/v1/libs/game/TinyDayNightCycle" },
+  "./libs/game/TinyNeedBar": { "$module": "./dist/v1/libs/game/TinyNeedBar" }
 }

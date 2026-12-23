@@ -1,12 +1,4 @@
 {
-  "./libs/array/TinyArrayComparator": {
-    "types": "./dist/v1/libs/array/TinyArrayComparator.d.mts",
-    "require": "./dist/v1/libs/array/TinyArrayComparator.cjs",
-    "import": "./dist/v1/libs/array/TinyArrayComparator.mjs"
-  },
-  "./libs/array/TinyArrayPaginator": {
-    "types": "./dist/v1/libs/array/TinyArrayPaginator.d.mts",
-    "require": "./dist/v1/libs/array/TinyArrayPaginator.cjs",
-    "import": "./dist/v1/libs/array/TinyArrayPaginator.mjs"
-  }
+  "./libs/array/TinyArrayComparator": { "$module": "./dist/v1/libs/array/TinyArrayComparator" },
+  "./libs/array/TinyArrayPaginator": { "$module": "./dist/v1/libs/array/TinyArrayPaginator" }
 }

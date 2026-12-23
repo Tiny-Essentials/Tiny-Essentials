@@ -1,7 +1,3 @@
 {
-  "./libs/router/TinyRouter": {
-    "types": "./dist/v1/libs/router/TinyRouter.d.mts",
-    "require": "./dist/v1/libs/router/TinyRouter.cjs",
-    "import": "./dist/v1/libs/router/TinyRouter.mjs"
-  }
+  "./libs/router/TinyRouter": { "$module": "./dist/v1/libs/router/TinyRouter" }
 }

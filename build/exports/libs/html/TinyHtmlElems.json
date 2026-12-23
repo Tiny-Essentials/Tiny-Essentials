@@ -1,222 +1,104 @@
 {
-  "./libs/html/TinyHtmlElems": {
-    "types": "./dist/v1/libs/html/TinyHtml/index.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/index.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/index.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Anchor": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlAnchor.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlAnchor.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlAnchor.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Button": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlButton.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlButton.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlButton.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Canvas": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlCanvas.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlCanvas.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlCanvas.mjs"
-  },
+  "./libs/html/TinyHtmlElems": { "$module": "./dist/v1/libs/html/TinyHtml/index" },
+  "./libs/html/TinyHtmlElems/Anchor": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlAnchor" },
+  "./libs/html/TinyHtmlElems/Button": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlButton" },
+  "./libs/html/TinyHtmlElems/Canvas": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlCanvas" },
   "./libs/html/TinyHtmlElems/Datalist": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlDatalist.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlDatalist.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlDatalist.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlDatalist"
   },
-  "./libs/html/TinyHtmlElems/Form": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlForm.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlForm.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlForm.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Embed": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlEmbed.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlEmbed.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlEmbed.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Icon": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlIcon.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlIcon.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlIcon.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Iframe": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlIframe.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlIframe.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlIframe.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Image": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlImage.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlImage.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlImage.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Link": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlLink.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlLink.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlLink.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Script": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlScript.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlScript.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlScript.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Select": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlSelect.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlSelect.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlSelect.mjs"
-  },
-  "./libs/html/TinyHtmlElems/Style": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlStyle.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlStyle.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlStyle.mjs"
-  },
+  "./libs/html/TinyHtmlElems/Form": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlForm" },
+  "./libs/html/TinyHtmlElems/Embed": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlEmbed" },
+  "./libs/html/TinyHtmlElems/Icon": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlIcon" },
+  "./libs/html/TinyHtmlElems/Iframe": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlIframe" },
+  "./libs/html/TinyHtmlElems/Image": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlImage" },
+  "./libs/html/TinyHtmlElems/Link": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlLink" },
+  "./libs/html/TinyHtmlElems/Script": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlScript" },
+  "./libs/html/TinyHtmlElems/Select": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlSelect" },
+  "./libs/html/TinyHtmlElems/Style": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlStyle" },
   "./libs/html/TinyHtmlElems/Template": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlTemplate.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlTemplate.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlTemplate.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlTemplate"
   },
   "./libs/html/TinyHtmlElems/Textarea": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlTextarea.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlTextarea.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlTextarea.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlTextarea"
   },
-  "./libs/html/TinyHtmlElems/Media": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlMedia.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlMedia.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlMedia.mjs"
-  },
+  "./libs/html/TinyHtmlElems/Media": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlMedia" },
   "./libs/html/TinyHtmlElems/Media/Audio": {
-    "types": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlAudio.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlAudio.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlAudio.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlAudio"
   },
   "./libs/html/TinyHtmlElems/Media/Object": {
-    "types": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlObject.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlObject.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlObject.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlObject"
   },
   "./libs/html/TinyHtmlElems/Media/Source": {
-    "types": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlSource.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlSource.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlSource.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlSource"
   },
   "./libs/html/TinyHtmlElems/Media/Video": {
-    "types": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlVideo.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlVideo.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlVideo.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/media/TinyHtmlVideo"
   },
-  "./libs/html/TinyHtmlElems/Input": {
-    "types": "./dist/v1/libs/html/TinyHtml/TinyHtmlInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/TinyHtmlInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/TinyHtmlInput.mjs"
-  },
+  "./libs/html/TinyHtmlElems/Input": { "$module": "./dist/v1/libs/html/TinyHtml/TinyHtmlInput" },
   "./libs/html/TinyHtmlElems/Input/Color": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlColorInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlColorInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlColorInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlColorInput"
   },
   "./libs/html/TinyHtmlElems/Input/File": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlFileInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlFileInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlFileInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlFileInput"
   },
   "./libs/html/TinyHtmlElems/Input/Hidden": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlHiddenInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlHiddenInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlHiddenInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlHiddenInput"
   },
   "./libs/html/TinyHtmlElems/Input/Image": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlImageInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlImageInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlImageInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/TinyHtmlImageInput"
   },
   "./libs/html/TinyHtmlElems/Input/Button": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlButtonInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlButtonInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlButtonInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlButtonInput"
   },
   "./libs/html/TinyHtmlElems/Input/Reset": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlResetInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlResetInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlResetInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlResetInput"
   },
   "./libs/html/TinyHtmlElems/Input/Submit": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlSubmitInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlSubmitInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlSubmitInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/button/TinyHtmlSubmitInput"
   },
   "./libs/html/TinyHtmlElems/Input/Checkbox": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlCheckboxInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlCheckboxInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlCheckboxInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlCheckboxInput"
   },
   "./libs/html/TinyHtmlElems/Input/Radio": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlRadioInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlRadioInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlRadioInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/check/TinyHtmlRadioInput"
   },
   "./libs/html/TinyHtmlElems/Input/Date": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateInput"
   },
   "./libs/html/TinyHtmlElems/Input/DateTime": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateTimeInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateTimeInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateTimeInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlDateTimeInput"
   },
   "./libs/html/TinyHtmlElems/Input/Month": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlMonthInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlMonthInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlMonthInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlMonthInput"
   },
   "./libs/html/TinyHtmlElems/Input/Time": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlTimeInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlTimeInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlTimeInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlTimeInput"
   },
   "./libs/html/TinyHtmlElems/Input/Week": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlWeekInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlWeekInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlWeekInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/date/TinyHtmlWeekInput"
   },
   "./libs/html/TinyHtmlElems/Input/Number": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlNumberInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlNumberInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlNumberInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlNumberInput"
   },
   "./libs/html/TinyHtmlElems/Input/Range": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlRangeInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlRangeInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlRangeInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/number/TinyHtmlRangeInput"
   },
   "./libs/html/TinyHtmlElems/Input/Email": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlEmailInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlEmailInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlEmailInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlEmailInput"
   },
   "./libs/html/TinyHtmlElems/Input/Password": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlPasswordInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlPasswordInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlPasswordInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlPasswordInput"
   },
   "./libs/html/TinyHtmlElems/Input/Search": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlSearchInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlSearchInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlSearchInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlSearchInput"
   },
   "./libs/html/TinyHtmlElems/Input/Tel": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTelInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTelInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTelInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTelInput"
   },
   "./libs/html/TinyHtmlElems/Input/Text": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTextInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTextInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTextInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlTextInput"
   },
   "./libs/html/TinyHtmlElems/Input/Url": {
-    "types": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlUrlInput.d.mts",
-    "require": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlUrlInput.cjs",
-    "import": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlUrlInput.mjs"
+    "$module": "./dist/v1/libs/html/TinyHtml/input/text/TinyHtmlUrlInput"
   }
 }

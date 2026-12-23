@@ -1,62 +1,32 @@
 {
   "./libs/sw/service/TinyServiceWorkerEngine": {
-    "types": "./dist/v1/libs/sw/service/TinyServiceWorkerEngine.d.mts",
-    "require": "./dist/v1/libs/sw/service/TinyServiceWorkerEngine.cjs",
-    "import": "./dist/v1/libs/sw/service/TinyServiceWorkerEngine.mjs"
+    "$module": "./dist/v1/libs/sw/service/TinyServiceWorkerEngine"
   },
   "./libs/sw/service/plugins/GlobCachePlugin": {
-    "types": "./dist/v1/libs/sw/service/plugins/GlobCachePlugin.d.mts",
-    "require": "./dist/v1/libs/sw/service/plugins/GlobCachePlugin.cjs",
-    "import": "./dist/v1/libs/sw/service/plugins/GlobCachePlugin.mjs"
+    "$module": "./dist/v1/libs/sw/service/plugins/GlobCachePlugin"
   },
   "./libs/sw/service/plugins/TabManager": {
-    "types": "./dist/v1/libs/sw/service/plugins/TabManager.d.mts",
-    "require": "./dist/v1/libs/sw/service/plugins/TabManager.cjs",
-    "import": "./dist/v1/libs/sw/service/plugins/TabManager.mjs"
+    "$module": "./dist/v1/libs/sw/service/plugins/TabManager"
   },
-  "./libs/sw/service/plugins/Ping": {
-    "types": "./dist/v1/libs/sw/service/plugins/Ping.d.mts",
-    "require": "./dist/v1/libs/sw/service/plugins/Ping.cjs",
-    "import": "./dist/v1/libs/sw/service/plugins/Ping.mjs"
-  },
+  "./libs/sw/service/plugins/Ping": { "$module": "./dist/v1/libs/sw/service/plugins/Ping" },
   "./libs/sw/service/plugins/ViteFileDetector": {
-    "types": "./dist/v1/libs/sw/service/plugins/ViteFileDetector.d.mts",
-    "require": "./dist/v1/libs/sw/service/plugins/ViteFileDetector.cjs",
-    "import": "./dist/v1/libs/sw/service/plugins/ViteFileDetector.mjs"
+    "$module": "./dist/v1/libs/sw/service/plugins/ViteFileDetector"
   },
   "./libs/sw/service/plugins/GlobBypassPlugin": {
-    "types": "./dist/v1/libs/sw/service/plugins/GlobBypassPlugin.d.mts",
-    "require": "./dist/v1/libs/sw/service/plugins/GlobBypassPlugin.cjs",
-    "import": "./dist/v1/libs/sw/service/plugins/GlobBypassPlugin.mjs"
+    "$module": "./dist/v1/libs/sw/service/plugins/GlobBypassPlugin"
   },
   "./libs/sw/service/shared/TinyPushPayload": {
-    "types": "./dist/v1/libs/sw/service/shared/TinyPushPayload.d.mts",
-    "require": "./dist/v1/libs/sw/service/shared/TinyPushPayload.cjs",
-    "import": "./dist/v1/libs/sw/service/shared/TinyPushPayload.mjs"
+    "$module": "./dist/v1/libs/sw/service/shared/TinyPushPayload"
   },
-  "./libs/sw/service/TinyPushRouter": {
-    "types": "./dist/v1/libs/sw/service/TinyPushRouter.d.mts",
-    "require": "./dist/v1/libs/sw/service/TinyPushRouter.cjs",
-    "import": "./dist/v1/libs/sw/service/TinyPushRouter.mjs"
-  },
-  "./libs/sw/browser/TinyPushManager": {
-    "types": "./dist/v1/libs/sw/browser/TinyPushManager.d.mts",
-    "require": "./dist/v1/libs/sw/browser/TinyPushManager.cjs",
-    "import": "./dist/v1/libs/sw/browser/TinyPushManager.mjs"
-  },
+  "./libs/sw/service/TinyPushRouter": { "$module": "./dist/v1/libs/sw/service/TinyPushRouter" },
+  "./libs/sw/browser/TinyPushManager": { "$module": "./dist/v1/libs/sw/browser/TinyPushManager" },
   "./libs/sw/browser/TinyNotificationAdapter": {
-    "types": "./dist/v1/libs/sw/browser/TinyNotificationAdapter.d.mts",
-    "require": "./dist/v1/libs/sw/browser/TinyNotificationAdapter.cjs",
-    "import": "./dist/v1/libs/sw/browser/TinyNotificationAdapter.mjs"
+    "$module": "./dist/v1/libs/sw/browser/TinyNotificationAdapter"
   },
   "./libs/sw/browser/plugins/TabManager": {
-    "types": "./dist/v1/libs/sw/browser/plugins/TabManager.d.mts",
-    "require": "./dist/v1/libs/sw/browser/plugins/TabManager.cjs",
-    "import": "./dist/v1/libs/sw/browser/plugins/TabManager.mjs"
+    "$module": "./dist/v1/libs/sw/browser/plugins/TabManager"
   },
   "./libs/sw/browser/TinyServiceWorker": {
-    "types": "./dist/v1/libs/sw/browser/TinyServiceWorker.d.mts",
-    "require": "./dist/v1/libs/sw/browser/TinyServiceWorker.cjs",
-    "import": "./dist/v1/libs/sw/browser/TinyServiceWorker.mjs"
+    "$module": "./dist/v1/libs/sw/browser/TinyServiceWorker"
   }
 }
