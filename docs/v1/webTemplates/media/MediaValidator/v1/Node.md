@@ -67,7 +67,7 @@ This is your first line of defense. It is extremely fast because it only reads t
 
 Once the magic numbers are confirmed, use this to inspect the image's internal structure.
 
-**Purpose:** Uses the `sharp` engine to parse the image. This detects "Polyglot" files (files that are valid in two different formats) or files with corrupted headers designed to exploit image parsers.
+**Purpose** — Sharp decodes the image pixels, including animated pages, before returning metadata and a reusable pipeline. This checks readability and cannot rule out unrelated embedded content.
 
 | Parameter | Type               | Description              |
 | :-------- | :----------------- | :----------------------- |
@@ -82,7 +82,7 @@ Once the magic numbers are confirmed, use this to inspect the image's internal s
 
 For media files, we need to ensure the container (like MP3 or MP4) is actually intact.
 
-**Purpose:** Uses `music-metadata` to parse the container. It ensures the file contains valid audio/video streams and a valid duration.
+**Purpose:** Uses `music-metadata` to parse the container. It requires evidence of an audio or video track and a finite positive duration. Live streams with unknown duration are excluded. Pass either `parseBuffer` or both `parseStream` and `Readable`.
 
 | Parameter     | Type       | Description                                       |
 | :------------ | :--------- | :------------------------------------------------ |
@@ -137,7 +137,7 @@ async function handleUpload(fileBuffer, userExpectedType) {
         return { success: false, message: 'Invalid image structure.' };
       }
 
-      console.log('✅ Image is safe and valid:', result.metadata.format);
+      console.log('✅ Image is safe and valid:', result.data.metadata.format);
       return { success: true, data: result.data };
     }
 

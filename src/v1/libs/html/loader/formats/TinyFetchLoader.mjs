@@ -177,7 +177,7 @@ class TinyFetchLoader extends TinyMediaLoader {
     this.#blob = blob;
     this._setResourceSize(blob.size);
 
-    if (this.cache) {
+    if (this.cache && this._canShareRequest) {
       this._cacheBlob(blob);
     }
 

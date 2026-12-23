@@ -12,7 +12,7 @@ import {
 /**
  * Executes the test suite for a specific file.
  * @param {string} filePath - The file path on the system.
- * @param {'image' | 'audio' | 'video'} options.expectedType - The expected media category.
+ * @param {'image' | 'audio' | 'video'} expectedType - The expected media category.
  * @param {boolean}  streamMode - Stream mode
  */
 async function runRealTests(filePath, expectedType, streamMode) {
@@ -35,12 +35,12 @@ async function runRealTests(filePath, expectedType, streamMode) {
       console.log('\n[2/2] Validating Image Structure (Sharp)...');
       const imgResult = await validateImage({
         buffer,
-        mimeType: mime,
         Sharp: sharp,
       });
 
       if (imgResult.error) {
-        console.log(`❌ Image error: ${imgResult.error}`);
+        process.exitCode = 1;
+        console.error(`❌ Image error: ${imgResult.error}`);
       } else {
         console.log(
           `✅ Image integrity verified. Dimensions: ${imgResult.data.metadata.width}x${imgResult.data.metadata.height}`,
@@ -53,12 +53,12 @@ async function runRealTests(filePath, expectedType, streamMode) {
       console.log('\n[2/2] Validating Audio/Video Structure (music-metadata)...');
       const avResult = await validateAudioVideo({
         buffer,
-        mimeType: mime,
-        parseBuffer: parseBuffer,
+        ...(streamMode ? { parseStream, Readable } : { parseBuffer }),
       });
 
       if (avResult.error) {
-        console.log(`❌ Audio/Video error: ${avResult.error}`);
+        process.exitCode = 1;
+        console.error(`❌ Audio/Video error: ${avResult.error}`);
       } else {
         console.log(
           `✅ Audio/Video integrity verified. Duration: ${avResult.data.format.duration}s`,
@@ -68,6 +68,7 @@ async function runRealTests(filePath, expectedType, streamMode) {
 
     console.log('\n--- Test Completed ---');
   } catch (err) {
+    process.exitCode = 1;
     console.error(`\n❌ Critical Test Error: ${err.message}`);
   }
 }
@@ -77,10 +78,13 @@ const targetFile = process.argv[3];
 const expectedType = process.argv[2];
 const streamMode = process.argv[4];
 
-if (!targetFile || !expectedType) {
-  if (!expectedType) console.error('Error: You must provide a file path.');
-  else if (!expectedType) console.error('Error: You must provide a file type.');
-  console.log('Usage: test:mediavalidator <audio|video|image> <file_path> <stream>?');
+if (
+  !targetFile ||
+  !['image', 'audio', 'video'].includes(expectedType) ||
+  (streamMode && streamMode !== 'stream')
+) {
+  process.exitCode = 2;
+  console.error('Usage: test:mediavalidator <audio|video|image> <file_path> [stream]');
 } else {
-  runRealTests(targetFile, expectedType, streamMode === 'stream');
+  await runRealTests(targetFile, expectedType, streamMode === 'stream');
 }

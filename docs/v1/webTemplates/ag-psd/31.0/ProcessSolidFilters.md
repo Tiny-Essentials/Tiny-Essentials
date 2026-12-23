@@ -175,7 +175,7 @@ Every filter can combine **multiple criteria**. All criteria inside a single fil
 | Property     | Type                        | Description                                                                             |
 | ------------ | --------------------------- | --------------------------------------------------------------------------------------- |
 | `id`         | `string`                    | **Required.** Unique identifier for the filter.                                         |
-| `color`      | `string`                    | **Required.** HEX color (e.g., `#FF0000`).                                              |
+| `color`      | `string`                    | **Required.** HEX color in `#RGB` or `#RRGGBB` format.                                  |
 | `startsWith` | `string \| string[]`        | Layer name must start with the value(s).                                                |
 | `endsWith`   | `string \| string[]`        | Layer name must end with the value(s).                                                  |
 | `contains`   | `string \| string[]`        | Layer name must contain the value(s).                                                   |
@@ -197,7 +197,7 @@ Every filter can combine **multiple criteria**. All criteria inside a single fil
 // Rejects:  "Skin_draft", "Face", "final"
 ```
 
-> ⚠️ **Avoid the global flag (`/g`)** in `matches`. RegExp objects with `/g` are **stateful** (they remember `lastIndex`), which causes bugs across multiple layers. Use `/pattern/i` instead of `/pattern/gi`.
+Each layer starts a fresh match at index zero, including global and sticky patterns. The original expression keeps its lastIndex.
 
 ---
 
@@ -545,7 +545,7 @@ npm install canvas
 <details>
 <summary><strong>❓ My RegExp filter behaves inconsistently</strong></summary>
 
-You are probably using the `/g` flag. Remove it. RegExp objects with `/g` are **stateful** and will alternate between `true` and `false` on the same input.
+Check the layer name and filter order. A layer with zero opacity contributes no pixels.
 </details>
 
 ---

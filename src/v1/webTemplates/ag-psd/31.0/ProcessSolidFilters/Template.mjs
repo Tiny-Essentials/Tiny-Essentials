@@ -7,7 +7,7 @@
  * @property {string|string[]} [endsWith] - Suffix(es) the layer name must end with.
  * @property {string|string[]} [contains] - Substring(s) the layer name must contain.
  * @property {string|string[]} [equals] - Exact value(s) the layer name must be equal to.
- * @property {RegExp|RegExp[]} [matches] - Regular expression(s) the layer name must satisfy. Avoid the global (g) flag, as it makes the RegExp stateful.
+ * @property {RegExp|RegExp[]} [matches] - Regular expression(s) the layer name must satisfy. Each layer starts at index zero.
  * @property {(layerName: string) => boolean} [test] - Custom predicate for advanced matching.
  * @property {boolean|FolderOptions} [folder] - When enabled, the filter also matches folders, claiming every layer inside them.
  */
@@ -60,8 +60,8 @@
  * @throws {Error} If the color is not a valid HEX string.
  */
 function hexToRgba(hex) {
-  if (typeof hex !== 'string' || !hex.startsWith('#')) {
-    throw new Error(`Invalid color received: ${hex}. You must use a HEX string starting with #.`);
+  if (typeof hex !== 'string' || !/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(hex)) {
+    throw new Error(`Invalid color received: ${hex}. Use #RGB or #RRGGBB.`);
   }
   const cleanHex = hex.replace('#', '');
   const normalizedHex =
@@ -154,8 +154,13 @@ function buildFilterPredicate(filter) {
     criteria.push((name) => patterns.some((pattern) => name === pattern));
   }
   if (filter.matches !== undefined) {
-    const patterns = toArray(filter.matches);
-    criteria.push((name) => patterns.some((pattern) => pattern.test(name)));
+    const patterns = toArray(filter.matches).map((pattern) => new RegExp(pattern));
+    criteria.push((name) =>
+      patterns.some((pattern) => {
+        pattern.lastIndex = 0;
+        return pattern.test(name);
+      }),
+    );
   }
   if (filter.test !== undefined) {
     if (typeof filter.test !== 'function') {
@@ -387,7 +392,7 @@ export function createProcessPsdSolidFilters(validator, createCanvas, readPsd, e
       if (!layer.canvas) continue; // Ignores layers that do not have image data
 
       // Layer opacity affects pixel alpha
-      const layerOpacity = layer.opacity !== undefined ? layer.opacity / 255 : 1;
+      const layerOpacity = layer.opacity ?? 1;
 
       vectorData.push(buildLayerVectorData(layer, filterId, layerOpacity));
 

@@ -142,6 +142,33 @@ const testProcessSolidFilters = async () => {
   t.equal(result.vectorData.length, 3, 'Includes every processed layer in the vector data');
   t.equal(result.vectorData[0].filterId, 'unfiltered', 'Resolves the filter id of each layer');
 
+  psd.children = [1, 0.5, 0].map((opacity, left) => ({ ...layer('X', left, 0, 1), opacity }));
+  const matches = /X/g;
+  matches.lastIndex = 1;
+  const filters = [{ id: 'visible', matches, color: '#fff' }];
+  const pixels = await process('file.psd', filters, { color: '#000' });
+  t.equal(pixels.stats.visible, 2, 'opaque and half-visible pixels are claimed');
+  t.deepEqual(
+    pixels.vectorData.map((v) => v.opacity),
+    [1, 0.5, 0],
+    'keeps normalized layer opacity',
+  );
+  t.deepEqual(
+    pixels.vectorData.map((v) => v.filterId),
+    ['visible', 'visible', 'visible'],
+    'stateful patterns restart for every layer',
+  );
+  t.equal(matches.lastIndex, 1, 'preserves caller regexp state');
+  for (const color of ['#xyz', '#12', '#ff00gg', '#12345678']) {
+    t.ok(
+      await process('file.psd', filters, { color }).then(
+        () => false,
+        () => true,
+      ),
+      'rejects ' + color,
+    );
+  }
+
   console.log(`\n${color('gray', 'ProcessSolidFilters test-suite finished.')}`);
 
   return t.summary();

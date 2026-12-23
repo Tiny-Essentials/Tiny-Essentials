@@ -48,13 +48,11 @@ export const bytesToHex = (bytes) =>
  *
  * @param {string} value Source string.
  * @returns {Uint8Array} The decoded bytes.
- * @throws {TypeError} When the string length is odd.
+ * Stops before the first malformed or incomplete pair, like Node Buffer.
  * @since — v1.29.0
  */
 export const hexToBytes = (value) => {
-  if (value.length % 2 !== 0) {
-    throw new TypeError('The "hex" encoded string must have an even length');
-  }
+  value = value.match(/^(?:[0-9a-f]{2})*/i)?.[0] ?? '';
   const bytes = new Uint8Array(value.length / 2);
   for (let index = 0; index < bytes.length; index += 1) {
     bytes[index] = Number.parseInt(value.slice(index * 2, index * 2 + 2), 16);

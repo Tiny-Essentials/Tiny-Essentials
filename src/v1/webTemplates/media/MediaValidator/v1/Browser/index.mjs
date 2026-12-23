@@ -59,12 +59,15 @@ export async function validateImage({ inputData }) {
   try {
     if (!(inputData instanceof Blob)) throw new TypeError('InputData must be a Blob or File.');
     const bitmap = await createImageBitmap(inputData);
-    return {
-      error: null,
-      data: { width: bitmap.width, height: bitmap.height },
-    };
+    try {
+      return {
+        error: null,
+        data: { width: bitmap.width, height: bitmap.height },
+      };
+    } finally {
+      bitmap.close();
+    }
   } catch (err) {
-    console.error(err);
     return {
       error: err instanceof Error ? err.message : 'Unknown Error',
     };
@@ -93,37 +96,26 @@ export async function validateImage({ inputData }) {
 export async function validateAudioVideo({ inputData, mimeType }) {
   try {
     if (!(inputData instanceof Blob)) throw new TypeError('InputData must be a Blob or File.');
-    return new Promise((resolve) => {
-      const isAudio = mimeType.startsWith('audio/');
-      const mediaElement = document.createElement(isAudio ? 'audio' : 'video');
-      const url = URL.createObjectURL(inputData);
-
-      mediaElement.preload = 'metadata';
-
-      mediaElement.onloadedmetadata = () => {
-        URL.revokeObjectURL(url);
-        if (isNaN(mediaElement.duration) || mediaElement.duration === 0) {
-          resolve({
-            mimeType: null,
-            error: 'Media structure corrupted: Missing duration in browser.',
-          });
-        } else {
-          resolve({ mimeType, error: null, data: { duration: mediaElement.duration } });
-        }
-      };
-
-      mediaElement.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve({
-          mimeType: null,
-          error: 'Native browser decoder failed to parse media container.',
-        });
-      };
-
-      mediaElement.src = url;
-    });
+    const mediaElement = document.createElement(mimeType.startsWith('audio/') ? 'audio' : 'video');
+    const url = URL.createObjectURL(inputData);
+    try {
+      await new Promise((resolve, reject) => {
+        mediaElement.preload = 'metadata';
+        mediaElement.onloadedmetadata = () => resolve(undefined);
+        mediaElement.onerror = () =>
+          reject(new Error('Native browser decoder failed to parse media container.'));
+        mediaElement.src = url;
+      });
+      const duration = mediaElement.duration;
+      if (!Number.isFinite(duration) || duration <= 0)
+        throw new Error('Expected a finite positive media duration.');
+      return { mimeType, error: null, data: { duration } };
+    } finally {
+      mediaElement.onloadedmetadata = null;
+      mediaElement.onerror = null;
+      URL.revokeObjectURL(url);
+    }
   } catch (err) {
-    console.error(err);
     return {
       mimeType: null,
       error: err instanceof Error ? err.message : 'Unknown Error',

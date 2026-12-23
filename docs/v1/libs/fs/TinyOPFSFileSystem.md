@@ -313,9 +313,7 @@ Removes a file or directory.
 | `true`              | `false`         | Removes the tree.                                   |
 | `*`                 | `true`          | Missing paths are ignored.                          |
 
-> ⚠️ `force: true` does **not** suppress a missing **parent** directory. `#resolveParent`
-> runs before the existence check, so `rm('/missing/child', { force: true })` still throws
-> `ENOENT`.
+Public `rm` with `force: true` also ignores missing ancestors.
 
 ---
 
@@ -357,7 +355,7 @@ Copies a file by reading it fully into memory.
 
 **Returns:** `Promise<void>`
 
-> ⚠️ The base class passes a third `mode` argument. This override ignores it.
+The core checks exclusive copies before calling this hook and rejects forced cloning on OPFS.
 
 ---
 
@@ -417,13 +415,10 @@ Read this section before you file a bug. These are the behaviours that differ fr
 
 ### 🔴 Data integrity
 
-| #   | Location     | Behaviour                                                                                                             |
-| --- | ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| 1   | `_rename`    | **Not atomic.** Copies the tree, then deletes the source. A crash leaves both copies.                                 |
-| 2   | `_rename`    | **Merges into an existing destination.** `getDirectoryHandle(newPath, { create: true })` does not replace the target. |
-| 3   | `_rename`    | **Renaming a directory into its own descendant** copies the tree, then deletes the copy. Silent data loss.            |
-| 4   | `_rm`        | `force: true` does **not** suppress a missing parent. `#resolveParent` runs first and throws `ENOENT`.                |
-| 5   | `_writeFile` | Does **not** create parent directories. `#resolveParent` uses `create: false`.                                        |
+| #   | Location     | Behaviour                                                                             |
+| --- | ------------ | ------------------------------------------------------------------------------------- |
+| 1   | `_rename`    | **Not atomic.** Copies the tree, then deletes the source. A crash leaves both copies. |
+| 5   | `_writeFile` | Does **not** create parent directories. `#resolveParent` uses `create: false`.        |
 
 ### 🟡 Metadata
 
@@ -448,7 +443,7 @@ Read this section before you file a bug. These are the behaviours that differ fr
 
 | #   | Location       | Behaviour                                                            |
 | --- | -------------- | -------------------------------------------------------------------- |
-| 15  | `_copyFile`    | Ignores the `mode` argument the base class passes.                   |
+| 15  | `_copyFile`    | The core checks copy flags before buffering.                         |
 | 16  | `_readFile`    | Maps every non-`DOMException` failure to `EISDIR`.                   |
 | 17  | `capabilities` | Every flag is `false`, including `atomicRename`.                     |
 | 18  | `_resolveRoot` | Caches the handle. Replacing the OPFS root at runtime has no effect. |

@@ -4,7 +4,21 @@
     "noEmit": true,
     "module": "NodeNext",
     "types": ["node"],
-    "skipLibCheck": false
+    "skipLibCheck": false,
+    "paths": {
+      "vite": ["../../src/v1/webTemplates/vite/7.3/node_modules/vite/dist/node/index.d.ts"],
+      "ag-psd": ["../../src/v1/webTemplates/ag-psd/31.0/node_modules/ag-psd/dist/index.d.ts"],
+      "canvas": ["../../src/v1/webTemplates/ag-psd/31.0/node_modules/canvas/index.d.ts"],
+      "sharp": [
+        "../../src/v1/webTemplates/media/MediaValidator/v1/node_modules/sharp/dist/index.d.mts"
+      ],
+      "file-type": [
+        "../../src/v1/webTemplates/media/MediaValidator/v1/node_modules/file-type/source/index.d.ts"
+      ],
+      "music-metadata": [
+        "../../src/v1/webTemplates/media/MediaValidator/v1/node_modules/music-metadata/lib/index.d.ts"
+      ]
+    }
   },
   "include": ["./*.mts"]
 }

@@ -78,12 +78,13 @@ the number of failed checks (i.e. `return t.summary()`).
 
 ## The `webTemplates` resolver (read this before debugging a weird import error)
 
-Four suites import code that lives in `src/v1/webTemplates/**`, whose third-party
+Several suites import code that lives in `src/v1/webTemplates/**`, whose third-party
 dependencies (`multiformats`, `ag-psd`, `socket.io`, `sharp`, …) are installed
 **next to each template**, not in the root `node_modules`. Without the resolver
 they fail with `ERR_MODULE_NOT_FOUND`:
 
-- `test/libs/MediaValidator.mjs`
+- `test/libs/MediaValidation.mjs` and the manual `test/libs/MediaValidator.mjs` CLI
+- `test/libs/VitePlugins.mjs`
 - `test/libs/ProcessSolidFilters.mjs`
 - `test/libs/TinyIPFSHasher.mjs`
 - `test/libs/TinySocketStream.mjs`
@@ -167,14 +168,13 @@ runtime behavior. For a types-only module, a compile-only fixture is the suite.
 
 These are real and currently accepted. Do not assume they are covered.
 
-| Gap                                                                | Consequence                                                                                           |
-| :----------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| No coverage tooling                                                | Nothing measures which of the 200+ entrypoints are untested.                                          |
-| No CI step for `test/html/`                                        | The browser playground is manual (`npm run dev`).                                                     |
-| `test/index.cjs` and `test/index.js` only `console.log` the module | They prove the bundle _loads_, not that it works.                                                     |
-| No `test:watch`                                                    | Re-run the single suite instead.                                                                      |
-| `test/libs/MediaValidator.mjs` is not a suite                      | It is a manual CLI: `npm run test:mediavalidator <type> <file>`. It is not registered in `index.mjs`. |
-| `test/package.json` is a second install                            | `npm run dev` needs `npm --prefix test install` for `jquery`/`marked`. CI never runs it.              |
+| Gap                                                                | Consequence                                                                              |
+| :----------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| No coverage tooling                                                | Nothing measures which of the 200+ entrypoints are untested.                             |
+| No CI step for `test/html/`                                        | The browser playground is manual (`npm run dev`).                                        |
+| `test/index.cjs` and `test/index.js` only `console.log` the module | They prove the bundle _loads_, not that it works.                                        |
+| No `test:watch`                                                    | Re-run the single suite instead.                                                         |
+| `test/package.json` is a second install                            | `npm run dev` needs `npm --prefix test install` for `jquery`/`marked`. CI never runs it. |
 
 ## Boundaries
 

@@ -57,7 +57,7 @@ export async function validateMagicNumbers({ buffer, expectedType, fileTypeFromB
 
 /**
  * LAYER 2 (IMAGE): Structural and metadata validation for images.
- * Forces the decoding engine to parse the image structure to detect hidden exploits.
+ * Decodes pixels on a separate pipeline to verify image readability.
  *
  * `sharp@0.35.4` npm package.
  *
@@ -69,14 +69,13 @@ export async function validateMagicNumbers({ buffer, expectedType, fileTypeFromB
  */
 export async function validateImage({ buffer, Sharp }) {
   try {
-    // Deep structural parsing (Checks for corrupted structures or embedded malicious scripts)
-    // sharp().metadata() forces the libvips C++ library to completely parse the image header/payload.
+    // Metadata alone can succeed even when the image payload is truncated.
+    await Sharp(buffer, { animated: true }).stats();
     const data = Sharp(buffer);
     const metadata = await data.metadata();
 
     return { error: null, data: { data, metadata } };
   } catch (err) {
-    console.error(err);
     return {
       error: err instanceof Error ? err.message : 'Unknown Error',
     };
@@ -103,20 +102,27 @@ export async function validateImage({ buffer, Sharp }) {
  * @returns {Promise<ValidationResult<IAudioMetadata>>} The validation outcome.
  * @since — v1.29.0
  */
-export async function validateAudioVideo({ buffer, parseBuffer }) {
+export async function validateAudioVideo({ buffer, parseBuffer, parseStream, Readable }) {
   try {
-    // Deep metadata structural parsing
-    // music-metadata parses the container (ID3 tags, RIFF headers, FLAC blocks).
-    // If the file is a disguised script, the parser will fail to find valid audio frames.
-    const metadata = await (parseBuffer ? parseBuffer(buffer) : null);
-
-    if (!metadata || !metadata.format || typeof metadata.format.duration !== 'number') {
-      throw new Error('Audio file structure is corrupted or missing explicit audio streams.');
+    const metadata = parseBuffer
+      ? await parseBuffer(buffer)
+      : parseStream && Readable
+        ? await parseStream(Readable.from([buffer], { objectMode: false }), { size: buffer.length })
+        : null;
+    const format = metadata?.format;
+    if (!metadata || !format || !Number.isFinite(format.duration) || (format.duration ?? 0) <= 0) {
+      throw new Error('Expected a finite positive media duration.');
+    }
+    if (
+      !format.hasAudio &&
+      !format.hasVideo &&
+      !format.trackInfo?.some((track) => track.audio || track.video)
+    ) {
+      throw new Error('No audio or video stream was detected.');
     }
 
     return { error: null, data: metadata };
   } catch (err) {
-    console.error(err);
     return {
       error: err instanceof Error ? err.message : 'Unknown Error',
     };

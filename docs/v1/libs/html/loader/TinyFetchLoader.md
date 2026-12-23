@@ -4,6 +4,8 @@
 
 `TinyFetchLoader` is a generic file loader built on top of [`TinyMediaLoader`](./TinyMediaLoader.md). It does not create a DOM element — it downloads any resource and exposes the payload as a `Blob`, `ArrayBuffer`, `string` or parsed `JSON`.
 
+Only plain GET requests share cached or in-flight bytes. Setting request options other than the method bypasses URL-only sharing. GET and HEAD discard request bodies. Other methods preserve an explicit empty body.
+
 Because it reuses the whole media pipeline, it inherits progress tracking, caching, mirroring, timeouts and the typed event surface.
 
 ---

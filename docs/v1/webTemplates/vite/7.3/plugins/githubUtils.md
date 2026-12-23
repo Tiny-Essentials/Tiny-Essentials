@@ -45,6 +45,8 @@ export default defineConfig({
 
 ---
 
+A relative `build.outDir` resolves from the Vite project root. The copy runs only for builds that write files.
+
 ## 🚀 Daily Workflow
 
 Once this is set up, your workflow remains exactly the same:

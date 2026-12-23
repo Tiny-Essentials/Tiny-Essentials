@@ -52,6 +52,8 @@ import testFs from './libs/fs.mjs';
 import testNotificationAdapter from './libs/TinyNotificationAdapter.mjs';
 import testPushPayload from './libs/TinyPushPayload.mjs';
 import testPushRouter from './libs/TinyPushRouter.mjs';
+import testVitePlugins from './libs/VitePlugins.mjs';
+import testMediaValidation from './libs/MediaValidation.mjs';
 import testMediaLoader from './libs/TinyMediaLoader.mjs';
 import testMediaBinary from './libs/TinyMediaBinary.mjs';
 import testMediaCache from './libs/TinyMediaCache.mjs';
@@ -126,6 +128,8 @@ const suites = {
   pushPayload: testPushPayload,
   pushRouter: testPushRouter,
   mediaLoader: testMediaLoader,
+  mediaValidation: testMediaValidation,
+  vitePlugins: testVitePlugins,
   mediaBinary: testMediaBinary,
   mediaCache: testMediaCache,
   youtube: testYoutube,

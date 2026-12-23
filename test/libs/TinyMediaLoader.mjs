@@ -251,6 +251,52 @@ const testMediaLoader = async () => {
   bodyLoader.body = 'replaced';
   f.equal(bodyLoader.body, 'replaced', 'Allows replacing the body between loads');
 
+  const sharedCache = new TinyMediaCache();
+  const requests = [];
+  const send = async (init) => {
+    const loader = new TinyFetchLoader({
+      src: 'https://example.com/variant',
+      responseType: 'text',
+      cache: sharedCache,
+      init,
+      body: 'fallback',
+      fetch: async (url, options) => {
+        const request = new Request(url, options);
+        requests.push(request);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        return new Response((await request.text()) || request.headers.get('Accept') || 'empty');
+      },
+    });
+    try {
+      await loader.load();
+      return loader.data;
+    } finally {
+      loader.destroy();
+    }
+  };
+  try {
+    const post = (body) => send({ method: 'POST', body });
+    f.deepEqual(
+      await Promise.all([post('a'), post('b')]),
+      ['a', 'b'],
+      'concurrent POSTs keep distinct bodies',
+    );
+    f.equal(await post(''), 'empty', 'explicit empty body wins');
+    f.equal(await post('c'), 'c', 'POST skips shared cache');
+    f.equal(await send({ method: 'HEAD', body: 'ignored' }), 'empty', 'HEAD has no body');
+    f.equal(await send({ method: 'GET', body: 'ignored' }), 'empty', 'GET has no body');
+    f.equal(
+      await send({ headers: { Accept: 'text/plain' } }),
+      'text/plain',
+      'headers bypass URL-only cache',
+    );
+    f.equal(await send({}), 'empty', 'delayed default GET has no deadline');
+    f.equal(await send({}), 'empty', 'plain GET reuses cache');
+    f.equal(requests.length, 8, 'only the second plain GET skips transport');
+  } finally {
+    sharedCache.destroy();
+  }
+
   section('TinyFetchLoader - clone & exportFetch', '🧷');
   const clone = textLoader.clone({ responseType: 'text' });
   f.ok(clone instanceof TinyFetchLoader, 'clone() returns a new loader');

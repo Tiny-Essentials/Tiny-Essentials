@@ -28,7 +28,8 @@ import {
 import { decodeBytes, toUint8Array } from './encoding.mjs';
 import { Dirent, Stats } from './stats.mjs';
 import { FileHandle } from './handle.mjs';
-import { toSegments } from './path.mjs';
+import { isValidObj } from '../../basics/objChecker.mjs';
+import { resolve, toSegments } from './path.mjs';
 
 /**
  * @typedef {import('./stats.mjs').FSDirectoryEntry} FSDirectoryEntry
@@ -69,6 +70,7 @@ import { toSegments } from './path.mjs';
 /**
  * @typedef {Object} TWriteFileOptions
  * @property {string | null} [encoding] Encoding used to serialise string input.
+ * @property {string} [flag] Open flag, for example wx or a+.
  * @property {boolean} [append] When `true`, the payload is appended.
  * @property {number} [mode] Permission bits applied when the file is created.
  */
@@ -324,14 +326,18 @@ class TinyFSCore {
    * Reads the entire contents of a file.
    *
    * @param {string} path Absolute path of the file.
-   * @param {TReadFileOptions} [options] Read options.
+   * @param {TReadFileOptions|string} [options] Read options.
    * @returns {Promise<string | Uint8Array>} The file contents.
    * @since — v1.29.0
    */
   async readFile(path, options = {}) {
-    const targetPath = assertPath(path, 'path');
-    const { encoding } = assertOptionsObject(options, 'readFile');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
+    const { encoding } = assertOptionsObject(
+      isValidObj(options) ? options : { encoding: options },
+      'readFile',
+    );
     const resolvedEncoding = assertEncoding(encoding, 'readFile');
+    if (targetPath === '/') throw createFileSystemError('EISDIR', 'read', targetPath);
     const bytes = await this._readFile(targetPath);
     return decodeBytes(bytes, resolvedEncoding);
   }
@@ -341,21 +347,44 @@ class TinyFSCore {
    *
    * @param {string} path Absolute path of the file.
    * @param {string | Uint8Array | ArrayBuffer} data Payload to persist.
-   * @param {TWriteFileOptions} [options] Write options.
+   * @param {TWriteFileOptions|string} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
    * @since — v1.29.0
    */
   async writeFile(path, data, options = {}) {
-    const targetPath = assertPath(path, 'path');
-    const { encoding, append, mode } = assertOptionsObject(options, 'writeFile');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
+    const { encoding, append, mode, flag } = assertOptionsObject(
+      isValidObj(options) ? options : { encoding: options },
+      'writeFile',
+    );
     const resolvedEncoding = assertEncoding(encoding, 'writeFile');
     const payload = toUint8Array(data, resolvedEncoding);
-    const exists = await this.exists(targetPath);
+    if (flag !== undefined) {
+      const handle = await this.open(
+        path,
+        /** @type {string} */ (flag),
+        mode === undefined ? DEFAULT_FILE_MODE : assertMode(mode, 'mode'),
+      );
+      try {
+        await handle.writeFile(payload);
+      } finally {
+        await handle.close();
+      }
+      return;
+    }
+    const existing = await this.__stat(path, { throwIfNoEntry: false });
+    if (path.endsWith('/') || existing?.isDirectory())
+      throw createFileSystemError('EISDIR', 'open', targetPath);
     await this._writeFile(targetPath, payload, {
       append: append === true,
       mode: typeof mode === 'number' ? mode : undefined,
     });
-    if (!exists) {
+    if (existing) {
+      await this._writeMetadata(targetPath, {
+        ...(await this._readMetadata(targetPath)),
+        mtimeMs: Date.now(),
+      });
+    } else {
       const resolvedMode = typeof mode === 'number' ? mode : DEFAULT_FILE_MODE;
       await this._writeMetadata(targetPath, {
         ...createDefaultMetadata(),
@@ -374,14 +403,16 @@ class TinyFSCore {
    *
    * @param {string} path Absolute path of the file.
    * @param {string | Uint8Array | ArrayBuffer} data Payload to append.
-   * @param {TWriteFileOptions} [options] Write options.
+   * @param {TWriteFileOptions|string} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
    * @since — v1.29.0
    */
   async appendFile(path, data, options = {}) {
-    const targetPath = assertPath(path, 'path');
-    const validated = assertOptionsObject(options, 'appendFile');
-    return this.writeFile(targetPath, data, { ...validated, append: true });
+    const validated = assertOptionsObject(
+      isValidObj(options) ? options : { encoding: options },
+      'appendFile',
+    );
+    return this.writeFile(path, data, { ...validated, append: true });
   }
 
   /**
@@ -393,22 +424,21 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async readdir(path, options = {}) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const { withFileTypes, recursive } = assertOptionsObject(options, 'readdir');
     const entries = await this._readdir(targetPath);
     /** @type {Array<string | Dirent>} */
     const output = [];
     for (const entry of entries) {
-      output.push(withFileTypes === true ? new Dirent(entry.name, entry.kind) : entry.name);
+      output.push(
+        withFileTypes === true ? new Dirent(entry.name, entry.kind, targetPath) : entry.name,
+      );
       if (recursive === true && entry.kind === 'directory') {
         const nestedPath = `${targetPath.replace(/\/$/, '')}/${entry.name}`;
         const nested = await this.readdir(nestedPath, options);
         for (const nestedEntry of nested) {
-          const nestedName = typeof nestedEntry === 'string' ? nestedEntry : nestedEntry.name;
           output.push(
-            withFileTypes === true
-              ? new Dirent(`${entry.name}/${nestedName}`, 'file')
-              : `${entry.name}/${nestedName}`,
+            typeof nestedEntry === 'string' ? `${entry.name}/${nestedEntry}` : nestedEntry,
           );
         }
       }
@@ -421,12 +451,20 @@ class TinyFSCore {
    *
    * @param {string} path Absolute path of the directory.
    * @param {TMkdirOptions} [options] Creation options.
-   * @returns {Promise<string | undefined>} The created path when `recursive` is `true`.
+   * @returns {Promise<string | undefined>} The first directory created in recursive mode, if any.
    * @since — v1.29.0
    */
   async mkdir(path, options = {}) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const { recursive, mode } = assertOptionsObject(options, 'mkdir');
+    let first = targetPath;
+    if (recursive === true) {
+      const existing = await this.__stat(targetPath, { throwIfNoEntry: false });
+      if (existing?.isDirectory()) return;
+      if (existing) throw createFileSystemError('EEXIST', 'mkdir', targetPath);
+      while (first !== '/' && !(await this.exists(resolve(first, '..'))))
+        first = resolve(first, '..');
+    }
     await this._mkdir(targetPath, { recursive: recursive === true });
     const resolvedMode = typeof mode === 'number' ? mode : DEFAULT_DIRECTORY_MODE;
     await this._writeMetadata(targetPath, {
@@ -438,7 +476,7 @@ class TinyFSCore {
       mtimeMs: Date.now(),
       atimeMs: Date.now(),
     });
-    return recursive === true ? targetPath : undefined;
+    return recursive === true ? first : undefined;
   }
 
   /**
@@ -450,10 +488,17 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async rm(path, options = {}) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const { recursive, force } = assertOptionsObject(options, 'rm');
+    // Never delete a parent selected by a terminal dot component.
+    if (/\/\.{1,2}\/*$/.test(path)) throw createFileSystemError('EINVAL', 'rm', path);
+    const entry = await this.__stat(path, { throwIfNoEntry: false });
+    if (!entry && force === true) return;
+    if (entry?.isDirectory() && recursive !== true)
+      throw createFileSystemError('ERR_FS_EISDIR', 'rm', targetPath);
     await this._rm(targetPath, { recursive: recursive === true, force: force === true });
-    this.#metadata.delete(targetPath);
+    for (const key of this.#metadata.keys())
+      if (key === targetPath || key.startsWith(targetPath + '/')) this.#metadata.delete(key);
   }
 
   /**
@@ -464,8 +509,8 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async unlink(path) {
-    const targetPath = assertPath(path, 'path');
-    const stats = await this.__stat(targetPath);
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
+    const stats = await this.__stat(path);
     if (stats?.isDirectory()) {
       throw createFileSystemError('EISDIR', 'unlink', targetPath);
     }
@@ -481,9 +526,14 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async rmdir(path, options = {}) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const { recursive } = assertOptionsObject(options, 'rmdir');
-    await this.rm(targetPath, { recursive: recursive === true });
+    if (/\/\.{1,2}\/*$/.test(path)) throw createFileSystemError('EINVAL', 'rmdir', path);
+    if (!(await this.stat(targetPath)).isDirectory())
+      throw createFileSystemError('ENOTDIR', 'rmdir', targetPath);
+    if (recursive === true) return this.rm(targetPath, { recursive: true });
+    await this._rm(targetPath, { recursive: false });
+    this.#metadata.delete(targetPath);
   }
 
   /**
@@ -495,9 +545,34 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async rename(oldPath, newPath) {
-    const sourcePath = assertPath(oldPath, 'oldPath');
-    const destinationPath = assertPath(newPath, 'newPath');
+    const sourcePath = resolve(this.#cwd, assertPath(oldPath, 'oldPath'));
+    const destinationPath = resolve(this.#cwd, assertPath(newPath, 'newPath'));
+    const source = await this.stat(oldPath);
+    if ([oldPath, newPath].some((value) => /\/\.{1,2}\/*$/.test(value)))
+      throw createFileSystemError('EBUSY', 'rename', oldPath);
+    if (!source.isDirectory() && newPath.endsWith('/'))
+      throw createFileSystemError('ENOTDIR', 'rename', newPath);
+    if (sourcePath === destinationPath) return;
+    if (sourcePath === '/' || destinationPath === '/')
+      throw createFileSystemError('EBUSY', 'rename', sourcePath);
+    if (source.isDirectory() && destinationPath.startsWith(sourcePath + '/'))
+      throw createFileSystemError('EINVAL', 'rename', sourcePath);
+    const dest = await this.__stat(newPath, { throwIfNoEntry: false });
+    if (dest && dest.isDirectory() !== source.isDirectory())
+      throw createFileSystemError(
+        source.isDirectory() ? 'ENOTDIR' : 'EISDIR',
+        'rename',
+        destinationPath,
+      );
+    if (dest?.isDirectory() && (await this._readdir(destinationPath)).length)
+      throw createFileSystemError('ENOTEMPTY', 'rename', destinationPath);
     await this._rename(sourcePath, destinationPath);
+    for (const [key, value] of this.#metadata) {
+      if (key.startsWith(sourcePath + '/')) {
+        this.#metadata.set(destinationPath + key.slice(sourcePath.length), value);
+        this.#metadata.delete(key);
+      }
+    }
     const metadata = await this._readMetadata(sourcePath);
     await this._writeMetadata(destinationPath, metadata);
     this.#metadata.delete(sourcePath);
@@ -513,9 +588,20 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async copyFile(sourcePath, destinationPath, mode = 0) {
-    const source = assertPath(sourcePath, 'sourcePath');
-    const destination = assertPath(destinationPath, 'destinationPath');
-    const flags = typeof mode === 'number' ? mode : 0;
+    const source = resolve(this.#cwd, assertPath(sourcePath, 'sourcePath'));
+    const destination = resolve(this.#cwd, assertPath(destinationPath, 'destinationPath'));
+    const flags = typeof mode === 'number' ? mode : (mode.mode ?? 0);
+    if (!Number.isInteger(flags) || flags < 0 || flags > 7)
+      throw createFileSystemError('EINVAL', 'copyfile', source);
+    if ((await this.stat(sourcePath)).isDirectory() || destinationPath.endsWith('/'))
+      throw createFileSystemError('EISDIR', 'copyfile', source);
+    if ((await this.__stat(destination, { throwIfNoEntry: false }))?.isDirectory())
+      throw createFileSystemError('EISDIR', 'copyfile', destination);
+    if (flags & constants.COPYFILE_EXCL && (await this.exists(destination)))
+      throw createFileSystemError('EEXIST', 'copyfile', destination);
+    if (source === destination) return;
+    if (flags & constants.COPYFILE_FICLONE_FORCE)
+      throw createFileSystemError('ENOTSUP', 'copyfile', destination);
     await this._copyFile(source, destination, flags);
     const metadata = await this._readMetadata(source);
     await this._writeMetadata(destination, metadata);
@@ -530,15 +616,23 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async __stat(path, options = {}) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const { throwIfNoEntry } = assertOptionsObject(options, 'stat');
-    const descriptor = await this._stat(targetPath);
+    let descriptor;
+    try {
+      descriptor = await this._stat(targetPath);
+    } catch (error) {
+      if (/** @type {import('./error.mjs').FileSystemError} */ (error).code !== 'ENOENT')
+        throw error;
+    }
     if (descriptor === undefined) {
       if (throwIfNoEntry === false) {
         return undefined;
       }
       throw createFileSystemError('ENOENT', 'stat', targetPath);
     }
+    if (/\/(?:\.)?$/.test(path) && descriptor.kind !== 'directory')
+      throw createFileSystemError('ENOTDIR', 'stat', path);
     const metadata = await this._readMetadata(targetPath);
     const defaultMode =
       descriptor.kind === 'directory' ? DEFAULT_DIRECTORY_MODE : DEFAULT_FILE_MODE;
@@ -558,20 +652,27 @@ class TinyFSCore {
   }
 
   /**
+   * @overload
+   * @param {string} path Path of the entry.
+   * @param {{throwIfNoEntry?:true}} [options] Require an existing entry.
+   * @returns {Promise<Stats>} The metadata snapshot.
+   */
+  /**
+   * @overload
+   * @param {string} path Path of the entry.
+   * @param {TStatOptions} options Stat options.
+   * @returns {Promise<Stats | undefined>} The optional metadata snapshot.
+   */
+  /**
    * Retrieves metadata about a file or directory.
    *
    * @param {string} path Absolute path of the entry.
    * @param {TStatOptions} [options] Stat options.
-   * @returns {Promise<Stats>} The metadata snapshot.
+   * @returns {Promise<Stats | undefined>} The snapshot, or undefined for a missing optional entry.
    * @since — v1.29.0
    */
   async stat(path, options = {}) {
-    const targetPath = assertPath(path, 'path');
-    const stats = await this.__stat(targetPath, options);
-    if (typeof stats === 'undefined') {
-      throw createFileSystemError('ENOENT', 'stat', targetPath);
-    }
-    return stats;
+    return this.__stat(path, options);
   }
 
   /**
@@ -596,7 +697,7 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async access(path, mode = constants.F_OK) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     if (typeof mode !== 'number' || !Number.isInteger(mode)) {
       throw new TypeError('The "mode" argument must be an integer');
     }
@@ -627,8 +728,9 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async chmod(path, mode) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const resolvedMode = assertMode(mode, 'mode');
+    await this.__stat(targetPath);
     const metadata = await this._readMetadata(targetPath);
     await this._writeMetadata(targetPath, { ...metadata, mode: resolvedMode });
   }
@@ -643,9 +745,10 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async chown(path, uid, gid) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const resolvedUid = assertInteger(uid, 'uid');
     const resolvedGid = gid === undefined ? resolvedUid : assertInteger(gid, 'gid');
+    await this.__stat(targetPath);
     const metadata = await this._readMetadata(targetPath);
     await this._writeMetadata(targetPath, { ...metadata, uid: resolvedUid, gid: resolvedGid });
   }
@@ -660,9 +763,10 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async utimes(path, atimeMs, mtimeMs) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     const resolvedAtime = assertInteger(atimeMs, 'atimeMs');
     const resolvedMtime = mtimeMs === undefined ? resolvedAtime : assertInteger(mtimeMs, 'mtimeMs');
+    await this.__stat(targetPath);
     const metadata = await this._readMetadata(targetPath);
     await this._writeMetadata(targetPath, {
       ...metadata,
@@ -680,8 +784,11 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async truncate(path, length = 0) {
-    const targetPath = assertPath(path, 'path');
-    const resolvedLength = assertInteger(length, 'length');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
+    const resolvedLength = assertInteger(
+      Number.isInteger(length) && length < 0 ? 0 : length,
+      'length',
+    );
     const current = await this.readFile(targetPath);
     const bytes = /** @type {Uint8Array} */ (current);
     const merged = new Uint8Array(resolvedLength);
@@ -697,7 +804,7 @@ class TinyFSCore {
    * @since — v1.29.0
    */
   async realpath(path) {
-    const targetPath = assertPath(path, 'path');
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     await this.__stat(targetPath);
     return `/${toSegments(targetPath).join('/')}`;
   }
@@ -707,21 +814,26 @@ class TinyFSCore {
    *
    * @param {string} path Absolute path of the file.
    * @param {string} [flags] Access mode, e.g. `'r'`, `'w'`, `'a'`.
+   * @param {number} [mode] Permission bits for new files.
    * @returns {Promise<FileHandle>} The opened handle.
    * @since — v1.29.0
    */
-  async open(path, flags = 'r') {
-    const targetPath = assertPath(path, 'path');
+  async open(path, flags = 'r', mode = DEFAULT_FILE_MODE) {
+    const targetPath = resolve(this.#cwd, assertPath(path, 'path'));
     if (typeof flags !== 'string') {
       throw new TypeError('The "flags" argument must be of type string');
     }
-    if (flags.includes('w')) {
-      await this.writeFile(targetPath, new Uint8Array(0));
-    } else if (flags.includes('a')) {
-      await this.writeFile(targetPath, new Uint8Array(0), { append: true });
-    } else {
-      await this.__stat(targetPath);
-    }
+    if (!/^(?:r[s]?|sr|[wa]x?|x[wa]|as|sa)\+?$/.test(flags))
+      throw Object.assign(new TypeError('Invalid file open flag'), {
+        code: 'ERR_INVALID_ARG_VALUE',
+      });
+    const entry = await this.__stat(path, { throwIfNoEntry: false });
+    if (entry && flags.includes('x')) throw createFileSystemError('EEXIST', 'open', targetPath);
+    if (entry?.isDirectory() && (flags.includes('w') || flags.includes('a') || flags.includes('+')))
+      throw createFileSystemError('EISDIR', 'open', targetPath);
+    if (flags.includes('w') || (!entry && flags.includes('a')))
+      await this.writeFile(path, new Uint8Array(), { mode: assertMode(mode, 'mode') });
+    else if (!entry) throw createFileSystemError('ENOENT', 'open', targetPath);
     return new FileHandle(this, targetPath, flags);
   }
 

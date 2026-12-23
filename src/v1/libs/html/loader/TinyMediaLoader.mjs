@@ -28,7 +28,7 @@ import TinyMediaMirror from './utils/TinyMediaMirror.mjs';
  * @template {HTMLImageElement|HTMLVideoElement|HTMLAudioElement} HTMLMainElement
  * @typedef {Object} MediaLoaderOptions
  * @property {string} [src] - The media source URL.
- * @property {number} [timeout] - Maximum time in milliseconds before the load is aborted.
+ * @property {number} [timeout] - Maximum load time in milliseconds. Zero and Infinity disable the timer.
  * @property {HTMLMainElement|null} [element] - An existing DOM element to adopt.
  * @property {boolean} [autoReload] - Whether an external `src` change triggers a reload.
  * @property {boolean} [originalSrc] - Whether the original URL is mirrored into the `original-src` attribute.
@@ -782,6 +782,17 @@ class TinyMediaLoader extends TypedEmitter {
   }
 
   /**
+   * Only plain GET requests can safely share URL-keyed bytes.
+   * @protected
+   * @returns {boolean} Whether the cache and in-flight registry may be used.
+   * @since — v1.30.16
+   */
+  get _canShareRequest() {
+    const { method = 'GET', ...options } = this.#requestInit;
+    return method.toUpperCase() === 'GET' && Object.keys(options).length === 0;
+  }
+
+  /**
    * Checks whether a URL already has a live payload held by the shared memory
    * cache, without acquiring a reference and without touching the network.
    *
@@ -799,7 +810,7 @@ class TinyMediaLoader extends TypedEmitter {
     if (typeof src !== 'string') {
       throw new TypeError('The "src" argument must be a string.');
     }
-    if (!this.#cache) {
+    if (!this.#cache || !this._canShareRequest) {
       return false;
     }
     return this.#cache.has(src);
@@ -826,7 +837,7 @@ class TinyMediaLoader extends TypedEmitter {
     if (typeof src !== 'string') {
       throw new TypeError('The "src" argument must be a string.');
     }
-    if (!this.#cache) {
+    if (!this.#cache || !this._canShareRequest) {
       return null;
     }
     return this.#cache.peek(src);
@@ -1255,7 +1266,7 @@ class TinyMediaLoader extends TypedEmitter {
       throw new TypeError('The "blob" argument must be a Blob.');
     }
     this._setResourceSize(blob.size);
-    if (this.#cache) {
+    if (this.#cache && this._canShareRequest) {
       const existing = this.#cache.get(this.#src);
       if (existing) {
         this.#cache.acquire(this.#src);
@@ -1296,7 +1307,7 @@ class TinyMediaLoader extends TypedEmitter {
       throw new TypeError('The "onChunk" argument must be a function or undefined.');
     }
     const key = this.#mirrorKey(url);
-    const shareable = this.#mirror && startByte === 0;
+    const shareable = this.#mirror && this._canShareRequest && startByte === 0;
     /** @type {MediaMirrorEntry<keyof MediaLoaderEvents, Parameters<MediaLoaderEvents[K]>>|null} */
     // @ts-ignore
     const shared = shareable ? TinyMediaMirror.attach(key) : null;
@@ -1334,7 +1345,7 @@ class TinyMediaLoader extends TypedEmitter {
     if (typeof url !== 'string') {
       throw new TypeError('The "url" argument must be a string.');
     }
-    const method = this.#requestInit.method?.toUpperCase();
+    const method = this.#requestInit.method?.toUpperCase() ?? 'GET';
     const canRange = method === 'GET';
     const canHead = this.#useHeadRequest && method === 'GET' && startByte === 0;
 
@@ -1348,6 +1359,7 @@ class TinyMediaLoader extends TypedEmitter {
         const headResponse = await this.#fetch(url, {
           ...this.#requestInit,
           method: 'HEAD',
+          body: undefined,
           signal: customSignal || this.signal.signal,
         });
         this.#headResponse = headResponse;
@@ -1390,7 +1402,8 @@ class TinyMediaLoader extends TypedEmitter {
       signal: customSignal || this.signal.signal,
       headers,
     };
-    if (!init.body && this.#body !== undefined) {
+    if (method === 'GET' || method === 'HEAD') delete init.body;
+    else if (init.body === undefined && this.#body !== undefined) {
       init.body = this.#body;
     }
 
@@ -1670,7 +1683,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @since — v1.29.1
    */
   _acquireFromCache() {
-    if (!this.#cache) {
+    if (!this.#cache || !this._canShareRequest) {
       return null;
     }
     const entry = this.#cache.acquire(this.#src);
@@ -2001,7 +2014,7 @@ class TinyMediaLoader extends TypedEmitter {
    * @since — v1.29.1
    */
   #withTimeout(promise) {
-    if (this.#timeout <= 0) {
+    if (!Number.isFinite(this.#timeout) || this.#timeout <= 0) {
       return promise;
     }
     return new Promise((resolve, reject) => {

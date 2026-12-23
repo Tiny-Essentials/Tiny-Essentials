@@ -2,7 +2,9 @@
  * @file Thin facade returned by {@link TinyFSCore#open}.
  */
 
-import { createFileSystemError } from './error.mjs';
+import { isValidObj } from '../../basics/objChecker.mjs';
+import { toUint8Array, decodeBytes } from './encoding.mjs';
+import { createFileSystemError, assertEncoding, assertOptionsObject } from './error.mjs';
 
 /**
  * Handle returned by `open()`, shaped like `node:fs/promises.FileHandle`.
@@ -24,6 +26,7 @@ export class FileHandle {
 
   /** @type {boolean} */
   #closed;
+  #position = 0;
 
   /**
    * Creates a new `FileHandle` instance.
@@ -67,37 +70,66 @@ export class FileHandle {
 
   /**
    * Reads the contents of the file.
-   * @param {import('./index.mjs').TReadFileOptions} [options] Read options.
+   * @param {import('./index.mjs').TReadFileOptions|string} [options] Read options.
    * @returns {Promise<string | Uint8Array>} The file contents.
    * @since — v1.29.0
    */
   async readFile(options) {
     this.#assertOpen();
-    return this.#fs.readFile(this.#path, options);
+    if (!this.#flags.includes('r') && !this.#flags.includes('+'))
+      throw createFileSystemError('EBADF', 'read', this.#path);
+    const encoding = assertEncoding(
+      isValidObj(options) ? assertOptionsObject(options, 'FileHandle').encoding : options,
+      'readFile',
+    );
+    const data = /** @type {Uint8Array} */ (await this.#fs.readFile(this.#path));
+    const remaining = data.subarray(this.#position);
+    this.#position += remaining.length;
+    return decodeBytes(remaining, encoding);
   }
 
   /**
    * Writes data to the file.
    * @param {string | Uint8Array | ArrayBuffer} data Payload to persist.
-   * @param {import('./index.mjs').TWriteFileOptions} [options] Write options.
+   * @param {import('./index.mjs').TWriteFileOptions|string} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
    * @since — v1.29.0
    */
   async writeFile(data, options) {
     this.#assertOpen();
-    return this.#fs.writeFile(this.#path, data, options);
+    if (this.#flags.includes('r') && !this.#flags.includes('+'))
+      throw createFileSystemError('EBADF', 'write', this.#path);
+    const bytes = toUint8Array(
+      data,
+      assertEncoding(
+        isValidObj(options) ? assertOptionsObject(options, 'FileHandle').encoding : options,
+        'writeFile',
+      ),
+    );
+    if (!bytes.length) return;
+    if (this.#flags.includes('a')) {
+      await this.#fs.appendFile(this.#path, bytes);
+      this.#position = (await this.stat()).size;
+      return;
+    }
+    const previous = /** @type {Uint8Array} */ (await this.#fs.readFile(this.#path));
+    const next = new Uint8Array(Math.max(previous.length, this.#position + bytes.length));
+    next.set(previous);
+    next.set(bytes, this.#position);
+    await this.#fs.writeFile(this.#path, next);
+    this.#position += bytes.length;
   }
 
   /**
-   * Adds data to the end of the file.
+   * Writes at the current position, or at EOF for an append handle.
    * @param {string | Uint8Array | ArrayBuffer} data Payload to append.
-   * @param {import('./index.mjs').TWriteFileOptions} [options] Write options.
+   * @param {import('./index.mjs').TWriteFileOptions|string} [options] Write options.
    * @returns {Promise<void>} Resolves once the payload is committed.
    * @since — v1.29.0
    */
   async appendFile(data, options) {
     this.#assertOpen();
-    return this.#fs.appendFile(this.#path, data, options);
+    return this.writeFile(data, options);
   }
 
   /**
@@ -111,13 +143,15 @@ export class FileHandle {
   }
 
   /**
-   * Shortens the text to fit the display limit.
+   * Sets the file length without moving the current offset.
    * @param {number} [length] Target length in bytes.
    * @returns {Promise<void>} Resolves once the file is truncated.
    * @since — v1.29.0
    */
   async truncate(length) {
     this.#assertOpen();
+    if (this.#flags.includes('r') && !this.#flags.includes('+'))
+      throw createFileSystemError('EINVAL', 'ftruncate', this.#path);
     return this.#fs.truncate(this.#path, length);
   }
 

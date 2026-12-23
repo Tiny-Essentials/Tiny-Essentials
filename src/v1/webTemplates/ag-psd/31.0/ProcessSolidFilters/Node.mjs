@@ -1,14 +1,14 @@
 import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { readPsd } from 'ag-psd';
-// import 'ag-psd/initialize-canvas'; // Strict requirement of ag-psd to run in Node.js
+import 'ag-psd/initialize-canvas.js';
 import { createCanvas } from 'canvas';
 import { createProcessPsdSolidFilters } from './Template.mjs';
 
 /**
  * Extracts solid colors and calculates the area of each claimed filter in the PSD.
- * @param {string} psdInput - The absolute path, URL, or Blob file of the PSD.
- * @param {import('canvas').Canvas[]} filters - The configurations to capture specific layers.
+ * @param {string} psdInput - The file path of the PSD.
+ * @param {import('./Template.mjs').FilterConfig[]} filters - The configurations to capture specific layers.
  * @param {import('./Template.mjs').DefaultConfig} defaultConfig - The fallback configuration for the remaining layers.
  * @returns {Promise<import('./Template.mjs').ProcessedPsdResult<Buffer>>} Results of the separated and reconstructed images, and pixel statistics.
  * @throws {Error|TypeError} If the parameters or the file are invalid.

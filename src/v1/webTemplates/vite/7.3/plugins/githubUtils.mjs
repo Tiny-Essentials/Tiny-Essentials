@@ -15,9 +15,10 @@ export const CopyIndexToGithub404 = () => {
 
   return {
     name: 'github-copy-index-to-404',
+    apply: 'build',
     // Capture Vite configuration to know the actual output directory
     configResolved(config) {
-      outDir = config.build.outDir;
+      outDir = config.build.write === false ? '' : resolve(config.root, config.build.outDir);
     },
     closeBundle() {
       if (!outDir) return;

@@ -267,7 +267,7 @@ try {
 
 ## ⚠️ Known Limitations
 
-Be aware of these before you file a bug report.
+The input is one block. CIDv1 uses raw bytes. CIDv0 labels the block DAG-PB and expects you to supply the encoded node for UnixFS compatibility. For example, the DAG-PB bytes `0a09080212036162631803` for a small UnixFS file containing `abc` yield `QmQpeUrxtQE5N2SVog1ZCxd7c7RN4fBNQu5aLwkk5RY9ER`. Passing the three text bytes directly produces a different identifier. File importers may also chunk input and build a tree.
 
 | #   | Limitation                            | Impact                                                                                         |
 | --- | ------------------------------------- | ---------------------------------------------------------------------------------------------- |

@@ -76,7 +76,7 @@ Every option is optional.
 | Option           | Type                     | Default     | Description                                                                                                              |
 | :--------------- | :----------------------- | :---------- | :----------------------------------------------------------------------------------------------------------------------- |
 | `src`            | `string`                 | `''`        | The media source URL.                                                                                                    |
-| `timeout`        | `number`                 | `Infinity`  | Maximum time in milliseconds before the load is aborted.                                                                 |
+| `timeout`        | `number`                 | `Infinity`  | Deadline in milliseconds. Zero and Infinity disable it.                                                                  |
 | `element`        | `HTMLElement \| null`    | `null`      | An existing DOM element to adopt instead of creating a new one.                                                          |
 | `autoReload`     | `boolean`                | `false`     | Reloads automatically when the `src` attribute changes externally.                                                       |
 | `originalSrc`    | `boolean`                | `false`     | Mirrors the original URL into the `original-src` attribute.                                                              |

@@ -29,7 +29,7 @@ Welcome to the official guide for **`tiny-vite-pwa`**! This plugin is designed t
 
 - 📦 **Automatic Bundling:** Uses Vite's internal build engine to bundle your Service Worker as an IIFE (Immediately Invoked Function Expression), ensuring compatibility.
 - ⚡ **Hot Module Replacement (HMR):** When you save changes to your Service Worker file, the plugin detects it and notifies the frontend via a custom event.
-- 🌐 **Global Manifest Access:** Optionally injects your manifest object into the global scope via `define`, making it accessible as `window.__TINY_PWA_MANIFEST__`.
+- 🌐 **Global Manifest Access:** Optionally injects your manifest object into the global scope using `window.__TINY_PWA_MANIFEST__` and the bare compile-time constant `__TINY_PWA_MANIFEST__`.
 - 🛡️ **Cache Busting:** Automatically appends version timestamps (`?v=...`) to your manifest and SW in production to prevent stale files.
 - 🎨 **Clear Feedback:** Provides beautiful, color-coded terminal logs to track the plugin's status.
 
@@ -58,6 +58,8 @@ Follow these steps to integrate the plugin into your project.
 ### 1. Prepare your Manifest
 
 Create your manifest object. You can keep this in a separate file or define it directly in your config.
+
+Worker entries and relative output directories resolve from Vite's project root. The manifest and registration URLs use the configured base, including subdirectory deployments. Missing worker entries fail the build. Explicit web worker entries take precedence over service worker directory notifications.
 
 ### 2. Create your Service Worker
 

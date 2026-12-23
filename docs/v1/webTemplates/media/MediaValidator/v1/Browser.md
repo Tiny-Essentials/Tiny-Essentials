@@ -29,7 +29,7 @@ MediaShield operates on a "Defense in Depth" principle. We don't just trust the 
 1.  **Layer 1: Magic Number Validation (The Identity Check) 🔍**
     We inspect the "Magic Numbers" (the first few bytes of a file). This tells us what the file _actually_ is, regardless of its name.
 2.  **Layer 2: Structural Validation (The Integrity Check) 🏗️**
-    Once we know the identity, we ask the browser to attempt to decode the file. If the browser cannot read the internal structure (like height/width for images or duration for video), the file is considered corrupted or malicious.
+    Only finite positive durations are accepted. Live streams with unknown duration are excluded. Once we know the identity, we ask the browser to attempt to decode the file. If the browser cannot read the internal structure (like height/width for images or duration for video), the file is considered corrupted or malicious.
 
 ---
 

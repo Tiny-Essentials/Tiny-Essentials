@@ -1,4 +1,4 @@
-import { resolve, relative } from 'path';
+import { resolve, relative, sep } from 'path';
 import { build } from 'vite';
 
 /**
@@ -161,6 +161,16 @@ const TinyVitePwaPlugin = (options) => {
   /** @type {import('vite').ResolvedConfig} */
   let viteConfig;
 
+  /**
+   * Resolve a published worker or manifest path under the configured base.
+   * @param {string} file Output path relative to the build directory.
+   * @returns {string} URL for the current deployment.
+   */
+  const publicUrl = (file) => {
+    const base = viteConfig.base ?? '/';
+    return (base.endsWith('/') ? base : base + '/') + file.replace(/^\//, '');
+  };
+
   return {
     name: 'tiny-vite-pwa',
 
@@ -179,7 +189,7 @@ const TinyVitePwaPlugin = (options) => {
     config(config) {
       const define = { ...config.define };
       if (injectManifestToGlobal) define.__TINY_PWA_MANIFEST__ = JSON.stringify(manifest);
-      return { ...config, define };
+      return { define };
     },
 
     // REQUIREMENTS 1 & 4 (DEV Mode): Serve the manifest, Service Worker, and Web Workers
@@ -202,10 +212,8 @@ const TinyVitePwaPlugin = (options) => {
       const displayHost = host === '0.0.0.0' ? 'localhost' : host;
       const baseUrl = `${protocol}://${displayHost}:${port}`;
 
-      const normalizedManifestPath = manifestPath.startsWith('/')
-        ? manifestPath
-        : `/${manifestPath}`;
-      const swUrl = `/${filename}`;
+      const normalizedManifestPath = publicUrl(manifestPath);
+      const swUrl = publicUrl(filename);
 
       server.middlewares.use(async (req, res, next) => {
         // We parse the incoming request URL to extract only the pathname.
@@ -240,7 +248,7 @@ const TinyVitePwaPlugin = (options) => {
 
         // Serve Web Workers in Dev mode
         for (const ww of resolvedWebWorkers) {
-          if (pathname === `/${ww.filename}`) {
+          if (pathname === publicUrl(ww.filename)) {
             try {
               const transformed = await server.transformRequest(ww.entryPath);
               if (transformed) {
@@ -264,7 +272,7 @@ const TinyVitePwaPlugin = (options) => {
       logger.success(`Service Worker available at: ${baseUrl}${swUrl}`);
 
       resolvedWebWorkers.forEach((ww) => {
-        logger.success(`Web Worker available at: ${baseUrl}/${ww.filename}`);
+        logger.success(`Web Worker available at: ${baseUrl}${publicUrl(ww.filename)}`);
       });
 
       logger.warn(
@@ -274,23 +282,9 @@ const TinyVitePwaPlugin = (options) => {
 
     // REQUIREMENT 3: Monitor SW and WW changes and notify the frontend
     handleHotUpdate({ file, server }) {
-      // Check for Service Worker updates
-      if (file.startsWith(resolve(viteConfig.root, srcDir))) {
-        logger.info('Service Worker change detected. Notifying frontend...');
-        // Send a custom event via Vite's WebSocket
-        server.ws.send({
-          type: 'custom',
-          event: 'pwa:sw-updated',
-          data: { message: 'The Service Worker file has been changed.' },
-        });
-
-        // Return an empty array so Vite does not attempt a full page reload automatically
-        return [];
-      }
-
       // Check for Web Worker updates
       for (const ww of resolvedWebWorkers) {
-        if (file === ww.entryPath) {
+        if (resolve(file) === ww.entryPath) {
           logger.info(`Web Worker change detected (${ww.filename}). Notifying frontend...`);
           server.ws.send({
             type: 'custom',
@@ -303,6 +297,19 @@ const TinyVitePwaPlugin = (options) => {
           return [];
         }
       }
+      // Check for Service Worker updates
+      if (resolve(file).startsWith(resolve(viteConfig.root, srcDir) + sep)) {
+        logger.info('Service Worker change detected. Notifying frontend...');
+        // Send a custom event via Vite's WebSocket
+        server.ws.send({
+          type: 'custom',
+          event: 'pwa:sw-updated',
+          data: { message: 'The Service Worker file has been changed.' },
+        });
+
+        // Return an empty array so Vite does not attempt a full page reload automatically
+        return [];
+      }
     },
 
     // INJECT HTML SCRIPT: Inject the SW registration code and the Manifest link into the output HTML
@@ -311,34 +318,21 @@ const TinyVitePwaPlugin = (options) => {
       // In development mode, we omit the timestamp to avoid generating unnecessary logs on every reload.
       const isBuild = viteConfig && viteConfig.command === 'build';
 
-      /**
-       * Safely appends a cache-busting timestamp to a URL string.
-       * @param {string} urlStr - The base URL path.
-       * @returns {string} The URL path with the 'v' parameter appended correctly.
-       */
-      const getVersionedUrl = (urlStr) => {
-        // We use a dummy base ('http://localhost') because the URL constructor
-        // requires an absolute URL to parse relative paths correctly.
-        const url = new URL(urlStr, 'http://localhost');
-
-        // .set() is smart: it uses '?' if no params exist, or '&' if they do.
-        url.searchParams.set('v', Date.now().toString());
-
-        // We return only the pathname and search (e.g., "/sw.js?v=123")
-        // to keep the injection relative for the HTML.
-        return url.pathname + url.search;
-      };
-
-      const swUrl = getVersionedUrl(`/${filename}`);
-
-      // Prepare the manifest URL with cache busting for production
-      const normalizedManifestHref = manifestPath.startsWith('/')
-        ? manifestPath
-        : `/${manifestPath}`;
-      const manifestUrl = getVersionedUrl(normalizedManifestHref);
+      const version = isBuild ? '?v=' + Date.now() : '';
+      const swUrl = publicUrl(filename) + version;
+      const manifestUrl = publicUrl(manifestPath) + version;
 
       /** @type {import('vite').HtmlTagDescriptor[]} */
       const insertData = [];
+
+      if (injectManifestToGlobal) {
+        const json = JSON.stringify(manifest).replace(/</g, '\\u003c');
+        insertData.push({
+          tag: 'script',
+          injectTo: 'head-prepend',
+          children: `window.__TINY_PWA_MANIFEST__ = ${json};`,
+        });
+      }
 
       // Manifest
       logger.info(`Injecting Manifest into HTML: ${manifestUrl}`);
@@ -358,20 +352,20 @@ const TinyVitePwaPlugin = (options) => {
         // Prepare the registration options string safely using JSON.stringify
         // If no options are provided, swOptionsString remains an empty string.
         const swOptionsString = swRegistrationOptions
-          ? `, ${JSON.stringify(swRegistrationOptions)}`
+          ? `, ${JSON.stringify(swRegistrationOptions).replace(/</g, '\\u003c')}`
           : '';
 
         insertData.push({
           tag: 'script',
           injectTo: 'head',
           children: `
-          if ('serviceWorker' in navigator) { 
-            window.addEventListener('load', () => { 
-              navigator.serviceWorker.register('${swUrl}'${swOptionsString})${!isBuild ? `.then(() => console.log('[tiny-vite-pwa] SW registered.')).catch(err => console.error('[tiny-vite-pwa] SW error:', err))` : ''}; 
-            }); 
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+              navigator.serviceWorker.register(${JSON.stringify(swUrl).replace(/</g, '\\u003c')}${swOptionsString})${!isBuild ? `.then(() => console.log('[tiny-vite-pwa] SW registered.')).catch(err => console.error('[tiny-vite-pwa] SW error:', err))` : ''};
+            });
           };`
             .replace(/\n/g, '')
-            .replace(/  /g, '')
+
             .trim(),
         });
       }
@@ -393,17 +387,18 @@ const TinyVitePwaPlugin = (options) => {
     // REQUIREMENT 4 (PROD Mode): Bundle the Service Worker and Web Workers separately
     async closeBundle() {
       // Only run this during the build command (production)
-      if (viteConfig.command === 'build') {
+      if (viteConfig.command === 'build' && viteConfig.build.write !== false) {
         const projectRoot = viteConfig.root || process.cwd();
+        const outDir = resolve(projectRoot, viteConfig.build.outDir);
 
         logger.dim('--------------------------------------------------');
         logger.log(` Mode:       ${colors.bright}${viteConfig.mode}${colors.reset}`);
 
         // --- Build Service Worker ---
         const relativeSourceSW = relative(projectRoot, swSourcePath);
-        const relativeDestSW = relative(projectRoot, resolve(viteConfig.build.outDir, filename));
+        const relativeDestSW = relative(projectRoot, resolve(outDir, filename));
 
-        const manifestDestPath = resolve(viteConfig.build.outDir, manifestPath.replace(/^\//, ''));
+        const manifestDestPath = resolve(outDir, manifestPath.replace(/^\//, ''));
         const relativeDestManifest = relative(projectRoot, manifestDestPath);
 
         logger.info('Initiating Service Worker bundling process...');
@@ -417,10 +412,12 @@ const TinyVitePwaPlugin = (options) => {
 
         try {
           await build({
+            root: projectRoot,
+            publicDir: false,
             configFile: false, // Ignore the main vite.config.js to prevent infinite loops
             mode: viteConfig.mode,
             build: {
-              outDir: viteConfig.build.outDir,
+              outDir,
               emptyOutDir: false, // IMPORTANT: Do not delete the React build that was just completed
               lib: {
                 entry: swSourcePath,
@@ -440,6 +437,7 @@ const TinyVitePwaPlugin = (options) => {
             'Failed to bundle the Service Worker.',
             e instanceof Error ? e : new Error('Unknown Error'),
           );
+          throw e;
         }
 
         // --- Build Web Workers ---
@@ -449,20 +447,19 @@ const TinyVitePwaPlugin = (options) => {
 
           for (const ww of resolvedWebWorkers) {
             const relativeSourceWW = relative(projectRoot, ww.entryPath);
-            const relativeDestWW = relative(
-              projectRoot,
-              resolve(viteConfig.build.outDir, ww.filename),
-            );
+            const relativeDestWW = relative(projectRoot, resolve(outDir, ww.filename));
 
             logger.log(` WW Source:  ${colors.cyan}${relativeSourceWW}${colors.reset}`);
             logger.log(` WW Dest:    ${colors.cyan}${relativeDestWW}${colors.reset}`);
 
             try {
               await build({
+                root: projectRoot,
+                publicDir: false,
                 configFile: false,
                 mode: viteConfig.mode,
                 build: {
-                  outDir: viteConfig.build.outDir,
+                  outDir,
                   emptyOutDir: false,
                   lib: {
                     entry: ww.entryPath,
@@ -481,6 +478,7 @@ const TinyVitePwaPlugin = (options) => {
                 `Failed to bundle the Web Worker (${ww.filename}).`,
                 e instanceof Error ? e : new Error('Unknown Error'),
               );
+              throw e;
             }
           }
         }

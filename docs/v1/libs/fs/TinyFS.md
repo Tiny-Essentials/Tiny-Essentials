@@ -286,8 +286,7 @@ Writes data to a file, replacing it when it already exists.
 await fs.writeFile('/logs/app.log', 'boot\n', { mode: 0o640 });
 ```
 
-> ⚠️ Metadata is written **only when the file does not exist yet**. Overwriting an existing file
-> preserves its original `mode`, `uid`, `gid` and `birthtimeMs`.
+Overwrites update `mtimeMs` and preserve the original mode, owner and birth time. Use `flag: "wx"` to reject existing files and `flag: "a"` to append. A string option selects the encoding.
 
 ---
 
@@ -303,14 +302,11 @@ await fs.appendFile('/logs/app.log', 'request handled\n');
 
 #### `copyFile(sourcePath, destinationPath, mode?)`
 
-Copies a file and duplicates its metadata record.
+Copies a file and duplicates its metadata record. Use `constants.COPYFILE_EXCL` to reject an existing destination.
 
 ```javascript
 await fs.copyFile('/a.txt', '/b.txt');
 ```
-
-> ⚠️ **Divergence:** the JSDoc advertises `number | TCopyFileOptions`, but the implementation
-> only honours the `number` form. Passing an object silently resolves to `0`.
 
 ---
 
@@ -336,16 +332,13 @@ Reads directory entries.
 | `options.withFileTypes` | `boolean` | When `true`, resolves to `Dirent[]`.            |
 | `options.recursive`     | `boolean` | When `true`, walks sub-directories depth-first. |
 
-**Returns:** `Promise<Array<string | Dirent>>`
+**Returns:** `Promise<Array<string | Dirent>>`. Recursive string entries include relative paths. Each Dirent retains its basename, parentPath and kind.
 
 ```javascript
 const names = await fs.readdir('/src');
 const dirents = await fs.readdir('/src', { withFileTypes: true });
 const tree = await fs.readdir('/src', { recursive: true });
 ```
-
-> ⚠️ **Divergence:** in recursive mode, nested entries are always reported with the kind
-> `'file'`, even when they are directories.
 
 ---
 
@@ -358,7 +351,7 @@ Creates a directory.
 | `options.recursive` | `boolean` | When `true`, missing parents are created. |
 | `options.mode`      | `number`  | Permission bits for the new directory.    |
 
-**Returns:** `Promise<string | undefined>` — the created path when `recursive` is `true`.
+**Returns:** `Promise<string | undefined>` — the first directory created in recursive mode, or undefined if none was created.
 
 ```javascript
 await fs.mkdir('/var/lib/app', { recursive: true, mode: 0o755 });
@@ -403,7 +396,7 @@ await fs.rmdir('/tmp/empty');
 
 #### `rename(oldPath, newPath)`
 
-Moves an entry and carries its metadata record across.
+Moves an entry with its descendant metadata. Equivalent paths preserve existing data. The destination parent must exist. Moving a directory into itself or replacing a nonempty directory fails before copying.
 
 ```javascript
 await fs.rename('/tmp/draft.md', '/docs/final.md');
@@ -415,7 +408,7 @@ await fs.rename('/tmp/draft.md', '/docs/final.md');
 
 #### `stat(path, options?)`
 
-Retrieves a `Stats` snapshot. Throws `ENOENT` when the path is missing.
+Retrieves a `Stats` snapshot. Missing paths throw `ENOENT` unless `throwIfNoEntry: false` requests `undefined`.
 
 ```javascript
 const stats = await fs.stat('/etc/hosts');
@@ -481,9 +474,6 @@ try {
 }
 ```
 
-> ⚠️ **Divergence:** `chmod`, `chown` and `utimes` do **not** verify that the path exists.
-> They will happily create an orphan metadata record. Call `stat()` first if that matters.
-
 ---
 
 ### 🛣️ Path Operations
@@ -513,9 +503,9 @@ if (await fs.exists('/etc/hosts')) {
 
 ### 🔓 Handles
 
-#### `open(path, flags?)`
+#### `open(path, flags?, mode?)`
 
-Opens a file and returns a `FileHandle`.
+Opens a file and returns a `FileHandle`. The optional mode sets permissions on creation. Use `+` for read/write access or `wx` and `ax` for exclusive creation. Reads and writes advance the byte offset. Append mode always writes at the end. Handles use paths, so they cannot follow a renamed inode. Exclusive checks and writes are separate operations on OPFS.
 
 | Flag            | Behaviour                 |
 | --------------- | ------------------------- |
@@ -713,17 +703,12 @@ try {
 Read this section before you file a bug. These are the behaviours that differ from
 `node:fs/promises` or from the JSDoc.
 
-| #   | Location                     | Behaviour                                                                                                           |
-| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1   | `copyFile`                   | Accepts `TCopyFileOptions` in JSDoc but only honours the `number` form. Passing an object silently resolves to `0`. |
-| 2   | `readdir`                    | In `recursive` mode, every nested entry is reported with the kind `'file'`.                                         |
-| 3   | `chmod` / `chown` / `utimes` | Do **not** verify that the path exists. They create orphan metadata records.                                        |
-| 4   | `writeFile`                  | Writes metadata only on creation. Overwriting does **not** refresh `mtimeMs`.                                       |
-| 5   | `rm`                         | Deletes only the exact path from the metadata map. Descendants keep their records.                                  |
-| 6   | `lstat`                      | Alias of `stat`. There is no symlink support in the base class.                                                     |
-| 7   | `capabilities`               | It is `static`. Use `this.constructor.capabilities` inside instance methods.                                        |
-| 8   | `__stat`                     | Public by convention only. It is the internal implementation behind `stat`.                                         |
-| 9   | `unlink`                     | Calls `__stat` first, so a missing file throws `ENOENT` before `rm` runs.                                           |
+| #   | Location       | Behaviour                                                                    |
+| --- | -------------- | ---------------------------------------------------------------------------- |
+| 1   | `lstat`        | Alias of `stat`. There is no symlink support in the base class.              |
+| 2   | `capabilities` | It is `static`. Use `this.constructor.capabilities` inside instance methods. |
+| 3   | `__stat`       | Public by convention only. It is the internal implementation behind `stat`.  |
+| 4   | `unlink`       | Calls `__stat` first, so a missing file throws `ENOENT` before `rm` runs.    |
 
 ---
 

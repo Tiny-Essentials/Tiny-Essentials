@@ -13,6 +13,9 @@
 
 import { TestRunner, section, color } from './_helpers.mjs';
 
+import * as native from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import * as path from '../../dist/v1/libs/fs/path.mjs';
 import * as encoding from '../../dist/v1/libs/fs/encoding.mjs';
 import {
@@ -77,7 +80,7 @@ class MemoryDirectoryHandle {
   async getDirectoryHandle(name, options = {}) {
     const existing = this._entries.get(name);
     if (existing) return existing;
-    if (!options.create) throw new Error(`ENOENT: ${name}`);
+    if (!options.create) throw new DOMException(name, 'NotFoundError');
     const dir = new MemoryDirectoryHandle(name);
     this._entries.set(name, dir);
     return dir;
@@ -85,7 +88,7 @@ class MemoryDirectoryHandle {
   async getFileHandle(name, options = {}) {
     const existing = this._entries.get(name);
     if (existing) return existing;
-    if (!options.create) throw new Error(`ENOENT: ${name}`);
+    if (!options.create) throw new DOMException(name, 'NotFoundError');
     const file = new MemoryFileHandle(name);
     this._entries.set(name, file);
     return file;
@@ -188,6 +191,88 @@ const testFs = async () => {
 
   await fs.rm('/dir', { recursive: true });
   f.equal(await fs.exists('/dir'), false, 'rm removes a directory recursively');
+
+  const sandbox = await native.mkdtemp(join(tmpdir(), 'tiny-fs-'));
+  try {
+    for (const flags of ['r', 'r+', 'w', 'w+', 'a', 'a+', 'wx', 'ax']) {
+      const run = async (api, file) => {
+        await api.writeFile(file, 'abc');
+        const handle = await api.open(file, flags).catch((error) => error.code);
+        if (!handle.writeFile) return handle;
+        try {
+          const result = await handle.writeFile('x', { flag: 'w' }).catch((error) => error.code);
+          const read = await handle.readFile('utf8').catch((error) => error.code);
+          return [result, read, await api.readFile(file, 'utf8')];
+        } finally {
+          await handle.close();
+        }
+      };
+      f.deepEqual(
+        await run(fs, '/file'),
+        await run(native, join(sandbox, 'file')),
+        'Node open ' + flags,
+      );
+    }
+  } finally {
+    await native.rm(sandbox, { recursive: true, force: true });
+  }
+  const code = (promise) => promise.catch((error) => error.code);
+  f.equal(await fs.stat('/absent', { throwIfNoEntry: false }), undefined, 'optional stat');
+  await fs.writeFile('/flags', 'abc', { flag: 'wx' });
+  f.equal(
+    await code(fs.writeFile('/flags', 'lost', { flag: 'wx' })),
+    'EEXIST',
+    'exclusive write preserves bytes',
+  );
+  await fs.writeFile('/flags', 'd', { flag: 'a' });
+  await fs.writeFile('/flags', 'e', { flag: 'r+' });
+  f.equal(await fs.readFile('/flags', 'utf8'), 'ebcd', 'append and positional write');
+  f.equal(await code(fs.rm('/flags/')), 'ENOTDIR', 'trailing slash protects files');
+  f.equal(
+    await code(fs.rename('/flags/', '/lost')),
+    'ENOTDIR',
+    'rename requires a directory for trailing slash',
+  );
+  await fs.writeFile('/file', 'keep');
+  await fs.rename('/file', '/./file');
+  f.equal(await code(fs.rmdir('/file')), 'ENOTDIR', 'rmdir protects regular files');
+  f.equal(
+    await code(fs.copyFile('/file', '/file', { mode: constants.COPYFILE_EXCL })),
+    'EEXIST',
+    'exclusive copy',
+  );
+  f.equal(await fs.readFile('/file', 'utf8'), 'keep', 'alias rename preserves data');
+  f.equal(await fs.exists('/absent/child'), false, 'missing parent');
+  await fs.rm('/absent/child', { force: true });
+  f.equal(await code(fs.chmod('/absent', 0o600)), 'ENOENT', 'no orphan metadata');
+  f.equal(await fs.mkdir('/tree/sub', { recursive: true }), '/tree', 'first created directory');
+  f.equal(await fs.mkdir('/tree/sub', { recursive: true }), undefined, 'existing tree');
+  await fs.writeFile('/tree/sub/file', 'inside');
+  await fs.chmod('/tree/sub/file', 0o600);
+  f.equal(await code(fs.rename('/tree', '/tree/new')), 'EINVAL', 'reject descendant');
+  f.equal(await code(fs.rename('/tree', '/absent/new')), 'ENOENT', 'missing target parent');
+  f.equal(await code(fs.rm('/tree')), 'ERR_FS_EISDIR', 'rm needs recursive');
+  f.equal(
+    await code(fs.rm('/tree/sub/..', { recursive: true })),
+    'EINVAL',
+    'terminal parent cannot erase the tree',
+  );
+  f.equal(await code(fs.copyFile('/tree', '/tree')), 'EISDIR', 'cannot copy a directory as a file');
+  await fs.rename('/tree', '/moved');
+  f.equal(await fs.readFile('/moved/sub/file', 'utf8'), 'inside', 'tree bytes preserved');
+  f.equal((await fs.stat('/moved/sub/file')).mode, 0o600, 'tree metadata preserved');
+  f.ok(
+    (await fs.readdir('/', { recursive: true, withFileTypes: true })).some(
+      (e) => e.name === 'sub' && e.parentPath === '/moved' && e.isDirectory(),
+    ),
+    'nested directory',
+  );
+  for (const hex of ['zz', 'aa1', '11fg22'])
+    f.deepEqual(
+      encoding.hexToBytes(hex),
+      new Uint8Array(Buffer.from(hex, 'hex')),
+      'Node hex ' + hex,
+    );
 
   console.log(`\n${color('gray', 'FS test-suite finished.')}`);
 

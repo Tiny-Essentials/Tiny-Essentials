@@ -287,8 +287,10 @@ export class Dirent {
    * Creates a new `Dirent` instance.
    * @param {string} name Base name of the entry.
    * @param {FSEntryKind} kind Entry kind.
+   * @param {string} [parentPath] Directory containing this entry.
    */
-  constructor(name, kind) {
+  constructor(name, kind, parentPath = '/') {
+    this.parentPath = parentPath;
     this.#name = name;
     this.#kind = kind;
   }

@@ -153,7 +153,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
       const file = await fileHandle.getFile();
       const target = await destination.getFileHandle(name, { create: true });
       const writable = await target.createWritable();
-      await writable.write(await file.arrayBuffer());
+      await writable.write(new Uint8Array(await file.arrayBuffer()));
       await writable.close();
     }
   }
@@ -197,7 +197,7 @@ class TinyOPFSFileSystem extends TinyFSCore {
       }
       await writable.close();
     } catch (error) {
-      throw toFileSystemError(error, 'writeFile', targetPath);
+      throw toFileSystemError(error, 'writeFile', targetPath, 'EISDIR');
     }
   }
 
@@ -324,12 +324,8 @@ class TinyOPFSFileSystem extends TinyFSCore {
         'rename',
         oldPath,
       );
-      const destinationHandle = await this.#resolveDirectory(
-        toSegments(newPath),
-        true,
-        'rename',
-        newPath,
-      );
+      const { parent, name } = await this.#resolveParent(newPath, 'rename');
+      const destinationHandle = await parent.getDirectoryHandle(name, { create: true });
       await this.#copyTree(sourceHandle, destinationHandle);
     } else {
       const bytes = await this._readFile(oldPath);
