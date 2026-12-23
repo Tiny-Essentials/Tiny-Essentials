@@ -15,6 +15,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -91,11 +92,74 @@ const testEdit = async () => {
     t.ok(!range.stdout.includes('alpha'), 'view honours --range');
     t.ok(range.stdout.includes('beta'), 'view keeps the requested lines');
 
+    const stats = statSync(join(project, 'sample.txt'));
     const info = await run(['info', 'sample.txt', '--json'], project);
     t.ok(info.stderr.includes(version.stdout.trim()), 'Beta notice goes to stderr');
     const quiet = await run(['info', 'sample.txt', '--quiet'], project);
     t.equal(quiet.stderr, '', '--quiet suppresses the beta notice');
     t.equal(JSON.parse(info.stdout).lines, 3, 'info counts the lines');
+
+    const metadata = JSON.parse(info.stdout);
+    t.equal(metadata.uid, stats.uid, 'info reports owner ID');
+    t.equal(metadata.gid, stats.gid, 'info reports group ID');
+    t.equal(
+      metadata.mode,
+      (stats.mode & 0o7777).toString(8).padStart(4, '0'),
+      'info reports octal permissions',
+    );
+    t.ok(
+      quiet.stdout.includes(metadata.permissions) && metadata.permissions.length === 9,
+      'info shows symbolic permissions',
+    );
+    for (const [key, date] of Object.entries({
+      created: stats.birthtime,
+      accessed: stats.atime,
+      modified: stats.mtime,
+      changed: stats.ctime,
+    })) {
+      t.equal(metadata[key], date.toISOString(), 'info reports ' + key);
+    }
+
+    const formatted = createProject({
+      '.tiny-edit.json': '{"prettier":true}',
+      '.prettierrc': '{"semi":false}',
+      'a file.js': 'original',
+      'plan.json': JSON.stringify([
+        { file: 'a file.js', content: 'const a=2' },
+        { file: 'b.js', content: 'const =' },
+      ]),
+    });
+    dirs.push(formatted);
+    symlinkSync(
+      resolve(import.meta.dirname, '../../node_modules'),
+      join(formatted, 'node_modules'),
+      'junction',
+    );
+    const write = ['write', 'a file.js', '--content', 'const a=1'];
+    const target = join(formatted, 'a file.js');
+    const preview = await run([...write, '--dry-run', '--diff'], formatted);
+    t.ok(preview.stdout.includes('const a = 1'), 'preview includes Prettier output');
+    t.equal(readFileSync(target, 'utf8'), 'original', 'preview preserves disk');
+    t.equal((await run(write, formatted)).code, 0, 'configured Prettier succeeds');
+    t.equal(readFileSync(target, 'utf8'), 'const a = 1\n', 'uses project style');
+    t.equal(
+      (await run(['bulk', 'plan.json'], formatted)).code,
+      2,
+      'Prettier rejects invalid syntax',
+    );
+    t.equal(
+      readFileSync(target, 'utf8'),
+      'const a = 1\n',
+      'failed bulk formatting preserves previous files',
+    );
+    await run([...write, '--no-prettier'], formatted);
+    t.equal(readFileSync(target, 'utf8'), 'const a=1', 'formatting can be skipped');
+    await run(['write', 'plain.txt', '--content', 'keep'], formatted);
+    t.equal(
+      readFileSync(join(formatted, 'plain.txt'), 'utf8'),
+      'keep',
+      'unknown formats keep the text',
+    );
 
     const read = await run(['read', 'sample.txt'], project);
     t.equal(read.stdout, 'alpha\nbeta\ngamma\n', 'read prints the raw content');

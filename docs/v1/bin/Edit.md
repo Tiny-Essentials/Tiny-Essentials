@@ -160,13 +160,13 @@ git diff -- src/app.mjs
 
 ### Inspect
 
-| Command                               | Description                                                     |
-| :------------------------------------ | :-------------------------------------------------------------- |
-| `view <file> [--range 1:20] [--json]` | Print the file with line numbers.                               |
-| `read <file> [--lines 1:20]`          | Print the raw content, optionally a slice.                      |
-| `info <file> [--json]`                | Bytes, lines, characters, EOL style, mode and trailing newline. |
-| `diff <file> [other] [--content <t>]` | Unified diff against another file or inline content.            |
-| `hash <file...> [--algorithm <name>]` | Checksum of every file. Default: `sha256`.                      |
+| Command                               | Description                                             |
+| :------------------------------------ | :------------------------------------------------------ |
+| `view <file> [--range 1:20] [--json]` | Print the file with line numbers.                       |
+| `read <file> [--lines 1:20]`          | Print the raw content, optionally a slice.              |
+| `info <file> [--json]`                | Text statistics, permissions, ownership and timestamps. |
+| `diff <file> [other] [--content <t>]` | Unified diff against another file or inline content.    |
+| `hash <file...> [--algorithm <name>]` | Checksum of every file. Default: `sha256`.              |
 
 ### Line ranges
 
@@ -267,6 +267,7 @@ root.
 
 ```json
 {
+  "prettier": true,
   "validate": "npx tsc --noEmit",
   "validateTimeout": 300000,
   "history": ".tiny-edit-history",
@@ -281,23 +282,34 @@ root.
 }
 ```
 
-| Key               | Type       | Equivalent flag      |
-| :---------------- | :--------- | :------------------- |
-| `validate`        | `string`   | `--validate`         |
-| `validateTimeout` | `number`   | `--validate-timeout` |
-| `comments`        | `string`   | `--comments`         |
-| `tasks`           | `string`   | `--tasks`            |
-| `attachments`     | `string`   | `--attachments`      |
-| `history`         | `string`   | `--history`          |
-| `sandbox.root`    | `string`   | `--root`             |
-| `sandbox.allow`   | `string[]` | `--allow`            |
-| `sandbox.deny`    | `string[]` | `--deny`             |
+| Key               | Type       | Equivalent flag                |
+| :---------------- | :--------- | :----------------------------- |
+| `prettier`        | `boolean`  | `--prettier` / `--no-prettier` |
+| `validate`        | `string`   | `--validate`                   |
+| `validateTimeout` | `number`   | `--validate-timeout`           |
+| `comments`        | `string`   | `--comments`                   |
+| `tasks`           | `string`   | `--tasks`                      |
+| `attachments`     | `string`   | `--attachments`                |
+| `history`         | `string`   | `--history`                    |
+| `sandbox.root`    | `string`   | `--root`                       |
+| `sandbox.allow`   | `string[]` | `--allow`                      |
+| `sandbox.deny`    | `string[]` | `--deny`                       |
 
 A malformed file is a hard error (exit `2`). Silently ignoring it would make the
 command behave differently from what the file says, which is worse than not
 starting.
 
 ---
+
+## Automatic formatting
+
+Install Prettier 3 in the project and set `"prettier": true` in `.tiny-edit.json` to format each proposed text edit automatically. Formatting defaults to off. Use `--prettier` for one command or `--no-prettier` to skip it.
+
+```bash
+tiny-edit write src/example.js --content 'const n=1' --prettier --dry-run --diff
+```
+
+The CLI passes the proposed text to Prettier on stdin with the target path after newline processing. Prettier reads project settings and can override line endings. Only enable this in trusted projects because local tools and configuration can execute code. Unknown file types keep their text. Formatting runs for previews and checks too, so diffs, validation and history use the formatted result. A missing formatter, syntax error or two-minute timeout stops the edit with exit code 2 before writing. Both `bulk` and `replace-all` prepare all results before writing. File copies, moves, removals and collection commands skip formatting.
 
 ## Sandbox
 
@@ -694,6 +706,8 @@ before applying a command. Review `bulk` plans separately with `--dry-run`.
 
 Use `info` for file metadata and `view` for the line numbers used by editing commands.
 
+`info --json` includes octal `mode`, symbolic `permissions` (such as `rwxr-xr-x`), owner `uid`, group `gid` and the username `owner` when available through `id -nu` (otherwise `null`). Permissions and IDs reflect the platform’s filesystem support. The ISO UTC timestamps are `created` (reported birth time), `accessed` (before reading the contents), `modified` (data) and `changed` (file status, including permission changes). Some filesystems approximate birth time.
+
 ```bash
 # Orient. What is this file, how big is it, does it use CRLF?
 tiny-edit info src/router/index.mjs
@@ -828,70 +842,71 @@ tiny-edit transform src/app.js --op trim-trailing --check --diff
 
 ## Options
 
-| Option                    | Description                                                                    |
-| :------------------------ | ------------------------------------------------------------------------------ |
-| `--content <text>`        | New content. `\n` and `\t` are expanded.                                       |
-| `--content-file <f>`      | Read the new content from a file.                                              |
-| `--stdin`                 | Read the new content from stdin.                                               |
-| `--flags <flags>`         | Extra regular expression flags.                                                |
-| `--algorithm <name>`      | `hash` only: digest to use. Default: `sha256`.                                 |
-| `--context <n>`           | `diff`/`search`: lines of context. Default: `3` / `0`.                         |
-| `--matching <re>`         | `delete` only: remove every line that matches.                                 |
-| `--invert`                | `delete --matching`: keep only the matches.                                    |
-| `--before`                | `insert` only: write above the line instead of below.                          |
-| `--recursive`             | `remove` only: remove a folder and its content.                                |
-| `--plan <file>`           | `bulk` only: the plan to apply (same as the positional).                       |
-| `--literal`               | Treat the pattern as a literal string.                                         |
-| `--expect <n>`            | `replace` only. Require exactly `n` substitutions after limits.                |
-| `--count <n>`             | Replace at most `n` matches. Must be a positive integer.                       |
-| `--first`                 | Replace only the first match.                                                  |
-| `--all`                   | Replace every match (the default).                                             |
-| `--regex`                 | Accepted for symmetry with `--literal`.                                        |
-| `--glob <g>`              | `search` and `replace-all`. Filter files by glob.                              |
-| `--ignore-file <p>`       | Use this file instead of the closest `.gitignore`.                             |
-| `--no-ignore`             | Walk every file, ignoring `.gitignore` entirely.                               |
-| `--root <dir>`            | Anchor the sandbox at this folder.                                             |
-| `--allow <glob>`          | Re-enable a path the sandbox would reject.                                     |
-| `--deny <glob>`           | Block a path the sandbox would accept.                                         |
-| `--no-sandbox`            | Disable the sandbox.                                                           |
-| `--validate <cmd>`        | Run this command after writing. Non zero rolls back.                           |
-| `--validate-timeout <ms>` | Kill the validator after this long. Default: 120000.                           |
-| `--no-validate`           | Skip the validator configured by `.tiny-edit.json`.                            |
-| `--comments <dir>`        | Override the comment folder for this invocation.                               |
-| `--attachments <dir>`     | Override the attachment folder for this invocation.                            |
-| `--comment <id>`          | Select a comment for attachment add, link or list.                             |
-| `--task <list>`           | Select a task list for attachment add, link or list.                           |
-| `--item <id>`             | Select an item within the list specified by `--task`.                          |
-| `--tasks <dir>`           | Override the task list folder for this invocation.                             |
-| `--title <text>`          | Required title for `tasks create`.                                             |
-| `--description <text>`    | Optional description for `tasks create`.                                       |
-| `--author <name>`         | Author for new comments, lists and attachments.                                |
-| `--env <file>`            | Select TinyCoder storage settings.                                             |
-| `--history <dir>`         | Select the edit history directory or SQL scope.                                |
-| `--history-note <t>`      | Note stored with the history entry.                                            |
-| `--limit <n>`             | `history` only: how many entries to print.                                     |
-| `--file <path>`           | `history` only: filter by path.                                                |
-| `--since <when>`          | `history` only: entries at or after this time.                                 |
-| `--until <when>`          | `history` only: entries at or before this time.                                |
-| `--grep <text>`           | `history` only: filter by note, path or diff.                                  |
-| `--command <name>`        | `history` only: filter by the command that edited.                             |
-| `--content-from <f>`      | Read the new content from a file (`-` for stdin).                              |
-| `--ignore-case`           | `search` only: case insensitive (the default).                                 |
-| `--no-ignore-case`        | `search` only: make the pattern case sensitive.                                |
-| `--encoding <name>`       | File encoding. Default: `utf8`.                                                |
-| `--eol <lf\|crlf>`        | Rewrite the end of line.                                                       |
-| `--ensure-newline`        | Ensure the file ends with a newline.                                           |
-| `--check`                 | Preview text, comment or task changes. Unsafe for `copy`, `move` or `remove`.  |
-| `--diff`                  | Show a unified diff for single-file text edits and `replace-all` in text mode. |
-| `--force`                 | `create` overwrites an existing file.                                          |
-| `--no-clobber`            | `write`/`copy`/`move` refuse an existing target.                               |
-| `--dry-run`               | Do not write anything.                                                         |
-| `--backup[=suffix]`       | Write a backup before editing. Default suffix: `.bak`.                         |
-| `--json`                  | Request structured output. `read`, `diff` and `history diff` emit text.        |
-| `--quiet`                 | Only print errors.                                                             |
-| `--no-color`              | Disable ANSI colors.                                                           |
-| `--help`, `-h`            | Show the help message.                                                         |
-| `--version`, `-v`         | Show the version.                                                              |
+| Option                         | Description                                                                    |
+| :----------------------------- | ------------------------------------------------------------------------------ |
+| `--content <text>`             | New content. `\n` and `\t` are expanded.                                       |
+| `--content-file <f>`           | Read the new content from a file.                                              |
+| `--stdin`                      | Read the new content from stdin.                                               |
+| `--flags <flags>`              | Extra regular expression flags.                                                |
+| `--algorithm <name>`           | `hash` only: digest to use. Default: `sha256`.                                 |
+| `--context <n>`                | `diff`/`search`: lines of context. Default: `3` / `0`.                         |
+| `--matching <re>`              | `delete` only: remove every line that matches.                                 |
+| `--invert`                     | `delete --matching`: keep only the matches.                                    |
+| `--before`                     | `insert` only: write above the line instead of below.                          |
+| `--recursive`                  | `remove` only: remove a folder and its content.                                |
+| `--plan <file>`                | `bulk` only: the plan to apply (same as the positional).                       |
+| `--literal`                    | Treat the pattern as a literal string.                                         |
+| `--expect <n>`                 | `replace` only. Require exactly `n` substitutions after limits.                |
+| `--count <n>`                  | Replace at most `n` matches. Must be a positive integer.                       |
+| `--first`                      | Replace only the first match.                                                  |
+| `--all`                        | Replace every match (the default).                                             |
+| `--regex`                      | Accepted for symmetry with `--literal`.                                        |
+| `--glob <g>`                   | `search` and `replace-all`. Filter files by glob.                              |
+| `--ignore-file <p>`            | Use this file instead of the closest `.gitignore`.                             |
+| `--no-ignore`                  | Walk every file, ignoring `.gitignore` entirely.                               |
+| `--root <dir>`                 | Anchor the sandbox at this folder.                                             |
+| `--allow <glob>`               | Re-enable a path the sandbox would reject.                                     |
+| `--deny <glob>`                | Block a path the sandbox would accept.                                         |
+| `--no-sandbox`                 | Disable the sandbox.                                                           |
+| `--validate <cmd>`             | Run this command after writing. Non zero rolls back.                           |
+| `--validate-timeout <ms>`      | Kill the validator after this long. Default: 120000.                           |
+| `--prettier` / `--no-prettier` | Enable or skip automatic formatting for this command.                          |
+| `--no-validate`                | Skip the validator configured by `.tiny-edit.json`.                            |
+| `--comments <dir>`             | Override the comment folder for this invocation.                               |
+| `--attachments <dir>`          | Override the attachment folder for this invocation.                            |
+| `--comment <id>`               | Select a comment for attachment add, link or list.                             |
+| `--task <list>`                | Select a task list for attachment add, link or list.                           |
+| `--item <id>`                  | Select an item within the list specified by `--task`.                          |
+| `--tasks <dir>`                | Override the task list folder for this invocation.                             |
+| `--title <text>`               | Required title for `tasks create`.                                             |
+| `--description <text>`         | Optional description for `tasks create`.                                       |
+| `--author <name>`              | Author for new comments, lists and attachments.                                |
+| `--env <file>`                 | Select TinyCoder storage settings.                                             |
+| `--history <dir>`              | Select the edit history directory or SQL scope.                                |
+| `--history-note <t>`           | Note stored with the history entry.                                            |
+| `--limit <n>`                  | `history` only: how many entries to print.                                     |
+| `--file <path>`                | `history` only: filter by path.                                                |
+| `--since <when>`               | `history` only: entries at or after this time.                                 |
+| `--until <when>`               | `history` only: entries at or before this time.                                |
+| `--grep <text>`                | `history` only: filter by note, path or diff.                                  |
+| `--command <name>`             | `history` only: filter by the command that edited.                             |
+| `--content-from <f>`           | Read the new content from a file (`-` for stdin).                              |
+| `--ignore-case`                | `search` only: case insensitive (the default).                                 |
+| `--no-ignore-case`             | `search` only: make the pattern case sensitive.                                |
+| `--encoding <name>`            | File encoding. Default: `utf8`.                                                |
+| `--eol <lf\|crlf>`             | Rewrite the end of line.                                                       |
+| `--ensure-newline`             | Ensure the file ends with a newline.                                           |
+| `--check`                      | Preview text, comment or task changes. Unsafe for `copy`, `move` or `remove`.  |
+| `--diff`                       | Show a unified diff for single-file text edits and `replace-all` in text mode. |
+| `--force`                      | `create` overwrites an existing file.                                          |
+| `--no-clobber`                 | `write`/`copy`/`move` refuse an existing target.                               |
+| `--dry-run`                    | Do not write anything.                                                         |
+| `--backup[=suffix]`            | Write a backup before editing. Default suffix: `.bak`.                         |
+| `--json`                       | Request structured output. `read`, `diff` and `history diff` emit text.        |
+| `--quiet`                      | Only print errors.                                                             |
+| `--no-color`                   | Disable ANSI colors.                                                           |
+| `--help`, `-h`                 | Show the help message.                                                         |
+| `--version`, `-v`              | Show the version.                                                              |
 
 ## Exit codes
 

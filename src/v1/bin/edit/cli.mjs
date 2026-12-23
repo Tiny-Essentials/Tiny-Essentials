@@ -15,6 +15,8 @@
  * @version 1.0.0
  */
 
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import {
   copyFileSync,
@@ -31,7 +33,7 @@ import { basename, dirname, relative, resolve } from 'node:path';
 
 import { withWorkspace } from '../../coder/storage/records.mjs';
 import { collectionCommand } from './collections.mjs';
-import { DEFAULT_CONTEXT, EXIT, VERSION } from './constants.mjs';
+import { DEFAULT_CONTEXT, DEFAULT_MAX_BYTES, EXIT, VERSION } from './constants.mjs';
 import { normalizeEncoding, readSource, writeFileAtomic } from './io.mjs';
 import {
   DEFAULT_HISTORY_DIR,
@@ -100,6 +102,8 @@ const BOOLEAN_FLAGS = [
   '--regex',
   '--ignore-case',
   '--no-ignore',
+  '--prettier',
+  '--no-prettier',
   '--no-validate',
 ];
 
@@ -491,9 +495,10 @@ function parseContext(value, fallback) {
  *
  * @param {string} source - Source text to inspect.
  * @param {any} context - Parsed command arguments and execution settings.
+ * @param {string} file - Target used for Prettier configuration and parser selection.
  * @returns {string} - Content after applying the shared write options.
  */
-function postProcess(source, context) {
+function postProcess(source, context, file) {
   let output = source;
   const eol = value(context.args, '--eol');
   const newline = eol ? (eol.toLowerCase() === 'crlf' ? '\r\n' : '\n') : detectEol(output);
@@ -508,7 +513,40 @@ function postProcess(source, context) {
     output += newline;
   }
 
-  return output;
+  if (
+    has(context.args, '--no-prettier') ||
+    (!has(context.args, '--prettier') && configFor(context, file).prettier !== true)
+  )
+    return output;
+
+  // Keep previews, backups and history consistent without writing a temporary target.
+  const target = resolve(file);
+  let cli;
+  try {
+    cli = createRequire(target).resolve('prettier/bin/prettier.cjs');
+  } catch {
+    throw new EditError(
+      `Prettier 3 is required for ${file}. Install it in the project or use --no-prettier.`,
+    );
+  }
+  const result = spawnSync(
+    process.execPath,
+    [cli, '--stdin-filepath', target, '--ignore-unknown'],
+    {
+      cwd: configDir(context, file),
+      input: output,
+      encoding: 'utf8',
+      timeout: 120000,
+      maxBuffer: Math.max(DEFAULT_MAX_BYTES, Buffer.byteLength(output) * 4),
+    },
+  );
+  if (result.status !== 0 || result.error) {
+    throw new EditError(
+      `Prettier failed for ${file}: ${result.error?.message || result.stderr?.trim() || result.signal || result.status}`,
+    );
+  }
+  // --ignore-unknown can succeed without echoing the input.
+  return result.stdout || output;
 }
 
 /**
@@ -525,7 +563,7 @@ function commit(context, file, before, after, summary, options = {}) {
   guard(context, file)(file);
 
   const { style, json, quiet } = context;
-  const output = postProcess(after, context);
+  const output = postProcess(after, context, file);
   // `options.create` is set by `write`: creating an empty file is a change
   // even though the previous content (`''`) is already the new one.
   const changed = options.create === true || before !== output;
@@ -833,8 +871,25 @@ function readCommand(context) {
  * @returns {number} - Exit status for the command.
  */
 function infoCommand(context) {
-  const { file, source } = readTarget(context);
+  const [file] = context.args.positional;
+  if (!file) throw new EditError('You must inform a file.');
+  // Reading the contents can itself update atime.
   const stats = statSync(resolve(file));
+  const { source } = readTarget(context);
+  const permissions = [...'rwxrwxrwx']
+    .map((letter, index) => {
+      const enabled = stats.mode & (0o400 >> index);
+      if (index % 3 === 2 && stats.mode & (0o4000 >> Math.floor(index / 3))) {
+        const special = index === 8 ? 't' : 's';
+        return enabled ? special : special.toUpperCase();
+      }
+      return enabled ? letter : '-';
+    })
+    .join('');
+  const owner =
+    process.platform === 'win32'
+      ? null
+      : spawnSync('id', ['-nu', String(stats.uid)], { encoding: 'utf8', timeout: 2000 });
   const info = {
     file: resolve(file),
     bytes: stats.size,
@@ -842,7 +897,14 @@ function infoCommand(context) {
     characters: source.length,
     eol: source.includes('\r\n') ? 'CRLF' : 'LF',
     trailingNewline: /\n$/.test(source),
-    mode: `0${(stats.mode & 0o777).toString(8)}`,
+    mode: (stats.mode & 0o7777).toString(8).padStart(4, '0'),
+    permissions,
+    uid: stats.uid,
+    gid: stats.gid,
+    owner: owner?.status === 0 ? owner.stdout.trim() : null,
+    created: stats.birthtime.toISOString(),
+    accessed: stats.atime.toISOString(),
+    changed: stats.ctime.toISOString(),
     modified: stats.mtime.toISOString(),
   };
 
@@ -860,6 +922,13 @@ function infoCommand(context) {
   console.log(`  ${style.cyan('eol')}         ${info.eol}`);
   console.log(`  ${style.cyan('newline')}     ${info.trailingNewline ? 'yes' : 'no'}`);
   console.log(`  ${style.cyan('mode')}        ${info.mode}`);
+  console.log(`  ${style.cyan('permissions')} ${info.permissions}`);
+  console.log(
+    `  ${style.cyan('owner')}       ${info.owner ?? 'unknown'} (uid ${info.uid}, gid ${info.gid})`,
+  );
+  console.log(`  ${style.cyan('created')}     ${info.created}`);
+  console.log(`  ${style.cyan('accessed')}    ${info.accessed}`);
+  console.log(`  ${style.cyan('changed')}     ${info.changed}`);
   console.log(`  ${style.cyan('modified')}    ${info.modified}`);
 
   return EXIT.OK;
@@ -1236,7 +1305,7 @@ function bulkCommand(context) {
 
   const pending = [...byPath.values()].map((entry) => ({
     ...entry,
-    after: postProcess(entry.after, context),
+    after: postProcess(entry.after, context, entry.absolute),
   }));
 
   // Phase 2: write. Reached only when every entry was computed.
@@ -1458,7 +1527,7 @@ function replaceAllCommand(context) {
     pending.push({
       file,
       before: source,
-      after: postProcess(result.source, context),
+      after: postProcess(result.source, context, file),
       replacements: result.replacements,
     });
   }
@@ -1850,7 +1919,7 @@ Usage:
 Inspect:
   view <file> [--range 1:20] [--json]     Print the file with line numbers.
   read <file>                             Print the raw content.
-  info <file> [--json]                    Print statistics about the file.
+  info <file> [--json]                    Show size, permissions, ownership and timestamps.
   diff <file> [other] [--content <t>]     Print a unified diff.
   hash <file...> [--algorithm <name>]     Print the checksum of every file.
 
@@ -1914,6 +1983,8 @@ Common options:
   --validate <cmd>      Run this command after writing. A non zero exit code
                         rolls the file back. {file} and {dir} are expanded.
   --validate-timeout <ms>  Kill the validator after this long. Default: 120000.
+  --prettier            Format proposed text with project Prettier before writing.
+  --no-prettier         Skip configured Prettier formatting.
   --no-validate         Skip the validator configured by .tiny-edit.json.
   --ignore-file <path>  Use this file instead of the closest .gitignore.
   --no-ignore           Walk every file, ignoring .gitignore entirely.

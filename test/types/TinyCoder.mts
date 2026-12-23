@@ -1,5 +1,5 @@
 import TinyCoder, { type Message, type Context } from '../../dist/v1/coder/TinyCoder.mjs';
-import { TinyCoder as FromEdit } from '../../dist/v1/bin/edit/index.mjs';
+import { TinyCoder as FromEdit, readConfig } from '../../dist/v1/bin/edit/index.mjs';
 const chat: TinyCoder = new FromEdit('.env', { dir: 'chat' });
 const reply: Promise<Message> = chat.run(
   'id',
@@ -28,3 +28,8 @@ verifyHash('a', 'b', { storage: 'sqlite' });
 
 // @ts-expect-error Database and table names are selected in the environment file
 new TinyCoder('.env', { database: 'app.db', table: 'conversations' });
+
+const formatSetting: boolean | undefined = readConfig()?.config.prettier;
+// @ts-expect-error Prettier is a switch, not a shell command.
+const invalidSetting: NonNullable<ReturnType<typeof readConfig>>['config'] = { prettier: 'format' };
+void [formatSetting, invalidSetting];

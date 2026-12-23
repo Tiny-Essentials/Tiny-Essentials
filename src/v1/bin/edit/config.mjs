@@ -44,6 +44,7 @@ export const CONFIG_NAME = '.tiny-edit.json';
 /**
  * Project defaults read from the nearest configuration file.
  * @typedef {Object} EditConfig - Optional settings supported by .tiny-edit.json.
+ * @property {boolean} [prettier] Format proposed text with project Prettier.
  * @property {string} [validate] Command that validates a write.
  * @property {number} [validateTimeout] Milliseconds before the validator is killed.
  * @property {string} [comments] Folder for comments.
