@@ -1,0 +1,13 @@
+# Security policies and ownership
+/.github/CODEOWNERS @JasminDreasond
+/SECURITY.md @JasminDreasond
+/AGENTS.md @JasminDreasond
+
+# Human review records
+/test/reports/human/ @JasminDreasond
+/test/reports/*/TinySimpleDice.md @JasminDreasond
+
+# Security-sensitive implementation and regression tests
+/src/v1/libs/math/TinySimpleDice.mjs @JasminDreasond
+/test/libs/TinyMath.mjs @JasminDreasond
+/test/types/TinySimpleDice.mts @JasminDreasond
