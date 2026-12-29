@@ -1,18 +1,27 @@
 /**
  * @typedef {'horizontal'|'vertical'} TinyScrollbarAxis
  * @typedef {'bar'|'track'|'thumb'|'decrement'|'increment'|'corner'} TinyScrollbarPart
- * @typedef {object} TinyScrollbarOptions
+ * @typedef {object} TinyScrollbarSizing
+ * @property {number|'auto'|`${number}%`} [thumbSize='auto'] Proportional length, CSS pixels or a percentage of the usable rail.
+ * @property {number} [minThumb] Minimum length in pixels. Defaults to 32 for auto and 1 otherwise.
+ * @property {number} [maxThumb] Maximum length in pixels.
+ * @property {number} [thumbThickness] Visible thumb thickness in pixels.
+ * @property {number} [trackThickness] Visible rail thickness in pixels.
+ * @property {number} [trackInset=0] Space at each end of the rail in pixels.
+ * @property {boolean} [buttons=true] Show directional buttons.
+ * @property {number} [buttonSize] Button length, defaults to bar thickness.
+ *
+ * @typedef {object} TinyScrollbarSettings
+ * @property {TinyScrollbarSizing} [vertical] Override shared sizes for the vertical bar.
+ * @property {TinyScrollbarSizing} [horizontal] Override shared sizes for the horizontal bar.
  * @property {number} [width=12] Vertical bar width in CSS pixels.
  * @property {number} [height] Horizontal thickness, defaults to width.
- * @property {number} [minThumb=32] Minimum thumb length when space permits.
  * @property {'left'|'right'} [side='right'] Vertical edge.
  * @property {'top'|'bottom'} [horizontalSide='bottom'] Horizontal edge.
  * @property {boolean} [hideNative=true] Suppress native bars within the managed scope.
  * @property {boolean} [nested=true] Include descendant panels.
  * @property {string} [selector] CSS selector for descendants only.
  * @property {(element:HTMLElement)=>boolean} [filter] Additional predicate for descendant scroll containers.
- * @property {boolean} [buttons=true] Show directional buttons.
- * @property {number} [buttonSize] Button length, defaults to bar thickness.
  * @property {number} [step=40] Button and arrow key increment in pixels.
  * @property {number} [wheelSpeed=1] Wheel multiplier over the controls.
  * @property {'page'|'jump'|'none'} [trackClick='page'] Track click behavior.
@@ -22,6 +31,8 @@
  * @property {string} [className] Additional classes on the overlay for custom CSS.
  * @property {string} [nonce] Nonce for the component stylesheet.
  * @property {(element:HTMLElement,part:TinyScrollbarPart,axis:TinyScrollbarAxis|null,target:HTMLElement)=>void} [customize] Configure each new part. The corner has no axis.
+ *
+ * @typedef {TinyScrollbarSettings & TinyScrollbarSizing} TinyScrollbarOptions
  */
 
 let sequence = 0;
@@ -29,17 +40,71 @@ let sequence = 0;
 const css = `
 :where(.tiny-scrollbar-layer){--ts-track:transparent;--ts-thumb:rgba(128,128,128,.8)}
 :where(.tiny-scrollbar-layer){--ts-radius:999px;--ts-button-bg:transparent;--ts-button-color:currentColor;--ts-hover:var(--ts-thumb);--ts-drag:var(--ts-hover);--ts-corner:var(--ts-track)}
-:where(.tiny-scrollbar,.tiny-scrollbar__corner){position:absolute;pointer-events:auto;box-sizing:border-box;background:var(--ts-track);touch-action:none;user-select:none}
-:where(.tiny-scrollbar){display:flex}
+:where(.tiny-scrollbar,.tiny-scrollbar__corner){position:absolute;pointer-events:auto;box-sizing:border-box;touch-action:none;user-select:none}
+:where(.tiny-scrollbar){display:flex;background:var(--ts-bar,transparent);border-radius:var(--ts-bar-radius,0)}
 :where(.tiny-scrollbar[data-axis=vertical]){flex-direction:column}
 :where(.tiny-scrollbar__track){position:relative;flex:1;min-height:0;min-width:0}
-:where(.tiny-scrollbar__thumb){position:absolute;box-sizing:border-box;inset:0;background:var(--ts-thumb);border-radius:var(--ts-radius)}
+:where(.tiny-scrollbar__track)::before{content:"";position:absolute;inset:0;margin:auto;pointer-events:none;box-sizing:border-box;background:var(--ts-track);border-radius:var(--ts-track-radius,0);box-shadow:var(--ts-track-shadow,none)}
+:where(.tiny-scrollbar__thumb){position:absolute;box-sizing:border-box;background:var(--ts-thumb);border-radius:var(--ts-radius);box-shadow:var(--ts-thumb-shadow,none);transition:var(--ts-transition,none)}
+:where(.tiny-scrollbar[data-axis=vertical] .tiny-scrollbar__track)::before{width:min(100%,var(--ts-track-thickness,100%))}
+:where(.tiny-scrollbar[data-axis=horizontal] .tiny-scrollbar__track)::before{height:min(100%,var(--ts-track-thickness,100%))}
+:where(.tiny-scrollbar[data-axis=vertical] .tiny-scrollbar__thumb){width:min(100%,var(--ts-thumb-thickness,100%));left:0;right:0;margin-inline:auto}
+:where(.tiny-scrollbar[data-axis=horizontal] .tiny-scrollbar__thumb){height:min(100%,var(--ts-thumb-thickness,100%));top:0;bottom:0;margin-block:auto}
+:where(.tiny-scrollbar__thumb)::after{content:"";position:absolute;inset:0}
+:where(.tiny-scrollbar[data-axis=vertical] .tiny-scrollbar__thumb)::after{inset-inline:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
+:where(.tiny-scrollbar[data-axis=horizontal] .tiny-scrollbar__thumb)::after{inset-block:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
 :where(.tiny-scrollbar__thumb:hover){background:var(--ts-hover)}
 :where(.tiny-scrollbar__thumb[data-dragging]){background:var(--ts-drag)}
-:where(.tiny-scrollbar__button){display:grid;place-items:center;box-sizing:border-box;min-height:0;min-width:0;padding:0;border:0;background:var(--ts-button-bg);color:var(--ts-button-color);font:10px/1 sans-serif;cursor:inherit}
+:where(.tiny-scrollbar__button){display:grid;place-items:center;box-sizing:border-box;min-height:0;min-width:0;padding:0;border:0;overflow:hidden;border-radius:var(--ts-button-radius,0);background:var(--ts-button-bg);color:var(--ts-button-color);font:10px/1 sans-serif;cursor:inherit}
 :where(.tiny-scrollbar__corner){background:var(--ts-corner)}
 .tiny-scrollbar-layer [hidden]{display:none!important}
 `;
+
+/** Resolve per-axis sizing once, before any DOM changes.
+ * @param {TinyScrollbarSizing} sizing Shared or merged sizing.
+ */
+function resolveSizing(sizing) {
+  const {
+    thumbSize = 'auto',
+    minThumb,
+    maxThumb,
+    thumbThickness,
+    trackThickness,
+    buttonSize,
+    trackInset = 0,
+    buttons = true,
+  } = sizing;
+  for (const n of [minThumb, maxThumb, thumbThickness, trackThickness, buttonSize]) {
+    if (n !== undefined && (!Number.isFinite(n) || n <= 0))
+      throw new RangeError('Scrollbar sizes must be positive finite numbers');
+  }
+  if (!Number.isFinite(trackInset) || trackInset < 0) throw new RangeError('Invalid trackInset');
+  if (minThumb !== undefined && maxThumb !== undefined && minThumb > maxThumb)
+    throw new RangeError('minThumb exceeds maxThumb');
+  const percent = /^(?:\d+|\d*\.\d+)%$/.test(String(thumbSize));
+  const size = percent ? Number.parseFloat(String(thumbSize)) / 100 : Number(thumbSize);
+  if (
+    thumbSize !== 'auto' &&
+    (!(size > 0) || !Number.isFinite(size) || (percent ? size > 1 : !Number.isFinite(thumbSize)))
+  )
+    throw new RangeError('Expected auto, positive pixels or a percentage up to 100%');
+  return {
+    thumbThickness,
+    trackThickness,
+    buttonSize,
+    trackInset,
+    buttons,
+    /** @param {number} rail Measured length.
+     * @param {number} ratio Visible content fraction. */
+    extent(rail, ratio) {
+      const requested = thumbSize === 'auto' ? rail * ratio : percent ? rail * size : size;
+      const minimum = minThumb ?? (thumbSize === 'auto' ? 32 : 1);
+      // Leave usable travel even on very short rails and with oversized fixed thumbs.
+      const limit = Math.max(0, rail - Math.min(8, Math.max(1, rail * 0.1)));
+      return Math.min(limit, maxThumb ?? Infinity, Math.max(minimum, requested));
+    },
+  };
+}
 
 /** Measure only axes that the browser allows the user to scroll.
  * @param {HTMLElement} target Candidate container.
@@ -71,10 +136,8 @@ function createPanel(target, layer, options, activate) {
   const {
     width = 12,
     height = width,
-    minThumb = 32,
     side,
     horizontalSide,
-    buttons = true,
     step = 40,
     trackClick = 'page',
     wheelSpeed = 1,
@@ -94,7 +157,7 @@ function createPanel(target, layer, options, activate) {
     const controller = new win.AbortController();
     const { signal } = controller;
     const vertical = axis === 'vertical';
-    const thickness = vertical ? width : height;
+    const sizing = resolveSizing({ ...options, ...options[axis] });
     const offset = vertical ? 'scrollTop' : 'scrollLeft';
     const coordinate = vertical ? 'clientY' : 'clientX';
     const dimension = vertical ? 'height' : 'width';
@@ -103,6 +166,10 @@ function createPanel(target, layer, options, activate) {
     bar.className = 'tiny-scrollbar';
     bar.dataset.axis = axis;
     bar.style.direction = 'ltr';
+    if (sizing.thumbThickness !== undefined)
+      bar.style.setProperty('--ts-thumb-thickness', sizing.thumbThickness + 'px');
+    if (sizing.trackThickness !== undefined)
+      bar.style.setProperty('--ts-track-thickness', sizing.trackThickness + 'px');
     const track = doc.createElement('div');
     track.className = 'tiny-scrollbar__track';
     const thumb = doc.createElement('div');
@@ -144,7 +211,7 @@ function createPanel(target, layer, options, activate) {
       customize?.(node, name, axis, target);
       return node;
     }
-    const arrows = buttons ? [button(false), button(true)] : [];
+    const arrows = sizing.buttons ? [button(false), button(true)] : [];
     customize?.(bar, 'bar', axis, target);
     customize?.(track, 'track', axis, target);
     customize?.(thumb, 'thumb', axis, target);
@@ -206,7 +273,12 @@ function createPanel(target, layer, options, activate) {
         const point = e[coordinate];
         if (trackClick === 'jump')
           move(
-            ((point - track.getBoundingClientRect()[edge] - rect[dimension] / 2) * max) / travel,
+            ((point -
+              track.getBoundingClientRect()[edge] -
+              (vertical ? track.clientTop : track.clientLeft) -
+              rect[dimension] / 2) *
+              max) /
+              travel,
           );
         else move(position() + (point < rect[edge] ? -page : page));
       },
@@ -250,9 +322,10 @@ function createPanel(target, layer, options, activate) {
      * @param {number} length Outer length.
      * @param {number} viewport Visible length.
      * @param {number} range Scrollable distance.
+     * @param {number} thickness Available cross-axis space.
      * @param {boolean} reversed RTL mode.
      */
-    function draw(x, y, length, viewport, range, reversed) {
+    function draw(x, y, length, viewport, range, thickness, reversed) {
       bar.hidden = range <= 0 || length <= 1;
       if (bar.hidden) return release();
       max = range;
@@ -264,15 +337,26 @@ function createPanel(target, layer, options, activate) {
         width: (vertical ? thickness : length) + 'px',
         height: (vertical ? length : thickness) + 'px',
       });
-      const size = Math.min(options.buttonSize ?? thickness, length / 4);
+      const size = Math.min(sizing.buttonSize ?? thickness, length / 4);
       for (const arrow of arrows) arrow.style.flex = '0 0 ' + size + 'px';
-      const rail = vertical ? track.clientHeight : track.clientWidth;
-      const extent = Math.max(
+      const inset = Math.min(sizing.trackInset, (length - arrows.length * size) / 4);
+      track.style[vertical ? 'marginBlock' : 'marginInline'] = inset + 'px';
+      const bounds = track.getBoundingClientRect();
+      const computed = win.getComputedStyle(track);
+      const start = vertical ? computed.borderTopWidth : computed.borderLeftWidth;
+      const end = vertical ? computed.borderBottomWidth : computed.borderRightWidth;
+      const rail = Math.max(
         0,
-        Math.min(rail - 1, Math.max(minThumb, (rail * page) / (page + max))),
+        bounds[dimension] - (parseFloat(start) || 0) - (parseFloat(end) || 0),
+      );
+      const extent = sizing.extent(rail, page / (page + max));
+      track.style.setProperty(
+        '--ts-hit-width',
+        (vertical ? track.clientWidth : track.clientHeight) + 'px',
       );
       travel = Math.max(0, rail - extent);
       const value = Math.min(max, Math.max(0, position()));
+      bar.style.setProperty('--ts-progress', (value / max) * 100 + '%');
       thumb.style[dimension] = extent + 'px';
       thumb.style[edge] = (value * travel) / max + 'px';
       thumb.setAttribute('aria-valuemax', String(max));
@@ -319,17 +403,12 @@ function createPanel(target, layer, options, activate) {
     }
     const left = side === 'left',
       top = horizontalSide === 'top';
-    const vx = left ? x : x + w - width,
-      hy = top ? y : y + b - height;
-    v?.draw(vx, y + (dx && top ? height : 0), b - (dx ? height : 0), b, dy, false);
-    h?.draw(
-      x + (dy && left ? width : 0),
-      hy,
-      w - (dy ? width : 0),
-      w,
-      dx,
-      style.direction === 'rtl',
-    );
+    const vw = Math.min(width, dx ? w / 2 : w),
+      hh = Math.min(height, dy ? b / 2 : b);
+    const vx = left ? x : x + w - vw,
+      hy = top ? y : y + b - hh;
+    v?.draw(vx, y + (dx && top ? hh : 0), b - (dx ? hh : 0), b, dy, vw, false);
+    h?.draw(x + (dy && left ? vw : 0), hy, w - (dy ? vw : 0), w, dx, hh, style.direction === 'rtl');
     if (!dx || !dy) {
       corner?.remove();
       corner = undefined;
@@ -344,8 +423,8 @@ function createPanel(target, layer, options, activate) {
     Object.assign(corner.style, {
       left: vx + 'px',
       top: hy + 'px',
-      width: width + 'px',
-      height: height + 'px',
+      width: vw + 'px',
+      height: hh + 'px',
     });
   }
   return {
@@ -389,8 +468,6 @@ export default class TinyScrollbar {
     const {
       width = 12,
       height = width,
-      minThumb = 32,
-      buttonSize = width,
       step = 40,
       wheelSpeed = 1,
       side = 'right',
@@ -398,18 +475,21 @@ export default class TinyScrollbar {
       trackClick = 'page',
       zIndex = 'auto',
     } = options;
-    if (
-      ![width, height, minThumb, buttonSize, step, wheelSpeed].every(
-        (n) => Number.isFinite(n) && n > 0,
-      )
-    )
+    if (![width, height, step, wheelSpeed].every((n) => Number.isFinite(n) && n > 0))
       throw new RangeError('Sizes, step and wheelSpeed must be positive finite numbers');
     if (!['left', 'right'].includes(side) || !['top', 'bottom'].includes(horizontalSide))
       throw new RangeError('Invalid scrollbar side');
     if (!['page', 'jump', 'none'].includes(trackClick)) throw new RangeError('Invalid trackClick');
     if (zIndex !== 'auto' && !Number.isSafeInteger(zIndex))
       throw new RangeError('Expected auto or an integer zIndex');
-    this.#options = { ...options };
+    resolveSizing(options);
+    for (const axis of [options.vertical, options.horizontal])
+      if (axis) resolveSizing({ ...options, ...axis });
+    this.#options = {
+      ...options,
+      vertical: { ...options.vertical },
+      horizontal: { ...options.horizontal },
+    };
   }
 
   /**

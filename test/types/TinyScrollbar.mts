@@ -38,3 +38,18 @@ new TinyScrollbar({ zIndex: 'auto' });
 new TinyScrollbar({ zIndex: -2 });
 // @ts-expect-error CSS keywords other than auto are unsupported.
 new TinyScrollbar({ zIndex: 'inherit' });
+const sizing: import('../../dist/v1/libs/html/scroll/TinyScrollbar.mjs').TinyScrollbarSizing = {
+  thumbSize: '27.5%',
+  buttons: false,
+  trackInset: 4,
+};
+new TinyScrollbar({
+  vertical: sizing,
+  horizontal: { thumbSize: 20, thumbThickness: 9, trackThickness: 5 },
+  maxThumb: 80,
+});
+new TinyScrollbar({ thumbSize: 'auto' });
+// @ts-expect-error Pixel lengths use numbers.
+new TinyScrollbar({ thumbSize: '10px' });
+// @ts-expect-error Axis sizing only accepts numbers for thickness.
+new TinyScrollbar({ vertical: { thumbThickness: 'wide' } });

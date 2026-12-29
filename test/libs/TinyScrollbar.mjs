@@ -3,7 +3,20 @@ import { TestRunner } from './_helpers.mjs';
 
 export default async function testScrollbar() {
   const t = new TestRunner('TinyScrollbar');
-  for (const options of [{ width: 0 }, { minThumb: NaN }, { side: 'top' }, { zIndex: 1.2 }]) {
+  for (const options of [
+    { width: 0 },
+    { minThumb: NaN },
+    { side: 'top' },
+    { zIndex: 1.2 },
+    { thumbSize: '0%' },
+    { thumbSize: '101%' },
+    { thumbSize: '10px' },
+    { trackThickness: -1 },
+    { thumbThickness: 0 },
+    { trackInset: -1 },
+    { maxThumb: 10, vertical: { minThumb: 20 } },
+    { horizontal: { buttonSize: 0 } },
+  ]) {
     t.throws(() => new TinyScrollbar(options), 'Reject invalid geometry');
   }
   const parts = new Map();
@@ -40,7 +53,16 @@ export default async function testScrollbar() {
     Object.assign(new EventTarget(), {
       hidden: false,
       cloneNode: () => createElement(),
-      getBoundingClientRect: () => ({ left: 0, top: 0, right: 300, bottom: 500 }),
+      getBoundingClientRect() {
+        return {
+          left: 0,
+          top: 0,
+          right: 300,
+          bottom: 500,
+          width: this.clientWidth,
+          height: this.clientHeight,
+        };
+      },
       hasAttribute() {
         return false;
       },
@@ -52,7 +74,11 @@ export default async function testScrollbar() {
       closest() {
         return null;
       },
-      style: { setProperty() {} },
+      style: {
+        setProperty(k, v) {
+          this[k] = v;
+        },
+      },
       dataset: {},
       children: [],
       attributes: new Map(),
@@ -205,5 +231,45 @@ export default async function testScrollbar() {
   change();
   t.equal(count(), 1, 'Detached descendants released');
   filtered.destroy();
+  const themed = new TinyScrollbar({
+    width: 20,
+    height: 18,
+    trackThickness: 3,
+    thumbThickness: 9,
+    trackInset: 5,
+    vertical: { thumbSize: 60, buttons: false },
+    horizontal: { thumbSize: '25%', maxThumb: 55, thumbThickness: 12 },
+    customize(el, part, axis) {
+      parts.set(axis + '-' + part, el);
+    },
+  });
+  parts.clear();
+  themed.mount(doc);
+  const v = parts.get('vertical-thumb'),
+    h = parts.get('horizontal-thumb');
+  t.equal(v.style.height, '60px', 'Fixed thumb length');
+  t.equal(h.style.width, '55px', 'Percentage respects maximum');
+  t.equal(h.style.left, '195px', 'End of horizontal travel');
+  t.equal(parts.has('vertical-increment'), false, 'Independent button visibility');
+  t.equal(parts.get('vertical-bar').style.width, '20px', 'Thumb does not resize the bar');
+  t.equal(
+    parts.get('horizontal-bar').style['--ts-thumb-thickness'],
+    '12px',
+    'Independent thickness',
+  );
+  t.equal(parts.get('vertical-track').style.marginBlock, '5px', 'Rail end inset');
+  parts.get('horizontal-track').clientWidth = 100;
+  parts.get('vertical-track').clientHeight = 30;
+  page.scrollTop = 1500;
+  themed.refresh();
+  paint();
+  t.equal(h.style.width, '25px', 'Percentage follows measured rail');
+  t.equal(v.style.height, '27px', 'Oversized thumb leaves travel');
+  t.equal(v.style.top, '3px', 'Short rail reaches the end');
+  parts.get('vertical-track').clientHeight = 450;
+  themed.refresh();
+  paint();
+  t.equal(v.style.height, '60px', 'Requested size restored when space returns');
+  themed.destroy();
   return t.summary();
 }

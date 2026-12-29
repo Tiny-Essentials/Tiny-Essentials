@@ -20,9 +20,27 @@
         width: 68rem;
         white-space: nowrap;
       }
+      fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        border: 0;
+        padding: 1rem 0;
+      }
+      label {
+        display: grid;
+        gap: 0.4rem;
+        font-size: 0.9rem;
+      }
       .violet {
+        --ts-track-radius: 999px;
+        --ts-bar: #faf9ff;
+        --ts-thumb-shadow: 0 2px 5px #21117d40;
+        --ts-transition: box-shadow 0.15s ease;
+        --ts-button-radius: 50%;
+        --ts-thumb: linear-gradient(#a478f8, #5741cb);
         --ts-track: #e9e6fa;
-        --ts-thumb: #6355ce;
+
         --ts-hover: #4131b4;
         --ts-drag: #24157c;
         --ts-radius: 5px;
@@ -31,6 +49,11 @@
       }
       .violet [data-axis='horizontal'] {
         --ts-thumb: #14736c;
+        --ts-track: linear-gradient(
+          to right,
+          #8cddd2 var(--ts-progress),
+          #dfefec var(--ts-progress)
+        );
       }
       .violet .tiny-scrollbar__button:hover {
         background: #cec7fb;
@@ -41,6 +64,17 @@
     <h1>TinyScrollbar</h1>
     <p>Drag either thumb, click a track to jump, or focus a thumb and use the arrow keys.</p>
     <button id="toggle">Destroy</button>
+    <fieldset>
+      <legend>Vertical scrollbar</legend>
+      <label
+        >Thumb length (px)<input id="length" type="range" min="6" max="300" value="54"
+      /></label>
+      <label
+        >Thumb thickness (px)<input id="thickness" type="range" min="2" max="24" value="12"
+      /></label>
+      <label>Rail thickness (px)<input id="rail" type="range" min="1" max="24" value="4" /></label>
+      <label>End inset (px)<input id="inset" type="range" min="0" max="60" value="8" /></label>
+    </fieldset>
     <section tabindex="0" aria-label="Scrollable rows"></section>
     <script type="module" src="app.js"></script>
   </body>

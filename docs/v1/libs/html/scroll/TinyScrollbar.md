@@ -57,6 +57,49 @@ By default, `zIndex: 'auto'` places each panel's fixed layer immediately after i
 
 Changes to classes, inline styles and parentage trigger a new check. Use `refresh()` after changing CSS rules through the CSSOM. The extra sibling can affect structural selectors such as `:last-child` and `+`. For a single body layer with an explicit stacking level, use `new TinyScrollbar({ zIndex: 100 }).mount()`. This override cannot paint above a browser top-layer dialog.
 
+## Sizing a thumb independently of its track
+
+```js
+const bars = new TinyScrollbar({
+  className: 'ribbon',
+  width: 24,
+  height: 18,
+  trackThickness: 4,
+  thumbThickness: 12,
+  trackInset: 6,
+  vertical: { thumbSize: 48, buttonSize: 18 },
+  horizontal: { thumbSize: '25%', maxThumb: 100, buttons: false },
+}).mount();
+```
+
+The vertical bar reserves a 24 px hit area. Its centered thumb is 12 px wide and 48 px long on a 4 px rail. A pointer near the edge can still grab the thumb. The horizontal thumb uses one quarter of the measured rail up to 100 px.
+
+Shared sizes apply to both axes. Override any sizing option inside `vertical` or `horizontal`, including `buttons` and `buttonSize`. Use positive CSS pixel numbers for sizes. Only `thumbSize` also accepts `'auto'` and percentage strings above 0% through 100%.
+
+- Auto length follows the visible fraction of the content. Fixed and percentage lengths ignore the content ratio. Explicit minimum and maximum values apply to all modes.
+- Buttons and end insets are capped to keep space for the rail. After those deductions and the track borders, the thumb shrinks as needed to leave drag travel. The requested length returns when the rail grows.
+- Thickness is independent of length and capped at the available cross-axis space. The horizontal and vertical bars reserve a shared corner.
+- Use sizing options for geometry. Direct CSS overrides of thumb length, margins or transforms can desynchronize dragging. Use backgrounds, inset shadows and gradients for decoration.
+
+```css
+.ribbon {
+  --ts-bar: #101320;
+  --ts-track-radius: 999px;
+  --ts-thumb: linear-gradient(#95eddb, #3d9eaa);
+  --ts-thumb-shadow: 0 1px 4px #0006;
+  --ts-button-radius: 50%;
+  --ts-transition: box-shadow 120ms ease;
+}
+.ribbon [data-axis='vertical'] {
+  --ts-track: linear-gradient(to bottom, #51afae var(--ts-progress), #30384e var(--ts-progress));
+}
+.ribbon .tiny-scrollbar__thumb:hover {
+  --ts-thumb-shadow: 0 0 8px #95eddb;
+}
+```
+
+The bar exposes `--ts-progress` as a percentage measured from the left or top. The track draws its rail with `::before`. The thumb uses `::after` for the wider hit area. Set `--ts-track-thickness` and `--ts-thumb-thickness` in a theme when the corresponding numeric options are omitted.
+
 ## Styling the controls
 
 Use className to scope a theme. All backgrounds accept gradients. Keep the geometry of the bar, rail and thumb intact. Use inner elements or pseudo-elements for decorative padding.
@@ -91,22 +134,26 @@ Each .tiny-scrollbar__panel contains two .tiny-scrollbar bars and a .tiny-scroll
 
 ## Constructor options
 
-| Option                 | Default                       | Effect                                                                                                                                                                                                                     |
-| ---------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| width, height          | 12, width                     | Vertical and horizontal thickness in CSS pixels                                                                                                                                                                            |
-| minThumb               | 32                            | Minimum thumb length when space permits                                                                                                                                                                                    |
-| side, horizontalSide   | right, bottom                 | Choose left or right and top or bottom                                                                                                                                                                                     |
-| buttons, buttonSize    | true, axis thickness          | Show arrows and set their length, capped at a quarter of the bar                                                                                                                                                           |
-| step, wheelSpeed       | 40, 1                         | Arrow increment in pixels and multiplier for wheel events over controls                                                                                                                                                    |
-| trackClick             | page                          | Move by a page, jump to the pointer, or use none                                                                                                                                                                           |
-| selector               | unset                         | CSS selector matched inside the root                                                                                                                                                                                       |
-| filter                 | unset                         | Predicate receiving a descendant HTMLElement                                                                                                                                                                               |
-| nested                 | true                          | Discover descendant scroll containers                                                                                                                                                                                      |
-| hideNative             | true                          | Suppress browser controls on managed elements until destroy                                                                                                                                                                |
-| thumbColor, trackColor | translucent gray, transparent | Inline defaults for --ts-thumb and --ts-track                                                                                                                                                                              |
-| className, nonce       | unset                         | Theme classes and optional stylesheet nonce                                                                                                                                                                                |
-| zIndex                 | auto                          | Follow each panel or set an integer to use a shared body layer                                                                                                                                                             |
-| customize              | unset                         | Called once per created part with its element, part name, axis and scroll target. Parts are bar, track, thumb, decrement, increment and corner. Axis is null for the corner. Use this to localize aria-label or add icons. |
+| Option                         | Default                                         | Effect                                                                                                                                                                                                                     |
+| ------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| width, height                  | 12, width                                       | Vertical and horizontal thickness in CSS pixels                                                                                                                                                                            |
+| vertical, horizontal           | unset                                           | Per-axis sizing overrides                                                                                                                                                                                                  |
+| thumbSize                      | auto                                            | Proportional, fixed pixel length or percentage of the usable track                                                                                                                                                         |
+| minThumb, maxThumb             | 32 for auto or 1 for explicit sizes, no maximum | Preferred length limits in pixels, subject to available space                                                                                                                                                              |
+| thumbThickness, trackThickness | bar thickness                                   | Independent visible thicknesses                                                                                                                                                                                            |
+| trackInset                     | 0                                               | Nonnegative gap at each end of the track in pixels                                                                                                                                                                         |
+| side, horizontalSide           | right, bottom                                   | Choose left or right and top or bottom                                                                                                                                                                                     |
+| buttons, buttonSize            | true, axis thickness                            | Show arrows and set their length, capped at a quarter of the bar                                                                                                                                                           |
+| step, wheelSpeed               | 40, 1                                           | Arrow increment in pixels and multiplier for wheel events over controls                                                                                                                                                    |
+| trackClick                     | page                                            | Move by a page, jump to the pointer, or use none                                                                                                                                                                           |
+| selector                       | unset                                           | CSS selector matched inside the root                                                                                                                                                                                       |
+| filter                         | unset                                           | Predicate receiving a descendant HTMLElement                                                                                                                                                                               |
+| nested                         | true                                            | Discover descendant scroll containers                                                                                                                                                                                      |
+| hideNative                     | true                                            | Suppress browser controls on managed elements until destroy                                                                                                                                                                |
+| thumbColor, trackColor         | translucent gray, transparent                   | Inline defaults for --ts-thumb and --ts-track                                                                                                                                                                              |
+| className, nonce               | unset                                           | Theme classes and optional stylesheet nonce                                                                                                                                                                                |
+| zIndex                         | auto                                            | Follow each panel or set an integer to use a shared body layer                                                                                                                                                             |
+| customize                      | unset                                           | Called once per created part with its element, part name, axis and scroll target. Parts are bar, track, thumb, decrement, increment and corner. Axis is null for the corner. Use this to localize aria-label or add icons. |
 
 ## Lifecycle and input
 
