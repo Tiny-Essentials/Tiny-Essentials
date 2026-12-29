@@ -7,7 +7,7 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @typedef {Partial<Record<'thumb'|'track'|'hover'|'drag'|'radius'|'trackRadius'|'bar'|'barRadius'|'buttonBg'|'buttonColor'|'buttonRadius'|'corner'|'thumbShadow'|'trackShadow'|'transition',string>>} TinyScrollbarTheme
  * @typedef {object} TinyScrollbarSizing
  * @property {number|'auto'|`${number}%`} [thumbSize='auto'] Proportional length, CSS pixels or a percentage of the usable rail.
- * @property {number} [minThumb] Minimum length in pixels. Defaults to 32 for auto and 1 otherwise.
+ * @property {number} [minThumb] Minimum length in pixels. Defaults to 17 for auto and 1 otherwise.
  * @property {number} [maxThumb] Maximum length in pixels.
  * @property {number} [thumbThickness] Visible thumb thickness in pixels.
  * @property {number} [trackThickness] Visible rail thickness in pixels.
@@ -120,9 +120,16 @@ function resolveSizing(sizing) {
     /** @param {number} rail Measured length.
      * @param {number} ratio Visible content fraction. */
     extent(rail, ratio) {
-      const requested = thumbSize === 'auto' ? rail * ratio : percent ? rail * size : size;
-      const minimum = minThumb ?? (thumbSize === 'auto' ? 32 : 1);
-      // Leave usable travel even on very short rails and with oversized fixed thumbs.
+      if (thumbSize === 'auto') {
+        // Round the visible fraction of the usable rail. Keep a pixel of
+        // travel when rounding or the preferred minimum would fill it.
+        const proportional = Math.round(rail * ratio);
+        const available = Math.max(0, rail - 1);
+        return Math.min(available, maxThumb ?? Infinity, Math.max(minThumb ?? 17, proportional));
+      }
+      const requested = percent ? rail * size : size;
+      const minimum = minThumb ?? 1;
+      // Explicit sizes retain the larger drag allowance on short tracks.
       const limit = Math.max(0, rail - Math.min(8, Math.max(1, rail * 0.1)));
       return Math.min(limit, maxThumb ?? Infinity, Math.max(minimum, requested));
     },

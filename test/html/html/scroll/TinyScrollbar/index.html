@@ -134,15 +134,25 @@
       <button id="reset-background">Restore default</button>
     </div>
     <fieldset id="sizes">
-      <legend>Vertical scrollbar</legend>
+      <legend>Custom sizing</legend>
+      <label>Auto thumb length (both axes)<input id="auto-length" type="checkbox" checked /></label>
       <label
-        >Thumb length (px)<input id="length" type="range" min="6" max="300" value="54"
+        >Vertical thumb length (px)<input id="length" type="range" min="6" max="300" value="54"
       /></label>
       <label
-        >Thumb thickness (px)<input id="thickness" type="range" min="2" max="24" value="12"
+        >Vertical thumb thickness (px)<input
+          id="thickness"
+          type="range"
+          min="2"
+          max="24"
+          value="12"
       /></label>
-      <label>Rail thickness (px)<input id="rail" type="range" min="1" max="24" value="4" /></label>
-      <label>End inset (px)<input id="inset" type="range" min="0" max="60" value="8" /></label>
+      <label
+        >Vertical rail thickness (px)<input id="rail" type="range" min="1" max="24" value="4"
+      /></label>
+      <label
+        >Vertical end inset (px)<input id="inset" type="range" min="0" max="60" value="8"
+      /></label>
     </fieldset>
     <section tabindex="0" aria-label="Scrollable rows"></section>
     <script type="module" src="app.js"></script>

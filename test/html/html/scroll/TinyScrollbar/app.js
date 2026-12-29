@@ -42,6 +42,8 @@ function saveBackground() {
 }
 loadBackground();
 function createBar() {
+  const auto = document.querySelector('#auto-length').checked;
+  document.querySelector('#length').disabled = auto;
   sizes.hidden = preset.value !== 'custom';
   const { buttons, theme } = palette();
   if (sizes.hidden)
@@ -53,15 +55,15 @@ function createBar() {
     width: 24,
     vertical: {
       theme: { thumb: 'linear-gradient(#a478f8, ' + accent.value + ')', hover: accent.value },
-      thumbSize: value('length'),
+      thumbSize: auto ? 'auto' : value('length'),
       thumbThickness: value('thickness'),
       trackThickness: value('rail'),
       trackInset: value('inset'),
     },
     horizontal: {
       theme: { track: theme.track },
-      thumbSize: '24%',
-      maxThumb: 110,
+      thumbSize: auto ? 'auto' : '24%',
+      maxThumb: auto ? undefined : 110,
       thumbThickness: 10,
       trackThickness: 4,
       trackInset: 6,

@@ -131,6 +131,16 @@ export default async function testScrollbar() {
   bar.mount(doc).mount(doc);
   t.equal(doc.body.children.length, 1, 'Remount replaces the overlay');
   t.equal(doc.head.children.length, 1, 'Single scoped stylesheet');
+  t.equal(
+    parts.get('vertical-thumb').style.height,
+    '113px',
+    'Default rounds visible height fraction',
+  );
+  t.equal(
+    parts.get('horizontal-thumb').style.width,
+    '83px',
+    'Default rounds visible width fraction',
+  );
   t.equal(parts.size, 11, 'All parts exposed to theme');
   t.equal(parts.get('null-corner').hidden, false, 'Both axes share a corner');
   t.equal(parts.get('vertical-bar').style.left, '0px', 'Left edge');
@@ -335,5 +345,42 @@ export default async function testScrollbar() {
   t.equal(parts.has('horizontal-increment'), false, 'Axis settings override shared options');
   t.equal(parts.get('vertical-track').style.marginBlock, '0px', 'Preserve zero inset override');
   custom.destroy();
+  page.clientHeight = 200;
+  page.scrollTop = 0;
+  const automatic = new TinyScrollbar({
+    thumbSize: 'auto',
+    horizontal: { minThumb: 25, maxThumb: 60 },
+    customize(el, part, axis) {
+      parts.set(axis + '-' + part, el);
+    },
+  }).mount(doc);
+  const rail = parts.get('vertical-track');
+  const thumb = parts.get('vertical-thumb');
+  rail.clientHeight = 164;
+  // Chromium headless reference, 200 px viewport and 164 px usable rail.
+  for (const [content, expected] of [
+    [201, 163],
+    [205, 160],
+    [300, 109],
+    [400, 82],
+    [800, 41],
+    [2000, 17],
+    [20000, 17],
+  ]) {
+    page.scrollHeight = content;
+    change();
+    t.equal(thumb.style.height, expected + 'px', 'Auto height for ' + content + ' px of content');
+  }
+  t.equal(parts.get('horizontal-thumb').style.width, '60px', 'Explicit auto maximum');
+  page.scrollWidth = 30000;
+  page.scrollHeight = 400;
+  page.clientHeight = 300;
+  change();
+  t.equal(parts.get('horizontal-thumb').style.width, '25px', 'Explicit auto minimum');
+  t.equal(thumb.style.height, '123px', 'Auto responds to viewport resize');
+  rail.clientHeight = 10;
+  change();
+  t.equal(thumb.style.height, '9px', 'Short auto rail retains drag travel');
+  automatic.destroy();
   return t.summary();
 }

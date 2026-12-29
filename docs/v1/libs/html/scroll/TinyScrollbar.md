@@ -118,6 +118,21 @@ By default, `zIndex: 'auto'` places each panel's fixed layer immediately after i
 
 Changes to classes, inline styles and parentage trigger a new check. Use `refresh()` after changing CSS rules through the CSSOM. The extra sibling can affect structural selectors such as `:last-child` and `+`. For a single body layer with an explicit stacking level, use `new TinyScrollbar({ zIndex: 100 }).mount()`. This override cannot paint above a browser top-layer dialog.
 
+## Automatic thumb length
+
+All presets default to `thumbSize: 'auto'` on both axes. To restore automatic sizing on just one axis, override the shared setting.
+
+```js
+new TinyScrollbar({
+  thumbSize: 48,
+  vertical: { thumbSize: 'auto' },
+}).mount();
+```
+
+The thumb length is the usable track length multiplied by the visible fraction of the content, rounded to the nearest CSS pixel. A 200 px viewport over 800 px of content uses 41 px of a 164 px track. Content and viewport changes recalculate the result. Buttons, insets, borders and the shared corner reduce the usable track.
+
+The default minimum of 17 px matches the Chromium configuration tested on Linux. Native minimums and track decorations vary by browser and platform. Set `minThumb` or `maxThumb` to tune the limits. TinyScrollbar keeps at least one pixel of travel on tracks longer than one pixel. The playground's Custom style includes an automatic length toggle for both axes.
+
 ## Sizing a thumb independently of its track
 
 ```js
@@ -203,7 +218,7 @@ Each .tiny-scrollbar__panel contains two .tiny-scrollbar bars and a .tiny-scroll
 | width, height                  | 12, width                                       | Vertical and horizontal thickness in CSS pixels                                                                                                                                                                            |
 | vertical, horizontal           | unset                                           | Per-axis sizing and theme overrides                                                                                                                                                                                        |
 | thumbSize                      | auto                                            | Proportional, fixed pixel length or percentage of the usable track                                                                                                                                                         |
-| minThumb, maxThumb             | 32 for auto or 1 for explicit sizes, no maximum | Preferred length limits in pixels, subject to available space                                                                                                                                                              |
+| minThumb, maxThumb             | 17 for auto or 1 for explicit sizes, no maximum | Preferred length limits in pixels, subject to available space                                                                                                                                                              |
 | thumbThickness, trackThickness | bar thickness                                   | Independent visible thicknesses                                                                                                                                                                                            |
 | trackInset                     | 0                                               | Nonnegative gap at each end of the track in pixels                                                                                                                                                                         |
 | side, horizontalSide           | right, bottom                                   | Choose left or right and top or bottom                                                                                                                                                                                     |
