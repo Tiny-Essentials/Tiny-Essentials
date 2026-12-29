@@ -75,6 +75,7 @@ const { makeSegmentExtractor, segmentExtractorV1 } = SegmentExtractor;
  * @typedef {Object} RouterOptions
  * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [logConfigChanges=false] - Log debugger initialization and setting changes in debug mode.
  * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
  * @property {import('../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
  * @property {boolean} [detectHistoryChange=true] - Whether to detect if the history navigation actually changed the URL.
@@ -156,6 +157,7 @@ class TinyRouter extends TinyDebugger {
       logger: options.logger ?? console,
       debugMode: options.debugMode ?? false,
       useLogColors: options.useLogColors ?? false,
+      logConfigChanges: options.logConfigChanges,
       useLogTimestamp: options.useLogTimestamp ?? false,
       formatLogTimestamp: options.formatLogTimestamp ?? null,
     });

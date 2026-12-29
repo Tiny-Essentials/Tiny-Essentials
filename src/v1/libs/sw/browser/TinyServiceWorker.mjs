@@ -430,6 +430,7 @@ class TinyServiceWorker extends TypedPluginCore {
    * @param {string} options.version - The current application version.
    * @param {boolean} [options.debugMode=false] - Whether to enable internal debug logging.
    * @param {boolean} [options.useLogColors=false] - Whether to enable log color support.
+   * @param {boolean} [options.logConfigChanges=false] - Log debugger initialization and setting changes in debug mode.
    * @param {boolean} [options.useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
    * @param {import('../../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [options.formatLogTimestamp=null] - Custom timestamp formatter.
    * @param {Partial<Console>} [options.logger=console] - A custom logger object (must implement console methods).
@@ -447,6 +448,7 @@ class TinyServiceWorker extends TypedPluginCore {
       logger,
       debugMode,
       useLogColors,
+      logConfigChanges,
       useLogTimestamp,
       formatLogTimestamp,
     } = options;
@@ -466,6 +468,7 @@ class TinyServiceWorker extends TypedPluginCore {
         logger: logger ?? console,
         debugMode: debugMode ?? false,
         useLogColors: useLogColors ?? false,
+        logConfigChanges,
         useLogTimestamp: useLogTimestamp ?? false,
         formatLogTimestamp: formatLogTimestamp ?? null,
       },

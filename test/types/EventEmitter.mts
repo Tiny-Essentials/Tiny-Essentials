@@ -126,6 +126,15 @@ raffle.on('itemRemoved', (id) => id.toUpperCase());
 // @ts-expect-error Item ids are strings.
 raffle.emit('itemRemoved', 42);
 
+const configured: TinyDebugger = new TinyDebugger({
+  logger: console,
+  id: 'APP',
+  debugMode: true,
+  logConfigChanges: true,
+});
+// @ts-expect-error Configuration logging is a boolean option.
+new TinyDebugger({ logger: console, id: 'APP', debugMode: true, logConfigChanges: 'yes' });
+
 declare const debug: TinyDebugger;
 debug.on('debug:log', (prefix, message) => prefix.concat(message));
 declare const player: TinyMediaPlayer;

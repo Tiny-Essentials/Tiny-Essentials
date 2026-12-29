@@ -70,10 +70,18 @@ When creating a new instance via the `constructor`, you can pass a configuration
 | `debugMode`          | `boolean`                                          | **Yes**  | N/A     | If `false`, all logging methods will return immediately.                          |
 | `canEmitLogs`        | `boolean`                                          | No       | `false` | If `true`, the instance will emit events for every log action.                    |
 | `useLogColors`       | `boolean`                                          | No       | `false` | Enables ANSI color codes. _Note: Automatically disabled in Firefox._              |
+| `logConfigChanges`   | `boolean`                                          | No       | `false` | Log initialization and setting changes while debug mode is active.                |
 | `useLogTimestamp`    | `boolean`                                          | No       | `false` | Prepends a timestamp (formatted in the user's local timezone) to every log entry. |
 | `formatLogTimestamp` | `(date: Date, defaultFormatted: string) => string` | No       | `null`  | Custom renderer for the timestamp. Only used when `useLogTimestamp` is `true`.    |
 
 ---
+
+Set `logConfigChanges: true` alongside `debugMode` in the constructor to restore the
+two startup messages and the notices for `debugMode`, `useLogColors` and
+`useLogTimestamp`. Turning debug mode off suppresses its own notice. Explicit
+logs and setting events such as `setDebugMode` work independently of this option.
+Subclasses accept the flag in their existing debugger options, including nested
+`logCfg` or `lgConfig` where applicable.
 
 ## ✨ Key Features
 

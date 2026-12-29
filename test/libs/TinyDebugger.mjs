@@ -38,6 +38,32 @@ const testTinyDebugger = async () => {
   const t = new TestRunner('TinyDebugger');
   const { default: TinyDebugger } = await import('../../dist/v1/libs/tools/TinyDebugger.mjs');
 
+  section('TinyDebugger - configuration logs');
+
+  const { default: TinyRouter } = await import('../../dist/v1/libs/router/TinyRouter.mjs');
+  for (const Debugger of [TinyDebugger, TinyRouter]) {
+    for (const logConfigChanges of [undefined, false, true]) {
+      const { logger, calls } = createLogger();
+      const instance = new Debugger({ logger, id: 'APP', debugMode: true, logConfigChanges });
+      const label = `${Debugger.name} logConfigChanges=${logConfigChanges}`;
+      t.equal(calls.length, logConfigChanges ? 2 : 0, `${label} initialization`);
+      const modes = [];
+      instance.on('setDebugMode', (mode) => modes.push(mode));
+      instance.debugMode = false;
+      instance.debugMode = true;
+      instance.useLogColors = false;
+      instance.useLogTimestamp = true;
+      t.deepEqual(modes, [false, true], `${label} preserves setting events`);
+      t.equal(calls.length, logConfigChanges ? 5 : 0, `${label} setting changes`);
+      instance.log('warn', 'application warning');
+      t.ok(calls.at(-1)?.includes('application warning'), `${label} preserves warnings`);
+    }
+  }
+  t.throws(
+    () => new TinyDebugger({ logger: console, id: 'APP', debugMode: true, logConfigChanges: 1 }),
+    'Rejects non-boolean logConfigChanges',
+  );
+
   section('TinyDebugger - timestamp', '🕒');
 
   const disabled = createLogger();

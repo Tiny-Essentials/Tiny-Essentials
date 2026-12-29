@@ -19,6 +19,7 @@ import TinyDebugger from '../tools/TinyDebugger.mjs';
  * @typedef {Object} ActivationOptions
  * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [logConfigChanges=false] - Log debugger initialization and setting changes in debug mode.
  * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
  * @property {import('../tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
  * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
@@ -135,6 +136,7 @@ class TinyUserActivationDetector extends TinyDebugger {
     const {
       debugMode = false,
       useLogColors = false,
+      logConfigChanges = false,
       useLogTimestamp = false,
       formatLogTimestamp = null,
       logger = console,
@@ -161,6 +163,7 @@ class TinyUserActivationDetector extends TinyDebugger {
       logger,
       debugMode,
       useLogColors,
+      logConfigChanges,
       useLogTimestamp,
       formatLogTimestamp,
     });

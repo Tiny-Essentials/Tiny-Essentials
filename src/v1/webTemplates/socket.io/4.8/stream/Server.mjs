@@ -72,6 +72,7 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * @property {OI} [io] - Default target for `createStreamBroadcastAll`. When omitted, the target must be passed on every call.
  * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [logConfigChanges=false] - Log debugger initialization and setting changes in debug mode.
  * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
  * @property {import('../../../../libs/tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
  * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
@@ -303,6 +304,7 @@ class TinySocketStreamServer extends TinyDebugger {
       logger: options.logger ?? console,
       debugMode: options.debugMode ?? false,
       useLogColors: options.useLogColors ?? false,
+      logConfigChanges: options.logConfigChanges,
       useLogTimestamp: options.useLogTimestamp ?? false,
       formatLogTimestamp: options.formatLogTimestamp ?? null,
     });

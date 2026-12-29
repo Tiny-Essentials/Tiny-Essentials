@@ -125,6 +125,7 @@ import TinyDebugger from '../../../../libs/tools/TinyDebugger.mjs';
  * @typedef {Object} TinySocketStreamClientOptions
  * @property {boolean} [debugMode=false] - Whether to enable internal debug logging.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [logConfigChanges=false] - Log debugger initialization and setting changes in debug mode.
  * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp to every log entry.
  * @property {import('../../../../libs/tools/TinyDebugger.mjs').LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter.
  * @property {Partial<Console>} [logger=console] - A custom logger object (must implement console methods).
@@ -935,6 +936,7 @@ class TinySocketStreamClient extends TypedTinyDebugger {
       logger: options.logger ?? console,
       debugMode: options.debugMode ?? false,
       useLogColors: options.useLogColors ?? false,
+      logConfigChanges: options.logConfigChanges,
       useLogTimestamp: options.useLogTimestamp ?? false,
       formatLogTimestamp: options.formatLogTimestamp ?? null,
     });

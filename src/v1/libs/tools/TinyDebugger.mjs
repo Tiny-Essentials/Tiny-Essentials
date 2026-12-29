@@ -20,6 +20,7 @@ import { browserIs } from '../../basics/browserDetector.mjs';
  * @property {boolean} debugMode - Whether to enable internal debug logging.
  * @property {boolean} [canEmitLogs=false] - Whether to emit debug events to listeners.
  * @property {boolean} [useLogColors=false] - Whether to enable log color support.
+ * @property {boolean} [logConfigChanges=false] - Log debugger initialization and setting changes in debug mode.
  * @property {boolean} [useLogTimestamp=false] - Whether to prepend a timestamp (local timezone) to every log entry.
  * @property {LogTimestampFormatter|null} [formatLogTimestamp=null] - Custom timestamp formatter used when `useLogTimestamp` is enabled.
  */
@@ -105,6 +106,9 @@ class TinyDebugger extends TypedEventEmitter {
   #canEmitLogs;
 
   /** @type {boolean} */
+  #logConfigChanges;
+
+  /** @type {boolean} */
   #debugMode;
 
   /** @type {boolean} */
@@ -170,6 +174,7 @@ class TinyDebugger extends TypedEventEmitter {
     canEmitLogs = false,
     useLogColors = false,
     autoHideId = false,
+    logConfigChanges = false,
     useLogTimestamp = false,
     formatLogTimestamp = null,
   }) {
@@ -199,6 +204,11 @@ class TinyDebugger extends TypedEventEmitter {
       throw new TypeError('formatLogTimestamp must be a function or null.');
     }
 
+    if (logConfigChanges !== true && logConfigChanges !== false) {
+      throw new TypeError('logConfigChanges must be a boolean.');
+    }
+
+    this.#logConfigChanges = logConfigChanges;
     this.#logId = id;
     this.#logger = logger;
     this.#debugMode = debugMode;
@@ -208,8 +218,10 @@ class TinyDebugger extends TypedEventEmitter {
     this.#useLogTimestamp = useLogTimestamp;
     this.#formatLogTimestamp = formatLogTimestamp;
 
-    this.log('info', `Emit logs of debug mode set to: ${this.#debugMode ? 'ON' : 'OFF'}`);
-    this.log('info', 'Custom logger assigned.');
+    if (this.#logConfigChanges) {
+      this.log('info', `Emit logs of debug mode set to: ${this.#debugMode ? 'ON' : 'OFF'}`);
+      this.log('info', 'Custom logger assigned.');
+    }
   }
 
   /**
@@ -281,7 +293,8 @@ class TinyDebugger extends TypedEventEmitter {
       throw new TypeError('useLogColors must be a boolean.');
     }
     this.#useLogColors = value;
-    this.log('info', `Log Colors usage mode set to: ${this.#useLogColors ? 'ON' : 'OFF'}`);
+    if (this.#logConfigChanges)
+      this.log('info', `Log Colors usage mode set to: ${this.#useLogColors ? 'ON' : 'OFF'}`);
     this.emit('setUseLogColors', value);
   }
 
@@ -305,7 +318,8 @@ class TinyDebugger extends TypedEventEmitter {
       throw new TypeError('debugMode must be a boolean.');
     }
     this.#debugMode = value;
-    this.log('info', `Debug mode set to: ${this.#debugMode ? 'ON' : 'OFF'}`);
+    if (this.#logConfigChanges)
+      this.log('info', `Debug mode set to: ${this.#debugMode ? 'ON' : 'OFF'}`);
     this.emit('setDebugMode', value);
   }
 
@@ -329,7 +343,8 @@ class TinyDebugger extends TypedEventEmitter {
       throw new TypeError('useLogTimestamp must be a boolean.');
     }
     this.#useLogTimestamp = value;
-    this.log('info', `Log timestamp usage mode set to: ${this.#useLogTimestamp ? 'ON' : 'OFF'}`);
+    if (this.#logConfigChanges)
+      this.log('info', `Log timestamp usage mode set to: ${this.#useLogTimestamp ? 'ON' : 'OFF'}`);
   }
 
   /**
