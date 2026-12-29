@@ -13,6 +13,23 @@ repository is organized and what has to be touched when something changes.
 
 ---
 
+## Before editing sensitive code
+
+Before writing, check the [human review register](./test/reports/human/README.md)
+by path and symbol, follow nearby `Human review:` comments and inspect staged and
+unstaged changes. Either a register entry or a marker activates protection, even
+when the decision is **Pending**. If a reference is broken, keep protection in place.
+
+**Ask the maintainer and wait for explicit permission before changing protected work.**
+This includes the identified code, expert edits, review markers, recorded safeguards
+and human decisions. Follow the [permission procedure](./test/reports/human/README.md#before-writing)
+for indirect changes, formatting and recording decisions. Explain the specific risk,
+status, proposed diff and checks. Honor permission already given for that exact scope.
+A general cleanup request does not authorize changing protected work.
+
+Continue unrelated work and read-only analysis. After an authorized change, run the
+listed checks and record the new scope. Permission to edit does not approve the result.
+
 ## Changelog entry for every task
 
 **Every task ends with a changelog entry, and it comes before the Prettier step.**

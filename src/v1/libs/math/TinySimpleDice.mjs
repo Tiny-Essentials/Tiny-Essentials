@@ -207,7 +207,8 @@ class TinySimpleDice {
       const foundDice = [];
 
       // --- 🔸 Resolve random choice groups like (0 | 1 | d1)
-      const finalPart = part.replace(/\(([^()]+?\|[^()]+?)\)/g, (match, inner) => {
+      // Human review: read test/reports/1.30.17/TinySimpleDice.md before changing choice matching.
+      const finalPart = part.replace(/\(([^()][^()|]*\|[^()]+)\)/g, (match, inner) => {
         const options =
           typeof inner === 'string'
             ? inner
@@ -305,6 +306,7 @@ class TinySimpleDice {
       /** @type {number[]} */
       const rawDiceTokenSlots = [];
 
+      // Human review: read test/reports/1.30.17/TinySimpleDice.md before changing choice matching.
       /**
        * Tokenize expression for manipulation or display.
        * Supports dice, numbers, parentheses, math ops, and choice groups.
@@ -313,8 +315,7 @@ class TinySimpleDice {
        * @returns {string[]} - Tokens matching the input.
        */
       const matchTokens = (value) =>
-        value.match(/\(\s*[^()]+\|\s*[^()]+\s*\)|\b\d*d\d+\b|[-+]?\d+(?:\.\d+)?|[+\-*/%^()]/g) ||
-        [];
+        value.match(/\([^()][^()|]*\|[^()]+\)|\b\d*d\d+\b|[-+]?\d+(?:\.\d+)?|[+\-*/%^()]/g) || [];
 
       const rawTokens = matchTokens(expression);
       const rawTokensOriginal = matchTokens(originalExp);
