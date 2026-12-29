@@ -145,7 +145,31 @@ Validates every character before evaluating.
 
 ---
 
-#### 🔄 `static replaceValues(input, values)`
+#### Limiting the number of dice
+
+By default there is no dice count limit. Pass `{ maxDiceCount: 3 }` to cap the total
+across all groups in one call. For example, `2d6, d8` counts as three dice. The
+number of sides does not affect this count. In `parseString`, only the selected
+alternative of a random choice counts.
+
+```js
+const options = { maxDiceCount: 3 };
+const { modifiers } = TinySimpleDice.parseString('2d6 + d8', options);
+const result = TinySimpleDice.applyModifiers([1, 2, 3], modifiers, options);
+// result.final === 6
+```
+
+Pass the option to each method independently. Use it when parsing before allocating
+rolls, and when evaluating externally supplied modifiers. `replaceValues` and
+`tokenizeValues` also accept it as their third argument.
+
+The limit must be a non-negative safe integer. Zero allows no dice. An invalid
+limit or a group exceeding the remaining count throws a `RangeError` before that
+group is expanded. The option does not limit input length.
+
+---
+
+#### 🔄 `static replaceValues(input, values, options?)`
 
 Replaces occurrences of dice tokens (`d6`, `d20`, etc.) with corresponding numbers.
 
@@ -153,7 +177,7 @@ Useful internally when reconstructing expressions.
 
 ---
 
-#### 🔄 `static tokenizeValues(input, values)`
+#### 🔄 `static tokenizeValues(input, values, options?)`
 
 Tokenizes an expression while replacing dice tokens (`d6`, `3d6`, etc.) with numeric results.
 
@@ -161,7 +185,7 @@ Useful internally when rebuilding or evaluating expressions, since dice rolls ar
 
 ---
 
-#### 🔍 `static parseString(input)`
+#### 🔍 `static parseString(input, options?)`
 
 Parses comma-separated dice expressions such as:
 
@@ -189,7 +213,7 @@ Parses comma-separated dice expressions such as:
 
 ---
 
-#### 🎛️ `static applyModifiers(values, modifiers)`
+#### 🎛️ `static applyModifiers(values, modifiers, options?)`
 
 Applies modifier expressions to a sequence of dice results.
 

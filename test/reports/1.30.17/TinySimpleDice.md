@@ -78,3 +78,37 @@ regression threshold. Timings vary by host.
   `parseString` choice matcher change in source blob
   `a673cb29068ea9f09e48d04aa2dc50bf2f0e80d5` with regression suite blob
   `35fcf8f457a937593e335386d6be0c4a2af6e38b`. Reopen review if the protected code changes.
+
+## Optional dice count limit
+
+**Implementation approved by the maintainer on 2026-12-29.** On 2026-12-29 the maintainer accepted the
+optional suggestion from F1Security Team HLML (@HLMLSAMDO) to address unrestricted
+dice counts. The agent implemented `maxDiceCount` separately from the approved
+choice matchers. The earlier approval covers only those matchers.
+
+### Protected behavior
+
+Follow the [permission procedure](../human/README.md#before-writing) before changing
+`DiceCountOptions`, `createDiceCounter`, any enforcement site or its regression tests.
+A short expression can request enough dice to exhaust CPU or memory.
+
+- Keep the limit disabled by default. Accept non-negative safe integers, including zero.
+- Count implicit dice and share one counter across groups per call. In `parseString`,
+  count only the selected alternative. Keep `tokenizeValues` forwarding the option.
+- In `replaceValues`, `parseString` and `applyModifiers`, reject excess counts with
+  `RangeError` before expanding the offending group.
+
+### Verification and decision history
+
+Rebuild with `npm run build`, run `npm run test:mjs:math` and `npm test`.
+Check the [runtime regressions](../../libs/TinyMath.mjs) and
+[consumer types](../../types/TinySimpleDice.mts) for default behavior, exact limits,
+cumulative overflow and invalid options.
+
+- 2026-12-29 — **Pending** for source blob `8d861bb444fcc2f054097ff6dab02a88a9fd8c66` and test blob `64806ffad103d6e7334cc99ce034f93bb060ca8d`.
+- 2026-12-29 — **Approved** by Yasmin Seidel (JasminDreasond), repository maintainer,
+  after reviewing the implementation and explicitly confirming approval in this conversation.
+  The decision covers `createDiceCounter` and `maxDiceCount` enforcement in `parseString`,
+  `applyModifiers`, `replaceValues` and `tokenizeValues` for source blob
+  `8d861bb444fcc2f054097ff6dab02a88a9fd8c66` with test blob
+  `64806ffad103d6e7334cc99ce034f93bb060ca8d`.

@@ -3,9 +3,10 @@
 Check the source path and symbols before editing. Each linked report explains the risk,
 the checks to run and the scope of any human decision. A pending entry still warrants care.
 
-| Source                                                             | Sensitive code                                                     | Human review | Report                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------ | --------------------------------------- |
-| [TinySimpleDice.mjs](../../../src/v1/libs/math/TinySimpleDice.mjs) | `parseString` and `applyModifiers` (`matchTokens`) choice matching | Approved     | [1.30.17](../1.30.17/TinySimpleDice.md) |
+| Source                                                             | Sensitive code                                                     | Human review | Report                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------ | ----------------------------------------------------------------- |
+| [TinySimpleDice.mjs](../../../src/v1/libs/math/TinySimpleDice.mjs) | `parseString` and `applyModifiers` (`matchTokens`) choice matching | Approved     | [1.30.17](../1.30.17/TinySimpleDice.md)                           |
+| [TinySimpleDice.mjs](../../../src/v1/libs/math/TinySimpleDice.mjs) | `createDiceCounter` and `maxDiceCount` enforcement                 | Approved     | [1.30.17](../1.30.17/TinySimpleDice.md#optional-dice-count-limit) |
 
 ## Before writing
 

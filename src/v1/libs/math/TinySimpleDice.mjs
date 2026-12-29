@@ -1,6 +1,30 @@
 import { isJsonObject } from '../../basics/objChecker.mjs';
 
 /**
+ * @typedef {Object} DiceCountOptions
+ * @property {number} [maxDiceCount] - Maximum total dice per call. Omit for unlimited dice.
+ */
+
+// Human review: read test/reports/1.30.17/TinySimpleDice.md before changing maxDiceCount.
+/**
+ * Track dice across all groups in one call before expanding each group.
+ * @param {DiceCountOptions} [options] - Optional dice limit.
+ * @returns {(count: number) => void} Checks and consumes the requested count.
+ */
+function createDiceCounter({ maxDiceCount } = {}) {
+  if (maxDiceCount !== undefined && (!Number.isSafeInteger(maxDiceCount) || maxDiceCount < 0)) {
+    throw new RangeError('maxDiceCount must be a non-negative safe integer.');
+  }
+  let remaining = maxDiceCount;
+  return (count) => {
+    if (remaining === undefined) return;
+    if (count > remaining)
+      throw new RangeError(`Dice count exceeds maxDiceCount (${maxDiceCount}).`);
+    remaining -= count;
+  };
+}
+
+/**
  * Represents a list of values used in dice modifier operations.
  *
  * Each entry can be either:
@@ -85,6 +109,8 @@ class TinySimpleDice {
    *
    * @param {string} input - The input string containing dice patterns.
    * @param {number[]} values - Sequential numeric values used to replace each dice roll.
+   * @param {DiceCountOptions} [options] - Optional cumulative dice limit for this call.
+   * @throws {RangeError} If maxDiceCount is invalid or exceeded.
    * @returns {string} The resulting string where each dice expression is replaced by its computed value.
    *
    * @example
@@ -100,11 +126,14 @@ class TinySimpleDice {
    * // → "Attack: 4 + 7"
    * @since — v1.24.4
    */
-  static replaceValues(input, values) {
+  static replaceValues(input, values, options) {
+    const countDice = createDiceCounter(options);
     let index = 0;
 
     return input.replace(/(\d*)d(\d+)/g, (match, qty) => {
       const count = qty ? Number(qty) : 1; // default is 1dX
+      // Human review: read test/reports/1.30.17/TinySimpleDice.md before changing maxDiceCount.
+      countDice(count);
       let total = 0;
 
       for (let i = 0; i < count; i++) {
@@ -137,6 +166,8 @@ class TinySimpleDice {
    *
    * @param {string} input - The input string containing dice expressions.
    * @param {number[]} values - Sequential numbers used to replace each dice roll.
+   * @param {DiceCountOptions} [options] - Optional cumulative dice limit for this call.
+   * @throws {RangeError} If maxDiceCount is invalid or exceeded.
    * @returns {{ tokens: (string|number)[], text: string }} A tokenized list where dice expressions become numbers.
    *
    * @example
@@ -152,9 +183,10 @@ class TinySimpleDice {
    * // → [4, "-", 7, "+", 7]
    * @since — v1.24.4
    */
-  static tokenizeValues(input, values) {
+  static tokenizeValues(input, values, options) {
     // Tokenizer: numbers become numbers, operators become strings.
-    const replaced = TinySimpleDice.replaceValues(input, values);
+    // Human review: read test/reports/1.30.17/TinySimpleDice.md before changing maxDiceCount.
+    const replaced = TinySimpleDice.replaceValues(input, values, options);
     const tokens = [];
     const regex = /\d+|[()+\-*/]/g;
     let match;
@@ -175,13 +207,16 @@ class TinySimpleDice {
    * Extracts all valid dice expressions and keeps their full context as modifiers.
    *
    * @param {string} input - Comma-separated dice expressions.
+   * @param {DiceCountOptions} [options] - Optional cumulative dice limit for this call.
+   * @throws {RangeError} If maxDiceCount is invalid or exceeded.
    * @returns {{
    *   sides: { count: number, sides: number }[],
    *   modifiers: { index: number, original: string, expression: string }[]
    * }}
    * @since — v1.24.4
    */
-  static parseString(input) {
+  static parseString(input, options) {
+    const countDice = createDiceCounter(options);
     if (typeof input !== 'string') {
       throw new TypeError('Input must be a string.');
     }
@@ -225,6 +260,8 @@ class TinySimpleDice {
 
       while ((match = regex.exec(finalPart)) !== null) {
         const count = parseInt(match[1] || '1', 10); // Default to 1 if not specified (e.g. "d6" or "6d")
+        // Human review: read test/reports/1.30.17/TinySimpleDice.md before changing maxDiceCount.
+        countDice(count);
         const sidesCount = parseInt(match[2], 10);
 
         if (isNaN(sidesCount)) {
@@ -261,10 +298,13 @@ class TinySimpleDice {
    *
    * @param {DiceModifiersValues} values - Starting number (e.g., dice base value).
    * @param {{ expression: string, original: string }[]} modifiers - Parsed modifiers from TinySimpleDice.parseString.
+   * @param {DiceCountOptions} [options] - Optional cumulative dice limit for this call.
+   * @throws {RangeError} If maxDiceCount is invalid or exceeded.
    * @returns {ApplyDiceModifiersResult} - Roll results after applying the dice modifiers.
    * @since — v1.24.4
    */
-  static applyModifiers(values, modifiers) {
+  static applyModifiers(values, modifiers, options) {
+    const countDice = createDiceCounter(options);
     if (
       !Array.isArray(values) ||
       !values.every(
@@ -328,6 +368,9 @@ class TinySimpleDice {
       const replacedExpr = expression.replace(/\b\d*d\d+\b/g, (m0) => {
         // Parse dice numbers
         const diceParsed = m0.split('d');
+        const diceAmount = Number(diceParsed[0] || '1');
+        // Human review: read test/reports/1.30.17/TinySimpleDice.md before changing maxDiceCount.
+        countDice(diceAmount);
         const getRawTokenSlot = () => {
           for (const index in rawTokens) {
             if (rawTokens[index] === m0 && rawSlotsUsed.indexOf(index) < 0) {
@@ -373,7 +416,6 @@ class TinySimpleDice {
         // ndn
         /** @type {number[]} */
         const dices2 = [];
-        const diceAmount = Number(diceParsed[0]);
 
         const newTokensInsert = ['('];
         let total = '(';

@@ -106,6 +106,52 @@ const testMath = async () => {
     t.ok(delay < 500, kind + ' timer delay ' + delay.toFixed(2) + ' ms (limit 500 ms)');
   }
 
+  section('TinySimpleDice - optional dice count limit', '🎲');
+  const limit = { maxDiceCount: 3 };
+  const { modifiers } = TinySimpleDice.parseString('2d6, d8', limit);
+  t.equal(modifiers.length, 2, 'Accepts the exact cumulative limit');
+  t.equal(
+    TinySimpleDice.applyModifiers([1, 2, 3], modifiers, limit).steps.length,
+    2,
+    'Allows all three dice',
+  );
+  t.equal(TinySimpleDice.replaceValues('2d6+d8', [1, 2, 3], limit), '3+3', 'Counts implicit dice');
+  t.equal(TinySimpleDice.parseString('5000000d6').sides[0].count, 5000000, 'No default cap');
+  t.equal(
+    TinySimpleDice.parseString('0d6', { maxDiceCount: 0 }).sides[0].count,
+    0,
+    'Zero permits zero dice',
+  );
+  const over = { maxDiceCount: 2 };
+  for (const [label, run] of [
+    ['parser', () => TinySimpleDice.parseString('2d6, d8', over)],
+    ['modifiers', () => TinySimpleDice.applyModifiers([1, 2, 3], modifiers, over)],
+    [
+      'large group',
+      () =>
+        TinySimpleDice.applyModifiers([], TinySimpleDice.parseString('5000000d6').modifiers, limit),
+    ],
+    ['replacement', () => TinySimpleDice.replaceValues('2d6+d8', [], over)],
+    ['tokenizer', () => TinySimpleDice.tokenizeValues('d6', [], { maxDiceCount: 0 })],
+  ]) {
+    let error;
+    try {
+      run();
+    } catch (caught) {
+      error = caught;
+    }
+    t.ok(
+      error?.constructor === RangeError && error.message.includes('maxDiceCount'),
+      label + ' rejects excess dice',
+    );
+  }
+  for (const maxDiceCount of [-1, 1.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1, '2', null]) {
+    t.throws(
+      () => TinySimpleDice.parseString('d6', { maxDiceCount }),
+      'Rejects invalid limit ' + maxDiceCount,
+    );
+  }
+
   section('TinySimpleDice - rolling', '🎯');
   const dice = new TinySimpleDice({ maxValue: 6, allowZero: false });
   const rolls = new Set();
