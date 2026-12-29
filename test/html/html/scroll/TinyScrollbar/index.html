@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>TinyScrollbar playground</title>
+    <style>
+      body {
+        font: 18px system-ui;
+        margin: 3rem;
+        min-height: 150vh;
+      }
+      section {
+        width: min(32rem, 80vw);
+        height: 240px;
+        overflow: auto;
+        border: 1px solid #999;
+        padding: 1rem;
+      }
+      section p {
+        width: 68rem;
+        white-space: nowrap;
+      }
+      .violet {
+        --ts-track: #e9e6fa;
+        --ts-thumb: #6355ce;
+        --ts-hover: #4131b4;
+        --ts-drag: #24157c;
+        --ts-radius: 5px;
+        --ts-button-color: #342592;
+        --ts-corner: #b6aef1;
+      }
+      .violet [data-axis='horizontal'] {
+        --ts-thumb: #14736c;
+      }
+      .violet .tiny-scrollbar__button:hover {
+        background: #cec7fb;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>TinyScrollbar</h1>
+    <p>Drag either thumb, click a track to jump, or focus a thumb and use the arrow keys.</p>
+    <button id="toggle">Destroy</button>
+    <section tabindex="0" aria-label="Scrollable rows"></section>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

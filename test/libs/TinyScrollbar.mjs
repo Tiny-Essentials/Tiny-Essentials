@@ -1,0 +1,209 @@
+import TinyScrollbar from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
+import { TestRunner } from './_helpers.mjs';
+
+export default async function testScrollbar() {
+  const t = new TestRunner('TinyScrollbar');
+  for (const options of [{ width: 0 }, { minThumb: NaN }, { side: 'top' }, { zIndex: 1.2 }]) {
+    t.throws(() => new TinyScrollbar(options), 'Reject invalid geometry');
+  }
+  const parts = new Map();
+  const bar = new TinyScrollbar({
+    side: 'left',
+    horizontalSide: 'top',
+    step: 25,
+    customize(el, part, axis) {
+      parts.set(axis + '-' + part, el);
+    },
+  });
+  t.equal(bar.mount(null), bar, 'Mount without a DOM');
+  t.equal(bar.mounted, false, 'No listeners without a DOM');
+  let paint, notify;
+  const win = Object.assign(new EventTarget(), {
+    AbortController,
+    cancelAnimationFrame() {},
+    MutationObserver: class {
+      constructor(fn) {
+        notify = fn;
+      }
+      observe() {}
+      disconnect() {}
+    },
+    requestAnimationFrame(fn) {
+      paint = fn;
+      return 1;
+    },
+    innerWidth: 300,
+    innerHeight: 500,
+    getComputedStyle: (el) => ({ ...el.style, overflowY: 'auto', overflowX: 'auto' }),
+  });
+  const createElement = () =>
+    Object.assign(new EventTarget(), {
+      hidden: false,
+      cloneNode: () => createElement(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 300, bottom: 500 }),
+      hasAttribute() {
+        return false;
+      },
+      after(node) {
+        doc.body.append(node);
+        this.nextSibling = node;
+      },
+      namespaceURI: 'http://www.w3.org/1999/xhtml',
+      closest() {
+        return null;
+      },
+      style: { setProperty() {} },
+      dataset: {},
+      children: [],
+      attributes: new Map(),
+      clientWidth: 250,
+      clientHeight: 450,
+      append(node) {
+        this.children.push(node);
+        node.parentElement = this;
+      },
+      prepend(node) {
+        this.children.unshift(node);
+        node.parentElement = this;
+      },
+      remove() {
+        const list = this.parentElement.children;
+        list.splice(list.indexOf(this), 1);
+      },
+      setAttribute(k, v) {
+        this.attributes.set(k, v);
+      },
+      removeAttribute(k) {
+        this.attributes.delete(k);
+      },
+      querySelectorAll() {
+        return [];
+      },
+      contains() {
+        return false;
+      },
+    });
+  const doc = Object.assign(new EventTarget(), {
+    defaultView: win,
+    body: createElement(),
+    head: createElement(),
+    createElement,
+  });
+  const page = Object.assign(createElement(), {
+    ownerDocument: doc,
+    id: 'page',
+    clientHeight: 500,
+    clientWidth: 300,
+    scrollWidth: 900,
+    scrollLeft: 0,
+    scrollHeight: 2000,
+    scrollTop: 0,
+    isConnected: true,
+    getBoundingClientRect: () => ({}),
+  });
+  doc.documentElement = doc.scrollingElement = page;
+  bar.mount(doc).mount(doc);
+  t.equal(doc.body.children.length, 1, 'Remount replaces the overlay');
+  t.equal(doc.head.children.length, 1, 'Single scoped stylesheet');
+  t.equal(parts.size, 11, 'All parts exposed to theme');
+  t.equal(parts.get('null-corner').hidden, false, 'Both axes share a corner');
+  t.equal(parts.get('vertical-bar').style.left, '0px', 'Left edge');
+  t.equal(parts.get('horizontal-bar').style.top, '0px', 'Top edge');
+  t.equal(parts.get('horizontal-thumb').attributes.get('aria-valuemax'), '600', 'Horizontal range');
+  parts
+    .get('vertical-bar')
+    .dispatchEvent(Object.assign(new Event('wheel'), { deltaY: 2, deltaMode: 1 }));
+  t.equal(page.scrollTop, 32, 'Normalize wheel lines');
+  parts.get('horizontal-increment').dispatchEvent(new Event('click'));
+  t.equal(page.scrollLeft, 25, 'Horizontal step');
+  parts.get('horizontal-thumb').dispatchEvent(Object.assign(new Event('keydown'), { key: 'End' }));
+  t.equal(page.scrollLeft, 600, 'End key');
+  t.equal(bar.activeElement, page, 'Interaction selects panel');
+  bar.hide();
+  t.equal(doc.body.children[0].hidden, true, 'Hide controls');
+  bar.show();
+  t.equal(doc.body.children[0].hidden, false, 'Show controls');
+  bar.destroy();
+  bar.destroy();
+  parts.get('vertical-increment').dispatchEvent(new Event('click'));
+  t.equal(page.scrollTop, 32, 'Listeners removed');
+  t.equal(page.attributes.size, 0, 'Native bars restored');
+  t.equal(doc.head.children.length, 0, 'Styles removed');
+  t.equal(doc.body.children.length, 0, 'Overlay removed');
+  const child = Object.assign(createElement(), {
+    ownerDocument: doc,
+    id: 'child',
+    clientWidth: 100,
+    clientHeight: 100,
+    scrollWidth: 100,
+    scrollHeight: 100,
+    scrollTop: 0,
+    isConnected: true,
+    getBoundingClientRect: () => ({}),
+  });
+  page.querySelector = () => child;
+  page.querySelectorAll = (selector) => (selector === '*' || selector === '.list' ? [child] : []);
+  const change = () => {
+    notify([{ target: child }]);
+    paint();
+  };
+  const count = () => doc.body.children.reduce((n, node) => n + node.children.length, 0);
+  bar.mount(doc);
+  t.equal(count(), 1, 'No controls without overflow');
+  paint = null;
+  notify([{ target: { nodeType: 1, closest: () => doc.body.children[0] } }]);
+  t.equal(paint, null, 'Ignore updates from sibling overlays');
+  child.style.position = 'relative';
+  child.style.zIndex = '7';
+  child.scrollHeight = 200;
+  change();
+  t.equal(count(), 2, 'Discover new overflow automatically');
+  t.equal(
+    doc.body.children[1].children[0].children.length,
+    1,
+    'Only the overflowing axis is attached',
+  );
+  t.equal(doc.body.children[1].style.zIndex, '7', 'Positioned target level');
+  child.style.zIndex = '-2';
+  change();
+  t.equal(doc.body.children[1].style.zIndex, '-2', 'Update negative stacking level');
+  child.style.position = 'static';
+  change();
+  t.equal(doc.body.children[1].style.zIndex, 'auto', 'Ignore ineffective static z-index');
+  bar.hide();
+  t.equal(doc.body.children[1].hidden, true, 'Hide local layer');
+  bar.show();
+  t.equal(doc.body.children[1].hidden, false, 'Reveal local layer');
+  child.scrollWidth = 200;
+  change();
+  t.equal(doc.body.children[1].children[0].children.length, 3, 'Add second axis and corner');
+  child.scrollHeight = 100;
+  child.scrollWidth = 100;
+  change();
+  t.equal(count(), 1, 'Remove empty panel');
+  t.equal(child.attributes.size, 0, 'Remove native suppression');
+  child.scrollHeight = 200;
+  change();
+  t.equal(count(), 2, 'Recreate when content grows again');
+  bar.destroy();
+  const manual = new TinyScrollbar({ zIndex: 42 }).mount(doc);
+  t.equal(doc.body.children.length, 1, 'Fixed override shares one layer');
+  t.equal(doc.body.children[0].style.zIndex, '42', 'Explicit override');
+  manual.destroy();
+  const single = new TinyScrollbar({ nested: false }).mount(page);
+  t.equal(count(), 1, 'Root only');
+  single.destroy();
+  const filtered = new TinyScrollbar({
+    selector: '.list',
+    filter: (el) => el.dataset.enabled === 'yes',
+  }).mount(page);
+  t.equal(count(), 1, 'Root bypasses descendant filter');
+  child.dataset.enabled = 'yes';
+  change();
+  t.equal(count(), 2, 'Filter reacts to attribute change');
+  child.isConnected = false;
+  change();
+  t.equal(count(), 1, 'Detached descendants released');
+  filtered.destroy();
+  return t.summary();
+}

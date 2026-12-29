@@ -38,8 +38,8 @@
     "test:mjs:pwvalidator": "npm run test:resolver test/index.mjs pwValidator",
     "test:mjs:filemanager": "npm run test:resolver test/index.mjs fileManager",
     "test:mediavalidator": "npm run test:resolver -- test/libs/MediaValidator.mjs",
-    "test:mjs:viteplugins":"npm run test:resolver test/index.mjs vitePlugins",
-    "test:mjs:mediavalidator":"npm run test:resolver test/index.mjs mediaValidation",
+    "test:mjs:viteplugins": "npm run test:resolver test/index.mjs vitePlugins",
+    "test:mjs:mediavalidator": "npm run test:resolver test/index.mjs mediaValidation",
     "test:mjs:i18": "npm run test:resolver test/index.mjs i18",
     "test:mjs:array": "npm run test:resolver test/index.mjs array",
     "test:mjs:color": "npm run test:resolver test/index.mjs color",
@@ -78,6 +78,7 @@
     "test:mjs:notify": "npm run test:resolver test/index.mjs notify",
     "test:mjs:dragger": "npm run test:resolver test/index.mjs dragger",
     "test:mjs:smartscroller": "npm run test:resolver test/index.mjs smartScroller",
+    "test:mjs:scrollbar": "npm run test:resolver test/index.mjs scrollbar",
     "test:mjs:events": "npm run test:resolver test/index.mjs events",
     "test:mjs:html": "npm run test:resolver test/index.mjs html",
     "test:mjs:fs": "npm run test:resolver test/index.mjs fs",
@@ -1150,6 +1151,16 @@
       "types": "./dist/v1/libs/html/notification/TinyToastNotify.d.mts",
       "require": "./dist/v1/libs/html/notification/TinyToastNotify.cjs",
       "import": "./dist/v1/libs/html/notification/TinyToastNotify.mjs"
+    },
+    "./libs/html/scroll/TinyScrollbar.js": {
+      "types": "./dist/v1/libs/html/scroll/TinyScrollbar.d.mts",
+      "require": "./dist/v1/libs/html/scroll/TinyScrollbar.cjs",
+      "import": "./dist/v1/libs/html/scroll/TinyScrollbar.mjs"
+    },
+    "./libs/html/scroll/TinyScrollbar": {
+      "types": "./dist/v1/libs/html/scroll/TinyScrollbar.d.mts",
+      "require": "./dist/v1/libs/html/scroll/TinyScrollbar.cjs",
+      "import": "./dist/v1/libs/html/scroll/TinyScrollbar.mjs"
     },
     "./libs/html/scroll/TinySmartScroller.js": {
       "types": "./dist/v1/libs/html/scroll/TinySmartScroller.d.mts",

@@ -135,6 +135,7 @@ Here, you can navigate through different sections of the project. Below are the 
 
 #### 2.7.4. **`libs/html/scroll`**
 
+- **[TinyScrollbar](./libs/html/scroll/TinyScrollbar.md)** — Custom horizontal and vertical controls for the page and nested scroll panels.
 - 🌀 **[TinySmartScroller](./libs/html/scroll/TinySmartScroller.md)** — A smart scroll monitor that detects user scroll behavior, visibility changes, element sizes, and automatically handles scroll preservation, bottom detection, debounce, and more.
 - 📜 **[TinyAfterScrollWatcher](./libs/html/scroll/TinyAfterScrollWatcher.md)** — A minimalistic scroll watcher that queues and executes functions **after scrolling has stopped** on a given element or the window.
 

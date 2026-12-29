@@ -1,0 +1,40 @@
+import TinyScrollbar, {
+  type TinyScrollbarOptions,
+} from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
+const options: TinyScrollbarOptions = { side: 'left', width: 8, hideNative: false };
+const instance: TinyScrollbar = new TinyScrollbar(options).mount(document.body);
+const active: HTMLElement | null = instance.activeElement;
+const mounted: boolean = instance.mount(document).mounted;
+instance.hide();
+instance.destroy();
+// @ts-expect-error Only vertical edges are supported.
+new TinyScrollbar({ side: 'top' });
+// @ts-expect-error Pass a resolved element.
+instance.mount('#panel');
+instance.show();
+instance.refresh();
+new TinyScrollbar({
+  height: 16,
+  horizontalSide: 'top',
+  trackClick: 'jump',
+  customize(element, part, axis, target) {
+    if (part === 'thumb' && axis === 'horizontal') element.title = target.id;
+    // @ts-expect-error Only element properties are available.
+    element.unknownMethod();
+  },
+});
+// @ts-expect-error Unsupported track action
+new TinyScrollbar({ trackClick: 'drag' });
+new TinyScrollbar({ nested: false }).mount(document.body);
+new TinyScrollbar({
+  selector: '.pane',
+  filter: (element) => element.dataset.enabled === 'true',
+}).mount();
+// @ts-expect-error The predicate must return a boolean.
+new TinyScrollbar({ filter: () => 1 });
+// @ts-expect-error Selectors must be CSS strings.
+new TinyScrollbar({ selector: 42 });
+new TinyScrollbar({ zIndex: 'auto' });
+new TinyScrollbar({ zIndex: -2 });
+// @ts-expect-error CSS keywords other than auto are unsupported.
+new TinyScrollbar({ zIndex: 'inherit' });

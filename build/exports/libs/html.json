@@ -5,6 +5,7 @@
   "./libs/html/notification/TinyToastNotify": {
     "$module": "./dist/v1/libs/html/notification/TinyToastNotify"
   },
+  "./libs/html/scroll/TinyScrollbar": { "$module": "./dist/v1/libs/html/scroll/TinyScrollbar" },
   "./libs/html/scroll/TinySmartScroller": {
     "$module": "./dist/v1/libs/html/scroll/TinySmartScroller"
   },

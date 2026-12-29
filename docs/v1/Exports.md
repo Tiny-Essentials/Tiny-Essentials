@@ -201,6 +201,7 @@ Each library can be imported separately:
     - `libs/html/notification/TinyNotifications`
     - `libs/html/events/TinyNewWinEvents`
     - `libs/html/events/TinyIframeEvents`
+    - `libs/html/scroll/TinyScrollbar`
     - `libs/html/scroll/TinySmartScroller`
     - `libs/html/scroll/TinyAfterScrollWatcher`
     - `libs/html/templates/TinyLoadingScreen`

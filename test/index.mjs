@@ -46,6 +46,7 @@ import testAnalogClock from './libs/TinyAnalogClock.mjs';
 import testNotify from './libs/TinyNotify.mjs';
 import testDragger from './libs/TinyDragger.mjs';
 import testSmartScroller from './libs/TinySmartScroller.mjs';
+import testScrollbar from './libs/TinyScrollbar.mjs';
 import testEvents from './libs/TinyEvents.mjs';
 import testTinyHtml from './libs/TinyHtml.mjs';
 import testFs from './libs/fs.mjs';
@@ -121,6 +122,7 @@ const suites = {
   notify: testNotify,
   dragger: testDragger,
   smartScroller: testSmartScroller,
+  scrollbar: testScrollbar,
   events: testEvents,
   html: testTinyHtml,
   fs: testFs,
