@@ -112,22 +112,24 @@ The root is always eligible. Both filters apply only to descendants. A rejected 
 
 DOM changes, resizing, input and resource loads trigger checks on the next animation frame. Only overflowing axes get controls. When the last axis stops overflowing or a target leaves the scope, TinyScrollbar removes its panel and restores native styling. The same target can qualify again later.
 
-## Overlapping instances and rule groups
+## Strict installation and rule groups
 
-Each scrollable element has one owner for both axes. Among matching mounted instances, the most recently **constructed** instance wins. Mount order, refresh order and selector specificity do not change that priority. A shared WeakMap tracks matches by element within the loaded module. An override removes the former owner's controls and native scrollbar marker only on the affected target.
+Each scrollable element has one owner for both axes. An independent installation cannot replace that owner. Passing `root` to the constructor installs immediately. Without it the same check runs when you call `mount(root)`. An existing owner causes a synchronous error whose `cause` is the conflicting element. A rejected remount leaves the instance's previous scope intact.
 
 ```js
-const base = new TinyScrollbar('simple').mount();
 const panel = document.querySelector('#results');
 if (panel) {
-  const local = new TinyScrollbar({ preset: 'minimal', nested: false }).mount(panel);
-  // For a scrollable panel, this returns local.
-  console.log(TinyScrollbar.ownerOf(panel));
-  local.destroy(); // The previous matching instance takes over.
+  const local = new TinyScrollbar({ root: panel, preset: 'minimal', nested: false });
+  // A second new TinyScrollbar({ root: panel }) would throw.
+  const rest = TinyScrollbar.create([{ options: 'simple' }], document, { strict: false });
+  // The local instance keeps the panel. The group manages other free targets.
+  console.log(TinyScrollbar.ownerOf(panel) === local);
 }
 ```
 
-Use `TinyScrollbar.create(rules, root = document)` to create and mount an ordered group. Put broad rules first and exceptions last. Each rule creates a distinct instance. A winning rule supplies the entire configuration. To share settings, reuse an options object or theme.
+Use `TinyScrollbar.create(rules, root = document, { strict = true } = {})` to mount a group. Strict mode rolls back the new group if a matching target is already managed by another installation. With `strict: false`, the group skips occupied elements and continues scanning their descendants. Later automatic scans leave occupied elements alone in both modes. A released element can be discovered again on a subsequent scan.
+
+Rules in a single group form one installation. Within it, the most recently declared matching rule wins. Put broad rules first and exceptions last. Each rule creates a distinct instance. A winning rule supplies the entire configuration. To share settings, reuse an options object or theme.
 
 ```js
 const group = TinyScrollbar.create([
@@ -152,7 +154,7 @@ const group = TinyScrollbar.create([
 - Each rule can set its own `root`, `options` and `when`. Without `when`, all otherwise eligible targets match. Unlike the descendant-only `options.filter` and `options.selector`, `when` also tests the root itself.
 - Conditions combine their fields with AND. Nest `all`, `any` and `not` as needed. The CSS selector is matched on the element. Synchronous predicates receive the element and a context containing the effective root and horizontal and vertical scroll ranges in CSS pixels (`dx` and `dy`). Use pure predicates that do not depend on generated controls or IDs.
 - `group.instances` is a read-only array in declaration order. Call `group.refresh()` after changing external state used by a predicate. DOM and size changes are detected automatically. `group.destroy()` releases all rules. A failed initial installation rolls back the group.
-- `TinyScrollbar.ownerOf(element)` returns the exact owner or null. `hide()` keeps its priority. Destroying an instance or losing a match restores the next eligible owner. A rejected rule never vetoes a lower-priority match.
+- `TinyScrollbar.ownerOf(element)` returns the exact owner or null. `hide()` keeps its priority. Destroying an instance or losing a match restores the next eligible rule in that group. A rejected rule never vetoes a lower-priority match.
 - Each instance observes its own scope. Use narrower roots for large pages. Load one copy of the module so the instances share the same registry.
 
 ## Stacking order
@@ -256,6 +258,7 @@ Each .tiny-scrollbar__panel contains two .tiny-scrollbar bars and a .tiny-scroll
 | Option                         | Default                                         | Effect                                                                                                                                                                                                                     |
 | ------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | background                     | unset                                           | CSS background for both bars and their shared corner                                                                                                                                                                       |
+| root                           | unset                                           | Pass an element or document to install immediately. In groups use the rule’s root instead.                                                                                                                                 |
 | preset                         | classic                                         | Starting style, also accepted as a constructor string                                                                                                                                                                      |
 | theme                          | unset                                           | Shared appearance, overridable per axis                                                                                                                                                                                    |
 | width, height                  | 12, width                                       | Vertical and horizontal thickness in CSS pixels                                                                                                                                                                            |

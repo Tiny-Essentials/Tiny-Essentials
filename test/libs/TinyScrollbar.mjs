@@ -382,27 +382,50 @@ export default async function testScrollbar() {
   change();
   t.equal(thumb.style.height, '9px', 'Short auto rail retains drag travel');
   automatic.destroy();
-  // An older instance can mount or refresh later without stealing a target.
-  const first = new TinyScrollbar('minimal');
+  const first = new TinyScrollbar({ root: page, nested: false, preset: 'minimal' });
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Constructor mounts an explicit root');
   const second = new TinyScrollbar('simple');
-  second.mount(doc);
-  first.mount(doc);
-  t.equal(TinyScrollbar.ownerOf(page), second, 'Creation order wins over mounting order');
-  t.equal(count(), 1, 'Only one set of controls');
-  first.refresh();
-  paint();
-  t.equal(TinyScrollbar.ownerOf(page), second, 'Refreshing a losing rule keeps priority');
-  first.mount(doc);
-  t.equal(TinyScrollbar.ownerOf(page), second, 'Remounting preserves original priority');
-  const third = new TinyScrollbar().mount(page);
-  t.equal(TinyScrollbar.ownerOf(page), third, 'Newer element rule takes over');
+  t.throws(() => second.mount(doc), 'Reject duplicate deferred mount');
+  t.equal(second.mounted, false, 'Rejected mount remains unmounted');
+  t.throws(() => new TinyScrollbar({ root: page }), 'Reject duplicate at construction');
+  t.equal(count(), 1, 'Only the original panel exists');
+  first.hide();
+  t.throws(() => TinyScrollbar.create([{}], doc), 'Hidden instance still occupies the element');
+  first.show();
+  first.mount(page);
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Self remount allowed');
   t.equal(page.attributes.size, 1, 'Only one native suppression marker');
+  t.throws(
+    () => TinyScrollbar.create([], doc, { strict: 'false' }),
+    'Reject nonboolean strict flag',
+  );
+  child.isConnected = true;
+  child.scrollHeight = 200;
+  t.throws(
+    () => TinyScrollbar.create([{ root: page }, { root: child }], doc),
+    'Strict group rolls back on a later collision',
+  );
+  t.equal(TinyScrollbar.ownerOf(child), null, 'Group rollback releases free target');
+  t.equal(doc.head.children.length, 1, 'Failed mounts leave no styles');
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Strict mode preserves original instance');
+  const skipped = TinyScrollbar.create([{ options: 'simple' }], doc, { strict: false });
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Non-strict mode skips occupied target');
+  t.equal(
+    TinyScrollbar.ownerOf(child),
+    skipped.instances[0],
+    'Non-strict mode continues on free descendant',
+  );
+  t.equal(count(), 2, 'One panel per target');
+  skipped.refresh();
+  paint();
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Refresh cannot steal an occupied element');
+  skipped.destroy();
+  second.mount(child);
+  t.throws(() => second.mount(doc), 'Conflicting remount rejected');
+  t.equal(TinyScrollbar.ownerOf(child), second, 'Failed remount preserves previous target');
   second.destroy();
-  third.hide();
-  t.equal(TinyScrollbar.ownerOf(page), third, 'Hide retains ownership');
-  third.destroy();
-  t.equal(TinyScrollbar.ownerOf(page), first, 'Skip a destroyed intermediate rule');
-  t.equal(count(), 1, 'Previous controls restored immediately');
+  first.destroy();
+  child.isConnected = false;
   page.matches = (selector) => {
     if (selector === '[') throw new SyntaxError('Invalid selector');
     return selector === '#page';
@@ -433,7 +456,7 @@ export default async function testScrollbar() {
   );
   t.equal(group.instances.length, 3, 'One instance per rule');
   t.equal(TinyScrollbar.ownerOf(page), group.instances[2], 'Nested criteria match the root');
-  t.equal(count(), 1, 'Group and standalone instances share the registry');
+  t.equal(count(), 1, 'Overlapping rules in one installation share the registry');
   enabled = false;
   group.instances[2].refresh();
   paint();
@@ -444,9 +467,13 @@ export default async function testScrollbar() {
   t.equal(TinyScrollbar.ownerOf(page), group.instances[2], 'Reacquire on a later match');
   group.destroy();
   group.destroy();
-  t.equal(TinyScrollbar.ownerOf(page), first, 'Group teardown restores standalone owner');
+  t.equal(TinyScrollbar.ownerOf(page), null, 'Group teardown releases all rules');
+  first.mount(doc);
   t.throws(
-    () => TinyScrollbar.create([{ when: { selector: '[' } }, { options: 'simple' }], doc),
+    () =>
+      TinyScrollbar.create([{ when: { selector: '[' } }, { options: 'simple' }], doc, {
+        strict: false,
+      }),
     'Invalid selector aborts the group',
   );
   t.equal(TinyScrollbar.ownerOf(page), first, 'Failed installation releases earlier matches');

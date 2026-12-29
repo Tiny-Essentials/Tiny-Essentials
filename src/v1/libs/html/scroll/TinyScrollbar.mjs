@@ -39,7 +39,10 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @property {string} [nonce] Nonce for the component stylesheet.
  * @property {(element:HTMLElement,part:TinyScrollbarPart,axis:TinyScrollbarAxis|null,target:HTMLElement)=>void} [customize] Configure each new part. The corner has no axis.
  *
- * @typedef {TinyScrollbarSettings & TinyScrollbarSizing} TinyScrollbarOptions
+ * @typedef {TinyScrollbarSettings & TinyScrollbarSizing & {root?:Document|HTMLElement}} TinyScrollbarOptions
+ *
+ * @typedef {object} TinyScrollbarGroupOptions
+ * @property {boolean} [strict=true] Reject conflicts with other installations. False skips occupied targets.
  *
  * @typedef {object} TinyScrollbarContext
  * @property {HTMLElement} root Effective scope element.
@@ -56,7 +59,7 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @typedef {object} TinyScrollbarRule
  * @property {Document|HTMLElement} [root] Override the group's default root.
  * @property {TinyScrollbarCondition} [when] Match both the root and descendants.
- * @property {TinyScrollbarOptions|TinyScrollbarPreset} [options] Options for this instance.
+ * @property {TinyScrollbarSettings & TinyScrollbarSizing | TinyScrollbarPreset} [options] Options for this instance. Set the root on the rule itself.
  *
  * @typedef {object} TinyScrollbarGroup
  * @property {readonly TinyScrollbar[]} instances Instances in declaration order.
@@ -562,6 +565,8 @@ function createPanel(target, layer, options, activate) {
  */
 export default class TinyScrollbar {
   #order = ++sequence;
+  #installation = Symbol();
+  #strict = true;
   /** @type {TinyScrollbarCondition|undefined} */
   #condition;
 
@@ -569,13 +574,23 @@ export default class TinyScrollbar {
    * Create and mount one instance per rule. Later matches take precedence per element.
    * @param {readonly TinyScrollbarRule[]} rules Rules from lowest to highest priority.
    * @param {Document|HTMLElement} [root] Shared root, defaults to the current document.
+   * @param {TinyScrollbarGroupOptions} [settings] Conflict handling across installations.
    * @returns {TinyScrollbarGroup} Instances and group lifecycle controls.
+   * @throws {Error} A matching element already belongs to a different installation in strict mode.
    * @since — v1.31.0
    */
-  static create(rules, root = globalThis.document) {
+  static create(rules, root = globalThis.document, settings = {}) {
+    const { strict = true } = settings;
+    if (strict !== true && strict !== false) throw new TypeError('strict must be a boolean');
+    const installation = Symbol();
+
     const instances = Object.freeze(
       rules.map((rule) => {
+        if (Object.hasOwn(Object(rule.options), 'root'))
+          throw new TypeError('Set root on the rule, not its options');
         const instance = new TinyScrollbar(rule.options);
+        instance.#installation = installation;
+        instance.#strict = strict;
         instance.#condition = rule.when;
         return instance;
       }),
@@ -623,7 +638,8 @@ export default class TinyScrollbar {
   #refresh;
 
   /**
-   * Configure the overlay without accessing the DOM.
+   * Configure the overlay. Supplying a root installs it immediately.
+   * @throws {Error} The supplied scope contains an already managed scroll target.
    * @param {TinyScrollbarOptions|TinyScrollbarPreset} [input] Options or a preset name.
    */
   constructor(input = {}) {
@@ -631,11 +647,12 @@ export default class TinyScrollbar {
     const supplied =
       input === 'classic' || input === 'minimal' || input === 'simple' ? { preset: input } : input;
     if (!isValidObj(supplied)) throw new TypeError('Expected scrollbar options or a preset name');
+    const { root, ...configuration } = supplied;
     const preset = supplied.preset ?? 'classic';
     if (!['classic', 'simple', 'minimal'].includes(preset))
       throw new RangeError('Unknown scrollbar preset');
     const options = {
-      ...supplied,
+      ...configuration,
       preset,
       buttons: supplied.buttons ?? preset === 'classic',
       trackInset: supplied.trackInset ?? (preset === 'classic' ? 0 : 2),
@@ -666,6 +683,7 @@ export default class TinyScrollbar {
       vertical: { ...options.vertical, theme: { ...options.vertical?.theme } },
       horizontal: { ...options.horizontal, theme: { ...options.horizontal?.theme } },
     };
+    if (root !== undefined) this.mount(root);
   }
 
   /**
@@ -688,13 +706,13 @@ export default class TinyScrollbar {
    * Listen within a root, including its descendants. Safe to call during server rendering.
    * @param {Document|HTMLElement} [root] Defaults to the current document.
    * @returns {this} This instance.
+   * @throws {Error} A matching element already has a different installation in strict mode.
    * @since — v1.31.0
    */
   mount(root = globalThis.document) {
     const doc = root?.ownerDocument ?? /** @type {Document} */ (root);
     const win = doc?.defaultView;
     if (!win || !doc.body) return this;
-    this.destroy();
     const options = this.#options;
     const scope = /** @type {HTMLElement} */ (
       root === doc ? (doc.scrollingElement ?? doc.documentElement) : root
@@ -703,6 +721,19 @@ export default class TinyScrollbar {
       scope.querySelector(options.selector);
     const matches =
       this.#condition === undefined ? undefined : compileCondition(this.#condition, scope);
+    // Rules in one group compete by creation order. Independent installations
+    // never take over each other's targets, including during live DOM updates.
+    let installing = true;
+    /** @param {HTMLElement} el Eligible target. */
+    const available = (el) => {
+      const owner = TinyScrollbar.ownerOf(el);
+      if (!owner || owner.#installation === this.#installation) return true;
+      if (installing && this.#strict) {
+        const target = el.id ? '#' + el.id : el.localName;
+        throw new Error('TinyScrollbar is already installed on ' + target, { cause: el });
+      }
+      return false;
+    };
     const marker = 'data-tiny-scrollbar-' + ++sequence;
     const layer = doc.createElement('div');
     layer.className = 'tiny-scrollbar-layer ' + (options.className ?? '');
@@ -728,8 +759,7 @@ export default class TinyScrollbar {
           '{scrollbar-width:none!important}' +
           selector +
           '::-webkit-scrollbar{display:none!important}');
-    doc.head.append(stylesheet);
-    doc.body.append(layer);
+
     const controller = new win.AbortController();
     const { signal } = controller;
     /** @type {Map<HTMLElement,ReturnType<typeof createPanel>>} */
@@ -745,7 +775,7 @@ export default class TinyScrollbar {
       dirty = true;
       schedule();
     };
-    this.#refresh = refresh;
+
     const resize = win.ResizeObserver && new win.ResizeObserver(refresh);
     const mutations =
       win.MutationObserver &&
@@ -885,7 +915,7 @@ export default class TinyScrollbar {
       if (el !== scope && options.filter && !options.filter(el)) return false;
       return !matches || matches(el, { root: scope, dx, dy });
     };
-    const scan = () => {
+    const discover = () => {
       dirty = false;
       /** @type {Set<HTMLElement>} */
       const targets = new Set();
@@ -906,7 +936,7 @@ export default class TinyScrollbar {
           )
             watch.add(/** @type {HTMLElement} */ (child));
         }
-        if ((dx || dy) && accepts(el, dx, dy)) targets.add(el);
+        if ((dx || dy) && accepts(el, dx, dy) && available(el)) targets.add(el);
       };
       inspect(scope);
       if (options.nested !== false) {
@@ -919,6 +949,16 @@ export default class TinyScrollbar {
           inspect(/** @type {HTMLElement} */ (el));
         }
       }
+      return { targets, watch };
+    };
+    // Validate the whole scope before replacing an existing mount or writing to the DOM.
+    const initial = discover();
+    this.destroy();
+    doc.head.append(stylesheet);
+    doc.body.append(layer);
+    this.#refresh = refresh;
+    /** @param {ReturnType<typeof discover>} selection Eligible targets and resize dependencies. */
+    const scan = ({ targets, watch }) => {
       for (const el of observed) {
         if (watch.has(el)) continue;
         resize?.unobserve(el);
@@ -936,6 +976,7 @@ export default class TinyScrollbar {
       }
       for (const el of targets) {
         if (!matched.has(el)) {
+          if (!available(el)) continue;
           matched.add(el);
           register(el, claim);
         }
@@ -944,7 +985,7 @@ export default class TinyScrollbar {
     };
     function render() {
       frame = 0;
-      if (dirty) scan();
+      if (dirty) scan(discover());
       if (!layer.hidden) for (const panel of panels.values()) panel.render();
     }
     const release = () => {
@@ -1005,7 +1046,9 @@ export default class TinyScrollbar {
       this.#active = null;
     };
     try {
+      scan(initial);
       render();
+      installing = false;
     } catch (error) {
       this.destroy();
       throw error;

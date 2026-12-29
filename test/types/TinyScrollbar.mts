@@ -104,3 +104,12 @@ TinyScrollbar.create([{ when: { test: () => 42 } }]);
 TinyScrollbar.create([{ when: { any: ['invalid'] } }]);
 // @ts-expect-error Group membership is read-only.
 group.instances.push(instance);
+new TinyScrollbar({ root: document.body, nested: false });
+TinyScrollbar.create(rules, document, { strict: false });
+TinyScrollbar.create(rules, document.body, { strict: true });
+// @ts-expect-error Strict is a boolean.
+TinyScrollbar.create(rules, document, { strict: 'false' });
+// @ts-expect-error Constructor roots are DOM targets.
+new TinyScrollbar({ root: '#panel' });
+// @ts-expect-error Put the root on the group rule, not its options.
+TinyScrollbar.create([{ options: { root: document } }]);
