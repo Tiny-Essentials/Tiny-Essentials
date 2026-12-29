@@ -75,3 +75,32 @@ new TinyScrollbar({
 });
 // @ts-expect-error Backgrounds use CSS strings.
 new TinyScrollbar({ background: 42 });
+import type {
+  TinyScrollbarCondition,
+  TinyScrollbarGroup,
+  TinyScrollbarRule,
+} from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
+const condition: TinyScrollbarCondition = {
+  all: [
+    { selector: 'section' },
+    { any: [{ test: (el, { root, dx, dy }) => root.contains(el) && dx + dy > 100 }] },
+  ],
+  not: { selector: '[hidden]' },
+};
+const rules: readonly TinyScrollbarRule[] = [
+  { options: 'simple' },
+  { root: document.body, when: condition, options: { theme: { bar: 'navy' } } },
+];
+const group: TinyScrollbarGroup = TinyScrollbar.create(rules, document);
+const owner: TinyScrollbar | null = TinyScrollbar.ownerOf(document.body);
+group.instances[0].refresh();
+group.refresh();
+group.destroy();
+// @ts-expect-error Only HTML elements can own controls.
+TinyScrollbar.ownerOf(document);
+// @ts-expect-error Conditions must return booleans.
+TinyScrollbar.create([{ when: { test: () => 42 } }]);
+// @ts-expect-error Each child of any must be a condition.
+TinyScrollbar.create([{ when: { any: ['invalid'] } }]);
+// @ts-expect-error Group membership is read-only.
+group.instances.push(instance);

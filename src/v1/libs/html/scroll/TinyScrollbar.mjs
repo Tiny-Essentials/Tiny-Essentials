@@ -40,9 +40,92 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @property {(element:HTMLElement,part:TinyScrollbarPart,axis:TinyScrollbarAxis|null,target:HTMLElement)=>void} [customize] Configure each new part. The corner has no axis.
  *
  * @typedef {TinyScrollbarSettings & TinyScrollbarSizing} TinyScrollbarOptions
+ *
+ * @typedef {object} TinyScrollbarContext
+ * @property {HTMLElement} root Effective scope element.
+ * @property {number} dx Horizontal scroll range in pixels.
+ * @property {number} dy Vertical scroll range in pixels.
+ *
+ * @typedef {object} TinyScrollbarCondition
+ * @property {string} [selector] Match this CSS selector on the candidate itself.
+ * @property {(element:HTMLElement,context:TinyScrollbarContext)=>boolean} [test] Custom predicate.
+ * @property {readonly TinyScrollbarCondition[]} [all] Require every nested condition.
+ * @property {readonly TinyScrollbarCondition[]} [any] Require at least one nested condition.
+ * @property {TinyScrollbarCondition} [not] Exclude matches.
+ *
+ * @typedef {object} TinyScrollbarRule
+ * @property {Document|HTMLElement} [root] Override the group's default root.
+ * @property {TinyScrollbarCondition} [when] Match both the root and descendants.
+ * @property {TinyScrollbarOptions|TinyScrollbarPreset} [options] Options for this instance.
+ *
+ * @typedef {object} TinyScrollbarGroup
+ * @property {readonly TinyScrollbar[]} instances Instances in declaration order.
+ * @property {()=>void} refresh Recheck all mounted rules.
+ * @property {()=>void} destroy Unmount the entire group.
+
  */
 
 let sequence = 0;
+
+/**
+ * @typedef {object} ScrollbarClaim
+ * @property {TinyScrollbar} owner Instance that registered this match.
+ * @property {number} order Construction order, independent of mounting and refresh.
+ * @property {(element:HTMLElement)=>void} suspend Remove the current controls.
+ * @property {(element:HTMLElement)=>boolean} resume Restore controls, or reject a stale match.
+ */
+
+/** @type {WeakMap<HTMLElement, ScrollbarClaim[]>} */
+const claims = new WeakMap();
+
+/** @param {HTMLElement} element Matched target.
+ * @param {ScrollbarClaim} claim New candidate.
+ */
+function register(element, claim) {
+  const queue = claims.get(element) ?? [];
+  const previous = queue[0];
+  queue.push(claim);
+  queue.sort((a, b) => b.order - a.order);
+  claims.set(element, queue);
+  if (queue[0] === claim) previous?.suspend(element);
+}
+
+/** @param {HTMLElement} element Previously matched target.
+ * @param {ScrollbarClaim} claim Departing candidate.
+ */
+function unregister(element, claim) {
+  const queue = claims.get(element);
+  if (!queue) return;
+  const index = queue.indexOf(claim);
+  if (index < 0) return;
+  queue.splice(index, 1);
+  if (index === 0) {
+    claim.suspend(element);
+    // Multiple rules can stop matching in one mutation batch.
+    while (queue.length && !queue[0].resume(element)) queue.shift();
+  }
+  if (!queue.length) claims.delete(element);
+}
+
+/** Compile nested conditions once and validate even short-circuited selectors.
+ * @param {TinyScrollbarCondition} condition A conjunction of matching criteria.
+ * @param {HTMLElement} scope Selector validation context.
+ * @returns {(element:HTMLElement,context:TinyScrollbarContext)=>boolean} Matching predicate.
+ */
+function compileCondition(condition, scope) {
+  if (!isValidObj(condition)) throw new TypeError('Expected a scrollbar condition');
+  const { selector, test, all, any, not } = condition;
+  if (selector !== undefined) scope.matches(selector);
+  const every = all?.map((child) => compileCondition(child, scope));
+  const some = any?.map((child) => compileCondition(child, scope));
+  const excluded = not === undefined ? undefined : compileCondition(not, scope);
+  return (element, context) =>
+    (selector === undefined || element.matches(selector)) &&
+    (!every || every.every((match) => match(element, context))) &&
+    (!some || some.some((match) => match(element, context))) &&
+    (!excluded || !excluded(element, context)) &&
+    (!test || test(element, context));
+}
 
 const css = `
 :where(.tiny-scrollbar-layer){--ts-track:transparent;--ts-thumb:rgba(128,128,128,.8)}
@@ -478,6 +561,54 @@ function createPanel(target, layer, options, activate) {
  * @since — v1.31.0
  */
 export default class TinyScrollbar {
+  #order = ++sequence;
+  /** @type {TinyScrollbarCondition|undefined} */
+  #condition;
+
+  /**
+   * Create and mount one instance per rule. Later matches take precedence per element.
+   * @param {readonly TinyScrollbarRule[]} rules Rules from lowest to highest priority.
+   * @param {Document|HTMLElement} [root] Shared root, defaults to the current document.
+   * @returns {TinyScrollbarGroup} Instances and group lifecycle controls.
+   * @since — v1.31.0
+   */
+  static create(rules, root = globalThis.document) {
+    const instances = Object.freeze(
+      rules.map((rule) => {
+        const instance = new TinyScrollbar(rule.options);
+        instance.#condition = rule.when;
+        return instance;
+      }),
+    );
+    const destroy = () => {
+      for (const instance of instances) instance.destroy();
+    };
+    try {
+      // Mount winners first so lower priority matches do not build temporary panels.
+      for (let i = instances.length - 1; i >= 0; i--) instances[i].mount(rules[i].root ?? root);
+    } catch (error) {
+      destroy();
+      throw error;
+    }
+    return {
+      instances,
+      destroy,
+      refresh() {
+        for (const instance of instances) instance.refresh();
+      },
+    };
+  }
+
+  /**
+   * Return the current owner, including when its controls are temporarily hidden.
+   * @param {HTMLElement} element Exact scroll target.
+   * @returns {TinyScrollbar|null} Highest-priority matching mounted instance.
+   * @since — v1.31.0
+   */
+  static ownerOf(element) {
+    return claims.get(element)?.[0]?.owner ?? null;
+  }
+
   /** @type {TinyScrollbarOptions} */
   #options;
   /** @type {HTMLElement|null} */
@@ -570,6 +701,8 @@ export default class TinyScrollbar {
     );
     if (options.nested !== false && options.selector !== undefined)
       scope.querySelector(options.selector);
+    const matches =
+      this.#condition === undefined ? undefined : compileCondition(this.#condition, scope);
     const marker = 'data-tiny-scrollbar-' + ++sequence;
     const layer = doc.createElement('div');
     layer.className = 'tiny-scrollbar-layer ' + (options.className ?? '');
@@ -628,6 +761,130 @@ export default class TinyScrollbar {
         )
           refresh();
       });
+    /** @type {Set<HTMLElement>} */
+    const matched = new Set();
+    /** @param {HTMLElement} el Exclusive owner target. */
+    const attach = (el) => {
+      const host = doc.createElement('div');
+      host.className = 'tiny-scrollbar__panel';
+      host.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+      // A sibling shares the target's ancestors and paint order, even when
+      // an ancestor isolates its children from higher z-indices outside it.
+      const local = automatic && el !== doc.scrollingElement && el !== doc.body;
+      const wrapper = local ? /** @type {HTMLDivElement} */ (layer.cloneNode(false)) : layer;
+      wrapper.append(host);
+      const place = () => {
+        if (!local) return;
+        const style = win.getComputedStyle(el);
+        const parent = el.parentElement;
+        const item = parent && /flex|grid/.test(win.getComputedStyle(parent).display);
+        const topLayer = el.localName === 'dialog' || el.hasAttribute('popover');
+        if (topLayer) {
+          if (wrapper.parentElement !== el) el.append(wrapper);
+        } else if (el.nextSibling !== wrapper) el.after(wrapper);
+        const level = topLayer || (style.position === 'static' && !item) ? 'auto' : style.zIndex;
+        wrapper.style.zIndex = level;
+        wrapper.style.order = item ? style.order : '';
+      };
+      /** @type {ReturnType<typeof createPanel>} */
+      let panel;
+      try {
+        panel = createPanel(el, host, options, () => {
+          this.#active = el;
+        });
+      } catch (error) {
+        host.remove();
+        if (local) wrapper.remove();
+        throw error;
+      }
+      el.setAttribute(marker, '');
+      panels.set(el, {
+        ...panel,
+        setHidden(hidden) {
+          if (local) wrapper.hidden = hidden;
+          panel.setHidden(hidden);
+        },
+        destroy() {
+          panel.destroy();
+          el.removeAttribute(marker);
+          host.remove();
+          if (local) wrapper.remove();
+        },
+        render() {
+          place();
+          let l = 0,
+            t = 0,
+            r = win.innerWidth,
+            b = win.innerHeight;
+          if (el !== doc.scrollingElement) {
+            for (
+              let parent = el.parentElement;
+              parent && parent !== doc.documentElement;
+              parent = parent.parentElement
+            ) {
+              const computed = win.getComputedStyle(parent);
+              const rect = parent.getBoundingClientRect();
+              if (computed.overflowX !== 'visible') {
+                l = Math.max(l, rect.left + parent.clientLeft);
+                r = Math.min(r, rect.left + parent.clientLeft + parent.clientWidth);
+              }
+              if (computed.overflowY !== 'visible') {
+                t = Math.max(t, rect.top + parent.clientTop);
+                b = Math.min(b, rect.top + parent.clientTop + parent.clientHeight);
+              }
+            }
+          }
+          // Translated ancestors can establish the fixed containing block.
+          const bounds = host.getBoundingClientRect();
+          host.style.clipPath =
+            'inset(' +
+            (t - bounds.top) +
+            'px ' +
+            (bounds.right - r) +
+            'px ' +
+            (bounds.bottom - b) +
+            'px ' +
+            (l - bounds.left) +
+            'px)';
+          panel.render();
+        },
+      });
+    };
+    /** @type {ScrollbarClaim} */
+    const claim = {
+      owner: this,
+      order: this.#order,
+      suspend: (el) => {
+        panels.get(el)?.destroy();
+        panels.delete(el);
+        if (this.#active === el) this.#active = null;
+      },
+      resume(el) {
+        const inScope =
+          el === scope ||
+          (scope.contains(el) &&
+            (options.selector === undefined ||
+              Array.from(scope.querySelectorAll(options.selector)).includes(el)));
+        if (!signal.aborted && el.isConnected && inScope) {
+          const { dx, dy } = ranges(el, win.getComputedStyle(el));
+          if ((dx || dy) && accepts(el, dx, dy)) {
+            attach(el);
+            if (!layer.hidden) panels.get(el)?.render();
+            return true;
+          }
+        }
+        matched.delete(el);
+        return false;
+      },
+    };
+    /** @param {HTMLElement} el Candidate.
+     * @param {number} dx Horizontal range.
+     * @param {number} dy Vertical range.
+     */
+    const accepts = (el, dx, dy) => {
+      if (el !== scope && options.filter && !options.filter(el)) return false;
+      return !matches || matches(el, { root: scope, dx, dy });
+    };
     const scan = () => {
       dirty = false;
       /** @type {Set<HTMLElement>} */
@@ -639,7 +896,7 @@ export default class TinyScrollbar {
         if (!el.isConnected) return;
         const { eligible, dx, dy } = ranges(el, win.getComputedStyle(el));
         if (!eligible) return;
-        if (el !== scope && options.filter && !options.filter(el)) return;
+
         watch.add(el);
         // A fixed-size viewport can start overflowing when only its contents resize.
         for (const child of el.children) {
@@ -649,7 +906,7 @@ export default class TinyScrollbar {
           )
             watch.add(/** @type {HTMLElement} */ (child));
         }
-        if (dx || dy) targets.add(el);
+        if ((dx || dy) && accepts(el, dx, dy)) targets.add(el);
       };
       inspect(scope);
       if (options.nested !== false) {
@@ -672,100 +929,17 @@ export default class TinyScrollbar {
         resize?.observe(el);
         observed.add(el);
       }
-      for (const el of targets) {
-        if (!panels.has(el)) {
-          const host = doc.createElement('div');
-          host.className = 'tiny-scrollbar__panel';
-          host.style.cssText = 'position:absolute;inset:0;pointer-events:none';
-          // A sibling shares the target's ancestors and paint order, even when
-          // an ancestor isolates its children from higher z-indices outside it.
-          const local = automatic && el !== doc.scrollingElement && el !== doc.body;
-          const wrapper = local ? /** @type {HTMLDivElement} */ (layer.cloneNode(false)) : layer;
-          wrapper.append(host);
-          const place = () => {
-            if (!local) return;
-            const style = win.getComputedStyle(el);
-            const parent = el.parentElement;
-            const item = parent && /flex|grid/.test(win.getComputedStyle(parent).display);
-            const topLayer = el.localName === 'dialog' || el.hasAttribute('popover');
-            if (topLayer) {
-              if (wrapper.parentElement !== el) el.append(wrapper);
-            } else if (el.nextSibling !== wrapper) el.after(wrapper);
-            const level =
-              topLayer || (style.position === 'static' && !item) ? 'auto' : style.zIndex;
-            wrapper.style.zIndex = level;
-            wrapper.style.order = item ? style.order : '';
-          };
-          /** @type {ReturnType<typeof createPanel>} */
-          let panel;
-          try {
-            panel = createPanel(el, host, options, () => {
-              this.#active = el;
-            });
-          } catch (error) {
-            host.remove();
-            if (local) wrapper.remove();
-            throw error;
-          }
-          el.setAttribute(marker, '');
-          panels.set(el, {
-            ...panel,
-            setHidden(hidden) {
-              if (local) wrapper.hidden = hidden;
-              panel.setHidden(hidden);
-            },
-            destroy() {
-              panel.destroy();
-              el.removeAttribute(marker);
-              host.remove();
-              if (local) wrapper.remove();
-            },
-            render() {
-              place();
-              let l = 0,
-                t = 0,
-                r = win.innerWidth,
-                b = win.innerHeight;
-              if (el !== doc.scrollingElement) {
-                for (
-                  let parent = el.parentElement;
-                  parent && parent !== doc.documentElement;
-                  parent = parent.parentElement
-                ) {
-                  const computed = win.getComputedStyle(parent);
-                  const rect = parent.getBoundingClientRect();
-                  if (computed.overflowX !== 'visible') {
-                    l = Math.max(l, rect.left + parent.clientLeft);
-                    r = Math.min(r, rect.left + parent.clientLeft + parent.clientWidth);
-                  }
-                  if (computed.overflowY !== 'visible') {
-                    t = Math.max(t, rect.top + parent.clientTop);
-                    b = Math.min(b, rect.top + parent.clientTop + parent.clientHeight);
-                  }
-                }
-              }
-              // Translated ancestors can establish the fixed containing block.
-              const bounds = host.getBoundingClientRect();
-              host.style.clipPath =
-                'inset(' +
-                (t - bounds.top) +
-                'px ' +
-                (bounds.right - r) +
-                'px ' +
-                (bounds.bottom - b) +
-                'px ' +
-                (l - bounds.left) +
-                'px)';
-              panel.render();
-            },
-          });
-        }
-      }
-      for (const [el, panel] of panels) {
+      for (const el of matched) {
         if (targets.has(el)) continue;
-        panel.destroy();
-        panels.delete(el);
-        if (this.#active === el) this.#active = null;
+        matched.delete(el);
+        unregister(el, claim);
+      }
+      for (const el of targets) {
+        if (!matched.has(el)) {
+          matched.add(el);
+          register(el, claim);
+        }
+        if (claims.get(el)?.[0] === claim && !panels.has(el)) attach(el);
       }
     };
     function render() {
@@ -823,7 +997,8 @@ export default class TinyScrollbar {
       win.cancelAnimationFrame(frame);
       mutations?.disconnect();
       resize?.disconnect();
-      for (const panel of panels.values()) panel.destroy();
+      for (const el of matched) unregister(el, claim);
+      matched.clear();
 
       stylesheet.remove();
       layer.remove();

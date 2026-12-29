@@ -18,7 +18,7 @@ const bars = new TinyScrollbar('minimal').mount();
 | `simple`  | Rounded 8 px thumb and subtle rail, no arrows.                                                  |
 | `minimal` | Transparent rail and 4 px thumb that grows to 7 px on hover or keyboard focus. No arrows.       |
 
-Simple and minimal keep the 12 px interaction area and add 2 px of space at each end. An explicit thumbThickness keeps the chosen thickness on hover. Use one installation per region.
+Simple and minimal keep the 12 px interaction area and add 2 px of space at each end. An explicit thumbThickness keeps the chosen thickness on hover.
 
 For a single accent color, pass a preset with a color override.
 
@@ -83,7 +83,7 @@ const bars = new TinyScrollbar({
 
 ## Automatic discovery and scope
 
-Choose one installation per region. The default watches the page and all scrollable descendants, including panels inserted later.
+The default watches the page and all scrollable descendants, including panels inserted later.
 
 ```js
 const bars = new TinyScrollbar().mount();
@@ -111,6 +111,49 @@ if (parent) {
 The root is always eligible. Both filters apply only to descendants. A rejected element does not exclude its children. Use `closest()` as above to exclude a branch. Keep predicates free of side effects. Call `refresh()` when a predicate depends on external state.
 
 DOM changes, resizing, input and resource loads trigger checks on the next animation frame. Only overflowing axes get controls. When the last axis stops overflowing or a target leaves the scope, TinyScrollbar removes its panel and restores native styling. The same target can qualify again later.
+
+## Overlapping instances and rule groups
+
+Each scrollable element has one owner for both axes. Among matching mounted instances, the most recently **constructed** instance wins. Mount order, refresh order and selector specificity do not change that priority. A shared WeakMap tracks matches by element within the loaded module. An override removes the former owner's controls and native scrollbar marker only on the affected target.
+
+```js
+const base = new TinyScrollbar('simple').mount();
+const panel = document.querySelector('#results');
+if (panel) {
+  const local = new TinyScrollbar({ preset: 'minimal', nested: false }).mount(panel);
+  // For a scrollable panel, this returns local.
+  console.log(TinyScrollbar.ownerOf(panel));
+  local.destroy(); // The previous matching instance takes over.
+}
+```
+
+Use `TinyScrollbar.create(rules, root = document)` to create and mount an ordered group. Put broad rules first and exceptions last. Each rule creates a distinct instance. A winning rule supplies the entire configuration. To share settings, reuse an options object or theme.
+
+```js
+const group = TinyScrollbar.create([
+  { options: 'simple' },
+  {
+    when: {
+      all: [
+        { selector: '.workspace .pane' },
+        { any: [{ selector: '[data-compact]' }, { test: (el, { dy }) => dy > 600 }] },
+      ],
+      not: { test: (el) => Boolean(el.closest('[data-skip-compact]')) },
+    },
+    options: { preset: 'minimal', thumbColor: '#7155df' },
+  },
+  {
+    when: { selector: '.timeline', test: (el, { dx }) => dx > 0 },
+    options: { horizontal: { thumbThickness: 10 }, buttons: false },
+  },
+]);
+```
+
+- Each rule can set its own `root`, `options` and `when`. Without `when`, all otherwise eligible targets match. Unlike the descendant-only `options.filter` and `options.selector`, `when` also tests the root itself.
+- Conditions combine their fields with AND. Nest `all`, `any` and `not` as needed. The CSS selector is matched on the element. Synchronous predicates receive the element and a context containing the effective root and horizontal and vertical scroll ranges in CSS pixels (`dx` and `dy`). Use pure predicates that do not depend on generated controls or IDs.
+- `group.instances` is a read-only array in declaration order. Call `group.refresh()` after changing external state used by a predicate. DOM and size changes are detected automatically. `group.destroy()` releases all rules. A failed initial installation rolls back the group.
+- `TinyScrollbar.ownerOf(element)` returns the exact owner or null. `hide()` keeps its priority. Destroying an instance or losing a match restores the next eligible owner. A rejected rule never vetoes a lower-priority match.
+- Each instance observes its own scope. Use narrower roots for large pages. Load one copy of the module so the instances share the same registry.
 
 ## Stacking order
 
@@ -242,4 +285,4 @@ Each .tiny-scrollbar__panel contains two .tiny-scrollbar bars and a .tiny-scroll
 - hide() temporarily hides the custom controls until show() or pointer movement. Native bars stay suppressed. destroy() restores them and removes the overlay, generated IDs, stylesheet, observers and listeners.
 - Focus a thumb and use the matching arrows, Home, End, Page Up or Page Down. Drag with a pointer or use the wheel over a bar. Horizontal bars accept vertical wheel input too.
 
-Use overflow: auto or scroll and constrain the panel dimensions. Use disjoint roots for separate instances. The fixed overlay occupies no layout space. Allow space for it if it could cover content. Use an untransformed body and light DOM. Shadow roots and scaled or rotated containers require separate integration.
+Use overflow: auto or scroll and constrain the panel dimensions. The fixed overlay occupies no layout space. Allow space for it if it could cover content. Use an untransformed body and light DOM. Shadow roots and scaled or rotated containers require separate integration.

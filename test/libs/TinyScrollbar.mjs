@@ -382,5 +382,78 @@ export default async function testScrollbar() {
   change();
   t.equal(thumb.style.height, '9px', 'Short auto rail retains drag travel');
   automatic.destroy();
+  // An older instance can mount or refresh later without stealing a target.
+  const first = new TinyScrollbar('minimal');
+  const second = new TinyScrollbar('simple');
+  second.mount(doc);
+  first.mount(doc);
+  t.equal(TinyScrollbar.ownerOf(page), second, 'Creation order wins over mounting order');
+  t.equal(count(), 1, 'Only one set of controls');
+  first.refresh();
+  paint();
+  t.equal(TinyScrollbar.ownerOf(page), second, 'Refreshing a losing rule keeps priority');
+  first.mount(doc);
+  t.equal(TinyScrollbar.ownerOf(page), second, 'Remounting preserves original priority');
+  const third = new TinyScrollbar().mount(page);
+  t.equal(TinyScrollbar.ownerOf(page), third, 'Newer element rule takes over');
+  t.equal(page.attributes.size, 1, 'Only one native suppression marker');
+  second.destroy();
+  third.hide();
+  t.equal(TinyScrollbar.ownerOf(page), third, 'Hide retains ownership');
+  third.destroy();
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Skip a destroyed intermediate rule');
+  t.equal(count(), 1, 'Previous controls restored immediately');
+  page.matches = (selector) => {
+    if (selector === '[') throw new SyntaxError('Invalid selector');
+    return selector === '#page';
+  };
+  let enabled = true;
+  const group = TinyScrollbar.create(
+    [
+      { options: 'simple' },
+      { when: { test: () => enabled }, options: 'minimal' },
+      {
+        root: page,
+        when: {
+          all: [
+            { selector: '#page' },
+            {
+              any: [
+                { selector: '.never' },
+                { test: (el, { root, dx, dy }) => enabled && el === root && dx > 0 && dy === 100 },
+              ],
+            },
+          ],
+          not: { selector: '.disabled' },
+        },
+        options: { thumbColor: 'gold' },
+      },
+    ],
+    doc,
+  );
+  t.equal(group.instances.length, 3, 'One instance per rule');
+  t.equal(TinyScrollbar.ownerOf(page), group.instances[2], 'Nested criteria match the root');
+  t.equal(count(), 1, 'Group and standalone instances share the registry');
+  enabled = false;
+  group.instances[2].refresh();
+  paint();
+  t.equal(TinyScrollbar.ownerOf(page), group.instances[0], 'Skip stale matches in one handoff');
+  enabled = true;
+  group.instances[2].refresh();
+  paint();
+  t.equal(TinyScrollbar.ownerOf(page), group.instances[2], 'Reacquire on a later match');
+  group.destroy();
+  group.destroy();
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Group teardown restores standalone owner');
+  t.throws(
+    () => TinyScrollbar.create([{ when: { selector: '[' } }, { options: 'simple' }], doc),
+    'Invalid selector aborts the group',
+  );
+  t.equal(TinyScrollbar.ownerOf(page), first, 'Failed installation releases earlier matches');
+  t.equal(doc.head.children.length, 1, 'No stylesheet leaked after failed installation');
+  first.destroy();
+  t.equal(TinyScrollbar.ownerOf(page), null, 'Last owner releases the element');
+  t.equal(page.attributes.size, 0, 'No markers remain after handoff');
+  t.equal(doc.body.children.length, 0, 'All layers removed');
   return t.summary();
 }
