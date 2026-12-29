@@ -33,6 +33,79 @@ const testMath = async () => {
   t.ok(Number.isInteger(idx) && idx >= 0 && idx < 5, 'rollArrayIndex stays in range');
   t.throws(() => TinySimpleDice.rollArrayIndex('nope'), 'rollArrayIndex rejects non arrays');
 
+  section('TinySimpleDice - choice groups', '🎲');
+  const group = '(|| 2 | 2 )';
+  const parsed = TinySimpleDice.parseString('1d6+' + group);
+  const applied = TinySimpleDice.applyModifiers([3], parsed.modifiers);
+  t.equal(applied.final, 5, 'Resolves choices with empty options');
+  t.equal(applied.steps[0].rawTokens[2], group, 'Keeps the complete original choice token');
+  t.throws(() => TinySimpleDice.parseString('1d6+(|||)'), 'Rejects all-empty options');
+
+  // Human review: test/reports/1.30.17/TinySimpleDice.md
+  section('TinySimpleDice - malformed choice regression', '🎲');
+  const { TinySimpleDice: CommonJSDice } = await import('../../dist/v1/index.cjs');
+  const cases = [
+    ['tabs', '\t'],
+    ['control', '1'],
+  ];
+
+  for (const [format, Dice] of [
+    ['CommonJS', CommonJSDice],
+    ['ESM', TinySimpleDice],
+  ]) {
+    const measure = (input) => {
+      const start = performance.now();
+      const { modifiers } = Dice.parseString(input);
+      let message = '';
+      try {
+        Dice.applyModifiers([3], modifiers);
+      } catch (error) {
+        message = error.message;
+      }
+      return { elapsed: performance.now() - start, modifiers, message };
+    };
+
+    // Warm both paths before timing, as in the private report.
+    for (let i = 0; i < 100; i++) {
+      for (const [, char] of cases) measure('1d6+(&|' + char.repeat(6) + 'x');
+    }
+
+    for (const n of [1000, 2000, 3000, 12000]) {
+      // The final case separately covers the parser's separator scan.
+      for (const [kind, char] of n === 12000 ? [['pipes', '|']] : cases) {
+        const input = '1d6+(&|' + char.repeat(n) + 'x';
+        for (const run of [1, 2]) {
+          const label = format + ' ' + kind + ' n=' + n + ' run=' + run;
+          const { elapsed, modifiers, message } = measure(input);
+          t.ok(
+            modifiers[0].original === input && modifiers[0].expression === input,
+            label + ' reaches the tokenizer intact',
+          );
+          t.ok(
+            message.includes('Invalid characters in expression'),
+            label + ' fails during evaluation',
+          );
+          t.ok(elapsed < 500, label + ' took ' + elapsed.toFixed(2) + ' ms (limit 500 ms)');
+        }
+      }
+    }
+  }
+
+  // Offline proxy for the delayed ping. No sockets or server startup in the suite.
+  for (const [kind, char] of cases) {
+    const input = '1d6+(&|' + char.repeat(3000) + 'x';
+    const start = performance.now();
+    const ping = sleep(300);
+    const { modifiers } = CommonJSDice.parseString(input);
+    t.throws(
+      () => CommonJSDice.applyModifiers([3], modifiers),
+      kind + ' rejects during the timer check',
+    );
+    await ping;
+    const delay = performance.now() - start - 300;
+    t.ok(delay < 500, kind + ' timer delay ' + delay.toFixed(2) + ' ms (limit 500 ms)');
+  }
+
   section('TinySimpleDice - rolling', '🎯');
   const dice = new TinySimpleDice({ maxValue: 6, allowZero: false });
   const rolls = new Set();
