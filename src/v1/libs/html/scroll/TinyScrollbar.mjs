@@ -1,6 +1,10 @@
+import { isValidObj } from '../../../basics/objChecker.mjs';
+
 /**
  * @typedef {'horizontal'|'vertical'} TinyScrollbarAxis
  * @typedef {'bar'|'track'|'thumb'|'decrement'|'increment'|'corner'} TinyScrollbarPart
+ * @typedef {'classic'|'simple'|'minimal'} TinyScrollbarPreset
+ * @typedef {Partial<Record<'thumb'|'track'|'hover'|'drag'|'radius'|'trackRadius'|'bar'|'barRadius'|'buttonBg'|'buttonColor'|'buttonRadius'|'corner'|'thumbShadow'|'trackShadow'|'transition',string>>} TinyScrollbarTheme
  * @typedef {object} TinyScrollbarSizing
  * @property {number|'auto'|`${number}%`} [thumbSize='auto'] Proportional length, CSS pixels or a percentage of the usable rail.
  * @property {number} [minThumb] Minimum length in pixels. Defaults to 32 for auto and 1 otherwise.
@@ -12,8 +16,10 @@
  * @property {number} [buttonSize] Button length, defaults to bar thickness.
  *
  * @typedef {object} TinyScrollbarSettings
- * @property {TinyScrollbarSizing} [vertical] Override shared sizes for the vertical bar.
- * @property {TinyScrollbarSizing} [horizontal] Override shared sizes for the horizontal bar.
+ * @property {TinyScrollbarPreset} [preset='classic'] Visual defaults, overridable per option.
+ * @property {TinyScrollbarTheme} [theme] Shared CSS values for the controls.
+ * @property {TinyScrollbarSizing & {theme?:TinyScrollbarTheme}} [vertical] Override shared sizes and theme for the vertical bar.
+ * @property {TinyScrollbarSizing & {theme?:TinyScrollbarTheme}} [horizontal] Override shared sizes and theme for the horizontal bar.
  * @property {number} [width=12] Vertical bar width in CSS pixels.
  * @property {number} [height] Horizontal thickness, defaults to width.
  * @property {'left'|'right'} [side='right'] Vertical edge.
@@ -25,6 +31,7 @@
  * @property {number} [step=40] Button and arrow key increment in pixels.
  * @property {number} [wheelSpeed=1] Wheel multiplier over the controls.
  * @property {'page'|'jump'|'none'} [trackClick='page'] Track click behavior.
+ * @property {string} [background] CSS background shared by the bars and corner unless overridden by the theme.
  * @property {string} [thumbColor] CSS thumb background.
  * @property {string} [trackColor] CSS rail background.
  * @property {number|'auto'} [zIndex='auto'] Follow each target's stacking context or force one body layer.
@@ -39,7 +46,10 @@ let sequence = 0;
 
 const css = `
 :where(.tiny-scrollbar-layer){--ts-track:transparent;--ts-thumb:rgba(128,128,128,.8)}
-:where(.tiny-scrollbar-layer){--ts-radius:999px;--ts-button-bg:transparent;--ts-button-color:currentColor;--ts-hover:var(--ts-thumb);--ts-drag:var(--ts-hover);--ts-corner:var(--ts-track)}
+:where(.tiny-scrollbar-layer){--ts-radius:999px;--ts-button-bg:transparent;--ts-button-color:currentColor;--ts-corner:var(--ts-track)}
+:where(.tiny-scrollbar-layer[data-preset=simple]){--ts-track:rgba(128,128,128,.18);--ts-track-radius:999px;--ts-thumb-thickness:8px;--ts-track-thickness:8px;--ts-corner:transparent}
+:where(.tiny-scrollbar-layer[data-preset=minimal]){--ts-thumb-thickness:4px;--ts-track-thickness:4px}
+:where(.tiny-scrollbar-layer[data-preset=minimal] .tiny-scrollbar:is(:hover,:focus-within)){--ts-thumb-thickness:7px}
 :where(.tiny-scrollbar,.tiny-scrollbar__corner){position:absolute;pointer-events:auto;box-sizing:border-box;touch-action:none;user-select:none}
 :where(.tiny-scrollbar){display:flex;background:var(--ts-bar,transparent);border-radius:var(--ts-bar-radius,0)}
 :where(.tiny-scrollbar[data-axis=vertical]){flex-direction:column}
@@ -53,12 +63,25 @@ const css = `
 :where(.tiny-scrollbar__thumb)::after{content:"";position:absolute;inset:0}
 :where(.tiny-scrollbar[data-axis=vertical] .tiny-scrollbar__thumb)::after{inset-inline:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
 :where(.tiny-scrollbar[data-axis=horizontal] .tiny-scrollbar__thumb)::after{inset-block:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
-:where(.tiny-scrollbar__thumb:hover){background:var(--ts-hover)}
-:where(.tiny-scrollbar__thumb[data-dragging]){background:var(--ts-drag)}
+:where(.tiny-scrollbar__thumb:hover){background:var(--ts-hover,var(--ts-thumb))}
+:where(.tiny-scrollbar__thumb[data-dragging]){background:var(--ts-drag,var(--ts-hover,var(--ts-thumb)))}
 :where(.tiny-scrollbar__button){display:grid;place-items:center;box-sizing:border-box;min-height:0;min-width:0;padding:0;border:0;overflow:hidden;border-radius:var(--ts-button-radius,0);background:var(--ts-button-bg);color:var(--ts-button-color);font:10px/1 sans-serif;cursor:inherit}
 :where(.tiny-scrollbar__corner){background:var(--ts-corner)}
 .tiny-scrollbar-layer [hidden]{display:none!important}
 `;
+
+// Use CSS properties so that descendants can inherit and selectively override a theme.
+/** @param {HTMLElement} element Layer or axis container.
+ * @param {TinyScrollbarTheme} [theme] CSS values keyed by appearance option.
+ */
+function applyTheme(element, theme) {
+  if (!theme) return;
+  for (const [name, value] of Object.entries(theme)) {
+    if (value === undefined) continue;
+    const property = name.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+    element.style.setProperty('--ts-' + property, value);
+  }
+}
 
 /** Resolve per-axis sizing once, before any DOM changes.
  * @param {TinyScrollbarSizing} sizing Shared or merged sizing.
@@ -165,6 +188,7 @@ function createPanel(target, layer, options, activate) {
     const bar = doc.createElement('div');
     bar.className = 'tiny-scrollbar';
     bar.dataset.axis = axis;
+    applyTheme(bar, options[axis]?.theme);
     bar.style.direction = 'ltr';
     if (sizing.thumbThickness !== undefined)
       bar.style.setProperty('--ts-thumb-thickness', sizing.thumbThickness + 'px');
@@ -462,9 +486,22 @@ export default class TinyScrollbar {
 
   /**
    * Configure the overlay without accessing the DOM.
-   * @param {TinyScrollbarOptions} [options] Appearance and sizing.
+   * @param {TinyScrollbarOptions|TinyScrollbarPreset} [input] Options or a preset name.
    */
-  constructor(options = {}) {
+  constructor(input = {}) {
+    /** @type {TinyScrollbarOptions} */
+    const supplied =
+      input === 'classic' || input === 'minimal' || input === 'simple' ? { preset: input } : input;
+    if (!isValidObj(supplied)) throw new TypeError('Expected scrollbar options or a preset name');
+    const preset = supplied.preset ?? 'classic';
+    if (!['classic', 'simple', 'minimal'].includes(preset))
+      throw new RangeError('Unknown scrollbar preset');
+    const options = {
+      ...supplied,
+      preset,
+      buttons: supplied.buttons ?? preset === 'classic',
+      trackInset: supplied.trackInset ?? (preset === 'classic' ? 0 : 2),
+    };
     const {
       width = 12,
       height = width,
@@ -487,8 +524,9 @@ export default class TinyScrollbar {
       if (axis) resolveSizing({ ...options, ...axis });
     this.#options = {
       ...options,
-      vertical: { ...options.vertical },
-      horizontal: { ...options.horizontal },
+      theme: { ...options.theme },
+      vertical: { ...options.vertical, theme: { ...options.vertical?.theme } },
+      horizontal: { ...options.horizontal, theme: { ...options.horizontal?.theme } },
     };
   }
 
@@ -531,6 +569,12 @@ export default class TinyScrollbar {
     layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden';
     const automatic = options.zIndex === undefined || options.zIndex === 'auto';
     layer.style.zIndex = String(options.zIndex ?? 'auto');
+    layer.dataset.preset = options.preset;
+    if (options.background) {
+      layer.style.setProperty('--ts-bar', options.background);
+      layer.style.setProperty('--ts-corner', options.background);
+    }
+    applyTheme(layer, options.theme);
     if (options.thumbColor) layer.style.setProperty('--ts-thumb', options.thumbColor);
     if (options.trackColor) layer.style.setProperty('--ts-track', options.trackColor);
     const stylesheet = doc.createElement('style');

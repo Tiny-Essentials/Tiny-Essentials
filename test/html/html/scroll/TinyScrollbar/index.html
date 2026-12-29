@@ -20,6 +20,36 @@
         width: 68rem;
         white-space: nowrap;
       }
+      .controls {
+        flex-wrap: wrap;
+        display: flex;
+        align-items: end;
+        gap: 1rem;
+        margin: 1.5rem 0;
+      }
+      .controls select,
+      .controls button,
+      .controls input {
+        height: 2.4rem;
+        font: inherit;
+      }
+      #css-value {
+        width: min(22rem, 70vw);
+        box-sizing: border-box;
+        padding: 0 0.6rem;
+      }
+      #css-value:invalid {
+        outline: 2px solid #b42318;
+      }
+      .backgrounds {
+        padding: 1rem;
+        background: #f4f2ff;
+        border-radius: 0.6rem;
+        color: #251d46;
+      }
+      fieldset[hidden] {
+        display: none;
+      }
       fieldset {
         display: flex;
         flex-wrap: wrap;
@@ -62,9 +92,48 @@
   </head>
   <body>
     <h1>TinyScrollbar</h1>
-    <p>Drag either thumb, click a track to jump, or focus a thumb and use the arrow keys.</p>
-    <button id="toggle">Destroy</button>
-    <fieldset>
+    <p>
+      Choose a style, drag either thumb or focus it and use the arrow keys. Custom unlocks
+      independent sizing.
+    </p>
+    <div class="controls">
+      <label
+        >Style<select id="preset">
+          <option value="classic">Classic</option>
+          <option value="simple">Simple</option>
+          <option value="minimal">Minimal</option>
+          <option value="custom" selected>Custom</option>
+        </select></label
+      >
+      <label>Accent<input type="color" id="accent" value="#6355ce" /></label>
+      <label>Arrows<input id="arrows" type="checkbox" /></label>
+      <button id="toggle">Destroy</button>
+    </div>
+    <div class="controls backgrounds" role="group" aria-label="Backgrounds">
+      <label
+        >Background for<select id="part">
+          <option value="bar">Bar</option>
+          <option value="track">Track</option>
+          <option value="buttonBg">Arrow buttons</option>
+          <option value="corner">Corner</option>
+        </select></label
+      >
+      <label>Color<input type="color" id="background" value="#e9e6fa" /></label>
+      <label
+        >CSS background<input
+          id="css-value"
+          placeholder="Preset default"
+          spellcheck="false"
+          list="samples"
+      /></label>
+      <datalist id="samples">
+        <option value="transparent"></option>
+        <option value="linear-gradient(135deg, #d8c8ff, #b1efe9)"></option>
+        <option value="repeating-linear-gradient(45deg, #eef2ff 0 4px, #c7d2fe 4px 8px)"></option>
+      </datalist>
+      <button id="reset-background">Restore default</button>
+    </div>
+    <fieldset id="sizes">
       <legend>Vertical scrollbar</legend>
       <label
         >Thumb length (px)<input id="length" type="range" min="6" max="300" value="54"

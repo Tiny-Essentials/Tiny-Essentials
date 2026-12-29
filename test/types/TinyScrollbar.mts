@@ -53,3 +53,25 @@ new TinyScrollbar({ thumbSize: 'auto' });
 new TinyScrollbar({ thumbSize: '10px' });
 // @ts-expect-error Axis sizing only accepts numbers for thickness.
 new TinyScrollbar({ vertical: { thumbThickness: 'wide' } });
+import type {
+  TinyScrollbarPreset,
+  TinyScrollbarTheme,
+} from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
+const preset: TinyScrollbarPreset = 'minimal';
+const theme: TinyScrollbarTheme = { thumb: 'teal', hover: 'cyan', radius: '3px' };
+new TinyScrollbar(preset);
+new TinyScrollbar({ preset: 'simple', theme, horizontal: { theme: { thumbShadow: 'none' } } });
+// @ts-expect-error Unknown preset.
+new TinyScrollbar('unknown');
+// @ts-expect-error Theme values are CSS strings.
+new TinyScrollbar({ theme: { radius: 12 } });
+// @ts-expect-error Geometry belongs in sizing options.
+new TinyScrollbar({ vertical: { theme: { width: '5px' } } });
+new TinyScrollbar({
+  preset: 'minimal',
+  background: 'linear-gradient(red,blue)',
+  theme: { corner: 'transparent', buttonBg: 'navy' },
+  vertical: { theme: { bar: 'plum' } },
+});
+// @ts-expect-error Backgrounds use CSS strings.
+new TinyScrollbar({ background: 42 });

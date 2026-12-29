@@ -271,5 +271,69 @@ export default async function testScrollbar() {
   paint();
   t.equal(v.style.height, '60px', 'Requested size restored when space returns');
   themed.destroy();
+  t.throws(() => new TinyScrollbar('missing'), 'Reject unknown shorthand');
+  t.throws(() => new TinyScrollbar({ preset: 'missing' }), 'Reject unknown preset');
+  for (const name of ['classic', 'simple', 'minimal']) {
+    const instance = new TinyScrollbar(name).mount(doc);
+    const layer = doc.body.children[0];
+    t.equal(layer.dataset.preset, name, 'Apply ' + name + ' shorthand');
+    t.equal(
+      layer.children[0].children[0].children.length,
+      name === 'classic' ? 3 : 1,
+      'Button defaults for ' + name,
+    );
+    instance.destroy();
+    const gradient = 'linear-gradient(red, blue)';
+    const painted = new TinyScrollbar({ preset: name, background: gradient }).mount(doc);
+    const style = doc.body.children[0].style;
+    t.equal(style['--ts-bar'], gradient, name + ' background');
+    t.equal(style['--ts-corner'], gradient, name + ' corner inherits background');
+    t.equal(style['--ts-track'], undefined, name + ' preserves rail default');
+    painted.destroy();
+  }
+  parts.clear();
+  const theme = {
+    corner: 'plum',
+    buttonBg: 'teal',
+    track: 'pink',
+    thumb: 'navy',
+    thumbShadow: '0 1px 3px black',
+  };
+  const custom = new TinyScrollbar({
+    preset: 'minimal',
+    theme,
+    thumbColor: 'blue',
+    background: 'transparent',
+    buttons: true,
+    trackInset: 0,
+    horizontal: { buttons: false, theme: { bar: 'black', thumb: 'gold', hover: 'lime' } },
+    customize(el, part, axis) {
+      parts.set(axis + '-' + part, el);
+    },
+  });
+  theme.thumbShadow = 'none';
+  custom.mount(doc);
+  const shared = doc.body.children[0].style;
+  t.equal(shared['--ts-bar'], 'transparent', 'Transparent bar');
+  t.equal(shared['--ts-corner'], 'plum', 'Explicit corner wins');
+  t.equal(shared['--ts-button-bg'], 'teal', 'Independent button background');
+  t.equal(shared['--ts-track'], 'pink', 'Independent track background');
+  t.equal(parts.get('horizontal-bar').style['--ts-bar'], 'black', 'Axis background wins');
+  t.equal(
+    doc.body.children[0].style['--ts-thumb'],
+    'blue',
+    'Color shorthand overrides shared theme',
+  );
+  t.equal(
+    doc.body.children[0].style['--ts-thumb-shadow'],
+    '0 1px 3px black',
+    'Snapshot reusable theme',
+  );
+  t.equal(parts.get('horizontal-bar').style['--ts-thumb'], 'gold', 'Axis-specific thumb');
+  t.equal(parts.get('horizontal-bar').style['--ts-hover'], 'lime', 'Axis-specific state');
+  t.equal(parts.has('vertical-increment'), true, 'Restore buttons over minimal preset');
+  t.equal(parts.has('horizontal-increment'), false, 'Axis settings override shared options');
+  t.equal(parts.get('vertical-track').style.marginBlock, '0px', 'Preserve zero inset override');
+  custom.destroy();
   return t.summary();
 }

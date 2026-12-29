@@ -7,6 +7,67 @@ TinyScrollbar replaces the visible native controls on both axes. Each scrollable
 ```js
 import TinyScrollbar from 'tiny-essentials/libs/html/scroll/TinyScrollbar';
 
+const bars = new TinyScrollbar('minimal').mount();
+```
+
+## Choose a starting style
+
+| Preset    | Appearance                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| `classic` | Default for `new TinyScrollbar()`. Full-width thumb, transparent track and directional buttons. |
+| `simple`  | Rounded 8 px thumb and subtle rail, no arrows.                                                  |
+| `minimal` | Transparent rail and 4 px thumb that grows to 7 px on hover or keyboard focus. No arrows.       |
+
+Simple and minimal keep the 12 px interaction area and add 2 px of space at each end. An explicit thumbThickness keeps the chosen thickness on hover. Use one installation per region.
+
+For a single accent color, pass a preset with a color override.
+
+```js
+new TinyScrollbar({ preset: 'simple', thumbColor: '#6355ce' }).mount();
+```
+
+### Backgrounds for every preset
+
+Use `background` with `classic`, `simple` or `minimal` to paint the entire bar and the shared corner. The track sits above this background. Set it to transparent to show the base through the rail.
+
+```js
+new TinyScrollbar({
+  preset: 'minimal',
+  background: 'linear-gradient(135deg, #232342, #12444b)',
+  thumbColor: '#b8f6ee',
+  theme: { track: 'transparent', corner: '#12444b' },
+  horizontal: { theme: { bar: '#232342' } },
+}).mount();
+```
+
+Use `theme.bar`, `theme.track`, `theme.buttonBg` and `theme.corner` for independent CSS backgrounds, including colors, gradients and images. Shared theme values override the background shortcut. Axis themes take precedence on their own bar. Enable `buttons: true` to see button backgrounds on simple and minimal. The corner appears only when both axes scroll.
+
+The playground keeps separate settings for each style until reload. Choose a part, pick a color or enter CSS. Restore default clears just the selected part.
+
+### Per-axis themes
+
+For independent axis styling, share a theme and override only the differences. Each theme key sets a CSS custom property, for example `thumbShadow` sets `--ts-thumb-shadow`.
+
+```js
+const theme = {
+  thumb: 'linear-gradient(#5eead4, #0f766e)',
+  hover: '#14b8a6',
+  drag: '#0d9488',
+  thumbShadow: '0 1px 4px #0003',
+  radius: '6px',
+};
+
+new TinyScrollbar({
+  preset: 'simple',
+  theme,
+  vertical: { buttons: true, thumbThickness: 10 },
+  horizontal: { thumbSize: '20%', theme: { thumb: '#6366f1', hover: '#818cf8' } },
+}).mount();
+```
+
+Theme values are CSS strings. Available keys are `bar`, `barRadius`, `track`, `trackRadius`, `trackShadow`, `thumb`, `radius`, `thumbShadow`, `hover`, `drag`, `transition`, `buttonBg`, `buttonColor`, `buttonRadius` and `corner`. The shared corner uses the layer theme. The shared thumbColor and trackColor shortcuts override the matching shared theme values. Per-axis themes override inherited values. Use className for external CSS or customize for individual elements.
+
+```js
 const bars = new TinyScrollbar({
   className: 'ocean',
   width: 16,
@@ -136,8 +197,11 @@ Each .tiny-scrollbar__panel contains two .tiny-scrollbar bars and a .tiny-scroll
 
 | Option                         | Default                                         | Effect                                                                                                                                                                                                                     |
 | ------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| background                     | unset                                           | CSS background for both bars and their shared corner                                                                                                                                                                       |
+| preset                         | classic                                         | Starting style, also accepted as a constructor string                                                                                                                                                                      |
+| theme                          | unset                                           | Shared appearance, overridable per axis                                                                                                                                                                                    |
 | width, height                  | 12, width                                       | Vertical and horizontal thickness in CSS pixels                                                                                                                                                                            |
-| vertical, horizontal           | unset                                           | Per-axis sizing overrides                                                                                                                                                                                                  |
+| vertical, horizontal           | unset                                           | Per-axis sizing and theme overrides                                                                                                                                                                                        |
 | thumbSize                      | auto                                            | Proportional, fixed pixel length or percentage of the usable track                                                                                                                                                         |
 | minThumb, maxThumb             | 32 for auto or 1 for explicit sizes, no maximum | Preferred length limits in pixels, subject to available space                                                                                                                                                              |
 | thumbThickness, trackThickness | bar thickness                                   | Independent visible thicknesses                                                                                                                                                                                            |
