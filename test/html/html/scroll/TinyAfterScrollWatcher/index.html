@@ -1,17 +1,210 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <title>After Scroll Watcher Test</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TinyAfterScrollWatcher — Scroll playground</title>
+    <!-- TinyScrollbar imports the Node events module. -->
+    <script type="importmap">
+      { "imports": { "events": "https://esm.sh/events@3.3.0" } }
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <h1>🌀 Scroll Watcher Test</h1>
-
-    <div class="scroll-box" id="customBox">
-      <div class="content"></div>
+    <header>
+      <nav><a href="/">← All tests</a><span>/</span>Tiny Essentials<span>/</span>Scroll</nav>
+      <div class="headline">
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" rx="13" />
+          <path d="M24 13a13 13 0 1 0 .01 0M24 18v8l5 3M20 8h8m-4 0v5m10 3 3-3" />
+        </svg>
+        <div>
+          <h1>TinyAfterScrollWatcher</h1>
+          <p>Measure scroll inactivity and inspect callback execution.</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="suite-run">▷ Run checks</button
+          ><button type="button" id="demo-reset">↻ Reset demo</button>
+        </div>
+      </div>
+    </header>
+    <div class="shortcuts">
+      <a href="#preview">Panel</a><a href="#settings">Settings</a><a href="#inspector">Inspector</a
+      ><a href="#window-test">Window</a>
     </div>
-
+    <main>
+      <section class="card settings" id="settings">
+        <h2>
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h5m4 0h9M3 18h10m4 0h4" />
+            <circle cx="10" cy="6" r="2" />
+            <circle cx="15" cy="18" r="2" />
+          </svg>
+          Configuration
+        </h2>
+        <fieldset>
+          <legend>Inactivity delay</legend>
+          <label class="field"
+            >Delay for both targets (ms)<input
+              id="config-delay"
+              type="number"
+              min="1"
+              max="60000"
+              value="100"
+              required
+          /></label>
+          <div class="presets">
+            <button type="button" data-delay="100">100</button
+            ><button type="button" data-delay="300">300</button
+            ><button type="button" data-delay="1000">1,000</button>
+          </div>
+          <small>Applies on the next scroll or thumb release.</small>
+        </fieldset>
+        <fieldset>
+          <legend>Panel watcher</legend>
+          <label class="switch">TinyScrollbar<input id="config-bar" type="checkbox" /></label>
+          <label class="switch"
+            >Log scroll events<input id="config-scroll" type="checkbox" checked
+          /></label>
+          <label class="switch"
+            >Log stop events<input id="config-stop" type="checkbox" checked
+          /></label>
+          <label class="switch"
+            >Queue once per burst<input id="config-auto" type="checkbox"
+          /></label>
+          <small>Changing the scrollbar recreates the panel watcher and clears its queue.</small>
+          <button type="button" id="config-destroy">Destroy watcher</button>
+        </fieldset>
+        <fieldset>
+          <legend>Window watcher</legend>
+          <p>Track page scrolling separately from the panel.</p>
+          <button type="button" id="window-go">Test window scroll ↓</button>
+        </fieldset>
+      </section>
+      <section class="card preview" id="preview">
+        <h2>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 7V4h5m6 0h5v3M4 17v3h5m6 0h5v-3M12 7v10m-3-7 3-3 3 3m-6 4 3 3 3-3" />
+          </svg>
+          Scroll panel <span class="badge" id="panel-mode">Native</span
+          ><button type="button" id="panel-burst">▶ Run burst</button>
+        </h2>
+        <div
+          class="track"
+          id="customBox"
+          tabindex="0"
+          role="region"
+          aria-label="Scrollable test panel"
+        >
+          <div class="sky" id="panel-sky"></div>
+        </div>
+        <div class="transport">
+          <button type="button" id="panel-top">↑ Top</button
+          ><button type="button" id="panel-middle">Middle</button
+          ><button type="button" id="panel-bottom">↓ Bottom</button
+          ><span id="panel-position">0 px</span>
+        </div>
+        <div class="queue">
+          <h3>Callback queue <span id="queue-size" class="badge">0</span></h3>
+          <small>Scroll to run pending tasks after the next stop. Last added runs first.</small>
+          <div class="tasks">
+            <button class="primary" type="button" id="queue-one">+ Task</button
+            ><button type="button" id="queue-three">Queue A, B, C</button
+            ><button type="button" id="queue-next" title="Queue a second task during the next stop">
+              Chain two stops
+            </button>
+          </div>
+          <dl>
+            <dt>Pending</dt>
+            <dd id="queue-pending">—</dd>
+            <dt>Last stop</dt>
+            <dd id="queue-output">—</dd>
+          </dl>
+        </div>
+      </section>
+      <aside id="inspector">
+        <section class="card metrics">
+          <h2>
+            <svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg>Inactivity<span
+              id="metrics-state"
+              class="badge"
+            ></span>
+          </h2>
+          <div class="readout">
+            <strong id="metrics-time">—</strong><span id="metrics-label">Last stop delay</span>
+          </div>
+          <progress
+            id="metrics-progress"
+            max="1"
+            value="0"
+            aria-label="Time toward next stop"
+          ></progress>
+          <dl>
+            <dt>Panel scrolls</dt>
+            <dd id="metrics-scrolls">0</dd>
+            <dt>Panel stops</dt>
+            <dd id="metrics-stops">0</dd>
+            <dt>Tasks run</dt>
+            <dd id="metrics-tasks">0</dd>
+            <dt>Window stops</dt>
+            <dd id="metrics-window">0</dd>
+          </dl>
+        </section>
+        <section class="card events">
+          <h2>
+            <span class="dot"></span>Event log<button type="button" id="events-clear">Clear</button>
+          </h2>
+          <div class="tools">
+            <label class="sr" for="events-filter">Filter events</label
+            ><select id="events-filter">
+              <option value="">All events</option>
+              <option>Panel</option>
+              <option>Window</option>
+              <option>onScroll</option>
+              <option>onStop</option>
+              <option>doAfterScroll</option>
+              <option>Drag</option>
+              <option>Lifecycle</option></select
+            ><button type="button" id="events-pause" aria-pressed="false">Pause</button>
+          </div>
+          <ol id="log" tabindex="0" aria-label="Recent events"></ol>
+        </section>
+      </aside>
+    </main>
+    <section class="card window" id="window-test">
+      <h2>
+        Window watcher <span id="window-state" class="badge">Idle</span
+        ><button type="button" id="window-back">↑ Back to panel</button>
+      </h2>
+      <div class="window-body">
+        <div>
+          <h3>Scroll the page</h3>
+          <p>
+            Queue a task, then move the page outside the panel. Only the window watcher runs this
+            task.
+          </p>
+          <button type="button" class="primary" id="window-queue">+ Window task</button>
+        </div>
+        <dl>
+          <dt>Page position</dt>
+          <dd id="window-position"></dd>
+          <dt>Window scrolls</dt>
+          <dd id="window-scrolls"></dd>
+          <dt>Last stop delay</dt>
+          <dd id="window-delay"></dd>
+          <dt>Pending / run</dt>
+          <dd id="window-tasks"></dd>
+        </dl>
+      </div>
+    </section>
+    <dialog id="suite-dialog" aria-labelledby="suite-summary">
+      <form method="dialog">
+        <h2 id="suite-summary">Browser checks</h2>
+        <button type="submit">Close</button>
+      </form>
+      <ul id="suite-results"></ul>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="app.js"></script>
   </body>
 </html>
