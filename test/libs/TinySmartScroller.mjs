@@ -187,6 +187,166 @@ const testSmartScroller = async () => {
   t.equal(scrollbar.listenerCount('scroll'), 0, 'Unsubscribe from scrollbar events');
   t.equal(scrollbar.listenerCount('dragStart'), 0, 'Release only the borrowed subscriptions');
   t.equal(scrollbar.listenerCount('dragEnd'), 0, 'Disconnect end listener');
+  section('Repeated resizes and browser scroll rounding');
+  for (const reverse of [true, false]) {
+    const box = Object.assign(new TinyElement('div'), {
+      clientHeight: 100,
+      clientWidth: 200,
+      scrollHeight: 900,
+      scrollTop: 200,
+    });
+    let y = 150;
+    const row = new TinyElement('div');
+    row.getBoundingClientRect = () => {
+      const top = y - box.scrollTop;
+      return { top, bottom: top + 300, width: 200, height: 300, left: 0, right: 200 };
+    };
+    box.append(row);
+    let instant = true;
+    box.scrollTo = ({ top, behavior }) => {
+      instant &&= behavior === 'instant';
+      box.scrollTop = Math.round(top);
+    };
+    const reader = new TinySmartScroller(box, {
+      scrollbar,
+      autoScrollBottom: false,
+      preservePositionOnly: reverse,
+      correctionDirection: reverse ? 'bottom-to-top' : 'top-to-bottom',
+    });
+    const observer = ResizeObserver.latest;
+    for (const native of [false, true]) {
+      let peak = 0;
+      for (let i = 1; i <= 24; i++) {
+        y += 0.25;
+        if (native && i % 4 === 2) box.scrollTop++;
+        reader._fixScroll();
+        observer.resize(row, 300);
+        scrollbar.emit('scroll', box, new Event('scroll'));
+        peak = Math.max(peak, Math.abs(row.getBoundingClientRect().top + 50));
+      }
+      t.equal(peak, 0.5, 'Keep rounding within half a pixel with native anchoring=' + native);
+      t.equal(row.getBoundingClientRect().top, -50, 'Do not accumulate fractional drift');
+    }
+    t.equal(instant, true, 'Bypass CSS smooth scrolling during corrections');
+    box.scrollTop += 1;
+    reader._fixScroll();
+    t.equal(box.scrollTop, 213, 'Respect a pending one-pixel manual scroll');
+    const drag = { target: box, axis: 'vertical' };
+    scrollbar.emit('dragStart', drag, {});
+    y += 12;
+    reader._fixScroll();
+    scrollbar.emit('dragEnd', drag, 1);
+    y += 2;
+    reader._fixScroll();
+    t.equal(
+      box.scrollTop,
+      215,
+      'Only correct changes since drag release with bottom following off',
+    );
+    reader.destroy();
+  }
+  section('Layout correction direction');
+  t.equal(scroller.correctionDirection, 'top-to-bottom', 'Default to the top edge');
+  t.throws(
+    () => new TinySmartScroller(container, { correctionDirection: 'left' }),
+    'Reject invalid constructor direction',
+  );
+  const viewport = Object.assign(new TinyElement('div'), {
+    clientWidth: 200,
+    clientHeight: 100,
+    scrollHeight: 800,
+    scrollTop: 200,
+  });
+  let itemHeight = 200;
+  const large = new TinyElement('video');
+  large.getBoundingClientRect = () => {
+    const top = 150 - viewport.scrollTop;
+    return { top, bottom: top + itemHeight, height: itemHeight, width: 200, left: 0, right: 200 };
+  };
+  viewport.append(large);
+  const directional = new TinySmartScroller(viewport, {
+    autoScrollBottom: false,
+    correctionDirection: 'bottom-to-top',
+  });
+  const sizes = ResizeObserver.latest;
+  itemHeight += 60;
+  sizes.resize(large, itemHeight);
+  t.equal(viewport.scrollTop, 260, 'Preserve the bottom offset when oversized content grows');
+  directional.correctionDirection = 'top-to-bottom';
+  t.equal(viewport.scrollTop, 260, 'Switch direction without a jump');
+  itemHeight += 40;
+  sizes.resize(large, itemHeight);
+  t.equal(viewport.scrollTop, 260, 'Preserve the top offset after switching');
+  directional.correctionDirection = 'bottom-to-top';
+  t.throws(() => {
+    directional.correctionDirection = null;
+  }, 'Reject invalid assignments');
+  t.equal(directional.correctionDirection, 'bottom-to-top', 'Retain the last valid direction');
+  viewport.clientHeight = 80;
+  sizes.resize(viewport, 80);
+  t.equal(viewport.scrollTop, 280, 'Keep the bottom reference when the viewport shrinks');
+  directional.destroy();
+  t.throws(() => directional.correctionDirection, 'Guard reads after disposal');
+  t.throws(() => {
+    directional.correctionDirection = 'top-to-bottom';
+  }, 'Guard writes after disposal');
+  section('Preserve the reading position without fitting content');
+  t.equal(scroller.preservePositionOnly, false, 'Fit resized items by default');
+  t.throws(
+    () => new TinySmartScroller(container, { preservePositionOnly: 'true' }),
+    'Reject string flags',
+  );
+  for (const reverse of [false, true]) {
+    const box = Object.assign(new TinyElement('div'), {
+      clientWidth: 200,
+      clientHeight: 100,
+      scrollHeight: 800,
+      scrollTop: 200,
+    });
+    const item = new TinyElement('iframe');
+    box.append(item);
+    let y = reverse ? 190 : 270;
+    let height = 20;
+    item.getBoundingClientRect = () => {
+      const top = y - box.scrollTop;
+      return { top, bottom: top + height, height, width: 200, left: 0, right: 200 };
+    };
+    const reader = new TinySmartScroller(box, {
+      autoScrollBottom: false,
+      preservePositionOnly: true,
+      correctionDirection: reverse ? 'bottom-to-top' : 'top-to-bottom',
+    });
+    const observer = ResizeObserver.latest;
+    height = 80;
+    item.dispatchEvent('load');
+    observer.resize(item, height);
+    t.equal(
+      box.scrollTop,
+      reverse ? 260 : 200,
+      'Keep the preferred offset even with a clipped item',
+    );
+    y += 15;
+    reader._fixScroll();
+    t.equal(
+      box.scrollTop,
+      reverse ? 275 : 215,
+      'Still compensate for changes above the reading position',
+    );
+    t.throws(() => {
+      reader.preservePositionOnly = null;
+    }, 'Validate runtime changes');
+    t.equal(reader.preservePositionOnly, true, 'Retain mode after invalid input');
+    reader.preservePositionOnly = false;
+    t.equal(box.scrollTop, reverse ? 275 : 215, 'Switch without moving the viewport');
+    height = 90;
+    observer.resize(item, height);
+    t.equal(box.scrollTop, reverse ? 205 : 275, 'Resume fitting after switching back');
+    reader.destroy();
+    t.throws(() => reader.preservePositionOnly, 'Guard reads after disposal');
+    t.throws(() => {
+      reader.preservePositionOnly = true;
+    }, 'Guard writes after disposal');
+  }
   section('Content without initial dimensions');
   for (const tag of ['img', 'iframe', 'video', 'canvas', 'div']) {
     for (const above of [false, true]) {

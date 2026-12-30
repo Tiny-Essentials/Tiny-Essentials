@@ -178,7 +178,21 @@ const rowScroller = new TinySmartScroller(document.body, {
   querySelector: '.row',
   attributeFilter: new Set(['data-*', 'class']),
   preserveScrollOnLayoutShift: true,
+  correctionDirection: 'bottom-to-top',
+  preservePositionOnly: true,
 });
+const positionOnly: boolean = rowScroller.preservePositionOnly;
+rowScroller.preservePositionOnly = false;
+// @ts-expect-error The mode requires a boolean.
+rowScroller.preservePositionOnly = 1;
+// @ts-expect-error String flags are invalid.
+new TinySmartScroller(document.body, { preservePositionOnly: 'false' });
+const direction: 'top-to-bottom' | 'bottom-to-top' = rowScroller.correctionDirection;
+rowScroller.correctionDirection = 'top-to-bottom';
+// @ts-expect-error Only vertical correction directions are supported.
+rowScroller.correctionDirection = 'left';
+// @ts-expect-error Use a direction string.
+new TinySmartScroller(document.body, { correctionDirection: true });
 rowScroller.onSize((row, { old, now }, count) => {
   const element: Element = row;
   return count.old === count.now ? { height: now.height - old.height, width: 0 } : undefined;

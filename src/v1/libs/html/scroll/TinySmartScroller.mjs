@@ -77,9 +77,13 @@ class TinySmartScroller extends TypedEventEmitter {
   #oldVisibles = new WeakMap();
   /** @type {WeakMap<Element,boolean>} */
   #published = new WeakMap();
-  /** @type {{node:Element, top:number}|undefined} */
+  /** @type {{node:Element, offset:number}|undefined} */
   #anchor;
+  /** @type {'top-to-bottom'|'bottom-to-top'} */
+  #correctionDirection = 'top-to-bottom';
+  #preservePositionOnly = false;
   #sampleTop = 0;
+  #roundingError = 0;
   #sampleHeight = 0;
   /** @type {Map<Element, {height:number, visible:number}>} */
   #visibleBoxes = new Map();
@@ -164,6 +168,8 @@ class TinySmartScroller extends TypedEventEmitter {
    * @param {boolean} [options.autoScrollBottom=true] - Whether to auto-scroll to bottom on layout updates.
    * @param {boolean} [options.observeMutations=true] - Enables MutationObserver to detect DOM changes.
    * @param {boolean} [options.preserveScrollOnLayoutShift=true] - Prevents scroll jumps when layout changes.
+   * @param {'top-to-bottom'|'bottom-to-top'} [options.correctionDirection='top-to-bottom'] - Edge priority for layout corrections.
+   * @param {boolean} [options.preservePositionOnly=false] - Preserve the reading offset without fitting resized items into view.
    * @param {number} [options.debounceTime=100] - Debounce time in milliseconds for scroll events.
    * @param {string|null} [options.querySelector=null] - Optional CSS selector to filter observed child nodes.
    * @param {string[]|Set<string>|null} [options.attributeFilter=['class', 'style', 'src', 'data-*', 'height', 'width']]
@@ -177,6 +183,8 @@ class TinySmartScroller extends TypedEventEmitter {
       autoScrollBottom = true,
       observeMutations = true,
       preserveScrollOnLayoutShift = true,
+      correctionDirection = 'top-to-bottom',
+      preservePositionOnly = false,
       debounceTime = 100,
       querySelector = null,
       attributeFilter = ['class', 'style', 'src', 'data-*', 'height', 'width'],
@@ -238,6 +246,8 @@ class TinySmartScroller extends TypedEventEmitter {
     this.#autoScrollBottom = autoScrollBottom;
     this.#observeMutations = observeMutations;
     this.#preserveScrollOnLayoutShift = preserveScrollOnLayoutShift;
+    this.correctionDirection = correctionDirection;
+    this.preservePositionOnly = preservePositionOnly;
     this.#debounceTime = debounceTime;
     this.#extraScrollBoundary = extraScrollBoundary;
     this.#querySelector = querySelector || '';
@@ -247,9 +257,11 @@ class TinySmartScroller extends TypedEventEmitter {
 
     this.#unwatch = scrollbar?.watchDrag(target, (active) => {
       this.#dragging = active;
-      if (!active && this.#autoScrollBottom) {
+      if (!active) {
         const el = this.#targetElement;
-        this.#scrollPaused = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+        this.#scrollPaused =
+          !this.#autoScrollBottom || el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+        this.#roundingError = 0;
         this._scrollDataUpdater();
       }
     });
@@ -507,6 +519,8 @@ class TinySmartScroller extends TypedEventEmitter {
     const left = this.#useWindow ? 0 : bounds.left + (panel.clientLeft || 0);
     const bottom = top + panel.clientHeight;
     const right = left + panel.clientWidth;
+    const reverse = this.#correctionDirection === 'bottom-to-top';
+    if (panel.scrollTop !== this.#sampleTop) this.#roundingError = 0;
     this.#sampleTop = panel.scrollTop;
     this.#sampleHeight = panel.clientHeight;
     this.#visibleBoxes.clear();
@@ -526,22 +540,23 @@ class TinySmartScroller extends TypedEventEmitter {
       this.#oldVisibles.set(target, oldIsVisible);
       this.#newVisibles.set(target, isVisible);
       results.set(target, { oldIsVisible, isVisible });
-      if (isVisible)
+      // Only the fitting pass needs individual box measurements.
+      if (isVisible && !this.#preservePositionOnly)
         this.#visibleBoxes.set(target, {
           height: rect.height,
           visible: Math.min(bottom, rect.bottom) - Math.max(top, rect.top),
         });
-      // Keep the row crossing the top edge even if the next row starts closer.
-      const offset = rect.top - top;
+      // Keep the row crossing the preferred edge even if the next row starts closer.
+      const offset = reverse ? bottom - rect.bottom : rect.top - top;
       const anchor = this.#anchor;
       if (
         isVisible &&
         (!anchor ||
-          (offset <= 0 && (anchor.top > 0 || offset > anchor.top)) ||
-          (offset > 0 && offset < anchor.top) ||
-          (offset === anchor.top && anchor.node.contains(target)))
+          (offset <= 0 && (anchor.offset > 0 || offset > anchor.offset)) ||
+          (offset > 0 && offset < anchor.offset) ||
+          (offset === anchor.offset && anchor.node.contains(target)))
       )
-        this.#anchor = { node: target, top: offset };
+        this.#anchor = { node: target, offset };
     });
     return results;
   }
@@ -635,11 +650,22 @@ class TinySmartScroller extends TypedEventEmitter {
     const scrollTop = panel.scrollTop;
     const top = this.#useWindow ? 0 : panel.getBoundingClientRect().top + (panel.clientTop || 0);
     const anchored = anchor && panel.contains(anchor.node);
-    const drift = anchored ? anchor.node.getBoundingClientRect().top - top - anchor.top : 0;
+    const reverse = this.#correctionDirection === 'bottom-to-top';
+    let drift = 0;
+    if (anchored) {
+      const rect = anchor.node.getBoundingClientRect();
+      drift = reverse
+        ? rect.bottom - top - panel.clientHeight + anchor.offset
+        : rect.top - top - anchor.offset;
+    }
     // Native anchoring may already have compensated. A changed offset with
     // residual drift can also be an input whose scroll event has not fired yet.
     const moved = scrollTop !== this.#sampleTop;
-    if (moved && (!anchor || Math.abs(drift) > 0.5)) {
+    // Native anchoring rounds a fractional layout change to a scroll pixel.
+    // A pure input moves the anchor by exactly the opposite scroll distance.
+    const nativeAdjustment =
+      moved && anchored && Math.abs(drift) < 1 && drift + (scrollTop - this.#sampleTop) !== 0;
+    if (moved && !nativeAdjustment) {
       this.#scrollPaused =
         !this.#autoScrollBottom || scrollTop + panel.clientHeight < panel.scrollHeight - 1;
     }
@@ -673,14 +699,17 @@ class TinySmartScroller extends TypedEventEmitter {
       this.#oldVisiblesByTime.set(target, this.#newVisiblesByTime.get(target) ?? false);
       this.#newVisiblesByTime.set(target, this.#newVisibles.get(target) ?? false);
     }
+    let remainder = 0;
     if (!this.#scrollPaused && this.#autoScrollBottom) {
-      this.scrollToBottom();
-    } else if (
-      this.#preserveScrollOnLayoutShift &&
-      (!moved || (anchored && Math.abs(drift) <= 0.5))
-    ) {
+      // CSS smooth scrolling would leave the next measurement mid-animation.
+      if (panel.scrollTo) panel.scrollTo({ top: panel.scrollHeight, behavior: 'instant' });
+      else this.scrollToBottom();
+    } else if (this.#preserveScrollOnLayoutShift && (!moved || nativeAdjustment)) {
       // A measured anchor shift and a filter may describe the same resize.
-      const preferred = !moved && scrollTop > 0 ? drift || height : 0;
+      // Layout can advance in fractions of a pixel even when the browser rounds
+      // scrollTop. Carry the unapplied fraction across duplicate notifications.
+      const preferred =
+        reverse || scrollTop > 0 ? (drift || (moved ? 0 : height)) + this.#roundingError : 0;
       let correction = preferred;
       // Load, mutation and resize notifications can arrive in any order. Compare
       // against the last viewport sample, including items that have just moved out.
@@ -697,7 +726,11 @@ class TinySmartScroller extends TypedEventEmitter {
           !(viewport !== this.#sampleHeight && node === anchor?.node)
         )
           continue;
-        if (before.visible <= best && !selected?.contains(node)) continue;
+        if (
+          (before.visible < best || (!reverse && before.visible === best)) &&
+          !selected?.contains(node)
+        )
+          continue;
         selected = node;
         best = before.visible;
         // Either fit the item inside the viewport or fit the viewport inside
@@ -706,10 +739,30 @@ class TinySmartScroller extends TypedEventEmitter {
         const end = rect.bottom - top - viewport;
         correction = Math.max(Math.min(start, end), Math.min(Math.max(start, end), preferred));
       }
-      if (correction) panel.scrollTop = scrollTop + correction;
-      if (!moved && width) panel.scrollLeft += width;
+      const targetTop = scrollTop + correction;
+      const horizontal = moved ? 0 : width;
+      if (correction || horizontal) {
+        if (panel.scrollTo)
+          panel.scrollTo({
+            top: targetTop,
+            left: panel.scrollLeft + horizontal,
+            behavior: 'instant',
+          });
+        else {
+          if (correction) panel.scrollTop = targetTop;
+          if (horizontal) panel.scrollLeft += horizontal;
+        }
+        const residual = targetTop - panel.scrollTop;
+        if (
+          Math.abs(residual) < 1 &&
+          targetTop >= 0 &&
+          targetTop <= panel.scrollHeight - panel.clientHeight
+        )
+          remainder = residual;
+      }
     }
     this._scrollDataUpdater();
+    this.#roundingError = remainder;
   }
   /**
    * Sets up a MutationObserver to watch for DOM changes and react accordingly to maintain scroll consistency.
@@ -1143,6 +1196,57 @@ class TinySmartScroller extends TypedEventEmitter {
   getObserveMutations() {
     checkDestroy(this.#destroyed);
     return this.#observeMutations;
+  }
+
+  /**
+   * Whether resize corrections skip fitting visible items into the viewport.
+   * @returns {boolean}
+   * @since — v1.31.0
+   */
+  get preservePositionOnly() {
+    checkDestroy(this.#destroyed);
+    return this.#preservePositionOnly;
+  }
+
+  /**
+   * Switches between preserving the reading offset alone and fitting resized items.
+   * @param {boolean} value - Skip fitting when true.
+   * @since — v1.31.0
+   */
+  set preservePositionOnly(value) {
+    checkDestroy(this.#destroyed);
+    if (value !== true && value !== false)
+      throw new TypeError('preservePositionOnly must be a boolean');
+    if (value === this.#preservePositionOnly) return;
+    this.#preservePositionOnly = value;
+    this.#roundingError = 0;
+    if (this.#handler) this._scrollDataUpdater();
+  }
+
+  /**
+   * Reads the preferred direction for layout corrections.
+   * @returns {'top-to-bottom'|'bottom-to-top'}
+   * @since — v1.31.0
+   */
+  get correctionDirection() {
+    checkDestroy(this.#destroyed);
+    return this.#correctionDirection;
+  }
+
+  /**
+   * Changes the reference edge without moving the viewport.
+   * @param {'top-to-bottom'|'bottom-to-top'} value - Direction for subsequent corrections.
+   * @since — v1.31.0
+   */
+  set correctionDirection(value) {
+    checkDestroy(this.#destroyed);
+    if (value !== 'top-to-bottom' && value !== 'bottom-to-top')
+      throw new TypeError("correctionDirection must be 'top-to-bottom' or 'bottom-to-top'");
+    if (this.#correctionDirection === value) return;
+    this.#correctionDirection = value;
+    // Construction takes its first sample after installing the scroll handler.
+    this.#roundingError = 0;
+    if (this.#handler) this._scrollDataUpdater();
   }
 
   /**

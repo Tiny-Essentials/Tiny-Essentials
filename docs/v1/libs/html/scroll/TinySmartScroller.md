@@ -138,26 +138,57 @@ const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
 
 ### 🔧 Options:
 
-| Option                        | Type                  | Default     | Description                                                               |
-| ----------------------------- | --------------------- | ----------- | ------------------------------------------------------------------------- |
-| `scrollbar`                   | `TinyScrollbar`       | omitted     | Pause layout corrections and automatic scrolling during thumb drags       |
-| `extraScrollBoundary`         | `number`              | `0`         | Adds extra margin for scroll edge detection                               |
-| `autoScrollBottom`            | `boolean`             | `true`      | Auto-scroll to bottom on updates                                          |
-| `observeMutations`            | `boolean`             | `true`      | Uses MutationObserver to detect DOM changes                               |
-| `preserveScrollOnLayoutShift` | `boolean`             | `true`      | Prevents jumps in scroll position due to layout shifts                    |
-| `debounceTime`                | `number`              | `100`       | Debounce time (ms) for scroll processing                                  |
-| `querySelector`               | `string \| null`      | `null`      | Filters visibility, resize and media tracking and matching element counts |
-| `attributeFilter`             | `string[]\|Set\|null` | Default set | Which attributes to track for mutations (e.g., `src`, `style`, etc.)      |
+| Option                        | Type                                 | Default           | Description                                                               |
+| ----------------------------- | ------------------------------------ | ----------------- | ------------------------------------------------------------------------- |
+| `scrollbar`                   | `TinyScrollbar`                      | omitted           | Pause layout corrections and automatic scrolling during thumb drags       |
+| `extraScrollBoundary`         | `number`                             | `0`               | Adds extra margin for scroll edge detection                               |
+| `autoScrollBottom`            | `boolean`                            | `true`            | Auto-scroll to bottom on updates                                          |
+| `observeMutations`            | `boolean`                            | `true`            | Uses MutationObserver to detect DOM changes                               |
+| `preservePositionOnly`        | `boolean`                            | `false`           | Preserve the reading offset without fitting resized items into view       |
+| `correctionDirection`         | `"top-to-bottom" \| "bottom-to-top"` | `"top-to-bottom"` | Preferred reading edge during layout changes                              |
+| `preserveScrollOnLayoutShift` | `boolean`                            | `true`            | Prevents jumps in scroll position due to layout shifts                    |
+| `debounceTime`                | `number`                             | `100`             | Debounce time (ms) for scroll processing                                  |
+| `querySelector`               | `string \| null`                     | `null`            | Filters visibility, resize and media tracking and matching element counts |
+| `attributeFilter`             | `string[]\|Set\|null`                | Default set       | Which attributes to track for mutations (e.g., `src`, `style`, etc.)      |
 
 ---
 
 The constructor measures the initial boundaries and bottom offset without emitting events. User scrolling updates the decision to follow new content immediately. The debounce interval controls notifications. Their visibility snapshots compare against the previous published state. With preservation enabled, the scroller keeps a visible element at its previous viewport offset when content above it changes. Browser anchoring that already restored the offset needs no second correction.
 
-Images, iframes, videos and other elements that grow from zero height preserve the position of the row crossing the top edge. Content appearing below that row leaves the reading position unchanged. Video metadata and nested size changes are tracked even when the parent keeps its dimensions. Without a selector, nested observations leave direct item counts and size callbacks unchanged.
+Images, iframes, videos and other elements that grow from zero height preserve the position of the row crossing the preferred edge. Content appearing below that row leaves the reading position unchanged. Video metadata and nested size changes are tracked even when the parent keeps its dimensions. Without a selector, nested observations leave direct item counts and size callbacks unchanged.
 
 When a previously visible item changes height, the scroller adjusts the reading offset only as far as needed to show the whole item. If the item is taller than the viewport, the scroller maximizes its visible portion. Among simultaneous changes, it favors the item with more pixels previously visible and prefers a resized child over its wrapper. A viewport resize also considers the reading anchor. Active bottom following and manual dragging take precedence.
 
+Automatic layout corrections apply immediately even with CSS `scroll-behavior: smooth`. The scroller carries fractional rounding differences across consecutive resizes. A manual scroll or a completed thumb drag establishes a fresh reference.
+
 The built-in height filter falls back to the size difference only when the tracked element is unavailable. Custom `onSize` handlers can still request an adjustment when the measured offset is unchanged.
+
+### Preserve the reading position only
+
+Set `preservePositionOnly` to `true` to let resized content remain partially visible. For example, with the default direction, an iframe growing below the reading anchor can extend past the bottom edge without pulling the reader down. Changes above the anchor still move the scroll offset as needed to keep the anchor steady.
+
+```js
+const feed = new TinySmartScroller(panel, { preservePositionOnly: true });
+feed.preservePositionOnly = false; // Resume fitting on the next resize.
+```
+
+This option works with both values of `correctionDirection`. It requires `preserveScrollOnLayoutShift` and leaves automatic bottom following and custom size handlers unchanged.
+
+### Correction direction
+
+By default, layout corrections preserve the offset from the top edge. Use `bottom-to-top` to keep the bottom edge stable instead. This is useful when reading a long item from its end. The direction also breaks ties between equally visible rows. Changing it takes a fresh measurement without scrolling.
+
+```js
+const reader = new TinySmartScroller(panel, {
+  correctionDirection: 'bottom-to-top',
+  autoScrollBottom: false,
+});
+
+console.log(reader.correctionDirection);
+reader.correctionDirection = 'top-to-bottom';
+```
+
+The direction applies when `preserveScrollOnLayoutShift` is enabled. It leaves wheel and touch controls unchanged. Invalid directions throw a `TypeError`.
 
 ### Optional TinyScrollbar integration
 

@@ -182,6 +182,8 @@ tinyReady.onReady(() => {
   const scroller = new TinySmartScroller(chat, {
     // attributeFilter: [],
     // querySelector: 'img',
+    preservePositionOnly: true,
+    correctionDirection: 'bottom-to-top',
     autoScrollBottom: toggleAutoScroll.checked,
     observeMutations: true,
     debounceTime: 80,
