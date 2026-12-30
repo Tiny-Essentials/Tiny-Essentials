@@ -10,6 +10,62 @@ import TinyScrollbar from 'tiny-essentials/libs/html/scroll/TinyScrollbar';
 const bars = new TinyScrollbar('minimal').mount();
 ```
 
+## EventEmitter plugins
+
+Each instance extends EventEmitter from `events`. Its listener contract is `ICustomEventEmitter<TinyScrollbarEvents>` from the shared `jsdoc/EventEmitter` types. Import `TinyScrollbarEvents`, `TinyScrollbarControls`, `TinyScrollbarMove` and `TinyScrollbarLayout` as types from the scrollbar subpath. For direct browser ESM, map `events` to a browser-compatible module before importing TinyScrollbar. The playground uses `https://esm.sh/events@3.3.0`. The standalone webpack bundle includes its browser implementation.
+
+Register listeners through the constructor's `on` option to catch initial events with `root` or `TinyScrollbar.create()`. Each rule accepts its own `options.on`. For reusable plugins, call `on`, `once` or `prependListener` before mounting. Keep the instance separately because the typed listener methods return the emitter interface.
+
+```js
+function snapToRows(bar, rowHeight) {
+  const snap = (request) => {
+    if (request.axis !== 'vertical' || request.source !== 'wheel') return;
+    const direction = Math.sign(request.value - request.previous);
+    request.value = (Math.round(request.previous / rowHeight) + direction) * rowHeight;
+  };
+  bar.on('beforeMove', snap);
+  return () => bar.off('beforeMove', snap);
+}
+
+const bar = new TinyScrollbar({
+  on: {
+    axisCreate({ thumb, signal }) {
+      thumb.addEventListener('focus', () => thumb.classList.add('visited'), { signal });
+    },
+    draw({ thumb, value, max }) {
+      thumb.title = Math.round((100 * value) / max) + '%';
+    },
+  },
+});
+const uninstall = snapToRows(bar, 36);
+bar.mount(document.querySelector('#files'));
+
+// During teardown
+uninstall();
+bar.destroy();
+```
+
+| Event                      | Listener arguments                                              | When it runs                                                                                               |
+| -------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `mount`                    | `root, layer, signal`                                           | After validation and layer creation, before the first scan is applied                                      |
+| `refresh`                  | none                                                            | A manual request or observer schedules discovery. Multiple requests can share a scan                       |
+| `scan`                     | `targets`                                                       | A snapshot of eligible matches before ownership changes                                                    |
+| `conflict`                 | `target, owner, strict`                                         | Another installation owns the element. Initial strict conflicts throw after notification                   |
+| `attach`, `detach`         | `target, panel` on attach, `target` on detach                   | A panel gains or loses controls, including rule handoffs                                                   |
+| `part`                     | `element, part, axis, target`                                   | Immediately after the existing `customize` callback. The corner has a null axis                            |
+| `axisCreate`, `axisRemove` | `controls`                                                      | A vertical or horizontal bar is built or removed                                                           |
+| `draw`                     | `layout`                                                        | A visible axis is painted. Includes controls, `value`, `max`, `page`, `rail`, `extent`, `travel` and `rtl` |
+| `activeChange`             | `target, previous`                                              | Pointer or control activity changes the active element. Either element can be null                         |
+| `dragStart`, `dragEnd`     | `controls, pointerEvent` at start, `controls, pointerId` at end | Capture begins or ends, including cancellation, blur and teardown                                          |
+| `beforeMove`, `move`       | `request` before the write, `result` afterwards                 | A button, key, wheel, track or drag requests a new position                                                |
+| `scroll`                   | `target, event`                                                 | Native scroll on an owned element, including touch and script changes                                      |
+| `hide`, `show`             | none                                                            | Visibility actually changes, including automatic show on pointer movement                                  |
+| `destroy`                  | `root`                                                          | A mount is released, including replacement by a successful remount                                         |
+
+Controls expose `target`, `axis`, `bar`, `track`, `thumb` and an axis-specific `signal`. Use that signal for DOM listeners tied to a single axis. Use the mount signal for listeners that survive changes in overflow. Destroying a mount aborts its signals and keeps emitter subscriptions for reuse. Unsubscribe plugin handlers with `off` when retiring the plugin. Teardown collects listener failures and throws an `AggregateError` after releasing resources.
+
+Movement payloads add `source` (`increment`, `decrement`, `keyboard`, `wheel`, `track` or `drag`), the original `event`, `previous`, `value`, `max` and `cancel`. In a synchronous `beforeMove` listener, set `cancel = true` to skip the write or assign a finite `value` in pixels. Positions run from the physical top or left, including RTL. TinyScrollbar clamps the final request and reads back the position for `move`. The native `scroll` event can arrive later or be coalesced. External changes bypass `beforeMove`. Keep `draw` handlers lightweight and avoid triggering unconditional refreshes from scan or paint listeners.
+
 ## Choose a starting style
 
 | Preset    | Appearance                                                                                      |

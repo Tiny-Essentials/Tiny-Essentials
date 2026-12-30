@@ -1,3 +1,4 @@
+import { EventEmitter } from 'events';
 import TinyScrollbar from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
 import { TestRunner } from './_helpers.mjs';
 
@@ -482,5 +483,134 @@ export default async function testScrollbar() {
   t.equal(TinyScrollbar.ownerOf(page), null, 'Last owner releases the element');
   t.equal(page.attributes.size, 0, 'No markers remain after handoff');
   t.equal(doc.body.children.length, 0, 'All layers removed');
+  const history = [];
+  const signals = [];
+  const plugin = new TinyScrollbar({
+    root: doc,
+    nested: false,
+    on: {
+      mount(root, layer, signal) {
+        history.push('mount');
+        signals.push(signal);
+      },
+      scan(targets) {
+        history.push('scan:' + targets.length);
+      },
+      attach() {
+        history.push('attach');
+      },
+      part(node, name, axis) {
+        parts.set(axis + '-' + name, node);
+      },
+      axisCreate({ axis, signal }) {
+        history.push(axis);
+        signals.push(signal);
+      },
+      draw({ axis, max }) {
+        if (axis === 'vertical') history.push('draw:' + max);
+      },
+      activeChange(target) {
+        history.push(target ? 'active' : 'inactive');
+      },
+      move({ source, value }) {
+        history.push(source + ':' + value);
+      },
+      detach() {
+        history.push('detach');
+      },
+      destroy() {
+        history.push('destroy');
+      },
+    },
+  });
+  t.equal(EventEmitter.prototype.isPrototypeOf(plugin), true, 'Native EventEmitter instance');
+  t.equal(
+    history.join(','),
+    'mount,scan:1,attach,vertical,horizontal,draw:100',
+    'Automatic mount listeners precede initial scan',
+  );
+  history.length = 0;
+  page.scrollTop = 0;
+  plugin.once('beforeMove', (request) => {
+    request.cancel = true;
+  });
+  const increment = () => parts.get('vertical-increment').dispatchEvent(new Event('click'));
+  increment();
+  t.equal(page.scrollTop, 0, 'Canceled action skips the target write');
+  t.equal(history.length, 0, 'Canceled action skips activation and move');
+  plugin.once('beforeMove', (request) => {
+    request.value = 150;
+  });
+  increment();
+  t.equal(history.join(','), 'active,increment:100', 'Clamp after plugin edits');
+  t.equal(plugin.listenerCount('beforeMove'), 0, 'Once listeners are consumed');
+  const record = () => history.push('refresh');
+  plugin.on('refresh', record);
+  plugin.refresh();
+  plugin.off('refresh', record);
+  plugin.refresh();
+  plugin.on('hide', () => history.push('hide')).on('show', () => history.push('show'));
+  plugin.hide();
+  plugin.hide();
+  plugin.show();
+  plugin.show();
+  plugin.once('axisRemove', ({ signal }) => history.push(signal.aborted ? 'removed' : 'live'));
+  plugin.destroy();
+  plugin.destroy();
+  t.equal(
+    history.join(','),
+    'active,increment:100,refresh,inactive,hide,show,removed,detach,destroy',
+    'Visibility changes and release fire once',
+  );
+  t.equal(
+    signals.every((signal) => signal.aborted),
+    true,
+    'Mount and axis signals expire on destroy',
+  );
+  plugin.removeAllListeners();
+  plugin.mount(doc);
+  let conflict;
+  const conflictGroup = TinyScrollbar.create(
+    [
+      {
+        options: {
+          nested: false,
+          on: {
+            conflict(target, owner, strict) {
+              conflict = [target, owner, strict];
+            },
+          },
+        },
+      },
+    ],
+    doc,
+    { strict: false },
+  );
+  t.equal(conflict?.[0], page, 'Conflict includes the occupied element');
+  t.equal(conflict?.[1], plugin, 'Conflict includes the installed owner');
+  t.equal(conflict?.[2], false, 'Conflict reports skip mode');
+  conflictGroup.destroy();
+  plugin.on('axisRemove', () => {
+    throw new Error('plugin failed');
+  });
+  t.throws(() => plugin.destroy(), 'Report throwing cleanup listeners');
+  t.equal(doc.body.children.length, 0, 'Throwing listeners leave no layers');
+  t.equal(page.attributes.size, 0, 'Throwing listeners release native bars');
+  t.equal(TinyScrollbar.ownerOf(page), null, 'Throwing listeners release ownership');
+  t.throws(
+    () =>
+      new TinyScrollbar({
+        root: doc,
+        nested: false,
+        on: {
+          axisCreate() {
+            throw new Error('plugin failed');
+          },
+        },
+      }),
+    'Failing axis initialization aborts mount',
+  );
+  t.equal(TinyScrollbar.ownerOf(page), null, 'Rollback after plugin setup error');
+  t.equal(doc.body.children.length, 0, 'Rollback removes failed plugin layers');
   return t.summary();
 }

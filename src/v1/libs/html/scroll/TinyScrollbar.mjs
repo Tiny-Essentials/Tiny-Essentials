@@ -1,3 +1,5 @@
+import { EventEmitter } from 'events';
+/** @import { ICustomEventEmitter } from '../../../jsdoc/EventEmitter.mjs' */
 import { isValidObj } from '../../../basics/objChecker.mjs';
 
 /**
@@ -37,6 +39,7 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @property {number|'auto'} [zIndex='auto'] Follow each target's stacking context or force one body layer.
  * @property {string} [className] Additional classes on the overlay for custom CSS.
  * @property {string} [nonce] Nonce for the component stylesheet.
+ * @property {Partial<TinyScrollbarEvents>} [on] Listeners registered before an optional automatic mount.
  * @property {(element:HTMLElement,part:TinyScrollbarPart,axis:TinyScrollbarAxis|null,target:HTMLElement)=>void} [customize] Configure each new part. The corner has no axis.
  *
  * @typedef {TinyScrollbarSettings & TinyScrollbarSizing & {root?:Document|HTMLElement}} TinyScrollbarOptions
@@ -67,6 +70,35 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @property {()=>void} destroy Unmount the entire group.
 
  */
+
+/**
+ * @typedef {{target:HTMLElement,axis:TinyScrollbarAxis,bar:HTMLDivElement,track:HTMLDivElement,thumb:HTMLDivElement,signal:AbortSignal}} TinyScrollbarControls
+ * @typedef {TinyScrollbarControls & {source:'increment'|'decrement'|'keyboard'|'wheel'|'drag'|'track',event:Event,previous:number,value:number,max:number,cancel:boolean}} TinyScrollbarMove
+ * @typedef {TinyScrollbarControls & {value:number,max:number,page:number,rail:number,extent:number,travel:number,rtl:boolean}} TinyScrollbarLayout
+ * @typedef {object} TinyScrollbarEvents
+ * @property {(root:Document|HTMLElement, layer:HTMLDivElement, signal:AbortSignal)=>void} mount Layer ready, before initial attachment.
+ * @property {(root:Document|HTMLElement)=>void} destroy Mount released, including on remount.
+ * @property {()=>void} hide Controls hidden.
+ * @property {()=>void} show Controls shown.
+ * @property {()=>void} refresh Rescan requested manually or by an observer.
+ * @property {(targets:readonly HTMLElement[])=>void} scan Matching candidates in discovery order.
+ * @property {(target:HTMLElement,owner:TinyScrollbar,strict:boolean)=>void} conflict Another installation owns this target.
+ * @property {(target:HTMLElement,panel:HTMLDivElement)=>void} attach Target acquired.
+ * @property {(target:HTMLElement)=>void} detach Target released or suspended.
+ * @property {(target:HTMLElement|null,previous:HTMLElement|null)=>void} activeChange Interaction target changed.
+ * @property {(element:HTMLElement,part:TinyScrollbarPart,axis:TinyScrollbarAxis|null,target:HTMLElement)=>void} part A part was created and customized.
+ * @property {(controls:TinyScrollbarControls)=>void} axisCreate Axis controls ready.
+ * @property {(controls:TinyScrollbarControls)=>void} axisRemove Axis controls removed.
+ * @property {(layout:TinyScrollbarLayout)=>void} draw Visible axis measured and painted.
+ * @property {(controls:TinyScrollbarControls,event:PointerEvent)=>void} dragStart Pointer captured.
+ * @property {(controls:TinyScrollbarControls,pointerId:number)=>void} dragEnd Pointer released, including cancellation.
+ * @property {(request:TinyScrollbarMove)=>void} beforeMove Set value or cancel before a control writes to the target.
+ * @property {(result:Readonly<TinyScrollbarMove>)=>void} move Control wrote its clamped position.
+ * @property {(target:HTMLElement,event:Event)=>void} scroll Native scroll on an owned target, including external changes.
+ */
+
+/** @type {new () => ICustomEventEmitter<TinyScrollbarEvents>} */
+const ScrollbarEmitter = /** @type {any} */ (EventEmitter);
 
 let sequence = 0;
 
@@ -244,9 +276,11 @@ function ranges(target, style) {
 /** @param {HTMLElement} target Scroll container.
  * @param {HTMLElement} layer Overlay host.
  * @param {TinyScrollbarOptions} options Appearance and behavior.
+ * @param {TinyScrollbar} owner Event source.
+ * @param {(notify:()=>void)=>void} removing Defer listener failures during teardown.
  * @param {()=>void} activate Mark the current interaction.
  */
-function createPanel(target, layer, options, activate) {
+function createPanel(target, layer, options, owner, removing, activate) {
   const doc = target.ownerDocument;
   const win = /** @type {Window & typeof globalThis} */ (doc.defaultView);
   const {
@@ -257,8 +291,12 @@ function createPanel(target, layer, options, activate) {
     step = 40,
     trackClick = 'page',
     wheelSpeed = 1,
-    customize,
   } = options;
+  /** @type {NonNullable<TinyScrollbarOptions['customize']>} */
+  const customize = (element, part, axis, target) => {
+    options.customize?.(element, part, axis, target);
+    owner.emit('part', element, part, axis, target);
+  };
   let id = target.id;
   if (!id)
     do {
@@ -305,10 +343,27 @@ function createPanel(target, layer, options, activate) {
       page = 0,
       rtl = false;
     const position = () => (rtl ? max + target.scrollLeft : target[offset]);
-    /** @param {number} value Physical position from the left or top. */
-    const move = (value) => {
+    const controls = Object.freeze({ target, axis, bar, track, thumb, signal });
+    /** @param {number} value Physical position from the left or top.
+     * @param {TinyScrollbarMove['source']} source Control producing the request.
+     * @param {Event} event Original input.
+     */
+    const move = (value, source, event) => {
+      const request = {
+        ...controls,
+        previous: position(),
+        value,
+        max,
+        source,
+        event,
+        cancel: false,
+      };
+      owner.emit('beforeMove', request);
+      if (request.cancel || !Number.isFinite(request.value) || signal.aborted) return;
       activate();
-      target[offset] = Math.max(0, Math.min(max, value)) - (rtl ? max : 0);
+      if (signal.aborted) return;
+      target[offset] = Math.max(0, Math.min(max, request.value)) - (rtl ? max : 0);
+      owner.emit('move', { ...request, value: position() });
     };
     /** @param {boolean} forward Increasing physical coordinate. */
     function button(forward) {
@@ -322,16 +377,18 @@ function createPanel(target, layer, options, activate) {
         'Scroll ' + (vertical ? (forward ? 'down' : 'up') : forward ? 'right' : 'left'),
       );
       node.setAttribute('aria-controls', id);
-      node.addEventListener('click', () => move(position() + (forward ? step : -step)), { signal });
+      node.addEventListener('click', (e) => move(position() + (forward ? step : -step), name, e), {
+        signal,
+      });
       if (forward) bar.append(node);
       else bar.prepend(node);
-      customize?.(node, name, axis, target);
+      customize(node, name, axis, target);
       return node;
     }
     const arrows = sizing.buttons ? [button(false), button(true)] : [];
-    customize?.(bar, 'bar', axis, target);
-    customize?.(track, 'track', axis, target);
-    customize?.(thumb, 'thumb', axis, target);
+    customize(bar, 'bar', axis, target);
+    customize(track, 'track', axis, target);
+    customize(thumb, 'thumb', axis, target);
     /** @type {{id:number,start:number,value:number}|null} */
     let drag = null;
     const release = () => {
@@ -340,6 +397,7 @@ function createPanel(target, layer, options, activate) {
       drag = null;
       delete thumb.dataset.dragging;
       if (thumb.hasPointerCapture(id)) thumb.releasePointerCapture(id);
+      removing(() => owner.emit('dragEnd', controls, id));
     };
     thumb.addEventListener(
       'pointerdown',
@@ -347,10 +405,12 @@ function createPanel(target, layer, options, activate) {
         if (drag || e.button !== 0 || !travel) return;
         e.preventDefault();
         activate();
+        if (signal.aborted) return;
         thumb.focus({ preventScroll: true });
         thumb.setPointerCapture(e.pointerId);
         thumb.dataset.dragging = '';
         drag = { id: e.pointerId, start: e[coordinate], value: position() };
+        owner.emit('dragStart', controls, e);
       },
       { signal },
     );
@@ -358,7 +418,7 @@ function createPanel(target, layer, options, activate) {
       'pointermove',
       (e) => {
         if (drag?.id === e.pointerId && travel)
-          move(drag.value + ((e[coordinate] - drag.start) * max) / travel);
+          move(drag.value + ((e[coordinate] - drag.start) * max) / travel, 'drag', e);
       },
       { signal },
     );
@@ -396,8 +456,10 @@ function createPanel(target, layer, options, activate) {
               rect[dimension] / 2) *
               max) /
               travel,
+            'track',
+            e,
           );
-        else move(position() + (point < rect[edge] ? -page : page));
+        else move(position() + (point < rect[edge] ? -page : page), 'track', e);
       },
       { signal },
     );
@@ -417,7 +479,7 @@ function createPanel(target, layer, options, activate) {
         const next = keys.get(e.key);
         if (next === undefined) return;
         e.preventDefault();
-        move(next);
+        move(next, 'keyboard', e);
       },
       { signal },
     );
@@ -429,6 +491,8 @@ function createPanel(target, layer, options, activate) {
         e.preventDefault();
         move(
           position() + delta * wheelSpeed * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page : 1),
+          'wheel',
+          e,
         );
       },
       { signal, passive: false },
@@ -478,14 +542,18 @@ function createPanel(target, layer, options, activate) {
       thumb.style[edge] = (value * travel) / max + 'px';
       thumb.setAttribute('aria-valuemax', String(max));
       thumb.setAttribute('aria-valuenow', String(Math.round(value)));
+      if (owner.listenerCount('draw'))
+        owner.emit('draw', { ...controls, value, max, page, rail, extent, travel, rtl });
     }
     return {
+      controls,
       draw,
       release,
       destroy() {
         release();
         controller.abort();
         bar.remove();
+        removing(() => owner.emit('axisRemove', controls));
       },
     };
   }
@@ -498,6 +566,7 @@ function createPanel(target, layer, options, activate) {
     v?.release();
     h?.release();
   };
+  let disposed = false;
   function render() {
     const page = target === doc.scrollingElement;
     const rect = target.getBoundingClientRect();
@@ -508,16 +577,26 @@ function createPanel(target, layer, options, activate) {
       b = target.clientHeight;
     const style = win.getComputedStyle(target);
     const { dx, dy } = ranges(target, style);
-    if (dy) v ??= createBar('vertical');
-    else {
-      v?.destroy();
+    if (dy && !v) {
+      v = createBar('vertical');
+      if (disposed) return v.destroy();
+      owner.emit('axisCreate', v.controls);
+    } else if (!dy && v) {
+      const removed = v;
       v = undefined;
+      removed.destroy();
     }
-    if (dx) h ??= createBar('horizontal');
-    else {
-      h?.destroy();
+    if (disposed) return;
+    if (dx && !h) {
+      h = createBar('horizontal');
+      if (disposed) return h.destroy();
+      owner.emit('axisCreate', h.controls);
+    } else if (!dx && h) {
+      const removed = h;
       h = undefined;
+      removed.destroy();
     }
+    if (disposed) return;
     const left = side === 'left',
       top = horizontalSide === 'top';
     const vw = Math.min(width, dx ? w / 2 : w),
@@ -525,7 +604,9 @@ function createPanel(target, layer, options, activate) {
     const vx = left ? x : x + w - vw,
       hy = top ? y : y + b - hh;
     v?.draw(vx, y + (dx && top ? hh : 0), b - (dx ? hh : 0), b, dy, vw, false);
+    if (disposed) return;
     h?.draw(x + (dy && left ? vw : 0), hy, w - (dy ? vw : 0), w, dx, hh, style.direction === 'rtl');
+    if (disposed) return;
     if (!dx || !dy) {
       corner?.remove();
       corner = undefined;
@@ -535,7 +616,7 @@ function createPanel(target, layer, options, activate) {
       corner = doc.createElement('div');
       corner.className = 'tiny-scrollbar__corner';
       layer.append(corner);
-      customize?.(corner, 'corner', null, target);
+      customize(corner, 'corner', null, target);
     }
     Object.assign(corner.style, {
       left: vx + 'px',
@@ -551,6 +632,7 @@ function createPanel(target, layer, options, activate) {
     },
     release,
     destroy() {
+      disposed = true;
       v?.destroy();
       h?.destroy();
       corner?.remove();
@@ -563,7 +645,7 @@ function createPanel(target, layer, options, activate) {
  * Custom horizontal and vertical scrollbars for a document or a subtree of scrollable panels.
  * @since — v1.31.0
  */
-export default class TinyScrollbar {
+export default class TinyScrollbar extends ScrollbarEmitter {
   #order = ++sequence;
   #installation = Symbol();
   #strict = true;
@@ -596,7 +678,15 @@ export default class TinyScrollbar {
       }),
     );
     const destroy = () => {
-      for (const instance of instances) instance.destroy();
+      const errors = [];
+      for (const instance of instances) {
+        try {
+          instance.destroy();
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      if (errors.length) throw new AggregateError(errors, 'TinyScrollbar group cleanup failed');
     };
     try {
       // Mount winners first so lower priority matches do not build temporary panels.
@@ -643,11 +733,12 @@ export default class TinyScrollbar {
    * @param {TinyScrollbarOptions|TinyScrollbarPreset} [input] Options or a preset name.
    */
   constructor(input = {}) {
+    super();
     /** @type {TinyScrollbarOptions} */
     const supplied =
       input === 'classic' || input === 'minimal' || input === 'simple' ? { preset: input } : input;
     if (!isValidObj(supplied)) throw new TypeError('Expected scrollbar options or a preset name');
-    const { root, ...configuration } = supplied;
+    const { root, on, ...configuration } = supplied;
     const preset = supplied.preset ?? 'classic';
     if (!['classic', 'simple', 'minimal'].includes(preset))
       throw new RangeError('Unknown scrollbar preset');
@@ -683,6 +774,12 @@ export default class TinyScrollbar {
       vertical: { ...options.vertical, theme: { ...options.vertical?.theme } },
       horizontal: { ...options.horizontal, theme: { ...options.horizontal?.theme } },
     };
+    if (on) {
+      for (const name of /** @type {(keyof TinyScrollbarEvents)[]} */ (Object.keys(on))) {
+        const listener = on[name];
+        if (listener !== undefined) this.on(name, listener);
+      }
+    }
     if (root !== undefined) this.mount(root);
   }
 
@@ -728,6 +825,7 @@ export default class TinyScrollbar {
     const available = (el) => {
       const owner = TinyScrollbar.ownerOf(el);
       if (!owner || owner.#installation === this.#installation) return true;
+      this.emit('conflict', el, owner, installing && this.#strict);
       if (installing && this.#strict) {
         const target = el.id ? '#' + el.id : el.localName;
         throw new Error('TinyScrollbar is already installed on ' + target, { cause: el });
@@ -774,6 +872,7 @@ export default class TinyScrollbar {
     const refresh = () => {
       dirty = true;
       schedule();
+      this.emit('refresh');
     };
 
     const resize = win.ResizeObserver && new win.ResizeObserver(refresh);
@@ -792,6 +891,25 @@ export default class TinyScrollbar {
           refresh();
       });
     /** @type {Set<HTMLElement>} */
+    // A throwing plugin must not strand another panel, marker or ownership claim.
+    /** @type {unknown[]|undefined} */
+    let failures;
+    /** @param {()=>void} notify Listener dispatch. */
+    const removing = (notify) => {
+      try {
+        notify();
+      } catch (error) {
+        if (!failures) throw error;
+        failures.push(error);
+      }
+    };
+    /** @param {HTMLElement|null} target Current interaction target. */
+    const activate = (target) => {
+      const previous = this.#active;
+      if (previous === target) return;
+      this.#active = target;
+      removing(() => this.emit('activeChange', target, previous));
+    };
     const matched = new Set();
     /** @param {HTMLElement} el Exclusive owner target. */
     const attach = (el) => {
@@ -819,9 +937,7 @@ export default class TinyScrollbar {
       /** @type {ReturnType<typeof createPanel>} */
       let panel;
       try {
-        panel = createPanel(el, host, options, () => {
-          this.#active = el;
-        });
+        panel = createPanel(el, host, options, this, removing, () => activate(el));
       } catch (error) {
         host.remove();
         if (local) wrapper.remove();
@@ -879,15 +995,19 @@ export default class TinyScrollbar {
           panel.render();
         },
       });
+      this.emit('attach', el, host);
     };
     /** @type {ScrollbarClaim} */
     const claim = {
       owner: this,
       order: this.#order,
       suspend: (el) => {
-        panels.get(el)?.destroy();
+        const panel = panels.get(el);
+        if (!panel) return;
         panels.delete(el);
-        if (this.#active === el) this.#active = null;
+        panel.destroy();
+        if (this.#active === el) activate(null);
+        removing(() => this.emit('detach', el));
       },
       resume(el) {
         const inScope =
@@ -959,6 +1079,7 @@ export default class TinyScrollbar {
     this.#refresh = refresh;
     /** @param {ReturnType<typeof discover>} selection Eligible targets and resize dependencies. */
     const scan = ({ targets, watch }) => {
+      if (this.listenerCount('scan')) this.emit('scan', [...targets]);
       for (const el of observed) {
         if (watch.has(el)) continue;
         resize?.unobserve(el);
@@ -975,6 +1096,7 @@ export default class TinyScrollbar {
         unregister(el, claim);
       }
       for (const el of targets) {
+        if (signal.aborted) return;
         if (!matched.has(el)) {
           if (!available(el)) continue;
           matched.add(el);
@@ -992,15 +1114,19 @@ export default class TinyScrollbar {
       for (const panel of panels.values()) panel.release();
     };
     this.#hide = () => {
-      release();
+      if (layer.hidden) return;
       layer.hidden = true;
+      release();
       for (const panel of panels.values()) panel.setHidden(true);
-      this.#active = null;
+      activate(null);
+      this.emit('hide');
     };
     this.#show = () => {
+      if (!layer.hidden) return;
       layer.hidden = false;
       for (const panel of panels.values()) panel.setHidden(false);
       schedule();
+      this.emit('show');
     };
     doc.addEventListener(
       'pointermove',
@@ -1008,20 +1134,30 @@ export default class TinyScrollbar {
         if (layer.hidden) this.show();
         const node = /** @type {HTMLElement} */ (e.target);
         if (node.closest?.('.tiny-scrollbar-layer')) return;
-        this.#active = null;
+        let next = null;
         for (let el = /** @type {HTMLElement|null} */ (node); el; el = el.parentElement) {
           if (
             panels.has(el) &&
             (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)
           ) {
-            this.#active = el;
+            next = el;
             break;
           }
         }
+        activate(next);
       },
       { capture: true, signal },
     );
-    doc.addEventListener('scroll', schedule, { capture: true, passive: true, signal });
+    doc.addEventListener(
+      'scroll',
+      (event) => {
+        schedule();
+        const target = event.target === doc ? doc.scrollingElement : event.target;
+        if (target && panels.has(/** @type {HTMLElement} */ (target)))
+          this.emit('scroll', /** @type {HTMLElement} */ (target), event);
+      },
+      { capture: true, passive: true, signal },
+    );
     doc.addEventListener('input', refresh, { capture: true, signal });
     doc.addEventListener('load', refresh, { capture: true, signal });
     win.addEventListener('resize', refresh, { signal });
@@ -1034,6 +1170,7 @@ export default class TinyScrollbar {
       attributes: true,
     });
     this.#cleanup = () => {
+      failures = [];
       controller.abort();
       win.cancelAnimationFrame(frame);
       mutations?.disconnect();
@@ -1043,9 +1180,13 @@ export default class TinyScrollbar {
 
       stylesheet.remove();
       layer.remove();
-      this.#active = null;
+      activate(null);
+      removing(() => this.emit('destroy', root));
+      if (failures.length) throw new AggregateError(failures, 'TinyScrollbar cleanup failed');
     };
     try {
+      this.emit('mount', root, layer, signal);
+      if (signal.aborted) return this;
       scan(initial);
       render();
       installing = false;
@@ -1084,10 +1225,11 @@ export default class TinyScrollbar {
    * @since — v1.31.0
    */
   destroy() {
-    this.#cleanup?.();
+    const cleanup = this.#cleanup;
     this.#cleanup = undefined;
     this.#hide = undefined;
     this.#show = undefined;
     this.#refresh = undefined;
+    cleanup?.();
   }
 }

@@ -113,3 +113,34 @@ TinyScrollbar.create(rules, document, { strict: 'false' });
 new TinyScrollbar({ root: '#panel' });
 // @ts-expect-error Put the root on the group rule, not its options.
 TinyScrollbar.create([{ options: { root: document } }]);
+
+const pluginBar = new TinyScrollbar({
+  root: document,
+  on: {
+    beforeMove(request) {
+      request.value = Math.min(request.max, 50);
+      request.cancel = request.source === 'keyboard';
+      // @ts-expect-error The previous position is numeric.
+      request.previous.toUpperCase();
+    },
+  },
+});
+pluginBar
+  .on('draw', (layout) => {
+    const position: number = layout.value;
+    layout.thumb.style.opacity = String(position / layout.max);
+  })
+  .once('axisCreate', ({ thumb, signal }) => thumb.addEventListener('focus', () => {}, { signal }));
+pluginBar.on('scroll', (target, event) => {
+  const scrolled: HTMLElement = target;
+  const native: Event = event;
+});
+pluginBar.emit('attach', document.body, document.createElement('div'));
+// @ts-expect-error Unknown event names must not fall through to Node overloads.
+pluginBar.on('bogus', () => {});
+// @ts-expect-error A mount also supplies a layer and signal.
+pluginBar.emit('mount', document);
+// @ts-expect-error The first scroll argument is the panel, not a string.
+pluginBar.on('scroll', (target: string) => {});
+// @ts-expect-error Constructor callbacks use the same closed event map.
+new TinyScrollbar({ on: { bogus() {} } });

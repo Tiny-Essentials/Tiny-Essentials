@@ -1,3 +1,5 @@
+import type TinyScrollbar from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
+import type { TinyScrollbarEvents } from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
 // Compile-only consumer of the public declarations. No DOM or socket instances are created.
 import type { ICustomEventEmitter, ITypedEventEmitter } from '../../dist/v1/jsdoc/EventEmitter.mjs';
 import TinyDebugger, { type DebuggerBuiltins } from '../../dist/v1/libs/tools/TinyDebugger.mjs';
@@ -214,9 +216,11 @@ service.emit('sw:NotificationPermissionChanged', { permission: 'invalid' });
 // @ts-expect-error A transfer start requires metadata.
 socket.emit('stream:start');
 
+declare const scrollbar: TinyScrollbar;
 type KnownListeners = AllPresent<
   | MissingNames<typeof binEvents.edit, 'start' | 'progress' | 'complete' | 'failure'>
   | MissingNames<typeof popup, 'WINDOW_REF_CLOSED'>
+  | MissingNames<typeof scrollbar, keyof TinyScrollbarEvents>
   | MissingNames<typeof loader, keyof MediaLoaderEvents>
   | MissingNames<typeof scroller, keyof TinySmartScrollerEvents>
   | MissingNames<typeof raffle, keyof TinyAdvancedRaffleEvents>

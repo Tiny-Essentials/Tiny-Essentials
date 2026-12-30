@@ -1055,6 +1055,55 @@ async function browserObservations() {
         box.getBoundingClientRect().top,
       );
     });
+    await fixture('EventEmitter plugins', async () => {
+      const events = [];
+      let mountSignal, horizontalSignal;
+      const bar = install({
+        on: {
+          mount(root, layer, signal) {
+            mountSignal = signal;
+          },
+          axisCreate({ axis, signal }) {
+            if (axis === 'horizontal') horizontalSignal = signal;
+          },
+          part(node, part) {
+            if (part === 'thumb') node.dataset.plugin = 'ready';
+          },
+          move({ source, value }) {
+            events.push(source + ':' + value);
+          },
+        },
+      });
+      measure('Plugin customizes generated DOM', () => vertical().dataset.plugin, 'ready');
+      bar.once('beforeMove', (request) => {
+        request.cancel = true;
+      });
+      const press = () =>
+        vertical().dispatchEvent(
+          new win.KeyboardEvent('keydown', { key: 'End', cancelable: true }),
+        );
+      press();
+      measure('Plugin cancels keyboard request', () => box.scrollTop, 0);
+      bar.once('beforeMove', (request) => {
+        request.value = 73;
+      });
+      press();
+      measure('Plugin overrides keyboard position', () => events.join(','), 'keyboard:73');
+      await settle();
+      let scrolled;
+      bar.once('scroll', (target) => {
+        scrolled = target;
+      });
+      box.scrollTop = 110;
+      await settle();
+      measure('External scroll reaches plugin', () => scrolled === box, true);
+      content.style.width = '20px';
+      await settle();
+      measure('Removed axis releases plugin listeners', () => horizontalSignal.aborted, true);
+      measure('Mount survives axis removal', () => mountSignal.aborted, false);
+      bar.destroy();
+      measure('Destroy aborts mount signal', () => mountSignal.aborted, true);
+    });
     await fixture('Wheel, keyboard & buttons', async () => {
       install({ step: 25, wheelSpeed: 2 });
       const key = (target, key) =>
