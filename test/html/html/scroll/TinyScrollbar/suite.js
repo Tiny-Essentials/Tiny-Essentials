@@ -5,9 +5,10 @@
  * also run without a DOM, using the module namespace as the only argument.
  * @param {any} mod TinyScrollbar module namespace.
  * @param {Array<{group:string,name:string,actual:unknown,expected:unknown,error?:string}>} [observations] Measured values.
+ * @param {(instance:any)=>void} [observe] Optional monitor for the lifecycle check.
  * @returns {SuiteEntry[]} Ordered report.
  */
-export default function runSuite(mod, observations = []) {
+export default function runSuite(mod, observations = [], observe) {
   const Bar = mod.default;
   /** @type {SuiteEntry[]} */
   const results = [];
@@ -96,6 +97,7 @@ export default function runSuite(mod, observations = []) {
     'Repeated destroy is safe',
     () => {
       const bar = new Bar();
+      observe?.(bar);
       bar.destroy();
       bar.destroy();
       return bar.mounted;

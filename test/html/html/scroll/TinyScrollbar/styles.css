@@ -839,3 +839,222 @@ progress {
   padding: 1rem;
   border-bottom: 1px solid var(--border);
 }
+
+/* Event monitor. The same stylesheet is linked inside its shadow root. */
+#events-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 22rem);
+  z-index: 1000;
+  border-left: 1px solid var(--border);
+  background: var(--bg-soft);
+  box-shadow: -1rem 0 2rem var(--shadow);
+}
+#events-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+#events-toggle[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+@media (min-width: 80rem) {
+  body:has(#events-panel:not([hidden])) {
+    padding-right: 22rem;
+  }
+  #events-panel {
+    box-shadow: none;
+  }
+  body:has(#events-panel:not([hidden])) .workspace {
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 25vw, 24rem);
+  }
+}
+@media (max-width: 35rem) {
+  .mast code,
+  .mast .crumb,
+  .mast span {
+    display: none;
+  }
+}
+.event-console {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-size: 0.8125rem;
+}
+.event-head {
+  padding: 1.1rem 1rem 0.8rem;
+  display: grid;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.event-head .actions {
+  gap: 0.65rem;
+}
+.event-state {
+  background: var(--soft-green);
+  color: var(--ok);
+  border-radius: 1rem;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.event-state:before {
+  content: '';
+  display: inline-block;
+  width: 0.43rem;
+  height: 0.43rem;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  vertical-align: 0.06rem;
+}
+.event-state.paused {
+  background: var(--soft-gold);
+  color: var(--warn);
+}
+#events-close {
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0.3rem 0.54rem;
+  background: none;
+  border-color: transparent;
+}
+.event-controls,
+.event-filters {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 0.45rem;
+}
+.event-filters {
+  grid-template-columns: 1fr 1fr;
+}
+.event-head select,
+.event-controls button:not(.tiny-scrollbar__button) {
+  font-size: 0.76rem;
+  padding: 0.47rem 0.38rem;
+}
+#events-pause {
+  color: var(--accent);
+}
+#events-search {
+  background: var(--bg);
+}
+.event-meter,
+.event-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  min-height: 2.65rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+#events-latest {
+  padding: 0.18rem 0.42rem;
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+.event-foot {
+  border-top: 1px solid var(--border);
+  justify-content: center;
+}
+#events-feed {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+#events-empty {
+  padding: 1.4rem 1rem;
+  text-align: center;
+}
+#events-feed details {
+  border-bottom: 1px solid var(--border);
+  --event-color: var(--accent);
+}
+#events-feed :is([data-event='draw'], [data-event='scan'], [data-event='refresh']) {
+  --event-color: var(--violet);
+}
+#events-feed
+  :is(
+    [data-event='scroll'],
+    [data-event='move'],
+    [data-event='beforeMove'],
+    [data-event='dragStart'],
+    [data-event='dragEnd']
+  ) {
+  --event-color: var(--ok);
+}
+#events-feed
+  :is(
+    [data-event='destroy'],
+    [data-event='unmount'],
+    [data-event='detach'],
+    [data-event='axisRemove'],
+    [data-event='conflict']
+  ) {
+  --event-color: var(--warn);
+}
+#events-feed summary {
+  display: grid;
+  grid-template-columns: 0.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.22rem 0.55rem;
+  padding: 0.72rem 1rem;
+  font: 0.78rem/1.4 var(--mono);
+}
+#events-feed summary::before {
+  content: '›';
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  transform-origin: center;
+}
+#events-feed details[open] summary::before {
+  transform: rotate(90deg);
+}
+#events-feed summary::after {
+  display: none;
+}
+#events-feed summary:hover,
+#events-feed details[open] {
+  background: var(--bg-card);
+}
+#events-feed strong {
+  color: var(--event-color);
+}
+#events-feed time {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+#events-feed summary span {
+  grid-column: 2/-1;
+  color: var(--muted);
+  font:
+    0.74rem/1.45 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+#events-feed pre {
+  margin: 0 0.8rem 0.8rem;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.72rem;
+}
+@media (max-height: 30rem) {
+  .event-head {
+    padding: 0.4rem 0.7rem;
+    gap: 0.32rem;
+  }
+  .event-foot {
+    display: none;
+  }
+}

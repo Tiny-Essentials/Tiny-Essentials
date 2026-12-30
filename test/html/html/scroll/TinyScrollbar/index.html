@@ -15,6 +15,10 @@
         <a class="back" href="/">← All tests</a>
         <span class="crumb">/</span><span>Tiny Essentials</span><span class="crumb">/</span
         ><code>libs/html/scroll</code>
+        <button type="button" id="events-toggle" aria-controls="events-panel" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg>
+          Events
+        </button>
       </div>
       <div class="headline">
         <svg class="logo" viewBox="0 0 44 44" aria-hidden="true">
@@ -34,26 +38,32 @@
         <a href="#tab-preview"
           ><svg viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="16" rx="3" />
-            <path d="M3 10h18M15 10v10" /></svg
-          >Playground</a
-        >
+            <path d="M3 10h18M15 10v10" />
+          </svg>
+          Playground
+        </a>
         <a href="#tab-scenarios"
           ><svg viewBox="0 0 24 24">
-            <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" /></svg
-          >Scenarios</a
-        >
+            <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
+          </svg>
+          Scenarios
+        </a>
         <a href="#tab-rules"
           ><svg viewBox="0 0 24 24">
             <circle cx="6" cy="5" r="2" />
             <circle cx="18" cy="5" r="2" />
             <circle cx="6" cy="19" r="2" />
-            <path d="M6 7v10M18 7q0 6-12 6" /></svg
-          >Rules &amp; ownership</a
-        >
-        <a href="#tab-suite"
-          ><svg viewBox="0 0 24 24"><path d="m4 7 3 3 5-6M4 16l3 3 5-6M14 8h7M14 17h7" /></svg>Test
-          suite <span id="suite-badge"></span
-        ></a>
+            <path d="M6 7v10M18 7q0 6-12 6" />
+          </svg>
+          Rules &amp; ownership
+        </a>
+        <a href="#tab-suite">
+          <svg viewBox="0 0 24 24">
+            <path d="m4 7 3 3 5-6M4 16l3 3 5-6M14 8h7M14 17h7" />
+          </svg>
+          Test suite
+          <span id="suite-badge"></span>
+        </a>
       </nav>
     </header>
     <main>
@@ -373,6 +383,51 @@
         </article>
       </section>
     </main>
+    <aside id="events-panel" aria-label="TinyScrollbar event monitor" hidden>
+      <template id="events-template">
+        <link rel="stylesheet" href="styles.css" />
+        <div class="event-console">
+          <div class="event-head">
+            <div class="actions">
+              <h2>Event stream</h2>
+              <span id="events-status" class="event-state">Live</span>
+              <button type="button" class="push" id="events-close" aria-label="Close event stream">
+                ×
+              </button>
+            </div>
+            <div class="event-controls">
+              <button type="button" id="events-pause">Pause</button>
+              <button type="button" id="events-copy" title="Copy filtered events as JSON">
+                Copy JSON
+              </button>
+              <button type="button" id="events-clear">Clear</button>
+            </div>
+            <input
+              id="events-search"
+              type="search"
+              placeholder="Find target, source or payload…"
+              aria-label="Search event details"
+            />
+            <div class="event-filters">
+              <select id="events-type" aria-label="Filter event name">
+                <option value="">All events</option>
+              </select>
+              <select id="events-source" aria-label="Filter event source">
+                <option value="">All sources</option>
+              </select>
+            </div>
+          </div>
+          <div class="event-meter">
+            <span id="events-count"></span>
+            <button id="events-latest" type="button" hidden>Latest ↑</button>
+          </div>
+          <div id="events-feed" tabindex="0" aria-label="Events, newest first">
+            <p id="events-empty">Waiting for events…</p>
+          </div>
+          <div class="event-foot">UTC · Last 500 events · Expand for details</div>
+        </div>
+      </template>
+    </aside>
     <footer><span id="stats"></span><code>src/v1/libs/html/scroll/TinyScrollbar.mjs</code></footer>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="app.js"></script>

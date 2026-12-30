@@ -1,3 +1,4 @@
+import { isValidObj } from '/src/v1/basics/objChecker.mjs';
 import * as mod from '/src/v1/libs/html/scroll/TinyScrollbar.mjs';
 import runSuite from './suite.js';
 
@@ -61,9 +62,269 @@ function selectButtons(parent, key, value) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Live preview and measurements                                              */
+/* Event stream                                                               */
 /* -------------------------------------------------------------------------- */
 
+/* The monitor uses constructor listeners to include initial mounts and failed
+   installations. Its shadow tree keeps log writes out of the DOM observers. */
+const eventFields = {
+  mount: ['root', 'layer', 'signal'],
+  unmount: ['root'],
+  destroy: ['root'],
+  show: [],
+  hide: [],
+  refresh: [],
+  scan: ['targets'],
+  conflict: ['target', 'owner', 'strict'],
+  attach: ['target', 'panel'],
+  detach: ['target'],
+  activeChange: ['target', 'previous'],
+  part: ['element', 'part', 'axis', 'target'],
+  axisCreate: ['controls'],
+  axisRemove: ['controls'],
+  draw: ['layout'],
+  dragStart: ['controls', 'event'],
+  dragEnd: ['controls', 'pointerId'],
+  beforeMove: ['request'],
+  move: ['result'],
+  scroll: ['target', 'event'],
+};
+const eventHistory = [];
+const sourceNames = new WeakMap();
+let sourceNumber = 0,
+  eventNumber = 0,
+  paused = false,
+  pendingFrame = 0;
+const panel = el('events-panel');
+const monitor = panel.attachShadow({ mode: 'open' });
+monitor.append(el('events-template').content.cloneNode(true));
+const control = (id) => monitor.getElementById('events-' + id);
+const feed = control('feed');
+
+// Store snapshots only. A retained DOM reference would keep detached fixtures alive.
+function snapshot(value) {
+  if (value == null) return null;
+  if (value.nodeType === 9) return 'document';
+  if (value.nodeType === 1) {
+    const id = value.id ? '#' + value.id : '';
+    const classes = Array.from(value.classList)
+      .slice(0, 3)
+      .map((name) => '.' + name)
+      .join('');
+    return (id || value.localName) + classes;
+  }
+  if (sourceNames.has(value)) return sourceNames.get(value);
+  if (TinyScrollbar.prototype.isPrototypeOf(value)) return 'External scrollbar';
+  if (Object(value) !== value) return value;
+  if (!isValidObj(value)) return value.map(snapshot);
+  if ('aborted' in value) return { aborted: value.aborted };
+  if ('type' in value && 'timeStamp' in value) {
+    const data = {};
+    for (const key of [
+      'type',
+      'target',
+      'key',
+      'pointerId',
+      'pointerType',
+      'clientX',
+      'clientY',
+      'deltaX',
+      'deltaY',
+      'deltaMode',
+      'defaultPrevented',
+    ]) {
+      if (key in value) data[key] = snapshot(value[key]);
+    }
+    return data;
+  }
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, snapshot(item)]));
+}
+
+function recordEvent(source, name, args) {
+  if (paused) return;
+  let data;
+  try {
+    data = Object.fromEntries(eventFields[name].map((field, i) => [field, snapshot(args[i])]));
+    if (name === 'scroll') {
+      data.scrollTop = args[0].scrollTop;
+      data.scrollLeft = args[0].scrollLeft;
+    }
+  } catch {
+    // Malformed custom payloads should never stop the demo's other listeners.
+    data = { message: 'Snapshot unavailable' };
+  }
+  const payload = data.layout ?? data.request ?? data.result ?? data.controls ?? data;
+  const target = payload.target ?? data.root;
+  const summary = [
+    payload.axis,
+    data.part,
+    payload.source,
+    data.event?.type,
+    payload.value != null ? Math.round(payload.value) + ' / ' + payload.max : undefined,
+    data.targets ? data.targets.length + ' matched' : undefined,
+    target?.split?.('.')[0],
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const record = { id: ++eventNumber, time: new Date().toISOString(), source, name, data };
+  eventHistory.unshift({ record, summary, text: JSON.stringify(record).toLowerCase() });
+  if (eventHistory.length > 500) eventHistory.pop();
+  scheduleEvents();
+}
+
+function traceOptions(options, scope) {
+  const settings = options && !isValidObj(options) ? { preset: options } : (options ?? {});
+  const source = scope + ' #' + ++sourceNumber;
+  const on = { ...settings.on };
+  for (const name of Object.keys(eventFields)) {
+    const previous = on[name];
+    on[name] = function (...args) {
+      sourceNames.set(this, source);
+      recordEvent(source, name, args);
+      return previous?.apply(this, args);
+    };
+  }
+  return { ...settings, on };
+}
+function traceBar(instance, scope) {
+  const { on } = traceOptions({}, scope);
+  for (const [name, listener] of Object.entries(on)) instance.prependListener(name, listener);
+  return instance;
+}
+function traceRules(rules, scope) {
+  return rules.map((rule, i) => ({
+    ...rule,
+    options: traceOptions(rule.options, scope + ' ' + (i + 1)),
+  }));
+}
+function filteredEvents() {
+  const query = control('search').value.toLowerCase().trim();
+  const type = control('type').value;
+  const source = control('source').value;
+  return eventHistory.filter(
+    ({ record, text }) =>
+      (!type || type === record.name) &&
+      (!source || source === record.source) &&
+      text.includes(query),
+  );
+}
+function eventRow({ record, summary }) {
+  const row = node('details');
+  row.dataset.event = record.name;
+  const title = node('summary');
+  const time = node('time', record.time.slice(11, 23));
+  time.dateTime = record.time;
+  time.title = record.time;
+  const label = node('strong', record.name);
+  const info = node('span', record.source + (summary ? ' · ' + summary : ''));
+  title.append(label, time, info);
+  row.append(title);
+  row.addEventListener('toggle', () => {
+    if (row.open && !row.querySelector('pre'))
+      row.append(node('pre', JSON.stringify(record, null, 2)));
+  });
+  return row;
+}
+function scheduleEvents() {
+  if (!panel.hidden && !pendingFrame) pendingFrame = requestAnimationFrame(renderEvents);
+}
+const eventRows = new Map();
+function renderEvents() {
+  pendingFrame = 0;
+  if (panel.hidden) return;
+  const selector = control('source');
+  const sources = new Set(eventHistory.map((entry) => entry.record.source));
+  for (const option of [...selector.options]) {
+    if (!option.value) continue;
+    if (!sources.delete(option.value) && !option.selected) option.remove();
+  }
+  for (const source of sources) selector.add(new Option(source, source));
+  const visible = filteredEvents();
+  const keep = new Set(visible);
+  for (const [entry, row] of eventRows) {
+    if (!keep.has(entry)) {
+      row.remove();
+      eventRows.delete(entry);
+    }
+  }
+  // Keep existing eventRows and their keyboard focus, expansion state and scroll anchor.
+  const top = feed.scrollTop < 2;
+  const fragment = document.createDocumentFragment();
+  for (const entry of visible) {
+    if (eventRows.has(entry)) break;
+    const row = eventRow(entry);
+    eventRows.set(entry, row);
+    fragment.append(row);
+  }
+  feed.prepend(fragment);
+  if (top) feed.scrollTop = 0;
+  control('count').textContent = visible.length + ' shown · ' + eventNumber + ' captured';
+  control('empty').hidden = !!visible.length;
+  control('empty').textContent = eventHistory.length
+    ? 'No events match your filters.'
+    : 'Waiting for events…';
+  control('copy').disabled = !visible.length;
+}
+function bindEvents() {
+  const toggle = el('events-toggle');
+  const wide = matchMedia('(min-width: 80rem)');
+  const display = (open, focus = false) => {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (focus) (open ? control('close') : toggle).focus({ preventScroll: true });
+    scheduleEvents();
+  };
+  display(wide.matches);
+  wide.addEventListener('change', () => display(wide.matches));
+  toggle.addEventListener('click', () => display(panel.hidden, true));
+  control('close').addEventListener('click', () => display(false, true));
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key === 'Escape' &&
+      !panel.hidden &&
+      (monitor.activeElement !== control('search') || !control('search').value)
+    )
+      display(false, true);
+  });
+  const reset = () => {
+    for (const row of eventRows.values()) row.remove();
+    eventRows.clear();
+    feed.scrollTop = 0;
+    scheduleEvents();
+  };
+  for (const name of Object.keys(eventFields).sort()) control('type').add(new Option(name, name));
+  for (const field of ['search', 'type', 'source']) control(field).addEventListener('input', reset);
+  control('pause').addEventListener('click', () => {
+    paused = !paused;
+    control('pause').textContent = paused ? 'Resume' : 'Pause';
+    control('status').textContent = paused ? 'Paused' : 'Live';
+    control('status').classList.toggle('paused', paused);
+  });
+  control('clear').addEventListener('click', () => {
+    eventHistory.length = eventNumber = 0;
+    control('source').value = '';
+    reset();
+  });
+  control('copy').addEventListener('click', () =>
+    guard(() =>
+      copy(
+        JSON.stringify(
+          filteredEvents().map((entry) => entry.record),
+          null,
+          2,
+        ),
+      ),
+    ),
+  );
+  feed.addEventListener('scroll', () => {
+    control('latest').hidden = feed.scrollTop < 20;
+  });
+  control('latest').addEventListener('click', () => {
+    feed.scrollTop = 0;
+  });
+}
+
+/* Live preview and measurements */
 const assets = [
   'Aurora',
   'Mint grid',
@@ -149,7 +410,7 @@ function renderPreview(rebuild = true) {
   const view = el('preview-viewport');
   const options = readOptions();
   if (rebuild) {
-    const instance = new TinyScrollbar(options);
+    const instance = traceBar(new TinyScrollbar(options), 'Preview');
     preview?.destroy();
     view.dir = el('settings-rtl').checked ? 'rtl' : 'ltr';
     preview = instance;
@@ -644,7 +905,10 @@ function renderScenarios() {
   listen(document);
   const mount = (options = {}) => {
     bar?.destroy();
-    bar = new TinyScrollbar({ preset: 'simple', thumbColor: '#91b4ff', ...options }).mount(root);
+    bar = traceBar(
+      new TinyScrollbar({ preset: 'simple', thumbColor: '#91b4ff', ...options }),
+      scenarios[scenario][0],
+    ).mount(root);
   };
   const action = (label, fn) =>
     actions.append(
@@ -866,7 +1130,9 @@ function renderRules() {
     panel.replaceChildren();
     fill(panel, 14);
   }
-  standalone = new TinyScrollbar({ root: el('rules-a'), nested: false, thumbColor: '#ffbf72' });
+  standalone = new TinyScrollbar(
+    traceOptions({ root: el('rules-a'), nested: false, thumbColor: '#ffbf72' }, 'Standalone'),
+  );
   el('rules-match').checked = true;
   el('rules-strict').checked = true;
   el('rules-b').classList.add('compact');
@@ -900,7 +1166,7 @@ function bindRules() {
     group?.destroy();
     group = undefined;
     try {
-      group = TinyScrollbar.create(rules, el('rules-targets'), {
+      group = TinyScrollbar.create(traceRules(rules, 'Rule'), el('rules-targets'), {
         strict: el('rules-strict').checked,
       });
       ruleLog('Group installed');
@@ -959,7 +1225,7 @@ async function browserObservations() {
   const horizontal = () => thumb('horizontal');
   const instances = [];
   function install(options = {}, root = box) {
-    const bar = new TinyScrollbar(options);
+    const bar = traceBar(new TinyScrollbar(options), 'Test · ' + title);
     instances.push(bar);
     return bar.mount(root);
   }
@@ -1209,7 +1475,7 @@ async function browserObservations() {
         'Strict group rejects occupied target',
         () => {
           try {
-            instances.push(TinyScrollbar.create([{}], box));
+            instances.push(TinyScrollbar.create(traceRules([{}], 'Test · conflict'), box));
           } catch (error) {
             return error.cause === box;
           }
@@ -1217,23 +1483,28 @@ async function browserObservations() {
         },
         true,
       );
-      const group = TinyScrollbar.create([{}], box, { strict: false });
+      const group = TinyScrollbar.create(traceRules([{}], 'Test · conflict'), box, {
+        strict: false,
+      });
       instances.push(group);
       measure('Non-strict skips occupied panel', () => TinyScrollbar.ownerOf(box) === first, true);
       measure('No duplicate controls', barCount, 2);
     });
     await fixture('Rule priority & filtering', async () => {
       const group = TinyScrollbar.create(
-        [
-          { options: 'simple' },
-          {
-            when: {
-              all: [{ selector: '#probe' }, { any: [{ test: (_el, ctx) => ctx.dy > 400 }] }],
-              not: { selector: '.skip' },
+        traceRules(
+          [
+            { options: 'simple' },
+            {
+              when: {
+                all: [{ selector: '#probe' }, { any: [{ test: (_el, ctx) => ctx.dy > 400 }] }],
+                not: { selector: '.skip' },
+              },
+              options: 'minimal',
             },
-            options: 'minimal',
-          },
-        ],
+          ],
+          'Test · priority',
+        ),
         box,
       );
       instances.push(group);
@@ -1366,7 +1637,7 @@ async function runChecks() {
   setText('suite-summary', 'Running…');
   try {
     const observations = await browserObservations();
-    results = runSuite(mod, observations);
+    results = runSuite(mod, observations, (instance) => traceBar(instance, 'Test · lifecycle'));
     const checks = results.filter((entry) => 'pass' in entry);
     const passed = checks.filter((entry) => entry.pass).length;
     el('suite-progress').max = checks.length;
@@ -1403,6 +1674,7 @@ function activateTab() {
 }
 function boot() {
   window.TinyScrollbar = mod;
+  bindEvents();
   bindPreview();
   bindSettings();
   bindRules();
