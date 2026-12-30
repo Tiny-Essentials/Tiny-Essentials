@@ -12,6 +12,7 @@ let box,
   unsubscribeDrag,
   burstFrame,
   clockFrame,
+  resetFrame,
   toastTimer,
   paused = false;
 let delay = 100;
@@ -93,6 +94,7 @@ function renderClock() {
   const elapsed = waiting ? performance.now() - box.started : 0;
   el('metrics-time').textContent = waiting ? ms(Math.max(0, box.interval - elapsed)) : ms(box.last);
   el('metrics-label').textContent = waiting ? 'Remaining' : 'Last stop delay';
+  el('panel-status').textContent = waiting ? ms(Math.max(0, box.interval - elapsed)) : stateOf(box);
   el('metrics-progress').value = waiting
     ? Math.min(1, elapsed / box.interval)
     : box.pending || !box.stops
@@ -230,9 +232,10 @@ function renderControls() {
 }
 function mountPanel() {
   releasePanel();
-  bar?.destroy();
-  bar = undefined;
-  if (el('config-bar').checked)
+  if (!el('config-bar').checked) {
+    bar?.destroy();
+    bar = undefined;
+  } else if (!bar || bar.destroyed)
     bar = new TinyScrollbar({
       root: panel,
       nested: false,
@@ -246,6 +249,7 @@ function mountPanel() {
   unsubscribeDrag = bar?.watchDrag(
     panel,
     guard((active) => {
+      if (active) stopBurst();
       box.dragging = active;
       if (!active && box.pending) startDelay(box);
       record(
@@ -326,10 +330,18 @@ function runBurst() {
   burstFrame = requestAnimationFrame(step);
 }
 function reset() {
+  cancelAnimationFrame(resetFrame);
+  cancelAnimationFrame(clockFrame);
+  clockFrame = 0;
   releasePanel();
   page?.watcher.destroy();
   window.scrollTo({ top: 0, behavior: 'instant' });
   panel.scrollTop = 0;
+  // Let the reset scroll events drain before attaching fresh measurement listeners.
+  resetFrame = requestAnimationFrame(guard(initialize));
+}
+
+function initialize() {
   for (const field of document.querySelectorAll('#settings input[type=checkbox]'))
     field.checked = field.defaultChecked;
   delay = 100;
@@ -381,6 +393,7 @@ async function runChecks() {
 function boot() {
   Object.assign(window, { TinyAfterScrollWatcher, TinyScrollbar });
   renderSky();
+  el('demo-reset').onclick = guard(reset);
   el('config-delay').onchange = guard((event) => setDelay(event.target.value));
   for (const button of document.querySelectorAll('[data-delay]'))
     button.onclick = guard(() => setDelay(button.dataset.delay));
@@ -433,6 +446,6 @@ function boot() {
   };
   el('events-pause').onclick = () => setPaused(!paused);
   el('suite-run').onclick = runChecks;
-  reset();
+  initialize();
 }
 guard(boot)();

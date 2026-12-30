@@ -121,7 +121,23 @@ export default async function runSuite(Watcher, createTarget, scroll, createScro
     await settle();
     return calls;
   });
-  await check('Hold during drag and resume on release', '0,1', async (watch, fire, target) => {
+  await check('Queued work waits for movement', 1, async (watch) => {
+    const w = watch();
+    w.doAfterScroll(() => {});
+    await settle();
+    return w.afterScrollQueueSize;
+  });
+  await check('Reject invalid delay updates', 10, (watch) => {
+    const w = watch();
+    try {
+      w.inactivityTime = 0;
+    } catch (error) {
+      if (error.name === 'TypeError') return w.inactivityTime;
+      throw error;
+    }
+    return 'accepted';
+  });
+  await check('Hold through both thumb releases', '0,0,0,1', async (watch, fire, target) => {
     const scrollbar = createScrollbar();
     const control = { target, axis: 'vertical' };
     let w;
@@ -129,13 +145,22 @@ export default async function runSuite(Watcher, createTarget, scroll, createScro
       w = watch({ scrollbar, inactivityTime: 10 });
       let stops = 0;
       w.onStop(() => stops++);
+      const horizontal = { target, axis: 'horizontal' };
       scrollbar.emit('dragStart', control, {});
-      fire();
-      await settle();
-      const held = stops;
       scrollbar.emit('dragEnd', control, 1);
       await settle();
-      return [held, stops].join();
+      const counts = [stops];
+      scrollbar.emit('dragStart', control, {});
+      scrollbar.emit('dragStart', horizontal, {});
+      fire();
+      await settle();
+      counts.push(stops);
+      scrollbar.emit('dragEnd', control, 1);
+      await settle();
+      counts.push(stops);
+      scrollbar.emit('dragEnd', horizontal, 2);
+      await settle();
+      return [...counts, stops].join();
     } finally {
       w?.destroy();
       scrollbar.destroy();

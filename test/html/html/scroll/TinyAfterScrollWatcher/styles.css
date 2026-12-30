@@ -632,6 +632,11 @@ fieldset .presets,
   padding: 1rem 1.1rem;
   border-top: 1px solid var(--border);
 }
+#panel-status {
+  float: right;
+  color: var(--ok);
+  font: 0.75rem/1.9 var(--mono);
+}
 .queue dl {
   padding: 0;
   grid-template-columns: auto minmax(0, 1fr);
