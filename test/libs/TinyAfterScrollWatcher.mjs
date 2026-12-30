@@ -180,6 +180,87 @@ const testAfterScrollWatcher = async () => {
   t.equal(scrollbar.listenerCount('scroll'), 0, 'Detach integrated scroll subscription');
   t.equal(scrollbar.listenerCount('dragStart'), 0, 'Detach drag listener');
   t.equal(scrollbar.listenerCount('dragEnd'), 0, 'Detach release listener');
+  section('Watcher isolation and stop batches');
+  for (const delay of [0, -1, NaN, Infinity, '12', null]) {
+    for (const option of [delay, { inactivityTime: delay }]) {
+      const invalidTarget = new Element();
+      t.throws(
+        () => new TinyAfterScrollWatcher(invalidTarget, option),
+        'Reject ' + JSON.stringify(option),
+      );
+      t.equal(invalidTarget.listenerCount, 0, 'Reject before subscribing');
+    }
+  }
+  const sharedTarget = new Element();
+  const a = new TinyAfterScrollWatcher(sharedTarget, 10);
+  const b = new TinyAfterScrollWatcher(sharedTarget, 10);
+  let hits = 0;
+  const shared = () => hits++;
+  a.onScroll(shared);
+  b.onScroll(shared);
+  sharedTarget.dispatch('scroll');
+  t.equal(hits, 2, 'Each watcher owns its registration');
+  a.offScroll(shared);
+  sharedTarget.dispatch('scroll');
+  t.equal(hits, 3, 'offScroll preserves the other registration');
+  a.onScroll(shared);
+  a.destroy();
+  sharedTarget.dispatch('scroll');
+  t.equal(hits, 4, 'Destroy preserves a sibling registration');
+  const trace = [];
+  b.onStop(() => trace.push('stop'));
+  b.doAfterScroll(() => trace.push('old'));
+  b.doAfterScroll(() => {
+    trace.push('new');
+    sharedTarget.dispatch('scroll');
+    b.doAfterScroll(() => trace.push('next'));
+  });
+  sharedTarget.dispatch('scroll');
+  await sleep(45);
+  t.equal(
+    trace.join(','),
+    'stop,new,old,stop,next',
+    'Reentrant scroll starts a separate LIFO batch',
+  );
+  let runs = 0;
+  const again = () => {
+    if (++runs < 3) b.doAfterScroll(again);
+  };
+  b.doAfterScroll(again);
+  sharedTarget.dispatch('scroll');
+  await sleep(30);
+  t.equal(runs, 1, 'Self registration cannot drain indefinitely');
+  b.destroy();
+  t.equal(sharedTarget.listenerCount, 0, 'Native dispatcher detached');
+  const one = new TinyAfterScrollWatcher(sharedTarget, { scrollbar, inactivityTime: 5 });
+  const two = new TinyAfterScrollWatcher(sharedTarget, { scrollbar, inactivityTime: 5 });
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'reportError');
+  const errors = [];
+  try {
+    Object.defineProperty(globalThis, 'reportError', {
+      value: (error) => errors.push(error.message),
+      configurable: true,
+    });
+    let delivered = 0,
+      completed = 0;
+    one.onScroll(() => {
+      throw new Error('observer failure');
+    });
+    one.onScroll(() => delivered++);
+    two.onScroll(() => delivered++);
+    two.onStop(() => completed++);
+    scrollbar.emit('scroll', sharedTarget, new Event('scroll'));
+    await sleep(25);
+    t.equal(errors.join(','), 'observer failure', 'Report the original listener error');
+    t.equal(delivered, 2, 'Notify siblings on both watchers despite errors');
+    t.equal(completed, 1, 'The second watcher still detects the stop');
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'reportError', descriptor);
+    else delete globalThis.reportError;
+    one.destroy();
+    two.destroy();
+    scrollbar.destroy();
+  }
   section('TinyAfterScrollWatcher - destroy', '💥');
   watcher.destroy();
   t.equal(watcher.destroyed, true, 'Marks the instance as destroyed');

@@ -75,6 +75,23 @@ class TinySmartScroller extends TypedEventEmitter {
   #newVisibles = new WeakMap();
   /** @type {WeakMap<Element, boolean>} */
   #oldVisibles = new WeakMap();
+  /** @type {WeakMap<Element,boolean>} */
+  #published = new WeakMap();
+  /** @type {{node:Element, top:number}|undefined} */
+  #anchor;
+  #sampleTop = 0;
+  #sampleHeight = 0;
+  /** @type {Map<Element, {height:number, visible:number}>} */
+  #visibleBoxes = new Map();
+  /** @type {Set<Element>} */
+  #geometryOnly = new Set();
+  /** @type {Set<Element>} */
+  #observed = new Set();
+  /** @type {Set<Element>} */
+  #media = new Set();
+  #loaded = () => {
+    if (!this.#destroyed) this._fixScroll();
+  };
 
   /** @type {WeakMap<Element, boolean>} */
   #newVisiblesByTime = new WeakMap();
@@ -133,6 +150,8 @@ class TinySmartScroller extends TypedEventEmitter {
 
   /** @type {Set<NodeSizesEvent>} */
   #sizeFilter = new Set();
+  /** @type {WeakSet<NodeSizesEvent>} */
+  #simpleHeightFilters = new WeakSet();
 
   /**
    * Creates a new instance of TinySmartScroller, attaching scroll and resize observers to manage
@@ -213,7 +232,8 @@ class TinySmartScroller extends TypedEventEmitter {
 
     // Start values
     this.#target = target;
-    this.#targetElement = target instanceof Window ? document.documentElement : target;
+    this.#targetElement =
+      target instanceof Window ? (document.scrollingElement ?? document.documentElement) : target;
     this.#useWindow = target instanceof Window;
     this.#autoScrollBottom = autoScrollBottom;
     this.#observeMutations = observeMutations;
@@ -221,17 +241,25 @@ class TinySmartScroller extends TypedEventEmitter {
     this.#debounceTime = debounceTime;
     this.#extraScrollBoundary = extraScrollBoundary;
     this.#querySelector = querySelector || '';
-    this.#attributeFilter = new Set(attributeFilter || undefined);
+    this.#attributeFilter = new Set(attributeFilter ?? ['*']);
+    for (const name of this.#attributeFilter)
+      if (String(name) !== name) throw new TypeError('Attribute names must be strings');
 
     this.#unwatch = scrollbar?.watchDrag(target, (active) => {
       this.#dragging = active;
       if (!active && this.#autoScrollBottom) {
         const el = this.#targetElement;
         this.#scrollPaused = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+        this._scrollDataUpdater();
       }
     });
     // Bind scroll
     this.#handler = () => {
+      if (this.#destroyed) return;
+      // Layout changes can arrive before the debounced boundary notification.
+      const el = this.#targetElement;
+      this.#scrollPaused =
+        !this.#autoScrollBottom || el.scrollTop + el.clientHeight < el.scrollHeight - 1;
       this._scrollDataUpdater();
       clearTimeout(this.#timeout);
       this.#timeout = setTimeout(() => this._onScroll(), this.#debounceTime);
@@ -243,10 +271,14 @@ class TinySmartScroller extends TypedEventEmitter {
       // Mutations
       if (this.#observeMutations) {
         this._observeMutations();
-        this._observeResizes(this.#targetElement.children);
+        this.#syncTargets();
       }
 
+      this.#measureBounds();
+      // Retain initial bottom-following for a fresh feed, but respect a restored offset.
+      this.#scrollPaused = !this.#autoScrollBottom || (!this.#isAtTop && !this.#isAtBottom);
       this._scrollDataUpdater();
+      this.#published = this.#newVisibles;
     } catch (error) {
       this.destroy();
       throw error;
@@ -264,7 +296,8 @@ class TinySmartScroller extends TypedEventEmitter {
     checkDestroy(this.#destroyed);
     if (!Array.isArray(filter))
       throw new TypeError('getSimpleOnHeight(filter): filter must be an array of tag names');
-    return (elem, sizes, amounts) => {
+    /** @type {NodeSizesEvent} */
+    const handler = (elem, sizes, amounts) => {
       if ((filter.length > 0 && !filter.includes(elem.tagName)) || amounts.now !== amounts.old)
         return;
       const oldSize = sizes.old;
@@ -272,6 +305,8 @@ class TinySmartScroller extends TypedEventEmitter {
       const height = newSize.height - oldSize.height;
       return { height, width: 0 };
     };
+    this.#simpleHeightFilters.add(handler);
+    return handler;
   }
 
   /**
@@ -311,6 +346,7 @@ class TinySmartScroller extends TypedEventEmitter {
     checkDestroy(this.#destroyed);
     if (typeof tag !== 'string') throw new TypeError('addLoadTag(tag): tag must be a string');
     this.#loadTags.add(tag.toUpperCase());
+    if (this.#mutationObserver) this.#syncTargets();
   }
 
   /**
@@ -323,6 +359,7 @@ class TinySmartScroller extends TypedEventEmitter {
     checkDestroy(this.#destroyed);
     if (typeof tag !== 'string') throw new TypeError('removeLoadTag(tag): tag must be a string');
     this.#loadTags.delete(tag.toUpperCase());
+    if (this.#mutationObserver) this.#syncTargets();
   }
 
   /**
@@ -350,10 +387,12 @@ class TinySmartScroller extends TypedEventEmitter {
     if (typeof addDefault !== 'boolean')
       throw new TypeError('resetLoadTags(addDefault): addDefault must be a boolean');
     this.#loadTags.clear();
-    if (!addDefault) return;
-    this.#loadTags.add('IMG');
-    this.#loadTags.add('IFRAME');
-    this.#loadTags.add('VIDEO');
+    if (addDefault) {
+      this.#loadTags.add('IMG');
+      this.#loadTags.add('IFRAME');
+      this.#loadTags.add('VIDEO');
+    }
+    if (this.#mutationObserver) this.#syncTargets();
   }
 
   /**
@@ -461,15 +500,48 @@ class TinySmartScroller extends TypedEventEmitter {
    */
   _scrollDataUpdater() {
     const results = new Map();
-    this.#targetElement.querySelectorAll(this.#querySelector || '*').forEach((target) => {
+    if (this.#destroyed) return results;
+    const panel = this.#targetElement;
+    const bounds = panel.getBoundingClientRect();
+    const top = this.#useWindow ? 0 : bounds.top + (panel.clientTop || 0);
+    const left = this.#useWindow ? 0 : bounds.left + (panel.clientLeft || 0);
+    const bottom = top + panel.clientHeight;
+    const right = left + panel.clientWidth;
+    this.#sampleTop = panel.scrollTop;
+    this.#sampleHeight = panel.clientHeight;
+    this.#visibleBoxes.clear();
+    this.#anchor = undefined;
+    this.#newVisibles = new WeakMap();
+    panel.querySelectorAll(this.#querySelector || '*').forEach((target) => {
       if (this.#unwatch && target.closest('[data-tiny-scrollbar-part=layer]')) return;
-      const oldIsVisible = this.#newVisibles.get(target) ?? false;
+      const oldIsVisible = this.#published.get(target) ?? false;
+      const rect = target.getBoundingClientRect();
+      const isVisible =
+        rect.bottom > top &&
+        rect.top < bottom &&
+        rect.right > left &&
+        rect.left < right &&
+        rect.width > 0 &&
+        rect.height > 0;
       this.#oldVisibles.set(target, oldIsVisible);
-
-      const isVisible = TinyHtml.isInContainer(this.#targetElement, target);
       this.#newVisibles.set(target, isVisible);
-
       results.set(target, { oldIsVisible, isVisible });
+      if (isVisible)
+        this.#visibleBoxes.set(target, {
+          height: rect.height,
+          visible: Math.min(bottom, rect.bottom) - Math.max(top, rect.top),
+        });
+      // Keep the row crossing the top edge even if the next row starts closer.
+      const offset = rect.top - top;
+      const anchor = this.#anchor;
+      if (
+        isVisible &&
+        (!anchor ||
+          (offset <= 0 && (anchor.top > 0 || offset > anchor.top)) ||
+          (offset > 0 && offset < anchor.top) ||
+          (offset === anchor.top && anchor.node.contains(target)))
+      )
+        this.#anchor = { node: target, top: offset };
     });
     return results;
   }
@@ -481,14 +553,34 @@ class TinySmartScroller extends TypedEventEmitter {
    */
   _onScroll() {
     if (this.#destroyed) return;
-    // Get values
     const scrollCache = this._scrollDataUpdater();
+    this.#published = this.#newVisibles;
+    const { scrollResult, atResult, atCustomResult } = this.#measureBounds();
+    this.#scrollPaused = !(this.#autoScrollBottom && this.#isAtBottom);
+    // Send results
+    this.emit('onScrollBoundary', { status: atResult, ...scrollResult, scrollCache });
+    if (this.#destroyed) return;
+    this.emit('onExtraScrollBoundary', { status: atCustomResult, ...scrollResult, scrollCache });
+
+    if (this.#destroyed) return;
+    if (!this.isScrollPaused()) {
+      this.emit('onAutoScroll', { ...scrollResult, scrollCache });
+    } else {
+      this.emit('onScrollPause', { ...scrollResult, scrollCache });
+    }
+  }
+
+  /**
+   * Snapshot position and boundary flags without dispatching events.
+   * @since — v1.31.0
+   */
+  #measureBounds() {
     const el = this.#targetElement;
     const scrollTop = el.scrollTop;
     const scrollHeight = el.scrollHeight;
     const clientHeight = el.clientHeight;
 
-    // Prepare sroll values
+    // Physical and custom boundary snapshots.
     const scrollResult = { scrollTop, scrollHeight, clientHeight };
     let atResult = null;
     let atCustomResult = null;
@@ -520,19 +612,9 @@ class TinySmartScroller extends TypedEventEmitter {
     this.#isAtCustomTop = atCustomTop;
     this.#isAtCustomBottom = atCustomBottom;
 
-    this.#scrollPaused = !(this.#autoScrollBottom && this.#isAtBottom);
+    this.#lastKnownScrollBottomOffset = Math.max(0, scrollHeight - scrollTop - clientHeight);
 
-    this.#lastKnownScrollBottomOffset = scrollHeight - scrollTop - clientHeight;
-
-    // Send results
-    this.emit('onScrollBoundary', { status: atResult, ...scrollResult, scrollCache });
-    this.emit('onExtraScrollBoundary', { status: atCustomResult, ...scrollResult, scrollCache });
-
-    if (!this.isScrollPaused()) {
-      this.emit('onAutoScroll', { ...scrollResult, scrollCache });
-    } else {
-      this.emit('onScrollPause', { ...scrollResult, scrollCache });
-    }
+    return { scrollResult, atResult, atCustomResult };
   }
 
   /**
@@ -545,92 +627,89 @@ class TinySmartScroller extends TypedEventEmitter {
   _fixScroll(targets = []) {
     if (this.#destroyed) return;
     if (this.#dragging) return;
-    // === Validation ===
     if (!Array.isArray(targets))
       throw new TypeError('_fixScroll: targets must be an array of Elements');
 
-    // Get Scroll data
-    const prevScrollHeight = this.#targetElement.scrollHeight;
-    const prevScrollTop = this.#targetElement.scrollTop;
-    const prevBottomOffset =
-      this.#targetElement.scrollHeight -
-      this.#targetElement.scrollTop -
-      this.#targetElement.clientHeight;
-
-    // Get new size
-    const newScrollHeight = this.#targetElement.scrollHeight;
-    const heightDelta = newScrollHeight - prevScrollHeight;
-
-    /**
-     * Measures the scrollable area.
-     * @type {() => NodeSizes} - Type of the `calculateScrollSize` function.
-     */
-    const calculateScrollSize = () => {
-      // Run size getter
-      const scrollSize = { height: 0, width: 0 };
-      for (const target of targets) {
-        const tgOs = this.#oldSizes.get(target) || { height: 0, width: 0 };
-        const tgNs = this.#newSizes.get(target) || { height: 0, width: 0 };
-        this.#sizeFilter.forEach((fn) => {
-          /** @type {NodeSizes| undefined} */
-          const sizes = fn(
-            target,
-            { old: tgOs, now: tgNs },
-            { old: this.#elemOldAmount, now: this.#elemAmount },
-          );
-
-          // Fix size
-          if (this.#newVisibles.get(target) || this.#newVisiblesByTime.get(target)) {
-            if (typeof sizes !== 'undefined' && typeof sizes !== 'object')
-              throw new Error('_fixScroll: size filter must return an object or undefined');
-            if (typeof sizes === 'undefined') return;
-            scrollSize.height = sizes.height;
-            scrollSize.width = sizes.width;
-          }
-        });
-      }
-
-      // Checker
-      if (typeof scrollSize.height !== 'number' && scrollSize.height < 0)
-        throw new Error('_fixScroll: invalid scrollSize.height value');
-      if (typeof scrollSize.width !== 'number' && scrollSize.width < 0)
-        throw new Error('_fixScroll: invalid scrollSize.width value');
-
-      if (scrollSize.height !== 0 || scrollSize.width !== 0) {
-        for (const target of targets) {
-          this.#newVisiblesByTime.set(target, this.#newVisibles.get(target) ?? false);
-          this.#oldVisiblesByTime.set(target, this.#oldVisibles.get(target) ?? false);
-        }
-      }
-
-      return scrollSize;
-    };
-
-    // Fix scroll size
-    if (
-      this.#elemOldAmount > 0 &&
-      TinyHtml.hasScroll(this.#targetElement).v &&
-      this.#autoScrollBottom &&
-      this.#preserveScrollOnLayoutShift &&
-      !this.#isAtBottom &&
-      !this.#isAtTop
-    ) {
-      const scrollSize = calculateScrollSize();
-      // Complete
-      this.#targetElement.scrollTop = prevScrollTop + heightDelta + scrollSize.height;
-      if (scrollSize.width > 0)
-        this.#targetElement.scrollLeft = this.#targetElement.scrollLeft + scrollSize.width;
+    const panel = this.#targetElement;
+    const anchor = this.#anchor;
+    const scrollTop = panel.scrollTop;
+    const top = this.#useWindow ? 0 : panel.getBoundingClientRect().top + (panel.clientTop || 0);
+    const anchored = anchor && panel.contains(anchor.node);
+    const drift = anchored ? anchor.node.getBoundingClientRect().top - top - anchor.top : 0;
+    // Native anchoring may already have compensated. A changed offset with
+    // residual drift can also be an input whose scroll event has not fired yet.
+    const moved = scrollTop !== this.#sampleTop;
+    if (moved && (!anchor || Math.abs(drift) > 0.5)) {
+      this.#scrollPaused =
+        !this.#autoScrollBottom || scrollTop + panel.clientHeight < panel.scrollHeight - 1;
     }
-
-    // Normal stuff
-    else if (!this.#scrollPaused && this.#autoScrollBottom) {
-      calculateScrollSize();
+    let height = 0,
+      width = 0;
+    for (const target of targets) {
+      const old = this.#oldSizes.get(target);
+      const now = this.#newSizes.get(target) ?? { height: 0, width: 0 };
+      let delta;
+      let simpleHeight = false;
+      for (const filter of this.#sizeFilter) {
+        const value = filter(
+          target,
+          { old: old ?? { height: 0, width: 0 }, now },
+          { old: this.#elemOldAmount, now: this.#elemAmount },
+        );
+        if (this.#destroyed) return;
+        if (value === undefined) continue;
+        if (!Number.isFinite(value?.height) || !Number.isFinite(value?.width))
+          throw new TypeError('onSize must return finite height and width deltas or undefined');
+        delta = value;
+        simpleHeight = this.#simpleHeightFilters.has(filter);
+      }
+      // The first ResizeObserver delivery is a baseline, not a change.
+      if (old && delta && (this.#newVisibles.get(target) || this.#newVisiblesByTime.get(target))) {
+        // A load event may already have settled the anchor before ResizeObserver.
+        // Zero drift is meaningful even when a newly visible image grew from zero.
+        if (!anchored || !simpleHeight) height += delta.height;
+        width += delta.width;
+      }
+      this.#oldVisiblesByTime.set(target, this.#newVisiblesByTime.get(target) ?? false);
+      this.#newVisiblesByTime.set(target, this.#newVisibles.get(target) ?? false);
+    }
+    if (!this.#scrollPaused && this.#autoScrollBottom) {
       this.scrollToBottom();
-    } else if (!this.#autoScrollBottom && !this.#isAtBottom) {
-      calculateScrollSize();
-      this.#targetElement.scrollTop =
-        this.#targetElement.scrollHeight - this.#targetElement.clientHeight - prevBottomOffset;
+    } else if (
+      this.#preserveScrollOnLayoutShift &&
+      (!moved || (anchored && Math.abs(drift) <= 0.5))
+    ) {
+      // A measured anchor shift and a filter may describe the same resize.
+      const preferred = !moved && scrollTop > 0 ? drift || height : 0;
+      let correction = preferred;
+      // Load, mutation and resize notifications can arrive in any order. Compare
+      // against the last viewport sample, including items that have just moved out.
+      const viewport = panel.clientHeight;
+      let best = 0;
+      /** @type {Element | undefined} */
+      let selected;
+      for (const [node, before] of this.#visibleBoxes) {
+        if (!panel.contains(node)) continue;
+        const rect = node.getBoundingClientRect();
+        if (rect.height <= 0 || rect.width <= 0) continue;
+        if (
+          rect.height === before.height &&
+          !(viewport !== this.#sampleHeight && node === anchor?.node)
+        )
+          continue;
+        if (before.visible <= best && !selected?.contains(node)) continue;
+        selected = node;
+        best = before.visible;
+        // Either fit the item inside the viewport or fit the viewport inside
+        // an oversized item. Choose the nearest offset in that interval.
+        const start = rect.top - top;
+        const end = rect.bottom - top - viewport;
+        correction = Math.max(Math.min(start, end), Math.min(Math.max(start, end), preferred));
+      }
+      if (correction) panel.scrollTop = scrollTop + correction;
+      if (!moved && width) panel.scrollLeft += width;
     }
+    this._scrollDataUpdater();
   }
   /**
    * Sets up a MutationObserver to watch for DOM changes and react accordingly to maintain scroll consistency.
@@ -640,55 +719,81 @@ class TinySmartScroller extends TypedEventEmitter {
   _observeMutations() {
     this.#mutationObserver = new MutationObserver((mutations) => {
       if (this.#destroyed) return;
-      if (this.#unwatch) {
-        mutations = mutations.filter((record) => {
-          if (/** @type {Element} */ (record.target).closest?.('[data-tiny-scrollbar-part=layer]'))
-            return false;
-          return (
-            record.type !== 'childList' ||
-            [...record.addedNodes, ...record.removedNodes].some(
-              (node) =>
-                !(/** @type {Element} */ (node).matches?.('[data-tiny-scrollbar-part=layer]')),
-            )
-          );
-        });
-        if (!mutations.length) return;
-      }
-      this._scrollDataUpdater();
-      this.#elemOldAmount = this.#elemAmount;
-      this.#elemAmount = this.#unwatch
-        ? Array.from(this.#targetElement.children).filter(
-            (el) => !el.matches('[data-tiny-scrollbar-part=layer]'),
-          ).length
-        : this.#targetElement.childElementCount;
-
-      mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
-          if (!(node instanceof Element) || node.nodeType !== 1) return;
-
-          if (this.#unwatch && node.closest('[data-tiny-scrollbar-part=layer]')) return;
-          this._observeResizes([node]);
-          this._listenLoadEvents(node);
-
-          if (this.#querySelector) {
-            const children = node.querySelectorAll(this.#querySelector);
-            this._observeResizes(children);
-            this._listenLoadEvents(children);
+      // Read the live filter set. MutationObserver's attributeFilter option
+      // takes a static list and does not support prefix patterns.
+      const relevant = mutations.some((record) => {
+        if (
+          this.#unwatch &&
+          /** @type {Element} */ (record.target).closest?.('[data-tiny-scrollbar-part=layer]')
+        )
+          return false;
+        if (record.type === 'attributes') {
+          const attr = record.attributeName ?? '';
+          if (this.#attributeFilter.has(attr)) return true;
+          for (const pattern of this.#attributeFilter) {
+            if (pattern.endsWith('*') && attr.startsWith(pattern.slice(0, -1))) return true;
           }
-        });
+          return false;
+        }
+        return (
+          !this.#unwatch ||
+          [...record.addedNodes, ...record.removedNodes].some(
+            (node) =>
+              !(/** @type {Element} */ (node).matches?.('[data-tiny-scrollbar-part=layer]')),
+          )
+        );
       });
-
+      if (!relevant) return;
+      this.#syncTargets();
       this._fixScroll();
     });
-
-    // Install observer
     this.#mutationObserver.observe(this.#targetElement, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter:
-        this.#attributeFilter.size > 0 ? Array.from(this.#attributeFilter) : undefined,
     });
+  }
+
+  /**
+   * Reconcile resize and load subscriptions after structural or selector changes.
+   * @since — v1.31.0
+   */
+  #syncTargets() {
+    const panel = this.#targetElement;
+    const matches = Array.from(panel.querySelectorAll(this.#querySelector || '*')).filter(
+      (el) => !this.#unwatch || !el.closest('[data-tiny-scrollbar-part=layer]'),
+    );
+    const next = new Set(
+      this.#querySelector ? matches : matches.filter((el) => el.parentElement === panel),
+    );
+    this.#elemOldAmount = this.#elemAmount;
+    this.#elemAmount = next.size;
+    for (const el of this.#observed) {
+      if (next.has(el)) continue;
+      this.#resizeObserver?.unobserve(el);
+      this.#observed.delete(el);
+      this.#oldSizes.delete(el);
+      this.#newSizes.delete(el);
+    }
+    // Nested changes can move siblings without resizing their parent. Keep
+    // these observations separate from public item counts and size callbacks.
+    const geometry = new Set([panel, ...matches.filter((el) => !next.has(el))]);
+    for (const el of this.#geometryOnly) {
+      if (!geometry.has(el)) this.#resizeObserver?.unobserve(el);
+    }
+    this._observeResizes([...next]);
+    for (const el of geometry) {
+      if (!this.#geometryOnly.has(el)) this.#resizeObserver?.observe(el);
+    }
+    this.#geometryOnly = geometry;
+    const media = new Set(matches.filter((el) => this.#loadTags.has(el.tagName)));
+    for (const el of this.#media) {
+      if (media.has(el)) continue;
+      el.removeEventListener('load', this.#loaded);
+      if (el.tagName === 'VIDEO') el.removeEventListener('loadedmetadata', this.#loaded);
+      this.#media.delete(el);
+    }
+    for (const el of media) this._listenLoadEvents(el);
   }
 
   /**
@@ -703,12 +808,16 @@ class TinySmartScroller extends TypedEventEmitter {
     if (!this.#resizeObserver) {
       this.#resizeObserver = new ResizeObserver((entries) => {
         if (this.#destroyed) return;
-        this._scrollDataUpdater();
         /** @type {Element[]} */
         const targets = [];
+        let geometryChanged = false;
         for (const entry of entries) {
           // Target
           const target = entry.target;
+          if (!this.#observed.has(target)) {
+            if (this.#geometryOnly.has(target)) geometryChanged = true;
+            continue;
+          }
 
           // Update old size
           const oldSize = this.#newSizes.get(target);
@@ -720,8 +829,7 @@ class TinySmartScroller extends TypedEventEmitter {
           targets.push(target);
         }
 
-        // Animation frame
-        this._fixScroll(targets);
+        if (targets.length || geometryChanged) this._fixScroll(targets);
       });
     }
 
@@ -730,6 +838,8 @@ class TinySmartScroller extends TypedEventEmitter {
       if (!this.#resizeObserver)
         throw new Error('_observeResizes: ResizeObserver instance is not initialized');
       if (this.#unwatch && el.closest('[data-tiny-scrollbar-part=layer]')) return;
+      if (this.#observed.has(el)) return;
+      this.#observed.add(el);
       this.#resizeObserver.observe(el);
     });
   }
@@ -743,21 +853,13 @@ class TinySmartScroller extends TypedEventEmitter {
    */
   _listenLoadEvents(elements) {
     if (this.#destroyed) return;
-    const list = elements instanceof NodeList ? Array.from(elements) : [elements];
-
-    list.forEach((el) => {
-      if (this.#loadTags.has(el.tagName)) {
-        // @ts-ignore
-        if (!el.complete) {
-          el.addEventListener('load', () => {
-            this._scrollDataUpdater();
-            if (!this.#destroyed && !this.isScrollPaused() && this.#autoScrollBottom) {
-              this.scrollToBottom();
-            }
-          });
-        }
-      }
-    });
+    const list = 'tagName' in elements ? [elements] : Array.from(elements);
+    for (const el of list) {
+      if (this.#media.has(el) || !this.#loadTags.has(el.tagName)) continue;
+      el.addEventListener('load', this.#loaded);
+      if (el.tagName === 'VIDEO') el.addEventListener('loadedmetadata', this.#loaded);
+      this.#media.add(el);
+    }
   }
 
   /**
@@ -1109,6 +1211,16 @@ class TinySmartScroller extends TypedEventEmitter {
     this.#unwatch?.();
     this.#unwatch = undefined;
     clearTimeout(this.#timeout);
+    for (const el of this.#media) {
+      el.removeEventListener('load', this.#loaded);
+      if (el.tagName === 'VIDEO') el.removeEventListener('loadedmetadata', this.#loaded);
+    }
+    this.#visibleBoxes.clear();
+    this.#geometryOnly.clear();
+    this.#media.clear();
+    this.#observed.clear();
+    this.#anchor = undefined;
+    this.#published = new WeakMap();
     // Disconnects MutationObserver
     if (this.#mutationObserver) {
       this.#mutationObserver.disconnect();

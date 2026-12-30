@@ -173,3 +173,21 @@ new TinySmartScroller(document.body, { scrollbar: 'classic' });
 new TinyAfterScrollWatcher(document.body, { scrollbar: { width: 10 } });
 // @ts-expect-error Delays are numeric.
 new TinyAfterScrollWatcher(window, { inactivityTime: '50' });
+
+const rowScroller = new TinySmartScroller(document.body, {
+  querySelector: '.row',
+  attributeFilter: new Set(['data-*', 'class']),
+  preserveScrollOnLayoutShift: true,
+});
+rowScroller.onSize((row, { old, now }, count) => {
+  const element: Element = row;
+  return count.old === count.now ? { height: now.height - old.height, width: 0 } : undefined;
+});
+// @ts-expect-error Resize deltas require numeric dimensions.
+rowScroller.onSize(() => ({ height: 'broken', width: 0 }));
+const after = new TinyAfterScrollWatcher(document.body, { inactivityTime: 10 });
+after.onScroll((event) => {
+  const original: Event = event;
+});
+// @ts-expect-error A scroll callback receives an event.
+after.onScroll((event: string) => {});

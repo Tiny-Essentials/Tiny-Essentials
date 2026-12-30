@@ -138,18 +138,26 @@ const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
 
 ### 🔧 Options:
 
-| Option                        | Type                  | Default     | Description                                                          |                                           |
-| ----------------------------- | --------------------- | ----------- | -------------------------------------------------------------------- | ----------------------------------------- |
-| `scrollbar`                   | `TinyScrollbar`       | omitted     | Pause layout corrections and automatic scrolling during thumb drags  |                                           |
-| `extraScrollBoundary`         | `number`              | `0`         | Adds extra margin for scroll edge detection                          |                                           |
-| `autoScrollBottom`            | `boolean`             | `true`      | Auto-scroll to bottom on updates                                     |                                           |
-| `observeMutations`            | `boolean`             | `true`      | Uses MutationObserver to detect DOM changes                          |                                           |
-| `preserveScrollOnLayoutShift` | `boolean`             | `true`      | Prevents jumps in scroll position due to layout shifts               |                                           |
-| `debounceTime`                | `number`              | `100`       | Debounce time (ms) for scroll processing                             |                                           |
-| `querySelector`               | \`string              | null\`      | `null`                                                               | Filters which children should be observed |
-| `attributeFilter`             | `string[]\|Set\|null` | Default set | Which attributes to track for mutations (e.g., `src`, `style`, etc.) |                                           |
+| Option                        | Type                  | Default     | Description                                                               |
+| ----------------------------- | --------------------- | ----------- | ------------------------------------------------------------------------- |
+| `scrollbar`                   | `TinyScrollbar`       | omitted     | Pause layout corrections and automatic scrolling during thumb drags       |
+| `extraScrollBoundary`         | `number`              | `0`         | Adds extra margin for scroll edge detection                               |
+| `autoScrollBottom`            | `boolean`             | `true`      | Auto-scroll to bottom on updates                                          |
+| `observeMutations`            | `boolean`             | `true`      | Uses MutationObserver to detect DOM changes                               |
+| `preserveScrollOnLayoutShift` | `boolean`             | `true`      | Prevents jumps in scroll position due to layout shifts                    |
+| `debounceTime`                | `number`              | `100`       | Debounce time (ms) for scroll processing                                  |
+| `querySelector`               | `string \| null`      | `null`      | Filters visibility, resize and media tracking and matching element counts |
+| `attributeFilter`             | `string[]\|Set\|null` | Default set | Which attributes to track for mutations (e.g., `src`, `style`, etc.)      |
 
 ---
+
+The constructor measures the initial boundaries and bottom offset without emitting events. User scrolling updates the decision to follow new content immediately. The debounce interval controls notifications. Their visibility snapshots compare against the previous published state. With preservation enabled, the scroller keeps a visible element at its previous viewport offset when content above it changes. Browser anchoring that already restored the offset needs no second correction.
+
+Images, iframes, videos and other elements that grow from zero height preserve the position of the row crossing the top edge. Content appearing below that row leaves the reading position unchanged. Video metadata and nested size changes are tracked even when the parent keeps its dimensions. Without a selector, nested observations leave direct item counts and size callbacks unchanged.
+
+When a previously visible item changes height, the scroller adjusts the reading offset only as far as needed to show the whole item. If the item is taller than the viewport, the scroller maximizes its visible portion. Among simultaneous changes, it favors the item with more pixels previously visible and prefers a resized child over its wrapper. A viewport resize also considers the reading anchor. Active bottom following and manual dragging take precedence.
+
+The built-in height filter falls back to the size difference only when the tracked element is unavailable. Custom `onSize` handlers can still request an adjustment when the measured offset is unchanged.
 
 ### Optional TinyScrollbar integration
 
@@ -232,7 +240,7 @@ scroller.resetLoadTags(true);
 
 ## 🧬 Attribute Filters Management
 
-Used by the MutationObserver to watch **specific attribute changes**.
+Filter changes apply to the active observer. A trailing `*` matches a prefix, so `data-*` includes `data-read`. Pass `null` to track all attributes. Clearing the set disables attribute tracking while child-list observation continues.
 
 ### 📋 `getAttributeFilters()`
 
@@ -280,7 +288,7 @@ Clears attribute filters. If `addDefault` is true, resets to:
 
 ### 🪝 `onSize(handler)`
 
-Registers a custom handler to observe changes in element size.
+Registers a custom handler to observe changes in element size. Return `undefined` to skip a correction or provide finite numeric `height` and `width` deltas. Negative values represent shrinkage. The first measurement establishes the baseline.
 
 ```js
 scroller.onSize((elem, sizes) => {
@@ -291,7 +299,7 @@ scroller.onSize((elem, sizes) => {
 ```
 
 - 📌 **Throws** if `handler` is not a function.
-- 🚫 Does nothing if the instance is destroyed.
+- Registration after destruction throws.
 
 ---
 

@@ -21,6 +21,13 @@ const { document } = installDOM();
 class Window {}
 
 class MutationObserver {
+  constructor(callback) {
+    MutationObserver.latest = this;
+    this.callback = callback;
+  }
+  fire(record) {
+    this.callback([record]);
+  }
   observe() {}
   disconnect() {}
   takeRecords() {
@@ -29,9 +36,23 @@ class MutationObserver {
 }
 
 class ResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
+  targets = new Set();
+  constructor(callback) {
+    ResizeObserver.latest = this;
+    this.callback = callback;
+  }
+  observe(el) {
+    this.targets.add(el);
+  }
+  unobserve(el) {
+    this.targets.delete(el);
+  }
+  disconnect() {
+    this.targets.clear();
+  }
+  resize(target, height) {
+    this.callback([{ target, contentRect: { height, width: 200 } }]);
+  }
 }
 
 globalThis.Window = Window;
@@ -166,6 +187,216 @@ const testSmartScroller = async () => {
   t.equal(scrollbar.listenerCount('scroll'), 0, 'Unsubscribe from scrollbar events');
   t.equal(scrollbar.listenerCount('dragStart'), 0, 'Release only the borrowed subscriptions');
   t.equal(scrollbar.listenerCount('dragEnd'), 0, 'Disconnect end listener');
+  section('Content without initial dimensions');
+  for (const tag of ['img', 'iframe', 'video', 'canvas', 'div']) {
+    for (const above of [false, true]) {
+      for (const loadFirst of [false, true]) {
+        const box = Object.assign(new TinyElement('div'), {
+          clientWidth: 200,
+          clientHeight: 100,
+          scrollHeight: 500,
+          scrollTop: 130,
+        });
+        const item = new TinyElement(tag);
+        const event = tag === 'video' ? 'loadedmetadata' : 'load';
+        const reading = new TinyElement('div');
+        const next = new TinyElement('div');
+        let height = 0;
+        const rect = (y, h) => {
+          const top = y - box.scrollTop;
+          return { top, bottom: top + h, height: h, width: 200, left: 0, right: 200 };
+        };
+        reading.getBoundingClientRect = () => rect(100 + (above ? height : 0), 40);
+        item.getBoundingClientRect = () => rect(above ? 100 : 140, height);
+        next.getBoundingClientRect = () => rect(140 + height, 40);
+        if (above) box.append(item, reading, next);
+        else box.append(reading, item, next);
+        const reader = new TinySmartScroller(box, { autoScrollBottom: false });
+        reader.addSimpleOnHeight([]);
+        const observer = ResizeObserver.latest;
+        observer.resize(item, 0);
+        height = 120;
+        box.scrollHeight += height;
+        if (loadFirst) item.dispatchEvent(event);
+        observer.resize(item, height);
+        if (!loadFirst) item.dispatchEvent(event);
+        t.equal(
+          reading.getBoundingClientRect().top,
+          -30,
+          'Keep clipped row fixed with ' +
+            tag +
+            ' ' +
+            (above ? 'above' : 'below') +
+            ' and loadFirst=' +
+            loadFirst,
+        );
+        reader.destroy();
+      }
+    }
+  }
+  section('Keep resized content in view');
+  for (const [tag, offset, initial, final, expected] of [
+    ['iframe', 70, 20, 80, 250],
+    ['video', -40, 70, 20, 160],
+    ['canvas', 50, 30, 180, 250],
+    ['div', 20, 30, 50, 200],
+    ['div', -30, 160, 220, 200],
+  ]) {
+    const box = Object.assign(new TinyElement('div'), {
+      clientWidth: 200,
+      clientHeight: 100,
+      scrollHeight: 700,
+      scrollTop: 200,
+    });
+    const wrapper = new TinyElement('div');
+    const item = new TinyElement(tag);
+    box.append(wrapper);
+    wrapper.append(item);
+    let height = initial;
+    item.getBoundingClientRect = () => {
+      const top = 200 + offset - box.scrollTop;
+      return { top, bottom: top + height, height, width: 200, left: 0, right: 200 };
+    };
+    const reader = new TinySmartScroller(box, { autoScrollBottom: false });
+    const observer = ResizeObserver.latest;
+    t.equal(observer.targets.has(item), true, 'Observe nested ' + tag);
+    t.equal(reader.getElemAmount(), 1, 'Nested geometry keeps the direct item count');
+    height = final;
+    if (tag === 'video') {
+      item.dispatchEvent('loadedmetadata');
+      t.equal(box.scrollTop, expected, 'Metadata can arrive before resize');
+    }
+    observer.resize(item, height);
+    t.equal(box.scrollTop, expected, 'Maximize visible area of ' + tag + ' at ' + offset);
+    if (tag === 'iframe') {
+      box.clientHeight = 80;
+      observer.resize(box, 80);
+      t.equal(box.scrollTop, 270, 'Keep the frame visible when its viewport shrinks');
+    }
+    reader.destroy();
+    if (tag === 'video')
+      t.equal(item._listeners.loadedmetadata.size, 0, 'Release metadata listener');
+  }
+  section('Live geometry and observer regression checks');
+  const panel = Object.assign(new TinyElement('div'), {
+    clientWidth: 200,
+    clientHeight: 100,
+    scrollHeight: 500,
+  });
+  const items = Array.from({ length: 10 }, () => {
+    const row = new TinyElement('div');
+    row.classList.add('row');
+    row.getBoundingClientRect = () => {
+      const top = panel.childNodes.indexOf(row) * 50 - panel.scrollTop;
+      return { top, bottom: top + 50, width: 200, height: 50, left: 0, right: 200 };
+    };
+    return row;
+  });
+  panel.append(...items);
+  const feed = new TinySmartScroller(panel, { debounceTime: 5, querySelector: '.row' });
+  const mutations = MutationObserver.latest;
+  const resize = ResizeObserver.latest;
+  t.equal(feed.isAtTop(), true, 'Initial top flag');
+  t.equal(feed.isAtCustomTop(), true, 'Initial custom top flag');
+  t.equal(feed.getLastKnownScrollBottomOffset(), 400, 'Initial bottom distance');
+  t.equal(feed.isVisible(items[0]), true, 'First row starts visible');
+  let visibility;
+  feed.on('onScrollBoundary', (data) => {
+    visibility = data.scrollCache.get(items[0]);
+  });
+  panel.scrollTop = 200;
+  panel.dispatchEvent('scroll');
+  t.equal(feed.isScrollPaused(), true, 'Stop following before debounce');
+  await sleep(20);
+  t.equal(visibility.oldIsVisible, true, 'Preserve the previously published visibility');
+  t.equal(visibility.isVisible, false, 'Publish the new visibility');
+  const insert = () => {
+    const newRow = new TinyElement('div');
+    panel.prepend(newRow);
+    panel.scrollHeight += 50;
+    return newRow;
+  };
+  const change = () => mutations.fire({ type: 'childList', target: panel });
+  const excluded = insert();
+  change();
+  t.equal(panel.scrollTop, 250, 'Keep the first visible row fixed on prepend');
+  t.equal(feed.getElemAmount(), 10, 'Only count selector matches');
+  t.equal(resize.targets.has(excluded), false, 'Exclude nonmatching children from resize tracking');
+  insert();
+  panel.scrollTop += 50;
+  change();
+  t.equal(panel.scrollTop, 300, 'Do not compensate twice for browser anchoring');
+  panel.scrollTop = 500;
+  panel.dispatchEvent('scroll');
+  await sleep(20);
+  panel.scrollTop = 100;
+  panel.dispatchEvent('scroll');
+  panel.append(new TinyElement('div'));
+  panel.scrollHeight += 50;
+  change();
+  t.equal(panel.scrollTop, 100, 'An append during debounce preserves the reader position');
+  await sleep(20);
+  let fixes = 0;
+  const fix = feed._fixScroll.bind(feed);
+  feed._fixScroll = (...args) => {
+    fixes++;
+    return fix(...args);
+  };
+  const attribute = (attributeName) =>
+    mutations.fire({ type: 'attributes', attributeName, target: items[0] });
+  feed.addAttributeFilter('title');
+  attribute('title');
+  t.equal(fixes, 1, 'Apply new attributes immediately');
+  feed.removeAttributeFilter('class');
+  attribute('class');
+  t.equal(fixes, 1, 'Stop tracking removed attributes');
+  attribute('data-read');
+  t.equal(fixes, 2, 'Match the data attribute prefix');
+  feed.resetAttributeFilters();
+  attribute('title');
+  t.equal(fixes, 2, 'Reset removes tracked attributes');
+  feed.resetAttributeFilters(true);
+  const media = new TinyElement('video');
+  media.classList.add('row');
+  panel.append(media);
+  change();
+  t.equal(media._listeners.load.size, 1, 'Listen to matching media once');
+  feed.removeLoadTag('VIDEO');
+  t.equal(media._listeners.load.size, 0, 'Removing a tag disconnects live media');
+  feed.resetLoadTags(true);
+  t.equal(media._listeners.load.size, 1, 'Restoring load tags reconnects live media');
+  panel.removeChild(media);
+  change();
+  t.equal(resize.targets.has(media), false, 'Unobserve removed rows');
+  t.equal(media._listeners.load.size, 0, 'Detach load listeners on removal');
+  panel.append(media);
+  change();
+  for (const bad of [
+    null,
+    {},
+    { height: 'bad', width: 0 },
+    { height: NaN, width: 0 },
+    { height: 1, width: Infinity },
+  ]) {
+    const invalid = () => bad;
+    feed.onSize(invalid);
+    t.throws(() => feed._fixScroll([items[0]]), 'Reject invalid size results');
+    feed.offSize(invalid);
+  }
+  resize.resize(items[0], 50);
+  const shrink = () => ({ height: -5, width: 0 });
+  feed.onSize(shrink);
+  resize.resize(items[0], 45);
+  t.equal(panel.scrollTop, 95, 'Allow finite negative size deltas');
+  feed.offSize(shrink);
+  feed.destroy();
+  t.equal(media._listeners.load.size, 0, 'No media callbacks after destroy');
+  for (const name of ['onScrollBoundary', 'onExtraScrollBoundary']) {
+    const disposable = new TinySmartScroller(panel, { observeMutations: false });
+    disposable.once(name, () => disposable.destroy());
+    disposable._onScroll();
+    t.equal(disposable.isDestroyed(), true, 'Safe disposal in ' + name);
+  }
   section('TinySmartScroller - destroy', '💥');
   scroller.destroy();
   t.equal(scroller.isDestroyed(), true, 'destroy marks the instance as destroyed');

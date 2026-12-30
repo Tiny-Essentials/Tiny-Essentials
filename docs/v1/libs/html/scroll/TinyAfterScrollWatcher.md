@@ -109,7 +109,7 @@ The numeric delay still works. Both options are optional. Pass a [shared TinyScr
 - **Type:** `number`
 - **Getter/Setter**
 
-Defines how many milliseconds to wait after scroll stops before executing the queue.
+Defines how many milliseconds to wait after scroll stops before executing the queue. Both constructor forms and the setter require a positive finite number. An omitted delay defaults to 100 ms. Invalid values throw `TypeError` before listeners are installed.
 
 #### Example:
 
@@ -255,6 +255,8 @@ type OnScrollFunc = (ev: Event) => void;
 ## 📝 Notes
 
 - `onStop` functions are called **before** the `doAfterScroll` queue.
-- The `doAfterScroll` queue runs in **LIFO** order (last-in, first-out).
+- The `doAfterScroll` queue runs in **LIFO** order (last-in, first-out). Each stop takes a snapshot before invoking callbacks. Work queued inside a callback waits for the next stop.
+- Each watcher owns its listener. Removing a shared callback from one watcher leaves other watchers intact.
+- A throwing callback is reported to the host via `reportError` or an asynchronous throw. The remaining listeners and shared scrollbar consumers still receive the event.
 - `requestAnimationFrame` is used for efficient polling.
 - Lower `inactivityTime` makes scroll-stop detection more responsive.
