@@ -2,159 +2,376 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>TinyScrollbar playground</title>
-    <style>
-      body {
-        font: 18px system-ui;
-        margin: 3rem;
-        min-height: 150vh;
-      }
-      section {
-        width: min(32rem, 80vw);
-        height: 240px;
-        overflow: auto;
-        border: 1px solid #999;
-        padding: 1rem;
-      }
-      section p {
-        width: 68rem;
-        white-space: nowrap;
-      }
-      .controls {
-        flex-wrap: wrap;
-        display: flex;
-        align-items: end;
-        gap: 1rem;
-        margin: 1.5rem 0;
-      }
-      .controls select,
-      .controls button,
-      .controls input {
-        height: 2.4rem;
-        font: inherit;
-      }
-      #css-value {
-        width: min(22rem, 70vw);
-        box-sizing: border-box;
-        padding: 0 0.6rem;
-      }
-      #css-value:invalid {
-        outline: 2px solid #b42318;
-      }
-      .backgrounds {
-        padding: 1rem;
-        background: #f4f2ff;
-        border-radius: 0.6rem;
-        color: #251d46;
-      }
-      fieldset[hidden] {
-        display: none;
-      }
-      fieldset {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        border: 0;
-        padding: 1rem 0;
-      }
-      label {
-        display: grid;
-        gap: 0.4rem;
-        font-size: 0.9rem;
-      }
-      .violet {
-        --ts-track-radius: 999px;
-        --ts-bar: #faf9ff;
-        --ts-thumb-shadow: 0 2px 5px #21117d40;
-        --ts-transition: box-shadow 0.15s ease;
-        --ts-button-radius: 50%;
-        --ts-thumb: linear-gradient(#a478f8, #5741cb);
-        --ts-track: #e9e6fa;
-
-        --ts-hover: #4131b4;
-        --ts-drag: #24157c;
-        --ts-radius: 5px;
-        --ts-button-color: #342592;
-        --ts-corner: #b6aef1;
-      }
-      .violet [data-axis='horizontal'] {
-        --ts-thumb: #14736c;
-        --ts-track: linear-gradient(
-          to right,
-          #8cddd2 var(--ts-progress),
-          #dfefec var(--ts-progress)
-        );
-      }
-      .violet .tiny-scrollbar__button:hover {
-        background: #cec7fb;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TinyScrollbar — Test Panel</title>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <h1>TinyScrollbar</h1>
-    <p>
-      Choose a style, drag either thumb or focus it and use the arrow keys. Custom unlocks
-      independent sizing.
-    </p>
-    <div class="controls">
-      <label
-        >Style<select id="preset">
-          <option value="classic">Classic</option>
-          <option value="simple">Simple</option>
-          <option value="minimal">Minimal</option>
-          <option value="custom" selected>Custom</option>
-        </select></label
-      >
-      <label>Accent<input type="color" id="accent" value="#6355ce" /></label>
-      <label>Arrows<input id="arrows" type="checkbox" /></label>
-      <button id="toggle">Destroy</button>
-    </div>
-    <div class="controls backgrounds" role="group" aria-label="Backgrounds">
-      <label
-        >Background for<select id="part">
-          <option value="bar">Bar</option>
-          <option value="track">Track</option>
-          <option value="buttonBg">Arrow buttons</option>
-          <option value="corner">Corner</option>
-        </select></label
-      >
-      <label>Color<input type="color" id="background" value="#e9e6fa" /></label>
-      <label
-        >CSS background<input
-          id="css-value"
-          placeholder="Preset default"
-          spellcheck="false"
-          list="samples"
-      /></label>
-      <datalist id="samples">
-        <option value="transparent"></option>
-        <option value="linear-gradient(135deg, #d8c8ff, #b1efe9)"></option>
-        <option value="repeating-linear-gradient(45deg, #eef2ff 0 4px, #c7d2fe 4px 8px)"></option>
-      </datalist>
-      <button id="reset-background">Restore default</button>
-    </div>
-    <fieldset id="sizes">
-      <legend>Custom sizing</legend>
-      <label>Auto thumb length (both axes)<input id="auto-length" type="checkbox" checked /></label>
-      <label
-        >Vertical thumb length (px)<input id="length" type="range" min="6" max="300" value="54"
-      /></label>
-      <label
-        >Vertical thumb thickness (px)<input
-          id="thickness"
-          type="range"
-          min="2"
-          max="24"
-          value="12"
-      /></label>
-      <label
-        >Vertical rail thickness (px)<input id="rail" type="range" min="1" max="24" value="4"
-      /></label>
-      <label
-        >Vertical end inset (px)<input id="inset" type="range" min="0" max="60" value="8"
-      /></label>
-    </fieldset>
-    <section tabindex="0" aria-label="Scrollable rows"></section>
+    <header>
+      <div class="mast">
+        <a class="back" href="/">← All tests</a>
+        <span class="crumb">/</span><span>Tiny Essentials</span><span class="crumb">/</span
+        ><code>libs/html/scroll</code>
+      </div>
+      <div class="headline">
+        <svg class="logo" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="12" />
+          <path d="M14 11v22M30 11v22M22 11v22" />
+          <path d="M14 14v7M22 23v7M30 16v8" />
+        </svg>
+        <div>
+          <h1>TinyScrollbar</h1>
+          <p class="subtitle">Browser playground</p>
+        </div>
+        <button type="button" class="primary" id="suite-run">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3 15 9 5 15Z" /></svg> Run tests
+        </button>
+      </div>
+      <nav aria-label="Test panels" id="navigation">
+        <a href="#tab-preview"
+          ><svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M3 10h18M15 10v10" /></svg
+          >Playground</a
+        >
+        <a href="#tab-scenarios"
+          ><svg viewBox="0 0 24 24">
+            <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" /></svg
+          >Scenarios</a
+        >
+        <a href="#tab-rules"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="6" cy="5" r="2" />
+            <circle cx="18" cy="5" r="2" />
+            <circle cx="6" cy="19" r="2" />
+            <path d="M6 7v10M18 7q0 6-12 6" /></svg
+          >Rules &amp; ownership</a
+        >
+        <a href="#tab-suite"
+          ><svg viewBox="0 0 24 24"><path d="m4 7 3 3 5-6M4 16l3 3 5-6M14 8h7M14 17h7" /></svg>Test
+          suite <span id="suite-badge"></span
+        ></a>
+      </nav>
+    </header>
+    <main>
+      <div id="error" role="alert" hidden></div>
+      <section id="tab-preview" class="workspace">
+        <div class="preview-column">
+          <article class="card">
+            <div class="bar">
+              <h2>Live preview</h2>
+              <span class="badge" id="preview-state">Loading</span>
+              <div class="actions push">
+                <button
+                  type="button"
+                  id="preview-refresh"
+                  title="Refresh geometry"
+                  aria-label="Refresh geometry"
+                >
+                  ↻</button
+                ><button type="button" id="preview-hide">Hide</button
+                ><button type="button" id="preview-toggle">Destroy</button>
+              </div>
+            </div>
+            <div class="canvas">
+              <div class="window">
+                <div class="window-title">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M2 7a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v9H2Z" />
+                  </svg>
+                  <strong>Design assets</strong><span id="preview-count"></span>
+                  <div class="actions push">
+                    <button
+                      type="button"
+                      id="preview-remove"
+                      aria-label="Remove ten files"
+                      title="Remove ten files"
+                    >
+                      −</button
+                    ><button
+                      type="button"
+                      id="preview-add"
+                      aria-label="Add ten files"
+                      title="Add ten files"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                <div
+                  id="preview-viewport"
+                  tabindex="0"
+                  aria-label="Scrollable design assets"
+                  role="region"
+                >
+                  <div id="preview-files"></div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-foot">
+              <div class="actions">
+                <button type="button" data-position="0">Start</button
+                ><button type="button" data-position="0.5">50%</button
+                ><button type="button" data-position="1">End</button>
+              </div>
+              <span>Drag a thumb, scroll or use arrow keys</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="bar">
+              <h2>Live measurements</h2>
+              <span class="push meta" id="preview-size"></span>
+            </div>
+            <div class="metrics" id="preview-metrics"></div>
+          </article>
+          <details class="card">
+            <summary>Generated JavaScript</summary>
+            <div class="inset">
+              <button id="preview-copy" type="button">Copy code</button>
+              <pre id="preview-code"></pre>
+            </div>
+          </details>
+        </div>
+        <aside class="card inspector">
+          <div class="bar">
+            <h2>Inspector</h2>
+            <button class="link push" type="button" id="settings-reset">Reset preset</button>
+          </div>
+          <form id="settings-form">
+            <div class="inset stack">
+              <div class="field">
+                <span>Style</span>
+                <div class="segments" id="settings-preset" role="group" aria-label="Style">
+                  <button type="button" data-preset="classic">Classic</button
+                  ><button type="button" data-preset="simple">Simple</button
+                  ><button type="button" data-preset="minimal">Minimal</button
+                  ><button type="button" data-preset="custom">Custom</button>
+                </div>
+              </div>
+              <div class="line">
+                <label for="settings-accent">Accent</label>
+                <div class="actions" id="settings-swatches"></div>
+                <input
+                  id="settings-accent"
+                  type="color"
+                  value="#8b83ff"
+                  aria-label="Custom accent"
+                />
+              </div>
+              <label class="line"
+                >Arrow buttons<input id="settings-buttons" type="checkbox" class="switch"
+              /></label>
+            </div>
+            <details open>
+              <summary>Dimensions</summary>
+              <div class="inset stack">
+                <div id="settings-axis" class="segments" role="group" aria-label="Edit axis">
+                  <button type="button" data-axis="vertical">Vertical</button
+                  ><button type="button" data-axis="horizontal">Horizontal</button>
+                </div>
+                <div id="settings-sliders" class="stack"></div>
+                <label class="line"
+                  >Thumb length<select id="settings-length">
+                    <option value="auto">Automatic</option>
+                    <option value="px">Pixels</option>
+                    <option value="percent">Percentage</option>
+                  </select></label
+                >
+                <div id="settings-extra" class="stack"></div>
+                <label class="line"
+                  >Axis buttons<select id="settings-axis-buttons">
+                    <option value="">Inherit</option>
+                    <option value="on">Show</option>
+                    <option value="off">Hide</option>
+                  </select></label
+                >
+              </div>
+            </details>
+            <details>
+              <summary>Colors &amp; effects</summary>
+              <div class="inset stack">
+                <label class="field"
+                  >Apply to<select id="theme-scope">
+                    <option value="shared">Both axes</option>
+                    <option value="vertical">Vertical</option>
+                    <option value="horizontal">Horizontal</option>
+                  </select></label
+                >
+                <label class="field">Property<select id="theme-property"></select></label>
+                <label class="line"
+                  >Color<input type="color" id="theme-color" value="#363c52"
+                /></label>
+                <label class="field"
+                  >CSS value<input
+                    id="theme-value"
+                    placeholder="Use preset"
+                    autocomplete="off"
+                    list="theme-examples"
+                    spellcheck="false"
+                /></label>
+                <datalist id="theme-examples">
+                  <option value="transparent"></option>
+                  <option value="linear-gradient(135deg, #938aff, #5de4d4)"></option>
+                  <option
+                    value="linear-gradient(to bottom, #627ade var(--ts-progress), #30384e var(--ts-progress))"
+                  ></option>
+                  <option value="0 0 8px #8b83ff88"></option>
+                  <option value="999px"></option>
+                </datalist>
+                <div class="actions">
+                  <button type="button" id="theme-clear">Clear value</button
+                  ><button type="button" id="theme-reset">Reset colors</button>
+                </div>
+              </div>
+            </details>
+            <details>
+              <summary>Interaction &amp; placement</summary>
+              <div class="inset stack">
+                <label class="line"
+                  >Track click<select id="settings-click">
+                    <option value="jump">Jump</option>
+                    <option value="page">Page</option>
+                    <option value="none">None</option>
+                  </select></label
+                >
+                <label class="line"
+                  >Vertical side<select id="settings-side">
+                    <option>right</option>
+                    <option>left</option>
+                  </select></label
+                >
+                <label class="line"
+                  >Horizontal side<select id="settings-horizontal">
+                    <option>bottom</option>
+                    <option>top</option>
+                  </select></label
+                >
+                <label class="line"
+                  >Arrow step (px)<input
+                    type="number"
+                    id="settings-step"
+                    min="1"
+                    max="999"
+                    value="40"
+                /></label>
+                <label class="line"
+                  >Wheel speed<input
+                    type="number"
+                    id="settings-speed"
+                    min="0.1"
+                    max="10"
+                    step="0.1"
+                    value="1"
+                /></label>
+                <label class="line"
+                  >Stacking level<input
+                    id="settings-level"
+                    placeholder="auto"
+                    type="number"
+                    step="1"
+                /></label>
+                <label class="line"
+                  >Hide native bars<input type="checkbox" checked id="settings-native"
+                /></label>
+                <label class="line"
+                  >Custom arrow icons<input type="checkbox" id="settings-icons"
+                /></label>
+                <label class="line">Right to left<input type="checkbox" id="settings-rtl" /></label>
+              </div>
+            </details>
+          </form>
+        </aside>
+      </section>
+      <section id="tab-scenarios" hidden>
+        <div class="bar">
+          <h2>Interaction scenarios</h2>
+          <button class="push" type="button" id="scene-reset">Restart scenario</button>
+        </div>
+        <div class="scenario-layout">
+          <div class="card choices" id="scene-list"></div>
+          <article class="card">
+            <div class="inset stack">
+              <h2 id="scene-title"></h2>
+              <p id="scene-hint"></p>
+              <div class="actions" id="scene-actions"></div>
+            </div>
+            <div id="scene-stage" class="canvas"></div>
+            <div class="inset"><output id="scene-status"></output></div>
+          </article>
+        </div>
+      </section>
+      <section id="tab-rules" hidden>
+        <article class="card">
+          <div class="bar">
+            <h2>Rules &amp; ownership</h2>
+            <button type="button" id="rules-reset" class="push">Reset</button>
+          </div>
+          <div class="inset stack">
+            <p>
+              Start with a separate installation on Panel A. Apply a group to both panels and
+              inspect who owns each one. Strict mode rolls back the group on a conflict.
+            </p>
+            <div class="actions">
+              <label class="line">Strict<input type="checkbox" id="rules-strict" checked /></label>
+              <label class="line"
+                >Panel B matches<input type="checkbox" id="rules-match" checked
+              /></label>
+              <button type="button" id="rules-apply" class="primary">Apply group</button
+              ><button type="button" id="rules-release">Release A</button
+              ><button type="button" id="rules-refresh">Refresh</button
+              ><button type="button" id="rules-destroy">Destroy group</button>
+            </div>
+            <div class="grid" id="rules-targets">
+              <div>
+                <h3>Panel A</h3>
+                <div class="sample" tabindex="0" id="rules-a"></div>
+                <output id="rules-owner-a"></output>
+              </div>
+              <div>
+                <h3>Panel B</h3>
+                <div class="sample" tabindex="0" id="rules-b"></div>
+                <output id="rules-owner-b"></output>
+              </div>
+            </div>
+            <div class="grid">
+              <div>
+                <h3>Ordered rules</h3>
+                <pre id="rules-code"></pre>
+              </div>
+              <div>
+                <h3>Event log</h3>
+                <pre id="rules-log" role="log"></pre>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="tab-suite" hidden>
+        <article class="card">
+          <div class="bar">
+            <h2>Browser checks</h2>
+            <span id="suite-summary" aria-live="polite"></span
+            ><button type="button" class="push" id="suite-copy">Copy report</button>
+          </div>
+          <div class="inset stack">
+            <p>
+              Run the checks against the source module in this browser. Layout checks use a separate
+              document. Pointer capture and touch gestures can be exercised in Scenarios.
+            </p>
+            <progress id="suite-progress" value="0" max="1" aria-label="Test progress"></progress>
+            <div class="actions">
+              <label class="line">Failures only<input type="checkbox" id="suite-failures" /></label
+              ><label class="line"
+                >Search<input id="suite-search" type="search" placeholder="Filter checks"
+              /></label>
+            </div>
+            <div id="suite-results"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+    <footer><span id="stats"></span><code>src/v1/libs/html/scroll/TinyScrollbar.mjs</code></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="app.js"></script>
   </body>
 </html>
