@@ -256,6 +256,10 @@ small {
   justify-content: space-between;
   margin-top: 1rem;
   font-size: 0.84rem;
+  clear: both;
+}
+legend + .switch {
+  padding-top: 0.8rem;
 }
 .switch input {
   appearance: none;
