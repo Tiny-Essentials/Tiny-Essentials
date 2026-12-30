@@ -1,8 +1,14 @@
+import { isValidObj } from '../../../basics/objChecker.mjs';
+/** @import TinyScrollbar from './TinyScrollbar.mjs' */
 import { createCheckDestroyed } from '../../utils/tools.mjs';
 
 const checkDestroy = createCheckDestroyed('TinyAfterScrollWatcher');
 
 /**
+ * @typedef {object} TinyAfterScrollWatcherOptions
+ * @property {number} [inactivityTime=100] Delay in milliseconds.
+ * @property {TinyScrollbar} [scrollbar] Shared instance whose thumb drags extend scroll activity.
+ *
  * @typedef {(() => void)} FnData - Function with no arguments and no return value
  */
 
@@ -34,6 +40,12 @@ class TinyAfterScrollWatcher {
 
   /** @type {null|NodeJS.Timeout} */
   #lastScrollTime = null;
+  #dragging = false;
+  #pending = false;
+  /** @type {(()=>void)|undefined} */
+  #unwatch;
+  /** @type {(()=>void)|undefined} */
+  #unscroll;
 
   /** @type {FnData[]} */
   #afterScrollQueue = [];
@@ -70,7 +82,7 @@ class TinyAfterScrollWatcher {
   /**
    * Creates a new `TinyAfterScrollWatcher` instance.
    * @param {ScrollElement} scrollTarget - The element or window to track scrolling on
-   * @param {number} [inactivityTime=100] - Time in milliseconds to wait after scroll ends before executing the queue
+   * @param {number|TinyAfterScrollWatcherOptions} [inactivityTime=100] Delay or watcher settings.
    * @throws {TypeError} If scrollTarget is not a valid Element or Window
    * @throws {TypeError} If inactivityTime is not a positive number
    */
@@ -80,8 +92,27 @@ class TinyAfterScrollWatcher {
     this.#scrollTarget = scrollTarget;
     this._checkTimer = this._checkTimer.bind(this);
 
-    this.#scrollTarget.addEventListener('scroll', this._checkTimer);
-    this.#inactivityTime = inactivityTime;
+    const options = isValidObj(inactivityTime)
+      ? /** @type {TinyAfterScrollWatcherOptions} */ (inactivityTime)
+      : undefined;
+    if (options) this.inactivityTime = options.inactivityTime ?? 100;
+    else this.#inactivityTime = /** @type {number} */ (inactivityTime);
+    this.#unwatch = options?.scrollbar?.watchDrag(scrollTarget, (active) => {
+      this.#dragging = active;
+      if (active) {
+        if (this.#lastScrollTime !== null) clearTimeout(this.#lastScrollTime);
+        this.#lastScrollTime = null;
+      } else if (this.#pending) this._checkTimer();
+    });
+    if (options?.scrollbar) {
+      this.#unscroll = options.scrollbar.watchScroll(scrollTarget, (event) => {
+        if (this.#destroyed) return;
+        this._checkTimer();
+        for (const fn of [...this.#externalScrollListeners]) {
+          if (this.#externalScrollListeners.has(fn)) fn.call(scrollTarget, event);
+        }
+      });
+    } else this.#scrollTarget.addEventListener('scroll', this._checkTimer);
   }
 
   /**
@@ -89,9 +120,12 @@ class TinyAfterScrollWatcher {
    * @private
    */
   _checkTimer = () => {
+    this.#pending = true;
+    if (this.#dragging) return;
     if (this.#lastScrollTime) clearTimeout(this.#lastScrollTime);
     this.#lastScrollTime = setTimeout(() => {
       this.#lastScrollTime = null;
+      this.#pending = false;
       this.#checkQueue();
     }, this.#inactivityTime);
   };
@@ -191,7 +225,7 @@ class TinyAfterScrollWatcher {
   onScroll(fn) {
     checkDestroy(this.#destroyed);
     if (typeof fn !== 'function') throw new TypeError('Argument must be a function.');
-    this.#scrollTarget.addEventListener('scroll', fn);
+    if (!this.#unscroll) this.#scrollTarget.addEventListener('scroll', fn);
     this.#externalScrollListeners.add(fn);
   }
 
@@ -206,7 +240,7 @@ class TinyAfterScrollWatcher {
     checkDestroy(this.#destroyed);
     if (typeof fn !== 'function') throw new TypeError('Argument must be a function.');
     if (this.#externalScrollListeners.has(fn)) {
-      this.#scrollTarget.removeEventListener('scroll', fn);
+      if (!this.#unscroll) this.#scrollTarget.removeEventListener('scroll', fn);
       this.#externalScrollListeners.delete(fn);
     }
   }
@@ -218,10 +252,19 @@ class TinyAfterScrollWatcher {
   destroy() {
     if (this.#destroyed) return;
 
-    this.#scrollTarget.removeEventListener('scroll', this._checkTimer);
-    for (const fn of this.#externalScrollListeners)
-      this.#scrollTarget.removeEventListener('scroll', fn);
-
+    this.#unwatch?.();
+    this.#unwatch = undefined;
+    if (this.#lastScrollTime !== null) clearTimeout(this.#lastScrollTime);
+    this.#lastScrollTime = null;
+    this.#afterScrollQueue.length = 0;
+    if (this.#unscroll) {
+      this.#unscroll();
+      this.#unscroll = undefined;
+    } else {
+      this.#scrollTarget.removeEventListener('scroll', this._checkTimer);
+      for (const fn of this.#externalScrollListeners)
+        this.#scrollTarget.removeEventListener('scroll', fn);
+    }
     this.#externalScrollListeners.clear();
     this.#onStopListeners.clear();
     this.#destroyed = true;

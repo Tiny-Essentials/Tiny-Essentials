@@ -8,6 +8,7 @@
  * @returns {Promise<number>}
  */
 
+import TinyScrollbar from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
 import { TestRunner, section, color, sleep } from './_helpers.mjs';
 
 // ---------------------------------------------------------------------------
@@ -129,6 +130,56 @@ const testAfterScrollWatcher = async () => {
   // -------------------------------------------------------------------
   // destroy
   // -------------------------------------------------------------------
+  const scrollbar = new TinyScrollbar();
+  const linked = new TinyAfterScrollWatcher(target, { scrollbar, inactivityTime: 10 });
+  const vertical = { target, axis: 'vertical' };
+  const horizontal = { target, axis: 'horizontal' };
+  let stops = 0,
+    queued = 0,
+    scrolls = 0;
+  linked.onStop(() => stops++);
+  linked.onScroll(() => scrolls++);
+  linked.doAfterScroll(() => queued++);
+  target.dispatch('scroll');
+  scrollbar.emit('dragStart', vertical, {});
+  scrollbar.emit('dragStart', horizontal, {});
+  target.dispatch('scroll');
+  scrollbar.emit('dragEnd', vertical, 1);
+  await sleep(30);
+  t.equal(stops, 0, 'Wait for both thumbs to release');
+  t.equal(queued, 0, 'Hold queued work during a drag');
+  t.equal(scrolls, 2, 'Forward each native scroll once');
+  scrollbar.emit('dragEnd', horizontal, 2);
+  await sleep(30);
+  t.equal(stops, 1, 'Start inactivity countdown on last release');
+  t.equal(queued, 1, 'Drain the queue once');
+  scrollbar.emit('dragStart', vertical, {});
+  scrollbar.emit('dragEnd', vertical, 1);
+  await sleep(30);
+  t.equal(stops, 1, 'A click alone does not synthesize scrolling');
+  scrollbar.emit('dragStart', { ...vertical, target: new Element() }, {});
+  target.dispatch('scroll');
+  await sleep(30);
+  t.equal(stops, 2, 'Ignore unrelated drags');
+  const original = new Event('scroll');
+  let received;
+  const listener = (event) => {
+    received = event;
+  };
+  linked.onScroll(listener);
+  scrollbar.emit('scroll', new Element(), original);
+  t.equal(received, undefined, 'Ignore unrelated scrollbar events');
+  scrollbar.emit('scroll', target, original);
+  t.equal(received, original, 'Forward the original scrollbar event');
+  await sleep(30);
+  t.equal(stops, 3, 'Scrollbar event starts inactivity countdown');
+  linked.offScroll(listener);
+  scrollbar.emit('scroll', target, new Event('scroll'));
+  t.equal(received, original, 'offScroll removes integrated callbacks');
+  linked.destroy();
+  t.equal(scrollbar.listenerCount('scroll'), 0, 'Detach integrated scroll subscription');
+  t.equal(scrollbar.listenerCount('dragStart'), 0, 'Detach drag listener');
+  t.equal(scrollbar.listenerCount('dragEnd'), 0, 'Detach release listener');
   section('TinyAfterScrollWatcher - destroy', '💥');
   watcher.destroy();
   t.equal(watcher.destroyed, true, 'Marks the instance as destroyed');

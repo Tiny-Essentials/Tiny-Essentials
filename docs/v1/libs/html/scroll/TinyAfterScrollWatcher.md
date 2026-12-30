@@ -84,17 +84,25 @@ watcher.destroy();
 ### 🔧 Constructor
 
 ```ts
-new TinyAfterScrollWatcher(scrollTarget?: Element | Window, inactivityTime?: number)
+new TinyAfterScrollWatcher(scrollTarget: Element | Window, inactivityTime?: number | TinyAfterScrollWatcherOptions)
 ```
 
 #### Parameters:
 
-| Name             | Type                | Default  | Description                                                            |
-| ---------------- | ------------------- | -------- | ---------------------------------------------------------------------- |
-| `scrollTarget`   | `Element \| Window` | `window` | The scrollable element to watch. Can also be the global `window`.      |
-| `inactivityTime` | `number`            | `100`    | Milliseconds to wait after the last scroll before executing the queue. |
+| Name             | Type                                      | Default  | Description                                                            |
+| ---------------- | ----------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `scrollTarget`   | `Element \| Window`                       | required | The scrollable element to watch. Can also be the global `window`.      |
+| `inactivityTime` | `number \| TinyAfterScrollWatcherOptions` | `100`    | Milliseconds to wait after the last scroll before executing the queue. |
 
 ---
+
+### Optional TinyScrollbar integration
+
+```js
+const watcher = new TinyAfterScrollWatcher(panel, { inactivityTime: 150, scrollbar });
+```
+
+The numeric delay still works. Both options are optional. Pass a [shared TinyScrollbar](./TinyScrollbar.md#sharing-a-scrollbar-with-scroll-observers) to hold pending stop callbacks while the user drags a thumb on this element or window. The full delay starts after the last release. A press without scrolling does not create a stop event. While the instance owns this target, its `scroll` event feeds both `onScroll` and the inactivity timer. The callback receives the original Event once, including during dragging. The watcher resumes native listening when ownership ends. Destroying the watcher cancels pending work and leaves the scrollbar mounted.
 
 ### ⏲️ Property: `inactivityTime`
 

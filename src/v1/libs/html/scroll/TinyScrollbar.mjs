@@ -1,3 +1,4 @@
+import { createCheckDestroyed } from '../../utils/tools.mjs';
 import { EventEmitter } from 'events';
 /** @import { ICustomEventEmitter } from '../../../jsdoc/EventEmitter.mjs' */
 import { isValidObj } from '../../../basics/objChecker.mjs';
@@ -5,6 +6,7 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
 /**
  * @typedef {'horizontal'|'vertical'} TinyScrollbarAxis
  * @typedef {'bar'|'track'|'thumb'|'decrement'|'increment'|'corner'} TinyScrollbarPart
+ * @typedef {Partial<Record<TinyScrollbarPart|'layer'|'panel'|'button',string>>} TinyScrollbarClassNames
  * @typedef {'classic'|'simple'|'minimal'} TinyScrollbarPreset
  * @typedef {Partial<Record<'thumb'|'track'|'hover'|'drag'|'radius'|'trackRadius'|'bar'|'barRadius'|'buttonBg'|'buttonColor'|'buttonRadius'|'corner'|'thumbShadow'|'trackShadow'|'transition',string>>} TinyScrollbarTheme
  * @typedef {object} TinyScrollbarSizing
@@ -37,6 +39,7 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @property {string} [thumbColor] CSS thumb background.
  * @property {string} [trackColor] CSS rail background.
  * @property {number|'auto'} [zIndex='auto'] Follow each target's stacking context or force one body layer.
+ * @property {TinyScrollbarClassNames} [classNames] Override generated CSS classes per part. Empty strings omit classes.
  * @property {string} [className] Additional classes on the overlay for custom CSS.
  * @property {string} [nonce] Nonce for the component stylesheet.
  * @property {Partial<TinyScrollbarEvents>} [on] Listeners registered before an optional automatic mount.
@@ -77,7 +80,8 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
  * @typedef {TinyScrollbarControls & {value:number,max:number,page:number,rail:number,extent:number,travel:number,rtl:boolean}} TinyScrollbarLayout
  * @typedef {object} TinyScrollbarEvents
  * @property {(root:Document|HTMLElement, layer:HTMLDivElement, signal:AbortSignal)=>void} mount Layer ready, before initial attachment.
- * @property {(root:Document|HTMLElement)=>void} destroy Mount released, including on remount.
+ * @property {(root:Document|HTMLElement)=>void} unmount Mount released, including on remount.
+ * @property {(root?:Document|HTMLElement)=>void} destroy Final disposal, with the current root if mounted.
  * @property {()=>void} hide Controls hidden.
  * @property {()=>void} show Controls shown.
  * @property {()=>void} refresh Rescan requested manually or by an observer.
@@ -100,7 +104,18 @@ import { isValidObj } from '../../../basics/objChecker.mjs';
 /** @type {new () => ICustomEventEmitter<TinyScrollbarEvents>} */
 const ScrollbarEmitter = /** @type {any} */ (EventEmitter);
 
+const checkDestroy = createCheckDestroyed('TinyScrollbar');
 let sequence = 0;
+
+/**
+ * @param {Element|Window} target Native scroll event target.
+ * @returns {Element} Matching TinyScrollbar panel.
+ */
+function scrollElement(target) {
+  return 'document' in target
+    ? (target.document.scrollingElement ?? target.document.documentElement)
+    : target;
+}
 
 /**
  * @typedef {object} ScrollbarClaim
@@ -113,7 +128,8 @@ let sequence = 0;
 /** @type {WeakMap<HTMLElement, ScrollbarClaim[]>} */
 const claims = new WeakMap();
 
-/** @param {HTMLElement} element Matched target.
+/**
+ * @param {HTMLElement} element Matched target.
  * @param {ScrollbarClaim} claim New candidate.
  */
 function register(element, claim) {
@@ -125,7 +141,8 @@ function register(element, claim) {
   if (queue[0] === claim) previous?.suspend(element);
 }
 
-/** @param {HTMLElement} element Previously matched target.
+/**
+ * @param {HTMLElement} element Previously matched target.
  * @param {ScrollbarClaim} claim Departing candidate.
  */
 function unregister(element, claim) {
@@ -162,34 +179,58 @@ function compileCondition(condition, scope) {
     (!test || test(element, context));
 }
 
+const defaultClasses = {
+  layer: 'tiny-scrollbar-layer',
+  panel: 'tiny-scrollbar__panel',
+  track: 'tiny-scrollbar__track',
+  thumb: 'tiny-scrollbar__thumb',
+  button: 'tiny-scrollbar__button',
+  increment: 'tiny-scrollbar__increment',
+  decrement: 'tiny-scrollbar__decrement',
+  corner: 'tiny-scrollbar__corner',
+  bar: 'tiny-scrollbar',
+};
+
+/**
+ * @param {HTMLElement} node Generated element.
+ * @param {keyof TinyScrollbarClassNames} part Structural role.
+ * @param {TinyScrollbarClassNames|undefined} classes Per-instance overrides.
+ * @param {string} [extra] Additional theme classes.
+ */
+function setPart(node, part, classes, extra = '') {
+  node.dataset.tinyScrollbarPart = part;
+  node.className = [classes?.[part] ?? defaultClasses[part], extra].filter(Boolean).join(' ');
+}
+
 const css = `
-:where(.tiny-scrollbar-layer){--ts-track:transparent;--ts-thumb:rgba(128,128,128,.8)}
-:where(.tiny-scrollbar-layer){--ts-radius:999px;--ts-button-bg:transparent;--ts-button-color:currentColor;--ts-corner:var(--ts-track)}
-:where(.tiny-scrollbar-layer[data-preset=simple]){--ts-track:rgba(128,128,128,.18);--ts-track-radius:999px;--ts-thumb-thickness:8px;--ts-track-thickness:8px;--ts-corner:transparent}
-:where(.tiny-scrollbar-layer[data-preset=minimal]){--ts-thumb-thickness:4px;--ts-track-thickness:4px}
-:where(.tiny-scrollbar-layer[data-preset=minimal] .tiny-scrollbar:is(:hover,:focus-within)){--ts-thumb-thickness:7px}
-:where(.tiny-scrollbar,.tiny-scrollbar__corner){position:absolute;pointer-events:auto;box-sizing:border-box;touch-action:none;user-select:none}
-:where(.tiny-scrollbar){display:flex;background:var(--ts-bar,transparent);border-radius:var(--ts-bar-radius,0)}
-:where(.tiny-scrollbar[data-axis=vertical]){flex-direction:column}
-:where(.tiny-scrollbar__track){position:relative;flex:1;min-height:0;min-width:0}
-:where(.tiny-scrollbar__track)::before{content:"";position:absolute;inset:0;margin:auto;pointer-events:none;box-sizing:border-box;background:var(--ts-track);border-radius:var(--ts-track-radius,0);box-shadow:var(--ts-track-shadow,none)}
-:where(.tiny-scrollbar__thumb){position:absolute;box-sizing:border-box;background:var(--ts-thumb);border-radius:var(--ts-radius);box-shadow:var(--ts-thumb-shadow,none);transition:var(--ts-transition,none)}
-:where(.tiny-scrollbar[data-axis=vertical] .tiny-scrollbar__track)::before{width:min(100%,var(--ts-track-thickness,100%))}
-:where(.tiny-scrollbar[data-axis=horizontal] .tiny-scrollbar__track)::before{height:min(100%,var(--ts-track-thickness,100%))}
-:where(.tiny-scrollbar[data-axis=vertical] .tiny-scrollbar__thumb){width:min(100%,var(--ts-thumb-thickness,100%));left:0;right:0;margin-inline:auto}
-:where(.tiny-scrollbar[data-axis=horizontal] .tiny-scrollbar__thumb){height:min(100%,var(--ts-thumb-thickness,100%));top:0;bottom:0;margin-block:auto}
-:where(.tiny-scrollbar__thumb)::after{content:"";position:absolute;inset:0}
-:where(.tiny-scrollbar[data-axis=vertical] .tiny-scrollbar__thumb)::after{inset-inline:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
-:where(.tiny-scrollbar[data-axis=horizontal] .tiny-scrollbar__thumb)::after{inset-block:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
-:where(.tiny-scrollbar__thumb:hover){background:var(--ts-hover,var(--ts-thumb))}
-:where(.tiny-scrollbar__thumb[data-dragging]){background:var(--ts-drag,var(--ts-hover,var(--ts-thumb)))}
-:where(.tiny-scrollbar__button){display:grid;place-items:center;box-sizing:border-box;min-height:0;min-width:0;padding:0;border:0;overflow:hidden;border-radius:var(--ts-button-radius,0);background:var(--ts-button-bg);color:var(--ts-button-color);font:10px/1 sans-serif;cursor:inherit}
-:where(.tiny-scrollbar__corner){background:var(--ts-corner)}
-.tiny-scrollbar-layer [hidden]{display:none!important}
+:where([data-tiny-scrollbar-part=layer]){--ts-track:transparent;--ts-thumb:rgba(128,128,128,.8)}
+:where([data-tiny-scrollbar-part=layer]){--ts-radius:999px;--ts-button-bg:transparent;--ts-button-color:currentColor;--ts-corner:var(--ts-track)}
+:where([data-tiny-scrollbar-part=layer][data-preset=simple]){--ts-track:rgba(128,128,128,.18);--ts-track-radius:999px;--ts-thumb-thickness:8px;--ts-track-thickness:8px;--ts-corner:transparent}
+:where([data-tiny-scrollbar-part=layer][data-preset=minimal]){--ts-thumb-thickness:4px;--ts-track-thickness:4px}
+:where([data-tiny-scrollbar-part=layer][data-preset=minimal] [data-tiny-scrollbar-part=bar]:is(:hover,:focus-within)){--ts-thumb-thickness:7px}
+:where([data-tiny-scrollbar-part=bar],[data-tiny-scrollbar-part=corner]){position:absolute;pointer-events:auto;box-sizing:border-box;touch-action:none;user-select:none}
+:where([data-tiny-scrollbar-part=bar]){display:flex;background:var(--ts-bar,transparent);border-radius:var(--ts-bar-radius,0)}
+:where([data-tiny-scrollbar-part=bar][data-axis=vertical]){flex-direction:column}
+:where([data-tiny-scrollbar-part=track]){position:relative;flex:1;min-height:0;min-width:0}
+:where([data-tiny-scrollbar-part=track])::before{content:"";position:absolute;inset:0;margin:auto;pointer-events:none;box-sizing:border-box;background:var(--ts-track);border-radius:var(--ts-track-radius,0);box-shadow:var(--ts-track-shadow,none)}
+:where([data-tiny-scrollbar-part=thumb]){position:absolute;box-sizing:border-box;background:var(--ts-thumb);border-radius:var(--ts-radius);box-shadow:var(--ts-thumb-shadow,none);transition:var(--ts-transition,none)}
+:where([data-tiny-scrollbar-part=bar][data-axis=vertical] [data-tiny-scrollbar-part=track])::before{width:min(100%,var(--ts-track-thickness,100%))}
+:where([data-tiny-scrollbar-part=bar][data-axis=horizontal] [data-tiny-scrollbar-part=track])::before{height:min(100%,var(--ts-track-thickness,100%))}
+:where([data-tiny-scrollbar-part=bar][data-axis=vertical] [data-tiny-scrollbar-part=thumb]){width:min(100%,var(--ts-thumb-thickness,100%));left:0;right:0;margin-inline:auto}
+:where([data-tiny-scrollbar-part=bar][data-axis=horizontal] [data-tiny-scrollbar-part=thumb]){height:min(100%,var(--ts-thumb-thickness,100%));top:0;bottom:0;margin-block:auto}
+:where([data-tiny-scrollbar-part=thumb])::after{content:"";position:absolute;inset:0}
+:where([data-tiny-scrollbar-part=bar][data-axis=vertical] [data-tiny-scrollbar-part=thumb])::after{inset-inline:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
+:where([data-tiny-scrollbar-part=bar][data-axis=horizontal] [data-tiny-scrollbar-part=thumb])::after{inset-block:min(0px,calc((var(--ts-hit-width) - 100%) / -2))}
+:where([data-tiny-scrollbar-part=thumb]:hover){background:var(--ts-hover,var(--ts-thumb))}
+:where([data-tiny-scrollbar-part=thumb][data-dragging]){background:var(--ts-drag,var(--ts-hover,var(--ts-thumb)))}
+:where([data-tiny-scrollbar-part=button]){display:grid;place-items:center;box-sizing:border-box;min-height:0;min-width:0;padding:0;border:0;overflow:hidden;border-radius:var(--ts-button-radius,0);background:var(--ts-button-bg);color:var(--ts-button-color);font:10px/1 sans-serif;cursor:inherit}
+:where([data-tiny-scrollbar-part=corner]){background:var(--ts-corner)}
+[data-tiny-scrollbar-part=layer] [hidden]{display:none!important}
 `;
 
 // Use CSS properties so that descendants can inherit and selectively override a theme.
-/** @param {HTMLElement} element Layer or axis container.
+/**
+ * @param {HTMLElement} element Layer or axis container.
  * @param {TinyScrollbarTheme} [theme] CSS values keyed by appearance option.
  */
 function applyTheme(element, theme) {
@@ -235,8 +276,10 @@ function resolveSizing(sizing) {
     buttonSize,
     trackInset,
     buttons,
-    /** @param {number} rail Measured length.
-     * @param {number} ratio Visible content fraction. */
+    /**
+     * @param {number} rail Measured length.
+     * @param {number} ratio Visible content fraction.
+     */
     extent(rail, ratio) {
       if (thumbSize === 'auto') {
         // Round the visible fraction of the usable rail. Keep a pixel of
@@ -273,14 +316,16 @@ function ranges(target, style) {
   };
 }
 
-/** @param {HTMLElement} target Scroll container.
+/**
+ * @param {HTMLElement} target Scroll container.
  * @param {HTMLElement} layer Overlay host.
  * @param {TinyScrollbarOptions} options Appearance and behavior.
  * @param {TinyScrollbar} owner Event source.
+ * @param {Set<TinyScrollbarControls>} dragging Active controls, including simultaneous pointers.
  * @param {(notify:()=>void)=>void} removing Defer listener failures during teardown.
  * @param {()=>void} activate Mark the current interaction.
  */
-function createPanel(target, layer, options, owner, removing, activate) {
+function createPanel(target, layer, options, owner, dragging, removing, activate) {
   const doc = target.ownerDocument;
   const win = /** @type {Window & typeof globalThis} */ (doc.defaultView);
   const {
@@ -317,7 +362,7 @@ function createPanel(target, layer, options, owner, removing, activate) {
     const dimension = vertical ? 'height' : 'width';
     const edge = vertical ? 'top' : 'left';
     const bar = doc.createElement('div');
-    bar.className = 'tiny-scrollbar';
+    setPart(bar, 'bar', options.classNames);
     bar.dataset.axis = axis;
     applyTheme(bar, options[axis]?.theme);
     bar.style.direction = 'ltr';
@@ -326,9 +371,9 @@ function createPanel(target, layer, options, owner, removing, activate) {
     if (sizing.trackThickness !== undefined)
       bar.style.setProperty('--ts-track-thickness', sizing.trackThickness + 'px');
     const track = doc.createElement('div');
-    track.className = 'tiny-scrollbar__track';
+    setPart(track, 'track', options.classNames);
     const thumb = doc.createElement('div');
-    thumb.className = 'tiny-scrollbar__thumb';
+    setPart(thumb, 'thumb', options.classNames);
     thumb.tabIndex = 0;
     thumb.setAttribute('role', 'scrollbar');
     thumb.setAttribute('aria-controls', id);
@@ -344,7 +389,8 @@ function createPanel(target, layer, options, owner, removing, activate) {
       rtl = false;
     const position = () => (rtl ? max + target.scrollLeft : target[offset]);
     const controls = Object.freeze({ target, axis, bar, track, thumb, signal });
-    /** @param {number} value Physical position from the left or top.
+    /**
+     * @param {number} value Physical position from the left or top.
      * @param {TinyScrollbarMove['source']} source Control producing the request.
      * @param {Event} event Original input.
      */
@@ -370,7 +416,12 @@ function createPanel(target, layer, options, owner, removing, activate) {
       const node = doc.createElement('button');
       node.type = 'button';
       const name = forward ? 'increment' : 'decrement';
-      node.className = 'tiny-scrollbar__button tiny-scrollbar__' + name;
+      setPart(
+        node,
+        'button',
+        options.classNames,
+        options.classNames?.[name] ?? defaultClasses[name],
+      );
       node.textContent = vertical ? (forward ? '▼' : '▲') : forward ? '▶' : '◀';
       node.setAttribute(
         'aria-label',
@@ -397,6 +448,7 @@ function createPanel(target, layer, options, owner, removing, activate) {
       drag = null;
       delete thumb.dataset.dragging;
       if (thumb.hasPointerCapture(id)) thumb.releasePointerCapture(id);
+      dragging.delete(controls);
       removing(() => owner.emit('dragEnd', controls, id));
     };
     thumb.addEventListener(
@@ -410,6 +462,7 @@ function createPanel(target, layer, options, owner, removing, activate) {
         thumb.setPointerCapture(e.pointerId);
         thumb.dataset.dragging = '';
         drag = { id: e.pointerId, start: e[coordinate], value: position() };
+        dragging.add(controls);
         owner.emit('dragStart', controls, e);
       },
       { signal },
@@ -498,7 +551,8 @@ function createPanel(target, layer, options, owner, removing, activate) {
       { signal, passive: false },
     );
 
-    /** @param {number} x Left position.
+    /**
+     * @param {number} x Left position.
      * @param {number} y Top position.
      * @param {number} length Outer length.
      * @param {number} viewport Visible length.
@@ -614,7 +668,7 @@ function createPanel(target, layer, options, owner, removing, activate) {
     }
     if (!corner) {
       corner = doc.createElement('div');
-      corner.className = 'tiny-scrollbar__corner';
+      setPart(corner, 'corner', options.classNames);
       layer.append(corner);
       customize(corner, 'corner', null, target);
     }
@@ -646,6 +700,11 @@ function createPanel(target, layer, options, owner, removing, activate) {
  * @since — v1.31.0
  */
 export default class TinyScrollbar extends ScrollbarEmitter {
+  /** @type {Set<TinyScrollbarControls>} */
+  #dragging = new Set();
+  #destroyed = false;
+  /** @type {Document|HTMLElement|undefined} */
+  #root;
   #order = ++sequence;
   #installation = Symbol();
   #strict = true;
@@ -699,7 +758,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
       instances,
       destroy,
       refresh() {
-        for (const instance of instances) instance.refresh();
+        for (const instance of instances) if (!instance.destroyed) instance.refresh();
       },
     };
   }
@@ -768,8 +827,16 @@ export default class TinyScrollbar extends ScrollbarEmitter {
     resolveSizing(options);
     for (const axis of [options.vertical, options.horizontal])
       if (axis) resolveSizing({ ...options, ...axis });
+    if (options.classNames !== undefined) {
+      if (!isValidObj(options.classNames)) throw new TypeError('Expected a classNames object');
+      for (const [key, value] of Object.entries(options.classNames)) {
+        if (!Object.hasOwn(defaultClasses, key) || String(value) !== value)
+          throw new TypeError('Invalid scrollbar classNames entry: ' + key);
+      }
+    }
     this.#options = {
       ...options,
+      classNames: { ...options.classNames },
       theme: { ...options.theme },
       vertical: { ...options.vertical, theme: { ...options.vertical?.theme } },
       horizontal: { ...options.horizontal, theme: { ...options.horizontal?.theme } },
@@ -781,6 +848,14 @@ export default class TinyScrollbar extends ScrollbarEmitter {
       }
     }
     if (root !== undefined) this.mount(root);
+  }
+
+  /**
+   * @returns {boolean} Whether this instance has been permanently disposed.
+   * @since — v1.31.0
+   */
+  get destroyed() {
+    return this.#destroyed;
   }
 
   /**
@@ -796,7 +871,76 @@ export default class TinyScrollbar extends ScrollbarEmitter {
    * @since — v1.31.0
    */
   get activeElement() {
+    checkDestroy(this.#destroyed);
     return this.#active;
+  }
+
+  /**
+   * Subscribe to scroll events from one panel or viewport. Use the native
+   * event target while this instance does not own the panel.
+   * @param {Element|Window} target Native event target.
+   * @param {(event:Event)=>void} listener Receives the original scroll event.
+   * @returns {()=>void} Remove the subscription and any fallback listener.
+   * @since — v1.31.0
+   */
+  watchScroll(target, listener) {
+    checkDestroy(this.#destroyed);
+    const element = scrollElement(target);
+    /** @param {Event} event Original native fallback event. */
+    const fallback = (event) => listener.call(target, event);
+    const native = () => target.addEventListener('scroll', fallback, { passive: true });
+    const release = () => target.removeEventListener('scroll', fallback);
+    /** @type {TinyScrollbarEvents['scroll']} */
+    const scroll = (panel, event) => {
+      if (panel === element) listener.call(target, event);
+    };
+    /** @type {TinyScrollbarEvents['attach']} */
+    const attach = (panel) => {
+      if (panel === element) release();
+    };
+    /** @type {TinyScrollbarEvents['detach']} */
+    const detach = (panel) => {
+      if (panel === element) native();
+    };
+    if (TinyScrollbar.ownerOf(/** @type {HTMLElement} */ (element)) !== this) native();
+    this.on('scroll', scroll).on('attach', attach).on('detach', detach);
+    return () => {
+      release();
+      this.off('scroll', scroll).off('attach', attach).off('detach', detach);
+    };
+  }
+
+  /**
+   * Observe the first thumb press and last release for one scroll container.
+   * Subscribing during a drag immediately reports the active state.
+   * @param {Element|Window} target Container or viewport to monitor.
+   * @param {(active:boolean)=>void} listener Called on drag state transitions.
+   * @returns {()=>void} Unsubscribe without unmounting the scrollbar.
+   * @since — v1.31.0
+   */
+  watchDrag(target, listener) {
+    checkDestroy(this.#destroyed);
+    const element = scrollElement(target);
+    const axes = new Set(
+      [...this.#dragging]
+        .filter((control) => control.target === element)
+        .map((control) => control.axis),
+    );
+    if (axes.size) listener(true);
+    /** @type {TinyScrollbarEvents['dragStart']} */
+    const start = (control) => {
+      if (control.target !== element || axes.has(control.axis)) return;
+      axes.add(control.axis);
+      if (axes.size === 1) listener(true);
+    };
+    /** @type {TinyScrollbarEvents['dragEnd']} */
+    const end = (control) => {
+      if (control.target === element && axes.delete(control.axis) && !axes.size) listener(false);
+    };
+    this.on('dragStart', start).on('dragEnd', end);
+    return () => {
+      this.off('dragStart', start).off('dragEnd', end);
+    };
   }
 
   /**
@@ -807,6 +951,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
    * @since — v1.31.0
    */
   mount(root = globalThis.document) {
+    checkDestroy(this.#destroyed);
     const doc = root?.ownerDocument ?? /** @type {Document} */ (root);
     const win = doc?.defaultView;
     if (!win || !doc.body) return this;
@@ -834,7 +979,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
     };
     const marker = 'data-tiny-scrollbar-' + ++sequence;
     const layer = doc.createElement('div');
-    layer.className = 'tiny-scrollbar-layer ' + (options.className ?? '');
+    setPart(layer, 'layer', options.classNames, options.className);
     layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden';
     const automatic = options.zIndex === undefined || options.zIndex === 'auto';
     layer.style.zIndex = String(options.zIndex ?? 'auto');
@@ -885,7 +1030,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
             if (attributeName === marker || layer.contains(target)) return false;
             const element =
               target.nodeType === 1 ? /** @type {Element} */ (target) : target.parentElement;
-            return !element?.closest('.tiny-scrollbar-layer');
+            return !element?.closest('[data-tiny-scrollbar-part=layer]');
           })
         )
           refresh();
@@ -914,7 +1059,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
     /** @param {HTMLElement} el Exclusive owner target. */
     const attach = (el) => {
       const host = doc.createElement('div');
-      host.className = 'tiny-scrollbar__panel';
+      setPart(host, 'panel', options.classNames);
       host.style.cssText = 'position:absolute;inset:0;pointer-events:none';
       // A sibling shares the target's ancestors and paint order, even when
       // an ancestor isolates its children from higher z-indices outside it.
@@ -937,7 +1082,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
       /** @type {ReturnType<typeof createPanel>} */
       let panel;
       try {
-        panel = createPanel(el, host, options, this, removing, () => activate(el));
+        panel = createPanel(el, host, options, this, this.#dragging, removing, () => activate(el));
       } catch (error) {
         host.remove();
         if (local) wrapper.remove();
@@ -1027,7 +1172,8 @@ export default class TinyScrollbar extends ScrollbarEmitter {
         return false;
       },
     };
-    /** @param {HTMLElement} el Candidate.
+    /**
+     * @param {HTMLElement} el Candidate.
      * @param {number} dx Horizontal range.
      * @param {number} dy Vertical range.
      */
@@ -1051,7 +1197,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
         // A fixed-size viewport can start overflowing when only its contents resize.
         for (const child of el.children) {
           if (
-            !child.classList.contains('tiny-scrollbar-layer') &&
+            !child.hasAttribute('data-tiny-scrollbar-part') &&
             child.namespaceURI === 'http://www.w3.org/1999/xhtml'
           )
             watch.add(/** @type {HTMLElement} */ (child));
@@ -1063,7 +1209,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
         for (const el of scope.querySelectorAll(options.selector ?? '*')) {
           if (
             el.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
-            el.closest('.tiny-scrollbar-layer')
+            el.closest('[data-tiny-scrollbar-part=layer]')
           )
             continue;
           inspect(/** @type {HTMLElement} */ (el));
@@ -1073,7 +1219,9 @@ export default class TinyScrollbar extends ScrollbarEmitter {
     };
     // Validate the whole scope before replacing an existing mount or writing to the DOM.
     const initial = discover();
-    this.destroy();
+    this.unmount();
+    checkDestroy(this.#destroyed);
+    this.#root = root;
     doc.head.append(stylesheet);
     doc.body.append(layer);
     this.#refresh = refresh;
@@ -1133,7 +1281,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
       (e) => {
         if (layer.hidden) this.show();
         const node = /** @type {HTMLElement} */ (e.target);
-        if (node.closest?.('.tiny-scrollbar-layer')) return;
+        if (node.closest?.('[data-tiny-scrollbar-part=layer]')) return;
         let next = null;
         for (let el = /** @type {HTMLElement|null} */ (node); el; el = el.parentElement) {
           if (
@@ -1181,7 +1329,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
       stylesheet.remove();
       layer.remove();
       activate(null);
-      removing(() => this.emit('destroy', root));
+      removing(() => this.emit('unmount', root));
       if (failures.length) throw new AggregateError(failures, 'TinyScrollbar cleanup failed');
     };
     try {
@@ -1191,7 +1339,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
       render();
       installing = false;
     } catch (error) {
-      this.destroy();
+      if (!this.#destroyed) this.unmount();
       throw error;
     }
     return this;
@@ -1202,6 +1350,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
    * @since — v1.31.0
    */
   refresh() {
+    checkDestroy(this.#destroyed);
     this.#refresh?.();
   }
 
@@ -1210,6 +1359,7 @@ export default class TinyScrollbar extends ScrollbarEmitter {
    * @since — v1.31.0
    */
   show() {
+    checkDestroy(this.#destroyed);
     this.#show?.();
   }
   /**
@@ -1217,14 +1367,44 @@ export default class TinyScrollbar extends ScrollbarEmitter {
    * @since — v1.31.0
    */
   hide() {
+    checkDestroy(this.#destroyed);
     this.#hide?.();
   }
 
   /**
-   * @returns {void} Release listeners, pointer capture and overlay. Allows mounting again.
+   * Release the current installation and keep subscriptions for a later mount.
+   * @returns {void}
+   * @since — v1.31.0
+   */
+  unmount() {
+    checkDestroy(this.#destroyed);
+    this.#release();
+  }
+
+  /**
+   * @returns {void} Permanently dispose this instance. Safe to call repeatedly.
    * @since — v1.31.0
    */
   destroy() {
+    if (this.#destroyed) return;
+    this.#destroyed = true;
+    const root = this.#root;
+    try {
+      try {
+        this.#release();
+      } finally {
+        this.emit('destroy', root);
+      }
+    } finally {
+      this.removeAllListeners();
+    }
+  }
+
+  /**
+   * @since — v1.31.0
+   */
+  #release() {
+    this.#root = undefined;
     const cleanup = this.#cleanup;
     this.#cleanup = undefined;
     this.#hide = undefined;

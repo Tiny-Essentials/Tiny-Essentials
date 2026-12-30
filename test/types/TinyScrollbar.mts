@@ -1,3 +1,5 @@
+import TinySmartScroller from '../../dist/v1/libs/html/scroll/TinySmartScroller.mjs';
+import TinyAfterScrollWatcher from '../../dist/v1/libs/html/scroll/TinyAfterScrollWatcher.mjs';
 import TinyScrollbar, {
   type TinyScrollbarOptions,
 } from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
@@ -6,13 +8,26 @@ const instance: TinyScrollbar = new TinyScrollbar(options).mount(document.body);
 const active: HTMLElement | null = instance.activeElement;
 const mounted: boolean = instance.mount(document).mounted;
 instance.hide();
-instance.destroy();
+instance.unmount();
+instance.mount(document);
+const releaseScroll: () => void = instance.watchScroll(window, (event) => {
+  const original: Event = event;
+});
+const disposed: boolean = instance.destroyed;
+new TinyScrollbar({
+  classNames: { layer: 'wrap', bar: 'axis', thumb: 'thumb', button: '', corner: 'join' },
+});
+// @ts-expect-error Only generated part keys are supported.
+new TinyScrollbar({ classNames: { handle: 'thumb' } });
+// @ts-expect-error An event callback receives the original event.
+instance.watchScroll(document.body, (event: string) => {});
 // @ts-expect-error Only vertical edges are supported.
 new TinyScrollbar({ side: 'top' });
 // @ts-expect-error Pass a resolved element.
 instance.mount('#panel');
 instance.show();
 instance.refresh();
+instance.destroy();
 new TinyScrollbar({
   height: 16,
   horizontalSide: 'top',
@@ -144,3 +159,17 @@ pluginBar.emit('mount', document);
 pluginBar.on('scroll', (target: string) => {});
 // @ts-expect-error Constructor callbacks use the same closed event map.
 new TinyScrollbar({ on: { bogus() {} } });
+
+const smart = new TinySmartScroller(document.body, { scrollbar: pluginBar });
+const watched = new TinyAfterScrollWatcher(window, { scrollbar: pluginBar, inactivityTime: 120 });
+const viewport: Window = watched.scrollTarget;
+new TinyAfterScrollWatcher(document.body, 50);
+const unsubscribe: () => void = pluginBar.watchDrag(window, (active) => {
+  const dragging: boolean = active;
+});
+// @ts-expect-error Inject an instance, not a preset.
+new TinySmartScroller(document.body, { scrollbar: 'classic' });
+// @ts-expect-error An options object is not a mounted or mountable instance.
+new TinyAfterScrollWatcher(document.body, { scrollbar: { width: 10 } });
+// @ts-expect-error Delays are numeric.
+new TinyAfterScrollWatcher(window, { inactivityTime: '50' });

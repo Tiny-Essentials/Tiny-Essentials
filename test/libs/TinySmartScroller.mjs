@@ -9,7 +9,8 @@
  * @returns {Promise<number>}
  */
 
-import { TestRunner, section, color } from './_helpers.mjs';
+import TinyScrollbar from '../../dist/v1/libs/html/scroll/TinyScrollbar.mjs';
+import { TestRunner, section, color, sleep } from './_helpers.mjs';
 import { installDOM, TinyElement } from './_dom.mjs';
 
 const { document } = installDOM();
@@ -127,6 +128,44 @@ const testSmartScroller = async () => {
   // -------------------------------------------------------------------
   // Destroy
   // -------------------------------------------------------------------
+  const scrollbar = new TinyScrollbar();
+  const linked = new TinySmartScroller(container, {
+    scrollbar,
+    observeMutations: false,
+    debounceTime: 0,
+  });
+  container.scrollHeight = 500;
+  container.clientHeight = 100;
+  container.scrollTop = 50;
+  const controls = { target: container, axis: 'vertical' };
+  scrollbar.emit('dragStart', { ...controls, target: new TinyElement('div') }, {});
+  t.equal(linked.isScrollPaused(), false, 'Other panels do not pause scrolling');
+  scrollbar.emit('dragStart', controls, {});
+  t.equal(linked.isScrollPaused(), true, 'Thumb drag pauses automatic scrolling');
+  linked._fixScroll();
+  t.equal(container.scrollTop, 50, 'Layout corrections do not compete with a drag');
+  scrollbar.emit('dragEnd', controls, 1);
+  t.equal(linked.isScrollPaused(), true, 'Release away from bottom keeps auto-scroll paused');
+  scrollbar.emit('dragStart', controls, {});
+  container.scrollTop = 400;
+  scrollbar.emit('dragEnd', controls, 1);
+  t.equal(linked.isScrollPaused(), false, 'Release at bottom restores auto-scroll');
+  const boundaries = [];
+  linked.on('onScrollBoundary', ({ status }) => boundaries.push(status));
+  scrollbar.emit('scroll', new TinyElement('div'), new Event('scroll'));
+  await sleep(15);
+  t.equal(boundaries.length, 0, 'Ignore other scrollbar panels');
+  scrollbar.emit('scroll', container, new Event('scroll'));
+  await sleep(15);
+  t.equal(boundaries.join(','), 'bottom', 'Emitter alone updates the boundary');
+  container.scrollTop = 0;
+  scrollbar.emit('scroll', container, new Event('scroll'));
+  await sleep(15);
+  t.equal(boundaries.join(','), 'bottom,top', 'Read the same metrics as native scroll');
+  linked.destroy();
+  t.equal(scrollbar.listenerCount('scroll'), 0, 'Unsubscribe from scrollbar events');
+  t.equal(scrollbar.listenerCount('dragStart'), 0, 'Release only the borrowed subscriptions');
+  t.equal(scrollbar.listenerCount('dragEnd'), 0, 'Disconnect end listener');
   section('TinySmartScroller - destroy', '💥');
   scroller.destroy();
   t.equal(scroller.isDestroyed(), true, 'destroy marks the instance as destroyed');
@@ -137,4 +176,18 @@ const testSmartScroller = async () => {
   return t.summary();
 };
 
-export default testSmartScroller;
+// The runner imports sibling DOM shims before selecting a suite.
+export default async function runSmartScroller() {
+  const previous = {
+    Element: globalThis.Element,
+    Window: globalThis.Window,
+    MutationObserver: globalThis.MutationObserver,
+    ResizeObserver: globalThis.ResizeObserver,
+  };
+  try {
+    Object.assign(globalThis, { Element: TinyElement, Window, MutationObserver, ResizeObserver });
+    return await testSmartScroller();
+  } finally {
+    Object.assign(globalThis, previous);
+  }
+}

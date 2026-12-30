@@ -160,8 +160,8 @@ export default async function testScrollbar() {
   t.equal(doc.body.children[0].hidden, true, 'Hide controls');
   bar.show();
   t.equal(doc.body.children[0].hidden, false, 'Show controls');
-  bar.destroy();
-  bar.destroy();
+  bar.unmount();
+  bar.unmount();
   parts.get('vertical-increment').dispatchEvent(new Event('click'));
   t.equal(page.scrollTop, 32, 'Listeners removed');
   t.equal(page.attributes.size, 0, 'Native bars restored');
@@ -425,7 +425,7 @@ export default async function testScrollbar() {
   t.throws(() => second.mount(doc), 'Conflicting remount rejected');
   t.equal(TinyScrollbar.ownerOf(child), second, 'Failed remount preserves previous target');
   second.destroy();
-  first.destroy();
+  first.unmount();
   child.isConnected = false;
   page.matches = (selector) => {
     if (selector === '[') throw new SyntaxError('Invalid selector');
@@ -567,8 +567,21 @@ export default async function testScrollbar() {
     true,
     'Mount and axis signals expire on destroy',
   );
-  plugin.removeAllListeners();
-  plugin.mount(doc);
+  t.equal(plugin.destroyed, true, 'Final destroy state');
+  t.equal(plugin.listenerCount('move'), 0, 'Disposal clears plugin subscriptions');
+  for (const action of [
+    () => plugin.mount(doc),
+    () => plugin.unmount(),
+    () => plugin.refresh(),
+    () => plugin.hide(),
+    () => plugin.show(),
+    () => plugin.activeElement,
+    () => plugin.watchDrag(page, () => {}),
+    () => plugin.watchScroll(page, () => {}),
+  ]) {
+    t.throws(action, 'Disposed operations reject reuse');
+  }
+  const conflictOwner = new TinyScrollbar({ root: doc, nested: false });
   let conflict;
   const conflictGroup = TinyScrollbar.create(
     [
@@ -587,13 +600,13 @@ export default async function testScrollbar() {
     { strict: false },
   );
   t.equal(conflict?.[0], page, 'Conflict includes the occupied element');
-  t.equal(conflict?.[1], plugin, 'Conflict includes the installed owner');
+  t.equal(conflict?.[1], conflictOwner, 'Conflict includes the installed owner');
   t.equal(conflict?.[2], false, 'Conflict reports skip mode');
   conflictGroup.destroy();
-  plugin.on('axisRemove', () => {
+  conflictOwner.on('axisRemove', () => {
     throw new Error('plugin failed');
   });
-  t.throws(() => plugin.destroy(), 'Report throwing cleanup listeners');
+  t.throws(() => conflictOwner.destroy(), 'Report throwing cleanup listeners');
   t.equal(doc.body.children.length, 0, 'Throwing listeners leave no layers');
   t.equal(page.attributes.size, 0, 'Throwing listeners release native bars');
   t.equal(TinyScrollbar.ownerOf(page), null, 'Throwing listeners release ownership');
@@ -612,5 +625,62 @@ export default async function testScrollbar() {
   );
   t.equal(TinyScrollbar.ownerOf(page), null, 'Rollback after plugin setup error');
   t.equal(doc.body.children.length, 0, 'Rollback removes failed plugin layers');
+  const classNames = {
+    layer: 'custom-layer',
+    panel: 'custom-panel',
+    bar: 'rail-box',
+    track: 'slot',
+    thumb: 'knob',
+    button: 'step',
+    increment: 'more',
+    decrement: 'less',
+    corner: 'join',
+  };
+  const named = new TinyScrollbar({
+    classNames,
+    className: 'theme',
+    nested: false,
+    on: {
+      part(node, name, axis) {
+        parts.set(axis + '-' + name, node);
+      },
+    },
+  });
+  classNames.thumb = 'mutated';
+  const deliveries = [];
+  const off = named.watchScroll(page, (event) => deliveries.push(event));
+  page.dispatchEvent(new Event('scroll'));
+  named.mount(doc);
+  const layer = doc.body.children[0];
+  t.equal(layer.className, 'custom-layer theme', 'Layer name composes with theme classes');
+  t.equal(layer.children[0].className, 'custom-panel', 'Custom panel');
+  for (const [key, name] of Object.entries({
+    'vertical-track': 'slot',
+    'vertical-bar': 'rail-box',
+    'vertical-thumb': 'knob',
+    'horizontal-increment': 'step more',
+    'horizontal-decrement': 'step less',
+    'null-corner': 'join',
+  })) {
+    t.equal(parts.get(key).className, name, 'Class for ' + key);
+  }
+  const original = new Event('scroll');
+  doc.dispatchEvent(original);
+  t.equal(deliveries[1], original, 'Document event forwarded by owner');
+  page.dispatchEvent(new Event('scroll'));
+  t.equal(deliveries.length, 2, 'No direct listener while panel is owned');
+  named.unmount();
+  page.dispatchEvent(new Event('scroll'));
+  t.equal(deliveries.length, 3, 'Restore native fallback on unmount');
+  named.mount(doc);
+  doc.dispatchEvent(new Event('scroll'));
+  t.equal(deliveries.length, 4, 'Remount resumes forwarding');
+  named.destroy();
+  page.dispatchEvent(new Event('scroll'));
+  t.equal(deliveries.length, 5, 'Borrowers retain native scrolling after disposal');
+  off();
+  page.dispatchEvent(new Event('scroll'));
+  t.equal(deliveries.length, 5, 'Unsubscribe after disposal');
+  t.throws(() => new TinyScrollbar({ classNames: { thumb: 7 } }), 'Reject invalid CSS names');
   return t.summary();
 }

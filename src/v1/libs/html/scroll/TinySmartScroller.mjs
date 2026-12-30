@@ -3,6 +3,7 @@ import TinyHtml from '../TinyHtml.mjs';
 import * as TinyCollision from '../../../basics/collision.mjs';
 import { createCheckDestroyed } from '../../utils/tools.mjs';
 
+/** @import TinyScrollbar from './TinyScrollbar.mjs' */
 const checkDestroy = createCheckDestroyed('TinySmartScroller');
 
 /**
@@ -90,6 +91,13 @@ class TinySmartScroller extends TypedEventEmitter {
 
   /** @type {null|EventListenerOrEventListenerObject} */
   #handler = null;
+  #dragging = false;
+  /** @type {(()=>void)|undefined} */
+  #unwatch;
+  /** @type {(()=>void)|undefined} */
+  #unscroll;
+  /** @type {NodeJS.Timeout|undefined} */
+  #timeout;
 
   #isPastAtBottom = false;
   #isPastAtTop = false;
@@ -132,6 +140,7 @@ class TinySmartScroller extends TypedEventEmitter {
    *
    * @param {HTMLTarget} target - The scroll container to monitor. Can be an element or `window`.
    * @param {Object} [options={}] - Optional settings to configure scroll behavior.
+   * @param {TinyScrollbar} [options.scrollbar] Receive the target’s scroll events through this instance and pause corrections during drags.
    * @param {number} [options.extraScrollBoundary=0] - Extra margin in pixels to extend scroll boundary detection.
    * @param {boolean} [options.autoScrollBottom=true] - Whether to auto-scroll to bottom on layout updates.
    * @param {boolean} [options.observeMutations=true] - Enables MutationObserver to detect DOM changes.
@@ -144,6 +153,7 @@ class TinySmartScroller extends TypedEventEmitter {
   constructor(
     target,
     {
+      scrollbar,
       extraScrollBoundary = 0,
       autoScrollBottom = true,
       observeMutations = true,
@@ -213,25 +223,34 @@ class TinySmartScroller extends TypedEventEmitter {
     this.#querySelector = querySelector || '';
     this.#attributeFilter = new Set(attributeFilter || undefined);
 
+    this.#unwatch = scrollbar?.watchDrag(target, (active) => {
+      this.#dragging = active;
+      if (!active && this.#autoScrollBottom) {
+        const el = this.#targetElement;
+        this.#scrollPaused = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      }
+    });
     // Bind scroll
-    /** @type {NodeJS.Timeout} */
-    let timeout;
     this.#handler = () => {
       this._scrollDataUpdater();
-      clearTimeout(timeout);
-      timeout = setTimeout(() => this._onScroll(), this.#debounceTime);
+      clearTimeout(this.#timeout);
+      this.#timeout = setTimeout(() => this._onScroll(), this.#debounceTime);
     };
-    (this.#useWindow ? window : this.#targetElement).addEventListener('scroll', this.#handler, {
-      passive: true,
-    });
+    try {
+      if (scrollbar) this.#unscroll = scrollbar.watchScroll(target, this.#handler);
+      else target.addEventListener('scroll', this.#handler, { passive: true });
 
-    // Mutations
-    if (this.#observeMutations) {
-      this._observeMutations();
-      this._observeResizes(this.#targetElement.children);
+      // Mutations
+      if (this.#observeMutations) {
+        this._observeMutations();
+        this._observeResizes(this.#targetElement.children);
+      }
+
+      this._scrollDataUpdater();
+    } catch (error) {
+      this.destroy();
+      throw error;
     }
-
-    this._scrollDataUpdater();
   }
 
   /**
@@ -443,6 +462,7 @@ class TinySmartScroller extends TypedEventEmitter {
   _scrollDataUpdater() {
     const results = new Map();
     this.#targetElement.querySelectorAll(this.#querySelector || '*').forEach((target) => {
+      if (this.#unwatch && target.closest('[data-tiny-scrollbar-part=layer]')) return;
       const oldIsVisible = this.#newVisibles.get(target) ?? false;
       this.#oldVisibles.set(target, oldIsVisible);
 
@@ -508,7 +528,7 @@ class TinySmartScroller extends TypedEventEmitter {
     this.emit('onScrollBoundary', { status: atResult, ...scrollResult, scrollCache });
     this.emit('onExtraScrollBoundary', { status: atCustomResult, ...scrollResult, scrollCache });
 
-    if (!this.#scrollPaused) {
+    if (!this.isScrollPaused()) {
       this.emit('onAutoScroll', { ...scrollResult, scrollCache });
     } else {
       this.emit('onScrollPause', { ...scrollResult, scrollCache });
@@ -524,6 +544,7 @@ class TinySmartScroller extends TypedEventEmitter {
    */
   _fixScroll(targets = []) {
     if (this.#destroyed) return;
+    if (this.#dragging) return;
     // === Validation ===
     if (!Array.isArray(targets))
       throw new TypeError('_fixScroll: targets must be an array of Elements');
@@ -619,14 +640,33 @@ class TinySmartScroller extends TypedEventEmitter {
   _observeMutations() {
     this.#mutationObserver = new MutationObserver((mutations) => {
       if (this.#destroyed) return;
+      if (this.#unwatch) {
+        mutations = mutations.filter((record) => {
+          if (/** @type {Element} */ (record.target).closest?.('[data-tiny-scrollbar-part=layer]'))
+            return false;
+          return (
+            record.type !== 'childList' ||
+            [...record.addedNodes, ...record.removedNodes].some(
+              (node) =>
+                !(/** @type {Element} */ (node).matches?.('[data-tiny-scrollbar-part=layer]')),
+            )
+          );
+        });
+        if (!mutations.length) return;
+      }
       this._scrollDataUpdater();
       this.#elemOldAmount = this.#elemAmount;
-      this.#elemAmount = this.#targetElement.childElementCount;
+      this.#elemAmount = this.#unwatch
+        ? Array.from(this.#targetElement.children).filter(
+            (el) => !el.matches('[data-tiny-scrollbar-part=layer]'),
+          ).length
+        : this.#targetElement.childElementCount;
 
       mutations.forEach((mutation) => {
         mutation.addedNodes.forEach((node) => {
           if (!(node instanceof Element) || node.nodeType !== 1) return;
 
+          if (this.#unwatch && node.closest('[data-tiny-scrollbar-part=layer]')) return;
           this._observeResizes([node]);
           this._listenLoadEvents(node);
 
@@ -689,6 +729,7 @@ class TinySmartScroller extends TypedEventEmitter {
     Array.from(elements).forEach((el) => {
       if (!this.#resizeObserver)
         throw new Error('_observeResizes: ResizeObserver instance is not initialized');
+      if (this.#unwatch && el.closest('[data-tiny-scrollbar-part=layer]')) return;
       this.#resizeObserver.observe(el);
     });
   }
@@ -710,7 +751,7 @@ class TinySmartScroller extends TypedEventEmitter {
         if (!el.complete) {
           el.addEventListener('load', () => {
             this._scrollDataUpdater();
-            if (!this.#scrollPaused && this.#autoScrollBottom) {
+            if (!this.#destroyed && !this.isScrollPaused() && this.#autoScrollBottom) {
               this.scrollToBottom();
             }
           });
@@ -956,7 +997,7 @@ class TinySmartScroller extends TypedEventEmitter {
    */
   isScrollPaused() {
     checkDestroy(this.#destroyed);
-    return this.#scrollPaused;
+    return this.#dragging || this.#scrollPaused;
   }
 
   /**
@@ -1065,6 +1106,9 @@ class TinySmartScroller extends TypedEventEmitter {
   destroy() {
     if (this.#destroyed) return;
 
+    this.#unwatch?.();
+    this.#unwatch = undefined;
+    clearTimeout(this.#timeout);
     // Disconnects MutationObserver
     if (this.#mutationObserver) {
       this.#mutationObserver.disconnect();
@@ -1079,7 +1123,9 @@ class TinySmartScroller extends TypedEventEmitter {
 
     // Removes scroll listener
     const target = this.#useWindow ? window : this.#targetElement;
-    if (this.#handler) target.removeEventListener('scroll', this.#handler);
+    if (this.#unscroll) this.#unscroll();
+    else if (this.#handler) target.removeEventListener('scroll', this.#handler);
+    this.#unscroll = undefined;
 
     // Clean the WeakMaps
     this.#oldSizes = new WeakMap();

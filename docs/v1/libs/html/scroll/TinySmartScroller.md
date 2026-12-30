@@ -140,6 +140,7 @@ const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
 
 | Option                        | Type                  | Default     | Description                                                          |                                           |
 | ----------------------------- | --------------------- | ----------- | -------------------------------------------------------------------- | ----------------------------------------- |
+| `scrollbar`                   | `TinyScrollbar`       | omitted     | Pause layout corrections and automatic scrolling during thumb drags  |                                           |
 | `extraScrollBoundary`         | `number`              | `0`         | Adds extra margin for scroll edge detection                          |                                           |
 | `autoScrollBottom`            | `boolean`             | `true`      | Auto-scroll to bottom on updates                                     |                                           |
 | `observeMutations`            | `boolean`             | `true`      | Uses MutationObserver to detect DOM changes                          |                                           |
@@ -149,6 +150,14 @@ const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
 | `attributeFilter`             | `string[]\|Set\|null` | Default set | Which attributes to track for mutations (e.g., `src`, `style`, etc.) |                                           |
 
 ---
+
+### Optional TinyScrollbar integration
+
+```js
+const smart = new TinySmartScroller(panel, { scrollbar, autoScrollBottom: true });
+```
+
+Pass a [shared TinyScrollbar](./TinyScrollbar.md#sharing-a-scrollbar-with-scroll-observers) that manages the same element or window. For an owned target, the scrollbar's `scroll` event drives the same visibility and debounced boundary calculations as native scrolling. The scroller reads and writes the underlying element's position. When the target is released the scroller resumes native listening automatically. Thumb drags pause automatic positioning while boundary tracking continues. Releasing at the bottom resumes auto-scroll when enabled. Releasing elsewhere keeps it paused. Generated scrollbar layers are excluded from content tracking. Calling `destroy()` removes this subscription and leaves the scrollbar available to other observers.
 
 ## 📐 Size Helpers
 

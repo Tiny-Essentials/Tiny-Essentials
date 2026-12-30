@@ -807,8 +807,11 @@ function renderScenarios() {
       break;
     }
     case 11:
-      for (const method of ['hide', 'show', 'refresh', 'destroy', 'mount'])
-        action(method + '()', () => (method === 'mount' ? bar.mount(root) : bar[method]()));
+      for (const method of ['hide', 'show', 'refresh', 'unmount', 'mount', 'destroy'])
+        action(method + '()', () => {
+          if (method === 'mount') return bar.destroyed ? mount() : bar.mount(root);
+          if (!bar.destroyed) bar[method]();
+        });
       break;
   }
   if (scenario !== 7)
@@ -1259,6 +1262,46 @@ async function browserObservations() {
         () => TinyScrollbar.ownerOf(box) === group.instances[0],
         true,
       );
+    });
+    await fixture('Custom classes and event routing', async () => {
+      const bar = install({
+        classNames: {
+          layer: 'wrap',
+          panel: 'area',
+          bar: 'axis',
+          track: 'path',
+          thumb: 'knob',
+          button: 'step',
+          increment: 'forward',
+          decrement: 'back',
+          corner: 'join',
+        },
+      });
+      const knob = doc.querySelector('.wrap .area .axis .path .knob');
+      measure('Custom thumb keeps geometry', () => knob.offsetHeight > 0, true);
+      measure(
+        'Original classes replaced',
+        () => doc.querySelector('.tiny-scrollbar-layer') === null,
+        true,
+      );
+      measure('Two custom axes', () => doc.querySelectorAll('.axis').length, 2);
+      measure('Custom corner', () => doc.querySelectorAll('.join').length, 1);
+      let count = 0;
+      const unsubscribe = bar.watchScroll(box, () => count++);
+      doc.querySelector('.step.forward').click();
+      await settle();
+      measure('One notification per control scroll', () => count, 1);
+      bar.unmount();
+      box.scrollTop += 10;
+      await settle();
+      measure('Native after unmount', () => count, 2);
+      bar.mount(box);
+      box.scrollTop += 10;
+      await settle();
+      measure('Emitter after remount', () => count, 3);
+      unsubscribe();
+      bar.destroy();
+      measure('Destroyed state', () => bar.destroyed, true);
     });
     await fixture('Presets & teardown', () => {
       for (const preset of ['classic', 'minimal', 'simple']) {

@@ -60,11 +60,69 @@ bar.destroy();
 | `beforeMove`, `move`       | `request` before the write, `result` afterwards                 | A button, key, wheel, track or drag requests a new position                                                |
 | `scroll`                   | `target, event`                                                 | Native scroll on an owned element, including touch and script changes                                      |
 | `hide`, `show`             | none                                                            | Visibility actually changes, including automatic show on pointer movement                                  |
-| `destroy`                  | `root`                                                          | A mount is released, including replacement by a successful remount                                         |
+| `unmount`                  | `root`                                                          | The current mount is released, including during remount                                                    |
+| `destroy`                  | `root` if mounted                                               | Final disposal before removing emitter listeners                                                           |
 
-Controls expose `target`, `axis`, `bar`, `track`, `thumb` and an axis-specific `signal`. Use that signal for DOM listeners tied to a single axis. Use the mount signal for listeners that survive changes in overflow. Destroying a mount aborts its signals and keeps emitter subscriptions for reuse. Unsubscribe plugin handlers with `off` when retiring the plugin. Teardown collects listener failures and throws an `AggregateError` after releasing resources.
+Controls expose `target`, `axis`, `bar`, `track`, `thumb` and an axis-specific `signal`. Use that signal for DOM listeners tied to a single axis. Use the mount signal for listeners that survive changes in overflow. Calling `unmount()` aborts mount signals and keeps emitter subscriptions for reuse. Calling `destroy()` permanently disposes the instance. Unsubscribe plugin handlers with `off` when retiring the plugin. Teardown collects listener failures and throws an `AggregateError` after releasing resources.
 
 Movement payloads add `source` (`increment`, `decrement`, `keyboard`, `wheel`, `track` or `drag`), the original `event`, `previous`, `value`, `max` and `cancel`. In a synchronous `beforeMove` listener, set `cancel = true` to skip the write or assign a finite `value` in pixels. Positions run from the physical top or left, including RTL. TinyScrollbar clamps the final request and reads back the position for `move`. The native `scroll` event can arrive later or be coalesced. External changes bypass `beforeMove`. Keep `draw` handlers lightweight and avoid triggering unconditional refreshes from scan or paint listeners.
+
+## Sharing a scrollbar with scroll observers
+
+Pass one instance to [TinySmartScroller](./TinySmartScroller.md) and [TinyAfterScrollWatcher](./TinyAfterScrollWatcher.md) to coordinate automatic positioning and inactivity detection with thumb drags.
+
+```js
+import TinySmartScroller from 'tiny-essentials/libs/html/scroll/TinySmartScroller';
+import TinyAfterScrollWatcher from 'tiny-essentials/libs/html/scroll/TinyAfterScrollWatcher';
+
+const panel = document.querySelector('#feed');
+const scrollbar = new TinyScrollbar({ root: panel, nested: false });
+const smart = new TinySmartScroller(panel, { scrollbar });
+const watcher = new TinyAfterScrollWatcher(panel, { scrollbar, inactivityTime: 150 });
+watcher.onStop(() => console.log('Reading position', panel.scrollTop));
+
+const unsubscribe = scrollbar.watchDrag(panel, (active) => {
+  panel.classList.toggle('dragging', active);
+});
+
+// When the view closes
+unsubscribe();
+watcher.destroy();
+smart.destroy();
+scrollbar.destroy();
+```
+
+`watchDrag(target, listener)` accepts an element or window. It reports `true` when the first thumb is captured and `false` when the last thumb is released, including cancellation or unmount. Joining during a drag immediately reports `true`. The returned function stops the subscription. For a viewport use `window` with a scrollbar mounted on `document`.
+
+Both observers use `scrollbar.watchScroll(target, listener)`. While the instance owns the target, its `scroll` event supplies the original Event to the watcher and triggers the scroller's normal debounced calculation. The target element remains the source of position and size measurements. For example, `smart.scrollToTop()` updates the element and the thumb follows it. A movement request alone does not count as a scroll.
+
+The subscription switches to a native listener when the target is released and back to the emitter when reacquired. Call the returned unsubscribe function to remove both paths. After final scrollbar disposal, a surviving observer continues using native scroll until that observer is destroyed.
+
+Both observers borrow the instance. The caller mounts and destroys it. Subscriptions survive remounts and are scoped to the exact target. For rule groups pass the instance that manages that target. Native scroll notifications remain available even while the scrollbar is unmounted.
+
+## Custom CSS class names
+
+Use `classNames` to replace any generated class independently. Omitted names keep their defaults. Multiple space-separated classes are allowed. An empty string removes that part's class. The optional `className` still adds theme classes to the layer.
+
+```js
+const scrollbar = new TinyScrollbar({
+  root: document.querySelector('#feed'),
+  className: 'ocean',
+  classNames: {
+    layer: 'feed-layer',
+    panel: 'feed-panel',
+    bar: 'feed-bar',
+    track: 'feed-track',
+    thumb: 'feed-thumb',
+    button: 'feed-button',
+    decrement: 'feed-back',
+    increment: 'feed-next',
+    corner: 'feed-corner',
+  },
+});
+```
+
+The forward button receives both `feed-button` and `feed-next`. Geometry, pointer handling, discovery and integration with TinySmartScroller use internal attributes independently of these names. Keep `data-tiny-scrollbar-part` intact when customizing the generated DOM.
 
 ## Choose a starting style
 
@@ -332,6 +390,7 @@ Each .tiny-scrollbar__panel contains two .tiny-scrollbar bars and a .tiny-scroll
 | nested                         | true                                            | Discover descendant scroll containers                                                                                                                                                                                      |
 | hideNative                     | true                                            | Suppress browser controls on managed elements until destroy                                                                                                                                                                |
 | thumbColor, trackColor         | translucent gray, transparent                   | Inline defaults for --ts-thumb and --ts-track                                                                                                                                                                              |
+| classNames                     | defaults per part                               | Replacement classes for generated elements                                                                                                                                                                                 |
 | className, nonce               | unset                                           | Theme classes and optional stylesheet nonce                                                                                                                                                                                |
 | zIndex                         | auto                                            | Follow each panel or set an integer to use a shared body layer                                                                                                                                                             |
 | customize                      | unset                                           | Called once per created part with its element, part name, axis and scroll target. Parts are bar, track, thumb, decrement, increment and corner. Axis is null for the corner. Use this to localize aria-label or add icons. |
@@ -341,7 +400,8 @@ Each .tiny-scrollbar__panel contains two .tiny-scrollbar bars and a .tiny-scroll
 - Call mount() after the body exists, or mount(panel) for a subtree. Use nested: false for one element. Mount returns the instance and replaces its prior installation. Without a live document it does nothing.
 - Read mounted and activeElement for installation and interaction state. The latter can be null while controls are visible.
 - Call refresh() after layout changes that observers cannot detect. Updates run on the next animation frame.
-- hide() temporarily hides the custom controls until show() or pointer movement. Native bars stay suppressed. destroy() restores them and removes the overlay, generated IDs, stylesheet, observers and listeners.
+- hide() temporarily hides the custom controls until show() or pointer movement. Native bars stay suppressed. Both `unmount()` and `destroy()` restore native controls and remove the overlay, generated IDs, stylesheet and observers.
+- Use `unmount()` for a reusable instance. Use `destroy()` for final cleanup. Repeated destruction is safe. Read `destroyed` and `mounted` to inspect lifecycle state. After destruction, operational methods and `activeElement` throw. Create a new instance to install again.
 - Focus a thumb and use the matching arrows, Home, End, Page Up or Page Down. Drag with a pointer or use the wheel over a bar. Horizontal bars accept vertical wheel input too.
 
 Use overflow: auto or scroll and constrain the panel dimensions. The fixed overlay occupies no layout space. Allow space for it if it could cover content. Use an untransformed body and light DOM. Shadow roots and scaled or rotated containers require separate integration.
