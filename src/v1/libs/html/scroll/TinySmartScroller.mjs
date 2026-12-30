@@ -102,6 +102,7 @@ class TinySmartScroller extends TypedEventEmitter {
     if (!item || item === panel || !panel.contains(item)) return;
     // The selector limits eligible subtrees. Measure the actual click target.
     this.#releaseCenter();
+    this.#pendingPosition = undefined;
     this.#centerTarget = clicked;
     // A click covers mouse and completed taps without intercepting touch scrolling.
     // Older browsers deliver a MouseEvent. Keyboard activation has no coordinates.
@@ -172,6 +173,23 @@ class TinySmartScroller extends TypedEventEmitter {
   #destroyed = false;
   #scrollPaused = false;
   #autoScrollBottom = false;
+  /** @type {'top'|'bottom'|undefined} */
+  #pendingPosition;
+  #initializePosition = () => {
+    const panel = this.#targetElement;
+    const position = this.#pendingPosition;
+    // Keep the request until an empty or hidden panel has a usable scroll range.
+    if (position && panel.clientHeight > 0 && panel.scrollHeight > panel.clientHeight) {
+      const top = position === 'bottom' ? panel.scrollHeight - panel.clientHeight : 0;
+      if (panel.scrollTop !== top) {
+        if (panel.scrollTo) panel.scrollTo({ top, behavior: 'instant' });
+        else panel.scrollTop = top;
+      }
+      this.#pendingPosition = undefined;
+    }
+    this.#measureBounds();
+    this.#scrollPaused = !this.#autoScrollBottom || position === 'top' || !this.#isAtBottom;
+  };
   #observeMutations = false;
   #preserveScrollOnLayoutShift = false;
   #debounceTime = 0;
@@ -202,6 +220,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * @param {Object} [options={}] - Optional settings to configure scroll behavior.
    * @param {TinyScrollbar} [options.scrollbar] Receive the target’s scroll events through this instance and pause corrections during drags.
    * @param {number} [options.extraScrollBoundary=0] - Extra margin in pixels to extend scroll boundary detection.
+   * @param {'top'|'bottom'|'preserve'} [options.initialPosition='top'] - Starting vertical position, independent of subsequent bottom following.
    * @param {boolean} [options.autoScrollBottom=true] - Whether to auto-scroll to bottom on layout updates.
    * @param {boolean} [options.observeMutations=true] - Enables MutationObserver to detect DOM changes.
    * @param {boolean} [options.preserveScrollOnLayoutShift=true] - Prevents scroll jumps when layout changes.
@@ -217,6 +236,7 @@ class TinySmartScroller extends TypedEventEmitter {
     {
       scrollbar,
       extraScrollBoundary = 0,
+      initialPosition = 'top',
       autoScrollBottom = true,
       observeMutations = true,
       preserveScrollOnLayoutShift = true,
@@ -242,6 +262,8 @@ class TinySmartScroller extends TypedEventEmitter {
       throw new TypeError(
         `TinySmartScroller: 'extraScrollBoundary' must be a valid number, received ${extraScrollBoundary}`,
       );
+    if (initialPosition !== 'top' && initialPosition !== 'bottom' && initialPosition !== 'preserve')
+      throw new TypeError("initialPosition must be 'top', 'bottom' or 'preserve'");
     // === autoScrollBottom ===
     if (typeof autoScrollBottom !== 'boolean')
       throw new TypeError(
@@ -294,7 +316,10 @@ class TinySmartScroller extends TypedEventEmitter {
 
     this.#unwatch = scrollbar?.watchDrag(target, (active) => {
       this.#dragging = active;
-      if (active) this.#releaseCenter();
+      if (active) {
+        this.#pendingPosition = undefined;
+        this.#releaseCenter();
+      }
       if (!active) {
         const el = this.#targetElement;
         this.#scrollPaused =
@@ -306,7 +331,10 @@ class TinySmartScroller extends TypedEventEmitter {
     // Bind scroll
     this.#handler = () => {
       if (this.#destroyed) return;
-      if (this.#targetElement.scrollTop !== this.#sampleTop) this.#releaseCenter();
+      if (this.#targetElement.scrollTop !== this.#sampleTop) {
+        this.#pendingPosition = undefined;
+        this.#releaseCenter();
+      }
       // Layout changes can arrive before the debounced boundary notification.
       const el = this.#targetElement;
       this.#scrollPaused =
@@ -327,9 +355,8 @@ class TinySmartScroller extends TypedEventEmitter {
         this.#syncTargets();
       }
 
-      this.#measureBounds();
-      // Retain initial bottom-following for a fresh feed, but respect a restored offset.
-      this.#scrollPaused = !this.#autoScrollBottom || (!this.#isAtTop && !this.#isAtBottom);
+      if (initialPosition !== 'preserve') this.#pendingPosition = initialPosition;
+      this.#initializePosition();
       this._scrollDataUpdater();
       this.#published = this.#newVisibles;
     } catch (error) {
@@ -707,6 +734,7 @@ class TinySmartScroller extends TypedEventEmitter {
     const nativeAdjustment =
       moved && anchored && Math.abs(drift) < 1 && drift + (scrollTop - this.#sampleTop) !== 0;
     if (moved && !nativeAdjustment) {
+      this.#pendingPosition = undefined;
       this.#releaseCenter();
       this.#scrollPaused =
         !this.#autoScrollBottom || scrollTop + panel.clientHeight < panel.scrollHeight - 1;
@@ -749,7 +777,9 @@ class TinySmartScroller extends TypedEventEmitter {
       if (!scope || scope === panel || !panel.contains(scope)) this.#releaseCenter();
     }
     const center = this.#centerTarget?.getBoundingClientRect();
-    if (center && center.height > 0 && center.width > 0) {
+    if (this.#pendingPosition) {
+      this.#initializePosition();
+    } else if (center && center.height > 0 && center.width > 0) {
       const referenceY = this.#clickY ?? top + panel.clientHeight / 2;
       const delta = center.top + center.height / 2 - referenceY;
       const next = Math.max(

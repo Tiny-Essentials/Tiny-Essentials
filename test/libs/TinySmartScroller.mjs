@@ -91,6 +91,73 @@ const testSmartScroller = async () => {
     'Rejects a negative debounce time',
   );
 
+  section('Initial position and bottom following');
+  t.throws(
+    () => new TinySmartScroller(container, { initialPosition: 'center' }),
+    'Reject invalid starting edges',
+  );
+  for (const [initialPosition, expected] of [
+    [undefined, 0],
+    ['top', 0],
+    ['bottom', 400],
+    ['preserve', 125],
+  ]) {
+    const panel = Object.assign(new TinyElement('div'), {
+      scrollTop: 125,
+      clientHeight: 100,
+      scrollHeight: 500,
+      scrollLeft: 12,
+    });
+    const reader = new TinySmartScroller(panel, {
+      initialPosition,
+      observeMutations: false,
+      autoScrollBottom: false,
+    });
+    t.equal(
+      panel.scrollTop,
+      expected,
+      'Apply ' + initialPosition + ' immediately without observers',
+    );
+    t.equal(panel.scrollLeft, 12, 'Preserve horizontal position');
+    t.equal(reader.isAtTop(), expected === 0, 'Measure initial top after positioning');
+    t.equal(reader.isAtBottom(), expected === 400, 'Measure initial bottom after positioning');
+    t.equal(reader.getLastKnownScrollBottomOffset(), 400 - expected, 'Measure the selected offset');
+    reader.destroy();
+  }
+  for (const initialPosition of ['top', 'bottom']) {
+    for (const autoScrollBottom of [false, true]) {
+      const panel = Object.assign(new TinyElement('div'), { clientHeight: 100, scrollHeight: 100 });
+      panel.scrollTo = ({ top }) => {
+        panel.scrollTop = Math.min(top, panel.scrollHeight - panel.clientHeight);
+      };
+      const reader = new TinySmartScroller(panel, { initialPosition, autoScrollBottom });
+      const observer = ResizeObserver.latest;
+      observer.resize(panel, 100);
+      panel.scrollHeight = 500;
+      MutationObserver.latest.fire({ type: 'childList', target: panel });
+      observer.resize(panel, 100);
+      const bottom = initialPosition === 'bottom';
+      t.equal(panel.scrollTop, bottom ? 400 : 0, 'Apply the initial edge on first overflow');
+      t.equal(reader.isAtBottom(), bottom, 'Refresh boundaries for delayed content');
+      panel.scrollHeight += 50;
+      reader._fixScroll();
+      t.equal(
+        panel.scrollTop,
+        bottom ? (autoScrollBottom ? 450 : 400) : 0,
+        'Separate startup from following later appends',
+      );
+      panel.scrollTop = 450;
+      panel.dispatchEvent('scroll');
+      panel.scrollHeight += 50;
+      reader._fixScroll();
+      t.equal(
+        panel.scrollTop,
+        autoScrollBottom ? 500 : 450,
+        'Honor following after the user reaches the bottom',
+      );
+      reader.destroy();
+    }
+  }
   // -------------------------------------------------------------------
   // Boundary configuration
   // -------------------------------------------------------------------
@@ -151,6 +218,7 @@ const testSmartScroller = async () => {
   // -------------------------------------------------------------------
   const scrollbar = new TinyScrollbar();
   const linked = new TinySmartScroller(container, {
+    initialPosition: 'bottom',
     scrollbar,
     observeMutations: false,
     debounceTime: 0,
@@ -209,6 +277,7 @@ const testSmartScroller = async () => {
     };
     const reader = new TinySmartScroller(box, {
       scrollbar,
+      initialPosition: 'preserve',
       autoScrollBottom: false,
       preservePositionOnly: reverse,
       correctionDirection: reverse ? 'bottom-to-top' : 'top-to-bottom',
@@ -270,6 +339,7 @@ const testSmartScroller = async () => {
       correctionDirection: 'center',
       querySelector: filtered ? '.entry' : null,
       preservePositionOnly: true,
+      initialPosition: 'preserve',
       autoScrollBottom: false,
     });
     const click = () =>
@@ -359,6 +429,7 @@ const testSmartScroller = async () => {
   };
   viewport.append(large);
   const directional = new TinySmartScroller(viewport, {
+    initialPosition: 'preserve',
     autoScrollBottom: false,
     correctionDirection: 'bottom-to-top',
   });
@@ -406,6 +477,7 @@ const testSmartScroller = async () => {
       return { top, bottom: top + height, height, width: 200, left: 0, right: 200 };
     };
     const reader = new TinySmartScroller(box, {
+      initialPosition: 'preserve',
       autoScrollBottom: false,
       preservePositionOnly: true,
       correctionDirection: reverse ? 'bottom-to-top' : 'top-to-bottom',
@@ -465,7 +537,10 @@ const testSmartScroller = async () => {
         next.getBoundingClientRect = () => rect(140 + height, 40);
         if (above) box.append(item, reading, next);
         else box.append(reading, item, next);
-        const reader = new TinySmartScroller(box, { autoScrollBottom: false });
+        const reader = new TinySmartScroller(box, {
+          initialPosition: 'preserve',
+          autoScrollBottom: false,
+        });
         reader.addSimpleOnHeight([]);
         const observer = ResizeObserver.latest;
         observer.resize(item, 0);
@@ -511,7 +586,10 @@ const testSmartScroller = async () => {
       const top = 200 + offset - box.scrollTop;
       return { top, bottom: top + height, height, width: 200, left: 0, right: 200 };
     };
-    const reader = new TinySmartScroller(box, { autoScrollBottom: false });
+    const reader = new TinySmartScroller(box, {
+      initialPosition: 'preserve',
+      autoScrollBottom: false,
+    });
     const observer = ResizeObserver.latest;
     t.equal(observer.targets.has(item), true, 'Observe nested ' + tag);
     t.equal(reader.getElemAmount(), 1, 'Nested geometry keeps the direct item count');

@@ -128,6 +128,7 @@ Initializes a new smart scroller instance.
 
 ```js
 const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
+  initialPosition: 'top',
   autoScrollBottom: true,
   observeMutations: true,
   preserveScrollOnLayoutShift: true,
@@ -142,6 +143,7 @@ const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
 | ----------------------------- | ------------------------------------------------ | ----------------- | ------------------------------------------------------------------------- |
 | `scrollbar`                   | `TinyScrollbar`                                  | omitted           | Pause layout corrections and automatic scrolling during thumb drags       |
 | `extraScrollBoundary`         | `number`                                         | `0`               | Adds extra margin for scroll edge detection                               |
+| `initialPosition`             | `"top" \| "bottom" \| "preserve"`                | `"top"`           | Starting vertical position                                                |
 | `autoScrollBottom`            | `boolean`                                        | `true`            | Auto-scroll to bottom on updates                                          |
 | `observeMutations`            | `boolean`                                        | `true`            | Uses MutationObserver to detect DOM changes                               |
 | `preservePositionOnly`        | `boolean`                                        | `false`           | Preserve the reading offset without fitting resized items into view       |
@@ -153,7 +155,20 @@ const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
 
 ---
 
-The constructor measures the initial boundaries and bottom offset without emitting events. User scrolling updates the decision to follow new content immediately. The debounce interval controls notifications. Their visibility snapshots compare against the previous published state. With preservation enabled, the scroller keeps a visible element at its previous viewport offset when content above it changes. Browser anchoring that already restored the offset needs no second correction.
+### Initial position
+
+The scroller starts at the top, including when the panel already has a scroll offset. Choose `preserve` to keep a restored reading position. Choose `bottom` to start at the end of a chat. With observation enabled, an empty or hidden panel applies the requested edge when scrolling first becomes possible.
+
+```js
+const chat = new TinySmartScroller(panel, {
+  initialPosition: 'bottom',
+  autoScrollBottom: false,
+});
+```
+
+This example opens at the end once. Set `autoScrollBottom` to `true` to follow later additions while at the bottom. A reader starting at the top can activate following by scrolling to the end. The `correctionDirection` option controls subsequent layout corrections independently.
+
+The constructor measures the initial boundaries and bottom offset after positioning. User scrolling updates the decision to follow new content immediately. The debounce interval controls notifications. Their visibility snapshots compare against the previous published state. With preservation enabled, the scroller keeps a visible element at its previous viewport offset when content above it changes. Browser anchoring that already restored the offset needs no second correction.
 
 Images, iframes, videos and other elements that grow from zero height preserve the position of the row crossing the preferred edge. Content appearing below that row leaves the reading position unchanged. Video metadata and nested size changes are tracked even when the parent keeps its dimensions. Without a selector, nested observations leave direct item counts and size callbacks unchanged.
 

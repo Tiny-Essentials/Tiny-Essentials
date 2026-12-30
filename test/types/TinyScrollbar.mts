@@ -160,7 +160,14 @@ pluginBar.on('scroll', (target: string) => {});
 // @ts-expect-error Constructor callbacks use the same closed event map.
 new TinyScrollbar({ on: { bogus() {} } });
 
-const smart = new TinySmartScroller(document.body, { scrollbar: pluginBar });
+const smart = new TinySmartScroller(document.body, {
+  scrollbar: pluginBar,
+  initialPosition: 'top',
+});
+new TinySmartScroller(window, { initialPosition: 'bottom', autoScrollBottom: false });
+new TinySmartScroller(document.body, { initialPosition: 'preserve' });
+// @ts-expect-error Correction directions are separate from startup positions.
+new TinySmartScroller(document.body, { initialPosition: 'bottom-to-top' });
 const watched = new TinyAfterScrollWatcher(window, { scrollbar: pluginBar, inactivityTime: 120 });
 const viewport: Window = watched.scrollTarget;
 new TinyAfterScrollWatcher(document.body, 50);
