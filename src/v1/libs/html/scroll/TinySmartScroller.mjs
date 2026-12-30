@@ -79,8 +79,45 @@ class TinySmartScroller extends TypedEventEmitter {
   #published = new WeakMap();
   /** @type {{node:Element, offset:number}|undefined} */
   #anchor;
-  /** @type {'top-to-bottom'|'bottom-to-top'} */
+  /** @type {'top-to-bottom'|'bottom-to-top'|'center'} */
   #correctionDirection = 'top-to-bottom';
+  /** @type {Element | undefined} */
+  #centerTarget;
+  /** @type {number | undefined} */
+  #clickY;
+  #releaseCenter = () => {
+    const item = this.#centerTarget;
+    if (item && this.#querySelector && this.#geometryOnly.delete(item))
+      this.#resizeObserver?.unobserve(item);
+    this.#centerTarget = undefined;
+    this.#clickY = undefined;
+  };
+  /** @type {EventListener} */
+  #centerClick = (event) => {
+    if (this.#destroyed || this.#dragging || !this.#preserveScrollOnLayoutShift) return;
+    const panel = this.#targetElement;
+    const clicked = /** @type {Element|null} */ (event.target);
+    if (!clicked?.closest || clicked.closest('[data-tiny-scrollbar-part=layer]')) return;
+    const item = this.#querySelector ? clicked.closest(this.#querySelector) : clicked;
+    if (!item || item === panel || !panel.contains(item)) return;
+    // The selector limits eligible subtrees. Measure the actual click target.
+    this.#releaseCenter();
+    this.#centerTarget = clicked;
+    // A click covers mouse and completed taps without intercepting touch scrolling.
+    // Older browsers deliver a MouseEvent. Keyboard activation has no coordinates.
+    const pointer = /** @type {PointerEvent} */ (event);
+    if (
+      Number.isFinite(pointer.clientY) &&
+      (pointer.pointerType || pointer.detail || pointer.clientY || pointer.clientX)
+    )
+      this.#clickY = pointer.clientY;
+    if (this.#querySelector && !this.#observed.has(clicked) && this.#resizeObserver) {
+      this.#geometryOnly.add(clicked);
+      this.#resizeObserver.observe(clicked);
+    }
+    this.#sampleTop = panel.scrollTop;
+    this._fixScroll();
+  };
   #preservePositionOnly = false;
   #sampleTop = 0;
   #roundingError = 0;
@@ -168,7 +205,7 @@ class TinySmartScroller extends TypedEventEmitter {
    * @param {boolean} [options.autoScrollBottom=true] - Whether to auto-scroll to bottom on layout updates.
    * @param {boolean} [options.observeMutations=true] - Enables MutationObserver to detect DOM changes.
    * @param {boolean} [options.preserveScrollOnLayoutShift=true] - Prevents scroll jumps when layout changes.
-   * @param {'top-to-bottom'|'bottom-to-top'} [options.correctionDirection='top-to-bottom'] - Edge priority for layout corrections.
+   * @param {'top-to-bottom'|'bottom-to-top'|'center'} [options.correctionDirection='top-to-bottom'] - Reading edge or clicked item for layout corrections.
    * @param {boolean} [options.preservePositionOnly=false] - Preserve the reading offset without fitting resized items into view.
    * @param {number} [options.debounceTime=100] - Debounce time in milliseconds for scroll events.
    * @param {string|null} [options.querySelector=null] - Optional CSS selector to filter observed child nodes.
@@ -257,6 +294,7 @@ class TinySmartScroller extends TypedEventEmitter {
 
     this.#unwatch = scrollbar?.watchDrag(target, (active) => {
       this.#dragging = active;
+      if (active) this.#releaseCenter();
       if (!active) {
         const el = this.#targetElement;
         this.#scrollPaused =
@@ -268,6 +306,7 @@ class TinySmartScroller extends TypedEventEmitter {
     // Bind scroll
     this.#handler = () => {
       if (this.#destroyed) return;
+      if (this.#targetElement.scrollTop !== this.#sampleTop) this.#releaseCenter();
       // Layout changes can arrive before the debounced boundary notification.
       const el = this.#targetElement;
       this.#scrollPaused =
@@ -277,6 +316,8 @@ class TinySmartScroller extends TypedEventEmitter {
       this.#timeout = setTimeout(() => this._onScroll(), this.#debounceTime);
     };
     try {
+      if (this.#correctionDirection === 'center')
+        this.#targetElement.addEventListener('click', this.#centerClick, true);
       if (scrollbar) this.#unscroll = scrollbar.watchScroll(target, this.#handler);
       else target.addEventListener('scroll', this.#handler, { passive: true });
 
@@ -666,6 +707,7 @@ class TinySmartScroller extends TypedEventEmitter {
     const nativeAdjustment =
       moved && anchored && Math.abs(drift) < 1 && drift + (scrollTop - this.#sampleTop) !== 0;
     if (moved && !nativeAdjustment) {
+      this.#releaseCenter();
       this.#scrollPaused =
         !this.#autoScrollBottom || scrollTop + panel.clientHeight < panel.scrollHeight - 1;
     }
@@ -700,7 +742,27 @@ class TinySmartScroller extends TypedEventEmitter {
       this.#newVisiblesByTime.set(target, this.#newVisibles.get(target) ?? false);
     }
     let remainder = 0;
-    if (!this.#scrollPaused && this.#autoScrollBottom) {
+    // An explicit selection takes priority over fitting siblings or following the feed.
+    const item = this.#centerTarget;
+    if (item) {
+      const scope = this.#querySelector ? item.closest(this.#querySelector) : item;
+      if (!scope || scope === panel || !panel.contains(scope)) this.#releaseCenter();
+    }
+    const center = this.#centerTarget?.getBoundingClientRect();
+    if (center && center.height > 0 && center.width > 0) {
+      const referenceY = this.#clickY ?? top + panel.clientHeight / 2;
+      const delta = center.top + center.height / 2 - referenceY;
+      const next = Math.max(
+        0,
+        Math.min(panel.scrollHeight - panel.clientHeight, scrollTop + delta),
+      );
+      if (next !== scrollTop) {
+        if (panel.scrollTo) panel.scrollTo({ top: next, behavior: 'instant' });
+        else panel.scrollTop = next;
+      }
+      this.#scrollPaused =
+        !this.#autoScrollBottom || panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+    } else if (!this.#scrollPaused && this.#autoScrollBottom) {
       // CSS smooth scrolling would leave the next measurement mid-animation.
       if (panel.scrollTo) panel.scrollTo({ top: panel.scrollHeight, behavior: 'instant' });
       else this.scrollToBottom();
@@ -831,6 +893,7 @@ class TinySmartScroller extends TypedEventEmitter {
     // Nested changes can move siblings without resizing their parent. Keep
     // these observations separate from public item counts and size callbacks.
     const geometry = new Set([panel, ...matches.filter((el) => !next.has(el))]);
+    if (this.#centerTarget && !next.has(this.#centerTarget)) geometry.add(this.#centerTarget);
     for (const el of this.#geometryOnly) {
       if (!geometry.has(el)) this.#resizeObserver?.unobserve(el);
     }
@@ -1152,7 +1215,7 @@ class TinySmartScroller extends TypedEventEmitter {
    */
   isScrollPaused() {
     checkDestroy(this.#destroyed);
-    return this.#dragging || this.#scrollPaused;
+    return this.#dragging || !!this.#centerTarget || this.#scrollPaused;
   }
 
   /**
@@ -1225,7 +1288,7 @@ class TinySmartScroller extends TypedEventEmitter {
 
   /**
    * Reads the preferred direction for layout corrections.
-   * @returns {'top-to-bottom'|'bottom-to-top'}
+   * @returns {'top-to-bottom'|'bottom-to-top'|'center'}
    * @since — v1.31.0
    */
   get correctionDirection() {
@@ -1234,15 +1297,23 @@ class TinySmartScroller extends TypedEventEmitter {
   }
 
   /**
-   * Changes the reference edge without moving the viewport.
-   * @param {'top-to-bottom'|'bottom-to-top'} value - Direction for subsequent corrections.
+   * Changes the correction direction without moving the viewport.
+   * @param {'top-to-bottom'|'bottom-to-top'|'center'} value - Direction for subsequent corrections.
    * @since — v1.31.0
    */
   set correctionDirection(value) {
     checkDestroy(this.#destroyed);
-    if (value !== 'top-to-bottom' && value !== 'bottom-to-top')
-      throw new TypeError("correctionDirection must be 'top-to-bottom' or 'bottom-to-top'");
+    if (value !== 'top-to-bottom' && value !== 'bottom-to-top' && value !== 'center')
+      throw new TypeError(
+        "correctionDirection must be 'top-to-bottom', 'bottom-to-top' or 'center'",
+      );
     if (this.#correctionDirection === value) return;
+    this.#releaseCenter();
+    if (this.#handler) {
+      if (value === 'center')
+        this.#targetElement.addEventListener('click', this.#centerClick, true);
+      else this.#targetElement.removeEventListener('click', this.#centerClick, true);
+    }
     this.#correctionDirection = value;
     // Construction takes its first sample after installing the scroll handler.
     this.#roundingError = 0;
@@ -1312,6 +1383,8 @@ class TinySmartScroller extends TypedEventEmitter {
   destroy() {
     if (this.#destroyed) return;
 
+    this.#targetElement.removeEventListener('click', this.#centerClick, true);
+    this.#releaseCenter();
     this.#unwatch?.();
     this.#unwatch = undefined;
     clearTimeout(this.#timeout);

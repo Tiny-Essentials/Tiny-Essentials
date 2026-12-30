@@ -187,7 +187,9 @@ rowScroller.preservePositionOnly = false;
 rowScroller.preservePositionOnly = 1;
 // @ts-expect-error String flags are invalid.
 new TinySmartScroller(document.body, { preservePositionOnly: 'false' });
-const direction: 'top-to-bottom' | 'bottom-to-top' = rowScroller.correctionDirection;
+const direction: 'top-to-bottom' | 'bottom-to-top' | 'center' = rowScroller.correctionDirection;
+new TinySmartScroller(document.body, { correctionDirection: 'center' });
+rowScroller.correctionDirection = 'center';
 rowScroller.correctionDirection = 'top-to-bottom';
 // @ts-expect-error Only vertical correction directions are supported.
 rowScroller.correctionDirection = 'left';

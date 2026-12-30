@@ -245,6 +245,100 @@ const testSmartScroller = async () => {
     );
     reader.destroy();
   }
+  section('Keep the clicked element centered at the mouse position');
+  for (const filtered of [true, false]) {
+    const box = Object.assign(new TinyElement('div'), {
+      clientHeight: 100,
+      clientWidth: 200,
+      scrollHeight: 800,
+      scrollTop: 200,
+    });
+    const row = new TinyElement('div');
+    const button = new TinyElement('button');
+    row.classList.add('entry');
+    row.append(button);
+    box.append(row);
+    let y = 260;
+    let height = 40;
+    const rect = (h) => {
+      const top = y - box.scrollTop;
+      return { top, bottom: top + h, width: 200, height: h, left: 0, right: 200 };
+    };
+    row.getBoundingClientRect = () => rect(height);
+    button.getBoundingClientRect = () => rect(height / 2);
+    const reader = new TinySmartScroller(box, {
+      correctionDirection: 'center',
+      querySelector: filtered ? '.entry' : null,
+      preservePositionOnly: true,
+      autoScrollBottom: false,
+    });
+    const click = () =>
+      box.dispatchEvent({ type: 'click', target: button, clientY: 65, detail: 1 });
+    click();
+    t.equal(box.scrollTop, 205, 'Center the button at the pointer even inside a matching row');
+    t.equal(
+      ResizeObserver.latest.targets.has(button),
+      true,
+      'Observe the selected child independently',
+    );
+    box.dispatchEvent('scroll');
+    height = 320;
+    ResizeObserver.latest.resize(button, height / 2);
+    t.equal(box.scrollTop, 275, 'Keep the center of an oversized child at the click coordinate');
+    height = 80;
+    ResizeObserver.latest.resize(button, height / 2);
+    t.equal(box.scrollTop, 215, 'Keep the same mouse reference while shrinking');
+    box.scrollTop = 270;
+    box.dispatchEvent('scroll');
+    height += 20;
+    ResizeObserver.latest.resize(row, height);
+    t.equal(box.scrollTop, 270, 'Manual scrolling releases the clicked item');
+    if (filtered)
+      t.equal(
+        ResizeObserver.latest.targets.has(button),
+        false,
+        'Release temporary child observation',
+      );
+    reader.correctionDirection = 'bottom-to-top';
+    click();
+    t.equal(box.scrollTop, 270, 'Ignore clicks outside center mode');
+    reader.correctionDirection = 'center';
+    height = 20;
+    y = 5;
+    click();
+    t.equal(box.scrollTop, 0, 'Clamp near the start');
+    y = 780;
+    click();
+    t.equal(box.scrollTop, 700, 'Clamp near the end');
+    box.removeChild(row);
+    reader._fixScroll();
+    box.append(row);
+    y = 300;
+    reader._fixScroll();
+    t.equal(box.scrollTop, 700, 'Forget removed selections');
+    box.dispatchEvent({ type: 'click', target: button, detail: 0, clientY: 0, clientX: 0 });
+    t.equal(box.scrollTop, 255, 'Use viewport center for keyboard activation');
+    box.getBoundingClientRect = () => ({ top: 100, left: 0 });
+    y = 400;
+    height = 40;
+    box.scrollTop = 240;
+    box.dispatchEvent({ type: 'click', target: button, pointerType: 'touch', clientY: 165 });
+    t.equal(box.scrollTop, 245, 'Use the tap coordinate inside an offset panel');
+    height = 320;
+    ResizeObserver.latest.resize(button, 160);
+    t.equal(box.scrollTop, 315, 'Keep the expanded child centered at the tap');
+    height = 40;
+    ResizeObserver.latest.resize(button, 20);
+    t.equal(box.scrollTop, 245, 'Keep the collapsed child centered at the tap');
+    box.dispatchEvent({ type: 'touchstart', target: button });
+    box.scrollTop = 260;
+    box.dispatchEvent('scroll');
+    box.dispatchEvent({ type: 'touchend', target: button });
+    reader._fixScroll();
+    t.equal(box.scrollTop, 260, 'A swipe without a click leaves the reader in control');
+    reader.destroy();
+    t.equal(box._listeners.click.size, 0, 'Release the delegated click handler');
+  }
   section('Layout correction direction');
   t.equal(scroller.correctionDirection, 'top-to-bottom', 'Default to the top edge');
   t.throws(

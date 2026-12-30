@@ -138,18 +138,18 @@ const scroller = new TinySmartScroller(document.querySelector('.chatbox'), {
 
 ### 🔧 Options:
 
-| Option                        | Type                                 | Default           | Description                                                               |
-| ----------------------------- | ------------------------------------ | ----------------- | ------------------------------------------------------------------------- |
-| `scrollbar`                   | `TinyScrollbar`                      | omitted           | Pause layout corrections and automatic scrolling during thumb drags       |
-| `extraScrollBoundary`         | `number`                             | `0`               | Adds extra margin for scroll edge detection                               |
-| `autoScrollBottom`            | `boolean`                            | `true`            | Auto-scroll to bottom on updates                                          |
-| `observeMutations`            | `boolean`                            | `true`            | Uses MutationObserver to detect DOM changes                               |
-| `preservePositionOnly`        | `boolean`                            | `false`           | Preserve the reading offset without fitting resized items into view       |
-| `correctionDirection`         | `"top-to-bottom" \| "bottom-to-top"` | `"top-to-bottom"` | Preferred reading edge during layout changes                              |
-| `preserveScrollOnLayoutShift` | `boolean`                            | `true`            | Prevents jumps in scroll position due to layout shifts                    |
-| `debounceTime`                | `number`                             | `100`             | Debounce time (ms) for scroll processing                                  |
-| `querySelector`               | `string \| null`                     | `null`            | Filters visibility, resize and media tracking and matching element counts |
-| `attributeFilter`             | `string[]\|Set\|null`                | Default set       | Which attributes to track for mutations (e.g., `src`, `style`, etc.)      |
+| Option                        | Type                                             | Default           | Description                                                               |
+| ----------------------------- | ------------------------------------------------ | ----------------- | ------------------------------------------------------------------------- |
+| `scrollbar`                   | `TinyScrollbar`                                  | omitted           | Pause layout corrections and automatic scrolling during thumb drags       |
+| `extraScrollBoundary`         | `number`                                         | `0`               | Adds extra margin for scroll edge detection                               |
+| `autoScrollBottom`            | `boolean`                                        | `true`            | Auto-scroll to bottom on updates                                          |
+| `observeMutations`            | `boolean`                                        | `true`            | Uses MutationObserver to detect DOM changes                               |
+| `preservePositionOnly`        | `boolean`                                        | `false`           | Preserve the reading offset without fitting resized items into view       |
+| `correctionDirection`         | `"top-to-bottom" \| "bottom-to-top" \| "center"` | `"top-to-bottom"` | Preferred reading edge during layout changes                              |
+| `preserveScrollOnLayoutShift` | `boolean`                                        | `true`            | Prevents jumps in scroll position due to layout shifts                    |
+| `debounceTime`                | `number`                                         | `100`             | Debounce time (ms) for scroll processing                                  |
+| `querySelector`               | `string \| null`                                 | `null`            | Filters visibility, resize and media tracking and matching element counts |
+| `attributeFilter`             | `string[]\|Set\|null`                            | Default set       | Which attributes to track for mutations (e.g., `src`, `style`, etc.)      |
 
 ---
 
@@ -172,7 +172,7 @@ const feed = new TinySmartScroller(panel, { preservePositionOnly: true });
 feed.preservePositionOnly = false; // Resume fitting on the next resize.
 ```
 
-This option works with both values of `correctionDirection`. It requires `preserveScrollOnLayoutShift` and leaves automatic bottom following and custom size handlers unchanged.
+This option works with all values of `correctionDirection`. It requires `preserveScrollOnLayoutShift` and leaves automatic bottom following and custom size handlers unchanged.
 
 ### Correction direction
 
@@ -187,6 +187,17 @@ const reader = new TinySmartScroller(panel, {
 console.log(reader.correctionDirection);
 reader.correctionDirection = 'top-to-bottom';
 ```
+
+Use `center` to align the vertical midpoint of the clicked or tapped element with the pointer’s position at activation, within the available scroll range. The midpoint stays at that screen coordinate as the element grows or shrinks. With `querySelector`, the matching ancestor determines which clicks qualify. Tapping an image inside a matching message keeps the image itself under the finger. Keyboard activation uses the viewport midpoint.
+
+```js
+const messages = new TinySmartScroller(panel, {
+  correctionDirection: 'center',
+  querySelector: '.message',
+});
+```
+
+The selection takes priority over bottom following and stays centered during observed resizes, including with `preservePositionOnly`. Swiping, manual scrolling, dragging the thumb, removing the item or switching directions releases the selection. Without a selection, corrections use the top edge. Changing `reader.correctionDirection` to `'center'` waits for a click.
 
 The direction applies when `preserveScrollOnLayoutShift` is enabled. It leaves wheel and touch controls unchanged. Invalid directions throw a `TypeError`.
 
