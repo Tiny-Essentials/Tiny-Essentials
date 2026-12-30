@@ -2692,6 +2692,6 @@
     "type-fest": "^5.7.0",
     "typescript": "^7.0.2",
     "webpack": "^5.99.6",
-    "webpack-cli": "^7.1.0"
+    "webpack-cli": "^8.0.0"
   }
 }
