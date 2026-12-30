@@ -1,62 +1,205 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TinySmartScroller Test Page</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TinySmartScroller — Scroll playground</title>
+    <!-- Both scroll classes import the Node events module. -->
     <script type="importmap">
-      {
-        "imports": {
-          "events": "https://esm.sh/events@3.3.0"
-        }
-      }
+      { "imports": { "events": "https://esm.sh/events@3.3.0" } }
     </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="controls">
-      <button onclick="addTextMessage()">Add text</button>
-      <button onclick="addImageMessage()">Add image</button>
-      <button onclick="addImageBase64Message()">Add base64</button>
-      <button onclick="addAsyncImage()">Add async image</button>
-      <button onclick="addIframeEmbed()">Add iframe</button>
-      <button onclick="addManyMessages()">Add many</button>
-      <!-- 
-            <button onclick="scrollToTop()">Scroll to top</button>
-      <button onclick="scrollToBottom()">Scroll to bottom</button>
-      <button onclick="forceScrollToAnchor()">Force to Anchor</button>
-      -->
-      <button onclick="startAutoChat()">▶️</button>
-      <button onclick="stopAutoChat()">⏹</button>
-
-      <label>
-        <input type="checkbox" id="toggleAutoScroll" checked />
-        Auto Scroll
-      </label>
-
-      <label>
-        Anchor:
-        <select id="selectAnchor">
-          <option value="top" selected>Top</option>
-          <option value="bottom">Bottom</option>
-        </select>
-      </label>
-
-      <span id="statusText">Status: --</span>
+    <header>
+      <nav><a href="/">← All tests</a><span>/</span>Tiny Essentials<span>/</span>Scroll</nav>
+      <div class="headline">
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" rx="13" />
+          <path d="m11 17 6-6 6 6M17 11v21m8-1 6 6 6-6M31 37V16" />
+        </svg>
+        <div>
+          <h1>TinySmartScroller</h1>
+          <p>Test scroll anchoring, dynamic content and layout changes.</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="suite-run">▷ Run checks</button
+          ><button type="button" id="feed-reset">↻ Reset demo</button>
+        </div>
+      </div>
+    </header>
+    <div class="shortcuts">
+      <a href="#preview">Stream</a><a href="#settings">Settings</a
+      ><a href="#inspector">Inspector</a>
     </div>
-
-    <div id="chat" tabindex="0" role="log" aria-label="Chat container"></div>
-    <div id="manualMessage" style="padding: 10px; background: #ddd; display: flex; gap: 10px">
-      <textarea
-        id="manualInput"
-        rows="1"
-        placeholder="Type your message..."
-        style="flex: 1; padding: 6px"
-      ></textarea>
-      <button onclick="sendManualMessage()">Send</button>
-    </div>
-    <div id="log" aria-live="polite" role="log" aria-atomic="true"></div>
-
+    <main>
+      <section class="card settings" id="settings">
+        <h2>
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h5m4 0h9M3 18h10m4 0h4" />
+            <circle cx="10" cy="6" r="2" />
+            <circle cx="15" cy="18" r="2" />
+          </svg>
+          Configuration
+        </h2>
+        <form id="config-form">
+          <fieldset>
+            <legend>Initialization</legend>
+            <label class="field"
+              >Initial position<select id="config-initial">
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+                <option value="preserve">Preserve current</option>
+              </select></label
+            >
+            <button type="button" class="primary" id="config-apply">Reinitialize</button>
+            <small>Restarts the scroller with the same messages.</small>
+          </fieldset>
+          <fieldset>
+            <legend>Live behavior</legend>
+            <label class="field"
+              >Correction direction<select id="config-direction">
+                <option value="top-to-bottom">Top to bottom</option>
+                <option value="bottom-to-top">Bottom to top</option>
+                <option value="center">Center on click or tap</option>
+              </select></label
+            >
+            <label class="switch"
+              >Follow bottom<input id="config-follow" type="checkbox" checked
+            /></label>
+            <label class="switch"
+              >Preserve on resize<input id="config-preserve" type="checkbox" checked
+            /></label>
+            <label class="switch"
+              >Position only<input id="config-only" type="checkbox" checked
+            /></label>
+            <label class="switch">TinyScrollbar<input id="config-bar" type="checkbox" /></label>
+          </fieldset>
+          <details>
+            <summary>Advanced settings</summary>
+            <label class="switch"
+              >Observe mutations<input type="checkbox" id="config-observe" checked
+            /></label>
+            <label class="switch"
+              >Filter to messages<input type="checkbox" id="config-filter"
+            /></label>
+            <label class="switch"
+              >Simple height filter<input type="checkbox" id="config-simple" checked
+            /></label>
+            <label class="field"
+              >Debounce (ms)<input
+                type="number"
+                min="0"
+                max="5000"
+                id="config-delay"
+                value="80"
+                required
+            /></label>
+            <label class="field"
+              >Extra boundary (px)<input
+                type="number"
+                min="0"
+                max="10000"
+                id="config-extra"
+                value="100"
+                required
+            /></label>
+          </details>
+        </form>
+      </section>
+      <section class="card preview" id="preview">
+        <h2>
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4zM8 8h8m-8 4h5" /></svg>Message stream
+          <span id="feed-count" class="badge">0</span
+          ><button type="button" id="feed-auto" aria-pressed="false">▶ Auto chat</button>
+        </h2>
+        <div class="tools" id="feed-tools">
+          <button type="button" data-add="text">+ Text</button>
+          <button type="button" data-add="image">Image</button>
+          <button type="button" data-add="delayed">Delayed image</button>
+          <button type="button" id="feed-more" popovertarget="feed-menu">More ▾</button>
+          <div id="feed-menu" popover>
+            <button type="button" data-add="base64">Base64 image</button>
+            <button type="button" data-add="frame">Resizable iframe</button>
+            <button type="button" data-add="video">Video poster</button>
+            <button type="button" data-add="batch">Add 30 messages</button>
+            <button type="button" data-add="prepend">Prepend message</button>
+            <button type="button" data-add="resize">Resize visible media</button>
+            <button type="button" data-add="empty">Clear stream</button>
+          </div>
+        </div>
+        <div id="chat" role="region" aria-label="Scrollable message stream" tabindex="0"></div>
+        <div class="transport">
+          <button type="button" id="feed-top">↑ Top</button
+          ><button type="button" id="feed-middle">Middle</button
+          ><button type="button" id="feed-bottom">↓ Bottom</button><span id="feed-mode"></span>
+        </div>
+        <form id="feed-compose">
+          <label for="feed-input" class="sr">Message</label
+          ><textarea
+            rows="1"
+            id="feed-input"
+            placeholder="Write a message…"
+            maxlength="4000"
+          ></textarea
+          ><button type="submit" class="primary">Send ↑</button>
+        </form>
+      </section>
+      <aside id="inspector">
+        <section class="card metrics">
+          <h2>
+            <svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg>Scroll metrics<span
+              id="metrics-state"
+              class="badge"
+            ></span>
+          </h2>
+          <div class="readout">
+            <strong id="metrics-percent">0%</strong><span id="metrics-follow"></span>
+          </div>
+          <progress
+            id="metrics-progress"
+            max="100"
+            value="0"
+            aria-label="Scroll progress"
+          ></progress>
+          <dl>
+            <dt>Scroll top</dt>
+            <dd id="metrics-top"></dd>
+            <dt>To bottom</dt>
+            <dd id="metrics-bottom"></dd>
+            <dt>Viewport</dt>
+            <dd id="metrics-view"></dd>
+            <dt>Content height</dt>
+            <dd id="metrics-height"></dd>
+          </dl>
+        </section>
+        <section class="card events">
+          <h2>
+            <span class="dot"></span>Event log<button type="button" id="events-clear">Clear</button>
+          </h2>
+          <div class="tools">
+            <label class="sr" for="events-filter">Event filter</label
+            ><select id="events-filter">
+              <option value="">All events</option>
+              <option>onScrollBoundary</option>
+              <option>onExtraScrollBoundary</option>
+              <option>onAutoScroll</option>
+              <option>onScrollPause</option>
+              <option>Playground</option></select
+            ><button type="button" id="events-pause" aria-pressed="false">Pause</button>
+          </div>
+          <ol id="log" tabindex="0" aria-label="Recent events"></ol>
+        </section>
+      </aside>
+    </main>
+    <dialog id="suite-dialog">
+      <form method="dialog">
+        <h2 id="suite-summary">Browser checks</h2>
+        <button type="submit">Close</button>
+      </form>
+      <ul id="suite-results"></ul>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="app.js"></script>
   </body>
 </html>
